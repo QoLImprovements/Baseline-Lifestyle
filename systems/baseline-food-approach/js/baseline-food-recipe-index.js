@@ -95,14 +95,14 @@
   {
     "id": "r6",
     "slug": "mushroom-and-rosemary-oat-groats-risotto",
-    "title": "Mushroom and Rosemary Oat Groats Risotto",
+    "title": "Mushroom, Sage & Herb Oat Groats",
     "category": "Pressure Cooker",
     "href": "/baseline-food-approach/recipes/mushroom-and-rosemary-oat-groats-risotto",
     "ingredients": [
       "ing-oat-groats",
       "ing-water",
       "ing-mushrooms",
-      "ing-rosemary",
+      "ing-herbes-de-provence",
       "ing-sage",
       "ing-brazil-nut-butter",
       "ing-lemon",
