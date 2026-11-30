@@ -474,3 +474,13 @@ test('sitewide primitives do not contain recipe-specific presentation overrides'
   assert.doesNotMatch(sitewideCss, /body\[data-app\]\s+#recipes\s+\.(?:recipe-page|glide-controller|recipe-controls|scale-block)\s*[,\{]/);
   assert.match(css, /Canonical recipe surface/);
 });
+
+test('Food mushroom groats recipe keeps a 325 g scaling anchor with kitchen-first cup estimates', () => {
+  const html = fs.readFileSync('systems/baseline-food-approach/recipes/mushroom-and-rosemary-oat-groats-risotto.html', 'utf8');
+  assert.match(html, /data-kitchen-estimate-from-weight="1"[^>]*>325 g/);
+  assert.match(html, /weighed before slicing/);
+  assert.match(shared, /li\.dataset\.kitchenEstimateFromWeight === '1'/);
+  assert.match(shared, /g \/ profile\.g_per_cup/);
+  assert.match(shared, /mode === 'standard' \|\| mode === 'cups'/);
+  assert.match(shared, /if\(q\('\[data-kitchen-estimate-from-weight="1"\]', recipeEl\)\) apply\(\);/);
+});
