@@ -25,7 +25,7 @@
   /* Helpers for creating complete “volume ↔ weight ↔ kitchen measure” support. */
   function withDerived(profile){
     const p = Object.assign({}, profile);
-    const tbsp_per_cup = MEASURES.ml_per_cup / MEASURES.ml_per_tbsp; // 250/15 ≈ 16.6667
+    const tbsp_per_cup = MEASURES.ml_per_cup / MEASURES.ml_per_tbsp; // 250/15 16.6667
 
     // Establish the drop volume first so a drop-weight anchor can also supply density.
     if(typeof p.ml_per_drop !== "number") p.ml_per_drop = MEASURES.ml_per_drop;
@@ -88,107 +88,107 @@
     "ing-almonds": withDerived({
       label: "Almonds (whole)",
       g_per_cup: 140,
-      notes: "Approx. 1 metric cup whole almonds ≈ 140 g."
+      notes: "Approx. 1 metric cup whole almonds 140 g."
     }),
     "ing-flaxseed": withDerived({
       label: "Ground flaxseed",
       g_per_cup: 110,
-      notes: "Approx. 1 metric cup ground flaxseed ≈ 110 g."
+      notes: "Approx. 1 metric cup ground flaxseed 110 g."
     }),
     "ing-nutritional-yeast": withDerived({
       label: "Nutritional yeast flakes",
       g_per_tbsp: 2.5,
-      notes: "Common label serving: 2 tbsp ≈ 5 g."
+      notes: "Common label serving: 2 tbsp 5 g."
     }),
     "ing-polenta": withDerived({
       label: "Polenta (dry)",
       g_per_cup: 155,
-      notes: "Dry polenta/cornmeal varies by grind; 1 metric cup ≈ 155 g."
+      notes: "Dry polenta/cornmeal varies by grind; 1 metric cup 155 g."
     }),
     "ing-tahini": withDerived({
       label: "Tahini",
       g_per_tbsp: 15,
-      notes: "Thick paste; 1 tbsp ≈ 15 g (approx.)."
+      notes: "Thick paste; 1 tbsp 15 g (approx.)."
     }),
     "ing-peanut-butter": withDerived({
       label: "Peanut butter",
       g_per_tbsp: 16,
-      notes: "Typical: 1 tbsp ≈ 16 g."
+      notes: "Typical: 1 tbsp 16 g."
     }),
     "ing-cashew-butter": withDerived({
       label: "Cashew butter",
       g_per_tbsp: 16,
-      notes: "Typical: 1 tbsp ≈ 16 g (approx.)."
+      notes: "Typical: 1 tbsp 16 g (approx.)."
     }),
     "ing-brazil-nut-butter": withDerived({
       label: "Brazil nut butter",
       g_per_tbsp: 16,
-      notes: "Typical: 1 tbsp ≈ 16 g (approx.)."
+      notes: "Typical: 1 tbsp 16 g (approx.)."
     }),
     "ing-macadamia-butter": withDerived({
       label: "Macadamia butter",
       g_per_tbsp: 14,
-      notes: "Practical product-label anchor: 2 tbsp ≈ 28 g; natural nut butters vary slightly by grind and oil separation."
+      notes: "Practical product-label anchor: 2 tbsp 28 g; natural nut butters vary slightly by grind and oil separation."
     }),
     "ing-jumbo-oats": withDerived({
       label: "Jumbo oats (rolled)",
       g_per_cup: 90,
-      notes: "Rolled oats vary by brand; 1 metric cup ≈ 90 g."
+      notes: "Rolled oats vary by brand; 1 metric cup 90 g."
     }),
     "ing-porridge-oats": withDerived({
       label: "Porridge oats (quick)",
       g_per_cup: 90,
-      notes: "Porridge/quick oats vary by brand; 1 metric cup ≈ 90 g."
+      notes: "Porridge/quick oats vary by brand; 1 metric cup 90 g."
     }),
     "ing-oat-groats": withDerived({
       label: "Oat groats (gluten-free)",
       g_per_cup: 180,
-      notes: "Wholegrain oat base; 1 metric cup ≈ 180 g (approx.)."
+      notes: "Wholegrain oat base; 1 metric cup 180 g (approx.)."
     }),
     "ing-cashews": withDerived({
       label: "Cashews",
       g_per_cup: 130,
-      notes: "Approx. 1 metric cup whole cashews ≈ 130 g (varies)."
+      notes: "Approx. 1 metric cup whole cashews 130 g (varies)."
     }),
     "ing-dried-herbs": withDerived({
       label: "Dried mixed herbs",
       g_per_tsp: 1.0,
-      notes: "Generic dried mixed herb blend; 1 tsp ≈ 1 g (approx.)."
+      notes: "Generic dried mixed herb blend; 1 tsp 1 g (approx.)."
     }),
     "ing-ground-cinnamon": withDerived({
       label: "Ground cinnamon",
       g_per_tsp: 2.6,
-      notes: "Typical: 1 tsp ≈ 2.6 g."
+      notes: "Typical: 1 tsp 2.6 g."
     }),
     "ing-vanilla-bean-powder": withDerived({
       label: "Vanilla bean powder",
       g_per_tsp: 2.0,
-      notes: "Highly variable; 1 tsp ≈ 2 g (approx.)."
+      notes: "Highly variable; 1 tsp 2 g (approx.)."
     }),
     "ing-parsley": withDerived({
       label: "Dried parsley",
       g_per_tsp: 0.5,
-      notes: "Light herb; 1 tsp ≈ 0.5 g (approx.)."
+      notes: "Light herb; 1 tsp 0.5 g (approx.)."
     }),
     "ing-rosemary": withDerived({
       label: "Rosemary (dried)",
       g_per_tsp: 1,
-      notes: "Aromatic dried herb; 1 tsp ≈ 1 g (approx.)."
+      notes: "Aromatic dried herb; 1 tsp 1 g (approx.)."
     }),
     "ing-basil": withDerived({
       label: "Dried basil",
       g_per_tsp: 0.7,
-      notes: "Light herb; 1 tsp ≈ 0.7 g (approx.)."
+      notes: "Light herb; 1 tsp 0.7 g (approx.)."
     }),
     "ing-sage": withDerived({
       label: "Dried sage",
       g_per_tsp: 0.7,
-      notes: "Typical: 1 tsp ≈ 0.7 g (approx.)."
+      notes: "Typical: 1 tsp 0.7 g (approx.)."
     }),
     "ing-herbes-de-provence": withDerived({
       label: "Herbes de Provence",
       g_per_tsp: 1.0,
-      notes: "Blend; 1 tsp ≈ 1 g (approx.)."
+      notes: "Blend; 1 tsp 1 g (approx.)."
     }),
     "ing-dead-sea-salt": withDerived({
       label: "Dead Sea salt",
@@ -199,39 +199,39 @@
       label: "Sea salt / salt",
       g_per_tsp: 6.0,
       g_per_pinch: 0.35,
-      notes: "Salt grain size varies. 1 tsp ≈ 6 g; 1 pinch ≈ 0.35 g (approx.)."
+      notes: "Salt grain size varies. 1 tsp 6 g; 1 pinch 0.35 g (approx.)."
     }),
     "ing-cornflour": withDerived({
       label: "Cornflour / cornstarch",
       g_per_tbsp: 8.0,
-      notes: "Typical: 1 tbsp ≈ 8 g."
+      notes: "Typical: 1 tbsp 8 g."
     }),
     "ing-cassava-flour": withDerived({
       label: "Cassava flour",
       g_per_cup: 120,
-      notes: "Varies by brand; 1 metric cup ≈ 120 g."
+      notes: "Varies by brand; 1 metric cup 120 g."
     }),
     "ing-almond-butter": withDerived({
       label: "Almond butter",
       g_per_tbsp: 16,
-      notes: "Typical: 1 tbsp ≈ 16 g (approx.)."
+      notes: "Typical: 1 tbsp 16 g (approx.)."
     }),
     "ing-sattu": withDerived({
       label: "Sattu (roasted gram flour)",
       g_per_cup: 120,
-      notes: "Roasted gram flour; 1 metric cup ≈ 120 g (approx.)."
+      notes: "Roasted gram flour; 1 metric cup 120 g (approx.)."
     }),
     "ing-nut-butter": withDerived({
       label: "Nut butter",
       g_per_tbsp: 16,
-      notes: "Typical: 1 tbsp ≈ 16 g."
+      notes: "Typical: 1 tbsp 16 g."
     }),
 
     /* Liquids */
     "ing-water": withDerived({
       label: "Water",
       g_per_ml: 1.0,
-      notes: "1 ml water ≈ 1 g."
+      notes: "1 ml water 1 g."
     }),
     "ing-lemon": withDerived({
       label: "Lemon (juice)",
@@ -245,43 +245,43 @@
       label: "Red pepper",
       g_per_cup: 150,
       g_per_unit: 150,
-      notes: "Approx. 1 metric cup chopped red pepper ≈ 150 g. 1 medium red pepper ≈ 150 g (varies)."
+      notes: "Approx. 1 metric cup chopped red pepper 150 g. 1 medium red pepper 150 g (varies)."
     }),
     "ing-sweet-potato": withDerived({
       label: "Sweet potato",
       g_per_cup: 200,
       g_per_unit: 180,
-      notes: "Approx. 1 metric cup cooked sweet potato ≈ 200 g. 1 medium sweet potato edible portion ≈ 180 g (varies)."
+      notes: "Approx. 1 metric cup cooked sweet potato 200 g. 1 medium sweet potato edible portion 180 g (varies)."
     }),
     "ing-aubergine": withDerived({
       label: "Aubergine",
       g_per_cup: 90,
       g_per_unit: 300,
-      notes: "Approx. 1 metric cup cooked aubergine ≈ 90 g. 1 medium aubergine ≈ 300 g (varies)."
+      notes: "Approx. 1 metric cup cooked aubergine 90 g. 1 medium aubergine 300 g (varies)."
     }),
     "ing-avocado": withDerived({
       label: "Avocado",
       g_per_cup: 230,
       g_per_unit: 150,
-      notes: "Approx. 1 metric cup mashed avocado ≈ 230 g. 1 medium avocado edible portion ≈ 150 g."
+      notes: "Approx. 1 metric cup mashed avocado 230 g. 1 medium avocado edible portion 150 g."
     }),
     "ing-tomatoes": withDerived({
       label: "Tomatoes",
       g_per_cup: 210,
       g_per_unit: 120,
-      notes: "Approx. 1 metric cup chopped tomatoes ≈ 210 g. 1 medium tomato ≈ 120 g (varies)."
+      notes: "Approx. 1 metric cup chopped tomatoes 210 g. 1 medium tomato 120 g (varies)."
     }),
     "ing-carrot": withDerived({
       label: "Carrots",
       g_per_cup: 130,
       g_per_unit: 61,
-      notes: "Approx. 1 metric cup sliced/chopped carrots ≈ 130 g. 1 medium carrot ≈ 61 g (varies)."
+      notes: "Approx. 1 metric cup sliced/chopped carrots 130 g. 1 medium carrot 61 g (varies)."
     }),
     "ing-mushrooms": withDerived({
       label: "Mushrooms (fresh, sliced)",
       g_per_cup: 80,
       g_per_unit: 18,
-      notes: "Approx. 1 metric cup sliced mushrooms ≈ 80 g. 1 medium button mushroom ≈ 18 g (varies)."
+      notes: "Approx. 1 metric cup sliced mushrooms 80 g. 1 medium button mushroom 18 g (varies)."
     }),
     "ing-white-mushroom": withDerived({
       label: "White mushrooms (fresh, sliced)",
@@ -293,66 +293,66 @@
       label: "Apples",
       g_per_cup: 125,
       g_per_unit: 182,
-      notes: "Approx. 1 metric cup chopped apple ≈ 125 g. 1 medium apple ≈ 182 g (varies)."
+      notes: "Approx. 1 metric cup chopped apple 125 g. 1 medium apple 182 g (varies)."
     }),
     "ing-pear": withDerived({
       label: "Pears",
       g_per_cup: 170,
       g_per_unit: 178,
-      notes: "Approx. 1 metric cup chopped pear ≈ 170 g. 1 medium pear ≈ 178 g (varies)."
+      notes: "Approx. 1 metric cup chopped pear 170 g. 1 medium pear 178 g (varies)."
     }),
     "ing-potato": withDerived({
       label: "Potato",
       g_per_cup: 160,
       g_per_unit: 170,
-      notes: "Approx. 1 metric cup cooked potato ≈ 160 g. 1 medium potato edible portion ≈ 170 g (varies)."
+      notes: "Approx. 1 metric cup cooked potato 160 g. 1 medium potato edible portion 170 g (varies)."
     }),
     "ing-mung-beans": withDerived({
       label: "Dried mung beans",
       g_per_cup: 200,
-      notes: "Approx. 1 metric cup dried mung beans ≈ 200 g; bean size and packing vary."
+      notes: "Approx. 1 metric cup dried mung beans 200 g; bean size and packing vary."
     }),
     "ing-peas": withDerived({
       label: "Frozen peas",
       g_per_cup: 145,
-      notes: "Approx. 1 metric cup frozen peas ≈ 145 g; practical kitchen conversion."
+      notes: "Approx. 1 metric cup frozen peas 145 g; practical kitchen conversion."
     }),
     "ing-sweetcorn": withDerived({
       label: "Frozen sweetcorn",
       g_per_cup: 165,
-      notes: "Approx. 1 metric cup frozen sweetcorn kernels ≈ 165 g; practical kitchen conversion."
+      notes: "Approx. 1 metric cup frozen sweetcorn kernels 165 g; practical kitchen conversion."
     }),
     "ing-spinach": withDerived({
       label: "Frozen spinach",
       g_per_cup: 150,
-      notes: "Approx. 1 metric cup frozen chopped spinach ≈ 150 g; packing and water content vary."
+      notes: "Approx. 1 metric cup frozen chopped spinach 150 g; packing and water content vary."
     }),
     "ing-green-pepper": withDerived({
       label: "Green pepper",
       g_per_cup: 150,
       g_per_unit: 150,
-      notes: "Approx. 1 metric cup chopped green pepper ≈ 150 g. 1 medium green pepper ≈ 150 g (varies)."
+      notes: "Approx. 1 metric cup chopped green pepper 150 g. 1 medium green pepper 150 g (varies)."
     }),
     "ing-yellow-pepper": withDerived({
       label: "Yellow pepper",
       g_per_cup: 150,
       g_per_unit: 150,
-      notes: "Approx. 1 metric cup chopped yellow pepper ≈ 150 g. 1 medium yellow pepper ≈ 150 g (varies)."
+      notes: "Approx. 1 metric cup chopped yellow pepper 150 g. 1 medium yellow pepper 150 g (varies)."
     }),
     "ing-tapioca-starch": withDerived({
       label: "Tapioca starch",
       g_per_tbsp: 8,
-      notes: "Approx. 1 tbsp tapioca starch ≈ 8 g (varies slightly by brand and packing)."
+      notes: "Approx. 1 tbsp tapioca starch 8 g (varies slightly by brand and packing)."
     }),
     "ing-turmeric": withDerived({
       label: "Turmeric (ground)",
       g_per_tsp: 2.2,
-      notes: "Ground turmeric is potent in colour; 1 tsp ≈ 2.2 g (approx.)."
+      notes: "Ground turmeric is potent in colour; 1 tsp 2.2 g (approx.)."
     }),
     "ing-chickpeas": withDerived({
       label: "Dried chickpeas",
       g_per_cup: 200,
-      notes: "Approx. 1 metric cup dried chickpeas ≈ 200 g (varies by size)."
+      notes: "Approx. 1 metric cup dried chickpeas 200 g (varies by size)."
     })
   };
 
@@ -476,7 +476,7 @@
     "ing-guar-gum": withDerived({
       label: "Guar gum powder",
       g_per_tsp: 3.0,
-      notes: "Practical level-spoon anchor: 1 tsp ≈ 3.0 g. Weigh grams for the most repeatable gel texture."
+      notes: "Practical level-spoon anchor: 1 tsp 3.0 g. Weigh grams for the most repeatable gel texture."
     }),
     "ing-white-kaolin": withDerived({
       label: "Superfine white kaolin clay",
@@ -496,7 +496,7 @@
     "ing-colloidal-oatmeal": withDerived({
       label: "Colloidal oatmeal",
       g_per_tsp: 3.2,
-      notes: "Practical recipe anchor: 4 g ≈ 1¼ tsp; powder packing varies, so gram measurement remains the repeatable reference."
+      notes: "Practical recipe anchor: 4 g 1¼ tsp; powder packing varies, so gram measurement remains the repeatable reference."
     }),
     "ing-marshmallow-root-powder": withDerived({
       label: "Marshmallow root powder",
@@ -506,12 +506,12 @@
     "ing-inulin-powder": withDerived({
       label: "Chicory-root inulin powder",
       g_per_tsp: 2.5,
-      notes: "Practical product anchor: 1 tsp ≈ 2.5 g; brands and powder structure can vary."
+      notes: "Practical product anchor: 1 tsp 2.5 g; brands and powder structure can vary."
     }),
     "ing-sunflower-lecithin-powder": withDerived({
       label: "Sunflower lecithin powder",
       g_per_tsp: 2.5,
-      notes: "Practical product-label anchor: 1 tsp ≈ 2.5 g; packing and manufacturer can vary."
+      notes: "Practical product-label anchor: 1 tsp 2.5 g; packing and manufacturer can vary."
     }),
 
     /* Salts / household */
