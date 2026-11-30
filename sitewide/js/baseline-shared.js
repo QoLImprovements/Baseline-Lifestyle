@@ -4333,8 +4333,7 @@ function buildControls(recipeEl){
             const cupMin = roundedCupEstimate(gMin);
             const cupMax = roundedCupEstimate(gMax);
             const cupText = renderRange(cupMin, cupMax, 'cup');
-            const weightText = renderRange(gMin, gMax, 'g');
-            span.textContent = `≈ ${cupText} ${unitLabel('cup', cupMax)} (${weightText} g)`;
+            span.textContent = `≈ ${cupText} ${unitLabel('cup', cupMax)}`;
             return;
           }
 
