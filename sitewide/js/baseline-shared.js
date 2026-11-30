@@ -2837,7 +2837,7 @@ function parseViewStateHash(hash){
 
       if(u === 'pinch'){
         if(profile && typeof profile.g_per_pinch === 'number') return value * profile.g_per_pinch;
-        // Practical fallback: 1 pinch ≈ 1/16 tsp
+        // Practical fallback: 1 pinch 1/16 tsp
         if(profile && typeof profile.g_per_tsp === 'number') return value * (profile.g_per_tsp / 16);
         if(profile && typeof profile.g_per_tbsp === 'number') return value * (profile.g_per_tbsp / 48);
         if(profile && typeof profile.g_per_ml === 'number') return value * (MEAS.ml_per_tsp / 16) * profile.g_per_ml;
@@ -3057,7 +3057,7 @@ function parseViewStateHash(hash){
             const pinchUnits = Math.max(gMin, gMax) / profile.g_per_pinch;
             if(pinchUnits > 0 && pinchUnits <= 1.25){
               const gText = renderRange(gMin, gMax, 'g');
-              return { text: `pinch (≈ ${gText} g)` };
+              return { text: `pinch (${gText} g)` };
             }
           }
         }
@@ -3107,7 +3107,7 @@ function parseViewStateHash(hash){
         }
         if(unit === 'ml' && Math.max(scaledMin, scaledMax) > 0 && Math.max(scaledMin, scaledMax) < 1){
           const drops = renderDropsFromMl(scaledMin, scaledMax, profile);
-          const dropHint = drops ? ` (≈ ${drops.text} ${unitLabel('drop', drops.value)})` : ' (a drop)';
+          const dropHint = drops ? ` (${drops.text} ${unitLabel('drop', drops.value)})` : ' (a drop)';
           return { text: `${qtyText} ${label}${dropHint}` };
         }
 
@@ -3131,7 +3131,7 @@ function parseViewStateHash(hash){
         if(unit === 'count' && profile && typeof profile.g_per_unit === 'number'){
           const countText = renderRange(scaledMin, scaledMax, 'cup');
           const label = profile.label || 'units';
-          return { text: `${gText} g (≈ ${countText} × ${label})` };
+          return { text: `${gText} g (${countText} × ${label})` };
         }
 
         // For tiny gram amounts, add a practical kitchen cue.
@@ -3168,13 +3168,13 @@ function parseViewStateHash(hash){
         if(unit === 'count' && profile && typeof profile.ml_per_unit === 'number'){
           const countText = renderRange(scaledMin, scaledMax, 'cup');
           const label = profile.label || 'units';
-          return { text: `${mlText} ml (≈ ${countText} × ${label})` };
+          return { text: `${mlText} ml (${countText} × ${label})` };
         }
 
         // For very small liquid amounts, keep ml precision and add a practical cue.
         if(Math.max(mlMin, mlMax) > 0 && Math.max(mlMin, mlMax) < 1){
           const drops = renderDropsFromMl(mlMin, mlMax, profile);
-          const dropHint = drops ? ` (≈ ${drops.text} ${unitLabel('drop', drops.value)})` : ' (a drop)';
+          const dropHint = drops ? ` (${drops.text} ${unitLabel('drop', drops.value)})` : ' (a drop)';
           return { text: `${mlText} ml${dropHint}` };
         }
 
@@ -3208,7 +3208,7 @@ function parseViewStateHash(hash){
                 const baseOut = metricText || (unit === 'g' || unit === 'kg' ? `${renderRange(scaledMin, scaledMax, 'g')} g` : `${renderRange(mlMin, mlMax, 'ml')} ml`);
                 return { text: `${baseOut} (${drops.text} ${unitLabel('drop', drops.value)})` };
               }
-              return { text: metricText || '≈ 1 drop' };
+              return { text: metricText || '1 drop' };
             }
 
             let pick = chooseCupSpoonUnit(Math.max(mlMin, mlMax));
@@ -3253,7 +3253,7 @@ function parseViewStateHash(hash){
           const label = unitLabel(unit, Number.isFinite(scaledMax)?scaledMax:scaledMin);
           let baseText = (unit === 'count') ? qtyText : `${qtyText} ${label}`.trim();
 
-          // If we cannot convert grams to kitchen units (missing profile), approximate 1 g ≈ 1 ml to provide a bracket cue.
+          // If we cannot convert grams to kitchen units (missing profile), approximate 1 g 1 ml to provide a bracket cue.
           if(unit === 'g'){
             try{
               const approxMlMin = scaledMin;
@@ -3275,9 +3275,9 @@ function parseViewStateHash(hash){
         if(Math.max(mlMin, mlMax) > 0 && Math.max(mlMin, mlMax) < 1){
           const drops = renderDropsFromMl(mlMin, mlMax, profile);
           if(drops){
-            return { text: `≈ ${drops.text} ${unitLabel('drop', drops.value)}` };
+            return { text: `${drops.text} ${unitLabel('drop', drops.value)}` };
           }
-          return { text: '≈ 1 drop' };
+          return { text: '1 drop' };
         }
 
         // Choose a kitchen tool unit by magnitude.
@@ -4333,7 +4333,7 @@ function buildControls(recipeEl){
             const cupMin = roundedCupEstimate(gMin);
             const cupMax = roundedCupEstimate(gMax);
             const cupText = renderRange(cupMin, cupMax, 'cup');
-            span.textContent = `≈ ${cupText} ${unitLabel('cup', cupMax)}`;
+            span.textContent = `${cupText} ${unitLabel('cup', cupMax)}`;
             return;
           }
 
