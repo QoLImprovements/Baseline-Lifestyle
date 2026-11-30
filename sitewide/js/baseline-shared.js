@@ -4316,6 +4316,28 @@ function buildControls(recipeEl){
             if(ingA && ingA.dataset && ingA.dataset.ingredient) ingredientId = ingA.dataset.ingredient;
           }
           const profile = getProfile(ingredientId);
+
+          // Opt-in kitchen-first display, retaining grams as the exact scaling anchor.
+          // Intended for loosely packed ingredients where cutting size alters cup volume.
+          if(li && li.dataset && li.dataset.kitchenEstimateFromWeight === '1' &&
+              baseUnit === 'g' && (mode === 'standard' || mode === 'cups') &&
+              profile && Number.isFinite(profile.g_per_cup) && profile.g_per_cup > 0){
+            const gMin = baseMin * multiplier;
+            const gMax = (Number.isFinite(baseMax) ? baseMax : baseMin) * multiplier;
+            const roundedCupEstimate = function(g){
+              const cups = g / profile.g_per_cup;
+              // Use practical half-cups, or eighth-cups for quantities below one cup.
+              const steps = cups >= 1 ? 2 : 8;
+              return Math.max(1 / steps, Math.round(cups * steps) / steps);
+            };
+            const cupMin = roundedCupEstimate(gMin);
+            const cupMax = roundedCupEstimate(gMax);
+            const cupText = renderRange(cupMin, cupMax, 'cup');
+            const weightText = renderRange(gMin, gMax, 'g');
+            span.textContent = `≈ ${cupText} ${unitLabel('cup', cupMax)} (${weightText} g)`;
+            return;
+          }
+
           const display = computeDisplay(
             { min: baseMin, max: Number.isFinite(baseMax) ? baseMax : baseMin, unit: baseUnit },
             { multiplier, mode, profile, ingredientId }
@@ -4391,6 +4413,8 @@ function buildControls(recipeEl){
         if(typeof window.refreshRecipeComedogenic === 'function'){
           try{ window.refreshRecipeComedogenic(recipeEl); }catch(_e){}
         }
+        // Restore opt-in kitchen-first estimates when Reset returns to Standard.
+        if(q('[data-kitchen-estimate-from-weight="1"]', recipeEl)) apply();
       }
 
       if(applyBtn){
