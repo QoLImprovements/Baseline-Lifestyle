@@ -8,7 +8,7 @@ const food = fs.readFileSync('systems/baseline-food-approach/baseline-food-appro
 const index = fs.readFileSync('systems/baseline-food-approach/js/baseline-food-recipe-index.js', 'utf8');
 const registry = JSON.parse('[' + index.match(/Object\.freeze\(\[([\s\S]*?)\]\);/)[1] + ']');
 
-test('Ninja potato bake is a canonical Food recipe using the shared four-view shell', () => {
+test('Potato bake is a canonical Food recipe using the shared four-view shell', () => {
   assert.match(recipe, /class="recipe card recipe-page recipe-universal-template"/);
   assert.match(recipe, /data-recipe-slug="creamy-maris-piper-peanut-potato-bake"/);
   assert.match(recipe, /data-category="Bake"/);
@@ -26,9 +26,12 @@ test('published ingredients and BAKE instructions match the adapted recipe', () 
   assert.match(recipe, /250 ml total .*water/);
   assert.match(recipe, /10 g .*tapioca starch/);
   assert.match(recipe, /1½ tsp .*herbes de Provence/);
-  assert.match(recipe, /BAKE at 180°C/);
+  assert.match(recipe, /180°C fan/);
+  assert.match(recipe, /200°C conventional/);
   assert.match(recipe, /60–75 minutes/);
-  assert.match(recipe, /not a verified appliance-tested result/);
+  assert.match(recipe, /Cooking times are estimates/);
+  assert.match(recipe, /an oven-safe baking dish/);
+  assert.doesNotMatch(recipe, /Ninja|Foodi|PossibleCooker/i);
   assert.doesNotMatch(recipe, /data-ingredient="ing-(?:onion|garlic|soy|cornflour)"/i);
   assert.match(recipe, /no added oil, onion, garlic, milk or soya milk/);
 });
