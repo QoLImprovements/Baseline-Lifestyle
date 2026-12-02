@@ -22,7 +22,7 @@ jobs:
         run: |
           set -euo pipefail
           base='https://baselinelifestyle.org'
-          expected_css='baseline-home.css?v=HOME_PICTOGRAMS_20261202_2'
+          expected_css='baseline-home.css?v=HOME_MOBILE_UNIFORM_CARDS_20261202_1'
           html_file="${RUNNER_TEMP}/baseline-home.html"
           css_file="${RUNNER_TEMP}/baseline-home.css"
 
@@ -35,7 +35,8 @@ jobs:
                 -H 'Cache-Control: no-cache' \
                 --output "$css_file" "$base/sitewide/css/$expected_css" \
               && grep --fixed-strings --quiet "$expected_css" "$html_file" \
-              && grep --fixed-strings --quiet 'HOME-PICTOGRAMS-20261202-2' "$css_file" \
+              && grep --fixed-strings --quiet 'HOME-MOBILE-UNIFORM-CARDS-20261202' "$css_file" \
+              && grep --fixed-strings --quiet 'grid-auto-rows:minmax(min-content,1fr);' "$css_file" \
               && grep --fixed-strings --quiet -- '--home-pictogram-ink:#000000;' "$css_file" \
               && grep --fixed-strings --quiet -- '--home-pictogram-ink:#ffffff;' "$css_file"; then
               complete=1
