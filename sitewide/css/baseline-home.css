@@ -485,3 +485,12 @@ html[data-app="home"] .system-lane--fitness .pictogram-athlete{
 html[data-app="home"] .system-lane--badminton .system-pictogram svg{
   stroke-width:2.5;
 }
+/* HOME-MOBILE-UNIFORM-CARDS-20261202: All six mobile cards share the height
+   of the longest card, allowing content to wrap without fixed-height clipping. */
+@media (max-width:900px){
+  html[data-app="home"] .home-systems{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-auto-rows:minmax(min-content,1fr);
+  }
+}
