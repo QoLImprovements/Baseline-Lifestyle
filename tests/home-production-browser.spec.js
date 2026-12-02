@@ -13,7 +13,7 @@ test('live Hostinger homepage renders six visible pictograms with correct deskto
   await expect(page.locator('.system-lane')).toHaveCount(6);
 
   const stylesheet = await page.locator('link[rel="stylesheet"][href*="baseline-home.css"]').getAttribute('href');
-  expect(stylesheet).toContain('HOME_PICTOGRAMS_20261202_2');
+  expect(stylesheet).toContain('HOME_MOBILE_UNIFORM_CARDS_20261202_1');
 
   for (const viewport of [{name:'desktop',width:1440,height:900},{name:'mobile',width:390,height:844}]) {
     await page.setViewportSize({width:viewport.width,height:viewport.height});
@@ -48,6 +48,13 @@ test('live Hostinger homepage renders six visible pictograms with correct deskto
       expect(actual.stroke, viewport.name+' '+system+' SVG').toBe(colour);
       expect(actual.width).toBeGreaterThan(20);
       expect(actual.height).toBeGreaterThan(20);
+    }
+    if (viewport.width <= 900) {
+      const heights = await page.locator('.system-lane > .card').evaluateAll(cards =>
+        cards.map(card => card.getBoundingClientRect().height)
+      );
+      expect(heights).toHaveLength(6);
+      expect(Math.max(...heights) - Math.min(...heights), 'live uniform mobile card heights').toBeLessThanOrEqual(1);
     }
     const fitnessFill = await page.locator('.system-lane--fitness .pictogram-fill').evaluate(e => getComputedStyle(e).fill);
     expect(fitnessFill, viewport.name+' white runner head').toBe('rgb(255, 255, 255)');
