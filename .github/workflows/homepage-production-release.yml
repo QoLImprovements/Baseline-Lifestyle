@@ -1,0 +1,64 @@
+name: Verify homepage production release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'sitewide/css/baseline-home.css'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  homepage-production-readonly:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Verify the exact release is visible on Hostinger
+        shell: bash
+        run: |
+          set -euo pipefail
+          base='https://baselinelifestyle.org'
+          expected_css='baseline-home.css?v=HOME_PICTOGRAMS_20261202_2'
+          html_file="${RUNNER_TEMP}/baseline-home.html"
+          css_file="${RUNNER_TEMP}/baseline-home.css"
+
+          deployed=0
+          for attempt in $(seq 1 24); do
+            if curl --fail --silent --show-error --location --max-time 20 \
+                -H 'Cache-Control: no-cache' \
+                --output "$html_file" "$base/?release_check=${GITHUB_SHA}-${attempt}" \
+              && curl --fail --silent --show-error --location --max-time 20 \
+                -H 'Cache-Control: no-cache' \
+                --output "$css_file" "$base/sitewide/css/$expected_css" \
+              && grep --fixed-strings --quiet "$expected_css" "$html_file" \
+              && grep --fixed-strings --quiet 'HOME-PICTOGRAMS-20261202-2' "$css_file" \
+              && grep --fixed-strings --quiet -- '--home-pictogram-ink:#000000;' "$css_file" \
+              && grep --fixed-strings --quiet -- '--home-pictogram-ink:#ffffff;' "$css_file"; then
+              complete=1
+              for system in food massage skin fitness badminton recreation; do
+                if ! grep --fixed-strings --quiet "data-pictogram=\"$system\"" "$html_file"; then
+                  complete=0
+                  break
+                fi
+              done
+              if [ "$complete" -eq 1 ]; then
+                deployed=1
+                break
+              fi
+            fi
+            echo "Attempt ${attempt}/24: homepage release not yet visible on production"
+            if [ "$attempt" -lt 24 ]; then sleep 20; fi
+          done
+
+          if [ "$deployed" -ne 1 ]; then
+            echo "::error::The exact homepage SVG and colour release is not visible on Hostinger. Confirm deployment of main and inspect Hostinger deployment logs."
+            exit 1
+          fi
+
+          echo "Verified production index, all six SVG identifiers, versioned CSS and explicit black/white artwork rules."
+          echo "Production response headers:"
+          curl --fail --silent --show-error --location --head "$base/" | grep -iE '^(HTTP/|cache-control:|x-litespeed-cache-control:|content-type:)' || true
+          curl --fail --silent --show-error --location --head "$base/sitewide/css/$expected_css" | grep -iE '^(HTTP/|cache-control:|x-litespeed-cache-control:|content-type:)' || true
