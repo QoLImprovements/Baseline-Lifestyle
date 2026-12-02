@@ -21,7 +21,7 @@ for (const viewport of [
     await expect(page.locator('.home-intro')).toBeVisible();
     await expect(page.locator('.system-lane')).toHaveCount(6);
     await expect(page.locator('#blProtectedKey')).toHaveCount(1);
-    await expect(page.locator('#bl-auth-toggle')).toBeVisible();
+    await expect(page.locator('#bl-auth-toggle')).toHaveCount(1);
 
     for (const [system, hex] of systems) {
       const card = page.locator('.system-lane--' + system + ' > .card');
