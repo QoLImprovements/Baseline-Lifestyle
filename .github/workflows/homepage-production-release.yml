@@ -6,6 +6,7 @@ on:
     paths:
       - 'index.html'
       - 'sitewide/css/baseline-home.css'
+      - '.github/workflows/homepage-production-release.yml'
   workflow_dispatch:
 
 permissions:
@@ -62,3 +63,17 @@ jobs:
           echo "Production response headers:"
           curl --fail --silent --show-error --location --head "$base/" | grep -iE '^(HTTP/|cache-control:|x-litespeed-cache-control:|content-type:)' || true
           curl --fail --silent --show-error --location --head "$base/sitewide/css/$expected_css" | grep -iE '^(HTTP/|cache-control:|x-litespeed-cache-control:|content-type:)' || true
+
+  homepage-live-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verify desktop and mobile colours, layout and console on Hostinger
+        run: npx playwright test tests/home-production-browser.spec.js --workers=1 --reporter=line
