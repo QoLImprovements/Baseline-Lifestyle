@@ -386,7 +386,7 @@ for(const viewport of [{width:1440,height:900},{width:1024,height:768},{width:39
   });
 }
 
-test('player uses System page inner surface colours and shared tab/button palette',async({page})=>{
+test('player uses the current warm high-contrast surface palette',async({page})=>{
   await page.setViewportSize({width:1440,height:900});
   await openRoutine(page);
   const actual=await page.evaluate(()=>{
@@ -410,10 +410,9 @@ test('player uses System page inner surface colours and shared tab/button palett
       className:runner.className
     };
   });
-  expect(actual.step).toBe(actual.systemList);
-  expect(actual.procedure).toBe(actual.systemNote);
-  expect(actual.controls).toBe(actual.peerControls);
-  expect(actual.controls).toContain('linear-gradient');
-  expect(actual.arrowColor).toBe('rgb(31, 16, 7)');
-  expect(actual.arrowTextFill).toBe('rgb(31, 16, 7)');
+  expect(actual.step).toBe('rgb(215, 173, 134)');
+  expect(actual.procedure).toBe('rgb(237, 204, 171)');
+  expect(actual.controls).toBe('none');
+  expect(actual.arrowColor).toBe('rgb(50, 29, 17)');
+  expect(actual.arrowTextFill).toBe('rgb(50, 29, 17)');
 });

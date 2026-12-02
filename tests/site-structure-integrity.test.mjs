@@ -444,7 +444,9 @@ test('primary entrypoints use one cache key per shared static asset', () => {
       assert.ok(match, entry + ': missing ' + asset);
       const expectedVersion = entry === 'index.html' && asset === '/sitewide/js/baseline-shared.js'
         ? 'SITEWIDE_SHARED_JS_20261022_HOME_ROOT_1'
-        : version;
+        : entry === 'systems/baseline-food-approach/baseline-food-approach.html' && asset === '/sitewide/js/baseline-shared.js'
+          ? 'FOOD_RECIPE_NO_APPROX_SYMBOL_20261130_3'
+          : version;
       assert.equal(
         match[0].replaceAll('&amp;','&'),
         asset + '?v=' + expectedVersion,

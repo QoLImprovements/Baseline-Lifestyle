@@ -127,7 +127,7 @@ test('terminology is consistent and labels are legible',()=>{
     assert.doesNotMatch(cue[2],/\bpalmar\b/i);
     assert.ok(!cue[2].endsWith(' '+cue[1]), 'category must not repeat in technique');
   }
-  assert.match(html,/id="massageRoutinePlanValue"/);
+  assert.match(html,/id="massageRoutineSelect"/);
   assert.match(css,/\.routine-select-display\{/);
   assert.match(css,/overflow-wrap:anywhere/);
 });
@@ -441,7 +441,7 @@ test('Massage Routines and System use identical full grid-width cards on desktop
   assert.match(fix,/\.massage-routines-card\{[\s\S]*?justify-self:stretch/);
   assert.match(fix,/\.massage-routines-card\{[\s\S]*?margin:0!important/);
   assert.doesNotMatch(fix,/width:auto!important/);
-  assert.match(html,/baseline-massage\.css\?v=MASSAGE_SYSTEM_COHERENCE_20261120_17/);
+  assert.match(html,/baseline-massage\.css\?v=MASSAGE_ROUTINE_CONTRAST_20261120_18/);
   assert.match(html,/class="card system-card"/);
   assert.match(html,/class="card massage-routines-card"/);
 });
