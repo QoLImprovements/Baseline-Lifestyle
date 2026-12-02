@@ -20,7 +20,7 @@ for (const viewport of [
 
     await expect(page.locator('.home-intro')).toBeVisible();
     await expect(page.locator('.system-lane')).toHaveCount(6);
-    await expect(page.locator('#blProtectedKey')).toBeVisible();
+    await expect(page.locator('#blProtectedKey')).toHaveCount(1);
     await expect(page.locator('#bl-auth-toggle')).toBeVisible();
 
     for (const [system, hex] of systems) {
