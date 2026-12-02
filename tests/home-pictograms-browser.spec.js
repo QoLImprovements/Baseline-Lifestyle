@@ -18,7 +18,7 @@ for (const viewport of [
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
-    await expect(page.locator('.home-intro')).toBeVisible();
+    await expect(page.locator('.home-intro')).toHaveCount(0);
     await expect(page.locator('.system-lane')).toHaveCount(6);
     await expect(page.locator('#blProtectedKey')).toHaveCount(1);
     await expect(page.locator('#bl-auth-toggle')).toHaveCount(1);
@@ -51,6 +51,22 @@ for (const viewport of [
       expect(visual.width).toBeGreaterThan(20);
       expect(visual.height).toBeGreaterThan(20);
       expect(visual.background).toContain('linear-gradient');
+    }
+
+    if (viewport.width <= 900) {
+      const sizes = await page.locator('.system-lane > .card').evaluateAll(cards =>
+        cards.map(card => ({
+          height: card.getBoundingClientRect().height,
+          scrollHeight: card.scrollHeight,
+          clientHeight: card.clientHeight
+        }))
+      );
+      expect(sizes).toHaveLength(6);
+      const heights = sizes.map(size => size.height);
+      expect(Math.max(...heights) - Math.min(...heights), viewport.name + ' uniform system card heights').toBeLessThanOrEqual(1);
+      for (const size of sizes) {
+        expect(size.scrollHeight, viewport.name + ' full description visible').toBeLessThanOrEqual(size.clientHeight + 1);
+      }
     }
 
     const runnerHead = page.locator('.system-lane--fitness .pictogram-fill');
