@@ -269,7 +269,7 @@ test('primary entry pages use one version key per static CSS and JavaScript asse
   }
 
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(home, /baseline-home\.css\?v=HOME_FULL_WIDTH_STACK_20261022_2/);
+  assert.match(home, /baseline-home\.css\?v=HOME_FRAMED_WAYFINDING_20261202_1/);
 });
 
 test('Baseline Personal Care is the visible system name while the existing route stays compatible', () => {
