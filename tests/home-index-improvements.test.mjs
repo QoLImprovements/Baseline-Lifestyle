@@ -28,3 +28,32 @@ test('noncritical scripts are deferred in dependency order', () => {
  for(const route of ['index.html','systems/baseline-food-approach/baseline-food-approach.html']) assert.ok((read(route).match(/<script defer src="/g)||[]).length>=5);
  assert.match(read('systems/baseline-fitness/baseline-fitness.html'),/<script defer="defer" src="/);
 });
+
+
+test('homepage icons use six distinct, recognisable SVGs and explicit high-contrast colours', () => {
+ const html = read('index.html'), css = read('sitewide/css/baseline-home.css');
+ const matches = [...html.matchAll(/<section class="system-lane system-lane--([a-z]+)"[\s\S]*?<span class="system-pictogram" aria-hidden="true">([\s\S]*?)<\/span>/g)];
+ assert.equal(matches.length, 6);
+ const expected = ['food','massage','skin','fitness','badminton','recreation'];
+ assert.deepEqual(matches.map(m => m[1]), expected);
+ for (const [,name,svg] of matches) {
+  assert.match(svg, new RegExp('data-pictogram="' + name + '"'));
+  assert.match(svg, /viewBox="0 0 64 64"/);
+  assert.match(svg, /<path /);
+ }
+ assert.match(matches[0][2], /<ellipse /); // food bowl and spoon
+ assert.match(matches[1][2], /<circle /); // client between two massage hands
+ assert.match(matches[2][2], /<rect /); // personal-care pump bottle
+ assert.match(matches[3][2], /pictogram-athlete/); // runner
+ assert.match(matches[4][2], /M26 46h12v7/); // moulded nylon skirt with cork
+ assert.match(matches[5][2], /a7 7/); // geometric puzzle knobs
+ for (const lane of expected) {
+  assert.match(css, new RegExp('\\.system-lane--' + lane + ' > \\.card'));
+ }
+ assert.match(css, /--home-pictogram-ink:#000000;/);
+ assert.match(css, /--home-pictogram-ink:#ffffff;/);
+ assert.match(css, /border-color:var\(--home-pictogram-ink\)/);
+ assert.match(css, /stroke:var\(--home-pictogram-ink\)/);
+ assert.match(css, /HOME-PICTOGRAMS-20261202-2/);
+ assert.match(html, /baseline-home\.css\?v=HOME_PICTOGRAMS_20261202_2/);
+});
