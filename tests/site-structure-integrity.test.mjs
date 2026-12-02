@@ -269,7 +269,7 @@ test('primary entry pages use one version key per static CSS and JavaScript asse
   }
 
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(home, /baseline-home\.css\?v=HOME_FULL_WIDTH_STACK_20261022_2/);
+  assert.match(home, /baseline-home\.css\?v=HOME_FRAMED_WAYFINDING_20261202_1/);
 });
 
 test('Baseline Personal Care is the visible system name while the existing route stays compatible', () => {
@@ -444,7 +444,9 @@ test('primary entrypoints use one cache key per shared static asset', () => {
       assert.ok(match, entry + ': missing ' + asset);
       const expectedVersion = entry === 'index.html' && asset === '/sitewide/js/baseline-shared.js'
         ? 'SITEWIDE_SHARED_JS_20261022_HOME_ROOT_1'
-        : version;
+        : entry === 'systems/baseline-food-approach/baseline-food-approach.html' && asset === '/sitewide/js/baseline-shared.js'
+          ? 'FOOD_RECIPE_NO_APPROX_SYMBOL_20261130_3'
+          : version;
       assert.equal(
         match[0].replaceAll('&amp;','&'),
         asset + '?v=' + expectedVersion,

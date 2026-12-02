@@ -409,3 +409,43 @@ body[data-app="home"] .wrap{
 @media (prefers-reduced-motion:reduce){
   *{ animation:none !important; transition:none !important; }
 }
+
+/* HOME-FRAMED-WAYFINDING-20261202: retain the original six mirrored card gradients. */
+html[data-app="home"] .bl-scroll{background:linear-gradient(90deg,#252527 0%,#3c3c40 24%,#58585e 50%,#3c3c40 76%,#252527 100%);}
+html[data-app="home"] .wrap{display:flex;flex-direction:column;}
+html[data-app="home"] .home-intro{flex:0 0 auto;margin:0;padding:13px 24px 3px;color:#f4f1ec;text-align:center;font-size:clamp(14px,1.15vw,17px);line-height:1.4;}
+html[data-app="home"] .home-systems{flex:1 1 auto;min-height:calc(100svh - var(--top-header-h,104px) - 48px);gap:clamp(9px,1.1vh,14px);padding:12px clamp(13px,2.8vw,38px) 20px;}
+html[data-app="home"] .system-lane{min-height:92px;}
+html[data-app="home"] .system-lane + .system-lane{border-top:0;}
+html[data-app="home"] .system-lane > .card{min-height:90px;padding:12px clamp(15px,2.1vw,30px);border:2px solid #a9a9ae;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(32,32,35,.55),0 4px 14px rgba(0,0,0,.28);transition:box-shadow .14s ease,filter .14s ease;}
+html[data-app="home"] .system-lane > .card:hover{filter:brightness(1.08);}
+html[data-app="home"] .system-lane > .card:focus-visible{outline:3px solid #fff9d1;outline-offset:2px;box-shadow:0 0 0 2px #29292d,0 4px 14px rgba(0,0,0,.3);}
+html[data-app="home"] .card-shell{width:min(100%,1320px);display:grid;grid-template-columns:52px max-content auto minmax(0,1fr);align-items:center;justify-content:center;column-gap:13px;row-gap:3px;text-align:left;}
+html[data-app="home"] .system-pictogram{width:52px;height:52px;display:grid;place-items:center;border:2px solid currentColor;border-radius:12px;background:rgba(0,0,0,.15);flex-shrink:0;}
+html[data-app="home"] .system-pictogram svg{width:39px;height:39px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}
+html[data-app="home"] .system-separator{margin:0 1px;}
+html[data-app="home"] #blProtectedKey{width:auto;min-width:54px;padding:0 14px;gap:9px;white-space:nowrap;}
+html[data-app="home"] .bl-protected-label{font:600 13px/1.2 system-ui,sans-serif;letter-spacing:.012em;}
+@media(max-width:1200px){
+ html[data-app="home"] .card-shell{grid-template-columns:48px minmax(0,1fr);justify-content:stretch;column-gap:12px;}
+ html[data-app="home"] .system-pictogram{grid-row:1 / 3;width:48px;height:48px;}
+ html[data-app="home"] .system-pictogram svg{width:36px;height:36px;}
+ html[data-app="home"] .system-lane > .card h2{grid-column:2;align-self:end;}
+ html[data-app="home"] .system-lane > .card p{grid-column:2;align-self:start;}
+ html[data-app="home"] .system-separator{display:none;}
+}
+@media(max-width:900px){
+ html[data-app="home"] .home-systems{min-height:0;gap:10px;padding:12px 14px 20px;}
+ html[data-app="home"] .system-lane{flex:0 0 auto;min-height:0;}
+ html[data-app="home"] .system-lane > .card{min-height:102px;}
+ html[data-app="home"] .home-intro{padding:13px 16px 2px;}
+ html[data-app="home"] .bl-protected-label{display:none;}
+ html[data-app="home"] #blProtectedKey{width:44px;min-width:44px;padding:0;}
+}
+@media(max-width:620px){
+ html[data-app="home"] .bl-top-header{grid-template-columns:44px minmax(0,1fr) 44px;grid-template-areas:"key title controls";}
+ html[data-app="home"] .domain{font-size:clamp(19px,5.1vw,31px);white-space:normal;}
+ html[data-app="home"] .system-lane > .card{padding:13px 14px;}
+ html[data-app="home"] .system-lane > .card h2{font-size:clamp(18px,5vw,23px);}
+ html[data-app="home"] .system-lane > .card p{font-size:clamp(14px,3.9vw,17px);line-height:1.3;}
+}

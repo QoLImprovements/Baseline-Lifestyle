@@ -16,6 +16,7 @@ These Markdown rules are a human reference point, not live runtime config.
 <meta content="0" http-equiv="Expires"/>
 <title>BaselineLifestyle</title>
 <meta name="theme-color" content="#2b2a27"/>
+<link rel="icon" type="image/x-icon" href="/favicon.ico"/>
 <style>html[data-app="home"],body[data-app="home"]{margin:0;min-height:100%;color:#f4efe7;background:#2b2a27;}</style>
 <link rel="canonical" href="https://baselinelifestyle.org/">
 <meta property="og:type" content="website">
@@ -24,7 +25,7 @@ These Markdown rules are a human reference point, not live runtime config.
 <meta property="og:url" content="https://baselinelifestyle.org/">
 <link href="/sitewide/css/baseline-themes.css?v=SITEWIDE_THEMES_CSS_20261022_2" rel="stylesheet"/>
 <link href="/sitewide/css/baseline-sitewide.css?v=SITEWIDE_RECREATION_PALETTE_CLEANUP_20261024_1" rel="stylesheet"/>
-<link href="/sitewide/css/baseline-home.css?v=HOME_FULL_WIDTH_STACK_20261022_2" rel="stylesheet"/>
+<link href="/sitewide/css/baseline-home.css?v=HOME_FRAMED_WAYFINDING_20261202_1" rel="stylesheet"/>
 <link href="/sitewide/css/baseline-protected-access.css?v=PROTECTED_ACCESS_CSS_20261021_1" rel="stylesheet" data-protected-access-style="true"/>
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=PROTECTED_KEY_CSS_20261021_1" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=SITEWIDE_UI_FIXES_20261021_1" rel="stylesheet" data-baseline-ui-fixes="true"/>
@@ -49,14 +50,16 @@ These Markdown rules are a human reference point, not live runtime config.
   <div class="bl-top-header-title" role="heading" aria-level="1">
     <div class="domain" id="domainText">Baseline Lifestyle</div>
   </div>
-  <button id="blProtectedKey" class="bl-protected-key" type="button" aria-haspopup="dialog" aria-controls="blProtectedAccessOverlay" aria-expanded="false" aria-label="Open protected sections" title="Protected sections"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4.2"></circle><path d="M12.2 12H22M18 12v3M15 12v2"></path></svg></button><div class="bl-homebar-right" aria-label="Site controls"><button id="bl-auth-toggle" class="bl-mini-btn" type="button" aria-label="Account" aria-expanded="false"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M12 12.2a4.4 4.4 0 1 0 0-8.8 4.4 4.4 0 0 0 0 8.8z"></path><path d="M4.8 21a7.2 7.2 0 0 1 14.4 0H4.8z"></path></svg></span><span class="bl-btn-label">Account</span></button></div>
+  <button id="blProtectedKey" class="bl-protected-key" type="button" aria-haspopup="dialog" aria-controls="blProtectedAccessOverlay" aria-expanded="false" aria-label="Open protected sections" title="Protected sections"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4.2"></circle><path d="M12.2 12H22M18 12v3M15 12v2"></path></svg><span class="bl-protected-label">Protected sections</span></button><div class="bl-homebar-right" aria-label="Site controls"><button id="bl-auth-toggle" class="bl-mini-btn" type="button" aria-label="Account" aria-expanded="false"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M12 12.2a4.4 4.4 0 1 0 0-8.8 4.4 4.4 0 0 0 0 8.8z"></path><path d="M4.8 21a7.2 7.2 0 0 1 14.4 0H4.8z"></path></svg></span><span class="bl-btn-label">Account</span></button></div>
 </div>
 
 <div class="bl-scroll" id="homeScroll"><div class="wrap">
+  <p class="home-intro">Practical tools for nutrition, personal care, movement, recovery and recreation.</p>
   <main class="home-systems" aria-label="Baseline Lifestyle systems">
     <section class="system-lane system-lane--food" aria-label="Baseline Food Approach">
       <a aria-label="Open Baseline Food Approach" class="card card--food" href="/baseline-food-approach/system">
         <div class="card-shell">
+          <span class="system-pictogram" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><path d="M10 36h44c-1 12-9 18-22 18S11 48 10 36Z M15 57h34 M32 36V17 M32 26c-9 0-13-5-13-12 9 0 13 5 13 12Z M33 21c0-8 5-12 13-13 0 9-5 13-13 13Z"/></svg></span>
           <h2>Baseline Food Approach</h2>
           <span class="system-separator" aria-hidden="true">-</span>
           <p>Vegan &amp; gluten-free food system focused on health and wellbeing.</p>
@@ -67,6 +70,7 @@ These Markdown rules are a human reference point, not live runtime config.
     <section class="system-lane system-lane--massage" aria-label="Baseline Massage">
       <a aria-label="Open Baseline Massage" class="card card--massage" href="/baseline-massage/system">
         <div class="card-shell">
+          <span class="system-pictogram" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><path d="M7 43c7-10 12-12 18-9l7 5 7-5c6-3 11-1 18 9 M9 44c9 10 16 14 23 14s14-4 23-14 M12 23l7-7 M21 24l8-12 M51 23l-7-7 M43 24l-8-12 M8 35c7-6 14-7 20-2 M56 35c-7-6-14-7-20-2"/></svg></span>
           <h2>Baseline Massage</h2>
           <span class="system-separator" aria-hidden="true">-</span>
           <p>Grounded bodywork for muscular tension, recovery, comfort, and regulation.</p>
@@ -77,6 +81,7 @@ These Markdown rules are a human reference point, not live runtime config.
     <section class="system-lane system-lane--skin" aria-label="Baseline Personal Care">
       <a aria-label="Open Baseline Personal Care" class="card card--skin" href="/baseline-natural-skincare/system">
         <div class="card-shell">
+          <span class="system-pictogram" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><path d="M25 10h15 M27 15h11v8H27z M25 23h15l4 9v21H21V32l4-9Z M31 41c0-7 5-11 12-11-1 8-5 12-12 11Z M31 41c-1-7-6-10-11-10 M31 41l-4 8"/></svg></span>
           <h2>Baseline Personal Care</h2>
           <span class="system-separator" aria-hidden="true">-</span>
           <p>Natural products and recipes for the body and appearance.</p>
@@ -87,6 +92,7 @@ These Markdown rules are a human reference point, not live runtime config.
     <section class="system-lane system-lane--fitness" aria-label="Baseline Fitness">
       <a aria-label="Open Baseline Fitness" class="card card--fitness" href="/baseline-fitness/system">
         <div class="card-shell">
+          <span class="system-pictogram" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><circle cx="38" cy="10" r="5"/><path d="m32 21-10 10 12 7 10-11 M32 21l10 6 11-1 M22 31 10 40 M34 38l-7 15-16 2 M34 38l12 10 10 3 M40 22l-6-6"/></svg></span>
           <h2>Baseline Fitness</h2>
           <span class="system-separator" aria-hidden="true">-</span>
           <p>Structured physical training covering calisthenics, cardio, flexibility and sport.</p>
@@ -97,6 +103,7 @@ These Markdown rules are a human reference point, not live runtime config.
     <section class="system-lane system-lane--badminton" aria-label="Baseline Badminton Session">
       <a aria-label="Open Baseline Badminton Session" class="card card--badminton" href="/baseline-badminton-session/system">
         <div class="card-shell">
+          <span class="system-pictogram" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><path d="M26 12c0-7 12-7 12 0v6H26z M26 18 11 52h42L38 18 M19 52h26 M29 19 22 51 M35 19l7 32 M32 19v32 M26 18h12 M15 42h34 M19 33h26"/></svg></span>
           <h2>Baseline Badminton Session</h2>
           <span class="system-separator" aria-hidden="true">-</span>
           <p>Organised play with generated matchups and alterations prioritising balanced competition.</p>
@@ -107,6 +114,7 @@ These Markdown rules are a human reference point, not live runtime config.
     <section class="system-lane system-lane--recreation" aria-label="Baseline Recreation">
       <a aria-label="Open Baseline Recreation" class="card card--recreation" href="/baseline-recreation/system">
         <div class="card-shell">
+          <span class="system-pictogram" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><path d="M8 9h17c-3 7 1 12 7 12s10-5 7-12h17v17c-7-3-12 1-12 7s5 10 12 7v16H39c3-7-1-12-7-12s-10 5-7 12H8V40c7 3 12-1 12-7s-5-10-12-7V9Z"/></svg></span>
           <h2>Baseline Recreation</h2>
           <span class="system-separator" aria-hidden="true">-</span>
           <p>Dedicated space for restoration, cognitive challenge and linked progression.</p>
@@ -130,6 +138,6 @@ These Markdown rules are a human reference point, not live runtime config.
   window.addEventListener('load', syncTopHeaderHeight);
 })();
 </script>
-<script src="/sitewide/js/baseline-protected-access.js?v=SAVED_DATA_REVISION_CLIENT_20260823_1"></script>
-<script src="/sitewide/js/baseline-api.js?v=SITEWIDE_API_JS_20261021_1"></script><script src="/sitewide/js/baseline-store.js?v=SITEWIDE_STORE_BOUNDARY_20260802_1"></script><script src="/sitewide/js/baseline-auth.js?v=SITEWIDE_AUTH_JS_20261021_1"></script><script src="/sitewide/js/baseline-shared.js?v=SITEWIDE_SHARED_JS_20261022_HOME_ROOT_1"></script>
+<script defer src="/sitewide/js/baseline-protected-access.js?v=SAVED_DATA_REVISION_CLIENT_20260823_1"></script>
+<script defer src="/sitewide/js/baseline-api.js?v=SITEWIDE_API_JS_20261021_1"></script><script defer src="/sitewide/js/baseline-store.js?v=SITEWIDE_STORE_BOUNDARY_20260802_1"></script><script defer src="/sitewide/js/baseline-auth.js?v=SITEWIDE_AUTH_JS_20261021_1"></script><script defer src="/sitewide/js/baseline-shared.js?v=SITEWIDE_SHARED_JS_20261022_HOME_ROOT_1"></script>
 </body></html>

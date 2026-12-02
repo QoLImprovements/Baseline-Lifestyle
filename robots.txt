@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /sitewide/api/
+Disallow: /systems/*/api/
+Disallow: /baseline-psychology/
+Disallow: /charity-shop/
+Sitemap: https://baselinelifestyle.org/sitemap.xml
