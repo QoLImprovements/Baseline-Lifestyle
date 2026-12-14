@@ -1900,6 +1900,9 @@ function parseViewStateHash(hash){
         document.documentElement.removeAttribute('data-initial-recipe-slug');
         document.documentElement.removeAttribute('data-initial-recipe-view');
       }catch(_e){}
+      // The initial route guard can hide ingredient rows while tools initialise.
+      // Refresh first-use amounts once the focused recipe is actually visible.
+      if(typeof liveCard.__baselineRefreshMethodAmounts === 'function') liveCard.__baselineRefreshMethodAmounts();
       // Keep existing back links/buttons available; no extra banner is injected.
 
       if(!opts.silentHistory){
@@ -3405,6 +3408,12 @@ function parseViewStateHash(hash){
       // and some DOM is constructed lazily (e.g., scale-by-ingredient blocks).
       ensureIngredientIdsOnLis(recipeEl);
 
+      // Authored amount spans (including alternatives) need the same reset
+      // anchor as runtime-wrapped amounts. Capture it before any scaling.
+      qsa('.amt[data-base-min]:not([data-base-display])', recipeEl).forEach(span=>{
+        span.dataset.baseDisplay=span.textContent.trim();
+      });
+
       qsa('ul li', recipeEl).forEach(li=>{
         // Skip if already has an .amt span or if this is a thickness-swap-driven line
         if(q('.amt', li)) return;
@@ -4307,6 +4316,7 @@ function buildControls(recipeEl){
         const multiplier = clamp(raw, 0.01, Infinity);
         try{ if(raw !== multiplier) multInput.value = String(multiplier); }catch(_e){}
         const mode = measSelect.value || 'standard';
+        if(typeof recipeEl.__baselineSyncUniversalRecipeMeta === 'function') recipeEl.__baselineSyncUniversalRecipeMeta();
 
         qsa('.amt', recipeEl).forEach(span=>{
           const baseMin = parseFloat(span.dataset.baseMin);
@@ -4392,6 +4402,7 @@ function buildControls(recipeEl){
       function reset(){
         try{ if(recipeEl && recipeEl.dataset) delete recipeEl.dataset.scaleSummary; }catch(_e){}
         multInput.value = '1';
+        if(typeof recipeEl.__baselineSyncUniversalRecipeMeta === 'function') recipeEl.__baselineSyncUniversalRecipeMeta();
         measSelect.value = 'standard';
         if(thickSlider){
           thickSlider.value = '1';
@@ -5509,6 +5520,7 @@ function buildControls(recipeEl){
         metaRow.classList.remove('recipe-view-hidden');
         tabs.classList.remove('recipe-view-hidden');
         viewbar.classList.remove('recipe-view-hidden');
+        if(adjustmentsAvailable && typeof recipeEl.__baselineRefreshMethodAmounts === 'function') recipeEl.__baselineRefreshMethodAmounts();
 
         // Recipe subview is route state, not transient DOM state. User clicks
         // push a history entry; restoration/programmatic sync may replace one.
