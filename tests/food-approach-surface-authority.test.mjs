@@ -108,7 +108,7 @@ test('Food Diet Log persistence remains server-authoritative', () => {
 
 test('canonical Food ingredient files own detailed records', () => {
   const files = fs.readdirSync(ingredientDir).filter((entry) => entry.endsWith('.html'));
-  assert.equal(files.length, 47);
+  assert.equal(files.length, 48);
   assert.match(foodHtml, /class="lib ingredient-index"/);
   assert.doesNotMatch(foodHtml, /<div class="card" id="ing-apple">/);
 
@@ -159,4 +159,27 @@ test('Food card colour has one authority and cannot split into competing yellow 
   assert.match(sitewideCss, /--bl-surface-recipe-card-solid:\s*var\(--food-surface-card\)/);
   assert.match(sitewideCss, /--bl-surface-panel-solid:\s*var\(--food-surface-panel\)/);
   assert.doesNotMatch(sitewideCss, /#f5b84a|#ffc04d/i);
+});
+
+
+test('Almond–Flax Pizza Base testing formulation keeps recipe totals and ingredient links coherent', () => {
+  const recipe = read('systems/baseline-food-approach/recipes/raw-40-c-almond-flax-pizza-base.html');
+  const title = 'Almond–Flax Pizza Base (Testing)';
+  assert.ok(recipe.includes('<h3>'+title+'</h3>'));
+  assert.ok(recipeIndex.includes('"title": "'+title+'"'));
+  assert.ok(foodHtml.includes('>'+title+'</a>'));
+  const expected = {"ing-almonds":64.5,"ing-almond-butter":40,"ing-tomatoes":50,"ing-flaxseed":10,"ing-guar-gum":1.5,"ing-lemon":20,"ing-nutritional-yeast":10,"ing-parsley":1,"ing-basil":1,"ing-sea-salt":2};
+  const amounts = Object.fromEntries(Array.from(recipe.matchAll(/data-base-min="([\d.]+)" data-base-max="([\d.]+)" data-base-unit="g" data-ingredient="([^"]+)"/g), ([, min, max, id]) => {
+    assert.equal(min, max);
+    return [id, Number(min)];
+  }));
+  assert.deepEqual(amounts, expected);
+  assert.equal(Object.values(amounts).reduce((sum, amount) => sum + amount, 0), 200);
+  assert.match(recipe, /45°C for 10 hours/);
+  assert.match(recipe, /turning after <strong>5 hours/);
+  assert.match(recipe, /not validated for microbiological safety/);
+  assert.match(foodHtml, /id="ing-guar-gum"/);
+  const profiles = read('sitewide/js/baseline-ingredient-profiles.js');
+  assert.match(profiles, /const FOOD = \{[\s\S]*?"ing-guar-gum": withDerived/);
+  assert.match(read('systems/baseline-food-approach/ingredients/guar-gum.html'), /id="ing-guar-gum"/);
 });
