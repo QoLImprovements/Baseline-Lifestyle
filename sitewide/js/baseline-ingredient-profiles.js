@@ -86,9 +86,14 @@
   const FOOD = {
     /* Pantry + powders */
     "ing-almonds": withDerived({
-      label: "Almonds (whole)",
-      g_per_cup: 140,
-      notes: "Approx. 1 metric cup whole almonds 140 g."
+      label: "Ground almonds",
+      g_per_cup: 100,
+      notes: "Ground almond flour: 96 g per US cup (King Arthur Baking weight chart), approximately 100 g per metric cup; grind and packing vary. Weigh for repeatability."
+    }),
+    "ing-guar-gum": withDerived({
+      label: "Food-grade guar gum powder",
+      g_per_tsp: 3.0,
+      notes: "Practical level-spoon anchor: 1 tsp 3.0 g. Prefer precise gram measurements."
     }),
     "ing-flaxseed": withDerived({
       label: "Ground flaxseed",

@@ -8,18 +8,20 @@
   {
     "id": "r1",
     "slug": "raw-40-c-almond-flax-pizza-base",
-    "title": "Raw 40°C Almond–Flax Pizza Base",
+    "title": "Almond–Flax Pizza Base (Testing)",
     "category": "Dehydrator",
     "href": "/baseline-food-approach/recipes/raw-40-c-almond-flax-pizza-base",
     "ingredients": [
       "ing-almonds",
-      "ing-water",
+      "ing-almond-butter",
+      "ing-tomatoes",
       "ing-flaxseed",
+      "ing-guar-gum",
+      "ing-lemon",
       "ing-nutritional-yeast",
       "ing-parsley",
       "ing-basil",
-      "ing-sea-salt",
-      "ing-lemon"
+      "ing-sea-salt"
     ]
   },
   {
