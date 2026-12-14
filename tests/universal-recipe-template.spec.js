@@ -978,3 +978,48 @@ test('Open recipe ingredient tooltips render above subsequent cooking method con
   await method.getByRole('button',{name:'Soup Maker',exact:true}).click();
   await expect(card.locator('#r8-method-soup-maker')).toBeVisible();
 });
+
+
+test('Recipe method stays selected on refresh and history navigation', async ({ page }) => {
+  const route = '/baseline-food-approach/recipes/sweet-potato-and-bell-pepper-sauce';
+  await page.goto(route);
+  const card = page.locator('#r8');
+  const soup = card.getByRole('button', {name:'Soup Maker', exact:true});
+  const hob = card.getByRole('button', {name:'Hob', exact:true});
+  const soupSteps = card.locator('#r8-method-soup-maker');
+  const hobSteps = card.locator('#r8-method-hob');
+  await expect(hob).toHaveAttribute('aria-pressed','true');
+
+  await soup.click();
+  await expect(page).toHaveURL(/\?method=soup-maker$/);
+  await page.reload();
+  await expect(soup).toHaveAttribute('aria-pressed','true');
+  await expect(soupSteps).toBeVisible();
+  await expect(hobSteps).toBeHidden();
+  await expect(card.locator('.print-summary')).toContainText('Method: Soup Maker');
+
+  await card.locator('[data-recipe-subtab="show-all"]').click();
+  await expect(page).toHaveURL(/\?view=show-all&method=soup-maker$/);
+  await page.reload();
+  await expect(soupSteps).toBeVisible();
+  await expect(hobSteps).toBeHidden();
+
+  await hob.click();
+  await expect(page).toHaveURL(/\?view=show-all&method=hob$/);
+  await page.reload();
+  await expect(hob).toHaveAttribute('aria-pressed','true');
+  await expect(hobSteps).toBeVisible();
+  await expect(soupSteps).toBeHidden();
+
+  await page.goBack();
+  await expect(soup).toHaveAttribute('aria-pressed','true');
+  await expect(soupSteps).toBeVisible();
+  await page.goForward();
+  await expect(hob).toHaveAttribute('aria-pressed','true');
+  await expect(hobSteps).toBeVisible();
+
+  await page.goto(route);
+  await expect(hob).toHaveAttribute('aria-pressed','true');
+  await expect(soupSteps).toBeHidden();
+  expect(new URL(page.url()).searchParams.has('method')).toBe(false);
+});

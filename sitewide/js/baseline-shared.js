@@ -1148,6 +1148,7 @@
       if(!id) return null;
       let recipeView = 'standard';
       let recipeVariant = '';
+      let recipeMethod = '';
       try{
         const params = new URLSearchParams(location.search || '');
         const requestedView = String(params.get('view') || '').trim();
@@ -1156,8 +1157,9 @@
           : '';
         recipeView = normalizeRecipeSubView(requestedView || firstPaintView);
         recipeVariant = String(params.get('variant') || '').trim();
+        recipeMethod = String(params.get('method') || '').trim();
       }catch(_e){}
-      return { kind:'recipe', recipeId:id, recipeView:recipeView, recipeVariant:recipeVariant, raw:path };
+      return { kind:'recipe', recipeId:id, recipeView:recipeView, recipeVariant:recipeVariant, recipeMethod:recipeMethod, raw:path };
     }catch(_e){ return null; }
   }
 
@@ -1329,6 +1331,7 @@
       const params = new URLSearchParams();
       if(recipeView !== 'standard') params.set('view', recipeView);
       if(recipeVariant) params.set('variant', recipeVariant);
+      if(state.recipeMethod) params.set('method', String(state.recipeMethod).trim());
       const query = params.toString();
       return query ? (base + '?' + query) : base;
     }
@@ -1913,6 +1916,7 @@ function parseViewStateHash(hash){
         const nextState = { kind: 'recipe', recipeId: id, recipeView: 'standard' };
         setNavState(nextState, { url: urlForNavState(nextState) });
         try{
+          if(typeof liveCard.__baselineSetRecipeMethod === 'function') liveCard.__baselineSetRecipeMethod('');
           if(typeof liveCard.__baselineSetRecipeView === 'function'){
             liveCard.__baselineSetRecipeView('standard', { syncRoute:false });
           }
@@ -5092,6 +5096,7 @@ function buildControls(recipeEl){
                 recipeId:recipeEl.id,
                 recipeView:normalizeRecipeSubView(recipeEl.dataset.recipeView || 'standard'),
                 recipeVariant:value,
+                recipeMethod:(typeof recipeEl.__baselineGetRecipeMethod === 'function' ? recipeEl.__baselineGetRecipeMethod() : ''),
                 scrollY:getScrollTop()
               };
               setNavState(nextState, { replace:historyMode !== 'push', url:urlForNavState(nextState) });
@@ -5245,8 +5250,13 @@ function buildControls(recipeEl){
         );
         if(choices.length<2 || panels.length!==choices.length) return;
 
-        function selectMethod(choice){
+        const defaultChoice=choices.find(choice=>choice.getAttribute('aria-pressed')==='true') || choices[0];
+        function selectMethod(value, options={}){
+          const requested=choices.find(choice=>choice.dataset.recipeMethodChoice===value);
+          const choice=requested || defaultChoice;
           if(!panels.some(panel=>panel.id===choice.getAttribute('aria-controls'))) return;
+          const previous=header.dataset.recipeMethodRoute || '';
+          header.dataset.recipeMethodRoute=requested ? value : '';
           choices.forEach(button=>button.setAttribute('aria-pressed', String(button===choice)));
           panels.forEach(panel=>{
             panel.hidden=panel.id!==choice.getAttribute('aria-controls');
@@ -5254,11 +5264,41 @@ function buildControls(recipeEl){
           });
           injectMethodAmounts(recipeEl);
           if(typeof recipeEl.__baselineUpdatePrintSummary === 'function') recipeEl.__baselineUpdatePrintSummary();
+
+          // Method selection is URL/history state, not a saved preference or
+          // transient button state. Keep the current recipe view and variant.
+          if(options.syncRoute && previous!==header.dataset.recipeMethodRoute
+            && (recipeEl.classList.contains('active') || recipeEl.classList.contains('is-open'))){
+            const nextState={
+              kind:'recipe',
+              recipeId:recipeEl.id,
+              recipeView:normalizeRecipeSubView(recipeEl.dataset.recipeView || 'standard'),
+              recipeVariant:(typeof recipeEl.__baselineGetRecipeVariant === 'function' ? recipeEl.__baselineGetRecipeVariant() : ''),
+              recipeMethod:header.dataset.recipeMethodRoute,
+              scrollY:getScrollTop()
+            };
+            setNavState(nextState, { url:urlForNavState(nextState) });
+          }
         }
 
-        choices.forEach(choice=>choice.addEventListener('click', ()=>selectMethod(choice)));
+        header.__baselineSetRecipeMethod=selectMethod;
+        choices.forEach(choice=>choice.addEventListener('click', ()=>selectMethod(choice.dataset.recipeMethodChoice, { syncRoute:true })));
         header.dataset.methodChoicesReady='1';
       });
+
+      function activeMethodHeader(){
+        const activeVariant=q('.variant-panel:not([hidden])', recipeEl);
+        return (activeVariant && q('[data-recipe-method-header]', activeVariant))
+          || qsa('[data-recipe-method-header]', recipeEl).find(header=>!header.closest('.variant-panel'));
+      }
+      recipeEl.__baselineSetRecipeMethod=(value)=>{
+        const header=activeMethodHeader();
+        if(header && typeof header.__baselineSetRecipeMethod === 'function') header.__baselineSetRecipeMethod(String(value || '').trim());
+      };
+      recipeEl.__baselineGetRecipeMethod=()=>{
+        const header=activeMethodHeader();
+        return header ? (header.dataset.recipeMethodRoute || '') : '';
+      };
     }
 
     function setupRecipeUniversalTemplate(recipeEl){
@@ -5532,6 +5572,7 @@ function buildControls(recipeEl){
               recipeId:recipeEl.id,
               recipeView:next,
               recipeVariant:(typeof recipeEl.__baselineGetRecipeVariant === 'function' ? recipeEl.__baselineGetRecipeVariant() : ''),
+              recipeMethod:(typeof recipeEl.__baselineGetRecipeMethod === 'function' ? recipeEl.__baselineGetRecipeMethod() : ''),
               scrollY:getScrollTop()
             };
             setNavState(nextState, { replace:options.historyMode !== 'push', url:urlForNavState(nextState) });
@@ -5819,6 +5860,7 @@ function buildControls(recipeEl){
               if(typeof card.__baselineSetRecipeVariant === 'function' && state.recipeVariant){
                 card.__baselineSetRecipeVariant(state.recipeVariant, { syncRoute:false });
               }
+              if(typeof card.__baselineSetRecipeMethod === 'function') card.__baselineSetRecipeMethod(state.recipeMethod);
               if(typeof card.__baselineSetRecipeView === 'function'){
                 card.__baselineSetRecipeView(normalizeRecipeSubView(state.recipeView || 'standard'), { syncRoute:false });
               }
@@ -8165,6 +8207,7 @@ function setupRecipeFavourites(){
             if(typeof card.__baselineSetRecipeVariant === 'function' && initialView.recipeVariant){
               card.__baselineSetRecipeVariant(initialView.recipeVariant, { syncRoute:false });
             }
+            if(typeof card.__baselineSetRecipeMethod === 'function') card.__baselineSetRecipeMethod(initialView.recipeMethod);
             if(typeof card.__baselineSetRecipeView === 'function'){
               card.__baselineSetRecipeView(normalizeRecipeSubView(initialView.recipeView || 'standard'), { syncRoute:false });
             }
@@ -8172,13 +8215,15 @@ function setupRecipeFavourites(){
         }catch(_e){}
       }
       // Canonicalise legacy #recipe=rN/#rN links to the named path URL without adding history.
-      // Preserve a recipe subview carried by the clean route so refresh can reconstruct it.
+      // Preserve the recipe subview and validated method so refresh can reconstruct them.
       try{
+        const card=document.getElementById(recipeIdForToken(rid));
         const nextState = {
           kind:'recipe',
           recipeId:rid,
           recipeView:normalizeRecipeSubView(initialView.recipeView || 'standard'),
-          recipeVariant:String(initialView.recipeVariant || '').trim()
+          recipeVariant:String(initialView.recipeVariant || '').trim(),
+          recipeMethod:(card && typeof card.__baselineGetRecipeMethod === 'function' ? card.__baselineGetRecipeMethod() : '')
         };
         setNavState(nextState, { replace:true, url: urlForNavState(nextState) });
       }catch(_e){}
