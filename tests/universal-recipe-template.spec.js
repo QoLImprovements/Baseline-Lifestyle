@@ -913,7 +913,7 @@ test('Sweet potato sauce switches cooking methods without changing batch or dupl
   await expect(hobSteps.locator('.method-amt')).toHaveCount(7);
   await expect(hobSteps.locator('.method-amt').filter({ hasText:/Water/ })).toContainText('600 ml');
   await expect(hobSteps.locator('li').nth(1).locator('.method-amt')).toHaveCount(2);
-  await expect(ingredientList).toHaveText(before);
+  expect(await ingredientList.innerText()).toBe(before);
   await expect(card.locator('.recipe-meta-item')).toHaveText('Batch: 2×');
   await expect(card.locator('.print-summary')).toContainText('Method: Hob');
 
@@ -931,4 +931,12 @@ test('Sweet potato sauce switches cooking methods without changing batch or dupl
   await expect(soupSteps.locator('.method-amt')).toHaveCount(7);
   await expect(hobSteps.locator('.method-amt')).toHaveCount(0);
   await expect(card.locator('.recipe-meta-item')).toHaveText('Batch: 2×');
+
+  await card.locator('.reset').click();
+  await expect(card.locator('.recipe-meta-item')).toHaveText('Batch: 1×');
+  await expect(ingredientList.locator('li').filter({ hasText:/Cashew Butter/ })).toContainText('70 g');
+  await expect(ingredientList.locator('li').filter({ hasText:/Cashew Butter/ })).toContainText('2½ tbsp');
+  await expect(soupSteps.locator('.method-amt').filter({ hasText:/Water/ })).toContainText('300 ml');
+  await page.reload();
+  await expect(soupSteps.locator('.method-amt')).toHaveCount(7);
 });
