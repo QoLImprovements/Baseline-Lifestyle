@@ -3748,9 +3748,10 @@ function parseViewStateHash(hash){
       if(!ingredientHeading || !methodHeading) return;
 
       let methodOl=null;
-      let cursor=methodHeading.nextElementSibling;
+      const methodHeader=methodHeading.closest('[data-recipe-method-header]') || methodHeading;
+      let cursor=methodHeader.nextElementSibling;
       while(cursor){
-        if(cursor.tagName==='OL'){ methodOl=cursor; break; }
+        if(cursor.tagName==='OL' && !cursor.hidden){ methodOl=cursor; break; }
         if(/^H[234]$/i.test(cursor.tagName || '')) break;
         cursor=cursor.nextElementSibling;
       }
@@ -3777,7 +3778,9 @@ function parseViewStateHash(hash){
       if(!ingredientLis.length) return;
 
       const entries=ingredientLis.map((li,index)=>{
-        const explicit=String((li.dataset && li.dataset.methodStep) || '')
+        const selectedMethod=methodOl.getAttribute('data-recipe-method-panel');
+        const methodStep=selectedMethod ? li.getAttribute('data-method-step-'+selectedMethod) : null;
+        const explicit=String(methodStep || (li.dataset && li.dataset.methodStep) || '')
           .split(',')
           .map(value=>parseInt(value.trim(),10))
           .filter(value=>Number.isFinite(value) && value>0 && value<=steps.length);
@@ -4258,6 +4261,9 @@ function buildControls(recipeEl){
           const vLabel = (activeVariant.textContent || '').trim();
           if(vLabel) parts.push(`Variant: ${vLabel}`);
         }
+        const methodScope = q('.variant-panel:not([hidden])', recipeEl) || recipeEl;
+        const activeMethod = q('[data-recipe-method-choice][aria-pressed="true"]', methodScope);
+        if(activeMethod) parts.push(`Method: ${activeMethod.textContent.trim()}`);
         parts.push(`Batch quantity: ${batch}`, `Measurement: ${measLabel}`);
         if(hasThickness){
           const t = thicknessValue();
@@ -5216,6 +5222,34 @@ function buildControls(recipeEl){
       if(recipeEl.dataset) recipeEl.dataset.compactOptionsReady = '1';
     }
 
+    // Alternative cooking methods share the same ingredients and recipe tools.
+    // Each method owns its ordered steps; only the selected list receives tags.
+    function setupRecipeMethodChoices(recipeEl){
+      qsa('[data-recipe-method-header]', recipeEl).forEach(header=>{
+        if(header.dataset.methodChoicesReady === '1') return;
+        const choices=qsa('button[data-recipe-method-choice]', header);
+        const panelIds=new Set(choices.map(choice=>choice.getAttribute('aria-controls')));
+        const panels=Array.from(header.parentElement.children).filter(el=>
+          el.matches('ol[data-recipe-method-panel]') && panelIds.has(el.id)
+        );
+        if(choices.length<2 || panels.length!==choices.length) return;
+
+        function selectMethod(choice){
+          if(!panels.some(panel=>panel.id===choice.getAttribute('aria-controls'))) return;
+          choices.forEach(button=>button.setAttribute('aria-pressed', String(button===choice)));
+          panels.forEach(panel=>{
+            panel.hidden=panel.id!==choice.getAttribute('aria-controls');
+            panel.setAttribute('aria-hidden', String(panel.hidden));
+          });
+          injectMethodAmounts(recipeEl);
+          if(typeof recipeEl.__baselineUpdatePrintSummary === 'function') recipeEl.__baselineUpdatePrintSummary();
+        }
+
+        choices.forEach(choice=>choice.addEventListener('click', ()=>selectMethod(choice)));
+        header.dataset.methodChoicesReady='1';
+      });
+    }
+
     function setupRecipeUniversalTemplate(recipeEl){
       if(!recipeEl || (recipeEl.dataset && recipeEl.dataset.universalTemplateReady === '1')) return;
       const titleRow = q('.recipe-title-row', recipeEl) || q('h3,h2,h1', recipeEl);
@@ -5583,6 +5617,7 @@ function buildControls(recipeEl){
       buildControls(recipeEl);
       setupRecipeCompactOptions(recipeEl);
       setupRecipeUniversalTemplate(recipeEl);
+      setupRecipeMethodChoices(recipeEl);
       normalizeRecipeSliderTemplate(recipeEl);
       normalizeRecipeSliderPlacement(recipeEl);
 
