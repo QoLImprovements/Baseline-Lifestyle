@@ -410,6 +410,18 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   outline-offset:2px;
 }
 
+/* Card children share z-index:1 in the sitewide pattern. An open ingredient
+   tooltip must escape its list's sibling stacking order, including within
+   recipe variants, without elevating inactive lists or moving the controls. */
+@media screen{
+  #recipes .recipe-universal-template > ul[data-recipe-view-group="standard"]:has(> li[data-tip]:is(:hover,:focus-within,.tip-show)),
+  #recipes .recipe-universal-template > .variant-panel:not([hidden]):has(> ul[data-recipe-view-group="standard"] > li[data-tip]:is(:hover,:focus-within,.tip-show)),
+  #recipes .recipe-universal-template .variant-panel > ul[data-recipe-view-group="standard"]:has(> li[data-tip]:is(:hover,:focus-within,.tip-show)){
+    position:relative;
+    z-index:2;
+  }
+}
+
 /* Alternative methods are recipe-specific, not additional recipe-view tabs. */
 .recipe-universal-template .recipe-method-heading-row{
   display:flex;

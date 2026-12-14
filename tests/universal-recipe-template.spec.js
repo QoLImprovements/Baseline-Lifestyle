@@ -951,3 +951,24 @@ test('Sweet potato sauce switches cooking methods without changing batch or dupl
   await page.reload();
   await expect(soupSteps.locator('.method-amt')).toHaveCount(7);
 });
+
+
+test('Open recipe ingredient tooltips render above subsequent cooking method controls', async ({ page }) => {
+  await page.goto('/baseline-food-approach/recipes/sweet-potato-and-bell-pepper-sauce');
+  const card = page.locator('#r8');
+  const salt = card.locator('ul[data-recipe-view-group="standard"] > li[data-tip]').filter({ hasText:/Sea Salt/ });
+  const method = card.locator('.recipe-method-heading-row');
+  await expect(salt).toBeVisible();
+  await salt.hover();
+  await expect.poll(() => salt.evaluate(row => Number(getComputedStyle(row,'::after').opacity))).toBe(1);
+  const levels = await salt.evaluate(row => ({
+    ingredient: Number(getComputedStyle(row.parentElement).zIndex),
+    method: Number(getComputedStyle(row.closest('.recipe-page').querySelector('.recipe-method-heading-row')).zIndex)
+  }));
+  expect(levels.ingredient).toBeGreaterThan(levels.method);
+  await card.locator('.recipe-title-row h3').hover();
+  await expect.poll(() => salt.evaluate(row => Number(getComputedStyle(row,'::after').opacity))).toBe(0);
+  await expect(method.getByRole('button',{name:'Hob',exact:true})).toBeVisible();
+  await method.getByRole('button',{name:'Hob',exact:true}).click();
+  await expect(card.locator('#r8-method-hob')).toBeVisible();
+});
