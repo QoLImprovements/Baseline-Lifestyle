@@ -410,6 +410,48 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   outline-offset:2px;
 }
 
+/* Alternative methods are recipe-specific, not additional recipe-view tabs. */
+.recipe-universal-template .recipe-method-heading-row{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px 14px;
+  margin:18px 0 8px;
+}
+.recipe-universal-template .recipe-method-heading-row h4{margin:0}
+.recipe-universal-template .recipe-method-switcher{
+  display:inline-flex;
+  flex-wrap:wrap;
+  gap:6px;
+  max-width:100%;
+}
+.recipe-universal-template .recipe-method-choice{
+  appearance:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:36px;
+  padding:6px 12px;
+  border:1px solid var(--recipe-tab-border,var(--showall-border,var(--border)));
+  border-radius:999px;
+  background:var(--bl-surface-control-solid,var(--recipe-tab-bg,var(--showall-bg)));
+  color:var(--bl-surface-ink,var(--ink));
+  -webkit-text-fill-color:currentColor;
+  font:inherit;
+  font-weight:780;
+  cursor:pointer;
+}
+.recipe-universal-template .recipe-method-choice[aria-pressed="true"]{
+  background:var(--bl-surface-active-solid,var(--recipe-tab-active,var(--accent)));
+  color:var(--bl-surface-active-ink,var(--bl-surface-ink,var(--ink)));
+  font-weight:900;
+}
+.recipe-universal-template .recipe-method-choice:focus-visible{
+  outline:2px solid var(--accent,var(--ink));
+  outline-offset:2px;
+}
+.recipe-universal-template ol[data-recipe-method-panel][hidden]{display:none!important}
+
 /* Adjustments is deliberately a bare disclosure control, not another pill. */
 .recipe-universal-template .recipe-viewbar > .recipe-adjustments-toggle{
   all:unset;

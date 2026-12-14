@@ -881,3 +881,54 @@ test('system-specific recipe themes remain owned by the active system', async ({
 
   expect(`${skinAccent}|${skinSurface}`).not.toBe(`${foodAccent}|${foodSurface}`);
 });
+
+
+test('Sweet potato sauce switches cooking methods without changing batch or duplicating ingredient tags', async ({ page }) => {
+  await page.goto('/baseline-food-approach/recipes/sweet-potato-and-bell-pepper-sauce');
+  const card = page.locator('#r8');
+  const soup = card.getByRole('button', { name:'Soup Maker', exact:true });
+  const hob = card.getByRole('button', { name:'Hob', exact:true });
+  const soupSteps = card.locator('#r8-method-soup-maker');
+  const hobSteps = card.locator('#r8-method-hob');
+  const ingredientList = card.locator('ul[data-recipe-view-group="standard"]').first();
+  await expect(soup).toHaveAttribute('aria-pressed','true');
+  await expect(soupSteps).toBeVisible();
+  await expect(hobSteps).toBeHidden();
+  await expect(soupSteps.locator('.method-amt')).toHaveCount(7);
+
+  await card.locator('.recipe-adjustments-toggle').click();
+  const batch = card.locator('input.multiplier-input');
+  await batch.fill('2');
+  await batch.dispatchEvent('input');
+  await expect(card.locator('.recipe-meta-item')).toHaveText('Batch: 2×');
+  await expect(ingredientList.locator('li').filter({ hasText:/Water/ })).toContainText('600 ml');
+  const before = await ingredientList.innerText();
+
+  await hob.click();
+  await expect(hob).toHaveAttribute('aria-pressed','true');
+  await expect(soup).toHaveAttribute('aria-pressed','false');
+  await expect(hobSteps).toBeVisible();
+  await expect(soupSteps).toBeHidden();
+  await expect(soupSteps.locator('.method-amt')).toHaveCount(0);
+  await expect(hobSteps.locator('.method-amt')).toHaveCount(7);
+  await expect(hobSteps.locator('.method-amt').filter({ hasText:/Water/ })).toContainText('600 ml');
+  await expect(hobSteps.locator('li').nth(1).locator('.method-amt')).toHaveCount(2);
+  await expect(ingredientList).toHaveText(before);
+  await expect(card.locator('.recipe-meta-item')).toHaveText('Batch: 2×');
+  await expect(card.locator('.print-summary')).toContainText('Method: Hob');
+
+  await card.locator('[data-recipe-subtab="show-all"]').click();
+  await expect(hobSteps).toBeVisible();
+  await expect(soupSteps).toBeHidden();
+  await page.emulateMedia({ media:'print' });
+  await expect(soupSteps).toBeHidden();
+  await expect(card.locator('.recipe-method-switcher')).toBeHidden();
+  await page.emulateMedia({ media:'screen' });
+
+  await soup.click();
+  await expect(hobSteps).toBeHidden();
+  await expect(soupSteps).toBeVisible();
+  await expect(soupSteps.locator('.method-amt')).toHaveCount(7);
+  await expect(hobSteps.locator('.method-amt')).toHaveCount(0);
+  await expect(card.locator('.recipe-meta-item')).toHaveText('Batch: 2×');
+});
