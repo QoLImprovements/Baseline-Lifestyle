@@ -295,7 +295,7 @@ test('compact Food amounts have one responsive shared owner and keep quantity em
   assert.match(shared,/quantity\.className='method-amt-quantity'/);
   assert.match(shared,/if\(document\.body && document\.body\.dataset\.app === 'food'\)\{\s*appendFoodMethodAmountTag\(pill,entry,selectedMethodText\);[\s\S]*?else\{\s*pill\.textContent=entry\.display;/);
   assert.match(foodHtml,/baseline-recipes\.css\?v=FOOD_METHOD_AMOUNT_ALIGNMENT_20261215_1/);
-  assert.match(foodHtml,/baseline-shared\.js\?v=FOOD_METHOD_AMOUNT_ALIGNMENT_20261215_1/);
+  assert.match(foodHtml,/baseline-shared\.js\?v=SITEWIDE_RECIPE_INGREDIENT_DESCRIPTORS_20261215_1/);
 });
 
 test('Food amount formatting removes repeated preparation but retains essential ingredient context', () => {
