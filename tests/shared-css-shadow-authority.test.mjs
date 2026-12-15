@@ -140,9 +140,17 @@ test('sitewide tabs share one size and stationary, themed border feedback',()=>{
   assert.match(authority,/--bl-tab-height:38px;/);
   assert.match(authority,/--bl-tab-font-size:16px;/);
   assert.match(authority,/--bl-tab-height:44px;/);
-  for(const selector of ['.tab','.routine-subtab','.fitness-routine-subtab','.recipe-subtab','.library-tab','.gameplan-subtab','.charity-subtab']){
-    assert.ok(authority.includes(selector),selector+' uses the same tab metrics');
+  assert.match(authority,/--bl-tab-font-family:Arial,sans-serif;/);
+  assert.match(authority,/--bl-tab-font-weight:500;/);
+  // Match the actual sizing rule, not hover/selection rules that may mention
+  // controls without applying the shared dimensions or typography.
+  const sizing=ruleBlocks(authority).find(rule=>rule.declarations['min-height']?.value==='var(--bl-tab-height)!important');
+  assert.ok(sizing, 'shared tab sizing rule must exist');
+  for(const selector of ['.tab','.routine-subtab','.fitness-routine-subtab','.recipe-subtab','.library-tab','.gameplan-subtab','.charity-subtab','.recipe-method-choice','.oat-option','.recipe-variant-tag','.variant-tab']){
+    assert.ok(sizing.selector.includes(selector),selector+' uses the same tab metrics');
   }
+  assert.equal(sizing.declarations['font-family'].value,'var(--bl-tab-font-family)!important');
+  assert.equal(sizing.declarations['font-weight'].value,'var(--bl-tab-font-weight)!important');
   for(const token of ['min-height:var(--bl-tab-height)!important','font-size:var(--bl-tab-font-size)!important','transform:none!important','border-color:var(--bl-control-highlight)!important','border-color:var(--bl-control-selected-highlight)!important','[aria-selected="true"]',':focus-visible','--bl-control-highlight:var(--recreation-copper-light)']){
     assert.ok(authority.includes(token),token);
   }

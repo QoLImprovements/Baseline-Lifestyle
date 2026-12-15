@@ -19,6 +19,8 @@ for (const viewport of [{name:'desktop',width:1440,height:900,heightPx:38,fontPx
       await expect(selected).toHaveAttribute('aria-selected','true');
       for (const tab of [main,selected,other]) {
         await expect(tab).toHaveCSS('font-size',viewport.fontPx+'px');
+        await expect(tab).toHaveCSS('font-family','Arial, sans-serif');
+        await expect(tab).toHaveCSS('font-weight','500');
         await expect(tab).toHaveCSS('min-height',viewport.heightPx+'px');
         await expect(tab).toHaveCSS('transform','none');
         const height=await tab.evaluate(el=>el.getBoundingClientRect().height);
@@ -52,3 +54,37 @@ test('Recreation keeps its original copper feedback on hover and selection',asyn
   await expect(other).toHaveCSS('transform','none');
   await expect(current).toHaveCSS('border-top-color','rgb(184, 106, 80)');
 });
+
+for (const viewport of [{name:'desktop',width:1440,height:900,heightPx:38,fontPx:16},{name:'mobile',width:390,height:844,heightPx:44,fontPx:15}]) {
+  test('Food primary, recipe view and method tabs share metrics on '+viewport.name,async ({page})=>{
+    await page.setViewportSize({width:viewport.width,height:viewport.height});
+    await page.goto('/baseline-food-approach/recipes/potato-and-carrot-vegan-cheese',{waitUntil:'domcontentloaded'});
+    const main=page.locator('.hero .tabs .tab[aria-selected="true"]').first();
+    const recipe=page.locator('#r11');
+    const selected=recipe.locator('[data-recipe-method-choice="hob"]');
+    const alternate=recipe.locator('[data-recipe-method-choice="soup-maker"]');
+    const view=recipe.locator('[data-recipe-subtab="standard"]');
+    for(const tab of [main,view,selected,alternate]){
+      await expect(tab).toBeVisible();
+      await expect(tab).toHaveCSS('font-family','Arial, sans-serif');
+      await expect(tab).toHaveCSS('font-weight','500');
+      await expect(tab).toHaveCSS('font-size',viewport.fontPx+'px');
+      await expect(tab).toHaveCSS('min-height',viewport.heightPx+'px');
+      await expect(tab).toHaveCSS('transform','none');
+      expect(await tab.evaluate(el=>el.getBoundingClientRect().height)).toBeCloseTo(viewport.heightPx,0);
+    }
+    await expect(selected).toHaveAttribute('aria-pressed','true');
+    await expect(selected).toHaveCSS('border-top-color','rgb(101, 20, 36)');
+    if(viewport.name==='desktop'){
+      await alternate.hover();
+      await expect(alternate).toHaveCSS('border-top-color','rgb(101, 20, 36)');
+      await expect(selected).toHaveCSS('border-top-color','rgb(101, 20, 36)');
+      await expect(alternate).toHaveCSS('transform','none');
+    }
+    await alternate.click();
+    await expect(alternate).toHaveAttribute('aria-pressed','true');
+    await expect(alternate).toHaveCSS('font-weight','500');
+    await expect(alternate).toHaveCSS('border-top-color','rgb(101, 20, 36)');
+    await expect(selected).toHaveCSS('font-weight','500');
+  });
+}
