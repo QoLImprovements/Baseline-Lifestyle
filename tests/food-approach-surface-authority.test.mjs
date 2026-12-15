@@ -294,8 +294,8 @@ test('hotpot uses the existing two-method selector with correct first-use amount
 });
 
 test('compact Food amounts have one responsive shared owner and keep quantity emphasis food-specific', () => {
-  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-inject\{[\s\S]*?display:grid;[\s\S]*?grid-template-columns:repeat\(auto-fill,minmax\(min\(100%,max\(11rem,calc\(\(100% - 18px\)\/4\)\)\),1fr\)\);[\s\S]*?background:color-mix/);
-  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt\{[\s\S]*?border:0;[\s\S]*?border-radius:4px;[\s\S]*?font-weight:400;[\s\S]*?overflow-wrap:anywhere;/);
+  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-inject\{[\s\S]*?display:grid;[\s\S]*?grid-template-columns:repeat\(auto-fill,minmax\(min\(100%,max\(11rem,calc\(\(100% - 18px\)\/4\)\)\),1fr\)\);[\s\S]*?background:transparent;/);
+  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt\{[\s\S]*?border:0;[\s\S]*?border-radius:4px;[\s\S]*?background:color-mix[\s\S]*?font-weight:400;[\s\S]*?overflow-wrap:anywhere;/);
   assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-quantity\{\s*font-weight:750;/);
   assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-line\{\s*display:flex;[\s\S]*?justify-content:space-between;/);
   assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-value\{[\s\S]*?text-align:left;/);
@@ -303,8 +303,8 @@ test('compact Food amounts have one responsive shared owner and keep quantity em
   assert.match(shared,/function compactFoodMethodDisplay\(value, methodText\)/);
   assert.match(shared,/quantity\.className='method-amt-quantity'/);
   assert.match(shared,/if\(document\.body && document\.body\.dataset\.app === 'food'\)\{\s*appendFoodMethodAmountTag\(pill,entry,selectedMethodText\);[\s\S]*?else\{\s*pill\.textContent=entry\.display;/);
-  assert.match(foodHtml,/baseline-recipes\.css\?v=SITEWIDE_RECIPE_AMOUNT_PANEL_20261215_3/);
-  assert.match(foodHtml,/baseline-shared\.js\?v=SITEWIDE_RECIPE_AMOUNT_PANEL_20261215_3/);
+  assert.match(foodHtml,/baseline-recipes\.css\?v=SITEWIDE_RECIPE_AMOUNT_PANEL_20261215_4/);
+  assert.match(foodHtml,/baseline-shared\.js\?v=SITEWIDE_RECIPE_AMOUNT_PANEL_20261215_4/);
 });
 
 test('Food amount formatting removes descriptive qualifiers but retains quantity-critical context', () => {
