@@ -3614,6 +3614,64 @@ function parseViewStateHash(hash){
         out=out.replace(/\s+or\s+nut\s+butter\s+of\s+your\s+choosing\b/gi, '');
         return normSpaces(out);
       }
+      // Food's compact tags keep the displayed, scaled quantity and ingredient
+      // identity. Remove a preparation note only when the selected method
+      // already contains the matching instruction. Other systems retain pills.
+      function compactFoodMethodDisplay(value, methodText){
+        const method=normSpaces(methodText).toLowerCase();
+        const redundant=(note)=>{
+          const wording=normSpaces(note).toLowerCase();
+          const checks={
+            'chopped':/\bchop(?:ped|ping)?\b/,
+            'finely chopped':/\bfinely\s+chop(?:ped|ping)?\b/,
+            'diced':/\bdic(?:e|ed|ing)\b/,
+            'sliced':/\bslic(?:e|ed|ing)\b/,
+            'grated':/\bgrat(?:e|ed|ing)\b/,
+            'rinsed':/\brins(?:e|ed|ing)\b/,
+            'thawed':/\bthaw(?:ed|ing)?\b/,
+            'peeled and diced':/\bpeel(?:ed|ing)?\b[^.]*\bdic(?:e|ed|ing)\b/,
+            'deseeded and chopped':/\bdeseed(?:ed|ing)?\b[^.]*\bchop(?:ped|ping)?\b/,
+            'weighed dry':/\b(?:weigh|measure)(?:ed|ing)?\b[^.]*\bdry\b/,
+            'weighed before soaking':/\b(?:weigh|measure)(?:ed|ing)?\b[^.]*\bbefore soaking\b/,
+            'divide equally between portions at serving':/\bdivide\b[^.]*\bequally\b[^.]*\bportions\b[^.]*\bserving\b/
+          };
+          return Object.prototype.hasOwnProperty.call(checks,wording) && checks[wording].test(method);
+        };
+        let out=String(value || '').replace(/\s*\(([^()]*)\)/g,(whole,note)=>{
+          const clauses=note.split(/\s*,\s*/);
+          const remaining=clauses.filter(clause=>!redundant(clause));
+          return remaining.length===clauses.length ? whole : remaining.length ? ' ('+remaining.join(', ')+')' : '';
+        });
+        // Some older ingredient rows use a comma rather than parentheses.
+        out=out.replace(/,\s*(finely chopped|chopped|diced|sliced|grated|rinsed|thawed)\b/gi,
+          (whole,note)=>redundant(note)?'':whole);
+        return normSpaces(out);
+      }
+      function appendFoodMethodAmountTag(tag, entry, methodText){
+        const display=compactFoodMethodDisplay(entry.display,methodText);
+        const quantities=qsa('.amt',entry.li).map(span=>normSpaces(span.textContent || '')).filter(Boolean);
+        const swap=q('.thickness-swap',entry.li);
+        if(swap){
+          const unit=q('.thickness-unit',entry.li);
+          quantities.push(normSpaces([swap.textContent || '',unit ? unit.textContent || '' : ''].join(' ')));
+        }
+        if(!quantities.length) quantities.push(amountFromLi(entry.li));
+        const tokens=Array.from(new Set(quantities.filter(Boolean))).sort((a,b)=>b.length-a.length);
+        if(!tokens.length){tag.textContent=display;return;}
+        const escaped=tokens.map(token=>token.replace(/[.*+?^$\{\}()|[\]\\]/g,'\\      function amountFromLi(li){'));
+        const pattern=new RegExp('(^|[^\\w.])('+escaped.join('|')+')(?![\\w.])','g');
+        let cursor=0;
+        for(const match of display.matchAll(pattern)){
+          const start=match.index+match[1].length;
+          if(start>cursor) tag.appendChild(document.createTextNode(display.slice(cursor,start)));
+          const quantity=document.createElement('strong');
+          quantity.className='method-amt-quantity';
+          quantity.textContent=match[2];
+          tag.appendChild(quantity);
+          cursor=start+match[2].length;
+        }
+        if(cursor<display.length) tag.appendChild(document.createTextNode(display.slice(cursor)));
+      }
       function amountFromLi(li){
         const amt=q('.amt',li);
         const amtText=amt ? normSpaces(amt.textContent || '') : '';
@@ -3890,6 +3948,7 @@ function parseViewStateHash(hash){
         placements.set(target.index,list);
       });
 
+      const selectedMethodText=methodOl.textContent || '';
       steps.forEach(info=>{
         const list=placements.get(info.index) || [];
         if(!list.length) return;
@@ -3907,7 +3966,11 @@ function parseViewStateHash(hash){
           const pill=document.createElement('span');
           pill.className='method-amt';
           pill.dataset.methodIngredientKey=entry.key;
-          pill.textContent=entry.display;
+          if(document.body && document.body.dataset.app === 'food'){
+            appendFoodMethodAmountTag(pill,entry,selectedMethodText);
+          }else{
+            pill.textContent=entry.display;
+          }
           wrap.appendChild(pill);
         });
 
