@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 import path from 'node:path';
 
 const root = process.cwd();
@@ -249,7 +250,7 @@ test('Mung Bean & Peanut Vegetable Hotpot preserves its original formulation and
   assert.match(recipe, /one teaspoon per original-size portion/);
   assert.match(recipe, /<strong>LOW for 8 hours<\/strong>/);
   assert.match(recipe, /<strong>5–10 minutes<\/strong>/);
-  const method = recipe.match(/<ol data-recipe-view-group="standard">([\s\S]*?)<\/ol>/);
+  const method = recipe.match(/<ol id="r12-method-slow-cooker" data-recipe-method-panel="slow-cooker"[^>]*>([\s\S]*?)<\/ol>/);
   assert.ok(method);
   assert.equal((method[1].match(/<li><strong>/g) || []).length, 9);
   assert.match(method[1], /<strong>Prepare Vegetables:<\/strong> Chop the potatoes, carrots, tomatoes and bell peppers/);
@@ -259,4 +260,68 @@ test('Mung Bean & Peanut Vegetable Hotpot preserves its original formulation and
   assert.doesNotMatch(method[1], /\d+\s*tsp\s+lemon juice/i, 'Avoid scaling a per-portion quantity a second time in the method');
   assert.match(recipe, /data-method-step="5"[^>]*><span class="amt" data-base-min="53"/);
   assert.match(recipe, /data-method-step="8"[^>]*><span class="amt" data-base-min="8"/);
+});
+
+test('hotpot uses the existing two-method selector with correct first-use amount mappings', () => {
+  const recipe = read('systems/baseline-food-approach/recipes/mung-bean-and-peanut-vegetable-hotpot.html');
+  const switches = Array.from(recipe.matchAll(/data-recipe-method-choice="([^"]+)" aria-pressed="([^"]+)" aria-controls="([^"]+)"/g), ([, method, selected, panel]) => [method, selected, panel]);
+  assert.deepEqual(switches, [['hob','true','r12-method-hob'],['slow-cooker','false','r12-method-slow-cooker']]);
+  const panels = Array.from(recipe.matchAll(/<ol id="([^"]+)" data-recipe-method-panel="([^"]+)" data-recipe-view-group="standard"([^>]*)>([\s\S]*?)<\/ol>/g));
+  assert.equal(panels.length,2);
+  assert.equal(panels[0][1],'r12-method-hob');
+  assert.match(panels[0][3], /aria-hidden="false"/);
+  assert.match(panels[1][3], /hidden aria-hidden="true"/);
+  assert.equal((panels[0][4].match(/<li><strong>/g) || []).length,6);
+  assert.equal((panels[1][4].match(/<li><strong>/g) || []).length,9);
+  assert.match(panels[0][4], /Cook Mung Beans:[\s\S]*?10 minutes[\s\S]*?30 minutes[\s\S]*?Cook Vegetables:[\s\S]*?30 minutes[\s\S]*?Thicken:[\s\S]*?5 minutes/);
+  const rows = Array.from(recipe.matchAll(/<li data-method-step="(\d+)" data-method-step-hob="(\d+)" data-method-step-slow-cooker="(\d+)"[^>]*>([\s\S]*?)<\/li>/g), ([, original, hob, slow, content]) => [Number(original),Number(hob),Number(slow),content.match(/<a class="ing-link"[^>]*data-ingredient="([^"]+)"/)[1]]);
+  assert.equal(rows.length,18);
+  for (const [original,hob,slow,id] of rows) {
+    assert.equal(slow,original);
+    const expected = original===2 ? (['ing-mung-beans','ing-water'].includes(id) ? 2 : 3) : original===5 ? 4 : 6;
+    assert.equal(hob,expected,'wrong Hob amount placement for '+id);
+  }
+  assert.match(recipe,/data-category="Slow Cooker"/);
+});
+
+test('compact Food amounts have one responsive shared owner and keep quantity emphasis food-specific', () => {
+  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-inject\{[\s\S]*?display:grid;[\s\S]*?grid-template-columns:repeat\(auto-fill,minmax\(min\(100%,max\(11rem,calc\(\(100% - 18px\)\/4\)\)\),1fr\)\);/);
+  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt\{[\s\S]*?border:0;[\s\S]*?border-radius:4px;[\s\S]*?font-weight:400;[\s\S]*?overflow-wrap:anywhere;/);
+  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-quantity\{\s*font-weight:750;/);
+  assert.match(shared,/function compactFoodMethodDisplay\(value, methodText\)/);
+  assert.match(shared,/quantity\.className='method-amt-quantity'/);
+  assert.match(shared,/if\(document\.body && document\.body\.dataset\.app === 'food'\)\{\s*appendFoodMethodAmountTag\(pill,entry,selectedMethodText\);[\s\S]*?else\{\s*pill\.textContent=entry\.display;/);
+  assert.match(foodHtml,/baseline-recipes\.css\?v=FOOD_METHOD_AMOUNT_GRID_20261215_1/);
+  assert.match(foodHtml,/baseline-shared\.js\?v=FOOD_METHOD_AMOUNT_GRID_20261215_1/);
+});
+
+test('Food amount formatting removes repeated preparation but retains essential ingredient context', () => {
+  // Exercise the actual shared helper with a small stand-in for text nodes;
+  // the rest of the recipe engine and method placement remain unchanged.
+  const norm = shared.slice(shared.indexOf('      function normSpaces'),shared.indexOf('      function normalizeStage'));
+  const helpers = shared.slice(shared.indexOf('      function compactFoodMethodDisplay'),shared.indexOf('      function getStepInfo'));
+  const scope = {
+    qsa: (selector,li) => selector === '.amt' ? li.amounts.map(textContent => ({ textContent })) : [],
+    q: (selector,li) => selector === '.amt' && li.amounts.length ? {textContent:li.amounts[0]} : null,
+    document: {
+      createTextNode: textContent => ({textContent}),
+      createElement: () => ({className:'',textContent:''})
+    }
+  };
+  vm.createContext(scope);
+  vm.runInContext(norm + helpers,scope);
+  function render(display,amounts,methodText) {
+    const tag = {parts:[],appendChild(node){this.parts.push(node)},set textContent(value){this.parts.push({textContent:value})}};
+    scope.appendFoodMethodAmountTag(tag,{display,li:{amounts,textContent:display}},methodText);
+    return {text:tag.parts.map(node=>node.textContent).join(''),quantities:tag.parts.filter(node=>node.className==='method-amt-quantity').map(node=>node.textContent)};
+  }
+  assert.deepEqual(render('500 g Sweet Potato (peeled and diced, cooked weight)',['500 g'],'Peel and dice the sweet potato.'),{text:'500 g Sweet Potato (cooked weight)',quantities:['500 g']});
+  assert.deepEqual(render('8 – 10 Tomatoes (medium)',['8–10'],'Chop the tomatoes.'),{text:'8 – 10 Tomatoes (medium)',quantities:['8 – 10']});
+  assert.deepEqual(render('53 g Water (cold)',['53 g'],'Mix with cold water.'),{text:'53 g Water (cold)',quantities:['53 g']});
+  assert.deepEqual(render('300 g Mung Beans (weighed dry, rinsed)',['300 g'],'Weigh the mung beans dry, rinse them.'),{text:'300 g Mung Beans',quantities:['300 g']});
+  assert.deepEqual(render('8 tsp Lemon Juice (divide equally between portions at serving)',['8 tsp'],'Divide the measured lemon juice equally between the portions at serving.'),{text:'8 tsp Lemon Juice',quantities:['8 tsp']});
+  assert.deepEqual(render('200 g Peas (thawed)',['200 g'],'Cook the peas.'),{text:'200 g Peas (thawed)',quantities:['200 g']});
+  assert.deepEqual(render('70 g Cashews (weighed before soaking) or 2½ tbsp Cashew Butter',['70 g','2½ tbsp'],'Weigh the cashews before soaking.'),{text:'70 g Cashews or 2½ tbsp Cashew Butter',quantities:['70 g','2½ tbsp']});
+  assert.deepEqual(render('0 – 15 g Water (as needed)',['0–15 g'],'Mix.'),{text:'0 – 15 g Water (as needed)',quantities:['0 – 15 g']});
+  assert.deepEqual(render('Sea Salt, to taste',[],'Season.'),{text:'Sea Salt, to taste',quantities:[]});
 });
