@@ -2851,3 +2851,181 @@ body[data-app="recreation"]{
     }
   }
 }
+
+/* --------------------------------------------------------------------------
+   BASELINE STATIONARY CONTROL FEEDBACK
+   Recreation's bright border is the reference: hover and keyboard focus
+   highlight a stable control; selection keeps that border illuminated.
+   Each system retains its own palette. Navigation tiers share one size.
+   Games' individual play pieces and compact in-game micro controls retain
+   their specialized gameplay styling and responsive sizing.
+   -------------------------------------------------------------------------- */
+:root{
+  --bl-tab-height:38px;
+  --bl-tab-font-size:16px;
+  --bl-tab-padding-block:9px;
+  --bl-tab-padding-inline:12px;
+}
+
+body[data-app]{
+  --bl-control-highlight:color-mix(in srgb, var(--accent,var(--ink,currentColor)) 60%, var(--ink,currentColor) 40%);
+  --bl-control-selected-highlight:var(--bl-control-highlight);
+}
+body[data-app="home"]{--bl-control-highlight:#f4efe7;}
+body[data-app="food"]{--bl-control-highlight:#651424;}
+body[data-app="massage"]{--bl-control-highlight:#643b25;}
+body[data-app="skin"]{--bl-control-highlight:#703c30;}
+body[data-app="fitness"]{--bl-control-highlight:#f0a1ac;}
+body[data-app="badminton"]{--bl-control-highlight:#6a1fb3;}
+body[data-app="psychology"]{--bl-control-highlight:#8b1722;}
+body[data-app="recreation"]{--bl-control-highlight:var(--recreation-copper-light);}
+body[data-app="charity-shop"]{
+  --bl-control-highlight:#a1282e;
+  --bl-control-selected-highlight:#e6a06f;
+}
+
+@media (max-width:900px){
+  :root{
+    --bl-tab-height:44px;
+    --bl-tab-font-size:15px;
+    --bl-tab-padding-block:8px;
+    --bl-tab-padding-inline:10px;
+  }
+}
+
+@layer baseline-control-interaction{
+  /* A single navigation metric for primary and nested section tabs. */
+  body[data-app] :where(
+    .tab, .subtab, .library-tab, .recipe-subtab, .variant-tab,
+    .fitness-routine-subtab, .fitness-routine-plan-tab, .my-plan-subtab,
+    .my-body-subtab, .routine-subtab, .bl-routine-tab, .psych-subtab,
+    .gameplan-subtab, .charity-main-tab, .charity-subtab,
+    .routine-calendar-view, .bl-routine-calendar-view-tabs>button,
+    .fitness-calendar-view-tabs>button, .routine-calendar-view-tabs>button,
+    [role="tab"], [role="tablist"]>button
+  ):not(:where(.game-toggle-btn,.game-fullscreen-window-tabbar>button)){
+    box-sizing:border-box!important;
+    min-height:var(--bl-tab-height)!important;
+    height:auto!important;
+    padding:var(--bl-tab-padding-block) var(--bl-tab-padding-inline)!important;
+    font-size:var(--bl-tab-font-size)!important;
+    font-weight:760!important;
+    line-height:1.125!important;
+    border-width:1px!important;
+    border-style:solid!important;
+    box-shadow:none!important;
+    transform:none!important;
+    translate:none!important;
+    transition:background-color .12s ease,border-color .12s ease,color .12s ease!important;
+  }
+
+  /* Borders, never motion, provide feedback for normal action controls. */
+  body[data-app] :where(
+    button, [role="button"], .action, .btnlike, .planner-btn, .compact-action,
+    .bl-mini-btn, .bl-pages-btn, .bl-system-toggle, .bl-protected-key,
+    .bl-info-button, .bl-select-btn, .bl-step, .bl-pages-link,
+    .recipe-actions .back-btn, .recipe-actions .print-btn, .recipe-info-view-link,
+    .food-ingredient-actions a, .recipe-method-choice, .oat-option,
+    .variant-tab, .game-control-icon, .game-toggle-btn, .game-shell-action,
+    .recreation-catalogue-open, .tier-btn, .routine-product-preview-button,
+    .bl-routine-disclosure, .tab, .subtab, .library-tab, .recipe-subtab,
+    .fitness-routine-subtab, .my-plan-subtab, .my-body-subtab,
+    .routine-subtab, .bl-routine-tab, .gameplan-subtab, .psych-subtab,
+    .charity-main-tab, .charity-subtab, [role="tab"]
+  ):not(:where(.trackcoin-item-token, .trackcoin-cup, .ruleshift-token,
+    .ruleshift-shape--circle, .ruleshift-shape--square, .ruleshift-shape--oval,
+    .memory-card, .memory-card-face, .letter-cell, .sequence-cell, .sequence-move,
+    .sequence-option, .number-chip, .voice-mic-icon, .admin-star,
+    .routine-minimal-clock, .routine-minimal-clock-face, .mobile-game-key,
+    .game-save-status, .realm-save-status)):not(:disabled):not([aria-disabled="true"]):is(:hover,:focus-visible){
+    border-color:var(--bl-control-highlight)!important;
+  }
+  body[data-app] :where(
+    .tab,.subtab,.library-tab,.recipe-subtab,.variant-tab,.fitness-routine-subtab,
+    .fitness-routine-plan-tab,.my-plan-subtab,.my-body-subtab,.routine-subtab,
+    .bl-routine-tab,.psych-subtab,.gameplan-subtab,.charity-main-tab,.charity-subtab,
+    [role="tab"],.action,.btnlike,.planner-btn,.compact-action,.bl-mini-btn,
+    .bl-pages-btn,.bl-system-toggle,.bl-protected-key,.bl-info-button,.bl-step,
+    .bl-select-btn,.recipe-actions .back-btn,.recipe-actions .print-btn,
+    .game-control-icon,.game-toggle-btn,.game-shell-action,.recreation-catalogue-open
+  ):not(:where(.trackcoin-item-token, .trackcoin-cup, .ruleshift-token,
+    .ruleshift-shape--circle, .ruleshift-shape--square, .ruleshift-shape--oval,
+    .memory-card, .memory-card-face, .letter-cell, .sequence-cell, .sequence-move,
+    .sequence-option, .number-chip, .voice-mic-icon, .admin-star,
+    .routine-minimal-clock, .routine-minimal-clock-face, .mobile-game-key,
+    .game-save-status, .realm-save-status)):is(:hover,:active,:focus-visible){
+    transform:none!important;
+    translate:none!important;
+  }
+  body[data-app] :where(
+    button, [role="button"], .action, .btnlike, .planner-btn, .compact-action,
+    .bl-mini-btn, .bl-pages-btn, .bl-system-toggle, .bl-protected-key,
+    .bl-info-button, .bl-select-btn, .bl-step, .bl-pages-link,
+    .recipe-actions .back-btn, .recipe-actions .print-btn, .recipe-info-view-link,
+    .food-ingredient-actions a, .recipe-method-choice, .oat-option,
+    .variant-tab, .game-control-icon, .game-toggle-btn, .game-shell-action,
+    .recreation-catalogue-open, .tier-btn, .routine-product-preview-button,
+    .bl-routine-disclosure, .tab, .subtab, .library-tab, .recipe-subtab,
+    .fitness-routine-subtab, .my-plan-subtab, .my-body-subtab,
+    .routine-subtab, .bl-routine-tab, .gameplan-subtab, .psych-subtab,
+    .charity-main-tab, .charity-subtab, [role="tab"]
+  ):not(:where(.trackcoin-item-token, .trackcoin-cup, .ruleshift-token,
+    .ruleshift-shape--circle, .ruleshift-shape--square, .ruleshift-shape--oval,
+    .memory-card, .memory-card-face, .letter-cell, .sequence-cell, .sequence-move,
+    .sequence-option, .number-chip, .voice-mic-icon, .admin-star,
+    .routine-minimal-clock, .routine-minimal-clock-face, .mobile-game-key,
+    .game-save-status, .realm-save-status)):not(:disabled):not([aria-disabled="true"]):focus-visible{
+    outline:2px solid var(--bl-control-highlight)!important;
+    outline-offset:2px!important;
+  }
+
+  /* A selected section remains highlighted even when another tab is hovered.
+     Recreation and Charity keep their existing selected gradient/fill. */
+  body[data-app] :where(
+    .tab, .subtab, .library-tab, .recipe-subtab, .variant-tab,
+    .fitness-routine-subtab, .fitness-routine-plan-tab, .my-plan-subtab,
+    .my-body-subtab, .routine-subtab, .bl-routine-tab, .psych-subtab,
+    .gameplan-subtab, .charity-main-tab, .charity-subtab,
+    .routine-calendar-view, .bl-routine-calendar-view-tabs>button,
+    .fitness-calendar-view-tabs>button, .routine-calendar-view-tabs>button,
+    [role="tab"], [role="tablist"]>button, .recipe-method-choice,.oat-option,.game-toggle-btn,.tier-btn,
+    .game-fullscreen-window-tabbar>button,.bl-mini-btn,.game-control-icon,
+    .action,.btnlike,.planner-btn,.compact-action,.bl-select-btn,.bl-pages-link,
+    .game-shell-action,[role="button"][aria-pressed],button[aria-pressed]
+  ):is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"],
+    [aria-current="true"], .active, .is-active, .is-selected):not(:where(.trackcoin-item-token, .trackcoin-cup, .ruleshift-token,
+    .ruleshift-shape--circle, .ruleshift-shape--square, .ruleshift-shape--oval,
+    .memory-card, .memory-card-face, .letter-cell, .sequence-cell, .sequence-move,
+    .sequence-option, .number-chip, .voice-mic-icon, .admin-star,
+    .routine-minimal-clock, .routine-minimal-clock-face, .mobile-game-key,
+    .game-save-status, .realm-save-status)){
+    border-color:var(--bl-control-selected-highlight)!important;
+  }
+  body[data-app]:not([data-app="recreation"]):not([data-app="charity-shop"]) :where(
+    .tab, .subtab, .library-tab, .recipe-subtab, .variant-tab,
+    .fitness-routine-subtab, .fitness-routine-plan-tab, .my-plan-subtab,
+    .my-body-subtab, .routine-subtab, .bl-routine-tab, .psych-subtab,
+    .gameplan-subtab, .charity-main-tab, .charity-subtab,
+    .routine-calendar-view, .bl-routine-calendar-view-tabs>button,
+    .fitness-calendar-view-tabs>button, .routine-calendar-view-tabs>button,
+    [role="tab"], [role="tablist"]>button
+  ):is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"],
+    [aria-current="true"], .active, .is-active, .is-selected){
+    background-color:var(--bl-surface-active-solid,var(--accent))!important;
+    background-image:none!important;
+    color:var(--bl-surface-active-ink,var(--bl-surface-ink,var(--ink)))!important;
+    -webkit-text-fill-color:currentColor!important;
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    body[data-app] :where(.tab, .subtab, .library-tab, .recipe-subtab, .variant-tab,
+    .fitness-routine-subtab, .fitness-routine-plan-tab, .my-plan-subtab,
+    .my-body-subtab, .routine-subtab, .bl-routine-tab, .psych-subtab,
+    .gameplan-subtab, .charity-main-tab, .charity-subtab,
+    .routine-calendar-view, .bl-routine-calendar-view-tabs>button,
+    .fitness-calendar-view-tabs>button, .routine-calendar-view-tabs>button,
+    [role="tab"], [role="tablist"]>button){
+      transition:none!important;
+    }
+  }
+}

@@ -1,0 +1,54 @@
+const { test, expect } = require('@playwright/test');
+
+const systems = [
+  {name:'Fitness', url:'/baseline-fitness/my-routine', sub:'[data-fitness-routine-view]', selected:'[data-fitness-routine-view="log"]', other:'[data-fitness-routine-view="summary"]', highlight:'rgb(240, 161, 172)'},
+  {name:'Personal Care', url:'/systems/baseline-natural-skincare/baseline-natural-skincare.html#tab=routine', sub:'[data-routine-view]', selected:'[data-routine-view="log"]', other:'[data-routine-view="summary"]', highlight:'rgb(112, 60, 48)'}
+];
+
+for (const viewport of [{name:'desktop',width:1440,height:900,heightPx:38,fontPx:16},{name:'mobile',width:390,height:844,heightPx:44,fontPx:15}]) {
+  for (const system of systems) {
+    test(system.name+' primary and nested navigation match on '+viewport.name, async ({page})=>{
+      await page.setViewportSize({width:viewport.width,height:viewport.height});
+      await page.goto(system.url,{waitUntil:'domcontentloaded'});
+      const main=page.locator('.hero .tabs .tab[aria-selected="true"]').first();
+      const selected=page.locator(system.selected);
+      const other=page.locator(system.other);
+      await expect(main).toBeVisible();
+      await expect(selected).toBeVisible();
+      await expect(other).toBeVisible();
+      await expect(selected).toHaveAttribute('aria-selected','true');
+      for (const tab of [main,selected,other]) {
+        await expect(tab).toHaveCSS('font-size',viewport.fontPx+'px');
+        await expect(tab).toHaveCSS('min-height',viewport.heightPx+'px');
+        await expect(tab).toHaveCSS('transform','none');
+        const height=await tab.evaluate(el=>el.getBoundingClientRect().height);
+        expect(height).toBeCloseTo(viewport.heightPx,0);
+      }
+      await expect(main).toHaveCSS('border-top-color',system.highlight);
+      await expect(selected).toHaveCSS('border-top-color',system.highlight);
+      if(viewport.name==='desktop'){
+        await other.hover();
+        await expect(other).toHaveCSS('border-top-color',system.highlight);
+        await expect(other).toHaveCSS('transform','none');
+        await expect(selected).toHaveCSS('border-top-color',system.highlight);
+      }
+      await other.click();
+      await expect(other).toHaveAttribute('aria-selected','true');
+      await expect(other).toHaveCSS('border-top-color',system.highlight);
+      await expect(selected).toHaveAttribute('aria-selected','false');
+      await expect(main).toHaveCSS('border-top-color',system.highlight);
+    });
+  }
+}
+
+test('Recreation keeps its original copper feedback on hover and selection',async ({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('/baseline-recreation/system',{waitUntil:'domcontentloaded'});
+  const current=page.locator('.hero .tabs .tab[aria-selected="true"]').first();
+  const other=page.getByRole('button',{name:'Games',exact:true});
+  await expect(current).toHaveCSS('border-top-color','rgb(184, 106, 80)');
+  await other.hover();
+  await expect(other).toHaveCSS('border-top-color','rgb(184, 106, 80)');
+  await expect(other).toHaveCSS('transform','none');
+  await expect(current).toHaveCSS('border-top-color','rgb(184, 106, 80)');
+});

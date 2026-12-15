@@ -121,7 +121,7 @@ test('final shared header authorities remain present after shadow cleanup',()=>{
 
 test('square interface uses a single layered corner authority and preserves functional geometry',()=>{
   const sitewide=fs.readFileSync(files[1],'utf8');
-  const authority=sitewide.slice(sitewide.indexOf('/* --------------------------------------------------------------------------\n   BASELINE SQUARE INTERFACE GEOMETRY'));
+  const authority=sitewide.slice(sitewide.indexOf('/* --------------------------------------------------------------------------\n   BASELINE SQUARE INTERFACE GEOMETRY'),sitewide.indexOf('/* --------------------------------------------------------------------------\n   BASELINE STATIONARY CONTROL FEEDBACK'));
   assert.match(authority, /--bl-ui-radius:4px;/);
   assert.match(authority, /@layer baseline-interface-geometry\{/);
   for(const selector of ['.bl-pages-btn','.bl-mini-btn','.recipe-subtab','.recipe-actions .print-btn','.card','.bl-select-menu','.charity-main-tab','.recreation-catalogue-row','.routine-plan-group']){
@@ -132,4 +132,20 @@ test('square interface uses a single layered corner authority and preserves func
   assert.match(authority, /border-radius:var\(--bl-ui-radius\) 0 0 var\(--bl-ui-radius\)!important/);
   assert.match(authority, /border-radius:0 var\(--bl-ui-radius\) var\(--bl-ui-radius\) 0!important/);
   assert.doesNotMatch(authority,/\b(?:background(?:-image|-color)?|color|height|min-height|font-size|padding-block):/);
+});
+
+test('sitewide tabs share one size and stationary, themed border feedback',()=>{
+  const sitewide=fs.readFileSync(files[1],'utf8');
+  const authority=sitewide.slice(sitewide.indexOf('BASELINE STATIONARY CONTROL FEEDBACK'));
+  assert.match(authority,/--bl-tab-height:38px;/);
+  assert.match(authority,/--bl-tab-font-size:16px;/);
+  assert.match(authority,/--bl-tab-height:44px;/);
+  for(const selector of ['.tab','.routine-subtab','.fitness-routine-subtab','.recipe-subtab','.library-tab','.gameplan-subtab','.charity-subtab']){
+    assert.ok(authority.includes(selector),selector+' uses the same tab metrics');
+  }
+  for(const token of ['min-height:var(--bl-tab-height)!important','font-size:var(--bl-tab-font-size)!important','transform:none!important','border-color:var(--bl-control-highlight)!important','border-color:var(--bl-control-selected-highlight)!important','[aria-selected="true"]',':focus-visible','--bl-control-highlight:var(--recreation-copper-light)']){
+    assert.ok(authority.includes(token),token);
+  }
+  assert.match(authority, /\.ruleshift-shape--circle/);
+  assert.match(authority, /\.trackcoin-item-token/);
 });

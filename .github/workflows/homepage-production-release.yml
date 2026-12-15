@@ -22,7 +22,7 @@ jobs:
         run: |
           set -euo pipefail
           base='https://baselinelifestyle.org'
-          expected_css='baseline-home.css?v=HOME_MOBILE_UNIFORM_CARDS_20261202_1'
+          expected_css='baseline-home.css?v=HOME_MIRRORED_CARDS_20261215_1'
           html_file="${RUNNER_TEMP}/baseline-home.html"
           css_file="${RUNNER_TEMP}/baseline-home.css"
 
@@ -35,7 +35,7 @@ jobs:
                 -H 'Cache-Control: no-cache' \
                 --output "$css_file" "$base/sitewide/css/$expected_css" \
               && grep --fixed-strings --quiet "$expected_css" "$html_file" \
-              && grep --fixed-strings --quiet 'HOME-MOBILE-UNIFORM-CARDS-20261202' "$css_file" \
+              && grep --fixed-strings --quiet 'HOME-MIRRORED-CARDS-20261215' "$css_file" \
               && grep --fixed-strings --quiet 'grid-auto-rows:minmax(min-content,1fr);' "$css_file" \
               && grep --fixed-strings --quiet -- '--home-pictogram-ink:#000000;' "$css_file" \
               && grep --fixed-strings --quiet -- '--home-pictogram-ink:#ffffff;' "$css_file"; then
@@ -60,7 +60,7 @@ jobs:
             exit 1
           fi
 
-          echo "Verified production index, all six SVG identifiers, versioned CSS and explicit black/white artwork rules."
+          echo "Verified production index, mirrored SVG artwork, versioned CSS and explicit black/white artwork rules."
           echo "Production response headers:"
           curl --fail --silent --show-error --location --head "$base/" | grep -iE '^(HTTP/|cache-control:|x-litespeed-cache-control:|content-type:)' || true
           curl --fail --silent --show-error --location --head "$base/sitewide/css/$expected_css" | grep -iE '^(HTTP/|cache-control:|x-litespeed-cache-control:|content-type:)' || true
