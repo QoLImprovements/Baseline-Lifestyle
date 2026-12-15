@@ -64,7 +64,16 @@ test('Food Recipes overview sorts every category alphabetically by canonical rec
     ([, id, , title, category, href]) => ({ id, title, category, href }));
   const landing = foodHtml.match(/<div class="recipe-landing" id="recipes-landing">([\s\S]*?)<\/div>/);
   assert.ok(landing, 'Recipes overview must exist');
-  const groups = Array.from(landing[1].matchAll(/<h4>([^<]+)<\/h4>\s*<ul>([\s\S]*?)<\/ul>/g));
+  const unheaded = landing[1].match(/<\/p>\s*<ul>([\s\S]*?)<\/ul>/);
+  assert.ok(unheaded, 'Selectable-method recipes must be listed without a heading before appliance categories');
+  const groups = [[null, 'Recipes', unheaded[1]], ...Array.from(landing[1].matchAll(/<h4>([^<]+)<\/h4>\s*<ul>([\s\S]*?)<\/ul>/g))];
+  assert.doesNotMatch(landing[1], /<h4>(?:Recipes|Dehydrator|Slow Cooker)<\/h4>/);
+  for (const entry of entries) {
+    const source = read('systems/baseline-food-approach/recipes/' + entry.href.split('/').at(-1) + '.html');
+    const choiceCount = (source.match(/<button[^>]+data-recipe-method-choice="/g) || []).length;
+    assert.equal(entry.category === 'Recipes', choiceCount >= 2, entry.title + ' must leave its appliance category only when method options exist');
+    assert.ok(source.includes('data-category="' + entry.category + '"'), entry.title + ' category must agree with registry');
+  }
   assert.deepEqual(groups.map(([, category]) => category).sort(), [...new Set(entries.map(entry => entry.category))].sort(),
     'Every registered category must have exactly one list');
 
@@ -281,7 +290,7 @@ test('hotpot uses the existing two-method selector with correct first-use amount
     const expected = original===2 ? (['ing-mung-beans','ing-water'].includes(id) ? 2 : 3) : original===5 ? 4 : 6;
     assert.equal(hob,expected,'wrong Hob amount placement for '+id);
   }
-  assert.match(recipe,/data-category="Slow Cooker"/);
+  assert.match(recipe,/data-category="Recipes"/);
 });
 
 test('compact Food amounts have one responsive shared owner and keep quantity emphasis food-specific', () => {
@@ -416,4 +425,18 @@ test('Reheating guidance reuses the measured water adjustment and serving guidan
   assert.match(groats,/data-method-grams-min="15" data-method-grams-max="30"/);
   assert.doesNotMatch(porridge,/Add extra fruit on top/i);
   assert.match(porridge,/top with the warm apple–pear compote/);
+});
+
+test('pizza base uses shared Bake and Dehydrate selector without changing ingredients', () => {
+  const recipe = read('systems/baseline-food-approach/recipes/tomato-and-herb-almond-pizza-base.html');
+  const switches = Array.from(recipe.matchAll(/data-recipe-method-choice="([^"]+)" aria-pressed="([^"]+)" aria-controls="([^"]+)"/g), ([, method, selected, panel]) => [method, selected, panel]);
+  assert.deepEqual(switches, [['bake','true','r1-method-bake'],['dehydrate','false','r1-method-dehydrate']]);
+  assert.match(recipe, /<ol id="r1-method-bake" data-recipe-method-panel="bake" data-recipe-view-group="standard" aria-hidden="false">/);
+  assert.match(recipe, /<ol id="r1-method-dehydrate" data-recipe-method-panel="dehydrate" data-recipe-view-group="standard" hidden aria-hidden="true">/);
+  assert.equal((recipe.match(/<strong>Prepare Tomatoes:<\/strong>/g)||[]).length, 2);
+  assert.equal((recipe.match(/<strong>Combine Dry Ingredients:<\/strong>/g)||[]).length, 2);
+  assert.match(recipe, /180°C fan \(200°C conventional\)/);
+  assert.match(recipe, /75°C for 30 seconds/);
+  assert.match(recipe, /Dehydrate \(Testing\):[\s\S]*?45°C for 10 hours[\s\S]*?not validated for microbiological safety/);
+  assert.match(recipe, /<strong>Base<\/strong>[\s\S]*?Lemon Juice<\/a><\/li>\s*<li class="ing-subhead"><strong>Binding<\/strong>/);
 });
