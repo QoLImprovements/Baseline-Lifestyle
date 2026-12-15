@@ -552,9 +552,10 @@ test('Food recipes keep repeated water quantities at their authored first-use st
   await page.goto('/baseline-food-approach/recipes/hearty-oat-porridge-with-apple-pear-and-vanilla');
   const steps = page.locator('#r4 ol').first().locator(':scope > li');
 
-  await expect(steps.nth(1)).toContainText('2 tbsp water');
-  await expect(steps.nth(3)).toContainText(/600 ml water/i);
-  await expect(steps.nth(4)).toContainText('1–2 tbsp hot water');
+  await expect(steps.nth(1).locator('.method-amt').filter({hasText:/Water/i})).toContainText('30 g');
+  await expect(steps.nth(3).locator('.method-amt').filter({hasText:/Water/i})).toContainText('600 g');
+  await expect(steps.nth(4)).toContainText('15–30 g of hot water');
+  await expect(steps.nth(4).locator('.method-amt')).toHaveCount(0);
 
 });
 
@@ -903,7 +904,8 @@ test('Sweet potato sauce defaults to Hob and switches methods without changing b
   await expect(hobSteps.locator('li').nth(2).locator('.method-amt')).toHaveCount(0);
   await expect(hobSteps.locator('li').nth(3).locator('.method-amt')).toHaveCount(2);
   await expect(hobSteps.locator('li').nth(3).locator('.method-amt').filter({ hasText:/Lemon Juice/ })).toContainText('2 tbsp');
-  await expect(ingredientList.locator('li').filter({ hasText:/cooked weight/ })).toHaveCount(2);
+  await expect(ingredientList.locator('li').filter({ hasText:/cooked weight/ })).toHaveCount(0);
+  await expect(hobSteps.locator('[data-method-grams-min]')).toHaveText('15–30 g');
   await expect(card.locator('.print-summary')).toContainText('Method: Hob');
 
   await card.locator('.recipe-adjustments-toggle').click();
@@ -911,8 +913,9 @@ test('Sweet potato sauce defaults to Hob and switches methods without changing b
   await batch.fill('2');
   await batch.dispatchEvent('input');
   await expect(card.locator('.recipe-meta-item')).toHaveText('Batch: 2×');
-  await expect(ingredientList.locator('li').filter({ hasText:/Water/ })).toContainText('600 ml');
-  await expect(hobSteps.locator('.method-amt').filter({ hasText:/Water/ })).toContainText('600 ml');
+  await expect(ingredientList.locator('li').filter({ hasText:/Water/ })).toContainText('600 g');
+  await expect(hobSteps.locator('.method-amt').filter({ hasText:/Water/ })).toContainText('600 g');
+  await expect(hobSteps.locator('[data-method-grams-min]')).toHaveText('30–60 g');
   const before = await ingredientList.innerText();
 
   await soup.click();
@@ -926,7 +929,7 @@ test('Sweet potato sauce defaults to Hob and switches methods without changing b
   await expect(soupSteps.locator('li').nth(0).locator('.method-amt')).toHaveCount(3);
   await expect(soupSteps.locator('li').nth(1).locator('.method-amt')).toHaveCount(2);
   await expect(soupSteps.locator('li').nth(2).locator('.method-amt')).toHaveCount(2);
-  await expect(soupSteps.locator('.method-amt').filter({ hasText:/Water/ })).toContainText('600 ml');
+  await expect(soupSteps.locator('.method-amt').filter({ hasText:/Water/ })).toContainText('600 g');
   await expect(soupSteps.locator('li').nth(2).locator('.method-amt').filter({ hasText:/Lemon Juice/ })).toContainText('4 tbsp');
   expect(await ingredientList.innerText()).toBe(before);
   await expect(card.locator('.recipe-meta-item')).toHaveText('Batch: 2×');
@@ -949,9 +952,10 @@ test('Sweet potato sauce defaults to Hob and switches methods without changing b
 
   await card.locator('.reset').click();
   await expect(card.locator('.recipe-meta-item')).toHaveText('Batch: 1×');
-  await expect(ingredientList.locator('li').filter({ hasText:/Cashew Butter/ })).toContainText('70 g');
-  await expect(ingredientList.locator('li').filter({ hasText:/Cashew Butter/ })).toContainText('2½ tbsp');
-  await expect(hobSteps.locator('.method-amt').filter({ hasText:/Water/ })).toContainText('300 ml');
+  await expect(ingredientList.locator('li').filter({ hasText:/Cashews/ })).toContainText('70 g');
+  await expect(ingredientList.locator('li').filter({ hasText:/Cashew Butter/ })).toHaveCount(0);
+  await expect(hobSteps.locator('[data-method-grams-min]')).toHaveText('15–30 g');
+  await expect(hobSteps.locator('.method-amt').filter({ hasText:/Water/ })).toContainText('300 g');
   await page.reload();
   await expect(hob).toHaveAttribute('aria-pressed','true');
   await expect(hobSteps.locator('.method-amt')).toHaveCount(7);

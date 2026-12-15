@@ -238,8 +238,8 @@ test('Mung Bean & Peanut Vegetable Hotpot preserves its original formulation and
     ['ing-green-pepper', 1, 1, 'count'],
     ['ing-peanut-butter', 100, 100, 'g'],
     ['ing-dried-herbs', 4, 4, 'tsp'],
-    ['ing-sea-salt', 2, 2, 'tsp'],
-    ['ing-water', 1.8, 1.8, 'l'],
+    ['ing-sea-salt', 12, 12, 'g'],
+    ['ing-water', 1800, 1800, 'g'],
     ['ing-tapioca-starch', 40, 40, 'g'],
     ['ing-water', 53, 53, 'g'],
     ['ing-lemon', 8, 8, 'tsp'],
@@ -252,7 +252,7 @@ test('Mung Bean & Peanut Vegetable Hotpot preserves its original formulation and
   assert.match(recipe, /<strong>5–10 minutes<\/strong>/);
   const method = recipe.match(/<ol id="r12-method-slow-cooker" data-recipe-method-panel="slow-cooker"[^>]*>([\s\S]*?)<\/ol>/);
   assert.ok(method);
-  assert.equal((method[1].match(/<li><strong>/g) || []).length, 9);
+  assert.equal((method[1].match(/<li><strong>/g) || []).length, 8);
   assert.match(method[1], /<strong>Prepare Vegetables:<\/strong> Chop the potatoes, carrots, tomatoes and bell peppers/);
   assert.match(method[1], /Use frozen vegetables straight from frozen where the slow cooker and product cooking instructions permit/);
   assert.doesNotMatch(recipe, /<\/a> \((?:chopped|thawed|medium, chopped)\)<\/li>/);
@@ -272,10 +272,10 @@ test('hotpot uses the existing two-method selector with correct first-use amount
   assert.match(panels[0][3], /aria-hidden="false"/);
   assert.match(panels[1][3], /hidden aria-hidden="true"/);
   assert.equal((panels[0][4].match(/<li><strong>/g) || []).length,6);
-  assert.equal((panels[1][4].match(/<li><strong>/g) || []).length,9);
+  assert.equal((panels[1][4].match(/<li><strong>/g) || []).length,8);
   assert.match(panels[0][4], /Cook Mung Beans:[\s\S]*?10 minutes[\s\S]*?30 minutes[\s\S]*?Cook Vegetables:[\s\S]*?30 minutes[\s\S]*?Thicken:[\s\S]*?5 minutes/);
   const rows = Array.from(recipe.matchAll(/<li data-method-step="(\d+)" data-method-step-hob="(\d+)" data-method-step-slow-cooker="(\d+)"[^>]*>([\s\S]*?)<\/li>/g), ([, original, hob, slow, content]) => [Number(original),Number(hob),Number(slow),content.match(/<a class="ing-link"[^>]*data-ingredient="([^"]+)"/)[1]]);
-  assert.equal(rows.length,18);
+  assert.equal(rows.length,17);
   for (const [original,hob,slow,id] of rows) {
     assert.equal(slow,original);
     const expected = original===2 ? (['ing-mung-beans','ing-water'].includes(id) ? 2 : 3) : original===5 ? 4 : 6;
@@ -374,4 +374,31 @@ test('Food amount formatting removes repeated preparation but retains essential 
   assert.deepEqual(rows('4 tbsp Cornflour or Cassava Flour',['4 tbsp'],'Mix.'),[
     {value:'4 tbsp',name:'Cornflour or Cassava Flour'}
   ]);
+});
+
+
+test('Food recipes use prescribed quantities, single-ingredient cashews and method-only water ranges', () => {
+  const context = {window:{}}; vm.runInNewContext(recipeIndex,context);
+  const registry=context.window.BASELINE_FOOD_RECIPE_INDEX;
+  for(const entry of registry){
+    const recipe=read('systems/baseline-food-approach/recipes/'+entry.slug+'.html');
+    assert.doesNotMatch(recipe,/\b(?:to taste|as needed)\b/i,entry.slug);
+    const ingredients=[...recipe.matchAll(/<a class="ing-link[^"]*"[^>]*data-ingredient="([^"]+)"/g)].map(m=>m[1]);
+    assert.deepEqual([...new Set(ingredients)].sort(),[...entry.ingredients].sort(),entry.slug);
+    for(const row of recipe.matchAll(/<li[^>]*>[^\n]*data-ingredient="ing-water"[^\n]*<\/li>/g)){
+      assert.match(row[0].replace(/<[^>]+>/g,''),/\d(?:\d|\.)* g\b/,entry.slug+' water in grams');
+      assert.doesNotMatch(row[0],/data-method-grams-min/);
+    }
+  }
+  for(const slug of ['aubergine-and-carrot-sauce','tomato-and-red-pepper-sauce','sweet-potato-and-bell-pepper-sauce']){
+    const recipe=read('systems/baseline-food-approach/recipes/'+slug+'.html');
+    assert.doesNotMatch(recipe,/cashew butter|ing-cashew-butter/i);
+    assert.match(recipe,/data-recipe-method-choice="hob" aria-pressed="true"/);
+  }
+  assert.doesNotMatch(read('systems/baseline-food-approach/recipes/creamy-mushroom-sauce.html'),/cassava flour|ing-cassava-flour/i);
+  assert.match(read('systems/baseline-food-approach/recipes/tomato-and-herb-almond-pizza-base.html'),/>Linseed<\/a> \(ground\)/);
+  assert.match(read('systems/baseline-food-approach/ingredients/flaxseed.html'),/<h1>Linseed<\/h1>/);
+  assert.match(read('systems/baseline-food-approach/ingredients/flaxseed.html'),/also called flaxseed/);
+  assert.match(shared,/scaleMethodGrams\(multiplier\)/);
+  assert.match(shared,/scaleMethodGrams\(1\)/);
 });

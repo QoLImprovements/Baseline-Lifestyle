@@ -63,3 +63,11 @@ Diet Log entries are content records. Each Diet Log entry should have its own fi
 - Do not give recipes their own local rules folders.
 - Do not use hash/filter routes as public-facing ingredient paths.
 - Do not edit many fine-detail records inside the main system page when a separate content file can own the record.
+
+## Recipe wording and measures
+
+- Give every ingredient a recommended quantity; do not use “to taste” or “as needed”.
+- List measured recipe water in grams. Put small, conditional water adjustment ranges in the method only, and scale them with the batch.
+- Weigh produce uncooked, using the edible portion; medium is the default size. Explain preparation in the method rather than repeating it in ingredients or amount tags.
+- Use the ingredient name first, followed by an essential qualifier in parentheses. Use Linseed consistently; flaxseed remains a synonym and legacy route/record identifier for compatibility.
+- Keep alternate cooking methods in the existing method selector, with Hob first where available.

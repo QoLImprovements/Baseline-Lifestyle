@@ -90,8 +90,7 @@
       "ing-parsley",
       "ing-water",
       "ing-tahini",
-      "ing-cornflour",
-      "ing-cassava-flour"
+      "ing-cornflour"
     ]
   },
   {
@@ -137,7 +136,6 @@
       "ing-sweet-potato",
       "ing-red-pepper",
       "ing-cashews",
-      "ing-cashew-butter",
       "ing-water",
       "ing-dried-herbs",
       "ing-lemon",
@@ -154,7 +152,6 @@
       "ing-aubergine",
       "ing-carrot",
       "ing-cashews",
-      "ing-cashew-butter",
       "ing-water",
       "ing-parsley",
       "ing-lemon",
@@ -171,7 +168,6 @@
       "ing-tomatoes",
       "ing-red-pepper",
       "ing-cashews",
-      "ing-cashew-butter",
       "ing-water",
       "ing-basil",
       "ing-lemon",
