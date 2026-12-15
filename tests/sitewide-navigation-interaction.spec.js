@@ -56,7 +56,7 @@ test('Recreation keeps its original copper feedback on hover and selection',asyn
 });
 
 for (const viewport of [{name:'desktop',width:1440,height:900,heightPx:38,fontPx:16},{name:'mobile',width:390,height:844,heightPx:44,fontPx:15}]) {
-  test('Food primary, recipe view and method tabs share metrics on '+viewport.name,async ({page})=>{
+  test('Food primary, recipe view, method and action buttons share metrics on '+viewport.name,async ({page})=>{
     await page.setViewportSize({width:viewport.width,height:viewport.height});
     await page.goto('/baseline-food-approach/recipes/potato-and-carrot-vegan-cheese',{waitUntil:'domcontentloaded'});
     const main=page.locator('.hero .tabs .tab[aria-selected="true"]').first();
@@ -64,7 +64,9 @@ for (const viewport of [{name:'desktop',width:1440,height:900,heightPx:38,fontPx
     const selected=recipe.locator('[data-recipe-method-choice="hob"]');
     const alternate=recipe.locator('[data-recipe-method-choice="soup-maker"]');
     const view=recipe.locator('[data-recipe-subtab="standard"]');
-    for(const tab of [main,view,selected,alternate]){
+    const actions=[recipe.locator('.recipe-actions .back-btn'),recipe.locator('.recipe-actions .print-btn')];
+    if(viewport.name==='desktop') actions.push(page.locator('#bl-pages-toggle'),page.locator('#bl-auth-toggle'));
+    for(const tab of [main,view,selected,alternate,...actions]){
       await expect(tab).toBeVisible();
       await expect(tab).toHaveCSS('font-family','Arial, sans-serif');
       await expect(tab).toHaveCSS('font-weight','500');

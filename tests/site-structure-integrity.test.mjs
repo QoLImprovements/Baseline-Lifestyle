@@ -423,7 +423,7 @@ test('primary entrypoints use one cache key per shared static asset', () => {
   ];
   const expected = new Map([
     ['/sitewide/css/baseline-themes.css','SITEWIDE_THEMES_CSS_20261022_2'],
-    ['/sitewide/css/baseline-sitewide.css','SITEWIDE_STATIONARY_TABS_20261215_2_UNIFORM_TYPE'],
+    ['/sitewide/css/baseline-sitewide.css','SITEWIDE_STATIONARY_TABS_20261215_3_UNIFORM_ACTIONS'],
     ['/sitewide/css/baseline-header-canonical.css','SITEWIDE_HEADER_CSS_20261021_1'],
     ['/sitewide/css/baseline-protected-access.css','PROTECTED_ACCESS_CSS_20261021_1'],
     ['/sitewide/css/baseline-protected-key-placement.css','PROTECTED_KEY_CSS_20261021_1'],
