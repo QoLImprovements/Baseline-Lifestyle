@@ -412,8 +412,8 @@ test('Food and Skincare primary cards and tabs have one sitewide visual owner', 
 test('Food and Skincare single-authority assets use refreshed cache keys', () => {
   assert.match(foodHtml, /baseline-food-approach\.css\?v=FOOD_SINGLE_VISUAL_AUTHORITY_20261022_1/);
   assert.match(skincareHtml, /baseline-natural-skincare\.css\?v=SKINCARE_SINGLE_VISUAL_AUTHORITY_20261016_1/);
-  assert.match(foodHtml, /baseline-shared\.js\?v=SITEWIDE_RECIPE_INGREDIENT_DESCRIPTORS_20261215_1/);
-  assert.match(skincareHtml, /baseline-shared\.js\?v=SITEWIDE_RECIPE_INGREDIENT_DESCRIPTORS_20261215_1/);
+  assert.match(foodHtml, /baseline-shared\.js\?v=SITEWIDE_RECIPE_INGREDIENT_DESCRIPTORS_20261215_2/);
+  assert.match(skincareHtml, /baseline-shared\.js\?v=SITEWIDE_RECIPE_INGREDIENT_DESCRIPTORS_20261215_2/);
 });
 
 test('recipe subview bootstrap and favourite caption remain route/layout stable', () => {
@@ -529,6 +529,8 @@ test('shared ingredient labels keep the canonical linked name and move condition
   assert.deepEqual(format('Vitamin E (Tocopherol)','Vitamin E (Tocopherol)'),{name:'Vitamin E',descriptor:' (tocopherol)',before:'',after:''});
   assert.deepEqual(format('Water','Water','230 ml WARM ',' (42 °C)'),{name:'Water',descriptor:' (warm, 42 °C)',before:'230 ml ',after:''});
   assert.deepEqual(format('Tahini (100%, Raw Whole or Roasted)','roasted unhulled tahini'),{name:'Tahini',descriptor:' (100%, roasted unhulled)',before:'',after:''});
+  assert.match(css,/\.recipe-universal-template a\.ing-link\[data-recipe-ingredient-label="1"\]\{\s*font-weight:700;/);
+  assert.match(css,/\.recipe-universal-template \.recipe-ingredient-descriptor\{\s*font-weight:400;/);
   assert.match(shared,/descriptor\.className='recipe-ingredient-descriptor'/);
   assert.match(shared,/formatRecipeIngredientLink\(a,title \|\| a\.textContent\)/);
   assert.match(shared,/formatRecipeIngredientLink\(oatLink,label\)/);
