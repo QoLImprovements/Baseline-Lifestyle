@@ -288,11 +288,14 @@ test('compact Food amounts have one responsive shared owner and keep quantity em
   assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-inject\{[\s\S]*?display:grid;[\s\S]*?grid-template-columns:repeat\(auto-fill,minmax\(min\(100%,max\(11rem,calc\(\(100% - 18px\)\/4\)\)\),1fr\)\);/);
   assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt\{[\s\S]*?border:0;[\s\S]*?border-radius:4px;[\s\S]*?font-weight:400;[\s\S]*?overflow-wrap:anywhere;/);
   assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-quantity\{\s*font-weight:750;/);
+  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-line\{\s*display:flex;[\s\S]*?justify-content:space-between;/);
+  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-value\{[\s\S]*?text-align:left;/);
+  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-name\{[\s\S]*?text-align:right;/);
   assert.match(shared,/function compactFoodMethodDisplay\(value, methodText\)/);
   assert.match(shared,/quantity\.className='method-amt-quantity'/);
   assert.match(shared,/if\(document\.body && document\.body\.dataset\.app === 'food'\)\{\s*appendFoodMethodAmountTag\(pill,entry,selectedMethodText\);[\s\S]*?else\{\s*pill\.textContent=entry\.display;/);
-  assert.match(foodHtml,/baseline-recipes\.css\?v=FOOD_METHOD_AMOUNT_GRID_20261215_1/);
-  assert.match(foodHtml,/baseline-shared\.js\?v=FOOD_METHOD_AMOUNT_GRID_20261215_2/);
+  assert.match(foodHtml,/baseline-recipes\.css\?v=FOOD_METHOD_AMOUNT_ALIGNMENT_20261215_1/);
+  assert.match(foodHtml,/baseline-shared\.js\?v=FOOD_METHOD_AMOUNT_ALIGNMENT_20261215_1/);
 });
 
 test('Food amount formatting removes repeated preparation but retains essential ingredient context', () => {
@@ -300,20 +303,38 @@ test('Food amount formatting removes repeated preparation but retains essential 
   // the rest of the recipe engine and method placement remain unchanged.
   const norm = shared.slice(shared.indexOf('      function normSpaces'),shared.indexOf('      function normalizeStage'));
   const helpers = shared.slice(shared.indexOf('      function compactFoodMethodDisplay'),shared.indexOf('      function getStepInfo'));
+  function element(){
+    return {
+      className:'',parts:[],
+      appendChild(node){this.parts.push(node)},
+      get textContent(){return this.parts.map(node=>node.textContent).join('')},
+      set textContent(value){this.parts=[{textContent:value}]}
+    };
+  }
+  function descendants(node,className){
+    return (node.parts || []).flatMap(child=>[
+      ...(child.className===className ? [child] : []),
+      ...descendants(child,className)
+    ]);
+  }
   const scope = {
     qsa: (selector,li) => selector === '.amt' ? li.amounts.map(textContent => ({ textContent })) : [],
     q: (selector,li) => selector === '.amt' && li.amounts.length ? {textContent:li.amounts[0]} : null,
     document: {
       createTextNode: textContent => ({textContent}),
-      createElement: () => ({className:'',textContent:''})
+      createElement: element
     }
   };
   vm.createContext(scope);
   vm.runInContext(norm + helpers,scope);
-  function render(display,amounts,methodText) {
-    const tag = {parts:[],appendChild(node){this.parts.push(node)},set textContent(value){this.parts.push({textContent:value})}};
+  function renderTag(display,amounts,methodText) {
+    const tag = element();
     scope.appendFoodMethodAmountTag(tag,{display,li:{amounts,textContent:display}},methodText);
-    return {text:tag.parts.map(node=>node.textContent).join(''),quantities:tag.parts.filter(node=>node.className==='method-amt-quantity').map(node=>node.textContent)};
+    return tag;
+  }
+  function render(display,amounts,methodText){
+    const tag = renderTag(display,amounts,methodText);
+    return {text:tag.textContent,quantities:descendants(tag,'method-amt-quantity').map(node=>node.textContent)};
   }
   assert.deepEqual(render('500 g Sweet Potato (peeled and diced, cooked weight)',['500 g'],'Peel and dice the sweet potato.'),{text:'500 g Sweet Potato (cooked weight)',quantities:['500 g']});
   assert.deepEqual(render('8 – 10 Tomatoes (medium)',['8–10'],'Chop the tomatoes.'),{text:'8 – 10 Tomatoes (medium)',quantities:['8 – 10']});
@@ -330,4 +351,25 @@ test('Food amount formatting removes repeated preparation but retains essential 
   assert.deepEqual(render('300 g (2 × Red pepper) Red Pepper',['300 g (2 × Red pepper)'],'Cook.'),{text:'300 g Red Pepper',quantities:['300 g']});
   assert.deepEqual(render('90 ml (2 × Lemons) Lemon Juice',['90 ml (2 × Lemons)'],'Serve.'),{text:'90 ml Lemon Juice',quantities:['90 ml']});
   assert.deepEqual(render('Sea Salt, to taste',[],'Season.'),{text:'Sea Salt, to taste',quantities:[]});
+  function rows(display,amounts,methodText){
+    return descendants(renderTag(display,amounts,methodText),'method-amt-line').map(line=>({
+      value:descendants(line,'method-amt-value').map(node=>node.textContent).join(''),
+      name:descendants(line,'method-amt-name').map(node=>node.textContent).join('')
+    }));
+  }
+  assert.deepEqual(rows('500 g Sweet Potato (cooked weight)',['500 g'],'Cook.'),[
+    {value:'500 g',name:'Sweet Potato (cooked weight)'}
+  ]);
+  assert.deepEqual(rows('70 g Cashews or 2½ tbsp Cashew Butter',['70 g','2½ tbsp'],'Cook.'),[
+    {value:'70 g',name:'Cashews'},{value:'or 2½ tbsp',name:'Cashew Butter'}
+  ]);
+  assert.deepEqual(rows('1920 – 2400 g (16 – 20 × Tomatoes) Tomatoes (medium)',['1920–2400 g (16–20 × Tomatoes)'],'Cook.'),[
+    {value:'1920 – 2400 g',name:'Tomatoes (medium)'}
+  ]);
+  assert.deepEqual(rows('Sea Salt, to taste',[],'Season.'),[
+    {value:'',name:'Sea Salt, to taste'}
+  ]);
+  assert.deepEqual(rows('4 tbsp Cornflour or Cassava Flour',['4 tbsp'],'Mix.'),[
+    {value:'4 tbsp',name:'Cornflour or Cassava Flour'}
+  ]);
 });
