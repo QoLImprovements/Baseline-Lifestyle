@@ -146,11 +146,15 @@ test('sitewide tabs share one size and stationary, themed border feedback',()=>{
   // controls without applying the shared dimensions or typography.
   const sizing=ruleBlocks(authority).find(rule=>rule.declarations['min-height']?.value==='var(--bl-tab-height)!important');
   assert.ok(sizing, 'shared tab sizing rule must exist');
-  for(const selector of ['.tab','.routine-subtab','.fitness-routine-subtab','.recipe-subtab','.library-tab','.gameplan-subtab','.charity-subtab','.recipe-method-choice','.oat-option','.recipe-variant-tag','.variant-tab']){
+  for(const selector of ['.tab','.routine-subtab','.fitness-routine-subtab','.recipe-subtab','.library-tab','.gameplan-subtab','.charity-subtab','.recipe-method-choice','.oat-option','.recipe-variant-tag','.variant-tab','.recipe-actions .back-btn','.recipe-actions .print-btn','.action','.bl-mini-btn','.planner-btn','.compact-action','.bl-pages-btn','.slider-save-row button','.routine-add-button']){
     assert.ok(sizing.selector.includes(selector),selector+' uses the same tab metrics');
   }
   assert.equal(sizing.declarations['font-family'].value,'var(--bl-tab-font-family)!important');
   assert.equal(sizing.declarations['font-weight'].value,'var(--bl-tab-font-weight)!important');
+  for(const selector of ['.bl-step','.bl-select-btn','.fav-btn','.fitness-calendar-day','.game-control-icon','.trackcoin-item-token']){
+    assert.ok(sizing.selector.includes(selector),selector+' remains a protected specialist control');
+  }
+  assert.ok(sizing.selector.includes('body[data-app="recreation"] #games'), 'ordinary action sizing must not alter game-play controls');
   for(const token of ['min-height:var(--bl-tab-height)!important','font-size:var(--bl-tab-font-size)!important','transform:none!important','border-color:var(--bl-control-highlight)!important','border-color:var(--bl-control-selected-highlight)!important','[aria-selected="true"]',':focus-visible','--bl-control-highlight:var(--recreation-copper-light)']){
     assert.ok(authority.includes(token),token);
   }

@@ -2896,9 +2896,10 @@ body[data-app="charity-shop"]{
 }
 
 @layer baseline-control-interaction{
-  /* One typography and size authority for all primary and nested navigation,
-     including recipe methods, variants and oat choices. Use the same weight
-     in every selection state; the border and fill communicate selection. */
+  /* One sizing and typography authority for primary/nested navigation and
+     ordinary labelled actions. Keep compact icon-only, calendar-cell, field
+     overlay, interactive card and gameplay controls in their own layouts.
+     Use the same weight in every selected and unselected state. */
   body[data-app] :where(
     .tab, .subtab, .library-tab, .recipe-subtab, .variant-tab,
     .recipe-method-choice, .oat-option, .recipe-variant-tag,
@@ -2907,8 +2908,40 @@ body[data-app="charity-shop"]{
     .gameplan-subtab, .charity-main-tab, .charity-subtab,
     .routine-calendar-view, .bl-routine-calendar-view-tabs>button,
     .fitness-calendar-view-tabs>button, .routine-calendar-view-tabs>button,
-    [role="tab"], [role="tablist"]>button
-  ):not(:where(.game-toggle-btn,.game-fullscreen-window-tabbar>button)){
+    [role="tab"], [role="tablist"]>button,
+    button:not(:where([aria-label], [role="option"], [role="checkbox"],
+      [role="radio"], [role="switch"], :empty, :has(>svg))),
+    input:is([type="button"],[type="submit"],[type="reset"]),
+    .action, .btnlike, .planner-btn, .compact-action,
+    .bl-mini-btn, .bl-pages-btn, .bl-system-toggle, .bl-pages-link,
+    .bl-system-menu a, .bl-topnav a, .bl-mobile-actions-item,
+    body[data-app="home"] .bl-protected-key,
+    .recipe-actions .back-btn, .recipe-actions .print-btn,
+    .recipe-info-view-link, .recipe-edit-options button, .slider-save-row button,
+    .food-ingredient-actions a, .recipe-apply, .scale-apply, .scale-toggle,
+    .routine-add-button, .routine-group-remove, .bl-routine-disclosure,
+    .facs-clear-btn, .facs-remove-btn, .facs-view-reset,
+    .recreation-catalogue-open, [data-select-game=""]
+  ):not(:where(
+    .card, .method-card, .planner-mode-card,
+    .bl-select-btn, .bl-step, .bl-info-button, .bl-mobile-actions-toggle,
+    body:not([data-app="home"]) .bl-protected-key, .bl-protected-access-close,
+    .fav-btn, .ex-remove, .step-icon-btn, .voice-mic-icon,
+    .routine-arrow, .routine-action-toggle, .routine-mini[data-move],
+    .routine-remove, .fitness-remove, .bl-v4-activity-remove,
+    .bl-v4-selected-group-remove, .routine-minimal-clock, .routine-minimal-clock-face,
+    .fitness-calendar-day, [data-calendar-date], [data-calendar-move],
+    [data-activity-toggle], .routine-text-button, .routine-product-preview-button,
+    .recipe-adjustments-toggle, .routine-action-option, [role="option"],
+    .game-toggle-btn, .game-control-icon, .game-shell-action, .tier-btn,
+    .game-fullscreen-window-tabbar>button, .mobile-game-key, .realm-tab-btn,
+    .trackcoin-item-token, .trackcoin-cup, .ruleshift-token,
+    .ruleshift-shape--circle, .ruleshift-shape--square, .ruleshift-shape--oval,
+    .memory-card, .memory-card-face, .letter-cell, .sequence-cell, .sequence-move,
+    .sequence-option, .number-chip, .admin-star, .game-save-status, .realm-save-status,
+    body[data-app="recreation"] #games :is(button, .action, .btnlike):not(:where(#gamesOverviewCard *,[data-select-game],.recreation-catalogue-open)),
+    body[data-app="recreation"] :is(.game-panel,.game-shell,.game-play-root,.is-mobile-game-root,[data-game-play-root]) :is(button,.action,.btnlike):not(:where([data-select-game=""],.recreation-catalogue-open))
+  )){
     box-sizing:border-box!important;
     min-height:var(--bl-tab-height)!important;
     height:auto!important;
@@ -2925,6 +2958,36 @@ body[data-app="charity-shop"]{
     transform:none!important;
     translate:none!important;
     transition:background-color .12s ease,border-color .12s ease,color .12s ease!important;
+  }
+
+  /* Labeled banner actions use the common height without changing their
+     icon alignment or gradient. The caret/title retain their responsive grid. */
+  body[data-app] :where(.bl-pages-btn, .bl-system-toggle,
+    #bl-beats-toggle, #bl-contact-toggle, #bl-auth-toggle, #bl-voice-toggle,
+    body[data-app="home"] .bl-protected-key){
+    height:var(--bl-tab-height)!important;
+    min-height:var(--bl-tab-height)!important;
+    padding-block:0!important;
+  }
+  body[data-app] .bl-mobile-actions-item{
+    height:var(--bl-tab-height)!important;
+    padding-block:0!important;
+    border-color:transparent!important;
+  }
+  body[data-app] :where(.bl-btn-label,.bl-pages-label,.bl-mobile-actions-item-label,.bl-protected-label){
+    font-family:inherit!important;
+    font-size:inherit!important;
+    font-weight:inherit!important;
+    letter-spacing:inherit!important;
+  }
+
+  /* A select overlay must remain the same height as its underlying input.
+     Bare disclosure/link controls keep their layout, but not heavy typography. */
+  body[data-app] :where(.bl-select-btn,.recipe-adjustments-toggle,.routine-text-button){
+    font-family:var(--bl-tab-font-family)!important;
+    font-size:var(--bl-tab-font-size)!important;
+    font-weight:var(--bl-tab-font-weight)!important;
+    letter-spacing:normal!important;
   }
 
   /* Borders, never motion, provide feedback for normal action controls. */
