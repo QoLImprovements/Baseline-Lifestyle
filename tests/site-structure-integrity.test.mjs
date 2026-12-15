@@ -422,7 +422,7 @@ test('primary entrypoints use one cache key per shared static asset', () => {
   ];
   const expected = new Map([
     ['/sitewide/css/baseline-themes.css','SITEWIDE_THEMES_CSS_20261022_2'],
-    ['/sitewide/css/baseline-sitewide.css','SITEWIDE_RECREATION_PALETTE_CLEANUP_20261024_1'],
+    ['/sitewide/css/baseline-sitewide.css','SITEWIDE_SQUARE_INTERFACE_20261215_1'],
     ['/sitewide/css/baseline-header-canonical.css','SITEWIDE_HEADER_CSS_20261021_1'],
     ['/sitewide/css/baseline-protected-access.css','PROTECTED_ACCESS_CSS_20261021_1'],
     ['/sitewide/css/baseline-protected-key-placement.css','PROTECTED_KEY_CSS_20261021_1'],
@@ -445,8 +445,10 @@ test('primary entrypoints use one cache key per shared static asset', () => {
       const expectedVersion = entry === 'index.html' && asset === '/sitewide/js/baseline-shared.js'
         ? 'SITEWIDE_SHARED_JS_20261022_HOME_ROOT_1'
         : entry === 'systems/baseline-food-approach/baseline-food-approach.html' && asset === '/sitewide/js/baseline-shared.js'
-          ? 'FOOD_RECIPE_NO_APPROX_SYMBOL_20261130_3'
-          : version;
+          ? 'SITEWIDE_RECIPE_INGREDIENT_DESCRIPTORS_20261215_2_FOOD_QUANTITIES_2'
+          : entry === 'systems/baseline-natural-skincare/baseline-natural-skincare.html' && asset === '/sitewide/js/baseline-shared.js'
+            ? 'SITEWIDE_RECIPE_INGREDIENT_DESCRIPTORS_20261215_2'
+            : version;
       assert.equal(
         match[0].replaceAll('&amp;','&'),
         asset + '?v=' + expectedVersion,
