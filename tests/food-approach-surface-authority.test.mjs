@@ -292,7 +292,7 @@ test('compact Food amounts have one responsive shared owner and keep quantity em
   assert.match(shared,/quantity\.className='method-amt-quantity'/);
   assert.match(shared,/if\(document\.body && document\.body\.dataset\.app === 'food'\)\{\s*appendFoodMethodAmountTag\(pill,entry,selectedMethodText\);[\s\S]*?else\{\s*pill\.textContent=entry\.display;/);
   assert.match(foodHtml,/baseline-recipes\.css\?v=FOOD_METHOD_AMOUNT_GRID_20261215_1/);
-  assert.match(foodHtml,/baseline-shared\.js\?v=FOOD_METHOD_AMOUNT_GRID_20261215_1/);
+  assert.match(foodHtml,/baseline-shared\.js\?v=FOOD_METHOD_AMOUNT_GRID_20261215_2/);
 });
 
 test('Food amount formatting removes repeated preparation but retains essential ingredient context', () => {
@@ -323,5 +323,11 @@ test('Food amount formatting removes repeated preparation but retains essential 
   assert.deepEqual(render('200 g Peas (thawed)',['200 g'],'Cook the peas.'),{text:'200 g Peas (thawed)',quantities:['200 g']});
   assert.deepEqual(render('70 g Cashews (weighed before soaking) or 2½ tbsp Cashew Butter',['70 g','2½ tbsp'],'Weigh the cashews before soaking.'),{text:'70 g Cashews or 2½ tbsp Cashew Butter',quantities:['70 g','2½ tbsp']});
   assert.deepEqual(render('0 – 15 g Water (as needed)',['0–15 g'],'Mix.'),{text:'0 – 15 g Water (as needed)',quantities:['0 – 15 g']});
+  assert.deepEqual(render('1.8 L Water',['1.8 L'],'Cook.'),{text:'1.8 L Water',quantities:['1.8 L']});
+  assert.deepEqual(render('3.6 litres Water',['3.6 litres'],'Cook.'),{text:'3.6 litres Water',quantities:['3.6 litres']});
+  assert.deepEqual(render('82.4 g Lemon Juice',['82.4 g'],'Serve.'),{text:'82.4 g Lemon Juice',quantities:['82.4 g']});
+  assert.deepEqual(render('1920 – 2400 g (16 – 20 × Tomatoes) Tomatoes (medium)',['1920–2400 g (16–20 × Tomatoes)'],'Cook.'),{text:'1920 – 2400 g Tomatoes (medium)',quantities:['1920 – 2400 g']});
+  assert.deepEqual(render('300 g (2 × Red pepper) Red Pepper',['300 g (2 × Red pepper)'],'Cook.'),{text:'300 g Red Pepper',quantities:['300 g']});
+  assert.deepEqual(render('90 ml (2 × Lemons) Lemon Juice',['90 ml (2 × Lemons)'],'Serve.'),{text:'90 ml Lemon Juice',quantities:['90 ml']});
   assert.deepEqual(render('Sea Salt, to taste',[],'Season.'),{text:'Sea Salt, to taste',quantities:[]});
 });

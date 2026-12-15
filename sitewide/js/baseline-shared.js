@@ -3648,7 +3648,7 @@ function parseViewStateHash(hash){
         return normSpaces(out);
       }
       function appendFoodMethodAmountTag(tag, entry, methodText){
-        const display=compactFoodMethodDisplay(entry.display,methodText);
+        let display=compactFoodMethodDisplay(entry.display,methodText);
         const quantities=qsa('.amt',entry.li).map(span=>normSpaces(span.textContent || '')).filter(Boolean);
         const swap=q('.thickness-swap',entry.li);
         if(swap){
@@ -3656,9 +3656,18 @@ function parseViewStateHash(hash){
           quantities.push(normSpaces([swap.textContent || '',unit ? unit.textContent || '' : ''].join(' ')));
         }
         if(!quantities.length) quantities.push(amountFromLi(entry.li));
-        const tokens=Array.from(new Set(quantities.filter(Boolean))).sort((a,b)=>b.length-a.length);
+        // The Weight/Volume modes append a count equivalence to count-based
+        // ingredients. Keep that in the ingredient list; the compact tag already
+        // names the ingredient and should not repeat its name in parentheses.
+        const compactQuantities=quantities.filter(Boolean).map(token=>{
+          const countContext=token.match(/^(.+?\s+(?:g|ml))\s+\([^()]+\s+×\s+[^()]+\)$/i);
+          if(!countContext) return token;
+          display=display.replace(token,()=>countContext[1]);
+          return countContext[1];
+        });
+        const tokens=Array.from(new Set(compactQuantities)).sort((a,b)=>b.length-a.length);
         if(!tokens.length){tag.textContent=display;return;}
-        const escaped=tokens.map(token=>token.replace(/[.*+?^$\{\}()|[\]\\]/g,'\\      function amountFromLi(li){'));
+        const escaped=tokens.map(token=>token.replace(/[.*+?^$\{\}()|[\]\\]/g,ch=>'\\'+ch));
         const pattern=new RegExp('(^|[^\\w.])('+escaped.join('|')+')(?![\\w.])','g');
         let cursor=0;
         for(const match of display.matchAll(pattern)){
