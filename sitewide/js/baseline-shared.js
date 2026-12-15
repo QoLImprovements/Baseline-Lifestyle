@@ -3659,7 +3659,10 @@ function parseViewStateHash(hash){
       }
       function appendFoodMethodAmountTag(tag, entry, methodText){
         let display=compactFoodMethodDisplay(entry.display,methodText)
-          .replace(/\bCinnamon\s*\(ground\)/gi,'Cinnamon');
+          .replace(/\bCinnamon\s*\(([^()]*)\)/gi,(_whole,notes)=>{
+            const kept=notes.split(/\s*,\s*/).filter(note=>note.toLowerCase()!=='ground');
+            return 'Cinnamon'+(kept.length?' ('+kept.join(', ')+')':'');
+          });
         const quantities=qsa('.amt',entry.li).map(span=>normSpaces(span.textContent || '')).filter(Boolean);
         const swap=q('.thickness-swap',entry.li);
         if(swap){
