@@ -2863,6 +2863,8 @@ body[data-app="recreation"]{
 :root{
   --bl-tab-height:38px;
   --bl-tab-font-size:16px;
+  --bl-tab-font-family:Arial,sans-serif;
+  --bl-tab-font-weight:500;
   --bl-tab-padding-block:9px;
   --bl-tab-padding-inline:12px;
 }
@@ -2894,9 +2896,12 @@ body[data-app="charity-shop"]{
 }
 
 @layer baseline-control-interaction{
-  /* A single navigation metric for primary and nested section tabs. */
+  /* One typography and size authority for all primary and nested navigation,
+     including recipe methods, variants and oat choices. Use the same weight
+     in every selection state; the border and fill communicate selection. */
   body[data-app] :where(
     .tab, .subtab, .library-tab, .recipe-subtab, .variant-tab,
+    .recipe-method-choice, .oat-option, .recipe-variant-tag,
     .fitness-routine-subtab, .fitness-routine-plan-tab, .my-plan-subtab,
     .my-body-subtab, .routine-subtab, .bl-routine-tab, .psych-subtab,
     .gameplan-subtab, .charity-main-tab, .charity-subtab,
@@ -2909,7 +2914,10 @@ body[data-app="charity-shop"]{
     height:auto!important;
     padding:var(--bl-tab-padding-block) var(--bl-tab-padding-inline)!important;
     font-size:var(--bl-tab-font-size)!important;
-    font-weight:760!important;
+    font-family:var(--bl-tab-font-family)!important;
+    font-weight:var(--bl-tab-font-weight)!important;
+    font-style:normal!important;
+    letter-spacing:normal!important;
     line-height:1.125!important;
     border-width:1px!important;
     border-style:solid!important;
@@ -2942,6 +2950,7 @@ body[data-app="charity-shop"]{
   }
   body[data-app] :where(
     .tab,.subtab,.library-tab,.recipe-subtab,.variant-tab,.fitness-routine-subtab,
+    .recipe-method-choice,.oat-option,.recipe-variant-tag,
     .fitness-routine-plan-tab,.my-plan-subtab,.my-body-subtab,.routine-subtab,
     .bl-routine-tab,.psych-subtab,.gameplan-subtab,.charity-main-tab,.charity-subtab,
     [role="tab"],.action,.btnlike,.planner-btn,.compact-action,.bl-mini-btn,
@@ -2983,12 +2992,13 @@ body[data-app="charity-shop"]{
      Recreation and Charity keep their existing selected gradient/fill. */
   body[data-app] :where(
     .tab, .subtab, .library-tab, .recipe-subtab, .variant-tab,
+    .recipe-method-choice, .oat-option, .recipe-variant-tag,
     .fitness-routine-subtab, .fitness-routine-plan-tab, .my-plan-subtab,
     .my-body-subtab, .routine-subtab, .bl-routine-tab, .psych-subtab,
     .gameplan-subtab, .charity-main-tab, .charity-subtab,
     .routine-calendar-view, .bl-routine-calendar-view-tabs>button,
     .fitness-calendar-view-tabs>button, .routine-calendar-view-tabs>button,
-    [role="tab"], [role="tablist"]>button, .recipe-method-choice,.oat-option,.game-toggle-btn,.tier-btn,
+    [role="tab"], [role="tablist"]>button, .game-toggle-btn,.tier-btn,
     .game-fullscreen-window-tabbar>button,.bl-mini-btn,.game-control-icon,
     .action,.btnlike,.planner-btn,.compact-action,.bl-select-btn,.bl-pages-link,
     .game-shell-action,[role="button"][aria-pressed],button[aria-pressed]
@@ -3003,6 +3013,7 @@ body[data-app="charity-shop"]{
   }
   body[data-app]:not([data-app="recreation"]):not([data-app="charity-shop"]) :where(
     .tab, .subtab, .library-tab, .recipe-subtab, .variant-tab,
+    .recipe-method-choice, .oat-option, .recipe-variant-tag,
     .fitness-routine-subtab, .fitness-routine-plan-tab, .my-plan-subtab,
     .my-body-subtab, .routine-subtab, .bl-routine-tab, .psych-subtab,
     .gameplan-subtab, .charity-main-tab, .charity-subtab,
@@ -3019,6 +3030,7 @@ body[data-app="charity-shop"]{
 
   @media (prefers-reduced-motion:reduce){
     body[data-app] :where(.tab, .subtab, .library-tab, .recipe-subtab, .variant-tab,
+    .recipe-method-choice, .oat-option, .recipe-variant-tag,
     .fitness-routine-subtab, .fitness-routine-plan-tab, .my-plan-subtab,
     .my-body-subtab, .routine-subtab, .bl-routine-tab, .psych-subtab,
     .gameplan-subtab, .charity-main-tab, .charity-subtab,
