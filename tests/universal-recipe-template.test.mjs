@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 
 const shared = fs.readFileSync('sitewide/js/baseline-shared.js', 'utf8');
 const css = fs.readFileSync('sitewide/css/baseline-recipes.css', 'utf8');
@@ -411,8 +412,8 @@ test('Food and Skincare primary cards and tabs have one sitewide visual owner', 
 test('Food and Skincare single-authority assets use refreshed cache keys', () => {
   assert.match(foodHtml, /baseline-food-approach\.css\?v=FOOD_SINGLE_VISUAL_AUTHORITY_20261022_1/);
   assert.match(skincareHtml, /baseline-natural-skincare\.css\?v=SKINCARE_SINGLE_VISUAL_AUTHORITY_20261016_1/);
-  assert.match(foodHtml, /baseline-shared\.js\?v=FOOD_METHOD_AMOUNT_ALIGNMENT_20261215_1/);
-  assert.match(skincareHtml, /baseline-shared\.js\?v=SITEWIDE_SHARED_RECIPE_ROUTE_STABILITY_20261025_1/);
+  assert.match(foodHtml, /baseline-shared\.js\?v=SITEWIDE_RECIPE_INGREDIENT_DESCRIPTORS_20261215_1/);
+  assert.match(skincareHtml, /baseline-shared\.js\?v=SITEWIDE_RECIPE_INGREDIENT_DESCRIPTORS_20261215_1/);
 });
 
 test('recipe subview bootstrap and favourite caption remain route/layout stable', () => {
@@ -495,4 +496,40 @@ test('Recipe measurements never render the approximation symbol', () => {
   assert.doesNotMatch(profiles, /≈/);
   assert.match(recipe, /data-base-display="4 cups">4 cups<\/span>/);
   assert.match(shared, /span\.textContent = `\$\{cupText\} \$\{unitLabel\('cup', cupMax\)\}`;/);
+});
+
+
+test('shared ingredient labels keep the canonical linked name and move conditions after it', () => {
+  const start=shared.indexOf('  function recipeIngredientLabelParts');
+  const end=shared.indexOf('  function formatRecipeIngredientLink',start);
+  const scope=vm.createContext({});
+  vm.runInContext(shared.slice(start,end),scope);
+  const format=(canonical,authored,before='',after='')=>JSON.parse(JSON.stringify(scope.recipeIngredientLabelParts(canonical,authored,before,after)));
+  assert.deepEqual(format('Water','Water','230 ml warm '),{name:'Water',descriptor:' (warm)',before:'230 ml ',after:''});
+  assert.deepEqual(format('Water','Water','20 ml cold '),{name:'Water',descriptor:' (cold)',before:'20 ml ',after:''});
+  assert.deepEqual(format('Water','Cooking Water'),{name:'Water',descriptor:' (cooking)',before:'',after:''});
+  assert.deepEqual(format('Almonds','Almonds',' Ground '),{name:'Almonds',descriptor:' (ground)',before:' ',after:''});
+  assert.deepEqual(format('Peas','Frozen Peas'),{name:'Peas',descriptor:' (frozen)',before:'',after:''});
+  assert.deepEqual(format('Mung Beans','Dried Mung Beans',' ',' (weighed dry, rinsed)'),{name:'Mung Beans',descriptor:' (dried, weighed dry, rinsed)',before:' ',after:''});
+  assert.deepEqual(format('Tomatoes','Fresh Tomatoes',' ',' (medium)'),{name:'Tomatoes',descriptor:' (fresh, medium)',before:' ',after:''});
+  assert.deepEqual(format('Potato','Potato','800 g Maris Piper ',' (sliced 2–3 mm thick)'),{name:'Maris Piper Potato',descriptor:' (sliced 2–3 mm thick)',before:'800 g ',after:''});
+  assert.deepEqual(format('Basil (Dried)','Dried Basil'),{name:'Basil',descriptor:' (dried)',before:'',after:''});
+  assert.deepEqual(format('Herbes de Provence','Herbes de Provence'),{name:'Herbes de Provence',descriptor:'',before:'',after:''});
+  assert.deepEqual(format('Dried Mixed Herbs','Dried Mixed Herbs'),{name:'Dried Mixed Herbs',descriptor:'',before:'',after:''});
+  assert.deepEqual(format('Oats (Jumbo, Gluten-Free)','Oats (Jumbo, Gluten-Free)'),{name:'Oats',descriptor:' (jumbo, gluten-free)',before:'',after:''});
+  assert.deepEqual(format('Oats (Porridge, Gluten-Free)','Oats (Porridge, Gluten-Free)'),{name:'Oats',descriptor:' (porridge, gluten-free)',before:'',after:''});
+  assert.deepEqual(format('Apple','apples','2 ', ', chopped (with peel)'),{name:'Apple',descriptor:' (chopped, with peel)',before:'2 ',after:''});
+  assert.deepEqual(format('Sea Salt','Sea Salt','',', to taste if needed'),{name:'Sea Salt',descriptor:' (to taste if needed)',before:'',after:''});
+  assert.deepEqual(format('Cashews','Cashews','70 g ',' (weighed before soaking) or 2½ tbsp '),{name:'Cashews',descriptor:' (weighed before soaking)',before:'70 g ',after:' or 2½ tbsp '});
+  assert.deepEqual(format('Shea Butter (Unrefined)','Shea Butter (Unrefined)','420 g ',' (softened)'),{name:'Shea Butter',descriptor:' (unrefined, softened)',before:'420 g ',after:''});
+  assert.deepEqual(format('Distilled/Filtered Water','Filtered Water'),{name:'Water',descriptor:' (filtered)',before:'',after:''});
+  assert.deepEqual(format('Distilled/Filtered Water','Distilled Water'),{name:'Water',descriptor:' (distilled)',before:'',after:''});
+  assert.deepEqual(format('Superfine White Kaolin Clay','Superfine Food/Pharmaceutical-Grade White Kaolin Clay'),{name:'Superfine White Kaolin Clay',descriptor:' (food/pharmaceutical-grade)',before:'',after:''});
+  assert.deepEqual(format('Finely Powdered Sage Leaf','Very Finely Powdered Sage Leaf'),{name:'Sage Leaf',descriptor:' (very finely powdered)',before:'',after:''});
+  assert.deepEqual(format('Vitamin E (Tocopherol)','Vitamin E (Tocopherol)'),{name:'Vitamin E',descriptor:' (tocopherol)',before:'',after:''});
+  assert.deepEqual(format('Water','Water','230 ml WARM ',' (42 °C)'),{name:'Water',descriptor:' (warm, 42 °C)',before:'230 ml ',after:''});
+  assert.deepEqual(format('Tahini (100%, Raw Whole or Roasted)','roasted unhulled tahini'),{name:'Tahini',descriptor:' (100%, roasted unhulled)',before:'',after:''});
+  assert.match(shared,/descriptor\.className='recipe-ingredient-descriptor'/);
+  assert.match(shared,/formatRecipeIngredientLink\(a,title \|\| a\.textContent\)/);
+  assert.match(shared,/formatRecipeIngredientLink\(oatLink,label\)/);
 });
