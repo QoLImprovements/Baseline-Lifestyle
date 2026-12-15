@@ -7,7 +7,9 @@ test('index has six accessible framed destinations with distinct pictograms', ()
  const html = read('index.html'), css = read('sitewide/css/baseline-home.css');
  assert.equal((html.match(/class="system-pictogram"/g)||[]).length, 6);
  for(const route of ['food-approach','massage','natural-skincare','fitness','badminton-session','recreation']) assert.match(html,new RegExp('href="/baseline-'+route+'/system"'));
- assert.match(html,/class="home-intro"/);
+ assert.doesNotMatch(html,/class="home-intro"/);
+ assert.equal((html.match(/class="system-pictogram system-pictogram--mirror"/g)||[]).length,6);
+ assert.doesNotMatch(html,/class="system-separator"/);
  assert.match(html,/class="bl-protected-label"/);
  assert.match(css,/HOME-FRAMED-WAYFINDING-20261202/);
  assert.match(css,/#58585e 50%/);
@@ -38,11 +40,11 @@ test('homepage icons use six distinct, recognisable SVGs and explicit high-contr
  assert.deepEqual(matches.map(m => m[1]), expected);
  for (const [,name,svg] of matches) {
   assert.match(svg, new RegExp('data-pictogram="' + name + '"'));
-  assert.match(svg, /viewBox="0 0 64 64"/);
+  assert.match(svg, /viewBox="[-\d.]+ [-\d.]+ [\d.]+ [\d.]+"/);
   assert.match(svg, /<path /);
  }
- assert.match(matches[0][2], /<ellipse /); // food bowl and spoon
- assert.match(matches[1][2], /<circle /); // client between two massage hands
+ assert.match(matches[0][2], /fill-rule="evenodd"/); // current food artwork uses a filled path
+ assert.match(matches[1][2], /fill-rule="evenodd"/); // current massage artwork uses a filled path
  assert.match(matches[2][2], /<rect /); // personal-care pump bottle
  assert.match(matches[3][2], /pictogram-athlete/); // runner
  assert.match(matches[4][2], /M26 46h12v7/); // moulded nylon skirt with cork
@@ -55,5 +57,18 @@ test('homepage icons use six distinct, recognisable SVGs and explicit high-contr
  assert.match(css, /border-color:var\(--home-pictogram-ink\)/);
  assert.match(css, /stroke:var\(--home-pictogram-ink\)/);
  assert.match(css, /HOME-PICTOGRAMS-20261202-2/);
- assert.match(html, /baseline-home\.css\?v=HOME_PICTOGRAMS_20261202_2/);
+ assert.match(html, /baseline-home\.css\?v=HOME_MIRRORED_CARDS_20261215_1/);
+});
+
+test('all six home cards mirror their existing artwork around centred copy', () => {
+ const html=read('index.html'), css=read('sitewide/css/baseline-home.css');
+ for(const block of html.matchAll(/<section class="system-lane system-lane--([a-z]+)"([\s\S]*?)<\/section>/g)){
+   const icons=[...block[2].matchAll(/<span class="system-pictogram(?: system-pictogram--mirror)?" aria-hidden="true">([\s\S]*?)<\/span>/g)];
+   assert.equal(icons.length,2,block[1]+' should have one left and one right icon');
+   assert.equal(icons[0][1],icons[1][1],block[1]+' artwork must be identical before horizontal reflection');
+   assert.match(block[2],/<h2>[^<]+<\/h2>\s*<p>/);
+ }
+ assert.match(css,/grid-template-columns:52px minmax\(0,1fr\) 52px;/);
+ assert.match(css,/\.system-pictogram--mirror svg\{transform:scaleX\(-1\);\}/);
+ assert.doesNotMatch(html,/class="system-separator"/);
 });

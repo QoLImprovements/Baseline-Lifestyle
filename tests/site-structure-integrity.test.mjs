@@ -209,7 +209,7 @@ test('home index uses one six-strip system layout with the agreed order and copy
   const themes = fs.readFileSync(path.join(root, 'sitewide/css/baseline-themes.css'), 'utf8');
 
   const expected = [
-    ['Baseline Food Approach', 'Vegan &amp; gluten-free food system focused on health and wellbeing.'],
+    ['Baseline Food Approach', 'Vegan &amp; gluten-free food system with recipes focused on health and wellbeing.'],
     ['Baseline Massage', 'Grounded bodywork for muscular tension, recovery, comfort, and regulation.'],
     ['Baseline Personal Care', 'Natural products and recipes for the body and appearance.'],
     ['Baseline Fitness', 'Structured physical training covering calisthenics, cardio, flexibility and sport.'],
@@ -398,7 +398,8 @@ test('mobile header keeps branding visible through one consolidated utility menu
   assert.ok(headerCss.includes('.bl-pages-menu .bl-pages-link'));
   assert.ok(headerCss.includes('white-space:nowrap!important'), 'system names must remain on one line');
   assert.ok(homeCss.includes('grid-template-areas:"title controls"'), 'Home must preserve Baseline Lifestyle beside one utility trigger');
-  assert.match(homeCss, /\.system-separator\{\s*display:none;/, 'mobile home cards must hide the desktop hyphen separator');
+  assert.doesNotMatch(homeCss, /\.system-separator/, 'the removed separators must not have any retained styling');
+  assert.match(homeCss, /grid-template-columns:52px minmax\(0,1fr\) 52px;/, 'homepage uses equal mirrored side columns');
   assert.ok(
     protectedAccessCss.includes('@media(min-width:901px){\n  html body[data-app="home"] #bl-auth-toggle{\n    display:inline-flex!important;'),
     'Home Account visibility must be desktop-only so mobile uses the consolidated menu'
@@ -422,7 +423,7 @@ test('primary entrypoints use one cache key per shared static asset', () => {
   ];
   const expected = new Map([
     ['/sitewide/css/baseline-themes.css','SITEWIDE_THEMES_CSS_20261022_2'],
-    ['/sitewide/css/baseline-sitewide.css','SITEWIDE_SQUARE_INTERFACE_20261215_1'],
+    ['/sitewide/css/baseline-sitewide.css','SITEWIDE_STATIONARY_TABS_20261215_1'],
     ['/sitewide/css/baseline-header-canonical.css','SITEWIDE_HEADER_CSS_20261021_1'],
     ['/sitewide/css/baseline-protected-access.css','PROTECTED_ACCESS_CSS_20261021_1'],
     ['/sitewide/css/baseline-protected-key-placement.css','PROTECTED_KEY_CSS_20261021_1'],

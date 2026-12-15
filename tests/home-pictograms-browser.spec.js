@@ -27,9 +27,13 @@ for (const viewport of [
       const card = page.locator('.system-lane--' + system + ' > .card');
       const frame = card.locator('.system-pictogram');
       const svg = frame.locator('svg');
+      await expect(frame).toHaveCount(2);
+      await expect(card.locator('.system-separator')).toHaveCount(0);
+      for(const icon of await svg.all()){
+        await expect(icon).toBeVisible();
+        await expect(icon).toHaveAttribute('data-pictogram', system);
+      }
       await expect(card).toHaveCount(1);
-      await expect(svg).toHaveAttribute('data-pictogram', system);
-      await expect(svg).toBeVisible();
 
       const visual = await card.evaluate(element => {
         const pictogram = element.querySelector('.system-pictogram');
@@ -51,6 +55,21 @@ for (const viewport of [
       expect(visual.width).toBeGreaterThan(20);
       expect(visual.height).toBeGreaterThan(20);
       expect(visual.background).toContain('linear-gradient');
+      const positions=await card.evaluate(el=>{
+        const [left,right]=el.querySelectorAll('.system-pictogram');
+        const title=el.querySelector('h2').getBoundingClientRect();
+        const desc=el.querySelector('p').getBoundingClientRect();
+        const shell=el.querySelector('.card-shell').getBoundingClientRect();
+        const l=left.getBoundingClientRect(),r=right.getBoundingClientRect();
+        return {
+          symmetrical:Math.abs((l.left-shell.left)-(shell.right-r.right))<=1,
+          titleCentred:Math.abs((title.left+title.right)/2-(shell.left+shell.right)/2)<=1,
+          descriptionCentred:Math.abs((desc.left+desc.right)/2-(shell.left+shell.right)/2)<=1,
+          stacked:title.bottom<=desc.top+1,
+          reflected:getComputedStyle(right.querySelector('svg')).transform==='matrix(-1, 0, 0, 1, 0, 0)'
+        };
+      });
+      expect(positions).toEqual({symmetrical:true,titleCentred:true,descriptionCentred:true,stacked:true,reflected:true});
     }
 
     if (viewport.width <= 900) {
@@ -70,7 +89,10 @@ for (const viewport of [
     }
 
     const runnerHead = page.locator('.system-lane--fitness .pictogram-fill');
-    await expect(runnerHead).toBeVisible();
-    expect(await runnerHead.evaluate(el => getComputedStyle(el).fill)).toBe('rgb(255, 255, 255)');
+    await expect(runnerHead).toHaveCount(2);
+    for(const head of await runnerHead.all()){
+      await expect(head).toBeVisible();
+      expect(await head.evaluate(el => getComputedStyle(el).fill)).toBe('rgb(255, 255, 255)');
+    }
   });
 }
