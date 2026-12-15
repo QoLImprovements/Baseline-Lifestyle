@@ -90,3 +90,37 @@ for (const viewport of [{name:'desktop',width:1440,height:900,heightPx:38,fontPx
     await expect(selected).toHaveCSS('font-weight','500');
   });
 }
+
+
+test('Food Ingredient Library and Diet Log use the shared gold, red and field colours',async ({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('/baseline-food-approach/ingredient-library',{waitUntil:'domcontentloaded'});
+  const clear=page.locator('#clearIngredientFilter');
+  const filter=page.locator('#ingredients .filter-bar .bl-select-btn').first();
+  await expect(clear).toBeVisible();
+  await expect(filter).toBeVisible();
+  await expect(clear).toHaveCSS('background-color','rgb(255, 176, 0)');
+  await expect(filter).toHaveCSS('background-color','rgb(255, 210, 106)');
+  await expect(filter).toHaveCSS('font-weight','500');
+  await filter.click();
+  const option=page.locator('.bl-select-menu:not([hidden]) [role="option"]').first();
+  await expect(option).toBeVisible();
+  await expect(option).toHaveCSS('font-weight','500');
+  await filter.press('Escape');
+  await page.goto('/baseline-food-approach/diet-log',{waitUntil:'domcontentloaded'});
+  const active=page.locator('#dietViewBtnFood');
+  const inactive=page.locator('#dietViewBtnRecipes');
+  const search=page.locator('#dietLogSearch');
+  await expect(active).toBeVisible();
+  await expect(active).toHaveAttribute('aria-pressed','true');
+  await expect(active).toHaveCSS('background-color','rgb(177, 18, 38)');
+  await expect(inactive).toHaveCSS('background-color','rgb(255, 176, 0)');
+  await expect(search).toHaveCSS('background-color','rgb(255, 210, 106)');
+  for(const el of [active,inactive,search]){
+    await expect(el).toHaveCSS('font-weight','500');
+    await expect(el).toHaveCSS('min-height','38px');
+  }
+  await inactive.click();
+  await expect(inactive).toHaveCSS('background-color','rgb(177, 18, 38)');
+  await expect(active).toHaveCSS('background-color','rgb(255, 176, 0)');
+});

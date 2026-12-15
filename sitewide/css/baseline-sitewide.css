@@ -3085,9 +3085,9 @@ body[data-app="charity-shop"]{
     [role="tab"], [role="tablist"]>button
   ):is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"],
     [aria-current="true"], .active, .is-active, .is-selected){
-    background-color:var(--bl-surface-active-solid,var(--accent))!important;
+    background-color:var(--bl-control-selected-fill,var(--bl-surface-active-solid,var(--accent)))!important;
     background-image:none!important;
-    color:var(--bl-surface-active-ink,var(--bl-surface-ink,var(--ink)))!important;
+    color:var(--bl-control-selected-ink,var(--bl-surface-active-ink,var(--bl-surface-ink,var(--ink))))!important;
     -webkit-text-fill-color:currentColor!important;
   }
 
@@ -3102,5 +3102,113 @@ body[data-app="charity-shop"]{
     [role="tab"], [role="tablist"]>button){
       transition:none!important;
     }
+  }
+}
+
+
+/* BASELINE-CONTROL-COHERENCE-20261215
+   Extend the existing important layer rather than fight section-specific
+   unlayered overrides. Only ordinary interface controls are unified; banner
+   surfaces, page gradients and specialised gameplay controls keep their styles.
+   Existing solid-surface tokens are the colour authority for each system. */
+body:is([data-app="food"],[data-app="massage"],[data-app="skin"],[data-app="fitness"],[data-app="badminton"],[data-app="recreation"]){
+  --bl-control-fill:var(--bl-surface-control-solid);
+  --bl-control-selected-fill:var(--bl-surface-active-solid);
+  --bl-control-ink:var(--bl-surface-ink,var(--ink));
+  --bl-control-selected-ink:var(--bl-surface-active-ink,var(--bl-control-ink));
+  --bl-field-fill:var(--bl-surface-input-solid);
+  --bl-field-ink:var(--bl-control-ink);
+  --bl-control-border:color-mix(in srgb,var(--bl-control-highlight) 62%,transparent);
+  --bl-menu-fill:var(--bl-field-fill);
+}
+body[data-app="food"]{
+  /* Deep red from the existing palette gives white selected text better contrast. */
+  --bl-control-selected-fill:var(--food-deep);
+}
+body[data-app="massage"]{
+  /* Reuse the existing light brown flyout field tone for all text fields. */
+  --bl-field-fill:var(--bl-flyout-field-bg);
+}
+body[data-app="recreation"]{
+  --bl-control-fill:var(--recreation-mirror);
+  --bl-control-selected-fill:var(--recreation-mirror-active);
+}
+
+@layer baseline-control-interaction{
+  body:is([data-app="food"],[data-app="massage"],[data-app="skin"],[data-app="fitness"],[data-app="badminton"],[data-app="recreation"]) :where(.tab,.subtab,.library-tab,.recipe-subtab,.variant-tab,.recipe-method-choice,.oat-option,.recipe-variant-tag,.fitness-routine-subtab,.fitness-routine-plan-tab,.my-plan-subtab,.my-body-subtab,.routine-subtab,.bl-routine-tab,.gameplan-subtab,.routine-calendar-view,[role="tab"],[role="tablist"]>button,.action,.btnlike,.planner-btn,.compact-action,.recipe-actions .back-btn,.recipe-actions .print-btn,.recipe-info-view-link,.recipe-edit-options button:not(.bl-step),.slider-save-row button,#ingredients .filter-bar .clear,#ingredients .ingredient-recipe-link a,.food-ingredient-actions a,.recreation-catalogue-open):not(:where(.card,.method-card,.planner-mode-card,.bl-select-btn,.bl-step,.routine-action-option,[role="option"],.game-toggle-btn,.tier-btn,.game-shell-action,.game-control-icon,.routine-calendar-day,.fitness-calendar-day,[data-calendar-date],[data-calendar-move],body[data-app="recreation"] #games :is(button,.action,.btnlike):not(:where(#gamesOverviewCard *,[data-select-game],.recreation-catalogue-open)),body[data-app="recreation"] :is(.game-panel,.game-shell,.game-play-root,.is-mobile-game-root,[data-game-play-root]) *)){
+    background:var(--bl-control-fill)!important;
+    color:var(--bl-control-ink)!important;
+    -webkit-text-fill-color:currentColor!important;
+    border-color:var(--bl-control-border)!important;
+    text-shadow:none!important;
+    filter:none!important;
+    font:var(--bl-tab-font-weight) var(--bl-tab-font-size)/1.125 var(--bl-tab-font-family)!important;
+    min-height:var(--bl-tab-height)!important;
+    padding:var(--bl-tab-padding-block) var(--bl-tab-padding-inline)!important;
+    border-width:1px!important;
+    border-style:solid!important;
+  }
+  body:is([data-app="food"],[data-app="massage"],[data-app="skin"],[data-app="fitness"],[data-app="badminton"],[data-app="recreation"]) :where(.tab,.subtab,.library-tab,.recipe-subtab,.variant-tab,.recipe-method-choice,.oat-option,.recipe-variant-tag,.fitness-routine-subtab,.fitness-routine-plan-tab,.my-plan-subtab,.my-body-subtab,.routine-subtab,.bl-routine-tab,.gameplan-subtab,.routine-calendar-view,[role="tab"],[role="tablist"]>button,.action,.btnlike,.planner-btn,.compact-action,.recipe-actions .back-btn,.recipe-actions .print-btn,.recipe-info-view-link,.recipe-edit-options button:not(.bl-step),.slider-save-row button,#ingredients .filter-bar .clear,#ingredients .ingredient-recipe-link a,.food-ingredient-actions a,.recreation-catalogue-open):not(:where(.card,.method-card,.planner-mode-card,.bl-select-btn,.bl-step,.routine-action-option,[role="option"],.game-toggle-btn,.tier-btn,.game-shell-action,.game-control-icon,.routine-calendar-day,.fitness-calendar-day,[data-calendar-date],[data-calendar-move],body[data-app="recreation"] #games :is(button,.action,.btnlike):not(:where(#gamesOverviewCard *,[data-select-game],.recreation-catalogue-open)),body[data-app="recreation"] :is(.game-panel,.game-shell,.game-play-root,.is-mobile-game-root,[data-game-play-root]) *)):is(.active,.is-active,.is-selected,[aria-selected="true"],[aria-pressed="true"],[aria-current="page"],[aria-current="true"]){
+    background:var(--bl-control-selected-fill)!important;
+    color:var(--bl-control-selected-ink)!important;
+    -webkit-text-fill-color:currentColor!important;
+    border-color:var(--bl-control-selected-highlight)!important;
+  }
+  body:is([data-app="food"],[data-app="massage"],[data-app="skin"],[data-app="fitness"],[data-app="badminton"],[data-app="recreation"]) :where(.tab,.subtab,.library-tab,.recipe-subtab,.variant-tab,.recipe-method-choice,.oat-option,.recipe-variant-tag,.fitness-routine-subtab,.fitness-routine-plan-tab,.my-plan-subtab,.my-body-subtab,.routine-subtab,.bl-routine-tab,.gameplan-subtab,.routine-calendar-view,[role="tab"],[role="tablist"]>button,.action,.btnlike,.planner-btn,.compact-action,.recipe-actions .back-btn,.recipe-actions .print-btn,.recipe-info-view-link,.recipe-edit-options button:not(.bl-step),.slider-save-row button,#ingredients .filter-bar .clear,#ingredients .ingredient-recipe-link a,.food-ingredient-actions a,.recreation-catalogue-open):not(:where(.card,.method-card,.planner-mode-card,.bl-select-btn,.bl-step,.routine-action-option,[role="option"],.game-toggle-btn,.tier-btn,.game-shell-action,.game-control-icon,.routine-calendar-day,.fitness-calendar-day,[data-calendar-date],[data-calendar-move],body[data-app="recreation"] #games :is(button,.action,.btnlike):not(:where(#gamesOverviewCard *,[data-select-game],.recreation-catalogue-open)),body[data-app="recreation"] :is(.game-panel,.game-shell,.game-play-root,.is-mobile-game-root,[data-game-play-root]) *)):not(:disabled):not([aria-disabled="true"]):is(:hover,:focus-visible){
+    border-color:var(--bl-control-highlight)!important;
+  }
+  body:is([data-app="food"],[data-app="massage"],[data-app="skin"],[data-app="fitness"],[data-app="badminton"],[data-app="recreation"]) :where(main,.food-ingredient-shell,.bl-flyout) :where(input:not([type]),input:is([type="text"],[type="search"],[type="email"],[type="password"],[type="number"],[type="date"],[type="time"],[type="tel"],[type="url"],[type="datetime-local"],[type="month"],[type="week"]),select,textarea,.bl-select-btn):not(:where(.bl-auth-input-shell>input,.ex-picker-control>.ex-search-input,body[data-app="recreation"] :is(.game-panel,.game-shell,.game-play-root,.is-mobile-game-root,[data-game-play-root]) *)){
+    box-sizing:border-box!important;
+    background:var(--bl-field-fill)!important;
+    color:var(--bl-field-ink)!important;
+    -webkit-text-fill-color:currentColor!important;
+    caret-color:currentColor!important;
+    border:1px solid var(--bl-control-border)!important;
+    font:var(--bl-tab-font-weight) var(--bl-tab-font-size)/1.125 var(--bl-tab-font-family)!important;
+    min-height:var(--bl-tab-height)!important;
+    padding:var(--bl-tab-padding-block) var(--bl-tab-padding-inline)!important;
+    box-shadow:none!important;
+  }
+  body:is([data-app="food"],[data-app="massage"],[data-app="skin"],[data-app="fitness"],[data-app="badminton"],[data-app="recreation"]) :where(main,.food-ingredient-shell,.bl-flyout) :where(input:not([type]),input:is([type="text"],[type="search"],[type="email"],[type="password"],[type="number"],[type="date"],[type="time"],[type="tel"],[type="url"],[type="datetime-local"],[type="month"],[type="week"]),select,textarea,.bl-select-btn):not(:where(.bl-auth-input-shell>input,.ex-picker-control>.ex-search-input,body[data-app="recreation"] :is(.game-panel,.game-shell,.game-play-root,.is-mobile-game-root,[data-game-play-root]) *)):is(select,.bl-select-btn){
+    padding-inline-end:32px!important;
+  }
+  body:is([data-app="food"],[data-app="massage"],[data-app="skin"],[data-app="fitness"],[data-app="badminton"],[data-app="recreation"]) :where(main,.food-ingredient-shell,.bl-flyout) :where(input:not([type]),input:is([type="text"],[type="search"],[type="email"],[type="password"],[type="number"],[type="date"],[type="time"],[type="tel"],[type="url"],[type="datetime-local"],[type="month"],[type="week"]),select,textarea,.bl-select-btn):not(:where(.bl-auth-input-shell>input,.ex-picker-control>.ex-search-input,body[data-app="recreation"] :is(.game-panel,.game-shell,.game-play-root,.is-mobile-game-root,[data-game-play-root]) *)):not(:disabled):not([aria-disabled="true"]):is(:hover,:focus-visible){
+    border-color:var(--bl-control-highlight)!important;
+  }
+  body:is([data-app="food"],[data-app="massage"],[data-app="skin"],[data-app="fitness"],[data-app="badminton"],[data-app="recreation"]) :where(main,.food-ingredient-shell,.bl-flyout) :where(input:not([type]),input:is([type="text"],[type="search"],[type="email"],[type="password"],[type="number"],[type="date"],[type="time"],[type="tel"],[type="url"],[type="datetime-local"],[type="month"],[type="week"]),select,textarea,.bl-select-btn):not(:where(.bl-auth-input-shell>input,.ex-picker-control>.ex-search-input,body[data-app="recreation"] :is(.game-panel,.game-shell,.game-play-root,.is-mobile-game-root,[data-game-play-root]) *)):focus-visible{
+    outline:2px solid var(--bl-control-highlight)!important;
+    outline-offset:2px!important;
+  }
+  body:is([data-app="food"],[data-app="massage"],[data-app="skin"],[data-app="fitness"],[data-app="badminton"],[data-app="recreation"]) .bl-select-menu{
+    background:var(--bl-menu-fill)!important;
+    color:var(--bl-field-ink)!important;
+    border-color:var(--bl-control-border)!important;
+  }
+  body:is([data-app="food"],[data-app="massage"],[data-app="skin"],[data-app="fitness"],[data-app="badminton"],[data-app="recreation"]) .bl-select-menu [role="option"]{
+    background:var(--bl-control-fill)!important;
+    color:var(--bl-control-ink)!important;
+    -webkit-text-fill-color:currentColor!important;
+    font:var(--bl-tab-font-weight) var(--bl-tab-font-size)/1.125 var(--bl-tab-font-family)!important;
+    min-height:var(--bl-tab-height)!important;
+    border:1px solid var(--bl-control-border)!important;
+    padding:var(--bl-tab-padding-block) var(--bl-tab-padding-inline)!important;
+  }
+  body:is([data-app="food"],[data-app="massage"],[data-app="skin"],[data-app="fitness"],[data-app="badminton"],[data-app="recreation"]) .bl-select-menu [role="option"][aria-selected="true"]{
+    background:var(--bl-control-selected-fill)!important;
+    color:var(--bl-control-selected-ink)!important;
+    border-color:var(--bl-control-selected-highlight)!important;
+  }
+  body:is([data-app="food"],[data-app="massage"],[data-app="skin"],[data-app="fitness"],[data-app="badminton"],[data-app="recreation"]) .bl-select-menu [role="option"]:is(:hover,:focus-visible){
+    border-color:var(--bl-control-highlight)!important;
+  }
+  body:is([data-app="food"],[data-app="massage"],[data-app="skin"],[data-app="fitness"],[data-app="badminton"],[data-app="recreation"]) .bl-select-menu [role="option"]:focus-visible{
+    outline:2px solid var(--bl-control-highlight)!important;
+    outline-offset:-2px!important;
+  }
+  body:is([data-app="food"],[data-app="massage"],[data-app="skin"],[data-app="fitness"],[data-app="badminton"],[data-app="recreation"]) :where(.tab,.subtab,.library-tab,.recipe-subtab,.variant-tab,.recipe-method-choice,.oat-option,.recipe-variant-tag,.fitness-routine-subtab,.fitness-routine-plan-tab,.my-plan-subtab,.my-body-subtab,.routine-subtab,.bl-routine-tab,.gameplan-subtab,.routine-calendar-view,[role="tab"],[role="tablist"]>button,.action,.btnlike,.planner-btn,.compact-action,.recipe-actions .back-btn,.recipe-actions .print-btn,.recipe-info-view-link,.recipe-edit-options button:not(.bl-step),.slider-save-row button,#ingredients .filter-bar .clear,#ingredients .ingredient-recipe-link a,.food-ingredient-actions a,.recreation-catalogue-open):not(:where(.card,.method-card,.planner-mode-card,.bl-select-btn,.bl-step,.routine-action-option,[role="option"],.game-toggle-btn,.tier-btn,.game-shell-action,.game-control-icon,.routine-calendar-day,.fitness-calendar-day,[data-calendar-date],[data-calendar-move],body[data-app="recreation"] #games :is(button,.action,.btnlike):not(:where(#gamesOverviewCard *,[data-select-game],.recreation-catalogue-open)),body[data-app="recreation"] :is(.game-panel,.game-shell,.game-play-root,.is-mobile-game-root,[data-game-play-root]) *)):is(:disabled,[aria-disabled="true"]),
+  body:is([data-app="food"],[data-app="massage"],[data-app="skin"],[data-app="fitness"],[data-app="badminton"],[data-app="recreation"]) :where(main,.food-ingredient-shell,.bl-flyout) :where(input:not([type]),input:is([type="text"],[type="search"],[type="email"],[type="password"],[type="number"],[type="date"],[type="time"],[type="tel"],[type="url"],[type="datetime-local"],[type="month"],[type="week"]),select,textarea,.bl-select-btn):not(:where(.bl-auth-input-shell>input,.ex-picker-control>.ex-search-input,body[data-app="recreation"] :is(.game-panel,.game-shell,.game-play-root,.is-mobile-game-root,[data-game-play-root]) *)):is(:disabled,[aria-disabled="true"]),
+  body:is([data-app="food"],[data-app="massage"],[data-app="skin"],[data-app="fitness"],[data-app="badminton"],[data-app="recreation"]) .bl-select-menu [role="option"][aria-disabled="true"]{
+    opacity:.58!important;
+    cursor:not-allowed!important;
   }
 }

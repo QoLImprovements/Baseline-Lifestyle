@@ -240,22 +240,4 @@ html[data-initial-section="recipes"] body[data-app="food"] #recipes.section,
 html[data-initial-section="ingredients"] body[data-app="food"] #ingredients.section,
 html[data-initial-section="diet-log"] body[data-app="food"] #diet-log.section{display:block!important}
 
-
-/* FOOD_PASSION_PALETTE_20261013_1
-   Colour-only Food authority. Shared Baseline geometry and behaviour are untouched. */
-body[data-app="food"] .action,
-body[data-app="food"] .btnlike{
-  background:var(--food-action-bg) !important;
-  background-image:var(--food-action-bg) !important;
-  color:var(--food-action-ink) !important;
-  -webkit-text-fill-color:currentColor !important;
-  border-color:var(--food-tab-border) !important;
-}
-body[data-app="food"] .tab{
-  color:var(--food-control-ink) !important;
-}
-body[data-app="food"] .tab.active,
-body[data-app="food"] .tab[aria-selected="true"]{
-  color:var(--food-action-ink) !important;
-  -webkit-text-fill-color:currentColor !important;
-}
+/* Ordinary action and tab colours are owned by baseline-sitewide.css. */
