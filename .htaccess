@@ -208,6 +208,13 @@ Options -Indexes
   RewriteRule ^baseline-natural-skincare/recipes/testing-lip-balm/?$ /baseline-natural-skincare/recipes/comfort-barrier-balm [R=301,L,NE]
 </IfModule>
 
+# BASELINE-FOOD-RECIPE-RENAME-20261215
+# Keep bookmarks and previously shared pizza-base URLs valid.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(?:systems/)?baseline-food-approach/recipes/raw-40-c-almond-flax-pizza-base(?:\.html)?/?$ /baseline-food-approach/recipes/tomato-and-herb-almond-pizza-base [R=301,L,NE]
+</IfModule>
+
 # BASELINE-FOOD-RECIPE-SOURCE-CANONICAL-20261004
 # Direct requests for physical Food recipe source files canonicalise to the
 # public clean recipe URL. Public clean URLs themselves use the Food system shell.
