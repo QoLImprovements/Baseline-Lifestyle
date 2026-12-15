@@ -859,8 +859,8 @@
           return;
         }
         if(!search){
-          refs.resultCount.textContent = "Search to display food items.";
-          refs.foodGrid.innerHTML = '<p class="note">No food items are shown until you enter a search.</p>';
+          refs.resultCount.textContent = "";
+          refs.foodGrid.innerHTML = "";
           return;
         }
         if(!foods.length){
