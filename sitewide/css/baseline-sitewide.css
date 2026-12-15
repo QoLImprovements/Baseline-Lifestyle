@@ -2700,3 +2700,154 @@ body[data-app="recreation"]{
   .bl-info-popover::before{display:none;}
 }
 @media (prefers-reduced-motion:reduce){.bl-info-button{transition:none;}}
+
+/* --------------------------------------------------------------------------
+   BASELINE SQUARE INTERFACE GEOMETRY
+   One shared corner policy for interface surfaces and controls. Important
+   declarations in this named layer intentionally outrank the older unlayered
+   per-system radius declarations; colours, gradients, borders, sizing and
+   interaction states stay with the existing theme authorities.
+   Keep gameplay shapes, progress tracks, radio indicators and artwork intact.
+   -------------------------------------------------------------------------- */
+:root{
+  --bl-ui-radius:4px;
+  --bl-ui-control-inline:12px;
+}
+
+@layer baseline-interface-geometry{
+  /* Native and custom controls, navigation, tabs, and menu options. */
+  body[data-app] :where(
+    button, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
+    select, textarea, summary, [role="button"], [role="tab"], [role="option"],
+    .action, .btnlike, .tab, .subtab, .bl-mini-btn, .bl-pages-btn,
+    .bl-pages-link, .bl-system-toggle, .bl-system-menu a, .bl-topnav a,
+    .bl-mobile-actions-item, .bl-protected-key, .bl-protected-access-close,
+    .bl-select-btn, .bl-info-button, .bl-step, .bl-pill, .tag, .badge, .pill,
+    .recipe-subtab, .recipe-method-choice, .oat-option, .oat-toggle,
+    .recipe-actions .back-btn, .recipe-actions .print-btn,
+    .recipe-info-view-link, .recipe-variant-tag, .variant-tab, .method-amt,
+    #ingredients .filter-bar .clear, #ingredients .ingredient-recipe-link a,
+    .food-ingredient-actions a, .ingredient-field-label, .library-tab, .planner-btn,
+    .psych-subtab, .gameplan-subtab, .my-body-subtab, .routine-subtab,
+    .charity-main-tab, .charity-subtab, .fitness-routine-plan-tab,
+    .bl-routine-disclosure, .routine-calendar-view, .routine-product-preview-button,
+    .bl-routine-preview-chips>span, .bl-routine-day-details>span,
+    .routine-days label, .routine-group-days label, .fitness-activity-days label,
+    .option-choice, .day-choice, .player-pref-toggle, .hardship-radio-option,
+    .metric-chip, .saved-pill, .player-pill, .attendance-pill, .rule-zone-pill,
+    .court-sitout-pill, .court-side-legend span, .routine-remove-confirm,
+    .facs-active-chip, .facs-code-readout, .facs-result-count, .facs-unit-badge,
+    .stat-pill, .skill-alert, .trait-chip, .word-feedback-legend span,
+    .game-row-meta strong, .game-row-meta .inline-note, .recreation-catalogue-rank strong,
+    .recreation-catalogue-open, .game-shell-action, .game-control-icon,
+    .mobile-game-exit, [data-close-game-extension], .mobile-game-key,
+    .tier-btn, .games-modal__close, .games-music-settings-close,
+    .diet-inline-note, .diet-entry-macros span, .step-status, .voice-listening-status,
+    .routine-full-start, .routine-visible-select, .routine-arrow
+  ):not(:where(
+    .trackcoin-item-token, .trackcoin-cup, .ruleshift-token,
+    .ruleshift-shape--circle, .ruleshift-shape--square, .ruleshift-shape--oval,
+    .memory-card, .memory-card-face, .letter-cell, .sequence-cell, .sequence-move,
+    .sequence-option, .voice-mic-icon, .admin-star,
+    .routine-minimal-clock, .routine-minimal-clock-face,
+    .game-save-status, .realm-save-status
+  )){
+    border-radius:var(--bl-ui-radius)!important;
+  }
+
+  /* Shared cards, panels, modal surfaces and the local interface components. */
+  body[data-app] :where(
+    .card, .panel, .recipe-page, .glide-control-explainer, .bl-auth-input-shell,
+    .bl-flyout .card, .bl-select-menu, .bl-pages-menu, .bl-system-menu,
+    .bl-mobile-actions-menu, .bl-info-popover, .bl-protected-access-dialog,
+    .bl-panel, .bl-routine-summary-section, .bl-routine-day-row,
+    .bl-routine-group-order-row, .bl-v4-group-card-global, .bl-v4-group-row,
+    .bl-generator-settings-column, .routine-group-manager, .routine-plan-group,
+    .routine-plan-group-head, .routine-group-days, .routine-group-empty,
+    .routine-product-field, .routine-log-group, .routine-log-item,
+    .routine-calendar-day, .bl-routine-summary-catalogue,
+    .routine-item, .routine-empty, .routine-benefit-field p, .routine-remove-confirm,
+    .fitness-routine-plan-card, .fitness-activity-item, .fitness-routine-log-item,
+    .fitness-activity-days, .fitness-metric-fieldset, .fitness-calendar-day,
+    .fitness-routine-empty, .fitness-exercise-summary-item,
+    .fitness-trend-chart, .fitness-weekly-overview,
+    .ex-row, .ex-picker-option, .ex-picker-inline-status, .plan-summary,
+    .kpi .k, .mono, .current-step, .rest-timer, .workout-summary-block,
+    .benefit-item, .voice-workout-exercise, .voice-last-transcript, .failure-entry,
+    .bl-voice-check, .bl-voice-support, .avoid-item,
+    .ingredient-detail-section, .diet-static-value, .diet-mini-stat,
+    .empty-state, .status-box, .system-points>li, .side-banner, .court-frame,
+    .court-summary, .finished-details, .finished-batch, .score-side,
+    .auto-pair-box, .pair-summary-item, .rule-admin-item, .table-wrap,
+    .court-variable-editor, .court-hardship-help__caption,
+    .court-shot-restriction__caption, .badminton-persistence-status,
+    .type-note, .rule-list li, .library-tabs, .broad-area-option,
+    .area-time, .area-item, .area-list, .area-section, .sensory-option,
+    .brief-output, .system-list, .system-note-block, .type-flow-block,
+    .library-technique-controls, .library-detail, .lib, .routine-timer,
+    .routine-current-step, .routine-sections, .routine-section-row,
+    .routine-section-family, .routine-start-from, .routine-full-plan,
+    .routine-full-step, .routine-minimal-setting,
+    .psych-principle, .facs-active-strip, .facs-browse-nav, .facs-control-block,
+    .facs-library-block, .facs-combination-row, .facs-unit, .facs-stage,
+    .summary-box, .skill-item, .empty-box, .game-row, .formula-box,
+    .word-box, .ninja-box, .text-input, .solution-box, .game-summary-details,
+    .clue-bar, .upgrade-item, .bonus-item, .mobile-game-keypad,
+    .game-info-details, .games-modal__panel, .game-live-xp,
+    .coherent-progress-overview, .coherent-progress-stat, .round-status-rankup,
+    .round-status-previous, .recreation-catalogue-row, .game-fullscreen-window-tabbar,
+    .fullscreen-window-empty, .games-save-tooltip, .colour-sort-tier-choice,
+    .sequence-game-panel, .sequence-stats>div, .sequence-answer,
+    .sequence-challenge, .sequence-grid, [data-sequence-board],
+    .charity-main-section, .charity-main-tabs, .charity-subtabs, .charity-rule,
+    .charity-warning, .charity-equation, .charity-table-scroll,
+    .charity-float-table-wrap, .charity-cashup-heading, .charity-cash-totals,
+    .charity-float-maker, .charity-cheque-summary, .charity-principles>div,
+    .charity-cheque-row,
+    [class$="-card"], [class*="-card "],
+    [class$="-panel"], [class*="-panel "],
+    [class$="-dialog"], [class*="-dialog "],
+    [class$="-menu"], [class*="-menu "],
+    [class$="-dropdown"], [class*="-dropdown "],
+    [class$="-popover"], [class*="-popover "]
+  ):not(:where(
+    img, svg, canvas, .memory-card, .memory-card-face, .trackcoin-cup,
+    .trackcoin-item-token, .ruleshift-token, .routine-minimal-clock,
+    .routine-minimal-clock-face, .progress-shell
+  )){
+    border-radius:var(--bl-ui-radius)!important;
+  }
+
+  /* Compound fields must share square internal seams instead of two corners. */
+  body[data-app] :where(
+    .routine-action-input-wrap>input,
+    .fitness-activity-combobox>input,
+    .fitness-activity-combobox>[data-activity-search],
+    .ex-picker-control>.ex-search-input
+  ){
+    border-radius:var(--bl-ui-radius) 0 0 var(--bl-ui-radius)!important;
+  }
+  body[data-app] :where(.routine-action-toggle,[data-activity-toggle],.ex-picker-toggle){
+    border-radius:0 var(--bl-ui-radius) var(--bl-ui-radius) 0!important;
+  }
+  body[data-app] :where(
+    .fitness-routine-plan-card[open]>summary,
+    .bl-v4-group-card-global[open]>.bl-v4-group-card-summary,
+    .routine-plan-group-head
+  ){
+    border-radius:var(--bl-ui-radius) var(--bl-ui-radius) 0 0!important;
+  }
+
+  /* Remove the extra horizontal allowance for pill ends, without changing
+     vertical padding, minimum heights, icon-only buttons or mobile controls. */
+  @media (min-width:901px){
+    body[data-app] :where(
+      .hero .tab, .hero .bl-system-toggle,
+      .recipe-actions .back-btn, .recipe-actions .print-btn,
+      .recipe-subtab, .recipe-method-choice, .charity-main-tab, .charity-subtab,
+      .bl-pages-btn, #bl-beats-toggle, #bl-contact-toggle, #bl-auth-toggle
+    ):not(:where(body[data-app="home"] #bl-auth-toggle)){
+      padding-inline:var(--bl-ui-control-inline)!important;
+    }
+  }
+}

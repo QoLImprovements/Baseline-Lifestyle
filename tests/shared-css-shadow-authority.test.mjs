@@ -118,3 +118,18 @@ test('final shared header authorities remain present after shadow cleanup',()=>{
   assert.doesNotMatch(sitewide,/BASELINE-GAMES-FLYOUT-G01-INDIGO-AUTHORITY-20260801/);
   assert.match(sitewide,/body\[data-app="recreation"\]\{[\s\S]*?--bl-surface-card-solid:var\(--recreation-card\);[\s\S]*?--bl-surface-active-solid:var\(--recreation-copper-deep\);/);
 });
+
+test('square interface uses a single layered corner authority and preserves functional geometry',()=>{
+  const sitewide=fs.readFileSync(files[1],'utf8');
+  const authority=sitewide.slice(sitewide.indexOf('/* --------------------------------------------------------------------------\n   BASELINE SQUARE INTERFACE GEOMETRY'));
+  assert.match(authority, /--bl-ui-radius:4px;/);
+  assert.match(authority, /@layer baseline-interface-geometry\{/);
+  for(const selector of ['.bl-pages-btn','.bl-mini-btn','.recipe-subtab','.recipe-actions .print-btn','.card','.bl-select-menu','.charity-main-tab','.recreation-catalogue-row','.routine-plan-group']){
+    assert.ok(authority.includes(selector), selector+' is covered by the common geometry');
+  }
+  assert.match(authority, /input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\):not\(\[type="range"\]\)/);
+  assert.match(authority, /:not\(:where\([\s\S]*?\.ruleshift-shape--circle/);
+  assert.match(authority, /border-radius:var\(--bl-ui-radius\) 0 0 var\(--bl-ui-radius\)!important/);
+  assert.match(authority, /border-radius:0 var\(--bl-ui-radius\) var\(--bl-ui-radius\) 0!important/);
+  assert.doesNotMatch(authority,/\b(?:background(?:-image|-color)?|color|height|min-height|font-size|padding-block):/);
+});
