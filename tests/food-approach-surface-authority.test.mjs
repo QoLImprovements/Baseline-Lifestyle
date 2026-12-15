@@ -162,12 +162,26 @@ test('Food card colour has one authority and cannot split into competing yellow 
 });
 
 
-test('Almond–Flax Pizza Base testing formulation keeps recipe totals and ingredient links coherent', () => {
-  const recipe = read('systems/baseline-food-approach/recipes/raw-40-c-almond-flax-pizza-base.html');
-  const title = 'Almond–Flax Pizza Base (Testing)';
-  assert.ok(recipe.includes('<h3>'+title+'</h3>'));
+test('Tomato & Herb Almond Pizza Base testing formulation keeps recipe totals and ingredient links coherent', () => {
+  const recipe = read('systems/baseline-food-approach/recipes/tomato-and-herb-almond-pizza-base.html');
+  const title = 'Tomato & Herb Almond Pizza Base (Testing)';
+  const htmlTitle = title.replace('&', '&amp;');
+  assert.ok(recipe.includes('<h3>'+htmlTitle+'</h3>'));
   assert.ok(recipeIndex.includes('"title": "'+title+'"'));
-  assert.ok(foodHtml.includes('>'+title+'</a>'));
+  assert.ok(foodHtml.includes('>'+htmlTitle+'</a>'));
+  const slug = 'tomato-and-herb-almond-pizza-base';
+  const oldSlug = 'raw-40-c-almond-flax-pizza-base';
+  const href = '/baseline-food-approach/recipes/' + slug;
+  assert.ok(recipe.includes('data-recipe-slug="'+slug+'" id="r1"'));
+  assert.ok(foodHtml.includes('data-recipe-id="r1" href="'+href+'"'));
+  assert.ok(recipeIndex.includes('"slug": "'+slug+'"'));
+  assert.ok(recipeIndex.includes('"href": "'+href+'"'));
+  assert.doesNotMatch(recipeIndex, /raw-40-c-almond-flax-pizza-base/);
+  assert.doesNotMatch(foodHtml, /raw-40-c-almond-flax-pizza-base/);
+  assert.equal(fs.existsSync(path.join(recipeDir, oldSlug+'.html')), false);
+  const redirect = htaccess.split('\n').find(line => line.includes(oldSlug) && line.includes('[R=301,L,NE]'));
+  assert.ok(redirect && redirect.includes(href), 'old public URL must redirect to new canonical route');
+  assert.ok(htaccess.indexOf(redirect) < htaccess.indexOf('RewriteRule ^baseline-food-approach/recipes/([^/]+)/?$'));
   const expected = {"ing-almonds":64.5,"ing-almond-butter":40,"ing-tomatoes":50,"ing-flaxseed":10,"ing-guar-gum":1.5,"ing-lemon":20,"ing-nutritional-yeast":10,"ing-parsley":1,"ing-basil":1,"ing-sea-salt":2};
   const amounts = Object.fromEntries(Array.from(recipe.matchAll(/data-base-min="([\d.]+)" data-base-max="([\d.]+)" data-base-unit="g" data-ingredient="([^"]+)"/g), ([, min, max, id]) => {
     assert.equal(min, max);

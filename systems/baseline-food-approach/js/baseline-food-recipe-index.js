@@ -7,10 +7,10 @@
   global.BASELINE_FOOD_RECIPE_INDEX = Object.freeze([
   {
     "id": "r1",
-    "slug": "raw-40-c-almond-flax-pizza-base",
-    "title": "Almond–Flax Pizza Base (Testing)",
+    "slug": "tomato-and-herb-almond-pizza-base",
+    "title": "Tomato & Herb Almond Pizza Base (Testing)",
     "category": "Dehydrator",
-    "href": "/baseline-food-approach/recipes/raw-40-c-almond-flax-pizza-base",
+    "href": "/baseline-food-approach/recipes/tomato-and-herb-almond-pizza-base",
     "ingredients": [
       "ing-almonds",
       "ing-almond-butter",
