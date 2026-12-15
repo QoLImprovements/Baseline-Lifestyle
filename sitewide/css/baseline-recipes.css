@@ -1040,11 +1040,14 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
    Other recipe systems retain the shared pill presentation above. */
 body[data-app="food"] .recipe-universal-template .method-amt-inject{
   display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(min(100%,max(11rem,calc((100% - 18px)/4))),1fr));
-  align-items:start;
-  gap:4px 6px;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,12rem),1fr));
+  align-items:baseline;
+  gap:2px 14px;
   margin-top:6px;
   min-width:0;
+  padding:6px 10px;
+  border-radius:4px;
+  background:color-mix(in srgb,var(--bl-surface-control-solid,transparent) 35%,transparent);
 }
 body[data-app="food"] .recipe-universal-template .method-amt-label{
   grid-column:1/-1;
@@ -1055,10 +1058,10 @@ body[data-app="food"] .recipe-universal-template .method-amt-label{
 body[data-app="food"] .recipe-universal-template .method-amt{
   display:block;
   min-width:0;
-  padding:3px 6px;
+  padding:2px 0;
   border:0;
   border-radius:4px;
-  background:color-mix(in srgb,var(--bl-surface-control-solid,transparent) 35%,transparent);
+  background:transparent;
   color:var(--ink);
   font-size:.9em;
   font-weight:400;

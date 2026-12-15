@@ -3614,47 +3614,24 @@ function parseViewStateHash(hash){
         out=out.replace(/\s+or\s+nut\s+butter\s+of\s+your\s+choosing\b/gi, '');
         return normSpaces(out);
       }
-      // Food's compact tags keep the displayed, scaled quantity and ingredient
-      // identity. Remove a preparation note only when the selected method
-      // already contains the matching instruction. Other systems retain pills.
+      // Food amount tags are quick references, not ingredient descriptions.
+      // Keep quantities, ingredient identity, and quantity-critical qualifiers.
+      // The full ingredient list and authored method retain preparation detail.
       function compactFoodMethodDisplay(value, methodText){
         const method=normSpaces(methodText).toLowerCase();
-        const redundant=(note)=>{
+        const keep=(note)=>{
           const wording=normSpaces(note).toLowerCase();
-          // Keep exact preparation widths unless the selected method repeats
-          // the identical size in a slicing instruction.
-          const slicedWidth=wording.match(/^sliced\s+(\d+(?:\.\d+)?(?:\s*[–—-]\s*\d+(?:\.\d+)?)?\s*mm)\s+thick$/);
-          if(slicedWidth){
-            const width=slicedWidth[1].replace(/\s+/g,'');
-            return method.split(/[!?]|\.(?=\s|$)/).some(sentence=>
-              /\bslic(?:e|ed|ing)\b/.test(sentence) &&
-              (sentence.match(/\b\d+(?:\.\d+)?(?:\s*[–—-]\s*\d+(?:\.\d+)?)?\s*mm\b/g)||[])
-                .some(size=>size.replace(/\s+/g,'')===width));
-          }
-          const checks={
-            'chopped':/\bchop(?:ped|ping)?\b/,
-            'finely chopped':/\bfinely\s+chop(?:ped|ping)?\b/,
-            'diced':/\bdic(?:e|ed|ing)\b/,
-            'sliced':/\bslic(?:e|ed|ing)\b/,
-            'grated':/\bgrat(?:e|ed|ing)\b/,
-            'rinsed':/\brins(?:e|ed|ing)\b/,
-            'thawed':/\bthaw(?:ed|ing)?\b/,
-            'peeled and diced':/\bpeel(?:ed|ing)?\b[^.]*\bdic(?:e|ed|ing)\b/,
-            'deseeded and chopped':/\bdeseed(?:ed|ing)?\b[^.]*\bchop(?:ped|ping)?\b/,
-            'weighed dry':/\b(?:weigh|measure)(?:ed|ing)?\b[^.]*\bdry\b/,
-            'weighed before soaking':/\b(?:weigh|measure)(?:ed|ing)?\b[^.]*\bbefore soaking\b/,
-            'divide equally between portions at serving':/\bdivide\b[^.]*\bequally\b[^.]*\bportions\b[^.]*\bserving\b/
-          };
-          return Object.prototype.hasOwnProperty.call(checks,wording) && checks[wording].test(method);
+          if(/^(?:optional|as needed|to taste(?: if needed)?|(?:cooked|drained|raw|dry|uncooked|prepared) weight)$/.test(wording)) return true;
+          if(wording==='weighed dry') return !/\b(?:weigh|measure)(?:ed|ing)?\b[^.]*\bdry\b/.test(method);
+          if(wording==='weighed before soaking') return !/\b(?:weigh|measure)(?:ed|ing)?\b[^.]*\bbefore soaking\b/.test(method);
+          // Count equivalents are handled by the scaled-quantity parser below.
+          return /\s×\s/.test(wording);
         };
         let out=String(value || '').replace(/\s*\(([^()]*)\)/g,(whole,note)=>{
-          const clauses=note.split(/\s*,\s*/);
-          const remaining=clauses.filter(clause=>!redundant(clause));
-          return remaining.length===clauses.length ? whole : remaining.length ? ' ('+remaining.join(', ')+')' : '';
+          const remaining=note.split(/\s*,\s*/).filter(keep);
+          return remaining.length ? ' ('+remaining.join(', ')+')' : '';
         });
-        // Some older ingredient rows use a comma rather than parentheses.
-        out=out.replace(/,\s*(finely chopped|chopped|diced|sliced|grated|rinsed|thawed)\b/gi,
-          (whole,note)=>redundant(note)?'':whole);
+        out=out.replace(/,\s*(finely chopped|chopped|diced|sliced|grated|rinsed|thawed)\b/gi,'');
         return normSpaces(out);
       }
       function appendFoodMethodAmountTag(tag, entry, methodText){

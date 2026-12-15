@@ -294,7 +294,7 @@ test('hotpot uses the existing two-method selector with correct first-use amount
 });
 
 test('compact Food amounts have one responsive shared owner and keep quantity emphasis food-specific', () => {
-  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-inject\{[\s\S]*?display:grid;[\s\S]*?grid-template-columns:repeat\(auto-fill,minmax\(min\(100%,max\(11rem,calc\(\(100% - 18px\)\/4\)\)\),1fr\)\);/);
+  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-inject\{[\s\S]*?display:grid;[\s\S]*?grid-template-columns:repeat\(auto-fill,minmax\(min\(100%,12rem\),1fr\)\);[\s\S]*?background:color-mix/);
   assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt\{[\s\S]*?border:0;[\s\S]*?border-radius:4px;[\s\S]*?font-weight:400;[\s\S]*?overflow-wrap:anywhere;/);
   assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-quantity\{\s*font-weight:750;/);
   assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-line\{\s*display:flex;[\s\S]*?justify-content:space-between;/);
@@ -303,11 +303,11 @@ test('compact Food amounts have one responsive shared owner and keep quantity em
   assert.match(shared,/function compactFoodMethodDisplay\(value, methodText\)/);
   assert.match(shared,/quantity\.className='method-amt-quantity'/);
   assert.match(shared,/if\(document\.body && document\.body\.dataset\.app === 'food'\)\{\s*appendFoodMethodAmountTag\(pill,entry,selectedMethodText\);[\s\S]*?else\{\s*pill\.textContent=entry\.display;/);
-  assert.match(foodHtml,/baseline-recipes\.css\?v=SITEWIDE_RECIPE_INGREDIENT_DESCRIPTORS_20261215_2/);
-  assert.match(foodHtml,/baseline-shared\.js\?v=SITEWIDE_RECIPE_INGREDIENT_DESCRIPTORS_20261215_2/);
+  assert.match(foodHtml,/baseline-recipes\.css\?v=SITEWIDE_RECIPE_AMOUNT_PANEL_20261215_1/);
+  assert.match(foodHtml,/baseline-shared\.js\?v=SITEWIDE_RECIPE_AMOUNT_PANEL_20261215_1/);
 });
 
-test('Food amount formatting removes repeated preparation but retains essential ingredient context', () => {
+test('Food amount formatting removes descriptive qualifiers but retains quantity-critical context', () => {
   // Exercise the actual shared helper with a small stand-in for text nodes;
   // the rest of the recipe engine and method placement remain unchanged.
   const norm = shared.slice(shared.indexOf('      function normSpaces'),shared.indexOf('      function normalizeStage'));
@@ -346,23 +346,25 @@ test('Food amount formatting removes repeated preparation but retains essential 
     return {text:tag.textContent,quantities:descendants(tag,'method-amt-quantity').map(node=>node.textContent)};
   }
   assert.deepEqual(render('500 g Sweet Potato (peeled and diced, cooked weight)',['500 g'],'Peel and dice the sweet potato.'),{text:'500 g Sweet Potato (cooked weight)',quantities:['500 g']});
-  assert.deepEqual(render('8 – 10 Tomatoes (medium)',['8–10'],'Chop the tomatoes.'),{text:'8 – 10 Tomatoes (medium)',quantities:['8 – 10']});
+  assert.deepEqual(render('8 – 10 Tomatoes (medium)',['8–10'],'Chop the tomatoes.'),{text:'8 – 10 Tomatoes',quantities:['8 – 10']});
   assert.deepEqual(render('800 g Maris Piper Potato (sliced 2–3 mm thick)',['800 g'],'Wash the potatoes and slice evenly to 2–3 mm.'),{text:'800 g Maris Piper Potato',quantities:['800 g']});
-  assert.deepEqual(render('800 g Maris Piper Potato (sliced 2–3 mm thick)',['800 g'],'Slice evenly to 3–4 mm.'),{text:'800 g Maris Piper Potato (sliced 2 – 3 mm thick)',quantities:['800 g']});
-  assert.deepEqual(render('53 g Water (cold)',['53 g'],'Mix with cold water.'),{text:'53 g Water (cold)',quantities:['53 g']});
+  assert.deepEqual(render('800 g Maris Piper Potato (sliced 2–3 mm thick)',['800 g'],'Slice evenly to 3–4 mm.'),{text:'800 g Maris Piper Potato',quantities:['800 g']});
+  assert.deepEqual(render('53 g Water (cold)',['53 g'],'Mix with cold water.'),{text:'53 g Water',quantities:['53 g']});
   assert.deepEqual(render('½ tsp Cinnamon (ground, optional)',['½ tsp'],'Stir in cinnamon.'),{text:'½ tsp Cinnamon (optional)',quantities:['½ tsp']});
   assert.deepEqual(render('300 g Mung Beans (weighed dry, rinsed)',['300 g'],'Weigh the mung beans dry, rinse them.'),{text:'300 g Mung Beans',quantities:['300 g']});
   assert.deepEqual(render('8 tsp Lemon Juice (divide equally between portions at serving)',['8 tsp'],'Divide the measured lemon juice equally between the portions at serving.'),{text:'8 tsp Lemon Juice',quantities:['8 tsp']});
-  assert.deepEqual(render('200 g Peas (thawed)',['200 g'],'Cook the peas.'),{text:'200 g Peas (thawed)',quantities:['200 g']});
+  assert.deepEqual(render('200 g Peas (thawed)',['200 g'],'Cook the peas.'),{text:'200 g Peas',quantities:['200 g']});
   assert.deepEqual(render('70 g Cashews (weighed before soaking) or 2½ tbsp Cashew Butter',['70 g','2½ tbsp'],'Weigh the cashews before soaking.'),{text:'70 g Cashews or 2½ tbsp Cashew Butter',quantities:['70 g','2½ tbsp']});
   assert.deepEqual(render('0 – 15 g Water (as needed)',['0–15 g'],'Mix.'),{text:'0 – 15 g Water (as needed)',quantities:['0 – 15 g']});
   assert.deepEqual(render('1.8 L Water',['1.8 L'],'Cook.'),{text:'1.8 L Water',quantities:['1.8 L']});
   assert.deepEqual(render('3.6 litres Water',['3.6 litres'],'Cook.'),{text:'3.6 litres Water',quantities:['3.6 litres']});
   assert.deepEqual(render('82.4 g Lemon Juice',['82.4 g'],'Serve.'),{text:'82.4 g Lemon Juice',quantities:['82.4 g']});
-  assert.deepEqual(render('1920 – 2400 g (16 – 20 × Tomatoes) Tomatoes (medium)',['1920–2400 g (16–20 × Tomatoes)'],'Cook.'),{text:'1920 – 2400 g Tomatoes (medium)',quantities:['1920 – 2400 g']});
+  assert.deepEqual(render('1920 – 2400 g (16 – 20 × Tomatoes) Tomatoes (medium)',['1920–2400 g (16–20 × Tomatoes)'],'Cook.'),{text:'1920 – 2400 g Tomatoes',quantities:['1920 – 2400 g']});
   assert.deepEqual(render('300 g (2 × Red pepper) Red Pepper',['300 g (2 × Red pepper)'],'Cook.'),{text:'300 g Red Pepper',quantities:['300 g']});
   assert.deepEqual(render('90 ml (2 × Lemons) Lemon Juice',['90 ml (2 × Lemons)'],'Serve.'),{text:'90 ml Lemon Juice',quantities:['90 ml']});
   assert.deepEqual(render('Sea Salt, to taste',[],'Season.'),{text:'Sea Salt, to taste',quantities:[]});
+  assert.deepEqual(render('2 tbsp Tahini (100%, roasted unhulled)',['2 tbsp'],'Stir in the roasted unhulled tahini.'),{text:'2 tbsp Tahini',quantities:['2 tbsp']});
+  assert.deepEqual(render('½ cup Polenta (cornmeal)',['½ cup'],'Prepare polenta.'),{text:'½ cup Polenta',quantities:['½ cup']});
   function rows(display,amounts,methodText){
     return descendants(renderTag(display,amounts,methodText),'method-amt-line').map(line=>({
       value:descendants(line,'method-amt-value').map(node=>node.textContent).join(''),
@@ -376,7 +378,7 @@ test('Food amount formatting removes repeated preparation but retains essential 
     {value:'70 g',name:'Cashews'},{value:'or 2½ tbsp',name:'Cashew Butter'}
   ]);
   assert.deepEqual(rows('1920 – 2400 g (16 – 20 × Tomatoes) Tomatoes (medium)',['1920–2400 g (16–20 × Tomatoes)'],'Cook.'),[
-    {value:'1920 – 2400 g',name:'Tomatoes (medium)'}
+    {value:'1920 – 2400 g',name:'Tomatoes'}
   ]);
   assert.deepEqual(rows('Sea Salt, to taste',[],'Season.'),[
     {value:'',name:'Sea Salt, to taste'}
