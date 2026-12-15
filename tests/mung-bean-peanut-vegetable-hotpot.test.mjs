@@ -16,9 +16,10 @@ test('mung bean and peanut hotpot is a canonical 8-portion Food recipe',()=>{
   assert.match(recipe,/Mung Bean &amp; Peanut Vegetable Hotpot/);
   assert.match(recipe,/base batch makes 8 portions/);
   assert.match(recipe,/LOW for 8 hours/);
-  assert.match(recipe,/40 g .*tapioca starch/);
-  assert.match(recipe,/53 g cold .*water/);
-  assert.match(recipe,/Per portion: 1 tsp .*lemon juice/);
+  assert.match(recipe,/data-base-min="40" data-base-max="40" data-base-unit="g" data-ingredient="ing-tapioca-starch"/);
+  assert.match(recipe,/data-base-min="53" data-base-max="53" data-base-unit="g" data-ingredient="ing-water"[^\n]*Water<\/a> \(cold\)/);
+  assert.match(recipe,/data-base-min="8" data-base-max="8" data-base-unit="tsp" data-ingredient="ing-lemon"/);
+  assert.match(recipe,/one teaspoon per original-size portion/);
   assert.equal((recipe.match(/class="recipe-detail-block"/g)||[]).length,6);
   assert.equal((recipe.match(/class="recipe-subtab"/g)||[]).length,4);
   assert.equal((recipe.match(/data-recipe-view-group="guidance">/g)||[]).length,4);
