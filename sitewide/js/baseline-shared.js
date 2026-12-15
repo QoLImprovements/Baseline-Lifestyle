@@ -3621,6 +3621,16 @@ function parseViewStateHash(hash){
         const method=normSpaces(methodText).toLowerCase();
         const redundant=(note)=>{
           const wording=normSpaces(note).toLowerCase();
+          // Keep exact preparation widths unless the selected method repeats
+          // the identical size in a slicing instruction.
+          const slicedWidth=wording.match(/^sliced\s+(\d+(?:\.\d+)?(?:\s*[–—-]\s*\d+(?:\.\d+)?)?\s*mm)\s+thick$/);
+          if(slicedWidth){
+            const width=slicedWidth[1].replace(/\s+/g,'');
+            return method.split(/[!?]|\.(?=\s|$)/).some(sentence=>
+              /\bslic(?:e|ed|ing)\b/.test(sentence) &&
+              (sentence.match(/\b\d+(?:\.\d+)?(?:\s*[–—-]\s*\d+(?:\.\d+)?)?\s*mm\b/g)||[])
+                .some(size=>size.replace(/\s+/g,'')===width));
+          }
           const checks={
             'chopped':/\bchop(?:ped|ping)?\b/,
             'finely chopped':/\bfinely\s+chop(?:ped|ping)?\b/,
