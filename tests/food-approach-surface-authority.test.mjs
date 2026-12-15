@@ -383,7 +383,7 @@ test('Food recipes use prescribed quantities, single-ingredient cashews and meth
   const registry=context.window.BASELINE_FOOD_RECIPE_INDEX;
   for(const entry of registry){
     const recipe=read('systems/baseline-food-approach/recipes/'+entry.slug+'.html');
-    assert.doesNotMatch(recipe,/\b(?:to taste|as needed)\b/i,entry.slug);
+    assert.doesNotMatch(recipe,/\b(?:to taste|as needed|extra (?:hot )?water|add extra fruit)\b/i,entry.slug);
     const ingredients=[...recipe.matchAll(/<a class="ing-link[^"]*"[^>]*data-ingredient="([^"]+)"/g)].map(m=>m[1]);
     assert.deepEqual([...new Set(ingredients)].sort(),[...entry.ingredients].sort(),entry.slug);
     for(const row of recipe.matchAll(/<li[^>]*>[^\n]*data-ingredient="ing-water"[^\n]*<\/li>/g)){
@@ -402,4 +402,18 @@ test('Food recipes use prescribed quantities, single-ingredient cashews and meth
   assert.match(read('systems/baseline-food-approach/ingredients/flaxseed.html'),/also called flaxseed/);
   assert.match(shared,/scaleMethodGrams\(multiplier\)/);
   assert.match(shared,/scaleMethodGrams\(1\)/);
+});
+
+test('Reheating guidance reuses the measured water adjustment and serving guidance avoids unmeasured additions',()=>{
+  const polenta=read('systems/baseline-food-approach/recipes/creamy-stovetop-polenta.html');
+  const groats=read('systems/baseline-food-approach/recipes/mushroom-and-rosemary-oat-groats-risotto.html');
+  const porridge=read('systems/baseline-food-approach/recipes/hearty-oat-porridge-with-apple-pear-and-vanilla.html');
+  for(const recipe of [polenta,groats]){
+    assert.match(recipe,/Follow the measured texture adjustment in the method when reheating/);
+    assert.match(recipe,/reheating,[^<]*<span data-method-grams-min="\d+" data-method-grams-max="\d+">/);
+  }
+  assert.match(polenta,/data-method-grams-min="25" data-method-grams-max="50"/);
+  assert.match(groats,/data-method-grams-min="15" data-method-grams-max="30"/);
+  assert.doesNotMatch(porridge,/Add extra fruit on top/i);
+  assert.match(porridge,/top with the warm apple–pear compote/);
 });
