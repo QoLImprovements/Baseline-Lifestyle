@@ -251,8 +251,12 @@ test('Mung Bean & Peanut Vegetable Hotpot preserves its original formulation and
   assert.match(recipe, /<strong>5–10 minutes<\/strong>/);
   const method = recipe.match(/<ol data-recipe-view-group="standard">([\s\S]*?)<\/ol>/);
   assert.ok(method);
-  assert.equal((method[1].match(/<li><strong>/g) || []).length, 8);
+  assert.equal((method[1].match(/<li><strong>/g) || []).length, 9);
+  assert.match(method[1], /<strong>Prepare Vegetables:<\/strong> Chop the potatoes, carrots, tomatoes and bell peppers/);
+  assert.match(method[1], /Use frozen vegetables straight from frozen where the slow cooker and product cooking instructions permit/);
+  assert.doesNotMatch(recipe, /<\/a> \((?:chopped|thawed|medium, chopped)\)<\/li>/);
+  assert.match(recipe, /data-method-step="2"[^>]*><span class="amt" data-base-min="1"/);
   assert.doesNotMatch(method[1], /\d+\s*tsp\s+lemon juice/i, 'Avoid scaling a per-portion quantity a second time in the method');
-  assert.match(recipe, /data-method-step="4"[^>]*><span class="amt" data-base-min="53"/);
-  assert.match(recipe, /data-method-step="7"[^>]*><span class="amt" data-base-min="8"/);
+  assert.match(recipe, /data-method-step="5"[^>]*><span class="amt" data-base-min="53"/);
+  assert.match(recipe, /data-method-step="8"[^>]*><span class="amt" data-base-min="8"/);
 });
