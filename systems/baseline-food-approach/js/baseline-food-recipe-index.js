@@ -33,11 +33,12 @@
     "href": "/baseline-food-approach/recipes/creamy-stovetop-polenta",
     "ingredients": [
       "ing-polenta",
+      "ing-water",
+      "ing-tahini",
       "ing-herbes-de-provence",
       "ing-sea-salt",
-      "ing-tahini",
       "ing-nutritional-yeast",
-      "ing-water",
+      "ing-tapioca-starch",
       "ing-avocado",
       "ing-lemon"
     ]
