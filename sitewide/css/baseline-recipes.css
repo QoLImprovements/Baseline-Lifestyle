@@ -1006,6 +1006,14 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   padding-top:6px;
   border-top:1px solid color-mix(in srgb,var(--border,rgba(0,0,0,.18)) 58%,transparent);
 }
+/* Shared recipe ingredient emphasis: the linked name is distinct from its
+   lower-case condition; method amount tags keep their own display rules. */
+.recipe-universal-template a.ing-link[data-recipe-ingredient-label="1"]{
+  font-weight:700;
+}
+.recipe-universal-template .recipe-ingredient-descriptor{
+  font-weight:400;
+}
 .recipe-universal-template .method-amt-inject{
   margin-top:8px;
   display:flex;
