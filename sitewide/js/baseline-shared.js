@@ -3666,20 +3666,69 @@ function parseViewStateHash(hash){
           return countContext[1];
         });
         const tokens=Array.from(new Set(compactQuantities)).sort((a,b)=>b.length-a.length);
-        if(!tokens.length){tag.textContent=display;return;}
         const escaped=tokens.map(token=>token.replace(/[.*+?^$\{\}()|[\]\\]/g,ch=>'\\'+ch));
-        const pattern=new RegExp('(^|[^\\w.])('+escaped.join('|')+')(?![\\w.])','g');
-        let cursor=0;
-        for(const match of display.matchAll(pattern)){
-          const start=match.index+match[1].length;
-          if(start>cursor) tag.appendChild(document.createTextNode(display.slice(cursor,start)));
-          const quantity=document.createElement('strong');
-          quantity.className='method-amt-quantity';
-          quantity.textContent=match[2];
-          tag.appendChild(quantity);
-          cursor=start+match[2].length;
+        const pattern=tokens.length ? new RegExp('(^|[^\\w.])('+escaped.join('|')+')(?![\\w.])','g') : null;
+        const matches=pattern ? Array.from(display.matchAll(pattern),match=>({
+          start:match.index+match[1].length,
+          text:match[2]
+        })) : [];
+        function appendLine(amount, name, alternative){
+          const line=document.createElement('span');
+          line.className='method-amt-line';
+          if(alternative) tag.appendChild(document.createTextNode(' '));
+          if(amount){
+            const amountSlot=document.createElement('span');
+            amountSlot.className='method-amt-value';
+            if(alternative) amountSlot.appendChild(document.createTextNode('or '));
+            const quantity=document.createElement('strong');
+            quantity.className='method-amt-quantity';
+            quantity.textContent=amount;
+            amountSlot.appendChild(quantity);
+            line.appendChild(amountSlot);
+            line.appendChild(document.createTextNode(' '));
+          }
+          const ingredient=document.createElement('span');
+          ingredient.className='method-amt-name';
+          ingredient.textContent=name;
+          line.appendChild(ingredient);
+          tag.appendChild(line);
         }
-        if(cursor<display.length) tag.appendChild(document.createTextNode(display.slice(cursor)));
+        if(matches.length && matches[0].start===0){
+          // Each real alternative keeps its quantity and name paired on a
+          // separate line in the same grid cell. Other notes remain intact.
+          const alternatives=matches.slice(1).filter(match=>/\s+or\s+$/.test(display.slice(0,match.start)));
+          const rows=[matches[0],...alternatives];
+          rows.forEach((row,index)=>{
+            const next=rows[index+1];
+            const ingredient=display.slice(row.start+row.text.length,next ? next.start : display.length)
+              .trim();
+            const name=next ? ingredient.replace(/\s+or$/,'') : ingredient;
+            appendLine(row.text,name,index>0);
+          });
+        }else{
+          // Unmeasured ingredients (e.g. sea salt to taste) stay right-aligned.
+          // Preserve the original text and emphasis for unusual, non-leading quantities.
+          if(!matches.length){
+            appendLine('',display,false);
+          }else{
+            const line=document.createElement('span');
+            line.className='method-amt-line';
+            const name=document.createElement('span');
+            name.className='method-amt-name';
+            let cursor=0;
+            matches.forEach(match=>{
+              if(match.start>cursor) name.appendChild(document.createTextNode(display.slice(cursor,match.start)));
+              const quantity=document.createElement('strong');
+              quantity.className='method-amt-quantity';
+              quantity.textContent=match.text;
+              name.appendChild(quantity);
+              cursor=match.start+match.text.length;
+            });
+            if(cursor<display.length) name.appendChild(document.createTextNode(display.slice(cursor)));
+            line.appendChild(name);
+            tag.appendChild(line);
+          }
+        }
       }
       function amountFromLi(li){
         const amt=q('.amt',li);
