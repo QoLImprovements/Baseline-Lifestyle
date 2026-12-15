@@ -341,6 +341,7 @@ test('Food amount formatting removes repeated preparation but retains essential 
   assert.deepEqual(render('800 g Maris Piper Potato (sliced 2–3 mm thick)',['800 g'],'Wash the potatoes and slice evenly to 2–3 mm.'),{text:'800 g Maris Piper Potato',quantities:['800 g']});
   assert.deepEqual(render('800 g Maris Piper Potato (sliced 2–3 mm thick)',['800 g'],'Slice evenly to 3–4 mm.'),{text:'800 g Maris Piper Potato (sliced 2 – 3 mm thick)',quantities:['800 g']});
   assert.deepEqual(render('53 g Water (cold)',['53 g'],'Mix with cold water.'),{text:'53 g Water (cold)',quantities:['53 g']});
+  assert.deepEqual(render('½ tsp Cinnamon (ground, optional)',['½ tsp'],'Stir in cinnamon.'),{text:'½ tsp Cinnamon (optional)',quantities:['½ tsp']});
   assert.deepEqual(render('300 g Mung Beans (weighed dry, rinsed)',['300 g'],'Weigh the mung beans dry, rinse them.'),{text:'300 g Mung Beans',quantities:['300 g']});
   assert.deepEqual(render('8 tsp Lemon Juice (divide equally between portions at serving)',['8 tsp'],'Divide the measured lemon juice equally between the portions at serving.'),{text:'8 tsp Lemon Juice',quantities:['8 tsp']});
   assert.deepEqual(render('200 g Peas (thawed)',['200 g'],'Cook the peas.'),{text:'200 g Peas (thawed)',quantities:['200 g']});
