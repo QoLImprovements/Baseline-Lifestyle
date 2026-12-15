@@ -219,3 +219,40 @@ test('Tomato & Herb Almond Pizza Base testing formulation keeps recipe totals an
   assert.match(profiles, /const FOOD = \{[\s\S]*?"ing-guar-gum": withDerived/);
   assert.match(read('systems/baseline-food-approach/ingredients/guar-gum.html'), /id="ing-guar-gum"/);
 });
+
+test('Mung Bean & Peanut Vegetable Hotpot preserves its original formulation and scales all measured ingredients', () => {
+  const recipe = read('systems/baseline-food-approach/recipes/mung-bean-and-peanut-vegetable-hotpot.html');
+  const amounts = Array.from(recipe.matchAll(/data-base-min="([\d.]+)" data-base-max="([\d.]+)" data-base-unit="([^"]+)" data-ingredient="([^"]+)"/g),
+    ([, min, max, unit, id]) => [id, Number(min), Number(max), unit]);
+  assert.deepEqual(amounts, [
+    ['ing-potato', 1, 1, 'kg'],
+    ['ing-carrot', 500, 500, 'g'],
+    ['ing-mung-beans', 300, 300, 'g'],
+    ['ing-peas', 200, 200, 'g'],
+    ['ing-sweetcorn', 200, 200, 'g'],
+    ['ing-spinach', 200, 200, 'g'],
+    ['ing-tomatoes', 8, 10, 'count'],
+    ['ing-red-pepper', 1, 1, 'count'],
+    ['ing-yellow-pepper', 1, 1, 'count'],
+    ['ing-green-pepper', 1, 1, 'count'],
+    ['ing-peanut-butter', 100, 100, 'g'],
+    ['ing-dried-herbs', 4, 4, 'tsp'],
+    ['ing-sea-salt', 2, 2, 'tsp'],
+    ['ing-water', 1.8, 1.8, 'l'],
+    ['ing-tapioca-starch', 40, 40, 'g'],
+    ['ing-water', 53, 53, 'g'],
+    ['ing-lemon', 8, 8, 'tsp'],
+  ]);
+  // The original serving instruction is one teaspoon per portion, not one
+  // teaspoon for the full batch. Scaling the total preserves that ratio.
+  assert.match(recipe, /base batch makes 8 portions/);
+  assert.match(recipe, /one teaspoon per original-size portion/);
+  assert.match(recipe, /<strong>LOW for 8 hours<\/strong>/);
+  assert.match(recipe, /<strong>5–10 minutes<\/strong>/);
+  const method = recipe.match(/<ol data-recipe-view-group="standard">([\s\S]*?)<\/ol>/);
+  assert.ok(method);
+  assert.equal((method[1].match(/<li><strong>/g) || []).length, 8);
+  assert.doesNotMatch(method[1], /\d+\s*tsp\s+lemon juice/i, 'Avoid scaling a per-portion quantity a second time in the method');
+  assert.match(recipe, /data-method-step="4"[^>]*><span class="amt" data-base-min="53"/);
+  assert.match(recipe, /data-method-step="7"[^>]*><span class="amt" data-base-min="8"/);
+});
