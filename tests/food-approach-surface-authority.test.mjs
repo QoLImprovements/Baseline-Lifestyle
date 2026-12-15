@@ -294,7 +294,7 @@ test('hotpot uses the existing two-method selector with correct first-use amount
 });
 
 test('compact Food amounts have one responsive shared owner and keep quantity emphasis food-specific', () => {
-  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-inject\{[\s\S]*?display:flex;[\s\S]*?flex-wrap:wrap;[\s\S]*?background:color-mix/);
+  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-inject\{[\s\S]*?display:grid;[\s\S]*?grid-template-columns:repeat\(auto-fill,minmax\(min\(100%,max\(11rem,calc\(\(100% - 18px\)\/4\)\)\),1fr\)\);[\s\S]*?background:color-mix/);
   assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt\{[\s\S]*?border:0;[\s\S]*?border-radius:4px;[\s\S]*?font-weight:400;[\s\S]*?overflow-wrap:anywhere;/);
   assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-quantity\{\s*font-weight:750;/);
   assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-line\{\s*display:flex;[\s\S]*?justify-content:space-between;/);
@@ -303,8 +303,8 @@ test('compact Food amounts have one responsive shared owner and keep quantity em
   assert.match(shared,/function compactFoodMethodDisplay\(value, methodText\)/);
   assert.match(shared,/quantity\.className='method-amt-quantity'/);
   assert.match(shared,/if\(document\.body && document\.body\.dataset\.app === 'food'\)\{\s*appendFoodMethodAmountTag\(pill,entry,selectedMethodText\);[\s\S]*?else\{\s*pill\.textContent=entry\.display;/);
-  assert.match(foodHtml,/baseline-recipes\.css\?v=SITEWIDE_RECIPE_AMOUNT_PANEL_20261215_2/);
-  assert.match(foodHtml,/baseline-shared\.js\?v=SITEWIDE_RECIPE_AMOUNT_PANEL_20261215_2/);
+  assert.match(foodHtml,/baseline-recipes\.css\?v=SITEWIDE_RECIPE_AMOUNT_PANEL_20261215_3/);
+  assert.match(foodHtml,/baseline-shared\.js\?v=SITEWIDE_RECIPE_AMOUNT_PANEL_20261215_3/);
 });
 
 test('Food amount formatting removes descriptive qualifiers but retains quantity-critical context', () => {
@@ -419,11 +419,13 @@ test('Reheating guidance reuses the measured water adjustment and serving guidan
   const polenta=read('systems/baseline-food-approach/recipes/creamy-stovetop-polenta.html');
   const groats=read('systems/baseline-food-approach/recipes/mushroom-and-rosemary-oat-groats-risotto.html');
   const porridge=read('systems/baseline-food-approach/recipes/hearty-oat-porridge-with-apple-pear-and-vanilla.html');
-  for(const recipe of [polenta,groats]){
+  for(const recipe of [groats]){
     assert.match(recipe,/Follow the measured texture adjustment in the method when reheating/);
     assert.match(recipe,/reheating,[^<]*<span data-method-grams-min="\d+" data-method-grams-max="\d+">/);
   }
-  assert.match(polenta,/data-method-grams-min="25" data-method-grams-max="50"/);
+  assert.doesNotMatch(polenta,/data-method-grams-min|measured texture adjustment/);
+  assert.match(polenta,/data-category="Recipes"/);
+  assert.match(polenta,/2 tbsp <a[^>]*data-ingredient="ing-tapioca-starch"/);
   assert.match(groats,/data-method-grams-min="15" data-method-grams-max="30"/);
   assert.doesNotMatch(porridge,/Add extra fruit on top/i);
   assert.match(porridge,/top with the warm apple–pear compote/);

@@ -2,7 +2,7 @@
   'use strict';
 
   /* Lightweight Food recipe registry.
-     Category "Recipes" means an unheaded overview entry for a recipe with selectable methods.
+     Category "Recipes" means an unheaded overview entry for a reviewed recipe.
      Recipe bodies live only in /recipes/*.html; the parent Food page consumes
      this index for overview navigation and ingredient filtering. */
   global.BASELINE_FOOD_RECIPE_INDEX = Object.freeze([
@@ -29,7 +29,7 @@
     "id": "r2",
     "slug": "creamy-stovetop-polenta",
     "title": "Creamy Stovetop Polenta",
-    "category": "Stovetop",
+    "category": "Recipes",
     "href": "/baseline-food-approach/recipes/creamy-stovetop-polenta",
     "ingredients": [
       "ing-polenta",
