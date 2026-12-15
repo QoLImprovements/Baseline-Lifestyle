@@ -3593,7 +3593,7 @@ function parseViewStateHash(hash){
       function normSpaces(value){
         return String(value || '')
           .replace(/\s+/g, ' ')
-          .replace(/\s*([–—-])\s*/g, ' $1 ')
+          .replace(/([\d¼½¾⅓⅔⅛⅜⅝⅞])\s*([–—-])\s*(?=[\d¼½¾⅓⅔⅛⅜⅝⅞])/g, '$1 $2 ')
           .trim();
       }
       function normalizeStage(value){
@@ -4345,7 +4345,10 @@ function buildControls(recipeEl){
           if(ingId){
             oatLink.dataset.ingredient = ingId;
             oatLink.setAttribute('href', '#' + ingId);
-            if(label) oatLink.textContent = label;
+            if(label){
+              oatLink.textContent = label;
+              formatRecipeIngredientLink(oatLink,label);
+            }
             const li = oatLink.closest('li');
             if(li && li.dataset) li.dataset.ingredient = ingId;
           }
@@ -5867,6 +5870,121 @@ function buildControls(recipeEl){
   // Ensure recipe ingredient wording matches the ingredient library titles
   // (prevents drift like "dried basil" vs "Basil (Dried)")
   // ---------------------------
+  // Canonical ingredient names stay linked and bold; descriptors are ordinary
+  // text after the name. This is shared by Food and Personal Care, not a CSS
+  // text-transform (which would incorrectly capitalise units and qualifiers).
+  function recipeIngredientLabelParts(canonical, authored, before='', after=''){
+    function splitLabel(value){
+      let name=String(value || '').trim(), notes=[];
+      let match;
+      while((match=name.match(/\s*\(([^()]*)\)\s*$/))){
+        notes.unshift(match[1]);
+        name=name.slice(0,match.index).trim();
+      }
+      return {name,notes};
+    }
+    function lowerNote(value){
+      // Preserve units such as °C, acronyms and mixed-case technical notation.
+      return String(value || '').trim().replace(/[A-Za-z]+(?:-[A-Za-z]+)*/g,word=>
+        /^(?:C|F|E|L|IU|UV|UVA|UVB|SPF|INCI|USP|BP|pH|mL)$/.test(word) ? word : word.toLowerCase());
+    }
+    const library=splitLabel(canonical), original=splitLabel(authored);
+    let name=library.name || original.name, notes=[];
+    function addNote(value){
+      const note=lowerNote(value);
+      if(note && !notes.some(existing=>existing.toLowerCase()===note.toLowerCase())) notes.push(note);
+    }
+    function addNotes(values){
+      values.forEach(value=>String(value).split(/\s*,\s*/).forEach(addNote));
+    }
+    addNotes(library.notes);
+    addNotes(original.notes);
+    // Only recognised preparation/condition adjectives are moved. A named
+    // variety or a genuinely different ingredient must not be silently lost.
+    const modifier='(?:very finely powdered|finely powdered|finely ground|room[- ]temperature|food/pharmaceutical[- ]grade|warm|cold|hot|cool(?:ed)?|chilled|fresh|frozen|dried|ground|ripe|medium|small|large|cooked|cooking|boiled|distilled|filtered|unrefined|roasted|unhulled|softened|melted|powdered)';
+    const prefixPattern=new RegExp('^((?:'+modifier+'\\s+)+)','i');
+    const trailingPattern=new RegExp('(^|\\s)((?:'+modifier+'\\s+)+)$','i');
+    const inner=original.name.match(prefixPattern);
+    if(inner && !name.toLowerCase().startsWith(inner[1].toLowerCase())){
+      const condition=inner[1].trim();
+      // A title such as "Dried Mixed Herbs" is already the canonical name.
+      addNote(condition);
+    }
+    const outer=String(before).match(trailingPattern);
+    if(outer){
+      addNote(outer[2]);
+      before=String(before).slice(0,outer.index)+outer[1];
+      if(before && !/\s$/.test(before)) before+=' ';
+    }
+    // These are specific authored forms of broader library records.
+    if(/^distilled\/filtered water$/i.test(name)){
+      const specific=original.name.match(/^(distilled|filtered)\s+water$/i);
+      name='Water';
+      if(specific){notes=notes.filter(note=>!/^(distilled|filtered)$/.test(note));addNote(specific[1]);}
+      else addNote('distilled/filtered');
+    }
+    if(/^superfine white kaolin clay$/i.test(name) && /food\/pharmaceutical-grade/i.test(original.name)){
+      addNote('food/pharmaceutical-grade');
+    }
+    if(/^finely powdered (sage|peppermint) leaf$/i.test(name) && /^very finely powdered /i.test(original.name)){
+      name=name.replace(/^Finely Powdered /i,'');
+      notes=notes.filter(note=>note!=='very finely powdered');
+      addNote('very finely powdered');
+    }
+    if(/^lemon juice$/i.test(name) && /^lemon$/i.test(original.name)) name='Lemon';
+    if(/^potato$/i.test(name) && /\bMaris Piper\s*$/i.test(before)){
+      before=before.replace(/Maris Piper\s*$/i,'');
+      name='Maris Piper Potato';
+    }
+    // Consume only adjacent descriptive text, leaving the following "or",
+    // alternative quantities, amount spans and all other content untouched.
+    after=String(after);
+    let suffix;
+    while(after){
+      if((suffix=after.match(/^\s*\(([^()]*)\)/))){
+        addNotes([suffix[1]]);
+      }else if((suffix=after.match(/^\s*,\s*(to taste(?: if needed)?|finely chopped|chopped|diced|sliced|grated|rinsed|thawed)\b/i))){
+        addNote(suffix[1]);
+      }else if((suffix=after.match(/^\s+(juiced)\b/i))){
+        addNote(suffix[1]);
+      }else if((suffix=after.match(/^\s+[–—]\s+(enough to [^;]+)$/i))){
+        addNote(suffix[1]);
+      }else break;
+      after=after.slice(suffix[0].length);
+    }
+    // A recipe that specifies a particular form should not repeat a broader
+    // "raw ... or roasted" library option as if it were another choice.
+    if(/^Tahini$/i.test(name) && notes.some(note=>/^(?:roasted|raw)\b/.test(note) && !/\bor\b/.test(note))){
+      notes=notes.filter(note=>!/^raw whole or roasted$/i.test(note));
+    }
+    return {name,descriptor:notes.length?' ('+notes.join(', ')+')':'',before,after};
+  }
+
+  function formatRecipeIngredientLink(link,title){
+    // Dynamic oat choices replace their own generated descriptor each time;
+    // ordinary ingredients are normalised once rather than reprocessing notes.
+    const already=link.dataset.recipeIngredientLabel==='1';
+    if(already && !link.classList.contains('oat-type-link')) return;
+    const generated=link.nextElementSibling;
+    if(already && generated && generated.classList.contains('recipe-ingredient-descriptor')) generated.remove();
+    const prev=link.previousSibling;
+    const next=link.nextSibling;
+    const beforeNode=prev && prev.nodeType===Node.TEXT_NODE ? prev : null;
+    const afterNode=next && next.nodeType===Node.TEXT_NODE ? next : null;
+    const parts=recipeIngredientLabelParts(title,link.textContent,
+      beforeNode ? beforeNode.nodeValue : '',afterNode ? afterNode.nodeValue : '');
+    if(beforeNode) beforeNode.nodeValue=parts.before;
+    if(afterNode) afterNode.nodeValue=parts.after;
+    link.textContent=parts.name;
+    if(parts.descriptor){
+      const descriptor=document.createElement('span');
+      descriptor.className='recipe-ingredient-descriptor';
+      descriptor.textContent=parts.descriptor;
+      link.insertAdjacentElement('afterend',descriptor);
+    }
+    link.dataset.recipeIngredientLabel='1';
+  }
+
   function syncIngredientLinkLabels(){
     const map = new Map();
 
@@ -5878,20 +5996,21 @@ function buildControls(recipeEl){
       if(id && title) map.set(id, title);
     });
 
-    if(!map.size) return;
-
     qsa('a.ing-link[data-ingredient]').forEach(a=>{
-      // Oat type links are intentionally dynamic.
+      // The oat selector handles its changing canonical name itself.
       if(a.classList.contains('oat-type-link')) return;
       const id = a.dataset ? a.dataset.ingredient : '';
       if(!id) return;
       const title = map.get(id);
-      if(title) a.textContent = title;
+      const row=a.closest('#recipes .recipe-page li');
+      if(row && row.closest('ul') && !row.closest('ol')){
+        formatRecipeIngredientLink(a,title || a.textContent);
+      }else if(title){
+        a.textContent=title;
+      }
     });
   }
-// ---------------------------
-  // Boot
-  // ---------------------------
+ // ---------------------------
   async function bootBaselineShared(){
     try{ if(window.__BL_SHARED_BOOTED__) return; window.__BL_SHARED_BOOTED__ = true; }catch(_e){}
     // Load one final geometry/alignment authority after each system's theme.
