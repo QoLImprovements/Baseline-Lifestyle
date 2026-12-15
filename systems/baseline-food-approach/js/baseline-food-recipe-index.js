@@ -2,6 +2,7 @@
   'use strict';
 
   /* Lightweight Food recipe registry.
+     Category "Recipes" means an unheaded overview entry for a recipe with selectable methods.
      Recipe bodies live only in /recipes/*.html; the parent Food page consumes
      this index for overview navigation and ingredient filtering. */
   global.BASELINE_FOOD_RECIPE_INDEX = Object.freeze([
@@ -9,7 +10,7 @@
     "id": "r1",
     "slug": "tomato-and-herb-almond-pizza-base",
     "title": "Tomato & Herb Almond Pizza Base (Testing)",
-    "category": "Dehydrator",
+    "category": "Recipes",
     "href": "/baseline-food-approach/recipes/tomato-and-herb-almond-pizza-base",
     "ingredients": [
       "ing-almonds",
@@ -130,7 +131,7 @@
     "id": "r8",
     "slug": "sweet-potato-and-bell-pepper-sauce",
     "title": "Sweet Potato & Bell Pepper Sauce",
-    "category": "Stovetop",
+    "category": "Recipes",
     "href": "/baseline-food-approach/recipes/sweet-potato-and-bell-pepper-sauce",
     "ingredients": [
       "ing-sweet-potato",
@@ -146,7 +147,7 @@
     "id": "r9",
     "slug": "aubergine-and-carrot-sauce",
     "title": "Aubergine & Carrot Sauce",
-    "category": "Stovetop",
+    "category": "Recipes",
     "href": "/baseline-food-approach/recipes/aubergine-and-carrot-sauce",
     "ingredients": [
       "ing-aubergine",
@@ -162,7 +163,7 @@
     "id": "r10",
     "slug": "tomato-and-red-pepper-sauce",
     "title": "Tomato & Red Pepper Sauce",
-    "category": "Stovetop",
+    "category": "Recipes",
     "href": "/baseline-food-approach/recipes/tomato-and-red-pepper-sauce",
     "ingredients": [
       "ing-tomatoes",
@@ -178,7 +179,7 @@
     "id": "r11",
     "slug": "potato-and-carrot-vegan-cheese",
     "title": "Potato & Carrot Vegan Cheese",
-    "category": "Stovetop",
+    "category": "Recipes",
     "href": "/baseline-food-approach/recipes/potato-and-carrot-vegan-cheese",
     "ingredients": [
       "ing-potato",
@@ -196,7 +197,7 @@
     "id": "r12",
     "slug": "mung-bean-and-peanut-vegetable-hotpot",
     "title": "Mung Bean & Peanut Vegetable Hotpot",
-    "category": "Slow Cooker",
+    "category": "Recipes",
     "href": "/baseline-food-approach/recipes/mung-bean-and-peanut-vegetable-hotpot",
     "ingredients": [
       "ing-potato",

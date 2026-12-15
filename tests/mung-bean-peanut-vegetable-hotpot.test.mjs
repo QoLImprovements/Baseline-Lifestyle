@@ -10,7 +10,7 @@ const food=fs.readFileSync('systems/baseline-food-approach/baseline-food-approac
 
 test('mung bean and peanut hotpot is a canonical 8-portion Food recipe',()=>{
   assert.match(recipe,/class="recipe card recipe-page recipe-universal-template"/);
-  assert.match(recipe,/data-category="Slow Cooker"/);
+  assert.match(recipe,/data-category="Recipes"/);
   assert.match(recipe,/data-recipe-slug="mung-bean-and-peanut-vegetable-hotpot"/);
   assert.match(recipe,/id="r12"/);
   assert.match(recipe,/Mung Bean &amp; Peanut Vegetable Hotpot/);
@@ -58,6 +58,6 @@ test('Food descriptor stays clean and the hotpot is visible in the Recipes overv
   const subtitle=(food.match(/<div class="subtitle">([\s\S]*?)<\/div>/)||[])[1]||'';
   assert.doesNotMatch(subtitle,/cosmetic|odour control/i);
   assert.doesNotMatch(food,/cosmetic/i);
-  assert.match(food,/<h4>Slow Cooker<\/h4>[\s\S]*data-recipe-id="r12"[\s\S]*Mung Bean &amp; Peanut Vegetable Hotpot/);
+  assert.match(food,/<div class="recipe-landing" id="recipes-landing">\s*<p>[^<]*<\/p>\s*<ul>(?:(?!<\/ul>)[\s\S])*data-recipe-id="r12"[^>]*>Mung Bean &amp; Peanut Vegetable Hotpot<\/a>/);
   assert.match(food,/baseline-food-approach\.css\?v=FOOD_SINGLE_VISUAL_AUTHORITY_20261022_1/);
 });
