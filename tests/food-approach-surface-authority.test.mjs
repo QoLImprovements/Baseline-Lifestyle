@@ -57,6 +57,28 @@ test('Food Recipes overview exposes every canonical registered recipe', () => {
   }
 });
 
+
+test('Food Recipes overview sorts every category alphabetically by canonical recipe title', () => {
+  const entries = Array.from(recipeIndex.matchAll(/\{\s*"id":\s*"([^"]+)",\s*"slug":\s*"([^"]+)",\s*"title":\s*"([^"]+)",\s*"category":\s*"([^"]+)",\s*"href":\s*"([^"]+)"/g),
+    ([, id, , title, category, href]) => ({ id, title, category, href }));
+  const landing = foodHtml.match(/<div class="recipe-landing" id="recipes-landing">([\s\S]*?)<\/div>/);
+  assert.ok(landing, 'Recipes overview must exist');
+  const groups = Array.from(landing[1].matchAll(/<h4>([^<]+)<\/h4>\s*<ul>([\s\S]*?)<\/ul>/g));
+  assert.deepEqual(groups.map(([, category]) => category).sort(), [...new Set(entries.map(entry => entry.category))].sort(),
+    'Every registered category must have exactly one list');
+
+  for (const [, category, list] of groups) {
+    const actual = Array.from(list.matchAll(/<li>\s*<a class="recipe-open" data-recipe-id="([^"]+)" href="([^"]+)">([^<]+)<\/a>\s*<\/li>/g),
+      ([, id, href, title]) => ({ id, title: title.replaceAll('&amp;', '&'), href }));
+    const expected = entries.filter(entry => entry.category === category)
+      .sort((a, b) => a.title.localeCompare(b.title, 'en'))
+      .map(({ id, title, href }) => ({ id, title, href }));
+    assert.deepEqual(actual, expected, category + ' recipes must use canonical titles and links in alphabetical order');
+    assert.equal((list.match(/<li\b/g) || []).length, expected.length,
+      category + ' must not contain unregistered or duplicate recipes');
+  }
+});
+
 test('Food recipe sources are content fragments only', () => {
   const files = fs.readdirSync(recipeDir).filter((name) => name.endsWith('.html'));
   assert.ok(files.length > 0, 'Food recipes folder must contain canonical records');
