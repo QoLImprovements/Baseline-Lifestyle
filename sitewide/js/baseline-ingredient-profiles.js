@@ -96,9 +96,9 @@
       notes: "Practical level-spoon anchor: 1 tsp 3.0 g. Prefer precise gram measurements."
     }),
     "ing-flaxseed": withDerived({
-      label: "Ground flaxseed",
+      label: "Linseed (ground)",
       g_per_cup: 110,
-      notes: "Approx. 1 metric cup ground flaxseed 110 g."
+      notes: "Approx. 1 metric cup ground linseed 110 g."
     }),
     "ing-nutritional-yeast": withDerived({
       label: "Nutritional yeast flakes",

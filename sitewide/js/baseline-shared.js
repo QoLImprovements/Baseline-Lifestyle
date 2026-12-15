@@ -3658,7 +3658,8 @@ function parseViewStateHash(hash){
         return normSpaces(out);
       }
       function appendFoodMethodAmountTag(tag, entry, methodText){
-        let display=compactFoodMethodDisplay(entry.display,methodText);
+        let display=compactFoodMethodDisplay(entry.display,methodText)
+          .replace(/\bCinnamon\s*\(ground\)/gi,'Cinnamon');
         const quantities=qsa('.amt',entry.li).map(span=>normSpaces(span.textContent || '')).filter(Boolean);
         const swap=q('.thickness-swap',entry.li);
         if(swap){
@@ -4373,8 +4374,8 @@ function buildControls(recipeEl){
           if(amtSpan && Number.isFinite(base) && base > 0){
             amtSpan.dataset.baseMin = String(base);
             amtSpan.dataset.baseMax = String(base);
-            amtSpan.dataset.baseUnit = 'ml';
-            amtSpan.dataset.baseDisplay = `${base} ml`;
+            amtSpan.dataset.baseUnit = 'g';
+            amtSpan.dataset.baseDisplay = `${base} g`;
           }
         }
 
@@ -4440,6 +4441,15 @@ function buildControls(recipeEl){
         oatBtnJumbo.addEventListener('click', ()=> setOatType('jumbo'));
         oatBtnPorridge.addEventListener('click', ()=> setOatType('porridge'));
         setOatType('jumbo', {skipApply:true});
+      }
+
+      function scaleMethodGrams(multiplier){
+        qsa('[data-method-grams-min][data-method-grams-max]', recipeEl).forEach(span=>{
+          const min=Number(span.dataset.methodGramsMin)*multiplier;
+          const max=Number(span.dataset.methodGramsMax)*multiplier;
+          const fmt=n=>String(Math.round(n*100)/100);
+          if(Number.isFinite(min)&&Number.isFinite(max)) span.textContent=(min===max?fmt(min):fmt(min)+'–'+fmt(max))+' g';
+        });
       }
 
       function apply(){
@@ -4516,7 +4526,7 @@ function buildControls(recipeEl){
           }
           const profile = getProfile(ingredientId);
           const display = computeDisplay(
-            { min: baseMin, max: Number.isFinite(baseMax) ? baseMax : baseMin, unit: 'tbsp' },
+            { min: baseMin, max: Number.isFinite(baseMax) ? baseMax : baseMin, unit: ds.thicknessBaseUnit || 'tbsp' },
             { multiplier, mode, profile, ingredientId }
           );
           if(display && display.text){
@@ -4529,6 +4539,7 @@ function buildControls(recipeEl){
           }
         });
 
+        scaleMethodGrams(multiplier);
         injectMethodAmounts(recipeEl);
         if(typeof window.refreshRecipeComedogenic === 'function'){
           try{ window.refreshRecipeComedogenic(recipeEl); }catch(_e){}
@@ -4561,12 +4572,13 @@ function buildControls(recipeEl){
           if(!raw) return;
           span.textContent = String(raw);
           const unitEl = span.parentElement ? q('.thickness-unit', span.parentElement) : null;
-          if(unitEl) unitEl.textContent = 'tbsp';
+          if(unitEl) unitEl.textContent = ds.thicknessBaseUnit || 'tbsp';
         });
         injectMethodAmounts(recipeEl);
         if(typeof window.refreshRecipeComedogenic === 'function'){
           try{ window.refreshRecipeComedogenic(recipeEl); }catch(_e){}
         }
+        scaleMethodGrams(1);
         // Restore opt-in kitchen-first estimates when Reset returns to Standard.
         if(q('[data-kitchen-estimate-from-weight="1"]', recipeEl)) apply();
       }

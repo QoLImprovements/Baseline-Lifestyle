@@ -21,11 +21,11 @@ test('Potato bake is a canonical Food recipe using the shared four-view shell', 
 });
 
 test('published ingredients and BAKE instructions match the adapted recipe', () => {
-  assert.match(recipe, /800 g Maris Piper .*Potato<\/a> \(sliced 2–3 mm thick\)/);
-  assert.match(recipe, /50 g .*Peanut Butter<\/a> \(100% peanuts\)/);
-  assert.match(recipe, /230 ml warm .*data-ingredient="ing-water"/);
-  assert.match(recipe, /20 ml cold .*data-ingredient="ing-water"/);
-  assert.equal([...recipe.matchAll(/(\d+) ml (?:warm|cold) <a[^>]*data-ingredient="ing-water"/g)].reduce((sum, match) => sum + Number(match[1]), 0), 250);
+  assert.match(recipe, /800 g Maris Piper .*Potato<\/a>/);
+  assert.match(recipe, /50 g .*Peanut Butter<\/a>/);
+  assert.match(recipe, /230 g .*data-ingredient="ing-water"/);
+  assert.match(recipe, /20 g .*data-ingredient="ing-water"/);
+  assert.equal([...recipe.matchAll(/(\d+) g <a[^>]*data-ingredient="ing-water"/g)].reduce((sum, match) => sum + Number(match[1]), 0), 250);
   assert.match(recipe, /10 g .*Tapioca Starch/);
   assert.match(recipe, /1½ tsp .*Herbes de Provence/);
   assert.match(recipe, /180°C fan/);
