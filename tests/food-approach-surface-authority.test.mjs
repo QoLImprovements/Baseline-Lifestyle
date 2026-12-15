@@ -294,8 +294,8 @@ test('compact Food amounts have one responsive shared owner and keep quantity em
   assert.match(shared,/function compactFoodMethodDisplay\(value, methodText\)/);
   assert.match(shared,/quantity\.className='method-amt-quantity'/);
   assert.match(shared,/if\(document\.body && document\.body\.dataset\.app === 'food'\)\{\s*appendFoodMethodAmountTag\(pill,entry,selectedMethodText\);[\s\S]*?else\{\s*pill\.textContent=entry\.display;/);
-  assert.match(foodHtml,/baseline-recipes\.css\?v=FOOD_METHOD_AMOUNT_ALIGNMENT_20261215_1/);
-  assert.match(foodHtml,/baseline-shared\.js\?v=SITEWIDE_RECIPE_INGREDIENT_DESCRIPTORS_20261215_1/);
+  assert.match(foodHtml,/baseline-recipes\.css\?v=SITEWIDE_RECIPE_INGREDIENT_DESCRIPTORS_20261215_2/);
+  assert.match(foodHtml,/baseline-shared\.js\?v=SITEWIDE_RECIPE_INGREDIENT_DESCRIPTORS_20261215_2/);
 });
 
 test('Food amount formatting removes repeated preparation but retains essential ingredient context', () => {
@@ -338,6 +338,8 @@ test('Food amount formatting removes repeated preparation but retains essential 
   }
   assert.deepEqual(render('500 g Sweet Potato (peeled and diced, cooked weight)',['500 g'],'Peel and dice the sweet potato.'),{text:'500 g Sweet Potato (cooked weight)',quantities:['500 g']});
   assert.deepEqual(render('8 – 10 Tomatoes (medium)',['8–10'],'Chop the tomatoes.'),{text:'8 – 10 Tomatoes (medium)',quantities:['8 – 10']});
+  assert.deepEqual(render('800 g Maris Piper Potato (sliced 2–3 mm thick)',['800 g'],'Wash the potatoes and slice evenly to 2–3 mm.'),{text:'800 g Maris Piper Potato',quantities:['800 g']});
+  assert.deepEqual(render('800 g Maris Piper Potato (sliced 2–3 mm thick)',['800 g'],'Slice evenly to 3–4 mm.'),{text:'800 g Maris Piper Potato (sliced 2 – 3 mm thick)',quantities:['800 g']});
   assert.deepEqual(render('53 g Water (cold)',['53 g'],'Mix with cold water.'),{text:'53 g Water (cold)',quantities:['53 g']});
   assert.deepEqual(render('300 g Mung Beans (weighed dry, rinsed)',['300 g'],'Weigh the mung beans dry, rinse them.'),{text:'300 g Mung Beans',quantities:['300 g']});
   assert.deepEqual(render('8 tsp Lemon Juice (divide equally between portions at serving)',['8 tsp'],'Divide the measured lemon juice equally between the portions at serving.'),{text:'8 tsp Lemon Juice',quantities:['8 tsp']});
