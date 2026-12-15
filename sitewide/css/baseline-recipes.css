@@ -1057,8 +1057,29 @@ body[data-app="food"] .recipe-universal-template .method-amt{
   line-height:1.4;
   overflow-wrap:anywhere;
 }
+body[data-app="food"] .recipe-universal-template .method-amt-line{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+  min-width:0;
+}
+body[data-app="food"] .recipe-universal-template .method-amt-line + .method-amt-line{
+  margin-top:2px;
+}
+body[data-app="food"] .recipe-universal-template .method-amt-value{
+  flex:0 1 auto;
+  max-width:55%;
+  min-width:0;
+  text-align:left;
+}
 body[data-app="food"] .recipe-universal-template .method-amt-quantity{
   font-weight:750;
+}
+body[data-app="food"] .recipe-universal-template .method-amt-name{
+  flex:1 1 0;
+  min-width:0;
+  text-align:right;
 }
 .recipe-universal-template .recipe-legacy-print-summary,
 .recipe-universal-template .recipe-slider-intro-legacy{display:none!important}
