@@ -532,3 +532,15 @@ test('reviewed creamy mushroom sauce preserves thickness settings with standard 
   assert.match(recipe,/Incorporate Tahini:/);
   assert.doesNotMatch(recipe,/nut butter/i);
 });
+
+
+test('Sattu batch scaling keeps serving hydration fixed per 45 g portion', () => {
+  const sattu = read('systems/baseline-food-approach/recipes/sattu-balanced-nut-butter-spread-base.html');
+  assert.match(sattu, /data-category="Recipes"/);
+  assert.match(sattu, /Serving Ingredients \(per 45 g of base\)/);
+  assert.match(sattu, /data-fixed-serving="1" data-method-step="4"[^>]*>10–15 ml/);
+  assert.match(sattu, /airtight container/);
+  assert.doesNotMatch(sattu, /airtight jar|2–5 g/);
+  assert.match(shared, /li\.dataset\.fixedServing === '1' \? 1 : multiplier/);
+  assert.match(shared, /if\(li\.dataset\.fixedServing === '1'\) return;/);
+});

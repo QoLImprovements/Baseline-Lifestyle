@@ -4611,6 +4611,7 @@ function buildControls(recipeEl){
           if(!Number.isFinite(baseMin)) return;
 
           const li = span.closest('li');
+          const ingredientMultiplier = li && li.dataset.fixedServing === '1' ? 1 : multiplier;
           let ingredientId = '';
           if(li && li.dataset && li.dataset.ingredient) ingredientId = li.dataset.ingredient;
           if(!ingredientId && li){
@@ -4624,8 +4625,8 @@ function buildControls(recipeEl){
           if(li && li.dataset && li.dataset.kitchenEstimateFromWeight === '1' &&
               baseUnit === 'g' && (mode === 'standard' || mode === 'cups') &&
               profile && Number.isFinite(profile.g_per_cup) && profile.g_per_cup > 0){
-            const gMin = baseMin * multiplier;
-            const gMax = (Number.isFinite(baseMax) ? baseMax : baseMin) * multiplier;
+            const gMin = baseMin * ingredientMultiplier;
+            const gMax = (Number.isFinite(baseMax) ? baseMax : baseMin) * ingredientMultiplier;
             const roundedCupEstimate = function(g){
               const cups = g / profile.g_per_cup;
               // Use practical half-cups, or eighth-cups for quantities below one cup.
@@ -4641,7 +4642,7 @@ function buildControls(recipeEl){
 
           const display = computeDisplay(
             { min: baseMin, max: Number.isFinite(baseMax) ? baseMax : baseMin, unit: baseUnit },
-            { multiplier, mode, profile, ingredientId }
+            { multiplier: ingredientMultiplier, mode, profile, ingredientId }
           );
           if(display && display.text) span.textContent = display.text;
         });
@@ -4986,6 +4987,7 @@ function buildControls(recipeEl){
         }
 
         ingredientLis.forEach(li=>{
+          if(li.dataset.fixedServing === '1') return;
           const a = q('a.ing-link[data-ingredient]', li) || q('a.ing-link', li);
           const ingredientId = (li.dataset && li.dataset.ingredient) || (a && a.dataset ? a.dataset.ingredient : '') || '';
           if(!ingredientId) return;

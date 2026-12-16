@@ -117,7 +117,7 @@
     "id": "r7",
     "slug": "sattu-balanced-nut-butter-spread-base",
     "title": "Sattu-Balanced Nut Butter Spread Base",
-    "category": "Stovetop",
+    "category": "Recipes",
     "href": "/baseline-food-approach/recipes/sattu-balanced-nut-butter-spread-base",
     "ingredients": [
       "ing-almond-butter",
