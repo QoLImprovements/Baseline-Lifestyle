@@ -235,9 +235,10 @@ test('Mung Bean & Peanut Vegetable Hotpot preserves its original formulation and
   const amounts = Array.from(recipe.matchAll(/data-base-min="([\d.]+)" data-base-max="([\d.]+)" data-base-unit="([^"]+)" data-ingredient="([^"]+)"/g),
     ([, min, max, unit, id]) => [id, Number(min), Number(max), unit]);
   assert.deepEqual(amounts, [
+    ['ing-mung-beans', 300, 300, 'g'],
+    ['ing-water', 1800, 1800, 'ml'],
     ['ing-potato', 1, 1, 'kg'],
     ['ing-carrot', 500, 500, 'g'],
-    ['ing-mung-beans', 300, 300, 'g'],
     ['ing-peas', 200, 200, 'g'],
     ['ing-sweetcorn', 200, 200, 'g'],
     ['ing-spinach', 200, 200, 'g'],
@@ -248,10 +249,12 @@ test('Mung Bean & Peanut Vegetable Hotpot preserves its original formulation and
     ['ing-peanut-butter', 100, 100, 'g'],
     ['ing-dried-herbs', 4, 4, 'tsp'],
     ['ing-sea-salt', 12, 12, 'g'],
-    ['ing-water', 1800, 1800, 'g'],
     ['ing-tapioca-starch', 40, 40, 'g'],
-    ['ing-water', 53, 53, 'g'],
+    ['ing-water', 53, 53, 'ml'],
     ['ing-lemon', 8, 8, 'tsp'],
+  ]);
+  assert.deepEqual(Array.from(recipe.matchAll(/<li class="ing-subhead"><strong>([^<]+)<\/strong><\/li>/g),m=>m[1]),[
+    'Mung Beans','Vegetables','Seasoning','Thickening Slurry','Finishing Ingredients'
   ]);
   // The original serving instruction is one teaspoon per portion, not one
   // teaspoon for the full batch. Scaling the total preserves that ratio.
@@ -410,7 +413,7 @@ test('Food recipes use prescribed quantities, single-ingredient cashews and meth
     const ingredients=[...recipe.matchAll(/<a class="ing-link[^"]*"[^>]*data-ingredient="([^"]+)"/g)].map(m=>m[1]);
     assert.deepEqual([...new Set(ingredients)].sort(),[...entry.ingredients].sort(),entry.slug);
     for(const row of recipe.matchAll(/<li[^>]*>[^\n]*data-ingredient="ing-water"[^\n]*<\/li>/g)){
-      const unit=['r3','r5','r6'].includes(entry.id) ? /\d(?:\d|\.)* ml\b/ : /\d(?:\d|\.)* g\b/;
+      const unit=['r3','r4','r5','r6','r7','r12'].includes(entry.id) ? /\d(?:\d|\.)* ml\b/ : /\d(?:\d|\.)* g\b/;
       assert.match(row[0].replace(/<[^>]+>/g,''),unit,entry.slug+' water in prescribed units');
       assert.doesNotMatch(row[0],/data-method-grams-min/);
     }
