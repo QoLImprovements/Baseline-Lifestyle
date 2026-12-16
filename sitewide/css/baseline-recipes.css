@@ -522,7 +522,6 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
 .recipe-universal-template .recipe-detail-label,
 .recipe-universal-template .recipe-guidance-label,
 .recipe-universal-template ol > li > strong:first-child,
-.recipe-universal-template .ing-subhead > strong,
 .recipe-universal-template [data-recipe-view-group="details"] li > strong:first-child,
 .recipe-universal-template [data-recipe-view-group="guidance"] li > strong:first-child,
 .recipe-universal-template [data-recipe-view-group="guidance"] p > strong:first-child{
@@ -1023,7 +1022,15 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   list-style:none;
   margin:10px 0 4px;
   padding-top:6px;
+  padding-inline-start:12px;
+  font-size:.9em;
+  font-weight:700;
   border-top:1px solid color-mix(in srgb,var(--border,rgba(0,0,0,.18)) 58%,transparent);
+}
+.recipe-universal-template .ing-subhead > strong{
+  font-family:inherit;
+  font-size:inherit;
+  font-weight:700;
 }
 /* Keep ingredient list dividers and subgroup headings, without bullets.
    Right-align quantities against the left-aligned ingredient names. */
@@ -1032,7 +1039,7 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
 }
 .recipe-universal-template .recipe-ingredient-row{
   display:grid;
-  grid-template-columns:minmax(0,min(7em,34%)) minmax(0,1fr);
+  grid-template-columns:minmax(0,min(4.5em,34%)) minmax(0,1fr);
   align-items:baseline;
   column-gap:.5em;
   padding-block:2px;
@@ -1044,16 +1051,19 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   overflow-wrap:anywhere;
 }
 .recipe-universal-template .recipe-ingredient-quantity{
+  font-weight:400;
   font-variant-numeric:tabular-nums;
   text-align:right;
 }
 .recipe-universal-template .recipe-ingredient-name{
+  font-weight:400;
   text-align:left;
 }
 /* Shared recipe ingredient emphasis: the linked name is distinct from its
    lower-case condition; method amount tags keep their own display rules. */
-.recipe-universal-template a.ing-link[data-recipe-ingredient-label="1"]{
-  font-weight:700;
+.recipe-universal-template a.ing-link[data-recipe-ingredient-label="1"],
+.recipe-universal-template .recipe-ingredient-name a.ing-link{
+  font-weight:500;
 }
 .recipe-universal-template .recipe-ingredient-descriptor{
   font-weight:400;

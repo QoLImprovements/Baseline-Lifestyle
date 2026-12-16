@@ -478,7 +478,7 @@ test('shared recipe presentation aligns ingredient quantities without changing m
   assert.match(shared,/leading\.matches\('\.thickness-swap'\)/);
   assert.match(shared,/li\.classList\.contains\('ing-subhead'\)/);
   assert.match(shared,/row\.append\(quantity,name\)/);
-  assert.match(recipeCss,/\.recipe-ingredient-row\{\s*display:grid;\s*grid-template-columns:minmax\(0,min\(7em,34%\)\) minmax\(0,1fr\)/);
+  assert.match(recipeCss,/\.recipe-ingredient-row\{\s*display:grid;\s*grid-template-columns:minmax\(0,min\(4\.5em,34%\)\) minmax\(0,1fr\)/);
 });
 
 
@@ -509,4 +509,12 @@ test('shared recipe section headings have prominent dividers and the method opti
   assert.match(recipeCss,/\.recipe-method-heading-row\{\s*display:flex;\s*flex-direction:column;\s*align-items:flex-start;/);
   assert.match(recipeCss,/\.recipe-ingredients-heading,\s*[\s\S]*?\.recipe-method-heading-row\{\s*border-top:2px solid color-mix/);
   assert.match(recipeCss,/ul:has\(> li > \.recipe-ingredient-row\)\{\s*padding-inline-start:0;\s*margin-inline-start:0;/);
+});
+
+
+test('recipe ingredient subcategories use a smaller bold hierarchy and compact aligned quantities',()=>{
+  assert.match(recipeCss,/ul li\.ing-subhead\{[^}]*padding-inline-start:12px;[^}]*font-size:\.9em;[^}]*font-weight:700;/);
+  assert.match(recipeCss,/\.ing-subhead > strong\{[^}]*font-weight:700;/);
+  assert.match(recipeCss,/\.recipe-ingredient-name a\.ing-link\{\s*font-weight:500;/);
+  assert.match(recipeCss,/\.recipe-ingredient-quantity\{[^}]*font-weight:400;/);
 });
