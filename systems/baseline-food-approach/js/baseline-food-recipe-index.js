@@ -47,7 +47,7 @@
     "id": "r3",
     "slug": "pure-stovetop-chickpea-baked-beans",
     "title": "Chickpea Baked Beans",
-    "category": "Stovetop",
+    "category": "Recipes",
     "href": "/baseline-food-approach/recipes/pure-stovetop-chickpea-baked-beans",
     "ingredients": [
       "ing-chickpeas",

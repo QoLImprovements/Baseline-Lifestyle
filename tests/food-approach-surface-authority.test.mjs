@@ -398,7 +398,7 @@ test('Food recipes use prescribed quantities, single-ingredient cashews and meth
     const ingredients=[...recipe.matchAll(/<a class="ing-link[^"]*"[^>]*data-ingredient="([^"]+)"/g)].map(m=>m[1]);
     assert.deepEqual([...new Set(ingredients)].sort(),[...entry.ingredients].sort(),entry.slug);
     for(const row of recipe.matchAll(/<li[^>]*>[^\n]*data-ingredient="ing-water"[^\n]*<\/li>/g)){
-      const unit=entry.id==='r6' ? /\d(?:\d|\.)* ml\b/ : /\d(?:\d|\.)* g\b/;
+      const unit=['r3','r6'].includes(entry.id) ? /\d(?:\d|\.)* ml\b/ : /\d(?:\d|\.)* g\b/;
       assert.match(row[0].replace(/<[^>]+>/g,''),unit,entry.slug+' water in prescribed units');
       assert.doesNotMatch(row[0],/data-method-grams-min/);
     }
@@ -479,4 +479,20 @@ test('shared recipe presentation aligns ingredient quantities without changing m
   assert.match(shared,/li\.classList\.contains\('ing-subhead'\)/);
   assert.match(shared,/row\.append\(quantity,name\)/);
   assert.match(recipeCss,/\.recipe-ingredient-row\{\s*display:grid;\s*grid-template-columns:minmax\(0,min\(7em,34%\)\) minmax\(0,1fr\)/);
+});
+
+
+test('reviewed chickpea baked beans provide Hob and Pressure Cook methods with identical sauce steps',()=>{
+  const recipe=read('systems/baseline-food-approach/recipes/pure-stovetop-chickpea-baked-beans.html');
+  assert.match(recipe,/data-category="Recipes"/);
+  assert.match(recipe,/200 ml <a[^>]*data-ingredient="ing-water"/);
+  const panels=Array.from(recipe.matchAll(/<ol id="r3-method-([^"]+)"[^>]*>([\s\S]*?)<\/ol>/g),m=>[m[1],Array.from(m[2].matchAll(/<li>[\s\S]*?<\/li>/g),step=>step[0])]);
+  assert.deepEqual(panels.map(([id])=>id),['hob','pressure-cook']);
+  assert.equal(panels[0][1].length,7);
+  assert.equal(panels[1][1].length,7);
+  assert.match(panels[0][1][1],/rolling boil for 10 minutes/);
+  assert.match(panels[1][1][1],/high pressure for 15 minutes/);
+  assert.deepEqual(panels[0][1].slice(2),panels[1][1].slice(2));
+  assert.match(recipe,/data-recipe-method-choice="hob" aria-pressed="true"/);
+  assert.match(recipe,/data-recipe-method-choice="pressure-cook" aria-pressed="false"/);
 });
