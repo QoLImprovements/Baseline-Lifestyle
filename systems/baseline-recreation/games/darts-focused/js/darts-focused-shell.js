@@ -42,6 +42,7 @@ export function createDartsShell({
     const modal=ensureExistingModal();
     byId('gamesModalTitle').textContent=`${game.name} — How To Play`;
     byId('gamesModalBody').innerHTML=`<p>${escapeHtml(game.how)}</p>`;
+    (globalThis.BaselineRecreationFullscreen?.active()||document.fullscreenElement||document.body).appendChild(modal);
     modal.hidden=false;
     document.body.classList.add('games-modal-open');
     modal.querySelector('.games-modal__close')?.focus({preventScroll:true});
@@ -49,7 +50,7 @@ export function createDartsShell({
 
   function closeInfo(){
     const modal=byId('gamesHelpInfoModal');
-    if(modal)modal.hidden=true;
+    if(modal){modal.hidden=true;document.body.appendChild(modal);}
     document.body.classList.remove('games-modal-open');
   }
 
@@ -104,6 +105,8 @@ export function createDartsShell({
     writeFocusedRoute(DARTS_ROUTE,historyMode,{dartsFocused:true});
     byId('dartsFocusedTitle')?.focus({preventScroll:true});
     document.documentElement.setAttribute('data-darts-focused-open',build);
+    globalThis.BaselineGamesMusic?.selectGame?.('darts-focused');
+    document.dispatchEvent(new CustomEvent('baseline:game-extension-open'));
     return panel;
   }
 
@@ -117,7 +120,8 @@ export function createDartsShell({
       closing.setAttribute('aria-hidden','true');
     }
     document.documentElement.removeAttribute('data-darts-focused-open');
-    if(document.fullscreenElement===byId('dartsGameCard'))document.exitFullscreen?.().catch(()=>{});
+    globalThis.BaselineRecreationFullscreen?.exitWithin(closing);
+    globalThis.BaselineGamesMusic?.selectGame?.('');
     if(restoreOverview){
       byId('games')?.classList.remove('has-active-game');
       byId('gamesOverviewCard')?.removeAttribute('aria-hidden');
@@ -129,8 +133,7 @@ export function createDartsShell({
   function toggleFullscreen(){
     const card=byId('dartsGameCard');
     if(!card)return;
-    if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});
-    else card.requestFullscreen?.().catch(()=>{});
+    globalThis.BaselineRecreationFullscreen?.toggle(card);
   }
 
   return Object.freeze({

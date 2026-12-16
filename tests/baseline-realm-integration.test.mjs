@@ -58,18 +58,20 @@ function createHarness() {
 test('external games own their keyboard and controller input without standard Realm shortcut collisions', () => {
   assert.match(inputBindingsSource,/data-baseline-realm-external-scene/);
   assert.match(inputBindingsSource,/\['calorie-escape','tactical-operations'\]\.includes\(sceneRouter\.getCurrentSceneId\(\)\)/);
-  assert.match(inputBindingsSource,/const standardActive = \(\) => active\(\) && !externalSceneActive\(\)/);
+  assert.match(inputBindingsSource,/const persistentActive = \(\) => active\(\) && !externalSceneActive\(\)/);
+  assert.match(inputBindingsSource,/const standardActive = \(\) => persistentActive\(\) && !jrpgActive\(\)/);
   assert.match(inputBindingsSource,/bindKeyboard\('realm-primary',[\s\S]*when: standardActive/);
   assert.match(inputBindingsSource,/const standardOnly = \(handler\)/);
   assert.match(inputBindingsSource,/realm:input:realm-primary', standardOnly/);
-  assert.match(inputBindingsSource,/sceneRouter\.getCurrentSceneId\(\) === 'basecamp'/);
+  assert.match(inputBindingsSource,/runtime\.getView\(\) === 'basecamp'/);
 });
 
 test('external Realm scenes do not impersonate Basecamp and standard scenes restore the persistent shell', () => {
   assert.doesNotMatch(lazyScenesSource,/getRuntime\(\)\?\.setView\?\.\('basecamp'\)/);
   assert.match(lazyScenesSource,/function restorePersistentSceneView\(\)/);
-  assert.match(lazyScenesSource,/setHidden\('#ninjaScene, \.realm-command-banner, \.realm-action-dock',false\)/);
-  assert.match(lazyScenesSource,/destination scene's runtime\.setView\(\) is the sole visibility authority/);
+  assert.doesNotMatch(lazyScenesSource,/setHidden\('#ninjaScene, \.realm-command-banner, \.realm-action-dock',false\)/);
+  assert.match(realmEntrySource,/restorePersistentSceneView\(\);\s*runtime\?\.setView\?\.\(view\)/);
+  assert.match(lazyScenesSource,/destination scene's runtime\.setView\(\) is the sole persistent visibility owner/);
 });
 
 test('Realm v3 shares wallet, all inventory buckets, roster and party data', () => {

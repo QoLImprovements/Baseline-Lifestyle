@@ -68,6 +68,7 @@ export function createDartsEventHandlers({
 
     const tier=target.closest('[data-darts-tier]');
     if(tier){changeTier(tier.getAttribute('data-darts-tier'));return;}
+    if(target.closest('[data-focused-new="darts"]')){newRound(getSelected());return;}
     if(target.closest('#dartsAutoNextBtn')){toggleAutoNext();return;}
     if(target.closest('#dartsFullscreenBtn')){toggleFullscreen();return;}
 
@@ -140,7 +141,10 @@ export function createDartsEventHandlers({
 
   function handleKeydown(event){
     if(!byId('dartsFocusedPanel')?.classList.contains('is-active'))return;
-    if(event.key==='Escape'&&document.fullscreenElement===byId('dartsGameCard'))return;
+    if(event.altKey&&event.key.toLowerCase()==='n'){event.preventDefault();if(!event.repeat)newRound(getSelected());return;}
+    if(event.altKey&&event.key.toLowerCase()==='a'){event.preventDefault();if(!event.repeat)toggleAutoNext();return;}
+    if(event.altKey&&event.key.toLowerCase()==='f'){event.preventDefault();if(!event.repeat)toggleFullscreen();return;}
+    if(event.key==='Escape'&&globalThis.BaselineRecreationFullscreen?.isActive(byId('dartsGameCard')))return;
     if(event.key==='Escape'){closePanel();return;}
 
     const board=event.target.closest?.('[data-board-target]');

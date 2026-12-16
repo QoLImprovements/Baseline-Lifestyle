@@ -220,6 +220,7 @@ export function createGameExtensionShell(config) {
 
   function close({ restoreOverview = true, historyMode = 'push' } = {}) {
     const panel = document.getElementById(config.panelId);
+    globalThis.BaselineRecreationFullscreen?.exitWithin(panel);
     panel?.classList.remove('is-active');
     if (panel) {
       panel.hidden = true;
@@ -279,8 +280,8 @@ export function createGameExtensionShell(config) {
     const otherGameExtension = target.closest('[data-open-game-extension]');
     const coreGame = target.closest('[data-select-game], [data-open-darts-focused], [data-open-badminton-focused]');
     const tab = target.closest('.tab[data-target]');
-    if ((otherGameExtension && otherGameExtension.getAttribute('data-open-game-extension') !== config.id) || coreGame || (tab && tab.getAttribute('data-target') !== 'games')) {
-      close({ restoreOverview:false });
+    if ((otherGameExtension && otherGameExtension.getAttribute('data-open-game-extension') !== config.id) || coreGame || tab) {
+      close({ restoreOverview:!!tab && tab.getAttribute('data-target')==='games', historyMode:'none' });
     }
   }
 
@@ -308,7 +309,7 @@ export function createGameExtensionShell(config) {
       return;
     }
     const panel = document.getElementById(config.panelId);
-    if (panel?.classList.contains('is-active')) close({ restoreOverview:true, historyMode:'none' });
+    if (panel?.classList.contains('is-active')) close({ restoreOverview:location.pathname.replace(/\/+$/, '')==='/baseline-recreation/games', historyMode:'none' });
   }
 
   function init() {

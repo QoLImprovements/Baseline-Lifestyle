@@ -20,7 +20,7 @@ import {
   loadStoredProfile,
   saveStoredProfile,
   xpNeededForLevel
-} from '../../../js/game-extension-support.mjs?v=SEQUENCE_COHERENT_GAMES_20261112_1';
+} from '../../../js/game-extension-support.mjs?v=RECREATION_AUDIT_20261216_1';
 
 const BUILD = 'COLOUR_SORT_MOBILE_COHERENCE_20261026_1';
 const APP = 'coloursort';
@@ -508,7 +508,7 @@ function createBottleDragGhost(source) {
   layer.appendChild(ghostBottle);
   // A body-level clone is not painted while the game card owns the browser
   // fullscreen top layer. Keep the moving bottle inside that fullscreen subtree.
-  const fullscreenHost = document.fullscreenElement;
+  const fullscreenHost = (globalThis.BaselineRecreationFullscreen?.active()||document.fullscreenElement);
   const host = fullscreenHost && fullscreenHost.contains(source) ? fullscreenHost : document.body;
   host.appendChild(layer);
   setBottleGhostPosition(layer, rect.left + rect.width / 2, rect.top + rect.height / 2, 0, 1);
@@ -992,8 +992,7 @@ function toggleFullscreen() {
   const panel = document.getElementById('colourSortPanel');
   const card = document.getElementById('colourSortGameCard');
   if (!panel || panel.hidden || !panel.classList.contains('is-active') || !card || !panel.contains(card)) return;
-  if (document.fullscreenElement === card) document.exitFullscreen?.().catch(() => {});
-  else if (!document.fullscreenElement) card.requestFullscreen?.().catch(() => {});
+  globalThis.BaselineRecreationFullscreen?.toggle(card);
 }
 
 function handleClick(event) {
@@ -1041,7 +1040,7 @@ function handleKeydown(event) {
     if(key==='r'){ event.preventDefault(); startLevel(puzzle()?.level || randomLevelForTier(profile.selectedTier)); return; }
     if(key==='f' && !event.shiftKey){ event.preventDefault(); if(!event.repeat) toggleFullscreen(); return; }
   }
-  if (event.key === 'Escape' && document.fullscreenElement === document.getElementById('colourSortGameCard')) return;
+  if (event.key === 'Escape' && (globalThis.BaselineRecreationFullscreen?.active()||document.fullscreenElement) === document.getElementById('colourSortGameCard')) return;
   if (event.key === 'Escape') shell.close();
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') { event.preventDefault(); undo(); }
 }

@@ -2,11 +2,11 @@ const BUILD='RECREATION_LOADER_20261022_1';
 const LEGACY_BUILD='RECREATION_LEGACY_DARTS_ACCESS_20260706_1';
 // Import the exact same Realm entry URL as baseline-recreation.html. A different
 // query version creates a second module instance and can race the scene renderer.
-const REALM_BUILD='REALM_IDEMPOTENT_NAV_20261117_1';
+const REALM_BUILD='RECREATION_AUDIT_20261216_1';
 const REALM='/systems/baseline-recreation/games/baseline-realm/shared/js/realm-entry.js?v='+REALM_BUILD;
-const DARTS='/systems/baseline-recreation/games/darts-focused/js/darts-focused.js?v=DARTS_REBUILD_20260707_4';
+const DARTS='/systems/baseline-recreation/games/darts-focused/js/darts-focused.js?v=RECREATION_AUDIT_20261216_1';
 const DARTS_CSS='/systems/baseline-recreation/games/darts-focused/css/darts-focused.css?v=DARTS_REBUILD_20260707_4';
-const BADMINTON='/systems/baseline-recreation/games/badminton-focused/js/badminton-focused.js?v=BADMINTON_FOCUSED_REFINED_20260707_2';
+const BADMINTON='/systems/baseline-recreation/games/badminton-focused/js/badminton-focused.js?v=RECREATION_AUDIT_20261216_1';
 const BADMINTON_CSS='/systems/baseline-recreation/games/badminton-focused/css/badminton-focused.css?v=BADMINTON_FOCUSED_REFINED_20260707_2';
 
 let realmPromise=null;
@@ -224,7 +224,7 @@ document.addEventListener('click',event=>{
   const dartsRetry=event.target.closest&&event.target.closest('[data-darts-loader-retry]');
   if(dartsRetry){event.preventDefault();openDarts({retry:true}).catch(()=>{});return;}
 
-  const fallbackControl=event.target.closest&&event.target.closest('#ninjaManualStrikeBtn,#ninjaShurikenBtn,#realmFullscreenBtn,#realmFullscreenToolbarBtn,[data-realm-drawer],[data-realm-tab],[data-realm-explore-action],[data-realm-open-tab],[data-realm-view]');
+  const fallbackControl=event.target.closest&&event.target.closest('#ninjaManualStrikeBtn,#ninjaShurikenBtn,#realmFullscreenBtn,#realmFullscreenToolbarBtn,[data-realm-drawer],[data-realm-tab],[data-realm-explore-action],[data-realm-open-tab],button[data-realm-view]');
   if(fallbackControl&&!event.__baselineRealmHandled){
     const control=fallbackControl;
     window.setTimeout(()=>{

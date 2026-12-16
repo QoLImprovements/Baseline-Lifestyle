@@ -22,7 +22,7 @@ const dataModule = await import(pathToFileURL(path.join(realm, 'data/meridian-gr
 test('Exploration scene mounts the JRPG campaign rather than the legacy progress panel', () => {
   assert.match(scene, /mountMeridianGrove/);
   assert.match(scene, /exploration-jrpg-state-integrity/);
-  assert.match(scene, /exploration-jrpg\.css/);
+  assert.match(fs.readFileSync(path.join(root,'systems/baseline-recreation/baseline-recreation.html'),'utf8'), /exploration-jrpg\.css[^" ]*"[^>]*data-realm-style="exploration"/);
   assert.doesNotMatch(scene, /handleExploration\('advance'\)/);
   assert.match(ui, /root\.innerHTML = this\.shellTemplate\(\)/);
 });

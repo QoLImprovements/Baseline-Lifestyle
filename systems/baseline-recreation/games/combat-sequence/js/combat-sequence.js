@@ -1,4 +1,4 @@
-import {mountSequenceGame} from '../../../js/sequence-recall-core.mjs?v=RECREATION_COHERENT_DOCK_20261114_1';
+import {mountSequenceGame} from '../../../js/sequence-recall-core.mjs?v=RECREATION_AUDIT_20261216_1';
 mountSequenceGame({
   id:'combat-sequence',app:'combatsequence',kind:'combat',name:'Combat Sequence',order:7,
   art:'/systems/baseline-recreation/games/overview-art/combat-sequence.svg?v=RECREATION_ICON_CLEANUP_20261114_1',

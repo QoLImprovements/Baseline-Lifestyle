@@ -515,11 +515,7 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
     if(typeof document === 'undefined' || !document.body) return;
     function finishMobileExit(){
       try{
-        document.querySelectorAll('.recreation-mobile-pseudo-fullscreen').forEach(function(el){
-          el.classList.remove('recreation-mobile-pseudo-fullscreen');
-          el.removeAttribute('data-fullscreen-window-view');
-        });
-        document.body.classList.remove('recreation-mobile-pseudo-fullscreen-active');
+        window.BaselineRecreationFullscreen?.exitActive();
         syncFullscreenWindowTabs();
         document.body.classList.remove('bl-mobile-game-mode');
         document.body.removeAttribute('data-mobile-game');
@@ -931,7 +927,7 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
     let currentParams = null;
     try{ currentParams = new URLSearchParams(window.location.search || ''); }catch(_error){ currentParams = new URLSearchParams(); }
 
-    const externalGameExtension = String(document.documentElement.getAttribute('data-game-extension-open') || '').trim() || externalGameRouteSlugFromLocation();
+    const externalGameExtension = String(document.documentElement.getAttribute('data-game-extension-open') || '').trim();
     const dartsFocusedOpen = document.documentElement.hasAttribute('data-darts-focused-open');
     const badmintonFocusedOpen = document.documentElement.hasAttribute('data-badminton-focused-open');
 
@@ -1037,10 +1033,24 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
     selectedGame = '';
     return { tab:'system', game:'', panel:'' };
   }
+  function closeExternalGamesExcept(keep){
+    const active=[
+      ['path-recall',window.BaselinePathRecall],['combat-sequence',window.BaselineCombatSequence],
+      ['block-grid',window.BaselineBlockGrid],['colour-sort',window.BaselineColourSort],
+      ['darts-focused',window.DartsFocusedGames],['badminton-focused',window.BadmintonFocusedGames]
+    ];
+    const openId=document.documentElement.getAttribute('data-game-extension-open')||
+      (document.documentElement.hasAttribute('data-darts-focused-open')?'darts-focused':'')||
+      (document.documentElement.hasAttribute('data-badminton-focused-open')?'badminton-focused':'');
+    active.forEach(function(entry){
+      if(entry[0]===openId&&entry[0]!==keep)entry[1]?.close?.({restoreOverview:false,historyMode:'none'});
+    });
+  }
   function restoreFromHashState(options){
     const opts=options||{};
     suspendHashSync = true;
     const restoredState=applyHashState();
+    closeExternalGamesExcept(restoredState?.externalGame);
     activateTab(currentTab);
     const routedGame=selectedGame;
     if(opts.useStored===true && routedGame==='pairs'){
@@ -1132,6 +1142,8 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
   }
 
   const FULLSCREEN_WINDOW_TABS=Object.freeze({
+    pathrecall:{root:'pathRecallGameCard',tabs:[['game','Game'],['round','Round','pathRecallRoundCard'],['skills','Skills','pathRecallSkillsCard'],['tiers','Tiers','pathRecallTiersCard'],['progress','Progress','pathRecallProgressCard']]},
+    combatsequence:{root:'combatSequenceGameCard',tabs:[['game','Game'],['round','Round','combatSequenceRoundCard'],['skills','Skills','combatSequenceSkillsCard'],['tiers','Tiers','combatSequenceTiersCard'],['progress','Progress','combatSequenceProgressCard']]},
     pairs:{root:'pairsGameCard',tabs:[['game','Game'],['round','Round','pairsRoundCard'],['skills','Skills','pairsSkillCard'],['tiers','Tiers','pairsTierCard'],['progress','Progress','pairsProgressCard']]},
     detectword:{root:'wordGameCard',tabs:[['game','Game'],['round','Round','wordRoundCard'],['skills','Skills','wordSkillCard'],['tiers','Tiers','wordTierCard'],['progress','Progress','wordProgressCard']]},
     make24:{root:'make24GameCard',tabs:[['game','Game'],['round','Round','make24RoundCard'],['skills','Skills','make24SkillCard'],['tiers','Tiers','make24TierCard'],['progress','Progress','make24ProgressCard']]},
@@ -1178,7 +1190,9 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
     if(!root||activeRecreationFullscreenRoot()!==root) return;
     const available=config.tabs.map(function(tab){return tab[0];});
     const next=available.includes(view)?view:'game';
+    const changed=root.getAttribute('data-fullscreen-window-view')!==next;
     root.setAttribute('data-fullscreen-window-view',next);
+    const notifyView=function(){if(changed)document.dispatchEvent(new CustomEvent('baseline:fullscreen-window-view',{detail:{id:id,view:next}}));if(id==='ruleshift')syncRuleShiftVisibility();};
     root.style.setProperty('--fullscreen-tab-count',String(Math.max(1,config.tabs.length)));
     root.querySelectorAll(':scope > .game-fullscreen-window-tabs [data-fullscreen-window-tab]').forEach(function(button){
       const selected=button.getAttribute('data-fullscreen-window-tab')===next;
@@ -1191,6 +1205,7 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
     if(next==='game'){
       pane.hidden=true;
       pane.innerHTML='';
+      notifyView();
       return;
     }
     const entry=config.tabs.find(function(tab){return tab[0]===next;});
@@ -1198,11 +1213,13 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
     const sourceId=entry&&entry[2];
     const source=sourceId?document.getElementById(sourceId):null;
     // A Round source may be a live status element rather than a card.
-    pane.innerHTML=source
+    const html=source
       ? (next==='round' && source.matches('.round-status-card')
           ? '<div class="summary-box round-status-card">'+cloneFullscreenPanelHtml(sourceId)+'</div>'
           : cloneFullscreenPanelHtml(sourceId))
       : '<div class="fullscreen-window-empty">This section is not available.</div>';
+    if(pane.innerHTML!==html)pane.innerHTML=html;
+    notifyView();
   }
   function syncFullscreenWindowTabs(preferredGameId){
     const fullscreen=activeRecreationFullscreenRoot();
@@ -1222,12 +1239,12 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
       shell.setAttribute('data-fullscreen-window-tabs',id);
       fullscreen.appendChild(shell);
     }
-    shell.innerHTML='<div class="game-fullscreen-window-tabbar" role="tablist" aria-label="Game sections">'
+    if(!shell.firstElementChild)shell.innerHTML='<div class="game-fullscreen-window-tabbar" role="tablist" aria-label="Game sections">'
       + config.tabs.map(function(tab){
           return '<button type="button" role="tab" data-fullscreen-window-tab="'+tab[0]+'">'+tab[1]+'</button>';
         }).join('')
       + '</div>'
-      + (fullscreen.classList.contains('recreation-mobile-pseudo-fullscreen') ? '<button type="button" class="action ghost recreation-mobile-fullscreen-close" data-game-fullscreen="'+id+'" aria-label="Exit full screen">Exit Full Screen</button>' : '')
+      + (fullscreen.classList.contains('recreation-mobile-pseudo-fullscreen') ? '<button type="button" class="action ghost recreation-mobile-fullscreen-close" data-recreation-fullscreen-exit aria-label="Exit full screen">Exit Full Screen</button>' : '')
       + '<section class="game-fullscreen-window-pane" aria-live="polite"></section>';
     setFullscreenWindowView(id,current);
   }
@@ -1671,6 +1688,9 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
     document.querySelectorAll('#games .game-panel').forEach(function(panel){ if(!Object.values(panels).includes(panel) && panel.classList.contains('is-active')){ panel.classList.remove('is-active'); panel.hidden=true; panel.setAttribute('aria-hidden','true'); } });
     const gamesSection = document.getElementById('games');
     if(gamesSection) gamesSection.classList.toggle('has-active-game', !!selectedGame);
+    const overviewCard=document.getElementById('gamesOverviewCard');
+    if(selectedGame) overviewCard?.setAttribute('aria-hidden','true');
+    else overviewCard?.removeAttribute('aria-hidden');
     if(selectedGame === 'pairs') setPairsPanel(normalisePanelId('pairs', pairsOpenPanel));
     if(selectedGame === 'detectword') setWordPanel(normalisePanelId('detectword', wordOpenPanel));
     if(selectedGame === 'make24') setMake24Panel(normalisePanelId('make24', make24OpenPanel));
@@ -1678,12 +1698,13 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
     if(selectedGame === 'ruleshift'){
       setRuleShiftPanel(normalisePanelId('ruleshift', ruleShiftOpenPanel));
       if(ruleShiftState && !ruleShiftState.finished){
-        if(Number.isFinite(ruleShiftState.pausedRemainingMs)) resumeRuleShiftTimer();
-        else if(!ruleShiftTimer) startRuleShiftTimer();
+        syncRuleShiftVisibility();
+        if(!ruleShiftTimer&&!Number.isFinite(ruleShiftState.pausedRemainingMs)) startRuleShiftTimer();
       }
     }
     if(selectedGame === 'ninja'){ setNinjaPanel(normalisePanelId('ninja', ninjaOpenPanel)); requestBaselineRealmLoad(); }
     if(selectedGame || currentTab === 'games') activateTab('games', { sync:false });
+    syncRuleShiftVisibility();
     renderGamesList();
     if(!suspendHashSync){
       const historyMode = opts.historyMode || (opts.pushHistory ? 'push' : 'replace');
@@ -1743,6 +1764,7 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
   function setRuleShiftPanel(panelId, historyMode){
     ruleShiftOpenPanel = normalisePanelId('ruleshift', panelId || 'ruleShiftGameCard');
     setExclusivePanel(ruleShiftOpenPanel, ['ruleShiftGameCard','ruleShiftRoundCard','ruleShiftSkillCard','ruleShiftTierCard','ruleShiftGameTypeCard','ruleShiftProgressCard'], 'data-ruleshift-panel', { id:'ruleShiftSkillCard', ready: profiles.ruleshift && profiles.ruleshift.skillPoints > 0 });
+    syncRuleShiftVisibility();
     syncHashState(historyMode);
   }
 
@@ -1769,11 +1791,33 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
       + '</div></details>';
   }
 
+  function renderRegisteredSummary(game){
+    const profile = game.profileApp==='dartsfocused' ? dartsFocusedProfile()
+      : game.profileApp==='badmintonfocused' ? badmintonFocusedProfile()
+      : serverStorageAuthority()?.getProfile?.(game.profileApp);
+    const p=profile||{}, level=Math.max(1,Number(p.level)||1), xp=Math.max(0,Number(p.xp)||0);
+    const rows=[['XP',xp+' / '+xpNeededForLevel(level)],['Bank Coins',Math.max(0,Number(p.bank)||0)]];
+    for(const [key,label] of [['roundsPlayed','Rounds played'],['roundsWon','Rounds cleared'],['bestScore','Best score'],['levelsCompleted','Levels completed'],['bestStreak','Best streak']]){
+      if(typeof p[key]==='number') rows.push([label,Math.max(0,p[key])]);
+    }
+    return '<details class="game-summary-details" data-summary="'+escapeHtml(game.profileApp)+'"><summary><span>'+escapeHtml(game.name)+'</span><span class="inline-note">Player Rank '+level+'</span></summary><div class="game-summary-body">'+rows.map(function(row){return '<div class="game-summary-row"><span>'+escapeHtml(row[0])+'</span><strong>'+escapeHtml(row[1])+'</strong></div>';}).join('')+'</div></details>';
+  }
+  function renderJigsawSummary(){
+    const entries=window.BaselinePuzzlesRegistry?.jigsaws||[];
+    if(!entries.length) return '';
+    return '<details class="game-summary-details" data-summary="jigsaws"><summary><span>Jigsaws</span><span class="inline-note">'+entries.length+' artworks</span></summary><div class="game-summary-body">'+entries.map(function(entry){
+      const profile=serverStorageAuthority()?.getProfile?.(entry.app)||{}, p=profile.progression||profile;
+      return '<div class="game-summary-row"><span>'+escapeHtml(entry.title)+'</span><span>Rank '+Math.max(1,Number(p.level)||1)+' · '+Math.max(0,Number(p.completions)||0)+' completed</span></div>';
+    }).join('')+'</div></details>';
+  }
   function renderSystemSummary(){
     const existing = refs.gamesSummaryWrap ? Array.from(refs.gamesSummaryWrap.querySelectorAll('details[open][data-summary]')).map(function(el){ return el.getAttribute('data-summary'); }) : [];
     openSummaryIds.clear(); existing.forEach(function(id){ openSummaryIds.add(id); });
     refs.bankSummary.innerHTML = '<strong>Bank Coins</strong><span class="bank-value">' + formatInt(totalBank()) + '</span><span class="inline-note">Bank-earning Core Games, Cross Number, Darts Focused and Badminton Focused contribute to Recreation Bank Coins. Baseline Realm uses its own connected campaign coin economy.</span>';
-    refs.gamesSummaryWrap.innerHTML = [renderDetectWordSummary(), renderMake24Summary(), renderPairsSummary(), renderTrackCoinSummary(), renderRuleShiftSummary(), renderCrossnumberSummary(), renderNinjaSummary()].join('');
+    const summaries={detectword:renderDetectWordSummary,make24:renderMake24Summary,pairs:renderPairsSummary,trackcoin:renderTrackCoinSummary,ruleshift:renderRuleShiftSummary,ninja:renderNinjaSummary};
+    refs.gamesSummaryWrap.innerHTML = REGISTERED_OVERVIEW_GAMES.map(function(game){
+      return summaries[game.runtimeId] ? summaries[game.runtimeId]() : renderRegisteredSummary(game);
+    }).concat(renderCrossnumberSummary(),renderJigsawSummary()).join('');
     Array.from(refs.gamesSummaryWrap.querySelectorAll('details[data-summary]')).forEach(function(el){ el.open = openSummaryIds.has(el.getAttribute('data-summary')); });
   }
 
@@ -3657,7 +3701,9 @@ if(refs.wordGuessInput && !ended) focusGameInput('wordGuessInput');
     startRuleShiftTimer();
   }
   function syncRuleShiftVisibility(){
-    if(document.visibilityState === 'hidden') pauseRuleShiftTimer();
+    const panel=document.getElementById('ruleShiftGameCard');
+    if(document.visibilityState === 'hidden'||currentTab!=='games'||selectedGame!=='ruleshift'||ruleShiftOpenPanel!=='ruleShiftGameCard'||
+      (activeRecreationFullscreenRoot()===panel&&panel.getAttribute('data-fullscreen-window-view')!=='game')) pauseRuleShiftTimer();
     else resumeRuleShiftTimer();
   }
   function ruleShiftTimerText(ms){
@@ -4042,9 +4088,10 @@ if(ruleShiftState.finished){
   function activateTab(target, options){
     const opts = options || {};
     currentTab = target === 'concepts' ? 'concepts' : (target === 'puzzles' ? 'puzzles' : (target === 'games' ? 'games' : 'system'));
-    if(currentTab === 'system' && window.BaselineGamesMusic && typeof window.BaselineGamesMusic.selectGame === 'function') window.BaselineGamesMusic.selectGame('');
+    if((currentTab === 'system' || currentTab === 'concepts') && window.BaselineGamesMusic && typeof window.BaselineGamesMusic.selectGame === 'function') window.BaselineGamesMusic.selectGame('');
     qsa('.tab').forEach(tab => tab.setAttribute('aria-selected', String(tab.getAttribute('data-target') === currentTab)));
     qsa('.section').forEach(section => section.classList.toggle('active', section.id === currentTab));
+    syncRuleShiftVisibility();
     if(opts.sync !== false) syncHashState(opts.historyMode);
   }
   function wireTabs(){
@@ -4056,10 +4103,12 @@ if(ruleShiftState.finished){
           if(typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
         }
         const target = button.getAttribute('data-target');
+        window.BaselineRecreationFullscreen?.exitActive();
+        closeExternalGamesExcept('');
         if(target === 'games'){
           selectedGame = '';
-          activateTab('games', { historyMode:'push' });
-          selectGame('', { historyMode:'replace' });
+          activateTab('games', { sync:false });
+          selectGame('', { historyMode:'push' });
           return;
         }
         if(target === 'puzzles'){
@@ -4099,31 +4148,7 @@ function toggleGameFullscreen(gameId){
     // A panel or a page is never a legal native fullscreen target for a core game.
     const target=panel?.querySelector('[data-game-play-root="'+id+'"].game-play-root');
     if(!target || panel.hidden || !panel.classList.contains('is-active')) return;
-    if(target.classList.contains('recreation-mobile-pseudo-fullscreen')){
-      target.classList.remove('recreation-mobile-pseudo-fullscreen');
-      document.body.classList.remove('recreation-mobile-pseudo-fullscreen-active');
-      target.removeAttribute('data-fullscreen-window-view');
-      syncFullscreenWindowTabs(id);
-      syncGameButtonLabels();
-      return;
-    }
-    if(document.fullscreenElement){
-      // Do not exit or replace fullscreen owned by the page or another game.
-      if(document.fullscreenElement===target) document.exitFullscreen?.().catch(function(){});
-      return;
-    }
-    if(isTouchOnlyGameDevice() || !document.fullscreenEnabled || !target.requestFullscreen){
-      document.querySelectorAll('.recreation-mobile-pseudo-fullscreen').forEach(function(el){
-        el.classList.remove('recreation-mobile-pseudo-fullscreen');
-      });
-      target.classList.add('recreation-mobile-pseudo-fullscreen');
-      document.body.classList.add('recreation-mobile-pseudo-fullscreen-active');
-      target.setAttribute('data-fullscreen-window-view','game');
-      syncFullscreenWindowTabs(id);
-      syncGameButtonLabels();
-      return;
-    }
-    target.requestFullscreen().then(function(){ syncDesktopKeypadState(); }).catch(function(){});
+    window.BaselineRecreationFullscreen?.toggle(target);
   }
   function ensureGameFullscreenButtons(){
     const ids = ['pairs','detectword','make24','trackcoin','ruleshift','ninja'];
@@ -4252,9 +4277,11 @@ function toggleGameFullscreen(gameId){
   }
 
   document.addEventListener('baseline:game-extension-open', function(){
+    currentTab='games';
     // An extension owns the Games surface now. Clear only the core selection;
     // the extension shell remains responsible for its panel and route.
     selectedGame='';
+    syncRuleShiftVisibility();
     desktopKeypadOpenGame='';
     syncDesktopKeypadState();
     if(refs.gamesList) renderGamesList();
@@ -4657,6 +4684,7 @@ function toggleGameFullscreen(gameId){
         const gameId=fullscreenGameIdFromElement(fullscreen);
         if(fullscreen&&gameId) fullscreen.setAttribute('data-fullscreen-window-view','game');
         syncFullscreenWindowTabs(gameId);
+        syncRuleShiftVisibility();
         syncDesktopKeypadState();
         syncGameButtonLabels();
         renderAutoNextControls();

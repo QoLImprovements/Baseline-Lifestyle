@@ -63,6 +63,7 @@
     const paragraph=document.createElement('p');
     paragraph.textContent=isBrain?content.brain:content.how;
     body.appendChild(paragraph);
+    (globalThis.BaselineRecreationFullscreen?.active()||document.fullscreenElement||document.body).appendChild(modal);
     modal.hidden=false;
     document.body.classList.add('games-modal-open');
     const close=modal.querySelector('.games-modal__close');
@@ -72,10 +73,16 @@
 
   function close(){
     const modal=document.getElementById('gamesHelpInfoModal');
-    if(modal)modal.hidden=true;
+    if(modal){modal.hidden=true;document.body.appendChild(modal);}
     if(document.body)document.body.classList.remove('games-modal-open');
   }
 
+  document.addEventListener?.('fullscreenchange',function(){
+    const modal=document.getElementById('gamesHelpInfoModal');
+    if(!modal)return;
+    const host=window.BaselineRecreationFullscreen?.active()||document.fullscreenElement||document.body;
+    if(modal.parentElement!==host&&!modal.hidden)host.appendChild(modal);
+  });
   window.BaselineGamesHelpModal=Object.freeze({
     version:1,
     contentFor,

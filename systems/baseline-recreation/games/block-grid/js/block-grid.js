@@ -17,7 +17,7 @@ import {
   loadStoredProfile,
   saveStoredProfile,
   xpNeededForLevel
-} from '../../../js/game-extension-support.mjs?v=SEQUENCE_COHERENT_GAMES_20261112_1';
+} from '../../../js/game-extension-support.mjs?v=RECREATION_AUDIT_20261216_1';
 
 const BUILD = 'BLOCK_GRID_TIER_COHERENCE_20261114_1';
 const APP = 'blockgrid';
@@ -562,7 +562,7 @@ function createDragGhost(pieceId) {
   ghost.setAttribute('aria-hidden', 'true');
   ghost.innerHTML = pieceMiniHtml(pieceId);
   const card=document.getElementById('blockGridGameCard');
-  const fullscreenHost=document.fullscreenElement;
+  const fullscreenHost=(globalThis.BaselineRecreationFullscreen?.active()||document.fullscreenElement);
   const host=fullscreenHost && card && fullscreenHost===card ? fullscreenHost : document.body;
   host.appendChild(ghost);
   return ghost;
@@ -675,7 +675,7 @@ function createSpecialDragGhost(type) {
   ghost.className='block-grid-special-drag-ghost';
   ghost.setAttribute('aria-hidden','true');
   ghost.textContent=type==='blast'?'💣':'🚜';
-  (document.fullscreenElement===document.getElementById('blockGridGameCard')?document.fullscreenElement:document.body).appendChild(ghost);
+  ((globalThis.BaselineRecreationFullscreen?.active()||document.fullscreenElement)===document.getElementById('blockGridGameCard')?(globalThis.BaselineRecreationFullscreen?.active()||document.fullscreenElement):document.body).appendChild(ghost);
   document.documentElement.classList.add('is-dragging-block-grid-special');
   return ghost;
 }
@@ -828,8 +828,7 @@ function toggleFullscreen() {
   const panel = document.getElementById('blockGridPanel');
   const card = document.getElementById('blockGridGameCard');
   if (!panel || panel.hidden || !panel.classList.contains('is-active') || !card || !panel.contains(card)) return;
-  if (document.fullscreenElement === card) document.exitFullscreen?.().catch(() => {});
-  else if (!document.fullscreenElement) card.requestFullscreen?.().catch(() => {});
+  globalThis.BaselineRecreationFullscreen?.toggle(card);
 }
 
 function cellCoordinates(target) {
@@ -1042,7 +1041,7 @@ function handleKeydown(event) {
     if(key==='n'){ event.preventDefault(); startNewGame(); return; }
     if(key==='f' && !event.shiftKey){ event.preventDefault(); if(!event.repeat) toggleFullscreen(); return; }
   }
-  if (event.key === 'Escape' && document.fullscreenElement === document.getElementById('blockGridGameCard')) return;
+  if (event.key === 'Escape' && (globalThis.BaselineRecreationFullscreen?.active()||document.fullscreenElement) === document.getElementById('blockGridGameCard')) return;
   if (event.key === 'Escape') shell.close();
 }
 
