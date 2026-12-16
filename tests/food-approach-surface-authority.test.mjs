@@ -601,7 +601,7 @@ test('Recipe overview provides shared method icons for every Food recipe', () =>
   assert.doesNotMatch(overview,/function makeHeader/);
   assert.doesNotMatch(overview,/function equipmentIcon|dialog\.showModal\(\)|recipe-overview-equipment-trigger/);
   assert.match(recipeCss,/--recipe-overview-grid:minmax\(0,1fr\) minmax\(0,30%\);/);
-  assert.equal(metadata.food.r7.methods[0],'nocook');
+  assert.deepEqual(metadata.food.r7.methods,[]);
 });
 
 test('Cooking icons describe appliances only',()=>{
@@ -655,9 +655,10 @@ test('Both recipe indexes paint their complete method-icon layout before JavaScr
     for(const [,row] of rows){
       const id=row.match(/data-recipe-id="([^"]+)"/)[1]; ids.push(id);
       assert.match(row,/class="recipe-overview-methods"/);
-      const expected=metadata[app][id].methods.filter(key=>key!=='or'&&key!=='+').map(item=>{const [key,label]=Array.isArray(item)?item:[item];return (label||(app==='skin'&&key==='nocook'?'No heat':icons[key][0])).replaceAll('&','&amp;');});
+      const expected=metadata[app][id].methods.filter(key=>key!=='or'&&key!=='+').map(item=>{const [key,label]=Array.isArray(item)?item:[item];return (label||icons[key][0]).replaceAll('&','&amp;');});
       assert.deepEqual([...row.matchAll(/data-tooltip="([^"]+)"/g)].map(m=>m[1]),expected,id+' static tooltips must match the shared methods');
       assert.equal([...row.matchAll(/<svg\b/g)].length,expected.length,id+' icons must be present before scripts run');
+      if(!expected.length) assert.match(row,/<span class="recipe-overview-methods" aria-hidden="true"><\/span>/,id+' has an empty method column');
     }
     assert.deepEqual(ids.sort(),Object.keys(metadata[app]).sort());
   }

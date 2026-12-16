@@ -26,10 +26,6 @@
     "Soup maker",
     "<path d=\"M7 4h10l1 3-1 13H7L6 7zM6 7h12M8 4V2h8v2m2 5h2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M10 17h4m-3-5h2\"/>"
   ],
-  "nocook": [
-    "No cook",
-    "<path d=\"M3 13h18a9 9 0 0 1-18 0zM7 21h10M12 10l6-8m-2 0h4M3 5l6 5\"/>"
-  ],
   "bath": [
     "Double Boil",
     "<path d=\"M4 10v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9M2 10h4m12 0h4M5 4h14M6 4v5a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V4M7 17l2 1 3-1 3 1 2-1\"/>"
@@ -82,9 +78,7 @@
       ]
     },
     "r7": {
-      "methods": [
-        "nocook"
-      ]
+      "methods": []
     },
     "r8": {
       "methods": [
@@ -134,9 +128,7 @@
       ]
     },
     "r2": {
-      "methods": [
-        "nocook"
-      ]
+      "methods": []
     },
     "r3": {
       "methods": [
@@ -144,29 +136,19 @@
       ]
     },
     "r6": {
-      "methods": [
-        "nocook"
-      ]
+      "methods": []
     },
     "r7": {
-      "methods": [
-        "nocook"
-      ]
+      "methods": []
     },
     "r8": {
-      "methods": [
-        "nocook"
-      ]
+      "methods": []
     },
     "r9": {
-      "methods": [
-        "nocook"
-      ]
+      "methods": []
     },
     "r10": {
-      "methods": [
-        "nocook"
-      ]
+      "methods": []
     },
     "r12": {
       "methods": [
@@ -174,14 +156,10 @@
       ]
     },
     "r13": {
-      "methods": [
-        "nocook"
-      ]
+      "methods": []
     },
     "r14": {
-      "methods": [
-        "nocook"
-      ]
+      "methods": []
     },
     "r15": {
       "methods": [
@@ -206,7 +184,7 @@
   }
   function details(item,app){
     const [key,customLabel,note]=Array.isArray(item)?item:[item];
-    const label=customLabel || (app==='skin'&&key==='nocook'?'No heat':ICONS[key][0]);
+    const label=customLabel || ICONS[key][0];
     return {key,label,note,description:note?label+' — '+note:label};
   }
   function methodIcon(item,app){
@@ -248,9 +226,10 @@
           description.textContent=parts.join(' — ');
           link.appendChild(description);
         }
-        const methods=document.createElement('div');
+        const methods=document.createElement('span');
         methods.className='recipe-overview-methods';
-        methods.setAttribute('aria-label','Method options');
+        if(entry.methods.length) methods.setAttribute('aria-label','Method options');
+        else methods.setAttribute('aria-hidden','true');
         entry.methods.forEach(item=>{
           if(item==='or'||item==='+'){
             const separator=document.createElement('span');
