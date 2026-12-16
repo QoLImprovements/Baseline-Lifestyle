@@ -525,9 +525,9 @@ test('shared recipe section headings have prominent dividers and the method opti
 
 
 test('recipe ingredient subcategories use a smaller bold hierarchy and compact aligned quantities',()=>{
-  assert.match(recipeCss,/ul li\.ing-subhead\{[^}]*padding-inline-start:12px;[^}]*font-size:\.9em;[^}]*font-weight:700;/);
-  assert.match(recipeCss,/\.ing-subhead > strong\{[^}]*font-weight:700;/);
-  assert.match(recipeCss,/\.recipe-ingredient-name a\.ing-link\{\s*font-weight:500;/);
+  assert.match(recipeCss,/ul li\.ing-subhead\{[^}]*padding-inline-start:12px;[^}]*font-size:\.9em;[^}]*font-weight:600;/);
+  assert.match(recipeCss,/\.ing-subhead > strong\{[^}]*font-weight:600;/);
+  assert.match(recipeCss,/\.recipe-ingredient-name a\.ing-link\{\s*font-weight:400;/);
   assert.match(recipeCss,/\.recipe-ingredient-quantity\{[^}]*font-weight:400;/);
 });
 
@@ -576,7 +576,7 @@ test('Shared recipe method layout removes redundant labels while retaining order
   assert.doesNotMatch(shared,/label\.textContent='Amounts:'/);
   assert.match(shared,/list\.classList\.add\('recipe-method-steps'\)/);
   assert.match(recipeCss,/ol\.recipe-method-steps\{\s*list-style:none;/);
-  assert.match(recipeCss,/ol\.recipe-method-steps > li > \.recipe-method-action:first-child\{[\s\S]*?display:block;[\s\S]*?font-size:\.9em;[\s\S]*?font-weight:700;/);
+  assert.match(recipeCss,/ol\.recipe-method-steps > li > \.recipe-method-action:first-child\{[\s\S]*?display:block;[\s\S]*?font-size:\.9em;[\s\S]*?font-weight:600;/);
 });
 
 

@@ -1027,12 +1027,18 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   padding-top:6px;
   padding-inline-start:12px;
   font-size:.9em;
-  font-weight:700;
+  font-weight:600;
   border-top:1px solid color-mix(in srgb,var(--border,rgba(0,0,0,.18)) 58%,transparent);
 }
 .recipe-universal-template .ing-subhead > strong{
   font-family:inherit;
   font-size:inherit;
+  font-weight:600;
+}
+.recipe-universal-template .recipe-ingredients-heading,
+.recipe-universal-template .recipe-method-heading-row h4,
+.recipe-universal-template h4[data-recipe-view-group="standard"]:has(+ ul > li > .recipe-ingredient-row),
+.recipe-universal-template h4[data-recipe-view-group="standard"]:has(+ ol[data-recipe-view-group="standard"]){
   font-weight:700;
 }
 /* Method steps mirror ingredient subsections. Hide markers visually, but keep
@@ -1061,7 +1067,7 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   display:block;
   font-family:inherit;
   font-size:.9em;
-  font-weight:700;
+  font-weight:600;
   margin:0 0 4px;
   margin-inline-start:-12px;
   line-height:inherit;
@@ -1093,11 +1099,11 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   font-weight:400;
   text-align:left;
 }
-/* Shared recipe ingredient emphasis: the linked name is distinct from its
-   lower-case condition; method amount tags keep their own display rules. */
+/* Linked ingredient identity is conveyed through the section's link colour,
+   not extra font weight. Keep quantity, name and descriptive text balanced. */
 .recipe-universal-template a.ing-link[data-recipe-ingredient-label="1"],
 .recipe-universal-template .recipe-ingredient-name a.ing-link{
-  font-weight:500;
+  font-weight:400;
 }
 .recipe-universal-template .recipe-ingredient-descriptor{
   font-weight:400;
