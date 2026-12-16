@@ -602,3 +602,21 @@ test('Recipe overview provides shared method and equipment icons for every Food 
   assert.notEqual(metadata.food.r1.required.length,0);
   assert.equal(metadata.food.r7.methods[0],'nocook');
 });
+
+test('Cooking icons describe appliances only and equipment lists are complete',()=>{
+  const overview=read('sitewide/js/baseline-recipe-overview.js');
+  const metadata=JSON.parse(overview.slice(overview.indexOf('const RECIPES=')+'const RECIPES='.length,overview.indexOf(';\n  const NS=')));
+  assert.deepEqual(metadata.food.r6.methods,['hob','or','pressure']);
+  assert.deepEqual(metadata.food.r8.methods,['hob','or','soup']);
+  assert.doesNotMatch(overview,/Alternative method/);
+  for(const item of Object.values(metadata.food)) assert.ok(item.required.length>=5);
+  for(const item of Object.values(metadata.skin)) assert.ok(item.required.length>=2);
+  const sauce=read('systems/baseline-food-approach/recipes/sweet-potato-and-bell-pepper-sauce.html');
+  assert.doesNotMatch(sauce,/\bsteam(?:ing|ed)?\b/i);
+  const groats=read('systems/baseline-food-approach/recipes/mushroom-and-rosemary-oat-groats-risotto.html');
+  assert.match(groats,/data-recipe-method-choice="hob" aria-pressed="true"/);
+  assert.match(groats,/data-recipe-method-choice="pressure-cook" aria-pressed="false"/);
+  const panels=Array.from(groats.matchAll(/<ol id="r6-method-([^"]+)"[^>]*>([\s\S]*?)<\/ol>/g));
+  assert.deepEqual(panels.map(p=>p[1]),['hob','pressure-cook']);
+  for(const panel of panels) assert.match(panel[2],/Add the cooked oat groats to the pan with the mushrooms/);
+});
