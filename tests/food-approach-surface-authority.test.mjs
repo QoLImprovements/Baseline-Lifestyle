@@ -413,7 +413,7 @@ test('Food recipes use prescribed quantities, single-ingredient cashews and meth
     const ingredients=[...recipe.matchAll(/<a class="ing-link[^"]*"[^>]*data-ingredient="([^"]+)"/g)].map(m=>m[1]);
     assert.deepEqual([...new Set(ingredients)].sort(),[...entry.ingredients].sort(),entry.slug);
     for(const row of recipe.matchAll(/<li[^>]*>[^\n]*data-ingredient="ing-water"[^\n]*<\/li>/g)){
-      const unit=['r3','r4','r5','r6','r7','r12'].includes(entry.id) ? /\d(?:\d|\.)* ml\b/ : /\d(?:\d|\.)* g\b/;
+      const unit=/\d(?:\d|\.)* ml\b/;
       assert.match(row[0].replace(/<[^>]+>/g,''),unit,entry.slug+' water in prescribed units');
       assert.doesNotMatch(row[0],/data-method-grams-min/);
     }
@@ -437,7 +437,7 @@ test('Reheating guidance reuses the measured water adjustment and serving guidan
   const porridge=read('systems/baseline-food-approach/recipes/hearty-oat-porridge-with-apple-pear-and-vanilla.html');
   for(const recipe of [groats]){
     assert.match(recipe,/Follow the measured texture adjustment in the method when reheating/);
-    assert.match(recipe,/reheating,[^<]*<span data-method-grams-min="\d+" data-method-grams-max="\d+">/);
+    assert.match(recipe,/reheating,[^<]*<span data-method-grams-min="\d+" data-method-grams-max="\d+" data-method-unit="ml">/);
   }
   assert.doesNotMatch(polenta,/data-method-grams-min|measured texture adjustment/);
   assert.match(polenta,/data-category="Recipes"/);
@@ -618,4 +618,19 @@ test('Cooking icons describe appliances only',()=>{
   const panels=Array.from(groats.matchAll(/<ol id="r6-method-([^"]+)"[^>]*>([\s\S]*?)<\/ol>/g));
   assert.deepEqual(panels.map(p=>p[1]),['hob','pressure-cook']);
   for(const panel of panels) assert.match(panel[2],/Add the cooked oat groats to the pan with the mushrooms/);
+});
+
+
+test('Food recipe ingredient groupings and measured water units remain coherent',()=>{
+  const context={window:{}}; vm.runInNewContext(recipeIndex,context);
+  const recipes=new Map(context.window.BASELINE_FOOD_RECIPE_INDEX.map(entry=>[entry.id,read('systems/baseline-food-approach/recipes/'+entry.slug+'.html')]));
+  for(const id of ['r2','r3','r6','r8','r9','r10']) assert.match(recipes.get(id),/<li class="ing-subhead"><strong>Finishing Ingredients<\/strong><\/li>/);
+  assert.match(recipes.get('r3'),/<strong>Water-Sauté<\/strong><\/li>[\s\S]*?<strong>Sauce Base<\/strong><\/li>/);
+  assert.match(recipes.get('r11'),/<strong>Sauce Base<\/strong><\/li>/);
+  assert.doesNotMatch(recipes.get('r11'),/<strong>(?:Creaminess|Liquids)<\/strong><\/li>/);
+  for(const id of ['r3','r6']) assert.doesNotMatch(recipes.get(id),/or nut butter of your choosing/);
+  for(const id of ['r2','r8','r9','r10','r11','r13']) for(const span of recipes.get(id).matchAll(/<span[^>]*data-method-grams-min="[^"]+"[^>]*>[^<]+<\/span>/g)){
+    assert.match(span[0],/data-method-unit="ml"/);
+    assert.match(span[0],/ ml<\/span>/);
+  }
 });
