@@ -3809,7 +3809,10 @@ function parseViewStateHash(hash){
           // Count equivalents are handled by the scaled-quantity parser below.
           return /\s×\s/.test(wording);
         };
-        let out=String(value || '').replace(/\s*\(([^()]*)\)/g,(whole,note)=>{
+        // Ground is part of the ingredient identity for these two ingredients,
+        // not merely preparation detail. Keep it even on older cached recipe fragments.
+        let out=String(value || '').replace(/\b(Almonds|Linseed)\s*\(ground\)/gi,(_whole,name)=>'Ground '+name)
+          .replace(/\s*\(([^()]*)\)/g,(whole,note)=>{
           const remaining=note.split(/\s*,\s*/).filter(keep);
           return remaining.length ? ' ('+remaining.join(', ')+')' : '';
         });

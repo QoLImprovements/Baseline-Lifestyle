@@ -370,6 +370,8 @@ test('shared method amount formatting removes descriptive qualifiers but retains
   assert.deepEqual(render('90 ml (2 × Lemons) Lemon Juice',['90 ml (2 × Lemons)'],'Serve.'),{text:'90 ml Lemon Juice',quantities:['90 ml']});
   assert.deepEqual(render('Sea Salt, to taste',[],'Season.'),{text:'Sea Salt, to taste',quantities:[]});
   assert.deepEqual(render('2 tbsp Tahini (100%, roasted unhulled)',['2 tbsp'],'Stir in the roasted unhulled tahini.'),{text:'2 tbsp Tahini',quantities:['2 tbsp']});
+  assert.deepEqual(render('64.5 g Almonds (ground)',['64.5 g'],'Mix.'),{text:'64.5 g Ground Almonds',quantities:['64.5 g']});
+  assert.deepEqual(render('10 g Linseed (ground)',['10 g'],'Mix.'),{text:'10 g Ground Linseed',quantities:['10 g']});
   assert.deepEqual(render('½ cup Polenta (cornmeal)',['½ cup'],'Prepare polenta.'),{text:'½ cup Polenta',quantities:['½ cup']});
   function rows(display,amounts,methodText){
     return descendants(renderTag(display,amounts,methodText),'method-amt-line').map(line=>({
