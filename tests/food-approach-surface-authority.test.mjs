@@ -582,7 +582,11 @@ test('Recipe overview provides shared method and equipment icons for every Food 
   assert.match(foodHtml,/baseline-recipe-overview\.js\?v=/);
   assert.match(read('systems/baseline-natural-skincare/baseline-natural-skincare.html'),/baseline-recipe-overview\.js\?v=/);
   assert.match(recipeCss,/\.recipe-overview-list > \.recipe-overview-row\{[\s\S]*?grid-template-columns:var\(--recipe-overview-grid\)/);
-  assert.match(recipeCss,/\.recipe-overview-row\{[\s\S]*?border-bottom:1px solid/);
+  assert.match(recipeCss,/border-bottom:2px solid/);
+  assert.doesNotMatch(overview,/function makeHeader/);
+  assert.match(overview,/function equipmentIcon/);
+  assert.match(overview,/dialog\.showModal\(\)/);
+  assert.match(overview,/button\.dataset\.tooltip=summary/);
   assert.notEqual(metadata.food.r1.required.length,0);
   assert.equal(metadata.food.r7.methods[0],'nocook');
 });

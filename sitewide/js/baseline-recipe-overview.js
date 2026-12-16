@@ -343,6 +343,7 @@
   }
 };
   const NS='http://www.w3.org/2000/svg';
+  ICONS.equipment=['Additional equipment','<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12h18M10 11v3h4v-3"/>'];
   function makeIcon(key){
     const svg=document.createElementNS(NS,'svg');
     svg.setAttribute('viewBox','0 0 24 24');
@@ -356,43 +357,72 @@
     svg.innerHTML=ICONS[key][1];
     return svg;
   }
-  function chip(item,kind,app){
+  function details(item,app){
     const [key,customLabel,note]=Array.isArray(item)?item:[item];
-    const icon=ICONS[key];
-    if(!icon) return null;
-    const label=customLabel || (app==='skin'&&key==='nocook'?'No heat':icon[0]);
+    const label=customLabel || (app==='skin'&&key==='nocook'?'No heat':ICONS[key][0]);
+    return {key,label,note,description:note?label+' — '+note:label};
+  }
+  function methodIcon(item,app,context){
+    const {key,label}=details(item,app);
+    const description=context?label+' — '+context:label;
     const el=document.createElement('span');
-    el.className='recipe-overview-icon'+(kind?' is-'+kind:'');
-    const description=kind ? (kind==='required'?'Required: ':'Beneficial: ')+label : label;
-    el.setAttribute('title',note?description+' — '+note:description);
-    if(kind){
-      const accessible=document.createElement('span');
-      accessible.className='recipe-overview-sr';
-      accessible.textContent=kind==='required'?'Required: ':'Beneficial: ';
-      el.appendChild(accessible);
-    }
+    el.className='recipe-overview-icon recipe-overview-tooltip';
+    el.tabIndex=0;
+    el.setAttribute('role','img');
+    el.setAttribute('aria-label',description);
+    el.dataset.tooltip=description;
     el.appendChild(makeIcon(key));
-    const text=document.createElement('span');
-    text.textContent=label;
-    el.appendChild(text);
     return el;
   }
-  function makeHeader(){
-    const header=document.createElement('div');
-    header.className='recipe-overview-header';
-    const name=document.createElement('strong');name.textContent='Recipe Name';
-    const methods=document.createElement('strong');methods.textContent='Method Options';
-    const equip=document.createElement('div');
-    const title=document.createElement('strong');title.textContent='Additional Equipment';equip.appendChild(title);
-    const legend=document.createElement('div');legend.className='recipe-overview-legend';
+  function openEquipment(recipeName,entry,app,trigger){
+    const dialog=document.createElement('dialog');
+    dialog.className='recipe-overview-dialog';
+    dialog.setAttribute('aria-labelledby','recipe-overview-dialog-title');
+    const panel=document.createElement('div');
+    panel.className='recipe-overview-dialog-panel';
+    const head=document.createElement('div');head.className='recipe-overview-dialog-head';
+    const title=document.createElement('h3');title.id='recipe-overview-dialog-title';title.textContent=recipeName;
+    const close=document.createElement('button');close.type='button';close.className='recipe-overview-close';
+    close.setAttribute('aria-label','Close equipment details');close.textContent='×';
+    close.addEventListener('click',()=>dialog.close());
+    head.append(title,close);panel.appendChild(head);
     ['required','beneficial'].forEach(kind=>{
-      const label=document.createElement('span');label.className='legend-'+kind;
-      const mark=document.createElement('span');mark.className='recipe-overview-dot';mark.setAttribute('aria-hidden','true');
-      label.append(mark,document.createTextNode(kind==='required'?'Required':'Beneficial'));
-      legend.appendChild(label);
+      const heading=document.createElement('h4');heading.className='recipe-overview-status is-'+kind;
+      heading.textContent=kind==='required'?'Required equipment':'Beneficial equipment';
+      panel.appendChild(heading);
+      if(!entry[kind].length){
+        const none=document.createElement('p');none.textContent='None';panel.appendChild(none);return;
+      }
+      const list=document.createElement('ul');list.className='recipe-overview-dialog-list';
+      entry[kind].forEach(item=>{
+        const {key,label,note}=details(item,app);
+        const li=document.createElement('li');li.className='is-'+kind;
+        const copy=document.createElement('div');copy.textContent=label;
+        if(note){const small=document.createElement('small');small.textContent=note;copy.appendChild(small);}
+        li.append(makeIcon(key),copy);list.appendChild(li);
+      });
+      panel.appendChild(list);
     });
-    equip.appendChild(legend);header.append(name,methods,equip);
-    return header;
+    dialog.appendChild(panel);
+    document.getElementById('recipes-landing').appendChild(dialog);
+    dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
+    dialog.addEventListener('close',()=>{dialog.remove();trigger.focus();},{once:true});
+    dialog.showModal();
+  }
+  function equipmentIcon(recipeName,entry,app){
+    const summary=['required','beneficial'].map(kind=>{
+      const names=entry[kind].map(item=>details(item,app).description);
+      return (kind==='required'?'Required: ':'Beneficial: ')+(names.length?names.join('; '):'None');
+    }).join('\n');
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='recipe-overview-equipment-trigger recipe-overview-tooltip'+(entry.required.length?' is-required':entry.beneficial.length?' is-beneficial':'');
+    button.dataset.tooltip=summary;
+    button.setAttribute('aria-label','Additional equipment for '+recipeName+'. '+summary);
+    button.setAttribute('aria-haspopup','dialog');
+    button.appendChild(makeIcon('equipment'));
+    button.addEventListener('click',()=>openEquipment(recipeName,entry,app,button));
+    return button;
   }
   function enhance(){
     const landing=document.getElementById('recipes-landing');
@@ -401,8 +431,6 @@
     if(!landing || !registry) return;
     const lists=Array.from(landing.children).filter(el=>el.tagName==='UL');
     if(!lists.length) return;
-    const first=Array.from(landing.children).find(el=>el.tagName==='UL'||el.tagName==='H4');
-    if(first&&!landing.querySelector(':scope > .recipe-overview-header')) landing.insertBefore(makeHeader(),first);
     landing.classList.add('recipe-overview-columns');
     lists.forEach(list=>{
       list.classList.add('recipe-overview-list');
@@ -419,40 +447,32 @@
         if(parts.length>1){
           link.textContent=parts.shift();
           const description=document.createElement('span');
-          description.className='recipe-overview-description';
+          description.className='recipe-overview-sr';
           description.textContent=parts.join(' — ');
           link.appendChild(description);
         }
         const methods=document.createElement('div');
         methods.className='recipe-overview-methods';
         methods.setAttribute('aria-label','Method options');
-        if(app==='food'&&link.dataset.recipeId==='r3') methods.title='Hob for sauce in both methods; pressure cooker is an alternative for cooking the chickpeas.';
-        if(app==='food'&&link.dataset.recipeId==='r8') methods.title='Steam vegetables first, then use a hob or soup maker.';
+        const context=app==='food'&&link.dataset.recipeId==='r3'?'Hob for sauce in both methods; pressure cooker is an alternative for cooking the chickpeas.':app==='food'&&link.dataset.recipeId==='r8'?'Steam vegetables first, then use a hob or soup maker.':entry.methods.includes('or')?'Alternative method':entry.methods.includes('+')?'Used together':'';
+        const recipeName=parts.length>0&&link.firstChild?link.firstChild.textContent.trim():link.textContent.trim();
         entry.methods.forEach(item=>{
           if(item==='or'||item==='+'){
             const separator=document.createElement('span');
             separator.className='recipe-overview-separator';
-            separator.textContent=item;
+            separator.textContent=item==='or'?'/':'+';
+            separator.setAttribute('aria-label',item==='or'?'or':'and');
+            separator.title=item==='or'?'Alternative method':'Used together';
             methods.appendChild(separator);
           }else{
-            const el=chip(item,null,app);
+            const el=methodIcon(item,app,context);
             if(el)methods.appendChild(el);
           }
         });
         const equip=document.createElement('div');
         equip.className='recipe-overview-equipment';
         equip.setAttribute('aria-label','Additional equipment');
-        ['required','beneficial'].forEach(kind=>entry[kind].forEach(item=>{
-          const el=chip(item,kind,app);
-          if(el)equip.appendChild(el);
-        }));
-        if(!equip.children.length){
-          const none=document.createElement('span');
-          none.className='recipe-overview-none';
-          none.setAttribute('aria-label','No additional electronic equipment');
-          none.textContent='—';
-          equip.appendChild(none);
-        }
+        equip.appendChild(equipmentIcon(recipeName,entry,app));
         row.append(methods,equip);
         row.dataset.overviewEquipmentReady='1';
       });
