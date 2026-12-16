@@ -247,6 +247,18 @@
       "ing-sweet-potato",
       "ing-water"
     ]
+  },
+  {
+    "id": "r15",
+    "slug": "banana-buckwheat-and-peanut-butter-biscuits",
+    "title": "Banana, Buckwheat & Peanut Butter Biscuits",
+    "category": "Dog's",
+    "href": "/baseline-food-approach/recipes/banana-buckwheat-and-peanut-butter-biscuits",
+    "ingredients": [
+      "ing-banana",
+      "ing-buckwheat-flour",
+      "ing-peanut-butter"
+    ]
   }
 ]);
 })(window);
