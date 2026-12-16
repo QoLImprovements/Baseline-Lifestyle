@@ -20,6 +20,119 @@
   // ---------------------------
   const q  = (sel, root=document) => root.querySelector(sel);
   const qsa = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+  // Shared recipe slider actions (used by both recipe systems).
+  function recipeSliderActions(container){
+    let row = q(':scope > .slider-save-row', container);
+    if(!row){
+      row = document.createElement('div');
+      row.className = 'slider-save-row';
+      const save = document.createElement('button');
+      save.type = 'button';
+      save.className = 'slider-save-btn';
+      save.textContent = 'Save as my setting';
+      const reset = document.createElement('button');
+      reset.type = 'button';
+      reset.className = 'slider-save-btn slider-default-btn';
+      reset.textContent = 'Reset to recipe default';
+      const status = document.createElement('span');
+      status.className = 'slider-save-status';
+      row.append(save, reset, status);
+      container.appendChild(row);
+    }
+    const status = q('.slider-save-status', row);
+    if(status) status.setAttribute('role','status');
+    return row;
+  }
+  window.BASELINE_recipeSliderActions = recipeSliderActions;
+
+  const FOOD_RECIPE_SLIDER_API = '/systems/baseline-food-approach/api/recipe_slider_settings.php';
+  let foodSliderRead = null;
+  function foodSliderAuth(){
+    return window.BASELINE_auth && window.BASELINE_auth.get ? window.BASELINE_auth.get() : null;
+  }
+  async function fetchFoodSliderSettings(payload){
+    const options = {credentials:'same-origin',headers:{Accept:'application/json'}};
+    if(payload){
+      options.method = 'POST';
+      options.headers['Content-Type'] = 'application/json';
+      options.body = JSON.stringify(payload);
+    }
+    const response = await fetch(FOOD_RECIPE_SLIDER_API, options);
+    const data = await response.json();
+    if(!response.ok || !data.ok) throw new Error(data.error || 'slider_settings_failed');
+    return data;
+  }
+  function bindFoodRecipeSlider(recipe, slider, sync){
+    const controller = slider.closest('.glide-controller');
+    const recipeKey = recipe.dataset.recipeSlug || recipe.id;
+    if(!controller || !recipeKey) return;
+    const row = recipeSliderActions(controller);
+    const save = q('.slider-save-btn:not(.slider-default-btn)',row);
+    const reset = q('.slider-default-btn',row);
+    const status = q('.slider-save-status',row);
+    let version = 0;
+    let timer;
+    let busy = false;
+    function show(message,kind){
+      clearTimeout(timer);
+      status.textContent = message;
+      if(kind) status.dataset.kind = kind;
+      else delete status.dataset.kind;
+      if(message && !busy) timer = setTimeout(()=>show(''), 2200);
+    }
+    function changed(){ version++; show(''); }
+    slider.addEventListener('input',changed);
+    slider.addEventListener('change',changed);
+    function applyValue(value){
+      slider.value = String(value);
+      sync();
+    }
+    function readSettings(){
+      const auth = foodSliderAuth();
+      const ticket = ++version;
+      if(!auth || !auth.ready) return;
+      if(!auth.authed){ applyValue(slider.dataset.defaultValue); return; }
+      if(!foodSliderRead){
+        foodSliderRead = fetchFoodSliderSettings().finally(()=>{ foodSliderRead = null; });
+      }
+      foodSliderRead.then(data=>{
+        if(version !== ticket || busy) return;
+        const value = data.sliders && data.sliders[recipeKey];
+        applyValue(['0','1','2'].includes(String(value)) ? value : slider.dataset.defaultValue);
+      }).catch(()=>{});
+    }
+    async function persist(remove){
+      if(busy) return;
+      version++;
+      if(remove) applyValue(slider.dataset.defaultValue);
+      const auth = foodSliderAuth();
+      if(!(auth && auth.ready && auth.authed)){
+        show(remove ? 'Defaults restored' : 'Log in to save slider position', remove ? '' : 'notice');
+        return;
+      }
+      const value = String(slider.value);
+      busy = true;
+      save.disabled = reset.disabled = true;
+      show(remove ? 'Resetting…' : 'Saving…','notice');
+      let success = false;
+      try{
+        const current = await fetchFoodSliderSettings();
+        await fetchFoodSliderSettings({recipe:recipeKey,value:remove ? null : value,expectedRevision:current.revision});
+        success = true;
+      }catch(_e){}
+      busy = false;
+      save.disabled = reset.disabled = false;
+      show(success ? (remove ? 'Defaults restored' : 'Saved') : (remove ? 'Defaults restored for this view' : 'Could not save'), success ? 'saved' : 'notice');
+    }
+    save.addEventListener('click',()=>persist(false));
+    reset.addEventListener('click',()=>persist(true));
+    if(window.BASELINE_auth && typeof window.BASELINE_auth.onChange === 'function'){
+      window.BASELINE_auth.onChange(readSettings);
+    }
+    readSettings();
+  }
+
   const BASELINE_BEATS_ICON_SVG = '<svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0v5a3 3 0 0 1-3 3h-1a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h2v-.2a6 6 0 0 0-12 0v.2h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H7a3 3 0 0 1-3-3v-5z"/></svg>';
   const BASELINE_CONTACT_ICON_SVG = '<svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M3.5 5.5h17v13h-17z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m4.5 7 7.5 6 7.5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const BASELINE_AUTH_ICON_SVG = '<svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M12 12.2a4.4 4.4 0 1 0 0-8.8 4.4 4.4 0 0 0 0 8.8z"/><path d="M4.8 21a7.2 7.2 0 0 1 14.4 0H4.8z"/></svg>';
@@ -4640,6 +4753,7 @@ function buildControls(recipeEl){
         thickSlider.addEventListener('input', syncThickness);
         thickSlider.addEventListener('change', syncThickness);
         syncThicknessSliderReadout();
+        bindFoodRecipeSlider(recipeEl, thickSlider, syncThickness);
       }
       resetBtn.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); reset(); });
     }

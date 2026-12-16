@@ -977,8 +977,11 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   display:flex;
   flex-wrap:wrap;
   gap:8px;
+  align-items:center;
+  grid-column:1 / -1;
   margin-top:12px;
 }
+.recipe-universal-template .glide-controller > .slider-save-row{margin-top:0}
 .recipe-universal-template .slider-save-row button{
   border:1px solid var(--recipe-control-border,var(--border));
   border-radius:999px;

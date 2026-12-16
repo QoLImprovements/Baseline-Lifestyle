@@ -107,6 +107,7 @@ function bl_saved_user_resource_path(int $userId, string $resource): string {
     'fitness-routine' => 'fitness-routine.json',
     'voice' => 'voice.json',
     'food' => 'food.json',
+    'food-recipe-settings' => 'food-recipe-settings.json',
     'skincare' => 'skincare.json',
     'massage' => 'massage.json',
   ];
