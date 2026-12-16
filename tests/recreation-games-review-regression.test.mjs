@@ -113,7 +113,9 @@ test('extension game routes remain owned by their extension shells during core s
   assert.match(core,/if\(EXTERNAL_GAME_ROUTE_SLUGS\.has\(routeSlug\)\) return \{ tab:'games', game:'', panel:'', externalGame:routeSlug \}/);
   assert.match(core,/const restoredState=applyHashState\(\)[\s\S]*?if\(!restoredState\?\.externalGame\) selectGame\(routedGame\)/);
   assert.match(core,/function externalGameRouteSlugFromLocation\(\)[\s\S]*?return EXTERNAL_GAME_ROUTE_SLUGS\.has\(routeSlug\) \? routeSlug : ''/);
-  assert.match(core,/const externalGameExtension = String\(document\.documentElement\.getAttribute\('data-game-extension-open'\) \|\| ''\)\.trim\(\) \|\| externalGameRouteSlugFromLocation\(\)/);
+  assert.match(core,/const externalGameExtension = String\(document\.documentElement\.getAttribute\('data-game-extension-open'\) \|\| ''\)\.trim\(\);/);
+  assert.doesNotMatch(core,/\.trim\(\) \|\| externalGameRouteSlugFromLocation\(\)/);
+  assert.match(core,/else if\(!selectedGame\) route = base \+ '\/games'/);
 });
 
 test('Auto-next has one registered terminal-state authority across all supported Recreation games and puzzles',()=>{
@@ -136,10 +138,10 @@ test('Auto-next has one registered terminal-state authority across all supported
   assert.match(colourSort,/autoNextApi\(\)\?\.complete\?\.\(APP\)/);
   assert.match(crossnumber,/autoNextTerminal=true;[\s\S]*?autoNextApi\(\)\?\.complete\?\.\(APP\)/);
   assert.match(crossnumber,/autoNextApi\(\)\?\.register\?\.\([\s\S]*?function\(\)\{return autoNextTerminal;\}/);
-  assert.match(html,/baseline-recreation-core\.js\?v=RECREATION_HUB_COHERENCE_20261116_1/);
+  assert.match(html,/baseline-recreation-core\.js\?v=RECREATION_AUDIT_20261216_1/);
   assert.match(html,/games-profile-rules\.js\?v=RECREATION_COHERENCE_20261114_1/);
-  assert.match(html,/block-grid\.js\?v=RECREATION_HUB_COHERENCE_20261116_1/);
-  assert.match(html,/colour-sort\.js\?v=RECREATION_ICON_CLEANUP_20261114_1/);
+  assert.match(html,/block-grid\.js\?v=RECREATION_AUDIT_20261216_1/);
+  assert.match(html,/colour-sort\.js\?v=RECREATION_AUDIT_20261216_1/);
 });
 
 test('Rule Shift uses a true oval and unmistakably separated categorical colours',()=>{
@@ -223,7 +225,7 @@ test('Recreation music preferences are server-side and quick controls stay insid
   assert.match(music,/function mutationAddsElement\(records\)[\s\S]*?node\.nodeType===1/);
   assert.match(music,/new MutationObserver\(function\(records\)\{[\s\S]*?if\(!mutationAddsElement\(records\)\) return;[\s\S]*?injectSettingsButtons\(\);[\s\S]*?syncUi\(\)/);
   assert.doesNotMatch(music,/new MutationObserver\(function\(\)\{\s*injectSettingsButtons\(\);\s*syncUi\(\);\s*\}\)/);
-  assert.match(music,/var roots = \['pairsGameCard','wordGameCard','make24GameCard','trackCoinGamePanel','ruleShiftGameCard','pathRecallGameCard','combatSequenceGameCard','blockGridGameCard','colourSortGameCard','crossnumberGamePanel'\]/);
+  assert.match(music,/var roots = \['dartsGameCard','badmintonGameCard','pairsGameCard','wordGameCard','make24GameCard','trackCoinGamePanel','ruleShiftGameCard','pathRecallGameCard','combatSequenceGameCard','blockGridGameCard','colourSortGameCard','crossnumberGamePanel'\]/);
   assert.match(music,/#weightCoherenceWorkspace \.weight-coherence-actions/);
   assert.doesNotMatch(music,/#ninjaPanel \.realm-utility/);
   assert.match(core,/if\(id !== 'ninja' && !q\(':scope > \.mobile-game-exit', root\)\)/);
@@ -416,7 +418,7 @@ test('reported Recreation interaction repairs remain wired',()=>{
   assert.match(nonRealmCss,/@media\(min-width:900px\) and \(pointer:fine\)[\s\S]*?#pairsPanel #pairsGameCard:not\(:fullscreen\)[\s\S]*?grid-template-columns:minmax\(0,1fr\) minmax\(230px,280px\)!important/);
   assert.match(nonRealmCss,/#pairsPanel #pairsGameCard:not\(:fullscreen\) #pairsBoard\{[\s\S]*?grid-column:1!important[\s\S]*?grid-row:1\/6!important/);
   assert.match(nonRealmCss,/coherent two-sided Recreation control dock[\s\S]*?game-window-actions\.game-common-actions[\s\S]*?display:grid!important[\s\S]*?overflow:visible!important/);
-  assert.match(music,/roots = \['pairsGameCard'[\s\S]*?'blockGridGameCard'/);
+  assert.match(music,/roots = \['dartsGameCard','badmintonGameCard','pairsGameCard'[\s\S]*?'blockGridGameCard'/);
   assert.match(music,/btn\.className = 'action ghost games-settings-trigger/);
 
   assert.match(crossnumber,/function resetCrossNumberFit\(\)/);
@@ -428,8 +430,8 @@ test('extension-game routes clear stale core selection without surrendering exte
   assert.match(extensionSupport,/document\.dispatchEvent\(new CustomEvent\('baseline:game-extension-open'/);
   assert.match(extensionSupport,/detail:\{ id:config\.id, panelId:config\.panelId \}/);
   assert.match(core,/document\.addEventListener\('baseline:game-extension-open'[\s\S]*?selectedGame='';[\s\S]*?renderGamesList\(\)/);
-  assert.match(blockGrid,/game-extension-support\.mjs\?v=SEQUENCE_COHERENT_GAMES_20261112_1/);
-  assert.match(colourSort,/game-extension-support\.mjs\?v=SEQUENCE_COHERENT_GAMES_20261112_1/);
+  assert.match(blockGrid,/game-extension-support\.mjs\?v=RECREATION_AUDIT_20261216_1/);
+  assert.match(colourSort,/game-extension-support\.mjs\?v=RECREATION_AUDIT_20261216_1/);
   assert.match(extensionSupport,/baseline:recreation:core-ready/);
   assert.match(extensionSupport,/BASELINE_RECREATION_CORE_READY === true/);
 });
@@ -494,7 +496,7 @@ test('Block Grid lands from the exact grabbed piece cell and exposes charged spe
   assert.match(blockGrid,/const cleanStreakBonus = Math\.min\(100, streak \* 5\)/);
   assert.match(blockGrid,/Winning Streak[\s\S]*?Clean Streak Bonus/);
   assert.doesNotMatch(blockGrid,/Combo Scoring/);
-  assert.match(blockGrid,/const fullscreenHost=document\.fullscreenElement;[\s\S]*?host\.appendChild\(ghost\)/);
+  assert.match(blockGrid,/const fullscreenHost=\(globalThis\.BaselineRecreationFullscreen\?\.active\(\)\|\|document\.fullscreenElement\);[\s\S]*?host\.appendChild\(ghost\)/);
   assert.match(blockCss,/\.block-grid-tray\{[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
   assert.match(blockCss,/--block-piece-mini-cell:clamp\(12px,2\.05vw,18px\)/);
   assert.match(blockGrid,/sourceCellSize[\s\S]*?createDragGhost\(pieceId\)[\s\S]*?positionDragGhost\(ghost,event\.clientX,event\.clientY,null,dragState\)/);
@@ -518,7 +520,7 @@ test('Colour Sort exposes difficulty tiers while keeping the 60 authored layouts
   assert.match(colourSort,/const exposedStart=Math\.max\(0,bottle\.length-topRunLength\(bottle\)\)/);
   assert.match(colourSort,/id>=49\?2:\(id>=37\?1:0\)/);
   assert.match(colourSort,/blockedIndices:lockedBottleIndices\(active\)/);
-  assert.match(colourSort,/const fullscreenHost = document\.fullscreenElement;[\s\S]*?fullscreenHost\.contains\(source\)[\s\S]*?host\.appendChild\(layer\)/);
+  assert.match(colourSort,/const fullscreenHost = \(globalThis\.BaselineRecreationFullscreen\?\.active\(\)\|\|document\.fullscreenElement\);[\s\S]*?fullscreenHost\.contains\(source\)[\s\S]*?host\.appendChild\(layer\)/);
   assert.match(colourSort,/if\(key==='f' && !event\.shiftKey\)\{ event\.preventDefault\(\); if\(!event\.repeat\) toggleFullscreen\(\); return; \}/);
   const solved=[[0,0,0,0],[1,1,1,1],[],[]];
   assert.equal(hintMove(solved),null);
@@ -556,7 +558,7 @@ test('Cross Number avoids recent layouts, fits the whole board, and keeps all co
   assert.match(crossnumberCss,/\.crossnumber-touch-drag-ghost\{[\s\S]*?position:fixed!important[\s\S]*?z-index:2147483000!important/);
   assert.match(crossnumberCss,/\.crossnumber-number-tile\{[\s\S]*?touch-action:none!important/);
   assert.match(html,/crossnumber\.css\?v=RECREATION_UNIFIED_20261104_1/);
-  assert.match(html,/crossnumber\.js\?v=RECREATION_UNIFIED_20261104_1/);
+  assert.match(html,/crossnumber\.js\?v=RECREATION_AUDIT_20261216_1/);
   assert.doesNotMatch(crossnumber,/setCross NumberPanel|BaselineCross Number|baselineCross Number/);
   assert.match(html,/data-crossnumber-action="restart"[^>]*data-tooltip="Restart · Alt\+R"[^>]*><span aria-hidden="true">R<\/span>/);
   assert.match(html,/data-crossnumber-action="fullscreen"[^>]*data-tooltip="Full screen · Alt\+F"[^>]*aria-label="Full screen"/);
