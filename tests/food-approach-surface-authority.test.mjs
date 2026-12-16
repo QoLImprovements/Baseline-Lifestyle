@@ -674,3 +674,16 @@ test('Double Boil uses matching stacked-vessel icons in the skincare HTML and sh
   assert.equal([...skin.matchAll(/data-tooltip="Double Boil"/g)].length,2);
   assert.equal(skin.split(icons.bath[1]).length-1,2);
 });
+
+
+test('Sub-gram recipe quantities remain precise, without an invented pinch',()=>{
+  const start=shared.indexOf('function computeDisplay(base, opts)');
+  const end=shared.indexOf('function parseLeadingAmountFromText',start);
+  assert.ok(start>=0 && end>start);
+  const context={canonicalUnit:u=>u,renderRange:(min,max)=>String(min),unitLabel:u=>u,toGrams:(v,u)=>u==='kg'?v*1000:v};
+  vm.runInNewContext(shared.slice(start,end)+'\nthis.compute=computeDisplay;',context);
+  for(const mode of ['standard','weight']) for(const [unit,amount] of [['g',0.5],['kg',0.0005]]){
+    const result=context.compute({unit,min:amount,max:amount},{multiplier:1,mode,profile:{},ingredientId:'ing-vitamin-e'});
+    assert.equal(result.text,'0.5 g');
+  }
+});

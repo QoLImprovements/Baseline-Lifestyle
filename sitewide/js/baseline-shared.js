@@ -3199,12 +3199,7 @@ function parseViewStateHash(hash){
           const gMax = scaledMax * 1000;
           if(Math.max(gMin, gMax) < 1000){
             const gText = renderRange(gMin, gMax, 'g');
-            // For tiny gram amounts, add a practical kitchen cue.
-        if(Math.max(gMin, gMax) > 0 && Math.max(gMin, gMax) < 1){
-          return { text: `${gText} g (a pinch)` };
-        }
-
-        return { text: `${gText} g` };
+            return { text: `${gText} g` };
           }
           const kgText = renderRange(scaledMin, scaledMax, 'kg');
           return { text: `${kgText} ${unitLabel('kg', (Number.isFinite(scaledMax)?scaledMax:scaledMin))}`.trim() };
@@ -3221,10 +3216,7 @@ function parseViewStateHash(hash){
         const qtyText = renderRange(scaledMin, scaledMax, style);
         const label = unitLabel(unit, Number.isFinite(scaledMax)?scaledMax:scaledMin);
 
-        // Practical cues for tiny quantities (avoid misleading "0" and keep instructions usable).
-        if(unit === 'g' && Math.max(scaledMin, scaledMax) > 0 && Math.max(scaledMin, scaledMax) < 1){
-          return { text: `${qtyText} ${label} (a pinch)` };
-        }
+        // Keep exact gram quantities; a pinch is not a universal measurement.
         if(unit === 'ml' && Math.max(scaledMin, scaledMax) > 0 && Math.max(scaledMin, scaledMax) < 1){
           const drops = renderDropsFromMl(scaledMin, scaledMax, profile);
           const dropHint = drops ? ` (${drops.text} ${unitLabel('drop', drops.value)})` : ' (a drop)';
@@ -3252,11 +3244,6 @@ function parseViewStateHash(hash){
           const countText = renderRange(scaledMin, scaledMax, 'cup');
           const label = profile.label || 'units';
           return { text: `${gText} g (${countText} × ${label})` };
-        }
-
-        // For tiny gram amounts, add a practical kitchen cue.
-        if(Math.max(gMin, gMax) > 0 && Math.max(gMin, gMax) < 1){
-          return { text: `${gText} g (a pinch)` };
         }
 
         return { text: `${gText} g` };
