@@ -425,9 +425,9 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
 /* Alternative methods are recipe-specific, not additional recipe-view tabs. */
 .recipe-universal-template .recipe-method-heading-row{
   display:flex;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:8px 14px;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:8px;
   margin:18px 0 8px;
 }
 .recipe-universal-template .recipe-method-heading-row h4{margin:0}
@@ -664,6 +664,25 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   margin:0;
 }
 .recipe-universal-template .recipe-edit-options button:not(.bl-step),
+/* Main recipe section headings share one stronger, theme-aware divider. */
+.recipe-universal-template .recipe-ingredients-heading,
+.recipe-universal-template h4[data-recipe-view-group="standard"]:has(+ ul > li > .recipe-ingredient-row),
+.recipe-universal-template h4[data-recipe-view-group="standard"]:has(+ ol[data-recipe-view-group="standard"]),
+.recipe-universal-template .recipe-method-heading-row{
+  border-top:2px solid color-mix(in srgb,var(--bl-surface-ink,var(--ink)) 55%,transparent);
+  padding-top:12px;
+}
+/* No bullet gutter: align ingredient subsection headings and dividers
+   flush with the Ingredients and Method headings. */
+.recipe-universal-template ul:has(> li > .recipe-ingredient-row){
+  padding-inline-start:0;
+  margin-inline-start:0;
+}
+.recipe-universal-template ul:has(> li > .recipe-ingredient-row) > li.ing-subhead:first-child{
+  border-top:0;
+  margin-top:0;
+  padding-top:0;
+}
 .recipe-universal-template .recipe-info-view-link{
   display:inline-flex;
   align-items:center;

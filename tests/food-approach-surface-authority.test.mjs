@@ -503,3 +503,10 @@ test('ingredient rows are bulletless with right-aligned quantities and left-alig
   assert.match(recipeCss,/\.recipe-ingredient-quantity\{[^}]*text-align:right;/);
   assert.match(recipeCss,/\.recipe-ingredient-name\{[^}]*text-align:left;/);
 });
+
+
+test('shared recipe section headings have prominent dividers and the method options sit below',()=>{
+  assert.match(recipeCss,/\.recipe-method-heading-row\{\s*display:flex;\s*flex-direction:column;\s*align-items:flex-start;/);
+  assert.match(recipeCss,/\.recipe-ingredients-heading,\s*[\s\S]*?\.recipe-method-heading-row\{\s*border-top:2px solid color-mix/);
+  assert.match(recipeCss,/ul:has\(> li > \.recipe-ingredient-row\)\{\s*padding-inline-start:0;\s*margin-inline-start:0;/);
+});
