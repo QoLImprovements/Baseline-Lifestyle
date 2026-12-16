@@ -76,5 +76,12 @@ test('Realm standard keyboard controls are unavailable to external and JRPG scen
 
 test('shared fallback hides both site headers so that top fullscreen tabs remain clickable',()=>{
   const css=readFileSync(new URL('../systems/baseline-recreation/css/recreation-hub-coherence.css',import.meta.url),'utf8');
-  assert.match(css,/\.recreation-mobile-pseudo-fullscreen-active\s+:is\(\.bl-homebar,#top\.hero\)\s*\{\s*visibility:hidden!important;pointer-events:none!important;/);
+  assert.match(css,/\.recreation-mobile-pseudo-fullscreen-active\s+:is\(\.bl-homebar,#top\.hero\)\s*\{\s*display:none!important;visibility:hidden!important;pointer-events:none!important;/);
+});
+
+test('focused sports allocate a separate grid cell to each common control',()=>{
+ const css=readFileSync(new URL('../systems/baseline-recreation/css/recreation-hub-coherence.css',import.meta.url),'utf8');
+ for(const [control,area] of [['start-new-game-toggle','1/1/2/2'],['focused-auto-icon','2/1/3/2'],['games-settings-trigger','1/4/2/5'],['games-music-quick-toggle','2/3/3/4'],['focused-fullscreen-icon','2/4/3/5']]){
+  assert.ok(css.includes('> .'+control+'{grid-area:'+area+'!important'),control+' overlaps or is misplaced');
+ }
 });
