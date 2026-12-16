@@ -77,7 +77,7 @@ test('Recreation account UI has one burgundy/copper palette authority',async()=>
   assert.match(sitewide,/--bl-surface-active-solid:var\(--recreation-copper-deep\)/);
   assert.match(theme,/#bl-auth-flyout select/);
   assert.match(theme,/#bl-auth-flyout #bl-favorites-select \+ \.bl-select-btn/);
-  assert.match(hub,/baseline-sitewide\.css\?v=SITEWIDE_STATIONARY_TABS_20261215_3_UNIFORM_ACTIONS/);
+  assert.match(hub,/baseline-sitewide\.css\?v=SITEWIDE_CONTROL_COHERENCE_20261215_2/);
   assert.match(hub,/recreation-theme\.css\?v=RECREATION_ACCOUNT_COHERENCE_20261024_1/);
 });
 
@@ -136,8 +136,8 @@ test('Block Grid and Colour Sort asset URLs are versioned for the new palette',a
   assert.match(blockJs,/block-grid\.css\?v=RECREATION_COHERENCE_20261114_1/);
   assert.match(colourJs,/colour-sort-overview\.svg\?v=RECREATION_ICON_CLEANUP_20261114_1/);
   assert.match(colourJs,/colour-sort\.css\?v=RECREATION_UNIFIED_20261104_1/);
-  assert.match(hub,/block-grid\.js\?v=RECREATION_HUB_COHERENCE_20261116_1/);
-  assert.match(hub,/colour-sort\.js\?v=RECREATION_ICON_CLEANUP_20261114_1/);
+  assert.match(hub,/block-grid\.js\?v=RECREATION_AUDIT_20261216_1/);
+  assert.match(hub,/colour-sort\.js\?v=RECREATION_AUDIT_20261216_1/);
 });
 
 test('normal text passes WCAG AA at every mirror-gradient stop',()=>{
