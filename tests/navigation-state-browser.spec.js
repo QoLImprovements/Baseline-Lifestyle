@@ -334,6 +334,14 @@ test('Recreation tabs do not retain the initial route CSS lock',async({page})=>{
   await page.locator('.tabs [data-target="games"]').click();
   await expect(page.locator('#games')).toBeVisible();
   await expect(page.locator('#system')).toBeHidden();
+  await expect(page).toHaveURL(/\/baseline-recreation\/games$/);
+  await expect(page.locator('#gamesOverviewCard')).toBeVisible();
+  await page.locator('[data-open-game-extension="path-recall"]').click();
+  await expect(page.locator('#pathRecallPanel')).toBeVisible();
+  await page.locator('.tabs [data-target="games"]').click();
+  await expect(page).toHaveURL(/\/baseline-recreation\/games$/);
+  await expect(page.locator('#gamesOverviewCard')).toBeVisible();
+  await expect(page.locator('#pathRecallPanel')).toBeHidden();
 });
 
 test('nested puzzle refresh never paints its overview before the selected puzzle',async({page})=>{
