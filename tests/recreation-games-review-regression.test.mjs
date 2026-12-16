@@ -115,6 +115,7 @@ test('extension game routes remain owned by their extension shells during core s
   assert.match(core,/function externalGameRouteSlugFromLocation\(\)[\s\S]*?return EXTERNAL_GAME_ROUTE_SLUGS\.has\(routeSlug\) \? routeSlug : ''/);
   assert.match(core,/const externalGameExtension = String\(document\.documentElement\.getAttribute\('data-game-extension-open'\) \|\| ''\)\.trim\(\);/);
   assert.doesNotMatch(core,/\.trim\(\) \|\| externalGameRouteSlugFromLocation\(\)/);
+  assert.match(core,/if\(mode!=='push' && currentTab==='games' && document\.documentElement\.hasAttribute\('data-route-booting'\) && externalGameRouteSlugFromLocation\(\)\) return;/);
   assert.match(core,/else if\(!selectedGame\) route = base \+ '\/games'/);
 });
 
@@ -138,7 +139,7 @@ test('Auto-next has one registered terminal-state authority across all supported
   assert.match(colourSort,/autoNextApi\(\)\?\.complete\?\.\(APP\)/);
   assert.match(crossnumber,/autoNextTerminal=true;[\s\S]*?autoNextApi\(\)\?\.complete\?\.\(APP\)/);
   assert.match(crossnumber,/autoNextApi\(\)\?\.register\?\.\([\s\S]*?function\(\)\{return autoNextTerminal;\}/);
-  assert.match(html,/baseline-recreation-core\.js\?v=RECREATION_AUDIT_20261216_1/);
+  assert.match(html,/baseline-recreation-core\.js\?v=RECREATION_AUDIT_20261216_3/);
   assert.match(html,/games-profile-rules\.js\?v=RECREATION_COHERENCE_20261114_1/);
   assert.match(html,/block-grid\.js\?v=RECREATION_AUDIT_20261216_1/);
   assert.match(html,/colour-sort\.js\?v=RECREATION_AUDIT_20261216_1/);

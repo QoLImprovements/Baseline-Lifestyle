@@ -1008,6 +1008,10 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
   }
   function syncHashState(mode){
     if(suspendHashSync || renderingAll || typeof window === 'undefined') return;
+    // A deep-linked external runtime opens asynchronously. Do not replace its
+    // requested path with the Games overview while route-first-paint is locked.
+    // Explicit user navigation (push) remains authoritative.
+    if(mode!=='push' && currentTab==='games' && document.documentElement.hasAttribute('data-route-booting') && externalGameRouteSlugFromLocation()) return;
     const nextUrl = recreationCleanRouteForState();
     const currentUrl = window.location.pathname + window.location.search;
     if(currentUrl === nextUrl && !(window.location.hash || '')) return;
