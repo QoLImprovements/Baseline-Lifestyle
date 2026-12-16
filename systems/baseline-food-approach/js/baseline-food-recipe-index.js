@@ -234,6 +234,19 @@
       "ing-lemon",
       "ing-sea-salt"
     ]
+  },
+  {
+    "id": "r14",
+    "slug": "sweet-potato-oat-and-linseed-dog-treats",
+    "title": "Sweet Potato, Oat & Linseed Dog Treats",
+    "category": "Dog's",
+    "href": "/baseline-food-approach/recipes/sweet-potato-oat-and-linseed-dog-treats",
+    "ingredients": [
+      "ing-jumbo-oats",
+      "ing-flaxseed",
+      "ing-sweet-potato",
+      "ing-water"
+    ]
   }
 ]);
 })(window);
