@@ -380,6 +380,17 @@ test('Food amount formatting removes descriptive qualifiers but retains quantity
   assert.deepEqual(rows('1920 – 2400 g (16 – 20 × Tomatoes) Tomatoes (medium)',['1920–2400 g (16–20 × Tomatoes)'],'Cook.'),[
     {value:'1920 – 2400 g',name:'Tomatoes'}
   ]);
+  // Metric equivalents and small-quantity hints are stripped consistently
+  // from both the amount matcher and the compact ingredient display.
+  assert.deepEqual(rows('0.75 g (a pinch) Sea Salt',['0.75 g (a pinch)'],'Season.'),[
+    {value:'0.75 g',name:'Sea Salt'}
+  ]);
+  assert.deepEqual(rows('15 g (1 tbsp) Tahini',['15 g (1 tbsp)'],'Stir.'),[
+    {value:'15 g',name:'Tahini'}
+  ]);
+  assert.deepEqual(rows('2 g (¼ tsp) Sea Salt or 1 g (a pinch) Sea Salt',['2 g (¼ tsp)','1 g (a pinch)'],'Season.'),[
+    {value:'2 g',name:'Sea Salt'},{value:'or 1 g',name:'Sea Salt'}
+  ]);
   assert.deepEqual(rows('Sea Salt, to taste',[],'Season.'),[
     {value:'',name:'Sea Salt, to taste'}
   ]);

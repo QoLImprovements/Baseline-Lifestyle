@@ -3804,13 +3804,16 @@ function parseViewStateHash(hash){
         // The Weight/Volume modes append a count equivalence to count-based
         // ingredients. Keep that in the ingredient list; the compact tag already
         // names the ingredient and should not repeat its name in parentheses.
-        const compactQuantities=quantities.filter(Boolean).map(token=>{
+        // Apply the same display cleanup to the quantity tokens. For example,
+        // "0.75 g (a pinch)" becomes "0.75 g" in both the visible tag and
+        // the matcher; otherwise the measured amount looks like plain text.
+        const compactQuantities=quantities.filter(Boolean).map(token=>compactFoodMethodDisplay(token,methodText)).map(token=>{
           const countContext=token.match(/^(.+?\s+(?:g|ml))\s+\([^()]+\s+×\s+[^()]+\)$/i);
           if(!countContext) return token;
           display=display.replace(token,()=>countContext[1]);
           return countContext[1];
         });
-        const tokens=Array.from(new Set(compactQuantities)).sort((a,b)=>b.length-a.length);
+        const tokens=Array.from(new Set(compactQuantities.filter(Boolean))).sort((a,b)=>b.length-a.length);
         const escaped=tokens.map(token=>token.replace(/[.*+?^$\{\}()|[\]\\]/g,ch=>'\\'+ch));
         const pattern=tokens.length ? new RegExp('(^|[^\\w.])('+escaped.join('|')+')(?![\\w.])','g') : null;
         const matches=pattern ? Array.from(display.matchAll(pattern),match=>({
