@@ -73,3 +73,8 @@ test('Realm standard keyboard controls are unavailable to external and JRPG scen
     assert.equal(bindings.get('realm-fullscreen')(),true);
   }finally{globalThis.document=previous;}
 });
+
+test('shared fallback hides both site headers so that top fullscreen tabs remain clickable',()=>{
+  const css=readFileSync(new URL('../systems/baseline-recreation/css/recreation-hub-coherence.css',import.meta.url),'utf8');
+  assert.match(css,/\.recreation-mobile-pseudo-fullscreen-active\s+:is\(\.bl-homebar,#top\.hero\)\s*\{\s*visibility:hidden!important;pointer-events:none!important;/);
+});

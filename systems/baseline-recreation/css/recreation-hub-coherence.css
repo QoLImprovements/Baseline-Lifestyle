@@ -295,3 +295,10 @@ html body[data-app="recreation"] #ninjaPanel #realmSceneFrame.recreation-mobile-
  z-index:2147483000!important;margin:0!important;border-radius:0!important;overflow:hidden!important;
 }
 html body[data-app="recreation"] #ninjaPanel #realmSceneFrame.is-exploration-jrpg #realmBasecampBtn{display:none!important}
+
+/* A fixed play surface inside the scroll shell cannot out-stack the sticky site
+   header or hero. Hide both only while the shared fallback owns the viewport,
+   leaving the original panel and its event delegation intact. */
+html body[data-app="recreation"].recreation-mobile-pseudo-fullscreen-active :is(.bl-homebar,#top.hero){
+  visibility:hidden!important;pointer-events:none!important;
+}
