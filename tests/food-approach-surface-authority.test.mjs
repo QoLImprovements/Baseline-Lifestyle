@@ -496,3 +496,10 @@ test('reviewed chickpea baked beans provide Hob and Pressure Cook methods with i
   assert.match(recipe,/data-recipe-method-choice="hob" aria-pressed="true"/);
   assert.match(recipe,/data-recipe-method-choice="pressure-cook" aria-pressed="false"/);
 });
+
+
+test('ingredient rows are bulletless with right-aligned quantities and left-aligned names',()=>{
+  assert.match(recipeCss,/\.recipe-universal-template li:has\(> \.recipe-ingredient-row\)\{\s*list-style:none;/);
+  assert.match(recipeCss,/\.recipe-ingredient-quantity\{[^}]*text-align:right;/);
+  assert.match(recipeCss,/\.recipe-ingredient-name\{[^}]*text-align:left;/);
+});
