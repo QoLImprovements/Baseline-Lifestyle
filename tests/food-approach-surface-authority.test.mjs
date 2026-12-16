@@ -572,3 +572,17 @@ test('Method body and tags sit one indentation level inside the step heading', (
   assert.match(recipeCss,/ol\.recipe-method-steps > li\{[\s\S]*?padding-inline:24px 0;/);
   assert.match(recipeCss,/ol\.recipe-method-steps > li > \.recipe-method-action:first-child\{[\s\S]*?margin-inline-start:-12px;/);
 });
+
+
+test('Recipe overview provides shared method and equipment icons for every Food recipe', () => {
+  const overview=read('sitewide/js/baseline-recipe-overview.js');
+  const metadata=JSON.parse(overview.slice(overview.indexOf('const RECIPES=')+'const RECIPES='.length,overview.indexOf(';\n  const NS=')));
+  const ids=Array.from(recipeIndex.matchAll(/"id":\s*"(r\d+)"/g),m=>m[1]);
+  assert.deepEqual(Object.keys(metadata.food).sort(),ids.sort());
+  assert.match(foodHtml,/baseline-recipe-overview\.js\?v=/);
+  assert.match(read('systems/baseline-natural-skincare/baseline-natural-skincare.html'),/baseline-recipe-overview\.js\?v=/);
+  assert.match(recipeCss,/\.recipe-overview-list > \.recipe-overview-row\{[\s\S]*?grid-template-columns:var\(--recipe-overview-grid\)/);
+  assert.match(recipeCss,/\.recipe-overview-row\{[\s\S]*?border-bottom:1px solid/);
+  assert.notEqual(metadata.food.r1.required.length,0);
+  assert.equal(metadata.food.r7.methods[0],'nocook');
+});

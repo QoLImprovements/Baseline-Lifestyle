@@ -1422,3 +1422,83 @@ html[data-initial-recipe-view="show-all"] body[data-app] #recipes .recipe-univer
   }
   a{color:inherit!important;text-decoration:none!important}
 }
+
+/* Recipe index columns. Method icons share geometry; status colours have a
+   visible legend and text alternatives, independent of section palettes. */
+.recipe-overview-columns{
+  --recipe-overview-grid:minmax(0,1fr) minmax(0,.83fr) minmax(0,.9fr);
+  --recipe-equipment-required:#80182d;
+  --recipe-equipment-beneficial:#194e50;
+}
+.recipe-overview-columns .recipe-overview-header,
+.recipe-overview-columns .recipe-overview-list > .recipe-overview-row{
+  display:grid;
+  grid-template-columns:var(--recipe-overview-grid);
+  gap:16px;
+  align-items:start;
+}
+.recipe-overview-columns .recipe-overview-header{
+  padding:8px 0;
+  border-bottom:1px solid color-mix(in srgb,var(--ink,#000) 45%,transparent);
+  font-size:.9em;
+}
+.recipe-overview-columns .recipe-overview-list{
+  list-style:none;
+  margin:0 0 12px;
+  padding:0;
+}
+.recipe-overview-columns .recipe-overview-row{
+  list-style:none;
+  margin:0;
+  padding:10px 0;
+  border-bottom:1px solid color-mix(in srgb,var(--border,var(--ink,#000)) 55%,transparent);
+}
+.recipe-overview-columns .recipe-overview-row::marker{content:""}
+.recipe-overview-row > a.recipe-open{min-width:0;overflow-wrap:anywhere}
+.recipe-overview-description{
+  display:block;
+  margin-top:3px;
+  font-size:.86em;
+  font-weight:400;
+  color:var(--ink);
+  line-height:1.35;
+}
+.recipe-overview-methods,.recipe-overview-equipment,.recipe-overview-legend{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px 10px;
+  min-width:0;
+}
+.recipe-overview-icon{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  min-width:0;
+  max-width:100%;
+  font-size:.83em;
+  line-height:1.25;
+  color:var(--ink);
+}
+.recipe-overview-icon > span:not(.recipe-overview-sr){overflow-wrap:anywhere}
+.recipe-overview-icon svg{
+  flex:0 0 23px;
+  width:23px;
+  height:23px;
+  color:var(--ink);
+}
+.recipe-overview-icon.is-required svg,.recipe-overview-legend .legend-required{color:var(--recipe-equipment-required)}
+.recipe-overview-icon.is-beneficial svg,.recipe-overview-legend .legend-beneficial{color:var(--recipe-equipment-beneficial)}
+.recipe-overview-legend{margin-top:4px;font-size:.76em;font-weight:600}
+.recipe-overview-legend > span{display:inline-flex;align-items:center;gap:4px}
+.recipe-overview-dot{width:9px;height:9px;border-radius:50%;background:currentColor;display:inline-block}
+.recipe-overview-separator,.recipe-overview-none{font-size:.83em;color:var(--ink)}
+.recipe-overview-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:720px){
+  .recipe-overview-columns{--recipe-overview-grid:minmax(0,1.12fr) minmax(0,.85fr) minmax(0,.95fr)}
+  .recipe-overview-columns .recipe-overview-header,.recipe-overview-columns .recipe-overview-list > .recipe-overview-row{gap:8px}
+  .recipe-overview-icon{gap:4px;font-size:.75em}
+  .recipe-overview-icon svg{width:19px;height:19px;flex-basis:19px}
+  .recipe-overview-methods,.recipe-overview-equipment{gap:6px}
+  .recipe-overview-header{overflow-wrap:anywhere}
+}
