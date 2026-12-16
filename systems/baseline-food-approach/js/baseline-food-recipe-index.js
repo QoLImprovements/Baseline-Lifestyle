@@ -223,7 +223,7 @@
     "id": "r13",
     "slug": "creamy-maris-piper-peanut-potato-bake",
     "title": "Creamy Maris Piper & Peanut Potato Bake",
-    "category": "Bake",
+    "category": "Recipes",
     "href": "/baseline-food-approach/recipes/creamy-maris-piper-peanut-potato-bake",
     "ingredients": [
       "ing-potato",

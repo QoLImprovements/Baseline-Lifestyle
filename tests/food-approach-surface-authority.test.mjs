@@ -444,3 +444,13 @@ test('pizza base uses shared Bake and Dehydrate selector without changing ingred
   assert.match(recipe, /Dehydrate \(Testing\):[\s\S]*?45°C for 10 hours[\s\S]*?not validated for microbiological safety/);
   assert.match(recipe, /<strong>Base<\/strong>[\s\S]*?Lemon Juice<\/a><\/li>\s*<li class="ing-subhead"><strong>Binding<\/strong>/);
 });
+
+
+test('reviewed potato bake uses a lower covered bake and no recipe subcategory', () => {
+  const recipe=read('systems/baseline-food-approach/recipes/creamy-maris-piper-peanut-potato-bake.html');
+  assert.match(recipe,/data-category="Recipes"/);
+  assert.match(recipe,/160°C fan \(180°C conventional\)/);
+  assert.match(recipe,/middle shelf where possible and bake for <strong>75–90 minutes<\/strong>/);
+  assert.match(recipe,/From about 75 minutes/);
+  assert.doesNotMatch(recipe,/180°C fan|200°C conventional|50–60 minutes/);
+});
