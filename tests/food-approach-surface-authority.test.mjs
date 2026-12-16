@@ -62,11 +62,11 @@ test('Food Recipes overview exposes every canonical registered recipe', () => {
 test('Food Recipes overview sorts every category alphabetically by canonical recipe title', () => {
   const entries = Array.from(recipeIndex.matchAll(/\{\s*"id":\s*"([^"]+)",\s*"slug":\s*"([^"]+)",\s*"title":\s*"([^"]+)",\s*"category":\s*"([^"]+)",\s*"href":\s*"([^"]+)"/g),
     ([, id, , title, category, href]) => ({ id, title, category, href }));
-  const landing = foodHtml.match(/<div class="recipe-landing" id="recipes-landing">([\s\S]*?)<\/div>/);
+  const landing = foodHtml.match(/<div class="recipe-landing recipe-overview-columns" id="recipes-landing">([\s\S]*?)<\/div>/);
   assert.ok(landing, 'Recipes overview must exist');
-  const unheaded = landing[1].match(/<\/p>\s*<ul>([\s\S]*?)<\/ul>/);
+  const unheaded = landing[1].match(/^\s*<ul[^>]*>([\s\S]*?)<\/ul>/);
   assert.ok(unheaded, 'Selectable-method recipes must be listed without a heading before appliance categories');
-  const groups = [[null, 'Recipes', unheaded[1]], ...Array.from(landing[1].matchAll(/<h4>([^<]+)<\/h4>\s*<ul>([\s\S]*?)<\/ul>/g))];
+  const groups = [[null, 'Recipes', unheaded[1]], ...Array.from(landing[1].matchAll(/<h4>([^<]+)<\/h4>\s*<ul[^>]*>([\s\S]*?)<\/ul>/g))];
   assert.doesNotMatch(landing[1], /<h4>(?:Recipes|Dehydrator|Slow Cooker)<\/h4>/);
   for (const entry of entries) {
     const source = read('systems/baseline-food-approach/recipes/' + entry.href.split('/').at(-1) + '.html');
@@ -78,7 +78,7 @@ test('Food Recipes overview sorts every category alphabetically by canonical rec
     'Every registered category must have exactly one list');
 
   for (const [, category, list] of groups) {
-    const actual = Array.from(list.matchAll(/<li>\s*<a class="recipe-open" data-recipe-id="([^"]+)" href="([^"]+)">([^<]+)<\/a>\s*<\/li>/g),
+    const actual = Array.from(list.matchAll(/<li[^>]*>\s*<a class="recipe-open" data-recipe-id="([^"]+)" href="([^"]+)">([^<]+)<\/a>[\s\S]*?<\/li>/g),
       ([, id, href, title]) => ({ id, title: title.replaceAll('&amp;', '&'), href }));
     const expected = entries.filter(entry => entry.category === category)
       .sort((a, b) => a.title.localeCompare(b.title, 'en'))
@@ -639,4 +639,26 @@ test('Food recipe ingredient groupings and measured water units remain coherent'
 test('Recipe overview links have no persistent second underline beneath the row divider',()=>{
   assert.match(recipeCss,/#recipes-landing \.recipe-overview-row > a\.recipe-open\{[^}]*background-image:none;/);
   assert.match(recipeCss,/\.recipe-overview-columns \.recipe-overview-list > \.recipe-overview-row\{[^}]*border-bottom:2px solid/);
+});
+
+
+test('Both recipe indexes paint their complete method-icon layout before JavaScript',()=>{
+  const source=read('sitewide/js/baseline-recipe-overview.js');
+  const icons=JSON.parse(source.slice(source.indexOf('const ICONS=')+'const ICONS='.length,source.indexOf(';\n  const RECIPES=')));
+  const metadata=JSON.parse(source.slice(source.indexOf('const RECIPES=')+'const RECIPES='.length,source.indexOf(';\n  const NS=')));
+  for(const [app,html] of [['food',foodHtml],['skin',read('systems/baseline-natural-skincare/baseline-natural-skincare.html')]]){
+    const landing=html.match(/<div class="recipe-landing recipe-overview-columns" id="recipes-landing">([\s\S]*?)<\/div>/);
+    assert.ok(landing,app+' must render its final list layout in HTML');
+    const rows=[...landing[1].matchAll(/<li class="recipe-overview-row" data-overview-methods-ready="1">([\s\S]*?)<\/li>/g)];
+    assert.equal(rows.length,Object.keys(metadata[app]).length);
+    const ids=[];
+    for(const [,row] of rows){
+      const id=row.match(/data-recipe-id="([^"]+)"/)[1]; ids.push(id);
+      assert.match(row,/class="recipe-overview-methods"/);
+      const expected=metadata[app][id].methods.filter(key=>key!=='or'&&key!=='+').map(item=>{const [key,label]=Array.isArray(item)?item:[item];return (label||(app==='skin'&&key==='nocook'?'No heat':icons[key][0])).replaceAll('&','&amp;');});
+      assert.deepEqual([...row.matchAll(/data-tooltip="([^"]+)"/g)].map(m=>m[1]),expected,id+' static tooltips must match the shared methods');
+      assert.equal([...row.matchAll(/<svg\b/g)].length,expected.length,id+' icons must be present before scripts run');
+    }
+    assert.deepEqual(ids.sort(),Object.keys(metadata[app]).sort());
+  }
 });
