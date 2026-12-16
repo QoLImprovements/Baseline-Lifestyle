@@ -93,6 +93,13 @@ test('Path Recall mobile fullscreen is usable and can exit',async({browser})=>{
   await game.locator('[data-sequence-fullscreen]').click();
   await expect(game).toHaveClass(/recreation-mobile-pseudo-fullscreen/);
   await expect(game.locator('[data-sequence-start]')).toBeVisible();
+  // A hidden parent with visibility alone allowed site controls to reappear
+  // over the fullscreen tab bar. Click the actual tabs, not a synthetic event.
+  await expect(page.locator('.bl-homebar')).toBeHidden();
+  await game.locator('[data-fullscreen-window-tab="round"]').click();
+  await expect(game.locator('[data-fullscreen-window-tab="round"]')).toHaveAttribute('aria-selected','true');
+  await game.locator('[data-fullscreen-window-tab="game"]').click();
+  await expect(game.locator('[data-fullscreen-window-tab="game"]')).toHaveAttribute('aria-selected','true');
   await page.keyboard.press('Escape');
   await expect(game).not.toHaveClass(/recreation-mobile-pseudo-fullscreen/);
   await context.close();
@@ -239,4 +246,28 @@ test('Account game saving recovers after an API failure and survives a complete 
   await page.waitForFunction(()=>globalThis.BASELINE_RECREATION_CORE_READY&&globalThis.BaselineGameStorage?.canSave());
   const restored=await page.evaluate(()=>globalThis.BaselineGameStorage.getProfile('pathrecall'));
   expect(restored.roundsPlayed).toBe(1);
+});
+
+
+test('Focused sports docks keep fullscreen and music physically separate',async({page})=>{
+  await openHub(page);
+  for(const [name,rootId] of [['Darts Focused','dartsGameCard'],['Badminton Focused','badmintonGameCard']]){
+    await page.getByRole('button',{name:'Open '+name,exact:true}).click();
+    const root=page.locator('#'+rootId);
+    const dock=root.locator('.focused-game-dock');
+    const mode=dock.getByRole('button',{name:'Full Screen',exact:true});
+    await expect(mode).toBeVisible();
+    const geometry=await dock.evaluate(el=>{
+      const rect=selector=>{const r=el.querySelector(selector).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};};
+      return {newGame:rect('.start-new-game-toggle'),auto:rect('.focused-auto-icon'),music:rect('.games-music-quick-toggle'),full:rect('.focused-fullscreen-icon')};
+    });
+    expect(geometry.newGame.bottom).toBeLessThanOrEqual(geometry.auto.top);
+    expect(geometry.music.right).toBeLessThanOrEqual(geometry.full.left);
+    await mode.click();
+    await expect(dock.getByRole('button',{name:'Exit Full Screen',exact:true})).toBeVisible();
+    await dock.getByRole('button',{name:'Exit Full Screen',exact:true}).click();
+    await expect(mode).toBeVisible();
+    await page.locator('.tabs [data-target="games"]').click();
+    await expect(page.locator('#gamesOverviewCard')).toBeVisible();
+  }
 });
