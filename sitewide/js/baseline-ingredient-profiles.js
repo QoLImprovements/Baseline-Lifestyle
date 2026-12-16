@@ -211,6 +211,11 @@
       g_per_tbsp: 8.0,
       notes: "Typical: 1 tbsp 8 g."
     }),
+    "ing-buckwheat-flour": withDerived({
+      label: "Buckwheat flour",
+      g_per_cup: 127,
+      notes: "King Arthur Baking weight chart: 120 g per US cup, approximately 127 g per metric cup. Flour packing and grind vary; weigh for repeatability."
+    }),
     "ing-cassava-flour": withDerived({
       label: "Cassava flour",
       g_per_cup: 120,
@@ -299,6 +304,11 @@
       g_per_cup: 125,
       g_per_unit: 182,
       notes: "Approx. 1 metric cup chopped apple 125 g. 1 medium apple 182 g (varies)."
+    }),
+    "ing-banana": withDerived({
+      label: "Banana (mashed, peeled)",
+      g_per_cup: 240,
+      notes: "King Arthur Baking weight chart: 227 g mashed banana per US cup, approximately 240 g per metric cup. Weigh peeled banana; cup and spoon conversions assume mashed flesh."
     }),
     "ing-pear": withDerived({
       label: "Pears",

@@ -11,7 +11,7 @@ const parent=fs.readFileSync(path.join(root,'systems/baseline-food-approach/base
 const hydrator=fs.readFileSync(path.join(root,'systems/baseline-food-approach/js/baseline-food-ingredient-library.js'),'utf8');
 
 test('all Food ingredient records use the comprehensive v2 structure',()=>{
-  assert.equal(files.length,48);
+  assert.equal(files.length,50);
   for(const name of files){
     const html=fs.readFileSync(path.join(dir,name),'utf8');
     assert.match(html,/data-ingredient-record-version="2"/,name);

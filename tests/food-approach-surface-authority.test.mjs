@@ -110,6 +110,31 @@ test('Dog’s recipes are a distinct final category, using the existing recipe t
   assert.match(source,/not a complete dog food/);
 });
 
+
+test('Banana buckwheat biscuits use canonical dog recipe and ingredient records',()=>{
+  const context={window:{}}; vm.runInNewContext(recipeIndex,context);
+  const recipe=context.window.BASELINE_FOOD_RECIPE_INDEX.find(entry=>entry.id==='r15');
+  assert.equal(recipe.category,"Dog's");
+  assert.equal(recipe.title,'Banana, Buckwheat & Peanut Butter Biscuits');
+  const landing=foodHtml.match(/<div class="recipe-landing recipe-overview-columns" id="recipes-landing">([\s\S]*?)<\/div>/)[1];
+  assert.match(landing, /<h4>Dog's<\/h4>\s*<ul[^>]*>\s*<li[^>]*><a[^>]*data-recipe-id="r15"/);
+  const source=read('systems/baseline-food-approach/recipes/'+recipe.slug+'.html');
+  assert.match(source,/100 g <a[^>]+data-ingredient="ing-banana"/);
+  assert.match(source,/80 g <a[^>]+data-ingredient="ing-buckwheat-flour"/);
+  assert.match(source,/15 g <a[^>]+data-ingredient="ing-peanut-butter"/);
+  assert.match(source,/160°C fan \(180°C conventional\)/);
+  assert.match(source,/15–20 minutes/);
+  assert.match(source,/no xylitol/);
+  const profileContext={window:{},document:{getElementById:()=>null,addEventListener:()=>{}}};
+  vm.runInNewContext(read('sitewide/js/baseline-ingredient-profiles.js'),profileContext);
+  const profiles=profileContext.window.BASELINE_INGREDIENT_PROFILES.food;
+  for(const name of ['banana','buckwheat-flour']){
+    assert.match(foodHtml,new RegExp('id="ing-'+name+'"'));
+    assert.match(read('systems/baseline-food-approach/ingredients/'+name+'.html'),new RegExp('id="ing-'+name+'"'));
+    assert.ok(profiles['ing-'+name].g_per_cup>0);
+  }
+});
+
 test('Food recipe sources are content fragments only', () => {
   const files = fs.readdirSync(recipeDir).filter((name) => name.endsWith('.html'));
   assert.ok(files.length > 0, 'Food recipes folder must contain canonical records');
@@ -161,7 +186,7 @@ test('Food Diet Log persistence remains server-authoritative', () => {
 
 test('canonical Food ingredient files own detailed records', () => {
   const files = fs.readdirSync(ingredientDir).filter((entry) => entry.endsWith('.html'));
-  assert.equal(files.length, 48);
+  assert.equal(files.length, 50);
   assert.match(foodHtml, /class="lib ingredient-index"/);
   assert.doesNotMatch(foodHtml, /<div class="card" id="ing-apple">/);
 
