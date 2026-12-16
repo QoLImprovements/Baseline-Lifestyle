@@ -4160,11 +4160,6 @@ function parseViewStateHash(hash){
         wrap.className='method-amt-inject';
         wrap.dataset.methodAmounts='first-use';
 
-        const label=document.createElement('span');
-        label.className='method-amt-label';
-        label.textContent='Amounts:';
-        wrap.appendChild(label);
-
         list.forEach(entry=>{
           const pill=document.createElement('span');
           pill.className='method-amt';
@@ -5951,6 +5946,28 @@ function buildControls(recipeEl){
       });
     }
 
+    // Use the same hierarchy for all recipe methods, including inactive variants.
+    // Keep the original ordered list and list items for semantic step order.
+    function layoutRecipeMethodSteps(recipeEl){
+      qsa('ol[data-recipe-view-group="standard"], ol[data-recipe-method-panel]',recipeEl).forEach(list=>{
+        list.classList.add('recipe-method-steps');
+        list.setAttribute('role','list');
+        Array.from(list.children).forEach(step=>{
+          if(step.tagName!=='LI') return;
+          const heading=q(':scope > strong:first-child',step);
+          if(!heading) return;
+          const value=String(heading.textContent || '').trim();
+          if(!value || /^[0-9¼½¾⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/.test(value)) return;
+          const next=heading.nextSibling;
+          const externalColon=next && next.nodeType===Node.TEXT_NODE && /^\s*:/.test(next.nodeValue || '');
+          if(!/:$/.test(value) && !externalColon && !heading.classList.contains('recipe-method-action')) return;
+          heading.classList.add('recipe-method-action');
+          if(/:$/.test(value)) heading.textContent=value.replace(/:\s*$/,'');
+          if(externalColon) next.nodeValue=String(next.nodeValue || '').replace(/^\s*:\s*/,' ');
+        });
+      });
+    }
+
     recipes.forEach(recipeEl=>{
       // Prepare
       wrapAmounts(recipeEl);
@@ -5962,8 +5979,9 @@ function buildControls(recipeEl){
       normalizeRecipeSliderTemplate(recipeEl);
       normalizeRecipeSliderPlacement(recipeEl);
       layoutRecipeIngredientRows(recipeEl);
+      layoutRecipeMethodSteps(recipeEl);
 
-      // Ensure method "Amounts:" pills exist immediately on first render.
+      // Ensure method quantity tags exist immediately on first render.
       // Each ingredient is emitted only at its first assigned/actual-use step.
       try{ injectMethodAmounts(recipeEl); }catch(_e){}
     });

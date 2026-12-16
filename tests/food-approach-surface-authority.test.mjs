@@ -556,3 +556,13 @@ test('Hearty oat porridge keeps the compote separate and uses ml for both oat va
   assert.doesNotMatch(porridge, /or nut butter of your choosing/);
   assert.doesNotMatch(foodHtml, /<h4>Stovetop<\/h4>/);
 });
+
+
+test('Shared recipe method layout removes redundant labels while retaining ordered steps and tag grids', () => {
+  assert.match(shared,/function layoutRecipeMethodSteps\(recipeEl\)/);
+  assert.match(shared,/layoutRecipeMethodSteps\(recipeEl\);/);
+  assert.doesNotMatch(shared,/label\.textContent='Amounts:'/);
+  assert.match(shared,/list\.classList\.add\('recipe-method-steps'\)/);
+  assert.match(recipeCss,/ol\.recipe-method-steps\{\s*list-style:none;/);
+  assert.match(recipeCss,/ol\.recipe-method-steps > li > \.recipe-method-action:first-child\{[\s\S]*?display:block;[\s\S]*?font-size:\.9em;[\s\S]*?font-weight:700;/);
+});

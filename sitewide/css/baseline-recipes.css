@@ -1035,6 +1035,35 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   font-size:inherit;
   font-weight:700;
 }
+/* Method steps mirror ingredient subsections. Hide markers visually, but keep
+   the ordered list and its items (including each method's original sequence). */
+.recipe-universal-template ol.recipe-method-steps{
+  list-style:none;
+  margin-inline:0;
+  padding-inline:0;
+}
+.recipe-universal-template ol.recipe-method-steps > li{
+  list-style:none;
+  padding:6px 0 4px 12px;
+  margin:10px 0 4px;
+  border-top:1px solid color-mix(in srgb,var(--border,rgba(0,0,0,.18)) 58%,transparent);
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.recipe-universal-template ol.recipe-method-steps > li::marker{content:""}
+.recipe-universal-template ol.recipe-method-steps > li:first-child{
+  margin-top:0;
+  padding-top:0;
+  border-top:0;
+}
+.recipe-universal-template ol.recipe-method-steps > li > .recipe-method-action:first-child{
+  display:block;
+  font-family:inherit;
+  font-size:.9em;
+  font-weight:700;
+  margin:0 0 4px;
+  line-height:inherit;
+}
 /* Keep ingredient list dividers and subgroup headings, without bullets.
    Right-align quantities against the left-aligned ingredient names. */
 .recipe-universal-template li:has(> .recipe-ingredient-row){
@@ -1078,10 +1107,7 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   flex-wrap:wrap;
   gap:8px;
 }
-.recipe-universal-template .method-amt-label{
-  color:var(--muted);
-  font-weight:900;
-}
+.recipe-universal-template .method-amt-label{display:none!important}
 .recipe-universal-template .method-amt{
   display:inline-flex;
   align-items:center;
@@ -1104,12 +1130,6 @@ body[data-app="food"] .recipe-universal-template .method-amt-inject{
   min-width:0;
   padding:0;
   background:transparent;
-}
-body[data-app="food"] .recipe-universal-template .method-amt-label{
-  grid-column:1/-1;
-  font-size:.86em;
-  font-weight:700;
-  line-height:1.3;
 }
 body[data-app="food"] .recipe-universal-template .method-amt{
   display:block;
