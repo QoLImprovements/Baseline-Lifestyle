@@ -89,6 +89,27 @@ test('Food Recipes overview sorts every category alphabetically by canonical rec
   }
 });
 
+
+test('Dog’s recipes are a distinct final category, using the existing recipe template', () => {
+  const context={window:{}};
+  vm.runInNewContext(recipeIndex,context);
+  const recipe=context.window.BASELINE_FOOD_RECIPE_INDEX.find(entry=>entry.id==='r14');
+  assert.equal(recipe.category,"Dog's");
+  assert.equal(recipe.title,'Sweet Potato, Oat & Linseed Dog Treats');
+  const landing=foodHtml.match(/<div class="recipe-landing recipe-overview-columns" id="recipes-landing">([\s\S]*?)<\/div>/)[1];
+  assert.match(landing, /<\/ul>\s*<h4>Dog's<\/h4>\s*<ul[^>]*>[\s\S]*?data-recipe-id="r14"[\s\S]*?<\/ul>\s*$/);
+  assert.equal((landing.match(/data-recipe-id="r14"/g)||[]).length,1);
+  const source=read('systems/baseline-food-approach/recipes/'+recipe.slug+'.html');
+  assert.match(source,/data-category="Dog's"/);
+  assert.match(source,/25 g <a[^>]+data-ingredient="ing-jumbo-oats"/);
+  assert.match(source,/5 g <a[^>]+data-ingredient="ing-flaxseed"/);
+  assert.match(source,/100 g <a[^>]+data-ingredient="ing-sweet-potato"/);
+  assert.match(source,/15 ml <a[^>]+data-ingredient="ing-water"/);
+  assert.match(source,/140°C fan \(160°C conventional\)/);
+  assert.match(source,/15–20 minutes/);
+  assert.match(source,/not a complete dog food/);
+});
+
 test('Food recipe sources are content fragments only', () => {
   const files = fs.readdirSync(recipeDir).filter((name) => name.endsWith('.html'));
   assert.ok(files.length > 0, 'Food recipes folder must contain canonical records');
