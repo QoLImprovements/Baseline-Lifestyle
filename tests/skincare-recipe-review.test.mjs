@@ -39,3 +39,15 @@ test('shared variance row controller hides and restores ingredient and method co
   assert.equal(buttons[1].getAttribute('aria-selected'),'true');
   assert.equal(rows.every(r=>!r.hidden),true);
 });
+
+test('reviewed skincare formulations use shared method assignments and concise quantities',()=>{
+  const massage=recipe('anhydrous-massage-oil-blend');
+  for(const row of massage.matchAll(/<li[^>]*data-method-step="([^"]+)"[^>]*>(?:(?!<\/li>)[\s\S])*?<\/li>/g)){
+    if(row[0].includes('data-from-recipe="r6"')) assert.equal(row[1],'2');
+  }
+  assert.doesNotMatch(recipe('nurturing-glow-butter'),/≈0\.5%|~0\.5%/);
+  assert.match(recipe('calming-shave-gel'),/2 tbsp <a[^>]*data-ingredient="ing-slipperyelm"/);
+  assert.doesNotMatch(recipe('tooth-polishing-powder'),/recipe-comedogenic-rating/);
+  assert.match(recipe('restorative-hydration-layer'),/data-recipe-zero-hidden="1"/);
+  assert.match(recipe('skin-soft-massage-oil'),/data-recipe-zero-hidden="1"/);
+});

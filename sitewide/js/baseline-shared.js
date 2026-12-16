@@ -2852,16 +2852,15 @@ function parseViewStateHash(hash){
       if(style === 'g'){
         // For grams, do not round away meaningful decimals.
         // (e.g., 38.5 g must remain 38.5 g so multipliers stay transparent.)
-        const rounded = (abs >= 1) ? (Math.round(v * 10) / 10) : (Math.round(v * 100) / 100);
-        return stripZeros(rounded.toFixed(abs >= 1 ? 1 : 2));
+        const rounded = Math.round(v * 100) / 100;
+        return stripZeros(rounded.toFixed(2));
       }
 
       if(style === 'ml'){
         // For ml: keep practical kitchen precision.
-        // - >= 1 ml: 0.1 ml precision
-        // - < 1 ml: 0.1 ml precision (so tiny amounts don't imply false exactness)
-        const rounded = (Math.round(v * 10) / 10);
-        return stripZeros(rounded.toFixed(1));
+        // Preserve hundredths needed by small, measured formulations.
+        const rounded = Math.round(v * 100) / 100;
+        return stripZeros(rounded.toFixed(2));
       }
 
       if(style === 'drop'){
@@ -3726,15 +3725,57 @@ function parseViewStateHash(hash){
       qsa('.multiplier select, .scale-tools select').forEach(autosizeSelect);
     }
 
+    // A single presentation pass keeps ingredient rows and method tags aligned
+    // with the current amount, including after scaling or slider restoration.
+    function recipeCountName(name, min, max, unit){
+      const pairs={
+        Apple:'Apples', Pear:'Pears', Avocado:'Avocados', Carrot:'Carrots',
+        Potato:'Potatoes', 'Maris Piper Potato':'Maris Piper Potatoes',
+        'Sweet Potato':'Sweet Potatoes', Aubergine:'Aubergines', Tomato:'Tomatoes',
+        'Red Pepper':'Red Peppers', 'Yellow Pepper':'Yellow Peppers',
+        'Green Pepper':'Green Peppers', Lemon:'Lemons'
+      };
+      const singular=Object.keys(pairs).find(key=>name===key || name===pairs[key]);
+      if(!singular || !Number.isFinite(min) || !Number.isFinite(max)) return name;
+      return unit==='count' && max<=1 ? singular : pairs[singular];
+    }
+
+    function syncRecipeIngredientPresentation(recipeEl){
+      const multiplierInput=q('.recipe-controls input.batch-input',recipeEl);
+      const multiplier=Number(multiplierInput && multiplierInput.value) || 1;
+      qsa('li[data-method-step]',recipeEl).forEach(li=>{
+        const amounts=qsa('.amt[data-base-min]',li);
+        if(!amounts.length) return;
+        const zero=amounts.every(span=>Number(span.dataset.baseMin)===0 && Number(span.dataset.baseMax || span.dataset.baseMin)===0);
+        if(zero && !li.hidden){
+          li.dataset.recipeZeroHidden='1';
+          li.hidden=true;
+          li.setAttribute('aria-hidden','true');
+        }else if(!zero && li.dataset.recipeZeroHidden==='1' && !li.hasAttribute('data-recipe-variant-only')){
+          delete li.dataset.recipeZeroHidden;
+          li.hidden=false;
+          li.removeAttribute('aria-hidden');
+        }
+        const link=q('a.ing-link[data-ingredient]',li);
+        if(!link || amounts.length!==1) return;
+        const amount=amounts[0].dataset;
+        const scale=li.dataset.fixedServing==='1' ? 1 : multiplier;
+        const name=recipeCountName(link.textContent.trim(),Number(amount.baseMin)*scale,
+          Number(amount.baseMax || amount.baseMin)*scale,amount.baseUnit);
+        if(link.textContent!==name) link.textContent=name;
+      });
+    }
+
     function injectMethodAmounts(recipeEl){
       try{ qsa('.method-amt-inject', recipeEl).forEach(el=>el.remove()); }catch(_e){}
       try{ qsa('[data-method-tag-key]', recipeEl).forEach(el=>{ delete el.dataset.methodTagKey; }); }catch(_e){}
       if(!recipeEl) return;
+      syncRecipeIngredientPresentation(recipeEl);
 
       function normSpaces(value){
         return String(value || '')
           .replace(/\s+/g, ' ')
-          .replace(/([\d¼½¾⅓⅔⅛⅜⅝⅞])\s*([–—-])\s*(?=[\d¼½¾⅓⅔⅛⅜⅝⅞])/g, '$1 $2 ')
+          .replace(/([\d¼½¾⅓⅔⅛⅜⅝⅞])\s*[–—-]\s*(?=[\d¼½¾⅓⅔⅛⅜⅝⅞])/g, '$1–')
           .trim();
       }
       function normalizeStage(value){
@@ -3762,7 +3803,7 @@ function parseViewStateHash(hash){
         const method=normSpaces(methodText).toLowerCase();
         const keep=(note)=>{
           const wording=normSpaces(note).toLowerCase();
-          if(/^(?:optional|as needed|as required|to taste(?: if needed)?|(?:cooked|drained|raw|dry|uncooked|prepared) weight)$/.test(wording)) return true;
+          if(/^(?:optional|as needed|as required|reserved|to taste(?: if needed)?|(?:cooked|drained|raw|dry|uncooked|prepared) weight)$/.test(wording)) return true;
           if(wording==='weighed dry') return !/\b(?:weigh|measure)(?:ed|ing)?\b[^.]*\bdry\b/.test(method);
           if(wording==='weighed before soaking') return !/\b(?:weigh|measure)(?:ed|ing)?\b[^.]*\bbefore soaking\b/.test(method);
           // Count equivalents are handled by the scaled-quantity parser below.
@@ -6160,6 +6201,9 @@ function buildControls(recipeEl){
     }
     // A recipe that specifies a particular form should not repeat a broader
     // "raw ... or roasted" library option as if it were another choice.
+    // Avoid repeating a broad library qualifier already supplied more precisely.
+    notes=notes.filter(note=>!notes.some(other=>other!==note && other.startsWith(note+' in ')));
+    notes=notes.filter(note=>!name.toLowerCase().startsWith(note+' '));
     if(/^Tahini$/i.test(name) && notes.some(note=>/^(?:roasted|raw)\b/.test(note) && !/\bor\b/.test(note))){
       notes=notes.filter(note=>!/^raw whole or roasted$/i.test(note));
     }
@@ -6177,7 +6221,7 @@ function buildControls(recipeEl){
     const next=link.nextSibling;
     const beforeNode=prev && prev.nodeType===Node.TEXT_NODE ? prev : null;
     const afterNode=next && next.nodeType===Node.TEXT_NODE ? next : null;
-    const parts=recipeIngredientLabelParts(title,link.textContent,
+    const parts=recipeIngredientLabelParts(link.dataset.recipeName || title,link.textContent,
       beforeNode ? beforeNode.nodeValue : '',afterNode ? afterNode.nodeValue : '');
     if(beforeNode) beforeNode.nodeValue=parts.before;
     if(afterNode) afterNode.nodeValue=parts.after;

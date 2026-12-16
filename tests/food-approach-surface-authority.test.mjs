@@ -40,7 +40,7 @@ test('Recipes overview contains no historical visible recipe-card grid', () => {
   assert.doesNotMatch(recipeCss, /\.recipe\.card\s*\{/);
   assert.doesNotMatch(recipeCss, /recipe-top-bar/);
   assert.doesNotMatch(foodHtml, /class="card recipe-landing"/);
-  assert.match(foodHtml, /class="recipe-landing" id="recipes-landing"/);
+  assert.match(foodHtml, /class="recipe-landing recipe-overview-columns" id="recipes-landing"/);
 });
 
 test('Food Recipes overview exposes every canonical registered recipe', () => {
@@ -352,7 +352,7 @@ test('shared method amount formatting removes descriptive qualifiers but retains
     return {text:tag.textContent,quantities:descendants(tag,'method-amt-quantity').map(node=>node.textContent)};
   }
   assert.deepEqual(render('500 g Sweet Potato (peeled and diced, cooked weight)',['500 g'],'Peel and dice the sweet potato.'),{text:'500 g Sweet Potato (cooked weight)',quantities:['500 g']});
-  assert.deepEqual(render('8 – 10 Tomatoes (medium)',['8–10'],'Chop the tomatoes.'),{text:'8 – 10 Tomatoes',quantities:['8 – 10']});
+  assert.deepEqual(render('8–10 Tomatoes (medium)',['8–10'],'Chop the tomatoes.'),{text:'8–10 Tomatoes',quantities:['8–10']});
   assert.deepEqual(render('800 g Maris Piper Potato (sliced 2–3 mm thick)',['800 g'],'Wash the potatoes and slice evenly to 2–3 mm.'),{text:'800 g Maris Piper Potato',quantities:['800 g']});
   assert.deepEqual(render('800 g Maris Piper Potato (sliced 2–3 mm thick)',['800 g'],'Slice evenly to 3–4 mm.'),{text:'800 g Maris Piper Potato',quantities:['800 g']});
   assert.deepEqual(render('53 g Water (cold)',['53 g'],'Mix with cold water.'),{text:'53 g Water',quantities:['53 g']});
@@ -361,11 +361,11 @@ test('shared method amount formatting removes descriptive qualifiers but retains
   assert.deepEqual(render('8 tsp Lemon Juice (divide equally between portions at serving)',['8 tsp'],'Divide the measured lemon juice equally between the portions at serving.'),{text:'8 tsp Lemon Juice',quantities:['8 tsp']});
   assert.deepEqual(render('200 g Peas (thawed)',['200 g'],'Cook the peas.'),{text:'200 g Peas',quantities:['200 g']});
   assert.deepEqual(render('70 g Cashews (weighed before soaking) or 2½ tbsp Cashew Butter',['70 g','2½ tbsp'],'Weigh the cashews before soaking.'),{text:'70 g Cashews or 2½ tbsp Cashew Butter',quantities:['70 g','2½ tbsp']});
-  assert.deepEqual(render('0 – 15 g Water (as needed)',['0–15 g'],'Mix.'),{text:'0 – 15 g Water (as needed)',quantities:['0 – 15 g']});
+  assert.deepEqual(render('0–15 g Water (as needed)',['0–15 g'],'Mix.'),{text:'0–15 g Water (as needed)',quantities:['0–15 g']});
   assert.deepEqual(render('1.8 L Water',['1.8 L'],'Cook.'),{text:'1.8 L Water',quantities:['1.8 L']});
   assert.deepEqual(render('3.6 litres Water',['3.6 litres'],'Cook.'),{text:'3.6 litres Water',quantities:['3.6 litres']});
   assert.deepEqual(render('82.4 g Lemon Juice',['82.4 g'],'Serve.'),{text:'82.4 g Lemon Juice',quantities:['82.4 g']});
-  assert.deepEqual(render('1920 – 2400 g (16 – 20 × Tomatoes) Tomatoes (medium)',['1920–2400 g (16–20 × Tomatoes)'],'Cook.'),{text:'1920 – 2400 g Tomatoes',quantities:['1920 – 2400 g']});
+  assert.deepEqual(render('1920–2400 g (16–20 × Tomatoes) Tomatoes (medium)',['1920–2400 g (16–20 × Tomatoes)'],'Cook.'),{text:'1920–2400 g Tomatoes',quantities:['1920–2400 g']});
   assert.deepEqual(render('300 g (2 × Red pepper) Red Pepper',['300 g (2 × Red pepper)'],'Cook.'),{text:'300 g Red Pepper',quantities:['300 g']});
   assert.deepEqual(render('90 ml (2 × Lemons) Lemon Juice',['90 ml (2 × Lemons)'],'Serve.'),{text:'90 ml Lemon Juice',quantities:['90 ml']});
   assert.deepEqual(render('Sea Salt, to taste',[],'Season.'),{text:'Sea Salt, to taste',quantities:[]});
@@ -389,8 +389,8 @@ test('shared method amount formatting removes descriptive qualifiers but retains
   assert.deepEqual(rows('70 g Cashews or 2½ tbsp Cashew Butter',['70 g','2½ tbsp'],'Cook.'),[
     {value:'70 g',name:'Cashews'},{value:'or 2½ tbsp',name:'Cashew Butter'}
   ]);
-  assert.deepEqual(rows('1920 – 2400 g (16 – 20 × Tomatoes) Tomatoes (medium)',['1920–2400 g (16–20 × Tomatoes)'],'Cook.'),[
-    {value:'1920 – 2400 g',name:'Tomatoes'}
+  assert.deepEqual(rows('1920–2400 g (16–20 × Tomatoes) Tomatoes (medium)',['1920–2400 g (16–20 × Tomatoes)'],'Cook.'),[
+    {value:'1920–2400 g',name:'Tomatoes'}
   ]);
   // Metric equivalents and small-quantity hints are stripped consistently
   // from both the amount matcher and the compact ingredient display.
@@ -694,4 +694,41 @@ test('Sub-gram recipe quantities remain precise, without an invented pinch',()=>
     const result=context.compute({unit,min:amount,max:amount},{multiplier:1,mode,profile:{},ingredientId:'ing-vitamin-e'});
     assert.equal(result.text,'0.5 g');
   }
+});
+
+test('shared ingredient presentation preserves exact ingredient identity and count grammar',()=>{
+  const count=shared.slice(shared.indexOf('    function recipeCountName('),shared.indexOf('    function syncRecipeIngredientPresentation('));
+  const labels=shared.slice(shared.indexOf('  function recipeIngredientLabelParts('),shared.indexOf('  function formatRecipeIngredientLink('));
+  const scope=vm.createContext({});
+  vm.runInContext(count+labels,scope);
+  assert.equal(scope.recipeCountName('Apple',2,2,'count'),'Apples');
+  assert.equal(scope.recipeCountName('Apples',1,1,'count'),'Apple');
+  assert.equal(scope.recipeCountName('Lemon',0.5,0.5,'count'),'Lemon');
+  assert.equal(scope.recipeCountName('Maris Piper Potato',800,800,'g'),'Maris Piper Potatoes');
+  assert.equal(scope.recipeIngredientLabelParts('Calendula Oil (infused)','Calendula Oil (infused in sunflower oil)').descriptor,' (infused in sunflower oil)');
+  assert.equal(scope.recipeIngredientLabelParts('Ground Almonds','Almonds (ground)').name,'Ground Almonds');
+  assert.equal(scope.recipeIngredientLabelParts('Ground Almonds','Almonds (ground)').descriptor,'');
+  assert.match(shared,/syncRecipeIngredientPresentation\(recipeEl\);/);
+  const chickpea=read('systems/baseline-food-approach/recipes/pure-stovetop-chickpea-baked-beans.html');
+  assert.match(chickpea,/data-method-step="3"[^>]*>30 ml <a[^>]*data-ingredient="ing-water"/);
+  const groats=read('systems/baseline-food-approach/recipes/mushroom-and-rosemary-oat-groats-risotto.html');
+  assert.match(groats,/data-recipe-name="Oat Groats"/);
+});
+test('optional formula quantities hide and restore the same ingredient row',()=>{
+  const helpers=shared.slice(shared.indexOf('    function recipeCountName('),shared.indexOf('    function injectMethodAmounts('));
+  const amount={dataset:{baseMin:'0',baseMax:'0',baseUnit:'g'}};
+  const link={textContent:'Chicory-Root Inulin'};
+  const row={dataset:{},hidden:false,hasAttribute(){return false},setAttribute(){},removeAttribute(){}};
+  const scope=vm.createContext({
+    qsa:(selector,root)=>selector==='li[data-method-step]'?[row]:[amount],
+    q:(selector,root)=>selector.startsWith('a.')?link:{value:'1'}
+  });
+  vm.runInContext(helpers,scope);
+  scope.syncRecipeIngredientPresentation({});
+  assert.equal(row.hidden,true);
+  assert.equal(row.dataset.recipeZeroHidden,'1');
+  amount.dataset.baseMin=amount.dataset.baseMax='2';
+  scope.syncRecipeIngredientPresentation({});
+  assert.equal(row.hidden,false);
+  assert.equal(row.dataset.recipeZeroHidden,undefined);
 });
