@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const h=fs.readFileSync('systems/baseline-natural-skincare/baseline-natural-skincare.html','utf8');
 const shared=fs.readFileSync('sitewide/js/baseline-shared.js','utf8');
+const profiles=fs.readFileSync('sitewide/js/baseline-ingredient-profiles.js','utf8');
 const css=fs.readFileSync('sitewide/css/baseline-recipes.css','utf8');
 const recipe=slug=>{const start=h.indexOf('data-recipe-slug="'+slug+'"');const end=h.indexOf('data-recipe-slug=',start+60);return h.slice(start,end<0?h.length:end)};
 test('Nurturing Glow Butter has a single base formula and two selectable scent variances',()=>{
@@ -20,6 +21,7 @@ test('method instructions omit labelling and preserve precise approved wording',
   for(const [,method] of h.matchAll(/<ol data-recipe-view-group="standard">([\s\S]*?)<\/ol>/g)) assert.doesNotMatch(method,/\blabel(?:led|ling)?\b/i);
   assert.match(recipe('skin-soft-massage-oil'),/apricot kernel oil \(if using\)/);
   assert.match(recipe('calming-shave-gel'),/Guar Gum<\/a> \(As Required\)/);
+  assert.doesNotMatch(profiles,/enhanceTestingShaveGel|r8-thickness-guar-amt/);
   assert.match(recipe('tooth-polishing-powder'),/Tooth Polishing Powder \(Testing\)/);
   assert.match(recipe('microcurrent-glide-gel'),/35\.36 g/);
   assert.match(recipe('microcurrent-glide-gel'),/0\.04 g/);
