@@ -243,6 +243,7 @@
     "href": "/baseline-food-approach/recipes/sweet-potato-oat-and-linseed-dog-treats",
     "ingredients": [
       "ing-jumbo-oats",
+      "ing-guar-gum",
       "ing-flaxseed",
       "ing-sweet-potato",
       "ing-water"
@@ -257,6 +258,7 @@
     "ingredients": [
       "ing-banana",
       "ing-buckwheat-flour",
+      "ing-guar-gum",
       "ing-peanut-butter"
     ]
   }
