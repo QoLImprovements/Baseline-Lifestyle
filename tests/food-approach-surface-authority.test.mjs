@@ -734,3 +734,9 @@ test('optional formula quantities hide and restore the same ingredient row',()=>
   assert.equal(row.hidden,false);
   assert.equal(row.dataset.recipeZeroHidden,undefined);
 });
+
+test('recipe overviews omit the bottom favourites toggle but keep individual favourites',()=>{
+  assert.doesNotMatch(shared,/fav-only-toggle|⭐ My favourites/);
+  assert.match(shared,/window\.BASELINE_setFavOnly =/);
+  assert.match(shared,/toggleFav\(id\)/);
+});

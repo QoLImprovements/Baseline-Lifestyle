@@ -8316,8 +8316,6 @@ function setupRecipeFavourites(){
           return;
         }
         favOnly = !!on;
-        const btn = q('#fav-only-toggle');
-        if(btn) btn.textContent = favOnly ? '⭐ Showing favourites' : '⭐ My favourites';
         updateButtons();
       };
     }catch(_e){}
@@ -8471,33 +8469,6 @@ function setupRecipeFavourites(){
 
     // Apply the server-bootstrap state immediately so the first painted star is authoritative.
     updateButtons();
-
-    // Add a favourites toggle on the recipes landing card.
-    const landing = q('#recipes-landing');
-    if(landing && !q('#fav-only-toggle', landing)){
-      const wrap = document.createElement('div');
-      wrap.style.marginTop = '10px';
-      wrap.style.display = 'flex';
-      wrap.style.gap = '10px';
-      wrap.style.flexWrap = 'wrap';
-
-      const btn = document.createElement('button');
-      btn.id = 'fav-only-toggle';
-      btn.type = 'button';
-      btn.className = 'bl-mini-btn';
-      btn.textContent = '⭐ My favourites';
-      btn.addEventListener('click', ()=>{
-        if(!authState.authed){
-          try{ if(typeof window.BASELINE_openAuth === 'function') window.BASELINE_openAuth(); }catch(_e){}
-          return;
-        }
-        favOnly = !favOnly;
-        btn.textContent = favOnly ? '⭐ Showing favourites' : '⭐ My favourites';
-        updateButtons();
-      });
-      wrap.appendChild(btn);
-      landing.appendChild(wrap);
-    }
 
     onAuthChange(refreshFavs);
     refreshFavs();
