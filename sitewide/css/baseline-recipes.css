@@ -1044,7 +1044,8 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
 }
 .recipe-universal-template ol.recipe-method-steps > li{
   list-style:none;
-  padding:6px 0 4px 12px;
+  padding-block:6px 4px;
+  padding-inline:24px 0;
   margin:10px 0 4px;
   border-top:1px solid color-mix(in srgb,var(--border,rgba(0,0,0,.18)) 58%,transparent);
   min-width:0;
@@ -1062,6 +1063,7 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   font-size:.9em;
   font-weight:700;
   margin:0 0 4px;
+  margin-inline-start:-12px;
   line-height:inherit;
 }
 /* Keep ingredient list dividers and subgroup headings, without bullets.

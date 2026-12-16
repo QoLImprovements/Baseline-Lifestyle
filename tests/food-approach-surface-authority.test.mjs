@@ -566,3 +566,9 @@ test('Shared recipe method layout removes redundant labels while retaining order
   assert.match(recipeCss,/ol\.recipe-method-steps\{\s*list-style:none;/);
   assert.match(recipeCss,/ol\.recipe-method-steps > li > \.recipe-method-action:first-child\{[\s\S]*?display:block;[\s\S]*?font-size:\.9em;[\s\S]*?font-weight:700;/);
 });
+
+
+test('Method body and tags sit one indentation level inside the step heading', () => {
+  assert.match(recipeCss,/ol\.recipe-method-steps > li\{[\s\S]*?padding-inline:24px 0;/);
+  assert.match(recipeCss,/ol\.recipe-method-steps > li > \.recipe-method-action:first-child\{[\s\S]*?margin-inline-start:-12px;/);
+});
