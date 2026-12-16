@@ -586,7 +586,7 @@ test('Method body and tags sit one indentation level inside the step heading', (
 });
 
 
-test('Recipe overview provides shared method and equipment icons for every Food recipe', () => {
+test('Recipe overview provides shared method icons for every Food recipe', () => {
   const overview=read('sitewide/js/baseline-recipe-overview.js');
   const metadata=JSON.parse(overview.slice(overview.indexOf('const RECIPES=')+'const RECIPES='.length,overview.indexOf(';\n  const NS=')));
   const ids=Array.from(recipeIndex.matchAll(/"id":\s*"(r\d+)"/g),m=>m[1]);
@@ -596,21 +596,17 @@ test('Recipe overview provides shared method and equipment icons for every Food 
   assert.match(recipeCss,/\.recipe-overview-list > \.recipe-overview-row\{[\s\S]*?grid-template-columns:var\(--recipe-overview-grid\)/);
   assert.match(recipeCss,/border-bottom:2px solid/);
   assert.doesNotMatch(overview,/function makeHeader/);
-  assert.match(overview,/function equipmentIcon/);
-  assert.match(overview,/dialog\.showModal\(\)/);
-  assert.match(overview,/button\.dataset\.tooltip=summary/);
-  assert.notEqual(metadata.food.r1.required.length,0);
+  assert.doesNotMatch(overview,/function equipmentIcon|dialog\.showModal\(\)|recipe-overview-equipment-trigger/);
+  assert.match(recipeCss,/--recipe-overview-grid:minmax\(0,1fr\) minmax\(0,30%\);/);
   assert.equal(metadata.food.r7.methods[0],'nocook');
 });
 
-test('Cooking icons describe appliances only and equipment lists are complete',()=>{
+test('Cooking icons describe appliances only',()=>{
   const overview=read('sitewide/js/baseline-recipe-overview.js');
   const metadata=JSON.parse(overview.slice(overview.indexOf('const RECIPES=')+'const RECIPES='.length,overview.indexOf(';\n  const NS=')));
   assert.deepEqual(metadata.food.r6.methods,['hob','or','pressure']);
   assert.deepEqual(metadata.food.r8.methods,['hob','or','soup']);
   assert.doesNotMatch(overview,/Alternative method/);
-  for(const item of Object.values(metadata.food)) assert.ok(item.required.length>=5);
-  for(const item of Object.values(metadata.skin)) assert.ok(item.required.length>=2);
   const sauce=read('systems/baseline-food-approach/recipes/sweet-potato-and-bell-pepper-sauce.html');
   assert.doesNotMatch(sauce,/\bsteam(?:ing|ed)?\b/i);
   const groats=read('systems/baseline-food-approach/recipes/mushroom-and-rosemary-oat-groats-risotto.html');
