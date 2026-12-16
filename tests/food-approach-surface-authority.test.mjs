@@ -138,7 +138,7 @@ test('Banana buckwheat biscuits use canonical dog recipe and ingredient records'
 
 test('Both dog recipes use measured guar gum in the dry ingredients and link it to the library', () => {
   const context={window:{}}; vm.runInNewContext(recipeIndex,context);
-  for(const [id,amount,step] of [['r14','0.2',1],['r15','0.4',3]]){
+  for(const [id,amount,step] of [['r14','0.3',1],['r15','0.6',3]]){
     const recipe=context.window.BASELINE_FOOD_RECIPE_INDEX.find(entry=>entry.id===id);
     assert.ok(recipe.ingredients.includes('ing-guar-gum'),id+' registry');
     const source=read('systems/baseline-food-approach/recipes/'+recipe.slug+'.html');
