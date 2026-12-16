@@ -135,6 +135,25 @@ test('Banana buckwheat biscuits use canonical dog recipe and ingredient records'
   }
 });
 
+
+test('Both dog recipes use measured guar gum in the dry ingredients and link it to the library', () => {
+  const context={window:{}}; vm.runInNewContext(recipeIndex,context);
+  for(const [id,amount,step] of [['r14','0.2',1],['r15','0.4',3]]){
+    const recipe=context.window.BASELINE_FOOD_RECIPE_INDEX.find(entry=>entry.id===id);
+    assert.ok(recipe.ingredients.includes('ing-guar-gum'),id+' registry');
+    const source=read('systems/baseline-food-approach/recipes/'+recipe.slug+'.html');
+    const row=source.match(/<li data-method-step="(\d+)"[^>]*>(\d+\.\d+) g <a class="ing-link"[^>]*data-ingredient="ing-guar-gum"[^>]*href="\/baseline-food-approach\/ingredient-library\/guar-gum">Guar Gum<\/a><\/li>/);
+    assert.ok(row,id+' measured guar gum link');
+    assert.equal(row[1],String(step)); assert.equal(row[2],amount);
+    const method=source.match(/<ol data-recipe-view-group="standard">([\s\S]*?)<\/ol>/)[1];
+    const steps=[...method.matchAll(/<li>([\s\S]*?)<\/li>/g)];
+    assert.match(steps[step-1][1],/guar gum thoroughly/i);
+    assert.match(steps[step-1][1],/flour/);
+    assert.match(source,/not yet (?:been )?kitchen-tested/);
+  }
+  assert.match(read('systems/baseline-food-approach/ingredients/guar-gum.html'),/id="ing-guar-gum"/);
+});
+
 test('Food recipe sources are content fragments only', () => {
   const files = fs.readdirSync(recipeDir).filter((name) => name.endsWith('.html'));
   assert.ok(files.length > 0, 'Food recipes folder must contain canonical records');
