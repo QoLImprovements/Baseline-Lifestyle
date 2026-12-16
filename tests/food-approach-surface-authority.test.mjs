@@ -398,7 +398,7 @@ test('Food recipes use prescribed quantities, single-ingredient cashews and meth
     const ingredients=[...recipe.matchAll(/<a class="ing-link[^"]*"[^>]*data-ingredient="([^"]+)"/g)].map(m=>m[1]);
     assert.deepEqual([...new Set(ingredients)].sort(),[...entry.ingredients].sort(),entry.slug);
     for(const row of recipe.matchAll(/<li[^>]*>[^\n]*data-ingredient="ing-water"[^\n]*<\/li>/g)){
-      const unit=['r3','r6'].includes(entry.id) ? /\d(?:\d|\.)* ml\b/ : /\d(?:\d|\.)* g\b/;
+      const unit=['r3','r5','r6'].includes(entry.id) ? /\d(?:\d|\.)* ml\b/ : /\d(?:\d|\.)* g\b/;
       assert.match(row[0].replace(/<[^>]+>/g,''),unit,entry.slug+' water in prescribed units');
       assert.doesNotMatch(row[0],/data-method-grams-min/);
     }
@@ -517,4 +517,18 @@ test('recipe ingredient subcategories use a smaller bold hierarchy and compact a
   assert.match(recipeCss,/\.ing-subhead > strong\{[^}]*font-weight:700;/);
   assert.match(recipeCss,/\.recipe-ingredient-name a\.ing-link\{\s*font-weight:500;/);
   assert.match(recipeCss,/\.recipe-ingredient-quantity\{[^}]*font-weight:400;/);
+});
+
+
+test('reviewed creamy mushroom sauce preserves thickness settings with standard water in ml',()=>{
+  const recipe=read('systems/baseline-food-approach/recipes/creamy-mushroom-sauce.html');
+  assert.match(recipe,/data-category="Recipes"/);
+  assert.match(recipe,/60 ml <a[^>]*data-ingredient="ing-water"/);
+  assert.match(recipe,/1000 ml <a[^>]*data-ingredient="ing-water"/);
+  assert.match(recipe,/data-thickness-moderate="4" data-thickness-thick="4½" data-thickness-thin="3"/);
+  assert.match(recipe,/data-thickness-base-unit="ml" data-thickness-moderate="120" data-thickness-thick="135" data-thickness-thin="90"/);
+  assert.match(recipe,/data-method-unit="ml">15–30 ml/);
+  assert.match(recipe,/Finishing Ingredients/);
+  assert.match(recipe,/Incorporate Tahini:/);
+  assert.doesNotMatch(recipe,/nut butter/i);
 });

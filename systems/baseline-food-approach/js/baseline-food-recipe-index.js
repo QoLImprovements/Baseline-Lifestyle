@@ -84,7 +84,7 @@
     "id": "r5",
     "slug": "creamy-mushroom-sauce",
     "title": "Creamy Mushroom Sauce",
-    "category": "Stovetop",
+    "category": "Recipes",
     "href": "/baseline-food-approach/recipes/creamy-mushroom-sauce",
     "ingredients": [
       "ing-mushrooms",
