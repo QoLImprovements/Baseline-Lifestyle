@@ -3762,7 +3762,7 @@ function parseViewStateHash(hash){
         const method=normSpaces(methodText).toLowerCase();
         const keep=(note)=>{
           const wording=normSpaces(note).toLowerCase();
-          if(/^(?:optional|as needed|to taste(?: if needed)?|(?:cooked|drained|raw|dry|uncooked|prepared) weight)$/.test(wording)) return true;
+          if(/^(?:optional|as needed|as required|to taste(?: if needed)?|(?:cooked|drained|raw|dry|uncooked|prepared) weight)$/.test(wording)) return true;
           if(wording==='weighed dry') return !/\b(?:weigh|measure)(?:ed|ing)?\b[^.]*\bdry\b/.test(method);
           if(wording==='weighed before soaking') return !/\b(?:weigh|measure)(?:ed|ing)?\b[^.]*\bbefore soaking\b/.test(method);
           // Count equivalents are handled by the scaled-quantity parser below.
@@ -4858,7 +4858,7 @@ function buildControls(recipeEl){
           const seen = new Set();
 
           function excluded(li){
-            return !li || !!li.closest('.recipe-landing, #recipes-landing, .recipe-top-bar, .recipe-actions, .recipe-option-strip, .recipe-edit-options, .scale-block, .print-summary, .method-amt-inject');
+            return !li || !!li.closest('[data-recipe-variant-only][hidden], .recipe-landing, #recipes-landing, .recipe-top-bar, .recipe-actions, .recipe-option-strip, .recipe-edit-options, .scale-block, .print-summary, .method-amt-inject');
           }
 
           function addLi(li){
@@ -5133,6 +5133,11 @@ function buildControls(recipeEl){
         showMsg(line1 + '\n' + line2);
       }
 
+      recipeEl.__baselineRefreshScaleIngredients = ()=>{
+        if(block.classList.contains('is-open')) populate();
+        showMsg('');
+        if(recipeEl.dataset) delete recipeEl.dataset.scaleSummary;
+      };
       toggle.addEventListener('click', ()=>{
         const willOpen = !block.classList.contains('is-open');
         block.classList.toggle('is-open', willOpen);
@@ -5316,6 +5321,38 @@ function buildControls(recipeEl){
           const summaryText = document.createElement('p');
           detailSummary.append(summaryHeading, summaryText);
           detailsField.insertAdjacentElement('afterend', detailSummary);
+
+          // A variant may alter only selected rows instead of duplicating the recipe.
+          if(variantSwitcher.hasAttribute('data-recipe-variant-rows')){
+            const applyVariantRows = value=>{
+              if(!variantButtons.some(btn=>btn.getAttribute('data-variant') === value)) return;
+              variantButtons.forEach(btn=>{
+                const selected=btn.getAttribute('data-variant') === value;
+                btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+                btn.tabIndex=selected ? 0 : -1;
+              });
+              qsa('[data-recipe-variant-only]',recipeEl).forEach(row=>{
+                const allowed=String(row.getAttribute('data-recipe-variant-only') || '').split(/\s+/);
+                row.hidden=!allowed.includes(value);
+              });
+              if(typeof recipeEl.__baselineRefreshScaleIngredients === 'function') recipeEl.__baselineRefreshScaleIngredients();
+              if(typeof recipeEl.__baselineRefreshMethodAmounts === 'function') recipeEl.__baselineRefreshMethodAmounts();
+              if(typeof recipeEl.__baselineUpdatePrintSummary === 'function') recipeEl.__baselineUpdatePrintSummary();
+            };
+            variantButtons.forEach(btn=>{
+              btn.addEventListener('click',()=>applyVariantRows(btn.getAttribute('data-variant')));
+              btn.addEventListener('keydown',event=>{
+                if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+                event.preventDefault();
+                const index=variantButtons.indexOf(btn);
+                const next=event.key==='Home'?0:event.key==='End'?variantButtons.length-1:(index+(event.key==='ArrowRight'?1:-1)+variantButtons.length)%variantButtons.length;
+                variantButtons[next].click();
+                variantButtons[next].focus();
+              });
+            });
+            const initial=variantButtons.find(btn=>btn.getAttribute('aria-selected')==='true') || variantButtons[0];
+            applyVariantRows(initial.getAttribute('data-variant'));
+          }
 
           const selectedVariantValue = ()=>{
             const active = q('.variant-tab[aria-selected="true"]', variantSwitcher) || variantButtons[0];

@@ -36,7 +36,7 @@ These Markdown rules are a human reference point, not live runtime config.
 <link href="/sitewide/css/baseline-protected-access.css?v=PROTECTED_ACCESS_CSS_20261021_1" rel="stylesheet" data-protected-access-style="true"/>
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=PROTECTED_KEY_CSS_20261021_1" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=SITEWIDE_UI_FIXES_20261021_1" rel="stylesheet" data-baseline-ui-fixes="true"/>
-<link href="/sitewide/css/baseline-recipes.css?v=SITEWIDE_RECIPE_METHOD_GRID_20261216_1" rel="stylesheet"/>
+<link href="/sitewide/css/baseline-recipes.css?v=SITEWIDE_RECIPE_VARIANCE_ROWS_20261216_1" rel="stylesheet"/>
 <script src="/sitewide/api/favourites.php?bootstrap=1&amp;app=skincare"></script>
 <!-- Shared CSS loaded via <link> tags above. -->
 
@@ -206,7 +206,7 @@ Method steps MUST follow this format:
 </ul>
 <h4>Oral Care</h4>
 <ul class="recipe-overview-list" role="list">
-<li class="recipe-overview-row" data-overview-methods-ready="1"><a class="recipe-open" data-recipe-id="r9" href="/baseline-natural-skincare/recipes/tooth-polishing-powder">Tooth Polishing Powder<span class="recipe-overview-sr"> — kaolin, sage and peppermint powder for occasional surface-stain removal.</span></a><span class="recipe-overview-methods" aria-hidden="true"></span></li>
+<li class="recipe-overview-row" data-overview-methods-ready="1"><a class="recipe-open" data-recipe-id="r9" href="/baseline-natural-skincare/recipes/tooth-polishing-powder">Tooth Polishing Powder (Testing)<span class="recipe-overview-sr"> — kaolin, sage and peppermint powder for occasional surface-stain removal.</span></a><span class="recipe-overview-methods" aria-hidden="true"></span></li>
 </ul>
 <h4>Shaving Gels</h4>
 <ul class="recipe-overview-list" role="list">
@@ -234,40 +234,39 @@ Method steps MUST follow this format:
 <div class="print-summary">Batch quantity: 1 • Measurement: Standard Variance</div>
 </div>
 <div class="recipe-subtabs print-hide" data-static-recipe-shell="1" role="tablist" aria-label="Recipe views"><button type="button" class="recipe-subtab" data-recipe-subtab="standard" role="tab" aria-selected="true" aria-label="Recipe">Recipe</button><button type="button" class="recipe-subtab" data-recipe-subtab="details" role="tab" aria-selected="false">Details</button><button type="button" class="recipe-subtab" data-recipe-subtab="guidance" role="tab" aria-selected="false">Guidance</button><button type="button" class="recipe-subtab" data-recipe-subtab="show-all" role="tab" aria-selected="false">Show All</button></div>
-<div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard"></div>
+<div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard"><div class="variant-switcher" data-recipe-variant-rows="1" role="tablist" aria-label="Recipe variance"><button type="button" class="variant-tab" role="tab" data-variant="unscented" aria-selected="false" tabindex="-1">Unscented</button><button type="button" class="variant-tab" role="tab" data-variant="lavender" aria-selected="true" tabindex="0">Lavender</button></div></div>
 <div class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details">
-<div class="recipe-detail-block"><h4>Purpose</h4><p>A rich emollient and occlusive finishing layer used after water-based hydration to reduce evaporation and soften dry-feeling skin.</p></div>
-<div class="recipe-detail-block"><h4>Formula Profile</h4><p>Anhydrous • vegan • whipped butter-and-oil texture • rich finish • preservative-free because no water is present.</p><p class="recipe-comedogenic-rating"><strong>Comedogenic Rating —</strong> <span class="recipe-comedogenic-rating-value">1.1 (Low relative clogging potential)</span></p></div>
-<div class="recipe-detail-block"><h4>How the Formulation Works</h4><p>Shea butter provides the main structure and occlusive body; cucumber seed, argan and jojoba improve spread and emollience; lavender is present as the aromatic phase.</p></div>
-<div class="recipe-detail-block"><h4>Design Rationale</h4><p>The formula keeps shea dominant so the product remains a butter, while the liquid oils reduce brittleness and improve melt and spread.</p></div>
-<div class="recipe-detail-block"><h4>Variables &amp; Fixed Elements</h4><p>No recipe-specific slider. The ingredient balance is fixed; batch size and measurement display can still be scaled.</p></div>
+<div class="recipe-detail-block"><h4>Purpose</h4><p>A rich whipped body butter designed to soften skin and help retain moisture after hydration.</p></div>
+<div class="recipe-detail-block"><h4>Formula Profile</h4><p>Anhydrous • vegan • whipped butter-and-oil texture • rich finish</p><p class="recipe-comedogenic-rating"><strong>Comedogenic Rating —</strong> <span class="recipe-comedogenic-rating-value">1.1 (Low relative clogging potential)</span></p></div>
+<div class="recipe-detail-block"><h4>How the Formulation Works</h4><p>Shea butter provides the main structure and occlusive body; cucumber seed, argan and jojoba improve spread and emollience; lavender essential oil provides fragrance in the Lavender variance only.</p></div>
+<div class="recipe-detail-block"><h4>Design Rationale</h4><p>Shea butter provides the main structure, balanced by liquid oils to improve softness, melt and spreadability.</p></div>
+<div class="recipe-detail-block"><h4>Variables &amp; Fixed Elements</h4><p>The butter and carrier oils are fixed. Choose Unscented without lavender essential oil or Lavender with the original 60 drops. Batch size and measurement type remain adjustable.</p></div>
 <div class="recipe-detail-block"><h4>Limitations &amp; Trade-offs</h4><p>This is not a water-based moisturiser and does not add water to the skin by itself. It works best over a hydration step when water retention is the goal.</p></div>
 </div>
 <h4 class="recipe-ingredients-heading" data-recipe-view-group="standard">Ingredients <a class="info-link recipe-info-view-link print-hide recipe-view-hidden" data-scroll-to-ingredients="" data-recipe-view-group="details" href="#ingredients" aria-label="View recipe ingredient information">(View)</a></h4>
 <ul data-recipe-view-group="standard">
-<li class="ing-subhead"><strong>Butter base</strong></li>
-<li data-method-step="1" data-tip="Unrefined butter rich in stearic &amp; oleic acids; occlusive, softens and supports barrier repair.">420 g <a class="ing-link" data-from-recipe="r1" data-ingredient="ing-shea" href="/baseline-natural-skincare/ingredient-library/shea-butter">Shea Butter (Unrefined)</a> (softened)</li>
+<li class="ing-subhead"><strong>Butter</strong></li>
+<li data-method-step="1" data-tip="Unrefined butter rich in stearic &amp; oleic acids; occlusive, softens and supports barrier repair.">420 g <a class="ing-link" data-from-recipe="r1" data-ingredient="ing-shea" href="/baseline-natural-skincare/ingredient-library/shea-butter">Shea Butter (Unrefined)</a></li>
 <li class="ing-subhead"><strong>Oils</strong></li>
-<li data-tip="Light emollient; high in linoleic acid &amp; phytosterols; supports elasticity and fast absorption.">60 ml <a class="ing-link" data-from-recipe="r1" data-ingredient="ing-cucumber" href="/baseline-natural-skincare/ingredient-library/cucumber-seed-oil">Cucumber Seed Oil</a></li>
-<li data-tip="Stable, vitamin-E rich oil; smooths texture and enhances skin suppleness.">60 ml <a class="ing-link" data-from-recipe="r1" data-ingredient="ing-argan" href="/baseline-natural-skincare/ingredient-library/argan">Argan Oil</a></li>
+<li data-method-step="2" data-tip="Light emollient; high in linoleic acid &amp; phytosterols; supports elasticity and fast absorption.">60 ml <a class="ing-link" data-from-recipe="r1" data-ingredient="ing-cucumber" href="/baseline-natural-skincare/ingredient-library/cucumber-seed-oil">Cucumber Seed Oil</a></li>
+<li data-method-step="2" data-tip="Stable, vitamin-E rich oil; smooths texture and enhances skin suppleness.">60 ml <a class="ing-link" data-from-recipe="r1" data-ingredient="ing-argan" href="/baseline-natural-skincare/ingredient-library/argan">Argan Oil</a></li>
 <li data-method-step="2" data-tip="Liquid wax ester similar to human sebum; balances oil flow and improves glide.">120 ml <a class="ing-link" data-from-recipe="r1" data-ingredient="ing-jojoba" href="/baseline-natural-skincare/ingredient-library/jojoba-oil">Jojoba Oil</a></li>
-<li class="ing-subhead"><strong>Aromatic</strong></li>
-<li data-tip="Low-dose soothing aromatic; mild antimicrobial and calming aroma at ~0.5%.">60 drops <a class="ing-link" data-from-recipe="r1" data-ingredient="ing-lavender" href="/baseline-natural-skincare/ingredient-library/lavender">Lavender Essential Oil</a> (≈0.5%)</li>
+<li class="ing-subhead" data-recipe-variant-only="lavender"><strong>Finishing Ingredients</strong></li>
+<li data-method-step="4" data-recipe-variant-only="lavender" data-tip="Low-dose soothing aromatic; mild antimicrobial and calming aroma at ~0.5%.">60 drops <a class="ing-link" data-from-recipe="r1" data-ingredient="ing-lavender" href="/baseline-natural-skincare/ingredient-library/lavender">Lavender Essential Oil</a> (≈0.5%)</li>
 </ul>
 <h4 data-recipe-view-group="standard">Method</h4>
 <ol data-recipe-view-group="standard">
-<li>Whip the softened shea butter until light and fluffy.</li>
-<li>Drizzle in the cucumber seed oil, argan oil, and jojoba oil slowly while whipping until fully incorporated.</li>
-<li>Chill for <strong>10 minutes</strong>, then whip again for a stable, airy texture.</li>
-<li>Add the lavender essential oil and whip briefly to distribute evenly.</li>
-<li>Jar immediately. Tap the jar gently to release trapped air pockets, then cap.</li>
+<li><strong>Prepare Butter</strong>: Whip the softened shea butter until light and fluffy.</li>
+<li><strong>Incorporate Oils</strong>: Gradually add the cucumber seed oil, argan oil and jojoba oil while continuing to whip until evenly incorporated.</li>
+<li><strong>Chill &amp; Whip</strong>: Chill for 10 minutes, then whip again until light and uniform.</li>
+<li data-recipe-variant-only="lavender"><strong>Incorporate Lavender</strong>: Add the lavender essential oil and whip briefly until evenly distributed.</li>
+<li><strong>Transfer &amp; Seal</strong>: Transfer immediately to clean, dry jars. Tap gently to release large trapped air pockets, then fit the lids.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
 <li>Apply a small amount after bathing or washing, ideally while the skin is still slightly damp so the butter can seal in the water already on the skin.</li>
-<li>Warm the butter between the fingertips or palms before spreading; a thin layer is usually enough because the formula softens quickly with body heat.</li>
+<li>Warm a small amount between the fingertips or palms before spreading evenly over the skin.</li>
 <li>Use on the body or on targeted dry areas as needed. Add more only where the skin still feels dry rather than applying a heavy layer everywhere.</li>
-<li>Avoid introducing water from wet hands into the jar during use.</li>
 </ul>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Storage</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
@@ -276,11 +275,7 @@ Method steps MUST follow this format:
 <li>The texture will soften in warmth and become firmer in cooler conditions; this physical change does not by itself indicate spoilage.</li>
 <li>Use within the shortest best-before period of the oils and butters used, and discard the batch if the aroma, colour or texture develops an unexpected rancid or spoiled character.</li>
 </ul>
-<h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Notes</h4>
-<ul class="recipe-view-hidden" data-recipe-view-group="guidance">
-<li>Soft-set at room temperature; richer and more cushiony than a firm balm, and it melts quickly on contact.</li>
-<li>The formula is anhydrous, so a conventional water-phase preservative is not required; keeping water out of the jar remains important during use.</li>
-</ul>
+
 
 </div>
 <!-- Recipe 2 -->
@@ -306,10 +301,10 @@ Method steps MUST follow this format:
 <div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard"></div>
 
 <div class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details">
-<div class="recipe-detail-block"><h4>Purpose</h4><p>An oil cleanser designed to loosen oil-soluble residue while keeping safflower as the main cleansing phase and allowing cleansing pull and barrier richness to be tuned independently.</p></div>
+<div class="recipe-detail-block"><h4>Purpose</h4><p>A safflower-based oil cleanser with adjustable cleansing pull and emollient richness.</p></div>
 <div class="recipe-detail-block"><h4>Formula Profile</h4><p>Anhydrous • preservative-free • safflower-led • castor adjustable from 0–18% • olive adjustable from 0–30% • safflower automatically fills the remainder.</p><p class="recipe-comedogenic-rating"><strong>Comedogenic Rating —</strong> <span class="recipe-comedogenic-rating-value">0.5 (Low relative clogging potential)</span></p></div>
 <div class="recipe-detail-block"><h4>How the Formulation Works</h4><p>Safflower provides the light main phase. Castor increases cling and cleansing pull as it rises. Olive adds cushion and a richer post-cleanse barrier feel. The two controls can be combined while the formula remains exactly 100%.</p></div>
-<div class="recipe-detail-block"><h4>Design Rationale</h4><p>The former Reactive, Balanced and Enhanced Barrier formulas are now reference points on one continuous formulation. This removes separate variant tabs and keeps one authoritative ingredient list, method and formula.</p></div>
+<div class="recipe-detail-block"><h4>Design Rationale</h4><p>The formulation allows cleansing pull and oil richness to be adjusted independently, with safflower oil balancing the remaining proportion.</p></div>
 <div class="recipe-detail-block"><h4>Variables &amp; Fixed Elements</h4><p>Castor oil and olive oil are the two variables. Safflower automatically compensates for both. Reactive is the 0% castor / 0% olive point; Balanced is the 10% castor / 0% olive reference point; Enhanced Barrier is the 10% castor / 18% olive reference point.</p></div>
 <div class="recipe-detail-block"><h4>Limitations &amp; Trade-offs</h4><p>More castor gives stronger cling and cleansing pull but a slower, grippier massage. More olive gives greater cushion and occlusion but a richer, heavier after-feel.</p></div>
 </div>
@@ -352,15 +347,15 @@ Method steps MUST follow this format:
 </ul>
 <h4 data-recipe-view-group="standard">Method</h4>
 <ol data-recipe-view-group="standard">
-<li><strong>Combine</strong>: Measure the oils currently shown in the Ingredients list into a completely dry bottle or beaker.</li>
-<li><strong>Mix</strong>: Swirl or roll until uniform.</li>
-<li><strong>Rest</strong>: Cap, label, and let the blend settle for <strong>30 minutes</strong> before first use.</li>
+<li><strong>Combine</strong>: Measure the safflower oil, castor oil and olive oil (if using) into a clean, completely dry bottle.</li>
+<li><strong>Blend</strong>: Seal the bottle and gently roll or swirl until evenly combined.</li>
+<li><strong>Rest</strong>: Allow the blend to settle for 30 minutes.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
-<li>Start with a small amount and massage it over dry skin to loosen oil-soluble residue, sunscreen and surface oils.</li>
-<li>Use gentle fingertip pressure rather than prolonged rubbing. Add a little more cleanser only if extra slip is needed.</li>
-<li>Remove with a warm damp cloth or rinse lightly as preferred, then continue with the rest of the skincare routine.</li>
+<li>Apply a small amount to dry skin and massage gently to loosen surface oils and residue.</li>
+<li>Add more cleanser if additional glide is required.</li>
+<li>Remove gently with a warm, damp cloth, then continue with your skincare routine.</li>
 <li>Higher castor settings increase cleansing pull; higher olive settings increase the richer, more cushioned after-feel.</li>
 </ul>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Storage</h4>
@@ -370,13 +365,7 @@ Method steps MUST follow this format:
 <li>A pump or controlled-pour bottle helps reduce repeated hand contact with the stored oil.</li>
 <li>Use within the shortest best-before period of the oils used and discard if the blend develops a distinctly rancid odour or other unexpected change.</li>
 </ul>
-<h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Notes</h4>
-<ul class="recipe-view-hidden" data-recipe-view-group="guidance">
-<li><strong>Reactive reference:</strong> 0% castor • 0% olive • 100% safflower.</li>
-<li><strong>Balanced reference:</strong> 10% castor • 0% olive • 90% safflower.</li>
-<li><strong>Enhanced Barrier reference:</strong> 10% castor • 18% olive • 72% safflower.</li>
-<li>The two sliders are continuous; the named points are landmarks, not separate variants.</li>
-</ul>
+
 
 </div>
 
@@ -503,16 +492,15 @@ Method steps MUST follow this format:
 <div class="recipe-subtabs print-hide" data-static-recipe-shell="1" role="tablist" aria-label="Recipe views"><button type="button" class="recipe-subtab" data-recipe-subtab="standard" role="tab" aria-selected="true" aria-label="Recipe">Recipe</button><button type="button" class="recipe-subtab" data-recipe-subtab="details" role="tab" aria-selected="false">Details</button><button type="button" class="recipe-subtab" data-recipe-subtab="guidance" role="tab" aria-selected="false">Guidance</button><button type="button" class="recipe-subtab" data-recipe-subtab="show-all" role="tab" aria-selected="false">Show All</button></div>
 <div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard"></div>
 <div class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details">
-<div class="recipe-detail-block"><h4>Purpose</h4><p>An anhydrous massage medium that lets glide, traction and body be adjusted without introducing water or a conventional cream base.</p></div>
+<div class="recipe-detail-block"><h4>Purpose</h4><p>A massage oil with adjustable glide and traction.</p></div>
 <div class="recipe-detail-block"><h4>Formula Profile</h4><p>100 ml reference blend • anhydrous • preservative-free • olive, jojoba and castor oils.</p><p class="recipe-comedogenic-rating"><strong>Comedogenic Rating —</strong> <span class="recipe-comedogenic-rating-value">1.9 (Low–Moderate relative clogging potential)</span></p></div>
 <div class="recipe-detail-block"><h4>How the Formulation Works</h4><p>Jojoba remains fixed at 15% for balanced slip while castor changes traction against olive, keeping the total blend at 100%.</p></div>
-<div class="recipe-detail-block"><h4>Design Rationale</h4><p>One glide slider changes castor against olive so traction can be adjusted without changing the fixed jojoba balancing phase.</p></div>
+<div class="recipe-detail-block"><h4>Design Rationale</h4><p>Castor and olive oils determine the balance between glide and traction, while jojoba provides a consistent supporting oil phase.</p></div>
 <div class="recipe-detail-block"><h4>Variables &amp; Fixed Elements</h4><p>Castor varies from 0–15% against olive while jojoba remains fixed at 15%.</p></div>
 <div class="recipe-detail-block"><h4>Limitations &amp; Trade-offs</h4><p>This is primarily a body-massage formula. Richer settings increase persistence and drag and may be more than is wanted on congestion-prone facial skin.</p></div>
 </div>
 <div class="recipe-controls-anchor"></div>
 <div class="variant-panel" data-variant-panel="olive" id="r6VariantOlive" role="tabpanel">
-<p class="note recipe-slider-intro-legacy" data-recipe-view-group="standard">100 ml master blend. <strong>Jojoba stays fixed at 15%</strong>. Glide changes castor against olive.</p>
 <div aria-label="Olive massage blend glide control" class="glide-controller recipe-slider-template" data-slider-count="1" data-recipe-view-group="standard">
 <div class="glide-control-main">
 <div class="glide-slider-head">
@@ -540,15 +528,14 @@ Method steps MUST follow this format:
 </ul>
 <h4 data-recipe-view-group="standard">Method</h4>
 <ol data-recipe-view-group="standard">
-<li>Make sure the bottle, cap, funnel, and all tools are completely dry.</li>
-<li>Add the jojoba oil, castor oil, and olive oil in the amounts shown for your chosen glide.</li>
-<li>Cap and roll or swirl until fully uniform.</li>
-<li>Let the blend settle for <strong>30 minutes</strong>, then label.</li>
+<li><strong>Prepare</strong>: Ensure the bottle, cap, funnel and utensils are clean and completely dry.</li>
+<li><strong>Combine</strong>: Measure the jojoba oil, castor oil and olive oil into the bottle.</li>
+<li><strong>Blend</strong>: Seal the bottle and roll or swirl gently until evenly combined.</li>
+<li><strong>Rest</strong>: Allow the blend to settle for 30 minutes.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
-<li>Dispense a small amount into the hands, spread it between the palms, then begin massage and add more only as glide decreases.</li>
-<li>Using the oil in smaller additions gives more control than flooding the skin at the beginning of the massage.</li>
+<li>Dispense a small amount into the palms, spread over the skin and add more gradually as required to maintain the desired glide.</li>
 <li>For a freer, faster slip stay lower on the castor slider; move higher for more traction, control and cling.</li>
 <li>It can be used on dry skin or on slightly damp skin when a more emollient, sealing finish is wanted.</li>
 </ul>
@@ -559,11 +546,7 @@ Method steps MUST follow this format:
 <li>A pump or controlled-pour closure is preferable for repeated use because it limits unnecessary contact with the stored blend.</li>
 <li>Use within the shortest best-before period of the oils used and discard if the aroma becomes distinctly rancid or the oil changes unexpectedly.</li>
 </ul>
-<h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Notes</h4>
-<ul class="recipe-view-hidden" data-recipe-view-group="guidance">
-<li><strong>Glide scale:</strong> 0% castor / 85% olive at the lightest end. 15% castor / 70% olive at the richest end. Jojoba remains 15% throughout.</li>
-<li>This is the simpler massage blend: one fixed balancing oil, one variable traction oil, and one main body oil.</li>
-</ul>
+
 
 </div>
 </div>
@@ -589,10 +572,10 @@ Method steps MUST follow this format:
 <div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard"></div>
 
 <div class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details">
-<div class="recipe-detail-block"><h4>Purpose</h4><p>A simple humectant hydration layer applied before an occlusive product to increase surface hydration and reduce a depleted post-wash feel.</p></div>
+<div class="recipe-detail-block"><h4>Purpose</h4><p>A humectant hydration layer applied before an oil, butter or balm to help retain moisture.</p></div>
 <div class="recipe-detail-block"><h4>Formula Profile</h4><p>Water-based • unpreserved • vegetable glycerin adjustable from 10–30% • optional inulin adjustable from 0–5% • filtered water automatically fills the remainder.</p><p class="recipe-comedogenic-rating"><strong>Comedogenic Rating —</strong> <span class="recipe-comedogenic-rating-value">0 (Very low relative clogging potential)</span></p></div>
 <div class="recipe-detail-block"><h4>How the Formulation Works</h4><p>Filtered water supplies the aqueous phase. Glycerin binds water at the skin surface. Inulin adds optional humectant and conditioning support while dissolving into the same water phase.</p></div>
-<div class="recipe-detail-block"><h4>Design Rationale</h4><p>The original 10–30% glycerin range remains the primary control. Inulin is a second optional variable rather than a separate recipe, so 0% inulin reproduces the original water-and-glycerin formula exactly.</p></div>
+<div class="recipe-detail-block"><h4>Design Rationale</h4><p>Glycerin controls the primary humectant balance, while optional inulin introduces additional conditioning.</p></div>
 <div class="recipe-detail-block"><h4>Variables &amp; Fixed Elements</h4><p>Vegetable glycerin varies from 10–30% and inulin varies from 0–5%. Filtered water automatically becomes the remainder so the formula always totals 100%.</p></div>
 <div class="recipe-detail-block"><h4>Limitations &amp; Trade-offs</h4><p>Higher glycerin increases surface hold and tack. Higher inulin adds more dissolved solid and conditioning feel. Because the formula contains water and no broad-spectrum preservative, it should be made in small fresh batches unless an appropriate preservation system is used.</p></div>
 </div>
@@ -633,17 +616,17 @@ Method steps MUST follow this format:
 </ul>
 <h4 data-recipe-view-group="standard">Method</h4>
 <ol data-recipe-view-group="standard">
-<li><strong>Add water</strong>: Add the filtered water to a clean bottle or mixing vessel.</li>
-<li><strong>Add glycerin</strong>: Add the vegetable glycerin and mix until uniform.</li>
-<li><strong>Dissolve inulin</strong>: Add the inulin amount shown and mix until fully dissolved; when the displayed amount is 0 g, this step adds nothing.</li>
-<li><strong>Finish</strong>: Cap and shake or stir until the layer is completely uniform.</li>
+<li><strong>Prepare</strong>: Measure the filtered water into a clean mixing vessel.</li>
+<li><strong>Incorporate Glycerin</strong>: Add the vegetable glycerin and stir until evenly combined.</li>
+<li><strong>Incorporate Inulin</strong>: If using inulin, stir it into the mixture until fully dissolved.</li>
+<li><strong>Finish</strong>: Stir until completely uniform.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
 <li>Apply a small, even amount to clean skin after washing and before a butter, balm or oil-sealing step.</li>
-<li>Spread it over the skin rather than repeatedly rubbing until dry; the layer is intended to leave water and humectants available at the surface.</li>
+<li>Apply an even layer to clean skin.</li>
 <li>If a higher-glycerin setting feels too tacky, use less product or select a lower glycerin percentage rather than trying to rub the tackiness away.</li>
-<li>Follow with the chosen occlusive while the skin still feels hydrated rather than waiting for the layer to become completely dry.</li>
+<li>Follow with your chosen oil, butter or balm while the skin remains slightly damp.</li>
 </ul>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Storage</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
@@ -652,12 +635,7 @@ Method steps MUST follow this format:
 <li>Use clean, dry tools and a clean container, and avoid dipping fingers into the stored product.</li>
 <li>If a preserved version is made, the preservative must be used within its specified concentration and pH conditions and the finished formula should be treated according to that preservation system rather than given an assumed shelf life.</li>
 </ul>
-<h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Notes</h4>
-<ul class="recipe-view-hidden" data-recipe-view-group="guidance">
-<li><strong>Original formula range:</strong> 10–30% vegetable glycerin • 70–90% filtered water when inulin is 0%.</li>
-<li><strong>Inulin range:</strong> 0–5%; filtered water reduces by the same amount.</li>
-<li><strong>Default reference:</strong> 20% glycerin • 0% inulin • 80% filtered water.</li>
-</ul>
+
 
 </div>
 
@@ -683,10 +661,10 @@ Method steps MUST follow this format:
 <div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard"></div>
 
 <div class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details">
-<div class="recipe-detail-block"><h4>Purpose</h4><p>A dry face-mask blend designed to absorb excess surface oil and residue while retaining a softer, less stark skin feel than a clay-only mask.</p></div>
+<div class="recipe-detail-block"><h4>Purpose</h4><p>A dry face mask designed to absorb excess surface oil while providing a softer feel than a clay-only formulation.</p></div>
 <div class="recipe-detail-block"><h4>Formula Profile</h4><p>Dry powder blend • rinse-off • kaolin/oat base • marshmallow mucilage • inulin conditioning support • no water stored in the finished jar.</p><p class="recipe-comedogenic-rating"><strong>Comedogenic Rating —</strong> <span class="recipe-comedogenic-rating-value">0 (Very low relative clogging potential)</span></p></div>
 <div class="recipe-detail-block"><h4>How the Formulation Works</h4><p>White kaolin supplies absorbency; colloidal oatmeal softens the powder profile; marshmallow root develops mucilage and slip when hydrated; inulin dissolves into the wet mask and adds humectant/conditioning support.</p></div>
-<div class="recipe-detail-block"><h4>Design Rationale</h4><p>The clay is balanced with oat, marshmallow and inulin so the mask remains clarifying without presenting itself as a pure high-clay treatment.</p></div>
+<div class="recipe-detail-block"><h4>Design Rationale</h4><p>Kaolin is balanced with oatmeal, marshmallow root and inulin to combine absorbency with conditioning.</p></div>
 <div class="recipe-detail-block"><h4>Variables &amp; Fixed Elements</h4><p>The stored dry formula is fixed. Batch size can be scaled using Adjustments; water is introduced only when preparing an individual application.</p></div>
 <div class="recipe-detail-block"><h4>Limitations &amp; Trade-offs</h4><p>Kaolin can feel drying if the mask is allowed to dry hard on the skin. The blend is not a cleanser replacement and should be rinsed before it becomes fully dry and tight.</p></div>
 </div>
@@ -699,30 +677,27 @@ Method steps MUST follow this format:
 </ul>
 <h4 data-recipe-view-group="standard">Method</h4>
 <ol data-recipe-view-group="standard">
-<li><strong>Combine</strong>: Add the colloidal oatmeal, marshmallow root powder, white kaolin clay and inulin to a clean, completely dry bowl.</li>
-<li><strong>Mix</strong>: Stir or whisk gently until the powders are completely uniform, avoiding unnecessary airborne dust.</li>
-<li><strong>Store</strong>: Transfer to a clean, completely dry airtight jar and keep moisture out of the stored blend.</li>
+<li><strong>Combine</strong>: Add all ingredients to a clean, completely dry bowl.</li>
+<li><strong>Mix</strong>: Stir gently until evenly combined, minimising airborne dust.</li>
+<li><strong>Store</strong>: Transfer to a clean, completely dry airtight container.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
 <ol class="recipe-view-hidden" data-recipe-view-group="guidance">
-<li>For one application, place approximately <strong>1 g dry mask</strong> in a separate clean dish and mix it with approximately <strong>2 g warm filtered water</strong>.</li>
-<li>Allow the mixture to hydrate for about <strong>5 minutes</strong>, then stir again so the oat, marshmallow and inulin are evenly hydrated.</li>
-<li>Apply a thin, even layer to the skin while avoiding the immediate eye area and lips.</li>
-<li>Leave on for approximately <strong>8–10 minutes</strong>, then rinse before the mask dries hard or begins to feel tight.</li>
-<li>Use gentle water and fingertip movement to remove it; do not scrub the dried clay from the skin.</li>
+<li>Combine approximately 1 g of the dry blend with 2 g of warm filtered water.</li>
+<li>Allow to hydrate for 5 minutes, then stir until uniform.</li>
+<li>Apply an even layer, avoiding the eyes and lips. Leave for approximately 8–10 minutes, rinsing before the mask dries completely.</li>
+<li>Rinse gently without scrubbing.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Storage</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
 <li>Store the dry powder blend tightly closed in a cool, dry place away from steam, splashes and bathroom humidity where practical.</li>
-<li>Always decant the amount needed into a separate dish; never return mixed mask or a wet utensil to the storage jar.</li>
+<li>Always decant the amount needed into a separate dish; never return mixed mask or a wet utensil to the storage container.</li>
 <li>Use a clean, completely dry spoon for dispensing so the bulk powder remains dry.</li>
 <li>Discard the stored blend if moisture causes persistent clumping, visible growth, an unexpected odour or another sign of contamination.</li>
 </ul>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Notes</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
-<li>The stored recipe contains no added water; water is introduced only to the portion being used.</li>
 <li>Use cosmetic-grade fine powders and minimise airborne dust while weighing and mixing them.</li>
-<li>The mask is intended to be rinsed before it fully dries, reducing the tight, brittle feel associated with allowing a clay mask to harden completely.</li>
 </ul>
 
 </div>
@@ -749,10 +724,10 @@ Method steps MUST follow this format:
 <div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard"></div>
 
 <div class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details">
-<div class="recipe-detail-block"><h4>Purpose</h4><p>A simple two-oil cleansing blend for shower or body use, designed around jojoba-led slip with a lighter safflower supporting phase.</p></div>
+<div class="recipe-detail-block"><h4>Purpose</h4><p>A jojoba-based cleansing oil designed for body and shower use.</p></div>
 <div class="recipe-detail-block"><h4>Formula Profile</h4><p>Anhydrous • preservative-free • 75% jojoba • 25% safflower • fixed two-oil formula.</p><p class="recipe-comedogenic-rating"><strong>Comedogenic Rating —</strong> <span class="recipe-comedogenic-rating-value">1.6 (Low–Moderate relative clogging potential)</span></p></div>
 <div class="recipe-detail-block"><h4>How the Formulation Works</h4><p>Jojoba provides the majority of the cleansing glide and a wax-ester-rich emollient feel. Safflower lightens the blend and contributes a high-linoleic supporting oil phase.</p></div>
-<div class="recipe-detail-block"><h4>Design Rationale</h4><p>The 75:25 ratio keeps the formula minimal and avoids adding castor or richer oils when the goal is a straightforward jojoba-led cleansing oil.</p></div>
+<div class="recipe-detail-block"><h4>Design Rationale</h4><p>Jojoba provides the primary cleansing glide, balanced by safflower oil to maintain a lighter feel.</p></div>
 <div class="recipe-detail-block"><h4>Variables &amp; Fixed Elements</h4><p>The oil ratio is fixed at 75% jojoba and 25% safflower. Only the total batch size and measurement display change through Adjustments.</p></div>
 <div class="recipe-detail-block"><h4>Limitations &amp; Trade-offs</h4><p>This is an anhydrous oil cleanser rather than a surfactant body wash, so removal depends on rinsing and/or wiping rather than detergent emulsification.</p></div>
 </div>
@@ -764,14 +739,13 @@ Method steps MUST follow this format:
 <h4 data-recipe-view-group="standard">Method</h4>
 <ol data-recipe-view-group="standard">
 <li><strong>Combine</strong>: Measure the jojoba oil and safflower oil into a clean, completely dry bottle.</li>
-<li><strong>Mix</strong>: Cap and roll or shake gently until the blend is completely uniform.</li>
-<li><strong>Settle</strong>: Label the bottle and allow the blend to settle before first use.</li>
+<li><strong>Blend</strong>: Seal the bottle and gently roll or swirl until evenly combined.</li>
+<li><strong>Rest</strong>: Allow the blend to settle before first use.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
-<li>Use a small amount on dry or damp skin and massage gently to spread the jojoba-led oil film over the area being cleansed.</li>
+<li>Apply a small amount to dry or damp skin and massage gently over the cleansing area.</li>
 <li>During shower use, rinse and/or wipe the oil away as preferred rather than continually adding more product.</li>
-<li>Because the 75:25 ratio is fixed, change the amount used rather than altering the blend when a lighter or heavier application is wanted.</li>
 <li>Oil on a bath or shower floor can make the surface slippery, so rinse the surrounding surface after use.</li>
 </ul>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Storage</h4>
@@ -781,11 +755,7 @@ Method steps MUST follow this format:
 <li>Do not top up an old bottle with a fresh batch without first cleaning and fully drying the container.</li>
 <li>Use within the shortest best-before period of the jojoba and safflower oils used and discard if the aroma becomes distinctly rancid or the blend changes unexpectedly.</li>
 </ul>
-<h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Notes</h4>
-<ul class="recipe-view-hidden" data-recipe-view-group="guidance">
-<li>The ratio remains fixed at 75% jojoba and 25% safflower at every batch size.</li>
-<li>The product is anhydrous in storage even though it may be used in the shower.</li>
-</ul>
+
 
 </div>
 
@@ -811,10 +781,10 @@ Method steps MUST follow this format:
 <div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard"></div>
 
 <div class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details">
-<div class="recipe-detail-block"><h4>Purpose</h4><p>A softening body massage oil built around olive-derived squalane, jojoba and extra virgin coconut oil, with optional apricot kernel oil for a richer emollient glide.</p></div>
+<div class="recipe-detail-block"><h4>Purpose</h4><p>A body massage oil with a soft, smooth glide and adjustable emollient richness.</p></div>
 <div class="recipe-detail-block"><h4>Formula Profile</h4><p>Anhydrous • preservative-free • 45% olive squalane fixed • 20% extra virgin coconut oil fixed • apricot kernel oil adjustable from 0–20% against jojoba.</p><p class="recipe-comedogenic-rating"><strong>Comedogenic Rating —</strong> <span class="recipe-comedogenic-rating-value">1.7 (Low–Moderate relative clogging potential)</span></p></div>
 <div class="recipe-detail-block"><h4>How the Formulation Works</h4><p>Olive squalane provides light, stable emollience; jojoba supplies smooth wax-ester glide; extra virgin coconut oil adds body and a firmer cool-temperature character; apricot kernel oil can replace part of the jojoba for a softer, richer emollient feel.</p></div>
-<div class="recipe-detail-block"><h4>Design Rationale</h4><p>The original 45% squalane / 35% jojoba / 20% coconut formula remains the default. Apricot kernel oil is optional and substitutes jojoba one-for-one so the recipe always totals 100%.</p></div>
+<div class="recipe-detail-block"><h4>Design Rationale</h4><p>Apricot kernel oil replaces a proportion of jojoba oil, allowing richness to be adjusted while maintaining a consistent total formulation.</p></div>
 <div class="recipe-detail-block"><h4>Variables &amp; Fixed Elements</h4><p>Apricot kernel oil varies from 0–20%; jojoba automatically reduces from 35–15%. Olive squalane stays fixed at 45% and extra virgin coconut oil stays fixed at 20%.</p></div>
 <div class="recipe-detail-block"><h4>Limitations &amp; Trade-offs</h4><p>Extra virgin coconut oil can thicken, cloud or partly solidify in cooler conditions. Increasing apricot kernel oil gives a richer carrier-oil feel while reducing the jojoba-led wax-ester character.</p></div>
 </div>
@@ -839,24 +809,26 @@ Method steps MUST follow this format:
 </div>
 <h4 class="recipe-ingredients-heading" data-recipe-view-group="standard">Ingredients <a class="info-link recipe-info-view-link print-hide recipe-view-hidden" data-scroll-to-ingredients="" data-recipe-view-group="details" href="#ingredients" aria-label="View recipe ingredient information">(View)</a></h4>
 <ul data-recipe-view-group="standard">
+<li class="ing-subhead"><strong>Liquid Oils</strong></li>
 <li data-method-step="1" data-tip="Stable, lightweight emollient derived from olive squalene; provides soft slip without a heavy oily feel."><span class="amt r15-squalane-amt" data-base-display="45 g" data-base-max="45" data-base-min="45" data-base-unit="g">45 g</span> <a class="ing-link" data-from-recipe="r15" data-ingredient="ing-olive-squalane" href="/baseline-natural-skincare/ingredient-library/olive-squalane">Olive Squalane</a></li>
 <li data-method-step="1" data-tip="Liquid wax ester that supplies smooth glide; automatically reduces as apricot kernel oil rises."><span class="amt r15-jojoba-amt" data-base-display="35 g" data-base-max="35" data-base-min="35" data-base-unit="g">35 g</span> <a class="ing-link" data-from-recipe="r15" data-ingredient="ing-jojoba" href="/baseline-natural-skincare/ingredient-library/jojoba-oil">Jojoba Oil</a></li>
 <li data-method-step="1" data-tip="Optional carrier oil that adds a softer, richer emollient glide while replacing jojoba one-for-one."><span class="amt r15-apricot-amt" data-base-display="0 g" data-base-max="0" data-base-min="0" data-base-unit="g">0 g</span> <a class="ing-link" data-from-recipe="r15" data-ingredient="ing-apricot-kernel-oil" href="/baseline-natural-skincare/ingredient-library/apricot-kernel-oil">Apricot Kernel Oil</a></li>
+<li class="ing-subhead"><strong>Coconut Oil</strong></li>
 <li data-method-step="2" data-tip="Unrefined coconut oil that adds body and richer emollience; may become solid or cloudy when cool."><span class="amt r15-coconut-amt" data-base-display="20 g" data-base-max="20" data-base-min="20" data-base-unit="g">20 g</span> <a class="ing-link" data-from-recipe="r15" data-ingredient="ing-extra-virgin-coconut-oil" href="/baseline-natural-skincare/ingredient-library/extra-virgin-coconut-oil">Extra Virgin Coconut Oil</a></li>
 </ul>
 <h4 data-recipe-view-group="standard">Method</h4>
 <ol data-recipe-view-group="standard">
-<li><strong>Combine liquid oils</strong>: Weigh the olive squalane, jojoba oil and displayed apricot kernel oil amount into a clean, dry container.</li>
-<li><strong>Melt coconut oil</strong>: Gently melt the extra virgin coconut oil if it is solid, then add it to the other oils.</li>
-<li><strong>Mix</strong>: Stir thoroughly until completely uniform.</li>
-<li><strong>Transfer</strong>: Pour into a clean, dry jar or bottle and allow the blend to return to room temperature before use.</li>
+<li><strong>Combine Liquid Oils</strong>: Weigh the olive squalane, jojoba oil and apricot kernel oil (if using) into a clean, dry mixing vessel.</li>
+<li><strong>Incorporate Coconut Oil</strong>: Gently melt the coconut oil if solid, then add it to the liquid oils.</li>
+<li><strong>Blend</strong>: Stir until evenly combined.</li>
+<li><strong>Transfer</strong>: Pour into a clean, dry container and allow to return to room temperature.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
-<li>Scoop or pour out a small amount, warm it between the palms, then spread it over the body for massage.</li>
+<li>Dispense a small amount, warm between the palms and spread over the massage area.</li>
 <li>Add more gradually as needed; the olive squalane and jojoba provide slip while the coconut oil gives the blend a more substantial body.</li>
 <li>Use on dry skin for the richest oil feel or on slightly damp skin when a softer sealing finish is preferred.</li>
-<li>If the blend has firmed in a cool room, scoop out the required amount and let body heat soften it before massage.</li>
+<li>If the blend has firmed, warm the required amount between the palms before application.</li>
 </ul>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Storage</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
@@ -865,11 +837,7 @@ Method steps MUST follow this format:
 <li>Cloudiness, thickening or partial solidification in cooler temperatures can occur because of the extra virgin coconut oil and is not by itself a sign of spoilage.</li>
 <li>Use within the shortest best-before period of the oils used and discard the blend if it develops an unexpected rancid smell or other spoilage signs.</li>
 </ul>
-<h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Notes</h4>
-<ul class="recipe-view-hidden" data-recipe-view-group="guidance">
-<li><strong>Original formula:</strong> 45% olive squalane • 35% jojoba • 20% extra virgin coconut oil.</li>
-<li><strong>Apricot slider:</strong> 0–20% apricot kernel oil replaces jojoba one-for-one; olive squalane and coconut oil remain fixed.</li>
-</ul>
+
 
 </div>
 
@@ -895,44 +863,40 @@ Method steps MUST follow this format:
 <div class="recipe-subtabs print-hide" data-static-recipe-shell="1" role="tablist" aria-label="Recipe views"><button type="button" class="recipe-subtab" data-recipe-subtab="standard" role="tab" aria-selected="true" aria-label="Recipe">Recipe</button><button type="button" class="recipe-subtab" data-recipe-subtab="details" role="tab" aria-selected="false">Details</button><button type="button" class="recipe-subtab" data-recipe-subtab="guidance" role="tab" aria-selected="false">Guidance</button><button type="button" class="recipe-subtab" data-recipe-subtab="show-all" role="tab" aria-selected="false">Show All</button></div>
 <div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard"></div>
 <div class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details">
-<div class="recipe-detail-block"><h4>Purpose</h4><p>A shaving gel designed to provide wet glide, mucilage cushion and a small emollient phase so the blade moves with less drag.</p></div>
+<div class="recipe-detail-block"><h4>Purpose</h4><p>A shaving gel designed to provide lubrication, cushioning and wet glide.</p></div>
 <div class="recipe-detail-block"><h4>Formula Profile</h4><p>Water-based • rinse-off • slippery-elm/guar gel • small jojoba phase • unpreserved unless a preservation system is added.</p><p class="recipe-comedogenic-rating"><strong>Comedogenic Rating —</strong> <span class="recipe-comedogenic-rating-value">0 (Very low relative clogging potential)</span></p></div>
 <div class="recipe-detail-block"><h4>How the Formulation Works</h4><p>Slippery elm supplies mucilage and cushioning; glycerin adds glide and water retention; guar builds gel structure; jojoba adds a light lubricating emollient layer; water hydrates the gums.</p></div>
-<div class="recipe-detail-block"><h4>Design Rationale</h4><p>The formula uses slippery elm for the main shave slip, then adds only enough guar to reach the preferred structure rather than making thickness the dominant feature.</p></div>
+<div class="recipe-detail-block"><h4>Design Rationale</h4><p>Slippery elm provides the primary mucilage, while guar gum adjusts the consistency without making thickness the primary function.</p></div>
 <div class="recipe-detail-block"><h4>Variables &amp; Fixed Elements</h4><p>Guar gum is added gradually to the preferred gel consistency. Water, slippery elm, glycerin and jojoba form the fixed base of the recipe.</p></div>
 <div class="recipe-detail-block"><h4>Limitations &amp; Trade-offs</h4><p>A water-based gel needs suitable preservation if it is stored rather than made for immediate use. It is intended as a rinse-off shaving medium.</p></div>
 </div>
 <h4 class="recipe-ingredients-heading" data-recipe-view-group="standard">Ingredients <a class="info-link recipe-info-view-link print-hide recipe-view-hidden" data-scroll-to-ingredients="" data-recipe-view-group="details" href="#ingredients" aria-label="View recipe ingredient information">(View)</a></h4>
 <ul data-recipe-view-group="standard">
+<li class="ing-subhead"><strong>Gel Base</strong></li>
 <li data-method-step="1" data-tip="Hydrates the slippery elm and guar gum.">240 ml <a class="ing-link" data-from-recipe="r8" data-ingredient="ing-water" href="/baseline-natural-skincare/ingredient-library/water">Water</a></li>
 <li data-method-step="1" data-tip="Provides strong mucilage, razor slip and cushioning.">2 tablespoons <a class="ing-link" data-from-recipe="r8" data-ingredient="ing-slipperyelm" href="/baseline-natural-skincare/ingredient-library/slipperyelm">Slippery Elm Powder</a></li>
 <li data-method-step="3" data-tip="Adds glide and helps retain moisture.">5 ml <a class="ing-link" data-from-recipe="r8" data-ingredient="ing-glycerin" href="/baseline-natural-skincare/ingredient-library/glycerin">Vegetable Glycerin</a></li>
-<li data-method-step="4" data-tip="Creates the gel structure and controls thickness."><a class="ing-link" data-from-recipe="r8" data-ingredient="ing-guar-gum" href="/baseline-natural-skincare/ingredient-library/guar-gum">Guar Gum</a> – enough to thicken to preferred gel consistency</li>
+<li class="ing-subhead"><strong>Thickener</strong></li>
+<li data-method-step="4" data-tip="Creates the gel structure and controls thickness."><a class="ing-link" data-from-recipe="r8" data-ingredient="ing-guar-gum" href="/baseline-natural-skincare/ingredient-library/guar-gum">Guar Gum</a> (As Required)</li>
+<li class="ing-subhead"><strong>Finishing Ingredients</strong></li>
 <li data-method-step="5" data-tip="Provides lubrication and leaves a light protective emollient layer on the skin.">1.25 ml <a class="ing-link" data-from-recipe="r8" data-ingredient="ing-jojoba" href="/baseline-natural-skincare/ingredient-library/jojoba-oil">Jojoba Oil</a></li>
 </ul>
-<h4 class="recipe-view-hidden" data-recipe-view-group="details">Ingredient Roles</h4>
-<ul class="recipe-view-hidden" data-recipe-view-group="details">
-<li><strong>Slippery Elm Powder</strong> – provides strong mucilage, razor slip and cushioning.</li>
-<li><strong>Vegetable Glycerin</strong> – adds glide and helps retain moisture.</li>
-<li><strong>Guar Gum</strong> – creates the gel structure and controls thickness.</li>
-<li><strong>Jojoba Oil</strong> – provides lubrication and leaves a light protective emollient layer on the skin.</li>
-<li><strong>Water</strong> – hydrates the slippery elm and guar gum.</li>
-</ul>
+
 <h4 data-recipe-view-group="standard">Method</h4>
 <ol data-recipe-view-group="standard">
-<li><strong>Combine</strong>: Add the slippery elm powder to the water and mix thoroughly.</li>
-<li><strong>Hydrate</strong>: Allow it to hydrate and develop its natural mucilage.</li>
-<li><strong>Add glycerin</strong>: Mix in the vegetable glycerin.</li>
-<li><strong>Thicken</strong>: Gradually add guar gum until the desired shaving-gel thickness is reached.</li>
-<li><strong>Add jojoba</strong>: Mix in the jojoba oil thoroughly.</li>
+<li><strong>Prepare Gel Base</strong>: Add the slippery elm powder to the water and stir until evenly incorporated.</li>
+<li><strong>Hydrate</strong>: Allow the slippery elm to hydrate until its mucilage develops.</li>
+<li><strong>Incorporate Glycerin</strong>: Add the vegetable glycerin and stir until evenly combined.</li>
+<li><strong>Thicken</strong>: Gradually incorporate the guar gum, allowing it to hydrate until the desired consistency is reached.</li>
+<li><strong>Incorporate Jojoba Oil</strong>: Add the jojoba oil and stir until evenly incorporated.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
 <ol class="recipe-view-hidden" data-recipe-view-group="guidance">
-<li>Wet the skin and hair thoroughly with comfortably warm water before applying the gel.</li>
-<li>Spread a thin, even layer over the area to be shaved and allow the slippery-elm/guar gel to remain visibly wet.</li>
-<li>Shave with short, controlled strokes, rinsing the blade regularly so accumulated gel and hair do not increase drag.</li>
-<li>Add a little water or more gel if the surface starts to dry or the razor no longer moves freely.</li>
-<li>Rinse the skin thoroughly after shaving and pat dry rather than rubbing the freshly shaved area.</li>
+<li>Wet the skin and hair thoroughly with comfortably warm water.</li>
+<li>Apply an even layer of gel to the shaving area.</li>
+<li>Shave using controlled strokes, rinsing the blade regularly.</li>
+<li>Add more water or gel if glide decreases.</li>
+<li>Rinse thoroughly and gently pat the skin dry.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Storage</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
@@ -941,11 +905,7 @@ Method steps MUST follow this format:
 <li>Use a clean container and clean tools, and do not return used gel to the storage container.</li>
 <li>If a preserved version is made, follow the preservative supplier's concentration and pH requirements and base storage life on the validated preservation system rather than an assumed number of days.</li>
 </ul>
-<h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Notes</h4>
-<ul class="recipe-view-hidden" data-recipe-view-group="guidance">
-<li>The gel is designed to provide wet glide and cushion rather than a foaming lather.</li>
-<li>If the gel becomes dry enough for the razor to drag, restore lubrication before continuing rather than increasing blade pressure.</li>
-</ul>
+
 
 </div>
 <!-- Testing Recipe 9 -->
@@ -954,7 +914,7 @@ Method steps MUST follow this format:
 <button class="back-btn" type="button">Back To Recipes</button>
 <button class="print-btn" onclick="printCard('r9')" type="button">Print This Recipe</button>
 </div>
-<div class="recipe-title-row"><h3>Tooth Polishing Powder</h3></div>
+<div class="recipe-title-row"><h3>Tooth Polishing Powder (Testing)</h3></div>
 <div class="recipe-meta-row" data-static-recipe-shell="1"><div class="recipe-meta-summary">
 <span class="recipe-meta-item"><span class="recipe-meta-key">Batch:</span> <span class="recipe-meta-value recipe-batch-meta-value">1×</span></span>
 </div></div>
@@ -970,40 +930,31 @@ Method steps MUST follow this format:
 <div class="recipe-subtabs print-hide" data-static-recipe-shell="1" role="tablist" aria-label="Recipe views"><button type="button" class="recipe-subtab" data-recipe-subtab="standard" role="tab" aria-selected="true" aria-label="Recipe">Recipe</button><button type="button" class="recipe-subtab" data-recipe-subtab="details" role="tab" aria-selected="false">Details</button><button type="button" class="recipe-subtab" data-recipe-subtab="guidance" role="tab" aria-selected="false">Guidance</button><button type="button" class="recipe-subtab" data-recipe-subtab="show-all" role="tab" aria-selected="false">Show All</button></div>
 <div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard"></div>
 <div class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details">
-<div class="recipe-detail-block"><h4>Purpose</h4><p>A dry tooth-polishing powder for occasional removal of surface staining without peroxide, acids, charcoal or baking soda.</p></div>
+<div class="recipe-detail-block"><h4>Purpose</h4><p>A dry powder formulated for surface polishing rather than chemical whitening.</p></div>
 <div class="recipe-detail-block"><h4>Formula Profile</h4><p>Dry powder • oral-care use • fixed 30 g batch • 80% kaolin, 15% sage and 5% peppermint.</p><p class="recipe-comedogenic-rating"><strong>Comedogenic Rating —</strong> <span class="recipe-comedogenic-rating-value">0 (Very low relative clogging potential)</span></p></div>
 <div class="recipe-detail-block"><h4>How the Formulation Works</h4><p>Superfine white kaolin provides the polishing phase; very finely powdered sage provides the supporting herb phase; peppermint provides mild flavour and freshness.</p></div>
 <div class="recipe-detail-block"><h4>Design Rationale</h4><p>The blend is deliberately short and dry, with the polishing function coming from superfine kaolin rather than a chemical bleaching agent.</p></div>
 <div class="recipe-detail-block"><h4>Variables &amp; Fixed Elements</h4><p>No slider or variant. The formula is fixed at 24 g kaolin, 4.5 g sage and 1.5 g peppermint for a 30 g batch.</p></div>
-<div class="recipe-detail-block"><h4>Limitations &amp; Trade-offs</h4><p>Designed for occasional surface-stain removal. It is not a bleaching or peroxide whitening treatment.</p></div>
+<div class="recipe-detail-block"><h4>Limitations &amp; Trade-offs</h4><p>The finished product has not been independently assessed for abrasivity or oral-use suitability. It is not a bleaching or peroxide whitening treatment.</p></div>
 </div>
 <h4 class="recipe-ingredients-heading" data-recipe-view-group="standard">Ingredients <a class="info-link recipe-info-view-link print-hide recipe-view-hidden" data-scroll-to-ingredients="" data-recipe-view-group="details" href="#ingredients" aria-label="View recipe ingredient information">(View)</a></h4>
 <ul data-recipe-view-group="standard">
-<li data-method-step="2" data-tip="Provides gentle polishing to help remove surface staining and brighten the appearance of the teeth.">24 g <a class="ing-link" data-from-recipe="r9" data-ingredient="ing-white-kaolin" href="/baseline-natural-skincare/ingredient-library/white-kaolin-clay?filter=r9">Superfine Food/Pharmaceutical-Grade White Kaolin Clay</a></li>
+<li data-method-step="2" data-tip="Provides the polishing component.">24 g <a class="ing-link" data-from-recipe="r9" data-ingredient="ing-white-kaolin" href="/baseline-natural-skincare/ingredient-library/white-kaolin-clay?filter=r9">Superfine Food/Pharmaceutical-Grade White Kaolin Clay</a></li>
 <li data-method-step="2" data-tip="Traditional oral-care herb that complements the cleansing powder.">4.5 g <a class="ing-link" data-from-recipe="r9" data-ingredient="ing-sage-leaf-powder" href="/baseline-natural-skincare/ingredient-library/sage-leaf-powder?filter=r9">Very Finely Powdered Sage Leaf</a></li>
 <li data-method-step="2" data-tip="Provides natural freshness and a mild peppermint flavour.">1.5 g <a class="ing-link" data-from-recipe="r9" data-ingredient="ing-peppermint-leaf-powder" href="/baseline-natural-skincare/ingredient-library/peppermint-leaf-powder?filter=r9">Very Finely Powdered Peppermint Leaf</a></li>
 </ul>
-<h4 class="recipe-view-hidden" data-recipe-view-group="details">Ingredient Roles</h4>
-<ul class="recipe-view-hidden" data-recipe-view-group="details">
-<li><strong>White Kaolin Clay</strong> – provides gentle polishing to help remove surface staining and brighten the appearance of the teeth.</li>
-<li><strong>Sage Leaf Powder</strong> – traditional oral-care herb that complements the cleansing powder.</li>
-<li><strong>Peppermint Leaf Powder</strong> – provides natural freshness and a mild peppermint flavour.</li>
-</ul>
+
 <h4 data-recipe-view-group="standard">Method</h4>
 <ol data-recipe-view-group="standard">
-<li><strong>Weigh</strong>: Weigh all ingredients accurately.</li>
-<li><strong>Combine</strong>: Add the kaolin clay, sage powder and peppermint powder to a completely dry bowl.</li>
-<li><strong>Mix</strong>: Mix very thoroughly until the herbs are evenly distributed throughout the kaolin.</li>
-<li><strong>Transfer</strong>: Transfer to a clean, completely dry airtight container.</li>
-<li><strong>Keep dry</strong>: Keep the powder dry during storage.</li>
+<li><strong>Prepare</strong>: Weigh all ingredients separately.</li>
+<li><strong>Combine</strong>: Add all ingredients to a clean, completely dry bowl.</li>
+<li><strong>Mix</strong>: Stir until the powders are evenly distributed.</li>
+<li><strong>Store</strong>: Transfer to a clean, completely dry airtight container.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
 <ol class="recipe-view-hidden" data-recipe-view-group="guidance">
-<li>Wet a soft toothbrush, then place a small amount of powder onto the brush from a separate dry spoon or dispensing surface rather than dipping the wet brush into the storage jar.</li>
-<li>Brush the tooth surfaces gently for approximately <strong>30–60 seconds</strong>; use light pressure because the purpose is surface polishing, not aggressive scrubbing.</li>
-<li>Rinse the mouth and toothbrush thoroughly with water after use and spit out the residue rather than intentionally swallowing the powder.</li>
-<li>Use approximately <strong>1–2 times per week</strong> for occasional surface-stain polishing rather than as the sole product for routine daily dental care.</li>
-<li>Stop using it if it produces persistent sensitivity, gum irritation or discomfort.</li>
+<li>Testing formulation: the abrasivity and suitability of the finished powder have not been established. Do not use until its suitability has been assessed by a dental professional.</li>
+<li>This formula does not replace routine dental care or fluoride toothpaste.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Storage</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
@@ -1015,8 +966,6 @@ Method steps MUST follow this format:
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Notes</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
 <li>Use only superfine kaolin suitable for oral use and very finely powdered herbs.</li>
-<li>Contains no baking soda, oil, charcoal, peroxide or acids.</li>
-<li>This is an occasional surface-polishing formula; it is not a bleaching treatment and does not replace ordinary oral-hygiene care.</li>
 </ul>
 
 </div>
@@ -1042,45 +991,37 @@ Method steps MUST follow this format:
 <div class="recipe-subtabs print-hide" data-static-recipe-shell="1" role="tablist" aria-label="Recipe views"><button type="button" class="recipe-subtab" data-recipe-subtab="standard" role="tab" aria-selected="true" aria-label="Recipe">Recipe</button><button type="button" class="recipe-subtab" data-recipe-subtab="details" role="tab" aria-selected="false">Details</button><button type="button" class="recipe-subtab" data-recipe-subtab="guidance" role="tab" aria-selected="false">Guidance</button><button type="button" class="recipe-subtab" data-recipe-subtab="show-all" role="tab" aria-selected="false">Show All</button></div>
 <div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard"></div>
 <div class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details">
-<div class="recipe-detail-block"><h4>Purpose</h4><p>A water-based conductive working gel that keeps a microcurrent device moving smoothly while maintaining an electrolyte-containing wet contact layer.</p></div>
-<div class="recipe-detail-block"><h4>Formula profile</h4><p>Water-based gel • leave on during device treatment, then rinse or wipe away • vegan • 40 g batch • unpreserved / freshly prepared • thick gel • wet, high-glide finish.</p><p class="recipe-comedogenic-rating"><strong>Comedogenic Rating —</strong> <span class="recipe-comedogenic-rating-value">0 (Very low relative clogging potential)</span></p></div>
-<div class="recipe-detail-block"><h4>How the formulation works</h4><p>Water provides the conductive medium; glycerin extends wet glide; dissolved Dead Sea salt provides electrolytes; guar gives the gel enough stationary structure to remain underneath the device.</p></div>
-<div class="recipe-detail-block"><h4>Design rationale</h4><p>Glycerin is kept high enough to extend working time without becoming the dominant phase. Guar provides stationary gel structure so the product remains underneath the device rather than running.</p></div>
+<div class="recipe-detail-block"><h4>Purpose</h4><p>A water-based gel formulated to provide wet glide and an electrolyte-containing contact layer during compatible microcurrent treatments.</p></div>
+<div class="recipe-detail-block"><h4>Formula Profile</h4><p>Water-based gel • leave on during device treatment, then rinse or wipe away • vegan • 40 g batch • unpreserved / freshly prepared • thick gel • wet, high-glide finish.</p><p class="recipe-comedogenic-rating"><strong>Comedogenic Rating —</strong> <span class="recipe-comedogenic-rating-value">0 (Very low relative clogging potential)</span></p></div>
+<div class="recipe-detail-block"><h4>How the Formulation Works</h4><p>Water provides the conductive medium; glycerin extends wet glide; dissolved Dead Sea salt provides electrolytes; guar gives the gel enough stationary structure to remain underneath the device.</p></div>
+<div class="recipe-detail-block"><h4>Design Rationale</h4><p>Glycerin is kept high enough to extend working time without becoming the dominant phase. Guar provides stationary gel structure so the product remains underneath the device rather than running.</p></div>
 <div class="recipe-detail-block"><h4>Variables &amp; Fixed Elements</h4><p>No slider or variant. The conductive medium, humectant, electrolyte and thickener proportions are fixed in the reference formula.</p></div>
 <div class="recipe-detail-block"><h4>Limitations &amp; Trade-offs</h4><p>Designed primarily as a conductive working medium for microcurrent treatment rather than as a standalone moisturiser. Because it is water-based and unpreserved, prepare it fresh or use an appropriate preservation system if storing it.</p></div>
 </div>
 <h4 class="recipe-ingredients-heading" data-recipe-view-group="standard">Ingredients <a class="info-link recipe-info-view-link print-hide recipe-view-hidden" data-scroll-to-ingredients="" data-recipe-view-group="details" href="#ingredients" aria-label="View recipe ingredient information">(View)</a></h4>
 <ul data-recipe-view-group="standard">
-<li data-method-step="2" data-tip="Provides the main water-based conductive medium.">35.36 g <a class="ing-link" data-from-recipe="r10" data-ingredient="ing-water" href="/baseline-natural-skincare/ingredient-library/water">Distilled Water</a></li>
+<li class="ing-subhead"><strong>Gum Dispersion</strong></li>
 <li data-method-step="1" data-tip="Helps retain moisture, improves glide and slows the gel from drying during microcurrent use.">4.00 g <a class="ing-link" data-from-recipe="r10" data-ingredient="ing-glycerin" href="/baseline-natural-skincare/ingredient-library/glycerin">Vegetable Glycerin</a></li>
-<li data-method-step="2" data-tip="Provides dissolved minerals and electrolytes to support conductivity.">0.04 g <a class="ing-link" data-from-recipe="r10" data-ingredient="ing-dead-sea-salt" href="/baseline-natural-skincare/ingredient-library/dead-sea-salt">Dead Sea Salt</a></li>
 <li data-method-step="1" data-tip="Creates a thick, scoopable gel consistency and helps the product remain in place on the skin.">0.60 g <a class="ing-link" data-from-recipe="r10" data-ingredient="ing-guar-gum" href="/baseline-natural-skincare/ingredient-library/guar-gum">Guar Gum</a></li>
+<li class="ing-subhead"><strong>Electrolyte Solution</strong></li>
+<li data-method-step="2" data-tip="Provides the main water-based conductive medium.">35.36 g <a class="ing-link" data-from-recipe="r10" data-ingredient="ing-water" href="/baseline-natural-skincare/ingredient-library/water">Distilled Water</a></li>
+<li data-method-step="2" data-tip="Provides dissolved minerals and electrolytes to support conductivity.">0.04 g <a class="ing-link" data-from-recipe="r10" data-ingredient="ing-dead-sea-salt" href="/baseline-natural-skincare/ingredient-library/dead-sea-salt">Dead Sea Salt</a></li>
 </ul>
 <p class="recipe-view-hidden" data-recipe-view-group="details"><strong>Total – 40.00 g</strong></p>
-<h4 class="recipe-view-hidden" data-recipe-view-group="details">Ingredient Roles</h4>
-<ul class="recipe-view-hidden" data-recipe-view-group="details">
-<li><strong>Distilled Water</strong> – provides the main water-based conductive medium.</li>
-<li><strong>Vegetable Glycerin</strong> – helps retain moisture, improves glide and slows the gel from drying during microcurrent use.</li>
-<li><strong>Dead Sea Salt</strong> – provides dissolved minerals and electrolytes to support conductivity.</li>
-<li><strong>Guar Gum</strong> – creates a thick, scoopable gel consistency and helps the product remain in place on the skin.</li>
-</ul>
+
 <h4 data-recipe-view-group="standard">Method</h4>
 <ol data-recipe-view-group="standard">
-<li><strong>Disperse</strong>: Add the guar gum to the vegetable glycerin and mix thoroughly until the guar is evenly dispersed.</li>
-<li><strong>Dissolve</strong>: Dissolve the Dead Sea salt completely in the distilled water.</li>
-<li><strong>Combine</strong>: Slowly add the salt water to the glycerin and guar gum mixture while stirring continuously.</li>
-<li><strong>Mix</strong>: Mix thoroughly until smooth and evenly combined.</li>
-<li><strong>Hydrate</strong>: Allow the guar gum to hydrate fully and develop its final gel consistency.</li>
-<li><strong>Stir</strong>: Stir again once fully hydrated.</li>
-<li><strong>Portion</strong>: Transfer the amount needed for use into a clean, dry ramekin or other easily washable container.</li>
+<li><strong>Prepare Gum Dispersion</strong>: Stir the guar gum into the vegetable glycerin until evenly dispersed.</li>
+<li><strong>Prepare Electrolyte Solution</strong>: Dissolve the Dead Sea salt completely in the distilled water.</li>
+<li><strong>Combine</strong>: Gradually add the electrolyte solution to the gum dispersion, stirring continuously until smooth.</li>
+<li><strong>Hydrate</strong>: Allow the guar gum to hydrate fully, then stir until uniform.</li>
+<li><strong>Portion</strong>: Transfer the required amount to a clean, dry dish.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
 <ol class="recipe-view-hidden" data-recipe-view-group="guidance">
-<li>Apply a generous, even layer to the treatment area so the device has a continuously wet contact medium.</li>
-<li>Use the microcurrent device according to its manufacturer's instructions while the gel remains wet and slippery.</li>
-<li>Add more gel whenever the device begins to drag; do not compensate for a drying contact layer by pressing the device harder against the skin.</li>
-<li>Work section by section if needed so the gel does not dry over a large untreated area before the device reaches it.</li>
-<li>After treatment, remove the remaining gel as preferred and wash and fully dry the ramekin or dispensing container before another batch is prepared.</li>
+<li>Check that the gel is compatible with the device and follow its manufacturer’s instructions.</li>
+<li>Apply an even layer to the treatment area and maintain a continuously wet contact layer. Work section by section if needed and add more gel if the device begins to drag rather than increasing pressure.</li>
+<li>After treatment, remove the gel and wash and fully dry the dispensing dish.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Storage</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
@@ -1091,8 +1032,6 @@ Method steps MUST follow this format:
 </ul>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Notes</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
-<li>The formula totals exactly <strong>40.00 g</strong>.</li>
-<li>The gel is a working contact medium for treatment and should remain wet enough that the device glides without drag.</li>
 <li>Device-specific contraindications, placement restrictions and treatment times come from the microcurrent device manufacturer rather than from the gel recipe.</li>
 </ul>
 
@@ -1186,7 +1125,7 @@ Method steps MUST follow this format:
 <li><strong>Incorporate Oils</strong>: Remove from the heat. Add the apricot kernel, avocado and red raspberry seed oils, and stir until completely uniform.</li>
 <li><strong>Incorporate Vitamin E</strong>: Allow the mixture to cool slightly while remaining fully liquid, then stir in the vitamin E thoroughly.</li>
 <li><strong>Pour</strong>: Pour into clean, dry containers and leave undisturbed until completely set and cool.</li>
-<li><strong>Seal</strong>: Fit the lids once the balm is fully cool and label the batch.</li>
+<li><strong>Seal</strong>: Fit the lids once the balm is fully cool.</li>
 </ol>
 
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
@@ -2061,8 +2000,8 @@ Method steps MUST follow this format:
 </div>
 <script src="/sitewide/js/baseline-ingredient-profiles.js?v=SITEWIDE_INGREDIENT_PROFILES_JS_20261215_2"></script>
 <script src="/sitewide/js/baseline-protected-access.js?v=SAVED_DATA_REVISION_CLIENT_20260823_1"></script>
-<script id="baseline-recipe-route-state-first-paint-apply">!function(){try{var d=document.documentElement;if(d.getAttribute('data-initial-recipe-route')!=='1')return;var slug=String(d.getAttribute('data-initial-recipe-slug')||''),view=String(d.getAttribute('data-initial-recipe-view')||'standard'),variant=String(d.getAttribute('data-initial-recipe-variant')||''),recipe=null,section=document.getElementById('recipes');document.querySelectorAll('#recipes .recipe-page[data-recipe-slug]').forEach(function(card){var match=String(card.getAttribute('data-recipe-slug')||'').toLowerCase()===slug;card.classList.toggle('active',match);if(match&&!recipe)recipe=card});if(recipe){if(section){section.classList.add('active','recipe-open-mode');section.hidden=false}recipe.setAttribute('data-recipe-view',view);recipe.querySelectorAll('.recipe-subtab').forEach(function(btn){var on=btn.getAttribute('data-recipe-subtab')===view;btn.setAttribute('aria-selected',on?'true':'false');btn.tabIndex=on?0:-1});if(variant){var valid=false;recipe.querySelectorAll('.variant-tab').forEach(function(btn){var on=btn.getAttribute('data-variant')===variant;if(on)valid=true;btn.setAttribute('aria-selected',on?'true':'false');btn.tabIndex=on?0:-1});if(valid)recipe.querySelectorAll('.variant-panel').forEach(function(panel){panel.hidden=panel.getAttribute('data-variant-panel')!==variant})}}d.removeAttribute('data-initial-recipe-pending')}catch(_e){try{document.documentElement.removeAttribute('data-initial-recipe-pending')}catch(__e){}}}()</script>
-<script src="/sitewide/js/baseline-api.js?v=SITEWIDE_API_JS_20261021_1"></script><script src="/sitewide/js/baseline-store.js?v=SITEWIDE_STORE_BOUNDARY_20260802_1"></script><script src="/sitewide/js/baseline-auth.js?v=SITEWIDE_AUTH_JS_20261021_1"></script><script src="/sitewide/js/baseline-shared.js?v=SITEWIDE_RECIPE_METHOD_GRID_20261216_1"></script>
+<script id="baseline-recipe-route-state-first-paint-apply">!function(){try{var d=document.documentElement;if(d.getAttribute('data-initial-recipe-route')!=='1')return;var slug=String(d.getAttribute('data-initial-recipe-slug')||''),view=String(d.getAttribute('data-initial-recipe-view')||'standard'),variant=String(d.getAttribute('data-initial-recipe-variant')||''),recipe=null,section=document.getElementById('recipes');document.querySelectorAll('#recipes .recipe-page[data-recipe-slug]').forEach(function(card){var match=String(card.getAttribute('data-recipe-slug')||'').toLowerCase()===slug;card.classList.toggle('active',match);if(match&&!recipe)recipe=card});if(recipe){if(section){section.classList.add('active','recipe-open-mode');section.hidden=false}recipe.setAttribute('data-recipe-view',view);recipe.querySelectorAll('.recipe-subtab').forEach(function(btn){var on=btn.getAttribute('data-recipe-subtab')===view;btn.setAttribute('aria-selected',on?'true':'false');btn.tabIndex=on?0:-1});if(variant){var valid=false;recipe.querySelectorAll('.variant-tab').forEach(function(btn){var on=btn.getAttribute('data-variant')===variant;if(on)valid=true;btn.setAttribute('aria-selected',on?'true':'false');btn.tabIndex=on?0:-1});if(valid){recipe.querySelectorAll('.variant-panel').forEach(function(panel){panel.hidden=panel.getAttribute('data-variant-panel')!==variant});recipe.querySelectorAll('[data-recipe-variant-only]').forEach(function(row){row.hidden=String(row.getAttribute('data-recipe-variant-only')).split(/\s+/).indexOf(variant)===-1})}}}d.removeAttribute('data-initial-recipe-pending')}catch(_e){try{document.documentElement.removeAttribute('data-initial-recipe-pending')}catch(__e){}}}()</script>
+<script src="/sitewide/js/baseline-api.js?v=SITEWIDE_API_JS_20261021_1"></script><script src="/sitewide/js/baseline-store.js?v=SITEWIDE_STORE_BOUNDARY_20260802_1"></script><script src="/sitewide/js/baseline-auth.js?v=SITEWIDE_AUTH_JS_20261021_1"></script><script src="/sitewide/js/baseline-shared.js?v=SITEWIDE_RECIPE_VARIANCE_ROWS_20261216_1"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=SITEWIDE_RECIPE_METHODS_ONLY_20261216_1"></script>
 <script src="/systems/baseline-natural-skincare/js/skincare-recipe-runtime-20261004.js?v=SITEWIDE_RECIPE_SLIDERS_20261216_1"></script>
 <script src="/systems/baseline-natural-skincare/js/skincare-recipe-ux-20260906.js?v=SKINCARE_COHERENCE_20261011_1"></script>
