@@ -662,3 +662,14 @@ test('Both recipe indexes paint their complete method-icon layout before JavaScr
     assert.deepEqual(ids.sort(),Object.keys(metadata[app]).sort());
   }
 });
+
+
+test('Double Boil uses matching stacked-vessel icons in the skincare HTML and shared fallback',()=>{
+  const overview=read('sitewide/js/baseline-recipe-overview.js');
+  const icons=JSON.parse(overview.slice(overview.indexOf('const ICONS=')+'const ICONS='.length,overview.indexOf(';\n  const RECIPES=')));
+  assert.equal(icons.bath[0],'Double Boil');
+  const skin=read('systems/baseline-natural-skincare/baseline-natural-skincare.html');
+  assert.doesNotMatch(skin,/water bath/i);
+  assert.equal([...skin.matchAll(/data-tooltip="Double Boil"/g)].length,2);
+  assert.equal(skin.split(icons.bath[1]).length-1,2);
+});
