@@ -634,3 +634,9 @@ test('Food recipe ingredient groupings and measured water units remain coherent'
     assert.match(span[0],/ ml<\/span>/);
   }
 });
+
+
+test('Recipe overview links have no persistent second underline beneath the row divider',()=>{
+  assert.match(recipeCss,/#recipes-landing \.recipe-overview-row > a\.recipe-open\{[^}]*background-image:none;/);
+  assert.match(recipeCss,/\.recipe-overview-columns \.recipe-overview-list > \.recipe-overview-row\{[^}]*border-bottom:2px solid/);
+});

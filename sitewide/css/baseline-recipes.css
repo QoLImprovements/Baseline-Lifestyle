@@ -1447,6 +1447,7 @@ html[data-initial-recipe-view="show-all"] body[data-app] #recipes .recipe-univer
 .recipe-overview-columns .recipe-overview-row::marker{content:""}
 #recipes-landing .recipe-overview-row > a.recipe-open{
   min-width:0;overflow-wrap:anywhere;border-bottom:0;text-decoration:none;
+  background-image:none; /* The row divider is the only persistent line. */
 }
 #recipes-landing .recipe-overview-row > a.recipe-open:hover{text-decoration:underline}
 .recipe-overview-methods{
