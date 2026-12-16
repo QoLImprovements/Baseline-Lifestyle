@@ -296,26 +296,28 @@ test('hotpot uses the existing two-method selector with correct first-use amount
   assert.match(recipe,/data-category="Recipes"/);
 });
 
-test('compact Food amounts have one responsive shared owner and share regular typography across recipe systems', () => {
-  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-inject\{[\s\S]*?display:grid;[\s\S]*?grid-template-columns:repeat\(auto-fill,minmax\(min\(100%,max\(11rem,calc\(\(100% - 18px\)\/4\)\)\),1fr\)\);[\s\S]*?background:transparent;/);
-  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt\{[\s\S]*?border:0;[\s\S]*?border-radius:4px;[\s\S]*?background:color-mix[\s\S]*?overflow-wrap:anywhere;/);
+test('all recipes use one responsive method amount grid and shared renderer', () => {
+  assert.match(recipeCss,/\.recipe-universal-template \.method-amt-inject\{[\s\S]*?display:grid;[\s\S]*?grid-template-columns:repeat\(auto-fill,minmax\(min\(100%,max\(11rem,calc\(\(100% - 18px\)\/4\)\)\),1fr\)\);[\s\S]*?background:transparent;/);
+  assert.match(recipeCss,/\.recipe-universal-template \.method-amt\{[\s\S]*?border:0;[\s\S]*?border-radius:4px;[\s\S]*?background:color-mix[\s\S]*?overflow-wrap:anywhere;/);
   assert.match(recipeCss,/\.recipe-universal-template \.method-amt\{[\s\S]*?font-weight:400;\s*font-size:\.9em;/);
   assert.match(recipeCss,/\.recipe-universal-template \.method-amt \.method-amt-quantity,\s*\.recipe-universal-template \.method-amt \.method-amt-name\{\s*font-size:inherit;\s*font-weight:inherit;/);
-  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-line\{\s*display:flex;[\s\S]*?justify-content:space-between;/);
-  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-value\{[\s\S]*?text-align:left;/);
-  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-name\{[\s\S]*?text-align:right;/);
-  assert.match(shared,/function compactFoodMethodDisplay\(value, methodText\)/);
+  assert.match(recipeCss,/\.recipe-universal-template \.method-amt-line\{\s*display:flex;[\s\S]*?justify-content:space-between;/);
+  assert.match(recipeCss,/\.recipe-universal-template \.method-amt-value\{[\s\S]*?text-align:left;/);
+  assert.match(recipeCss,/\.recipe-universal-template \.method-amt-name\{[\s\S]*?text-align:right;/);
+  assert.match(shared,/function compactMethodDisplay\(value, methodText\)/);
   assert.match(shared,/quantity\.className='method-amt-quantity'/);
-  assert.match(shared,/if\(document\.body && document\.body\.dataset\.app === 'food'\)\{\s*appendFoodMethodAmountTag\(pill,entry,selectedMethodText\);[\s\S]*?else\{\s*pill\.textContent=entry\.display;/);
+  assert.match(shared,/appendMethodAmountTag\(pill,entry,selectedMethodText\);/);
+  assert.doesNotMatch(shared,/pill\.textContent=entry\.display/);
+  assert.doesNotMatch(recipeCss,/body\[data-app="(?:food|skin)"\] \.recipe-universal-template \.method-amt/);
   assert.match(foodHtml,/baseline-recipes\.css\?v=SITEWIDE_RECIPE_[A-Z0-9_]+/);
   assert.match(foodHtml,/baseline-shared\.js\?v=SITEWIDE_RECIPE_[A-Z0-9_]+/);
 });
 
-test('Food amount formatting removes descriptive qualifiers but retains quantity-critical context', () => {
+test('shared method amount formatting removes descriptive qualifiers but retains quantity-critical context', () => {
   // Exercise the actual shared helper with a small stand-in for text nodes;
   // the rest of the recipe engine and method placement remain unchanged.
   const norm = shared.slice(shared.indexOf('      function normSpaces'),shared.indexOf('      function normalizeStage'));
-  const helpers = shared.slice(shared.indexOf('      function compactFoodMethodDisplay'),shared.indexOf('      function getStepInfo'));
+  const helpers = shared.slice(shared.indexOf('      function compactMethodDisplay'),shared.indexOf('      function getStepInfo'));
   function element(){
     return {
       className:'',parts:[],
@@ -342,7 +344,7 @@ test('Food amount formatting removes descriptive qualifiers but retains quantity
   vm.runInContext(norm + helpers,scope);
   function renderTag(display,amounts,methodText) {
     const tag = element();
-    scope.appendFoodMethodAmountTag(tag,{display,li:{amounts,textContent:display}},methodText);
+    scope.appendMethodAmountTag(tag,{display,li:{amounts,textContent:display}},methodText);
     return tag;
   }
   function render(display,amounts,methodText){
@@ -375,6 +377,12 @@ test('Food amount formatting removes descriptive qualifiers but retains quantity
       name:descendants(line,'method-amt-name').map(node=>node.textContent).join('')
     }));
   }
+  assert.deepEqual(rows('25.5 g Apricot Kernel Oil',['25.5 g'],'Incorporate oils.'),[
+    {value:'25.5 g',name:'Apricot Kernel Oil'}
+  ]);
+  assert.deepEqual(rows('0.5 g Vitamin E (tocopherol)',['0.5 g'],'Incorporate vitamin E.'),[
+    {value:'0.5 g',name:'Vitamin E'}
+  ]);
   assert.deepEqual(rows('500 g Sweet Potato (cooked weight)',['500 g'],'Cook.'),[
     {value:'500 g',name:'Sweet Potato (cooked weight)'}
   ]);

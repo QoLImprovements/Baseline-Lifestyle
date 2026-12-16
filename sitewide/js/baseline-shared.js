@@ -3755,10 +3755,10 @@ function parseViewStateHash(hash){
         out=out.replace(/\s+or\s+nut\s+butter\s+of\s+your\s+choosing\b/gi, '');
         return normSpaces(out);
       }
-      // Food amount tags are quick references, not ingredient descriptions.
+      // Recipe amount tags are quick references, not ingredient descriptions.
       // Keep quantities, ingredient identity, and quantity-critical qualifiers.
       // The full ingredient list and authored method retain preparation detail.
-      function compactFoodMethodDisplay(value, methodText){
+      function compactMethodDisplay(value, methodText){
         const method=normSpaces(methodText).toLowerCase();
         const keep=(note)=>{
           const wording=normSpaces(note).toLowerCase();
@@ -3775,8 +3775,8 @@ function parseViewStateHash(hash){
         out=out.replace(/,\s*(finely chopped|chopped|diced|sliced|grated|rinsed|thawed)\b/gi,'');
         return normSpaces(out);
       }
-      function appendFoodMethodAmountTag(tag, entry, methodText){
-        let display=compactFoodMethodDisplay(entry.display,methodText)
+      function appendMethodAmountTag(tag, entry, methodText){
+        let display=compactMethodDisplay(entry.display,methodText)
           .replace(/\bCinnamon\s*\(([^()]*)\)/gi,(_whole,notes)=>{
             const kept=notes.split(/\s*,\s*/).filter(note=>note.toLowerCase()!=='ground');
             return 'Cinnamon'+(kept.length?' ('+kept.join(', ')+')':'');
@@ -3794,7 +3794,7 @@ function parseViewStateHash(hash){
         // Apply the same display cleanup to the quantity tokens. For example,
         // "0.75 g (a pinch)" becomes "0.75 g" in both the visible tag and
         // the matcher; otherwise the measured amount looks like plain text.
-        const compactQuantities=quantities.filter(Boolean).map(token=>compactFoodMethodDisplay(token,methodText)).map(token=>{
+        const compactQuantities=quantities.filter(Boolean).map(token=>compactMethodDisplay(token,methodText)).map(token=>{
           const countContext=token.match(/^(.+?\s+(?:g|ml))\s+\([^()]+\s+×\s+[^()]+\)$/i);
           if(!countContext) return token;
           display=display.replace(token,()=>countContext[1]);
@@ -4154,11 +4154,7 @@ function parseViewStateHash(hash){
           const pill=document.createElement('span');
           pill.className='method-amt';
           pill.dataset.methodIngredientKey=entry.key;
-          if(document.body && document.body.dataset.app === 'food'){
-            appendFoodMethodAmountTag(pill,entry,selectedMethodText);
-          }else{
-            pill.textContent=entry.display;
-          }
+          appendMethodAmountTag(pill,entry,selectedMethodText);
           wrap.appendChild(pill);
         });
 
