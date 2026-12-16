@@ -195,7 +195,7 @@ function syncActiveControls() {
     fullscreen:byId('dartsFullscreenBtn'),
     meta:selectedMeta(),
     autoNext:autoNextEnabled(),
-    fullscreenActive:document.fullscreenElement===byId('dartsGameCard')
+    fullscreenActive:Boolean(globalThis.BaselineRecreationFullscreen?.isActive(byId('dartsGameCard')))
   });
 }
 function syncFullscreenButton() {
@@ -203,7 +203,7 @@ function syncFullscreenButton() {
     info:null,how:null,auto:null,fullscreen:byId('dartsFullscreenBtn'),
     meta:selectedMeta(),
     autoNext:autoNextEnabled(),
-    fullscreenActive:document.fullscreenElement===byId('dartsGameCard')
+    fullscreenActive:Boolean(globalThis.BaselineRecreationFullscreen?.isActive(byId('dartsGameCard')))
   });
 }
 function renderSelectedGame() {

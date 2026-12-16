@@ -23,7 +23,7 @@ import { createBasecampScene } from '../../basecamp/js/basecamp-scene.js?v=REALM
 import { createNinjaTrainingScene } from '../../ninja-training/js/ninja-training-scene.js?v=REALM_CANONICAL_COMPLETE_20261018_1';
 import { createWorkshopScene } from '../../workshop/js/workshop-scene.js?v=REALM_BASECAMP_FUNCTIONAL_20261018_2';
 import { RealmWorkshopService } from '../../workshop/js/workshop-service.js?v=REALM_CANONICAL_COMPLETE_20261018_1';
-import { createNinjaTrainingRuntime } from '../../ninja-training/js/ninja-training-runtime.js?v=JIGSAW_PASSIVE_LINK_20261018_1';
+import { createNinjaTrainingRuntime } from '../../ninja-training/js/ninja-training-runtime.js?v=RECREATION_AUDIT_20261216_1';
 
 const BUILD = 'REALM_CANONICAL_COMPLETE_20261018_1';
 const STAGE_ONE_READY_BUILD = BUILD;
@@ -293,8 +293,8 @@ function syncRealmViewportState() {
   if (!frame) return;
   const portrait = (globalThis.innerHeight || 0) > (globalThis.innerWidth || 0);
   frame.setAttribute('data-realm-orientation', active ? (portrait ? 'portrait-blocked' : 'landscape-ready') : 'desktop-ready');
-  if (active && portrait && document.fullscreenElement && document.exitFullscreen) {
-    document.exitFullscreen().catch(() => {});
+  if (active && portrait && globalThis.BaselineRecreationFullscreen?.isActive(frame)) {
+    globalThis.BaselineRecreationFullscreen.exitWithin(frame);
   }
 }
 
@@ -412,6 +412,13 @@ function configure(dependencies) {
     }
     throw error;
   });
+  const ensureTrainingRuntime = () => {
+    if (!activeProfile()) return;
+    runtime.render();
+    runtime.startLoop();
+  };
+  if (globalThis.BASELINE_RECREATION_CORE_READY) ensureTrainingRuntime();
+  else globalThis.addEventListener('baseline:recreation:core-ready',ensureTrainingRuntime,{once:true});
   bindRealmInputs({ runtime, inputManager, eventBus, sceneRouter });
   inputManager.registerControllerProvider(gamepadProvider);
   inputManager.start();

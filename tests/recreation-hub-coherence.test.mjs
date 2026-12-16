@@ -55,7 +55,7 @@ test('Block Grid tiers match the core Games tier contract, and Skills contains n
 });
 
 test('A single late-loaded stylesheet owns card geometry, palette, type and progress layout',()=>{
-  assert.match(html,/recreation-hub-coherence\.css\?v=RECREATION_HUB_COHERENCE_20261116_1/);
+  assert.match(html,/recreation-hub-coherence\.css\?v=RECREATION_AUDIT_20261216_1/);
   assert.match(css,/#gamesList,#puzzlesList,#jigsawsList,#conceptsList/);
   assert.match(css,/font-family:var\(--font\)!important/);
   assert.match(css,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);

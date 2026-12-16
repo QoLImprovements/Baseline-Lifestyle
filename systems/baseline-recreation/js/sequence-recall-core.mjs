@@ -1,7 +1,7 @@
 import {
   awardXp, clone, createGameExtensionShell, escapeHtml,
   loadStoredProfile, saveStoredProfile, xpNeededForLevel
-} from './game-extension-support.mjs?v=SEQUENCE_COHERENT_GAMES_20261112_1';
+} from './game-extension-support.mjs?v=RECREATION_AUDIT_20261216_1';
 
 export const SEQUENCE_TIERS = Object.freeze([
   {id:'starter',name:'Starter',unlockLevel:1,length:3,grid:4,moveCount:4,pace:950,xp:24,bank:9},
@@ -10,16 +10,16 @@ export const SEQUENCE_TIERS = Object.freeze([
   {id:'citadel',name:'Citadel',unlockLevel:16,length:9,grid:5,moveCount:10,pace:580,xp:78,bank:34}
 ]);
 export const COMBAT_MOVES = Object.freeze([
-  {id:'jab',name:'Jab',symbol:'🥊'},
-  {id:'cross',name:'Cross',symbol:'🥊'},
+  {id:'jab',name:'Jab',symbol:'→'},
+  {id:'cross',name:'Cross',symbol:'⤴'},
   {id:'hook',name:'Hook',symbol:'↪'},
-  {id:'block',name:'Block',symbol:'🛡️'},
+  {id:'block',name:'Block',symbol:'⊣'},
   {id:'uppercut',name:'Uppercut',symbol:'↗'},
   {id:'slip',name:'Slip',symbol:'↙'},
-  {id:'front-kick',name:'Front kick',symbol:'🦶'},
-  {id:'round-kick',name:'Round kick',symbol:'🦶'},
+  {id:'front-kick',name:'Front kick',symbol:'↑'},
+  {id:'round-kick',name:'Round kick',symbol:'⤵'},
   {id:'step',name:'Step',symbol:'👣'},
-  {id:'guard',name:'Guard',symbol:'🛡️'}
+  {id:'guard',name:'Guard',symbol:'◇'}
 ]);
 export const SEQUENCE_SKILLS = Object.freeze([
   {id:'focus',name:'Focus',max:5,unlockLevel:1,description:'+8% XP for each successful sequence per skill level.'},
@@ -125,6 +125,8 @@ export function mountSequenceGame(config){
     return kind==='path'?makePath(t.grid,settings.length):makeCombat(COMBAT_MOVES.slice(0,t.moveCount).map(move=>move.id),t.length);
   }
   function start(){
+    if(tab!=='game'){round=null;showTab('game');}
+    if(globalThis.BaselineRecreationFullscreen?.isActive(fullscreenTarget()))globalThis.BaselineFullscreenTabs?.setView?.(app,'game');
     cancelPreview();
     const t=tier();
     const settings=kind==='path'?pathRecallChallenge(t,profile.streak):{length:t.length,paceMs:t.pace};
@@ -137,6 +139,7 @@ export function mountSequenceGame(config){
   function preview(){
     if(!round)return;
     cancelPreview();
+    if(document.hidden)return;
     const token=previewToken;
     const t=tierById(round.startedTier),pace=round.paceMs||t.pace;
     round.phase='preview';round.index=0;round.lit=null;round.wrong=null;
@@ -230,7 +233,8 @@ export function mountSequenceGame(config){
   }
   function showTab(next){
     if(!['game','round','skills','tiers','progress'].includes(next))return;
-    if(next!=='game')exitPseudoFullscreen();
+    if(next!=='game'){exitPseudoFullscreen();if(round?.phase==='preview'){cancelPreview();round.lit=null;message='Demonstration paused. Return to Game to watch it again.';}}
+    const resume=tab!=='game'&&next==='game'&&round?.phase==='preview';
     tab=next;
     const panel=document.getElementById(panelId);
     if(!panel)return;
@@ -239,35 +243,42 @@ export function mountSequenceGame(config){
       btn.setAttribute('aria-selected',String(btn.dataset.sequenceTab===tab));
     });
     panel.querySelectorAll('[data-sequence-view]').forEach(node=>{node.hidden=node.dataset.sequenceView!==tab;});
+    if(resume) preview();
   }
   function fullscreenTarget(){return $('[data-sequence-view="game"]');}
   function exitPseudoFullscreen(){
-    const target=fullscreenTarget();
-    if(target?.classList.contains('recreation-mobile-pseudo-fullscreen')){
-      target.classList.remove('recreation-mobile-pseudo-fullscreen');
-      document.body.classList.remove('recreation-mobile-pseudo-fullscreen-active');
-    }
+    globalThis.BaselineRecreationFullscreen?.exitWithin(fullscreenTarget());
+  }
+  function syncFullscreen(){
+    const btn=$('[data-sequence-fullscreen]'),active=globalThis.BaselineRecreationFullscreen?.isActive(fullscreenTarget());
+    if(btn){const label=active?'Exit full screen':'Full screen';btn.setAttribute('aria-pressed',String(Boolean(active)));btn.setAttribute('aria-label',label);btn.title=label+' · Alt+F';}
   }
   function toggleFullscreen(){
-    const target=fullscreenTarget();
-    if(!target)return;
-    if(target.classList.contains('recreation-mobile-pseudo-fullscreen')){exitPseudoFullscreen();return;}
-    if(document.fullscreenElement){
-      if(document.fullscreenElement===target) document.exitFullscreen?.().catch(()=>{});
-      return; // Fullscreen belongs to this exact game window, never the page.
-    }
-    const touch=window.matchMedia?.('(max-width:820px), (hover:none) and (pointer:coarse)').matches;
-    if(touch||!document.fullscreenEnabled||!target.requestFullscreen){
-      target.classList.add('recreation-mobile-pseudo-fullscreen');
-      document.body.classList.add('recreation-mobile-pseudo-fullscreen-active');
-      return;
-    }
-    target.requestFullscreen().catch(()=>{target.classList.add('recreation-mobile-pseudo-fullscreen');document.body.classList.add('recreation-mobile-pseudo-fullscreen-active');});
+    globalThis.BaselineRecreationFullscreen?.toggle(fullscreenTarget());
+  }
+  // Original movement pictograms: each cue has a recognisable body silhouette
+  // and direction, rather than reusing the same platform emoji.
+  const poses={
+    jab:{arms:'M24 20L36 20 44 16M24 20L17 26 20 17',legs:'M25 34L15 49 8 49M25 34L36 49 43 49'},
+    cross:{arms:'M24 20L15 23 7 15M24 20L32 28 30 17',legs:'M25 34L14 48 8 48M25 34L36 48 42 46'},
+    hook:{arms:'M24 20L37 24 40 11 31 10M24 20L16 26 18 17',legs:'M25 34L15 49 8 49M25 34L35 47 43 49'},
+    block:{arms:'M24 20L13 20 13 6M24 20L35 20 35 6',legs:'M25 34L13 48 7 48M25 34L37 48 44 48'},
+    uppercut:{arms:'M24 20L35 25 35 10M24 20L16 26 20 17',legs:'M25 34L14 48 8 48M25 34L34 48 41 48'},
+    slip:{head:'18 10',torso:'M19 17L27 34',arms:'M21 20L13 25 14 15M22 20L30 25 29 15',legs:'M27 34L15 48 8 48M27 34L39 48 45 48'},
+    'front-kick':{arms:'M24 20L17 25 19 17M24 20L33 25 31 17',legs:'M25 34L20 49 13 49M25 34L38 32 46 22'},
+    'round-kick':{arms:'M24 20L11 25M24 20L35 16 41 20',legs:'M25 34L21 49 14 49M25 34L38 26 48 30'},
+    step:{arms:'M24 20L16 26 18 18M24 20L33 24 31 17',legs:'M25 34L7 43 3 43M25 34L37 49 44 49'},
+    guard:{arms:'M24 20L15 26 21 12M24 20L34 26 28 12',legs:'M25 34L16 49 9 49M25 34L34 49 41 49'}
+  };
+  function movementCueMarkup(move){
+    const pose=poses[move.id];if(!pose)return escapeHtml(move.symbol);
+    const [x,y]=(pose.head||'24 10').split(' ');
+    return '<svg class="sequence-movement-icon" aria-hidden="true" viewBox="0 0 52 56" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="'+x+'" cy="'+y+'" r="5" fill="currentColor" stroke="none"/><path d="'+(pose.torso||'M24 18L25 34')+'"/><path d="'+pose.arms+'"/><path d="'+pose.legs+'"/></svg>';
   }
   function moveButton(move,active){
     const lit=round?.lit===move.id;
     const wrong=round?.phase==='finished'&&round.wrong===move.id;
-    return '<button type="button" class="sequence-move'+(lit?' is-lit':'')+(wrong?' is-wrong':'')+'" data-sequence-choice="'+escapeHtml(move.id)+'" '+(!active?'disabled':'')+' aria-label="'+escapeHtml(move.name)+'"><span aria-hidden="true">'+escapeHtml(move.symbol)+'</span><strong>'+escapeHtml(move.name)+'</strong></button>';
+    return '<button type="button" class="sequence-move'+(lit?' is-lit':'')+(wrong?' is-wrong':'')+'" data-sequence-choice="'+escapeHtml(move.id)+'" '+(!active?'disabled':'')+' aria-label="'+escapeHtml(move.name)+'"><span aria-hidden="true">'+movementCueMarkup(move)+'</span><strong>'+escapeHtml(move.name)+'</strong></button>';
   }
   function gridHtml(t,active){
     const cells=Array.from({length:t.grid*t.grid},(_,i)=>{
@@ -279,6 +290,7 @@ export function mountSequenceGame(config){
   }
   function renderGame(){
     const el=$('[data-sequence-board]');if(!el)return;
+    const focused=el.contains(document.activeElement)?document.activeElement?.getAttribute('data-sequence-choice'):null;
     const active=round?.phase==='input',t=round?tierById(round.startedTier):tier();
     const nextSettings=kind==='path'?pathRecallChallenge(t,profile.streak):{length:t.length,paceMs:t.pace};
     const totalCues=round?.sequence.length||nextSettings.length;
@@ -295,6 +307,7 @@ export function mountSequenceGame(config){
       (round&&round.phase==='input'&&profile.skills.rehearsal?
       '<button class="action ghost" data-sequence-replay type="button" '+(round.replays?'disabled':'')+'>↻ Replay demonstration'+(round.replays?' (used)':'')+'</button>':'')+
       (round&&round.phase==='finished'?'<p class="inline-note">Use New Game for a new sequence. The Round tab shows the completed demonstration.</p>':'');
+    if(active&&focused!==null)el.querySelector('[data-sequence-choice="'+focused+'"]')?.focus({preventScroll:true});
   }
   function renderSpecificActions(){
     const btn=$('[data-sequence-reverse]');
@@ -305,7 +318,7 @@ export function mountSequenceGame(config){
     btn.textContent=(kind==='path'?'Reverse Trail':'Counter Sequence')+' · '+(profile.level<4?'Unlock Rank 4':profile.reverseEnabled?'ON':'OFF');
   }
   function renderRound(){
-    const el=$('[data-sequence-round]');if(!el)return;
+    const el=$('[data-sequence-view="round"] [data-sequence-round]');if(!el)return;
     if(!round){el.innerHTML='<p class="inline-note">Start a round to see its results here.</p>';return;}
     let content='';
     if(round.phase==='finished'){
@@ -317,7 +330,7 @@ export function mountSequenceGame(config){
       '<p class="inline-note">'+(round.reverse?'Reverse challenge · ':'Standard recall · ')+'Clean Streak Bonus +'+cleanBonusPct(profile.cleanStreak)+'% · Last reward: +'+profile.lastXp+' XP · +'+profile.lastBank+' Bank</p>';
   }
   function renderSkills(){
-    const el=$('[data-sequence-skills]');if(!el)return;
+    const el=$('[data-sequence-view="skills"] [data-sequence-skills]');if(!el)return;
     el.innerHTML='<h3>Skills · '+profile.skillPoints+' points available</h3><div class="sequence-option-list">'+SEQUENCE_SKILLS.map(skill=>{
       const level=profile.skills[skill.id],locked=profile.level<skill.unlockLevel;
       return '<div class="sequence-option"><div><strong>'+escapeHtml(skill.name)+' · '+level+'/'+skill.max+'</strong><p>'+escapeHtml(skill.description)+'</p><span class="inline-note">Unlocks at Rank '+skill.unlockLevel+'</span></div>'+
@@ -325,7 +338,7 @@ export function mountSequenceGame(config){
     }).join('')+'</div>';
   }
   function renderTiers(){
-    const el=$('[data-sequence-tiers]');if(!el)return;
+    const el=$('[data-sequence-view="tiers"] [data-sequence-tiers]');if(!el)return;
     el.innerHTML='<h3>Difficulty tiers</h3><div class="sequence-option-list">'+SEQUENCE_TIERS.map(t=>{
       const locked=t.unlockLevel>profile.level,selected=profile.selectedTier===t.id;
       return '<div class="sequence-option"><div><strong>'+escapeHtml(t.name)+'</strong><p>'+(kind==='path'?(t.length+2)+'–'+(t.length+6)+' steps · '+t.grid+' × '+t.grid+' grid · pace accelerates':t.length+' steps · '+t.moveCount+' movements')+'</p><span class="inline-note">'+(locked?'Unlocks at Rank '+t.unlockLevel:'Unlocked')+'</span></div>'+
@@ -333,7 +346,7 @@ export function mountSequenceGame(config){
     }).join('')+'</div>';
   }
   function renderProgress(){
-    const el=$('[data-sequence-progress]');if(!el)return;
+    const el=$('[data-sequence-view="progress"] [data-sequence-progress]');if(!el)return;
     const items=[['Player Rank',profile.level],['XP',profile.xp+' / '+xpNeededForLevel(profile.level)],['Bank',profile.bank],['Rounds played',profile.roundsPlayed],['Rounds completed',profile.roundsWon],['Clean streak',profile.cleanStreak],['Clean Streak Bonus','+'+cleanBonusPct(profile.cleanStreak)+'%'],['Reverse challenge clears',profile.reverseClears],['Best streak',profile.bestStreak],['Current streak',profile.streak],['Longest sequence',profile.bestLength],['Correct inputs',profile.totalCorrect],['Incorrect inputs',profile.totalMistakes]];
     el.innerHTML='<h3>Progress</h3><div class="sequence-stats">'+items.map(([label,value])=>'<div><span>'+escapeHtml(label)+'</span><strong>'+escapeHtml(value)+'</strong></div>').join('')+'</div>';
   }
@@ -384,14 +397,14 @@ export function mountSequenceGame(config){
       '<button class="action ghost start-new-game-toggle game-control-icon game-shell-action game-shell-action--icon" data-sequence-start type="button" title="New Game · Alt+N" aria-label="New Game"><span aria-hidden="true">＋</span><span class="sr-only">New Game</span></button>'+
       '<button class="action ghost auto-next-toggle game-control-icon" data-auto-next-toggle="'+app+'" aria-pressed="false" type="button" aria-label="Auto New Game off" title="Auto New Game · Alt+A"><span aria-hidden="true">A</span><span class="sr-only">Auto New Game</span></button>'+
       '<button class="action ghost game-fullscreen-toggle game-shell-action game-shell-action--icon" data-sequence-fullscreen type="button" title="Full screen · Alt+F" aria-label="Full screen"><svg class="game-shell-action__svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"></path></svg><span class="sr-only">Full screen</span></button></div></section>'+
-      '<section class="card game-card recreation-round-panel" data-sequence-view="round" hidden><div data-sequence-round></div></section>'+
-      '<section class="card game-card" data-sequence-view="skills" hidden><div data-sequence-skills></div></section>'+
-      '<section class="card game-card" data-sequence-view="tiers" hidden><div data-sequence-tiers></div></section>'+
-      '<section class="card game-card" data-sequence-view="progress" hidden><div data-sequence-progress></div></section></div></div></section>';
+      '<section class="card game-card recreation-round-panel" id="'+panelId.replace(/Panel$/,'')+'RoundCard" data-sequence-view="round" hidden><div data-sequence-round></div></section>'+
+      '<section class="card game-card" id="'+panelId.replace(/Panel$/,'')+'SkillsCard" data-sequence-view="skills" hidden><div data-sequence-skills></div></section>'+
+      '<section class="card game-card" id="'+panelId.replace(/Panel$/,'')+'TiersCard" data-sequence-view="tiers" hidden><div data-sequence-tiers></div></section>'+
+      '<section class="card game-card" id="'+panelId.replace(/Panel$/,'')+'ProgressCard" data-sequence-view="progress" hidden><div data-sequence-progress></div></section></div></div></section>';
   }
   const shell=createGameExtensionShell({
     id,panelId,name,order:config.order,art:config.art,note,benefit,
-    styleUrl:'/systems/baseline-recreation/css/sequence-games.css?v=RECREATION_COHERENT_DOCK_20261114_1',
+    styleUrl:'/systems/baseline-recreation/css/sequence-games.css?v=RECREATION_AUDIT_20261216_1',
     progressText,panelHtml,
     onOpen:()=>{globalThis.BaselineGamesMusic?.selectGame?.(id);render();},
     onClose:()=>{try{globalThis.BaselineGamesAutoNext?.clear?.(app);}catch(_){}exitPseudoFullscreen();cancelPreview();if(round&&round.phase==='preview'){round=null;message='Start a new round when ready.';}globalThis.BaselineGamesMusic?.selectGame?.('');}
@@ -402,6 +415,27 @@ export function mountSequenceGame(config){
     shell.init();render();
     try{globalThis.BaselineGamesAutoNext?.sync?.();}catch(_){}
     document.addEventListener('click',handleClick);
+    let fullscreenPreviewPaused=false;
+    function syncFullscreenPreview(){
+      syncFullscreen();
+      if(round?.phase!=='preview'||tab!=='game')return;
+      const target=fullscreenTarget();
+      if(globalThis.BaselineRecreationFullscreen?.isActive(target)&&target.getAttribute('data-fullscreen-window-view')!=='game'){
+        if(!fullscreenPreviewPaused){fullscreenPreviewPaused=true;cancelPreview();round.lit=null;message='Demonstration paused. Return to Game to watch it again.';render();}
+      }else if(fullscreenPreviewPaused){
+        fullscreenPreviewPaused=false;if(!document.hidden)preview();
+      }
+    }
+    document.addEventListener('fullscreenchange',syncFullscreenPreview);
+    document.addEventListener('baseline:fullscreen-window-view',event=>{if(event.detail?.id===app)syncFullscreenPreview();});
+    document.addEventListener('keydown',event=>{
+      const choice=event.target.closest?.('[data-sequence-choice]');
+      if(kind!=='path'||!choice?.closest('#'+panelId)||round?.phase!=='input'||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key))return;
+      const size=tierById(round.startedTier).grid,idx=Number(choice.dataset.sequenceChoice);
+      const row=Math.floor(idx/size),col=idx%size;
+      const next=event.key==='ArrowUp'?Math.max(0,row-1)*size+col:event.key==='ArrowDown'?Math.min(size-1,row+1)*size+col:event.key==='ArrowLeft'?row*size+Math.max(0,col-1):row*size+Math.min(size-1,col+1);
+      event.preventDefault();$('[data-sequence-choice="'+next+'"]')?.focus({preventScroll:true});
+    });
     document.addEventListener('keydown',event=>{
       const panel=document.getElementById(panelId);
       if(event.defaultPrevented || !panel || panel.hidden || !panel.classList.contains('is-active')
@@ -413,6 +447,11 @@ export function mountSequenceGame(config){
     });
     document.addEventListener('keydown',event=>{
       if(event.key==='Escape'&&fullscreenTarget()?.classList.contains('recreation-mobile-pseudo-fullscreen'))exitPseudoFullscreen();
+    });
+    document.addEventListener('visibilitychange',()=>{
+      if(tab!=='game'||round?.phase!=='preview'||!document.getElementById(panelId)?.classList.contains('is-active'))return;
+      if(document.hidden){cancelPreview();round.lit=null;message='Demonstration paused. It will restart when you return.';render();}
+      else if(!fullscreenPreviewPaused)preview();
     });
     document.addEventListener('baseline:game-storage',event=>{
       if(event.detail?.sequenceGame)return;

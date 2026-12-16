@@ -3,13 +3,14 @@
 
   var MIX_VERSION = 8;
   var DEFAULTS = { enabled:false, volume:0.58 };
-  var MUSIC_GAMES = ['pairs','detectword','make24','trackcoin','ruleshift','path-recall','combat-sequence','block-grid','colour-sort','jigsaw','crossnumber','ninja'];
+  var MUSIC_GAMES = ['pairs','detectword','make24','trackcoin','ruleshift','path-recall','combat-sequence','block-grid','colour-sort','jigsaw','crossnumber','ninja','darts-focused','badminton-focused'];
   var ctx = null;
   var master = null;
   var normalizedOutput = null;
   var compressor = null;
   var finalOutput = null;
   var activeGame = '';
+  var selectionGeneration=0;
   var timer = 0;
   var nextBarTime = 0;
   var barIndex = 0;
@@ -247,6 +248,18 @@
   };
   MODERN_PHRASE_FORMS['path-recall']=[0,1,0,2,3,1,3];
   MODERN_PHRASE_FORMS['combat-sequence']=[0,2,1,3,2,0,3];
+  // Longer original arrangements, with separate moods for concentration and recall.
+  TRACKS['darts-focused']={bpm:88,bars:48,lead:'mallet',chords:[[45,52,60],[48,55,62],[53,57,64],[50,57,65]],beats:[0,1.5,2.25,3.5],phrases:[[69,64,67,72],[72,67,64,62],[65,69,76,72],[74,69,65,64]],bassBeats:[0,2.75],kickBeats:[],pad:.008,leadLevel:.009};
+  TRACKS['badminton-focused']={bpm:108,bars:48,lead:'flute',chords:[[55,62,69],[52,59,67],[48,55,64],[50,57,66]],beats:[0,.75,1.75,2.5,3.25],phrases:[[74,79,76,71,74],[71,76,74,67,69],[72,67,69,76,72],[74,69,66,71,74]],bassBeats:[0,2],kickBeats:[0,2.75],pad:.005,leadLevel:.01};
+  MODERN_PHRASE_FORMS['darts-focused']=[0,2,1,3,2,1,0];
+  MODERN_PHRASE_FORMS['badminton-focused']=[0,1,3,2,0,3,1];
+  var ADDITIONAL_TRACKS={
+    'path-recall':{bpm:82,bars:48,lead:'bell',chords:[[48,55,62],[50,57,65],[53,60,67],[55,62,69]],beats:[0,1.5,3],phrases:[[72,67,74],[69,65,77],[72,77,79],[74,69,67]],bassBeats:[0],kickBeats:[],pad:.009,leadLevel:.009,legato:true},
+    'combat-sequence':{bpm:104,bars:48,lead:'mallet',chords:[[45,52,57],[48,55,60],[50,57,65],[43,50,55]],beats:[0,.5,1.75,2.75,3.5],phrases:[[69,76,72,67,69],[72,67,76,74,72],[77,74,69,65,67],[67,74,70,69,67]],bassBeats:[0,2],kickBeats:[0,2.75],pad:.005,leadLevel:.009},
+    'ninja':{bpm:96,bars:56,lead:'flute',chords:[[45,52,60],[43,50,59],[48,55,64],[50,57,65]],beats:[0,1,2.5,3.25],phrases:[[69,72,76,74],[67,71,74,79],[72,76,79,76],[74,77,69,72]],bassBeats:[0,2.5],kickBeats:[0],pad:.008,leadLevel:.009},
+    'darts-focused':{bpm:76,bars:48,lead:'pluck',chords:[[53,60,65],[50,57,62],[55,62,67],[48,55,64]],beats:[0,1.75,3],phrases:[[65,72,69],[69,74,65],[67,74,71],[64,67,72]],bassBeats:[0],kickBeats:[],pad:.008,leadLevel:.009},
+    'badminton-focused':{bpm:116,bars:48,lead:'pluck',chords:[[50,57,62],[55,62,67],[52,59,64],[57,64,69]],beats:[0,.5,1.5,2.75,3.5],phrases:[[74,78,69,76,74],[79,74,71,76,79],[76,71,67,74,76],[81,76,73,69,74]],bassBeats:[0,1.5,3],kickBeats:[0,2.5],pad:.005,leadLevel:.009}
+  };
   var PLAYLISTS = Object.create(null);
   MUSIC_GAMES.forEach(function(game){
     var playlist=[];
@@ -262,6 +275,7 @@
       game:game, family:'modern', form:MODERN_PHRASE_FORMS[game],
       score:TRACKS[game]
     });
+    if(ADDITIONAL_TRACKS[game])playlist.push({id:game+'-dec16-original',game:game,family:'modern',form:[0,2,1,3,1,2,0],score:ADDITIONAL_TRACKS[game]});
     PLAYLISTS[game]=playlist;
   });
   var activeSongIndex = 0;
@@ -408,7 +422,8 @@
     var c = ensureContext();
     if(!c) return;
     if(c.state === 'suspended'){
-      c.resume().then(function(){ unlocked=true; restartScheduler(false); }).catch(function(){});
+      var generation=selectionGeneration;
+      c.resume().then(function(){ if(generation!==selectionGeneration||!settings.enabled)return;unlocked=true; restartScheduler(false); }).catch(function(){});
       return;
     }
     unlocked = true;
@@ -455,6 +470,9 @@
   function selectGame(gameId){
     var id = MUSIC_GAMES.indexOf(gameId) >= 0 ? gameId : '';
     if(id === activeGame) return;
+    selectionGeneration++;
+    if(timer){clearTimeout(timer);timer=0;}
+    stopLiveNodes();
     activeGame = id;
     barIndex = 0;
     activeSongIndex=0;
@@ -591,7 +609,24 @@
     return btn;
   }
   function injectSettingsButtons(){
-    var roots = ['pairsGameCard','wordGameCard','make24GameCard','trackCoinGamePanel','ruleShiftGameCard','pathRecallGameCard','combatSequenceGameCard','blockGridGameCard','colourSortGameCard','crossnumberGamePanel'];
+    // Sports use their own round actions, with the same visual dock and music authority.
+    ['darts','badminton'].forEach(function(sport){
+      var root=document.getElementById(sport+'GameCard');
+      if(!root)return;
+      var dock=root.querySelector('.focused-game-dock');
+      if(!dock){
+        dock=document.createElement('div');dock.className='focused-game-dock game-window-actions game-common-actions recreation-unified-controls';
+        dock.innerHTML='<button class="action ghost start-new-game-toggle game-shell-action game-shell-action--icon" type="button" data-focused-new="'+sport+'" aria-label="New Game" title="New Game · Alt+N"><span aria-hidden="true">＋</span><span class="sr-only">New Game</span></button>';
+        root.appendChild(dock);
+      }
+      ['AutoNextBtn','FullscreenBtn'].forEach(function(suffix){
+        var control=document.getElementById(sport+suffix);
+        if(!control)return;
+        control.classList.add('game-shell-action','game-shell-action--icon',suffix==='AutoNextBtn'?'focused-auto-icon':'focused-fullscreen-icon');
+        if(control.parentElement!==dock)dock.appendChild(control);
+      });
+    });
+    var roots = ['dartsGameCard','badmintonGameCard','pairsGameCard','wordGameCard','make24GameCard','trackCoinGamePanel','ruleShiftGameCard','pathRecallGameCard','combatSequenceGameCard','blockGridGameCard','colourSortGameCard','crossnumberGamePanel'];
     roots.forEach(function(id){
       var root = document.getElementById(id);
       if(!root) return;
@@ -659,7 +694,7 @@
     if(!panel) return;
     // Browser fullscreen hides document.body overlays behind the fullscreen element.
     // Place the actual settings overlay inside that element until it closes.
-    var fullscreenHost = document.fullscreenElement;
+    var fullscreenHost = window.BaselineRecreationFullscreen?.active()||document.fullscreenElement;
     if(fullscreenHost && panel.parentElement !== fullscreenHost) fullscreenHost.appendChild(panel);
     else if(!fullscreenHost && panel.parentElement !== document.body) document.body.appendChild(panel);
     panel.hidden = false;
@@ -680,7 +715,7 @@
   document.addEventListener('fullscreenchange', function(){
     var panel=document.getElementById('gamesMusicSettingsPanel');
     if(!panel) return;
-    var host=document.fullscreenElement;
+    var host=window.BaselineRecreationFullscreen?.active()||document.fullscreenElement;
     if(!panel.hidden && host && panel.parentElement!==host) host.appendChild(panel);
     else if(!host && panel.parentElement!==document.body) document.body.appendChild(panel);
   });
@@ -724,7 +759,8 @@
     if(key === 's'){
       if(activeGame === 'jigsaw') return;
       event.preventDefault();
-      var trigger=document.querySelector('[data-games-settings]');
+      var activeRoot=document.fullscreenElement||document.querySelector('.game-panel.is-active');
+      var trigger=activeRoot?.querySelector('[data-games-settings]');
       openSettings(trigger || null);
     }
   });

@@ -2,7 +2,7 @@
 // Presentation is owned by ninja-training-scene.js and ninja-training.css.
 
 export function createNinjaTrainingRuntime(dependencies) {
-  const { profiles, refs, q, qsa, clamp, sum, formatInt, formatCompact, escapeHtml, hotkeyActionLabel, cleanWinBonusPct, xpNeededForLevel, applyLevelCurve, scheduleSave, renderAll, renderHubSummary, renderGamesList, syncHashState, isMobileGameViewport, profileOrDefault } = dependencies;
+  const { profiles, refs, q, qsa, clamp, sum, formatInt, formatCompact, escapeHtml, hotkeyActionLabel, cleanWinBonusPct, xpNeededForLevel, applyLevelCurve, scheduleSave, renderAll, renderSystemSummary:renderHubSummary, renderGamesList, syncHashState, isMobileGameViewport, profileOrDefault } = dependencies;
 
 
   const NINJA_UPGRADES = [
@@ -64,7 +64,7 @@ export function createNinjaTrainingRuntime(dependencies) {
 
   function syncRealmFullscreenControls(){
     const frame = document.getElementById('realmSceneFrame');
-    const active = !!(frame && document.fullscreenElement === frame);
+    const active = Boolean(frame && (globalThis.BaselineRecreationFullscreen?.isActive(frame)||document.fullscreenElement===frame));
     qsa('[data-game-fullscreen="ninja"], #realmFullscreenBtn, #realmFullscreenToolbarBtn').forEach(function(btn){
       btn.setAttribute('aria-pressed', String(active));
       btn.classList.toggle('is-active', active);
@@ -766,6 +766,7 @@ function setRealmView(view){
   if(realmView === 'workshop') realmDrawerOpen = false;
   if(realmView !== 'basecamp') document.getElementById('realmPanelDrawer')?.removeAttribute('data-basecamp-service');
   renderRealmChrome();
+  if(realmView==='training'&&profiles.ninja)renderNinja();
 }
 
 function setRealmDrawerTab(tab){
@@ -804,6 +805,8 @@ function setRealmSurfaceState(element, active){
 }
 
 function renderRealmChrome(){
+  // Lazy external scenes own their entire surface until their explicit exit.
+  if(document.documentElement.hasAttribute('data-baseline-realm-external-scene'))return;
   const frame = document.getElementById('realmSceneFrame');
   const drawer = document.getElementById('realmPanelDrawer');
   const menuBtn = document.getElementById('realmMenuBtn');
@@ -879,15 +882,10 @@ function showNinjaOfflineToast(message){
 
   function toggleRealmFullscreen(){
     const frame = document.getElementById('realmSceneFrame') || document.getElementById('realmWindow');
-    if(!frame || !document.fullscreenEnabled || typeof frame.requestFullscreen !== 'function') return;
-    if(document.fullscreenElement){
-      document.exitFullscreen().catch(function(){});
-    }else{
-      frame.requestFullscreen().then(function(){
-        try{ frame.focus({ preventScroll:true }); }catch(_error){}
-        syncRealmFullscreenControls();
-      }).catch(function(){});
-    }
+    if(!frame)return;
+    if(frame.getAttribute('data-realm-orientation')==='portrait-blocked')return;
+    globalThis.BaselineRecreationFullscreen?.toggle(frame);
+
   }
 
   function renderNinja(){

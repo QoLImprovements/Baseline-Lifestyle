@@ -254,3 +254,44 @@ body[data-app="recreation"] .coherent-progress-section-label{
     grid-template-columns:1fr!important;
   }
 }
+
+/* Focused sports keep the common control positions without changing drill layout. */
+html body[data-app="recreation"] :is(#dartsGameCard,#badmintonGameCard) .focused-game-dock{
+  display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px 44px!important;
+  grid-template-rows:44px 44px!important;gap:7px!important;width:100%!important;
+  margin:12px 0 0!important;padding:0!important;border:0!important;background:none!important;
+  box-shadow:none!important;align-items:stretch!important;
+}
+html body[data-app="recreation"] .focused-game-dock > .action{
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  padding:0!important;display:grid!important;place-items:center!important;justify-self:stretch!important;
+}
+html body[data-app="recreation"] .focused-game-dock > .start-new-game-toggle{grid-column:1!important;grid-row:1!important}
+html body[data-app="recreation"] .focused-game-dock > .focused-auto-icon{grid-column:1!important;grid-row:2!important;font-size:0!important}
+html body[data-app="recreation"] .focused-game-dock > .focused-auto-icon::before{content:"A";font-size:19px;font-weight:750}
+html body[data-app="recreation"] .focused-game-dock > .games-settings-trigger{grid-column:4!important;grid-row:1!important}
+html body[data-app="recreation"] .focused-game-dock > .games-music-quick-toggle{grid-column:3!important;grid-row:2!important}
+html body[data-app="recreation"] .focused-game-dock > .focused-fullscreen-icon{grid-column:4!important;grid-row:2!important;font-size:0!important}
+html body[data-app="recreation"] .focused-game-dock > .focused-fullscreen-icon::before{
+ content:"";display:block;width:23px;height:23px;background:currentColor;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+html body[data-app="recreation"] :is(#dartsGameCard,#badmintonGameCard):is(:fullscreen,.recreation-mobile-pseudo-fullscreen){
+ overflow-y:auto!important;overflow-x:hidden!important;max-height:100dvh!important;
+ background:var(--recreation-panel,var(--recreation-burgundy))!important;
+}
+html body[data-app="recreation"] :is(#dartsGameCard,#badmintonGameCard):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .focused-game-dock{
+ position:sticky!important;bottom:0!important;z-index:3!important;
+ background:var(--recreation-panel,var(--recreation-burgundy))!important;padding-block:5px!important;
+}
+html body[data-app="recreation"] :is(#dartsGameCard,#badmintonGameCard):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .game-play-surface{min-height:0!important;flex:1 0 auto}
+html body[data-app="recreation"] .focused-game-dock::before,html body[data-app="recreation"] .focused-game-dock::after{content:none!important}
+html body[data-app="recreation"] .game-play-root:fullscreen{overscroll-behavior:contain}
+
+/* Realm retains its scene composition; the fallback fills the same viewport as native fullscreen. */
+html body[data-app="recreation"] #ninjaPanel #realmSceneFrame.recreation-mobile-pseudo-fullscreen{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+ max-width:none!important;max-height:none!important;aspect-ratio:auto!important;
+ z-index:2147483000!important;margin:0!important;border-radius:0!important;overflow:hidden!important;
+}
+html body[data-app="recreation"] #ninjaPanel #realmSceneFrame.is-exploration-jrpg #realmBasecampBtn{display:none!important}

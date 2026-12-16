@@ -6,15 +6,15 @@
   const games = Object.freeze([
     Object.freeze({
       id:'pairs', runtimeId:'pairs', route:'pairs', profileApp:'pairs', core:true, group:'core', name:'Pairs',
-      overview:overview({ order:3, group:'Core Games', art:'/systems/baseline-recreation/games/overview-art/pairs.svg?v=RECREATION_ICON_CLEANUP_20261114_1', note:'Memory matching with tiered boards, skill gating, and account-bound Bank rewards.', brainBenefit:'Visual memory, pattern recall, short-term memory, and calm concentration.' })
+      overview:overview({ order:3, group:'Core Games', art:'/systems/baseline-recreation/games/overview-art/pairs.svg?v=RECREATION_ICON_CLEANUP_20261114_1', note:'Match hidden pairs from memory across increasingly challenging boards.', brainBenefit:'Visual memory, pattern recall, short-term memory, and calm concentration.' })
     }),
     Object.freeze({
       id:'detect-the-word', runtimeId:'detectword', route:'detect-the-word', profileApp:'detectword', core:true, group:'core', name:'Detect The Word',
-      overview:overview({ order:1, group:'Core Games', art:'/systems/baseline-recreation/games/overview-art/detect-the-word.svg?v=RECREATION_ICON_CLEANUP_20261114_1', note:'Wordle-style feedback, 3–7 letter tiers, and button or in-game letter keypad submission.', brainBenefit:'Language deduction, spelling, pattern narrowing, and verbal working memory.' })
+      overview:overview({ order:1, group:'Core Games', art:'/systems/baseline-recreation/games/overview-art/detect-the-word.svg?v=RECREATION_ICON_CLEANUP_20261114_1', note:'Deduce hidden words from letter-position feedback across 3–7 letter tiers.', brainBenefit:'Language deduction, spelling, pattern narrowing, and verbal working memory.' })
     }),
     Object.freeze({
       id:'make-the-number', runtimeId:'make24', route:'make-the-number', profileApp:'make24', core:true, group:'core', name:'Make The Number', legacyIds:Object.freeze(['make24']),
-      overview:overview({ order:2, group:'Core Games', art:'/systems/baseline-recreation/games/overview-art/make-the-number.svg?v=RECREATION_ICON_CLEANUP_20261114_1', note:'Variable target-number puzzles with tiered number sets, hints, rerolls, and in-game number/operator keypad input.', brainBenefit:'Number flexibility, working memory, multi-step problem solving, and planning.' })
+      overview:overview({ order:2, group:'Core Games', art:'/systems/baseline-recreation/games/overview-art/make-the-number.svg?v=RECREATION_ICON_CLEANUP_20261114_1', note:'Combine the given numbers and operators to reach a target. Advance through tiers, with hints when needed.', brainBenefit:'Number flexibility, working memory, multi-step problem solving, and planning.' })
     }),
     Object.freeze({
       id:'track-the-coin', runtimeId:'trackcoin', route:'track-the-coin', profileApp:'trackcoin', core:true, group:'core', name:'Track the Coin',
@@ -42,7 +42,7 @@
     }),
     Object.freeze({
       id:'baseline-realm', runtimeId:'ninja', route:'baseline-realm', profileApp:'ninja', core:true, group:'realm', name:'Baseline Realm', legacyIds:Object.freeze(['ninja']),
-      overview:overview({ order:12, group:'Testing', featured:true, art:'/systems/baseline-recreation/games/overview-art/baseline-realm.svg?v=RECREATION_BURGUNDY_ROSE_COPPER_20261022_1', note:'Experimental Basecamp/RPG layer with Ninja Training, exploration, and settlement systems.', brainBenefit:'Long-term planning, reward tracking, routine engagement, and strategic progression.' })
+      overview:overview({ order:12, group:'Testing', featured:true, art:'/systems/baseline-recreation/games/overview-art/baseline-realm.svg?v=RECREATION_BURGUNDY_ROSE_COPPER_20261022_1', note:'Explore the realm, train, craft equipment and develop your Basecamp.', brainBenefit:'Long-term planning, reward tracking, routine engagement, and strategic progression.' })
     }),
     Object.freeze({
       id:'darts-focused', runtimeId:'darts-focused', route:'darts-focused', profileApp:'dartsfocused', core:false, group:'focused', name:'Darts Focused',

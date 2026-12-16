@@ -52,9 +52,7 @@
     1000: Object.freeze({ pieces:1000, cols:25, rows:40, trayPageSize:32 })
   });
   const JIGSAW_XP_REWARDS = Object.freeze({ 50:30, 100:70, 500:400, 1000:900 });
-  const JIGSAW_PROFILE_APPS = Object.freeze([
-    'weightcoherence','unheardsignal','tearswithoutwitness','movedalong','pantherjigsaw','bearjigsaw','foxjigsaw','elephantsjigsaw'
-  ]);
+  const JIGSAW_PROFILE_APPS = Object.freeze((window.BaselinePuzzlesRegistry?.jigsaws || []).map(function(entry){return entry.app;}));
 
   const root = document.getElementById(ROOT_ID);
   if(!root) return;

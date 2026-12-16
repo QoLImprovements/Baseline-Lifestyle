@@ -489,7 +489,7 @@
   function syncFullscreenControl(){
     const button=root.querySelector('[data-crossnumber-action="fullscreen"]');
     if(!button) return;
-    const active=document.fullscreenElement===document.getElementById('crossnumberGamePanel');
+    const active=(window.BaselineRecreationFullscreen?.active()||document.fullscreenElement)===document.getElementById('crossnumberGamePanel');
     button.setAttribute('aria-pressed',String(active));
     button.setAttribute('aria-label',active?'Exit full screen':'Full screen');
     button.title=(active?'Exit full screen':'Full screen')+' · Alt+F';
@@ -500,9 +500,8 @@
   }
   function toggleFullscreen(){
     const gamePanel=document.getElementById('crossnumberGamePanel');
-    if(!gamePanel||!document.fullscreenEnabled) return;
-    if(document.fullscreenElement===gamePanel) document.exitFullscreen?.().catch(function(){});
-    else if(!document.fullscreenElement) gamePanel.requestFullscreen?.().catch(function(){});
+    if(!gamePanel) return;
+    window.BaselineRecreationFullscreen?.toggle(gamePanel);
   }
 
   function restartRound(){
@@ -968,7 +967,7 @@
     const play=refs.board.closest('.crossnumber-play-layout');
     const panel=document.getElementById('crossnumberGamePanel');
     if(!scroll || !play || !panel) return;
-    const full=document.fullscreenElement===panel;
+    const full=(window.BaselineRecreationFullscreen?.active()||document.fullscreenElement)===panel;
     const mobile=window.matchMedia?.('(max-width:820px), (hover:none) and (pointer:coarse)').matches;
 
     // Mobile uses the width-responsive CSS board, never desktop inline sizes.
@@ -985,17 +984,17 @@
     const gap=2;
     const minCell=32;
     const maxCell=44;
-    const minimumBoardHeight=rows*minCell+(rows-1)*gap;
+
 
     if(!full){
-      // A tall equation must expand the windowed game area instead of being
-      // squeezed into the space above the bottom of the browser viewport.
+      // Keep the playable window within the viewport; large boards scroll
+      // independently at the readable minimum cell size.
       const viewportHeight=window.visualViewport?.height||window.innerHeight||800;
       const playTop=Math.max(0,play.getBoundingClientRect().top);
       const commonActions=panel.querySelector('.crossnumber-actions.game-common-actions');
       const footerHeight=Math.max(0,commonActions?.getBoundingClientRect?.().height||0);
       const visibleSpace=Math.max(240,viewportHeight-playTop-footerHeight-28);
-      const playHeight=Math.max(360,minimumBoardHeight+16,visibleSpace);
+      const playHeight=Math.max(360,visibleSpace);
       panel.style.setProperty('--crossnumber-play-height',Math.ceil(playHeight)+'px');
     }else{
       panel.style.removeProperty('--crossnumber-play-height');
@@ -1076,7 +1075,7 @@
 
   function touchDragHost(){
     const panel=document.getElementById('crossnumberGamePanel');
-    return document.fullscreenElement===panel?panel:document.body;
+    return (window.BaselineRecreationFullscreen?.active()||document.fullscreenElement)===panel?panel:document.body;
   }
 
   function createTouchDragGhost(tile,tileId){
@@ -1119,7 +1118,7 @@
     const mobileScroller=refs.bank.closest('.is-mobile-game-root');
     if(mobileScroller) return mobileScroller;
     const panel=document.getElementById('crossnumberGamePanel');
-    return document.fullscreenElement===panel ? panel : document.scrollingElement;
+    return (window.BaselineRecreationFullscreen?.active()||document.fullscreenElement)===panel ? panel : document.scrollingElement;
   }
 
   function touchDragScrollStep(){
