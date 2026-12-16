@@ -398,7 +398,8 @@ test('Food recipes use prescribed quantities, single-ingredient cashews and meth
     const ingredients=[...recipe.matchAll(/<a class="ing-link[^"]*"[^>]*data-ingredient="([^"]+)"/g)].map(m=>m[1]);
     assert.deepEqual([...new Set(ingredients)].sort(),[...entry.ingredients].sort(),entry.slug);
     for(const row of recipe.matchAll(/<li[^>]*>[^\n]*data-ingredient="ing-water"[^\n]*<\/li>/g)){
-      assert.match(row[0].replace(/<[^>]+>/g,''),/\d(?:\d|\.)* g\b/,entry.slug+' water in grams');
+      const unit=entry.id==='r6' ? /\d(?:\d|\.)* ml\b/ : /\d(?:\d|\.)* g\b/;
+      assert.match(row[0].replace(/<[^>]+>/g,''),unit,entry.slug+' water in prescribed units');
       assert.doesNotMatch(row[0],/data-method-grams-min/);
     }
   }
@@ -453,4 +454,18 @@ test('reviewed potato bake uses a lower covered bake and no recipe subcategory',
   assert.match(recipe,/middle shelf where possible and bake for <strong>75–90 minutes<\/strong>/);
   assert.match(recipe,/From about 75 minutes/);
   assert.doesNotMatch(recipe,/180°C fan|200°C conventional|50–60 minutes/);
+});
+
+
+test('reviewed mushroom oat groats preserve standard volumes and weights and combine in the mushroom pan',()=>{
+  const recipe=read('systems/baseline-food-approach/recipes/mushroom-and-rosemary-oat-groats-risotto.html');
+  assert.match(recipe,/data-category="Recipes"/);
+  assert.match(recipe,/625 ml <a[^>]*data-ingredient="ing-water"/);
+  assert.match(recipe,/30 ml <a[^>]*data-ingredient="ing-water"/);
+  assert.match(recipe,/325 g <a[^>]*data-ingredient="ing-mushrooms"/);
+  assert.doesNotMatch(recipe,/data-kitchen-estimate-from-weight/);
+  assert.match(recipe,/Rinse and drain the mushrooms, then weigh and slice them/);
+  assert.match(recipe,/Add the cooked oat groats to the pan with the mushrooms/);
+  assert.match(recipe,/data-method-step="5"[^>]*>2 tsp <a[^>]*data-ingredient="ing-lemon"/);
+  assert.match(recipe,/data-method-unit="ml">15–30 ml/);
 });

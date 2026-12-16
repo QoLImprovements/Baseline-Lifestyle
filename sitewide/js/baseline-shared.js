@@ -4425,10 +4425,14 @@ function buildControls(recipeEl){
 
       function scaleMethodGrams(multiplier){
         qsa('[data-method-grams-min][data-method-grams-max]', recipeEl).forEach(span=>{
-          const min=Number(span.dataset.methodGramsMin)*multiplier;
-          const max=Number(span.dataset.methodGramsMax)*multiplier;
+          const volumeWater=span.dataset.methodUnit === 'ml';
+          const mode=measSelect.value || 'standard';
+          const unit=volumeWater && mode !== 'weight' ? (mode === 'cups' ? 'tbsp' : 'ml') : 'g';
+          const divisor=unit === 'tbsp' ? 15 : 1;
+          const min=Number(span.dataset.methodGramsMin)*multiplier/divisor;
+          const max=Number(span.dataset.methodGramsMax)*multiplier/divisor;
           const fmt=n=>String(Math.round(n*100)/100);
-          if(Number.isFinite(min)&&Number.isFinite(max)) span.textContent=(min===max?fmt(min):fmt(min)+'–'+fmt(max))+' g';
+          if(Number.isFinite(min)&&Number.isFinite(max)) span.textContent=(min===max?fmt(min):fmt(min)+'–'+fmt(max))+' '+unit;
         });
       }
 
