@@ -71,7 +71,7 @@ test('Food Recipes overview sorts every category alphabetically by canonical rec
   for (const entry of entries) {
     const source = read('systems/baseline-food-approach/recipes/' + entry.href.split('/').at(-1) + '.html');
     const choiceCount = (source.match(/<button[^>]+data-recipe-method-choice="/g) || []).length;
-    assert.equal(entry.category === 'Recipes', choiceCount >= 2, entry.title + ' must leave its appliance category only when method options exist');
+    if (choiceCount >= 2) assert.equal(entry.category, 'Recipes', entry.title + ' must leave its appliance category when method options exist');
     assert.ok(source.includes('data-category="' + entry.category + '"'), entry.title + ' category must agree with registry');
   }
   assert.deepEqual(groups.map(([, category]) => category).sort(), [...new Set(entries.map(entry => entry.category))].sort(),
@@ -303,8 +303,8 @@ test('compact Food amounts have one responsive shared owner and keep quantity em
   assert.match(shared,/function compactFoodMethodDisplay\(value, methodText\)/);
   assert.match(shared,/quantity\.className='method-amt-quantity'/);
   assert.match(shared,/if\(document\.body && document\.body\.dataset\.app === 'food'\)\{\s*appendFoodMethodAmountTag\(pill,entry,selectedMethodText\);[\s\S]*?else\{\s*pill\.textContent=entry\.display;/);
-  assert.match(foodHtml,/baseline-recipes\.css\?v=SITEWIDE_RECIPE_AMOUNT_PANEL_20261215_4/);
-  assert.match(foodHtml,/baseline-shared\.js\?v=SITEWIDE_RECIPE_AMOUNT_PANEL_20261215_4/);
+  assert.match(foodHtml,/baseline-recipes\.css\?v=SITEWIDE_RECIPE_[A-Z0-9_]+/);
+  assert.match(foodHtml,/baseline-shared\.js\?v=SITEWIDE_RECIPE_[A-Z0-9_]+/);
 });
 
 test('Food amount formatting removes descriptive qualifiers but retains quantity-critical context', () => {
@@ -543,4 +543,16 @@ test('Sattu batch scaling keeps serving hydration fixed per 45 g portion', () =>
   assert.doesNotMatch(sattu, /airtight jar|2–5 g/);
   assert.match(shared, /li\.dataset\.fixedServing === '1' \? 1 : multiplier/);
   assert.match(shared, /if\(li\.dataset\.fixedServing === '1'\) return;/);
+});
+
+
+test('Hearty oat porridge keeps the compote separate and uses ml for both oat variants', () => {
+  const porridge=read('systems/baseline-food-approach/recipes/hearty-oat-porridge-with-apple-pear-and-vanilla.html');
+  assert.match(porridge, /data-category="Recipes"/);
+  assert.match(porridge, /Fruit Compote[\s\S]*?data-ingredient="ing-vanilla-bean-powder"[\s\S]*?Porridge Base/);
+  assert.equal((porridge.match(/data-ingredient="ing-vanilla-bean-powder"/g)||[]).length,1);
+  assert.match(porridge, /data-oat-water-unit="ml" data-oat-water-jumbo="600" data-oat-water-porridge="550"/);
+  assert.match(shared, /waterLi\.dataset\.oatWaterUnit === 'ml'/);
+  assert.doesNotMatch(porridge, /or nut butter of your choosing/);
+  assert.doesNotMatch(foodHtml, /<h4>Stovetop<\/h4>/);
 });

@@ -4508,8 +4508,9 @@ function buildControls(recipeEl){
           if(amtSpan && Number.isFinite(base) && base > 0){
             amtSpan.dataset.baseMin = String(base);
             amtSpan.dataset.baseMax = String(base);
-            amtSpan.dataset.baseUnit = 'g';
-            amtSpan.dataset.baseDisplay = `${base} g`;
+            const unit = waterLi.dataset.oatWaterUnit === 'ml' ? 'ml' : 'g';
+            amtSpan.dataset.baseUnit = unit;
+            amtSpan.dataset.baseDisplay = `${base} ${unit}`;
           }
         }
 

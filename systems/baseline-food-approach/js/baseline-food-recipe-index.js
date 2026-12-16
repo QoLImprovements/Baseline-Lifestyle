@@ -66,7 +66,7 @@
     "id": "r4",
     "slug": "hearty-oat-porridge-with-apple-pear-and-vanilla",
     "title": "Hearty Oat Porridge with Apple, Pear & Vanilla",
-    "category": "Stovetop",
+    "category": "Recipes",
     "href": "/baseline-food-approach/recipes/hearty-oat-porridge-with-apple-pear-and-vanilla",
     "ingredients": [
       "ing-apple",
