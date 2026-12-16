@@ -293,10 +293,11 @@ test('hotpot uses the existing two-method selector with correct first-use amount
   assert.match(recipe,/data-category="Recipes"/);
 });
 
-test('compact Food amounts have one responsive shared owner and keep quantity emphasis food-specific', () => {
+test('compact Food amounts have one responsive shared owner and share regular typography across recipe systems', () => {
   assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-inject\{[\s\S]*?display:grid;[\s\S]*?grid-template-columns:repeat\(auto-fill,minmax\(min\(100%,max\(11rem,calc\(\(100% - 18px\)\/4\)\)\),1fr\)\);[\s\S]*?background:transparent;/);
-  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt\{[\s\S]*?border:0;[\s\S]*?border-radius:4px;[\s\S]*?background:color-mix[\s\S]*?font-weight:400;[\s\S]*?overflow-wrap:anywhere;/);
-  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-quantity\{\s*font-weight:750;/);
+  assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt\{[\s\S]*?border:0;[\s\S]*?border-radius:4px;[\s\S]*?background:color-mix[\s\S]*?overflow-wrap:anywhere;/);
+  assert.match(recipeCss,/\.recipe-universal-template \.method-amt\{[\s\S]*?font-weight:400;\s*font-size:\.9em;/);
+  assert.match(recipeCss,/\.recipe-universal-template \.method-amt \.method-amt-quantity,\s*\.recipe-universal-template \.method-amt \.method-amt-name\{\s*font-size:inherit;\s*font-weight:inherit;/);
   assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-line\{\s*display:flex;[\s\S]*?justify-content:space-between;/);
   assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-value\{[\s\S]*?text-align:left;/);
   assert.match(recipeCss,/body\[data-app="food"\] \.recipe-universal-template \.method-amt-name\{[\s\S]*?text-align:right;/);
