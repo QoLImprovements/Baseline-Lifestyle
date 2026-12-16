@@ -1006,6 +1006,24 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   padding-top:6px;
   border-top:1px solid color-mix(in srgb,var(--border,rgba(0,0,0,.18)) 58%,transparent);
 }
+/* Keep ingredient list bullets and dividers; align only their contents.
+   A narrow, consistent quantity column leaves all descriptions in one column. */
+.recipe-universal-template .recipe-ingredient-row{
+  display:grid;
+  grid-template-columns:minmax(0,min(7em,34%)) minmax(0,1fr);
+  align-items:baseline;
+  column-gap:.5em;
+  padding-block:2px;
+  min-width:0;
+}
+.recipe-universal-template .recipe-ingredient-quantity,
+.recipe-universal-template .recipe-ingredient-name{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.recipe-universal-template .recipe-ingredient-quantity{
+  font-variant-numeric:tabular-nums;
+}
 /* Shared recipe ingredient emphasis: the linked name is distinct from its
    lower-case condition; method amount tags keep their own display rules. */
 .recipe-universal-template a.ing-link[data-recipe-ingredient-label="1"]{

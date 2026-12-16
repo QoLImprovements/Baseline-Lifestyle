@@ -469,3 +469,14 @@ test('reviewed mushroom oat groats preserve standard volumes and weights and com
   assert.match(recipe,/data-method-step="5"[^>]*>2 tsp <a[^>]*data-ingredient="ing-lemon"/);
   assert.match(recipe,/data-method-unit="ml">15–30 ml/);
 });
+
+
+test('shared recipe presentation aligns ingredient quantities without changing method tags',()=>{
+  assert.match(shared,/function layoutRecipeIngredientRows\(recipeEl\)/);
+  assert.match(shared,/layoutRecipeIngredientRows\(recipeEl\);/);
+  assert.match(shared,/leading\.matches\('\.amt'\)/);
+  assert.match(shared,/leading\.matches\('\.thickness-swap'\)/);
+  assert.match(shared,/li\.classList\.contains\('ing-subhead'\)/);
+  assert.match(shared,/row\.append\(quantity,name\)/);
+  assert.match(recipeCss,/\.recipe-ingredient-row\{\s*display:grid;\s*grid-template-columns:minmax\(0,min\(7em,34%\)\) minmax\(0,1fr\)/);
+});

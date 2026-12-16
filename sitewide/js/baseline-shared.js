@@ -3549,6 +3549,47 @@ function parseViewStateHash(hash){
       recipeEl.dataset.amountsWrapped = '1';
     }
 
+    // Keep the original list item (and its bullet, tooltip, metadata and
+    // quantity spans). Group its contents without changing the text or scaling.
+    function layoutRecipeIngredientRows(recipeEl){
+      const lists=new Set(qsa('ul[data-ingredients-list], ul.ingredients-list',recipeEl));
+      qsa('h2,h3,h4',recipeEl).forEach(heading=>{
+        if(!/^ingredients\b/i.test(heading.textContent.trim())) return;
+        let next=heading.nextElementSibling;
+        while(next && !/^H[234]$/i.test(next.tagName)){
+          if(next.tagName==='UL'){ lists.add(next); break; }
+          next=next.nextElementSibling;
+        }
+      });
+      lists.forEach(list=>{
+        Array.from(list.children).forEach(li=>{
+          if(li.tagName!=='LI' || li.classList.contains('ing-subhead') ||
+              q(':scope > .recipe-ingredient-row',li)) return;
+          const nodes=Array.from(li.childNodes);
+          const first=nodes.findIndex(node=>node.nodeType!==Node.TEXT_NODE || node.textContent.trim());
+          if(first<0) return;
+          let amountEnd=-1;
+          const leading=nodes[first];
+          if(leading.nodeType===Node.ELEMENT_NODE && leading.matches('.amt')){
+            amountEnd=first;
+          }else if(leading.nodeType===Node.ELEMENT_NODE && leading.matches('.thickness-swap')){
+            amountEnd=first;
+            const unit=nodes.slice(first+1).find(node=>node.nodeType!==Node.TEXT_NODE || node.textContent.trim());
+            if(unit && unit.nodeType===Node.ELEMENT_NODE && unit.matches('.thickness-unit')) amountEnd=nodes.indexOf(unit);
+          }
+          const row=document.createElement('span');
+          row.className='recipe-ingredient-row';
+          const quantity=document.createElement('span');
+          quantity.className='recipe-ingredient-quantity';
+          const name=document.createElement('span');
+          name.className='recipe-ingredient-name';
+          nodes.forEach((node,index)=>(index<=amountEnd ? quantity : name).appendChild(node));
+          row.append(quantity,name);
+          li.appendChild(row);
+        });
+      });
+    }
+
     function autosizeSelect(selectEl){
       if(!selectEl) return;
 
@@ -5803,6 +5844,7 @@ function buildControls(recipeEl){
       setupRecipeMethodChoices(recipeEl);
       normalizeRecipeSliderTemplate(recipeEl);
       normalizeRecipeSliderPlacement(recipeEl);
+      layoutRecipeIngredientRows(recipeEl);
 
       // Ensure method "Amounts:" pills exist immediately on first render.
       // Each ingredient is emitted only at its first assigned/actual-use step.
