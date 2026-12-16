@@ -124,6 +124,11 @@
       "methods": [
         "oven"
       ]
+    },
+    "r15": {
+      "methods": [
+        "oven"
+      ]
     }
   },
   "skin": {
