@@ -598,3 +598,29 @@ html body[data-app="recreation"] :is(#colourSortPanel,.colour-sort-drag-ghost) :
     grid-auto-rows:max-content!important;align-content:center!important;align-self:center!important;height:auto!important;
   }
 }
+
+/* Retain the active sorting game's dedicated progress and action rows; the
+   idle version uses six rows, the active game needs nine. */
+@media(min-width:821px){
+  html body[data-app="recreation"] #colourSortPanel #colourSortGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen){
+    grid-template-rows:auto auto auto auto auto auto minmax(0,1fr) auto auto!important;
+  }
+  html body[data-app="recreation"] #colourSortPanel #colourSortGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .game-window-actions.game-common-actions.recreation-unified-controls{grid-column:2!important;grid-row:9!important}
+  html body[data-app="recreation"] #colourSortPanel #colourSortGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .game-fullscreen-window-tabs > .game-fullscreen-window-pane:not([hidden]){grid-row:2/8!important}
+  html body[data-app="recreation"] #colourSortPanel #colourSortGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .colour-sort-board{
+    grid-column:1!important;grid-row:1/-1!important;min-height:0!important;height:100%!important;max-height:100%!important;align-content:center!important;
+  }
+  html body[data-app="recreation"] #colourSortPanel #colourSortGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > :is(.colour-sort-active-header,.colour-sort-progress-head,.colour-sort-progress-meter,.colour-sort-mechanic-note,.game-specific-actions){
+    grid-column:2!important;margin-inline:8px!important;min-width:0!important;
+  }
+  html body[data-app="recreation"] #colourSortPanel #colourSortGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .colour-sort-active-header{grid-row:2!important}
+  html body[data-app="recreation"] #colourSortPanel #colourSortGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .colour-sort-progress-head{grid-row:5!important}
+  html body[data-app="recreation"] #colourSortPanel #colourSortGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .colour-sort-progress-meter{grid-row:6!important}
+  html body[data-app="recreation"] #colourSortPanel #colourSortGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .colour-sort-mechanic-note{grid-row:7!important}
+  html body[data-app="recreation"] #colourSortPanel #colourSortGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .game-specific-actions{grid-row:8!important}
+  html body[data-app="recreation"] #blockGridPanel #blockGridGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .block-grid-play-cluster{grid-column:2!important;grid-row:1/-1!important}
+  html body[data-app="recreation"] #blockGridPanel #blockGridGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .block-grid-score-skills-rail{grid-column:1!important;grid-row:1/-1!important}
+  html body[data-app="recreation"] #blockGridPanel #blockGridGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .block-grid-run-objective{grid-column:3!important;grid-row:4!important}
+  html body[data-app="recreation"] #crossnumberPanel #crossnumberGamePanel.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .crossnumber-round-toolbar{grid-column:2!important;grid-row:2!important}
+  html body[data-app="recreation"] .game-play-root.recreation-framed-fullscreen.recreation-mobile-pseudo-fullscreen > .game-fullscreen-window-tabs > .recreation-mobile-fullscreen-close{display:none!important}
+}
