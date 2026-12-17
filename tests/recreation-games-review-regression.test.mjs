@@ -51,8 +51,8 @@ test('core New Game is one-click, opens Pairs idle, and keeps Full Screen inside
 });
 
 test('Recreation idle start states stay centred and cannot inherit active game columns',()=>{
-  assert.match(blockGrid,/class="block-grid-empty"/);
-  assert.match(colourSort,/class="colour-sort-empty"/);
+  assert.match(blockGrid,/class="block-grid-empty recreation-extension-idle"/);
+  assert.match(colourSort,/class="colour-sort-empty recreation-extension-idle"/);
   assert.match(core,/pairsBoard\.innerHTML = '<div class="empty-box"/);
   assert.match(core,/wordBoard\.innerHTML = '<div class="empty-box"/);
   assert.match(core,/make24Board\.innerHTML = '<div class="empty-box"/);
@@ -139,10 +139,10 @@ test('Auto-next has one registered terminal-state authority across all supported
   assert.match(colourSort,/autoNextApi\(\)\?\.complete\?\.\(APP\)/);
   assert.match(crossnumber,/autoNextTerminal=true;[\s\S]*?autoNextApi\(\)\?\.complete\?\.\(APP\)/);
   assert.match(crossnumber,/autoNextApi\(\)\?\.register\?\.\([\s\S]*?function\(\)\{return autoNextTerminal;\}/);
-  assert.match(html,/baseline-recreation-core\.js\?v=RECREATION_AUDIT_20261216_3/);
+  assert.match(html,/baseline-recreation-core\.js\?v=RECREATION_REPAIR_20261217_1/);
   assert.match(html,/games-profile-rules\.js\?v=RECREATION_COHERENCE_20261114_1/);
-  assert.match(html,/block-grid\.js\?v=RECREATION_AUDIT_20261216_1/);
-  assert.match(html,/colour-sort\.js\?v=RECREATION_AUDIT_20261216_1/);
+  assert.match(html,/block-grid\.js\?v=RECREATION_REPAIR_20261217_1/);
+  assert.match(html,/colour-sort\.js\?v=RECREATION_REPAIR_20261217_1/);
 });
 
 test('Rule Shift uses a true oval and unmistakably separated categorical colours',()=>{
@@ -559,7 +559,7 @@ test('Cross Number avoids recent layouts, fits the whole board, and keeps all co
   assert.match(crossnumberCss,/\.crossnumber-touch-drag-ghost\{[\s\S]*?position:fixed!important[\s\S]*?z-index:2147483000!important/);
   assert.match(crossnumberCss,/\.crossnumber-number-tile\{[\s\S]*?touch-action:none!important/);
   assert.match(html,/crossnumber\.css\?v=RECREATION_UNIFIED_20261104_1/);
-  assert.match(html,/crossnumber\.js\?v=RECREATION_AUDIT_20261216_1/);
+  assert.match(html,/crossnumber\.js\?v=RECREATION_REPAIR_20261217_1/);
   assert.doesNotMatch(crossnumber,/setCross NumberPanel|BaselineCross Number|baselineCross Number/);
   assert.match(html,/data-crossnumber-action="restart"[^>]*data-tooltip="Restart · Alt\+R"[^>]*><span aria-hidden="true">R<\/span>/);
   assert.match(html,/data-crossnumber-action="fullscreen"[^>]*data-tooltip="Full screen · Alt\+F"[^>]*aria-label="Full screen"/);

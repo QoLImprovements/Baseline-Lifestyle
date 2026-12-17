@@ -305,3 +305,345 @@ html body[data-app="recreation"] #ninjaPanel #realmSceneFrame.is-exploration-jrp
 html body[data-app="recreation"].recreation-mobile-pseudo-fullscreen-active :is(.bl-homebar,#top.hero){
   display:none!important;visibility:hidden!important;pointer-events:none!important;
 }
+
+
+/* 17 Dec: shared Recreation framing. The board and right rail have real
+   non-interactive boundaries; focus rings belong to interactive controls. */
+html body[data-app="recreation"] :is(#pairsPanel #pairsGameCard,#detectwordPanel #wordGameCard,#make24Panel #make24GameCard,#trackcoinPanel #trackCoinGamePanel,#ruleshiftPanel #ruleShiftGameCard,#blockGridPanel #blockGridGameCard,#colourSortPanel #colourSortGameCard,#crossnumberPanel #crossnumberGamePanel,#pathRecallGameCard,#combatSequenceGameCard) .game-play-surface:focus{
+  outline:none!important;
+}
+html body[data-app="recreation"] .game-play-root.recreation-framed-fullscreen:focus{outline:none!important}
+html body[data-app="recreation"] .recreation-framed-fullscreen .game-fullscreen-window-tabbar > button:focus-visible{
+  outline:2px solid var(--recreation-ink)!important;outline-offset:2px!important;
+}
+html body[data-app="recreation"] .game-play-root.recreation-framed-fullscreen .game-fullscreen-window-tabbar{
+  box-sizing:border-box!important;display:grid!important;
+  grid-template-columns:repeat(var(--fullscreen-tab-count,5),minmax(0,1fr))!important;
+  gap:5px!important;min-width:0!important;
+}
+html body[data-app="recreation"] .game-play-root.recreation-framed-fullscreen .game-fullscreen-window-tabbar > button{
+  min-width:0!important;max-width:100%!important;min-height:40px!important;
+  font-size:clamp(10px,.85vw,13px)!important;padding:6px 2px!important;
+  white-space:normal!important;overflow-wrap:normal!important;line-height:1.2!important;
+  border:1px solid rgba(var(--recreation-copper-light-rgb),.46)!important;
+  border-radius:9px!important;
+}
+html body[data-app="recreation"] .game-play-root.recreation-framed-fullscreen .game-fullscreen-window-tabbar > button.is-active{
+  border-color:var(--recreation-copper-light)!important;
+  background:rgba(var(--recreation-copper-deep-rgb),.45)!important;
+}
+html body[data-app="recreation"] .game-play-root.recreation-framed-fullscreen .game-fullscreen-window-pane:not([hidden]){
+  border:1px solid rgba(var(--recreation-copper-light-rgb),.27)!important;
+  border-radius:12px!important;padding:10px!important;
+  background:rgba(var(--recreation-burgundy-rgb),.35)!important;
+}
+@media(min-width:821px){
+  html body[data-app="recreation"] :is(#pairsPanel #pairsGameCard,#detectwordPanel #wordGameCard,#make24Panel #make24GameCard,#trackcoinPanel #trackCoinGamePanel,#ruleshiftPanel #ruleShiftGameCard,#blockGridPanel #blockGridGameCard,#colourSortPanel #colourSortGameCard,#crossnumberPanel #crossnumberGamePanel,#pathRecallGameCard,#combatSequenceGameCard).recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen){
+    --recreation-fs-side:clamp(310px,23vw,370px);
+    --colour-fs-side:var(--recreation-fs-side);
+    --crossnumber-fs-side:var(--recreation-fs-side);
+    --block-fs-side:var(--recreation-fs-side);
+    display:grid!important;grid-template-columns:minmax(0,1fr) var(--recreation-fs-side)!important;
+    grid-template-rows:auto auto auto minmax(0,1fr) auto auto!important;
+    gap:8px 12px!important;padding:12px!important;
+    width:100vw!important;height:100dvh!important;max-width:none!important;max-height:100dvh!important;
+    overflow:hidden!important;isolation:isolate;
+  }
+  html body[data-app="recreation"] #blockGridPanel #blockGridGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen){
+    grid-template-columns:clamp(148px,12vw,190px) minmax(0,1fr) var(--recreation-fs-side)!important;
+  }
+  /* Position the rail frame independently of the game-specific grid rows. */
+  html body[data-app="recreation"] :is(#pairsPanel #pairsGameCard,#detectwordPanel #wordGameCard,#make24Panel #make24GameCard,#trackcoinPanel #trackCoinGamePanel,#ruleshiftPanel #ruleShiftGameCard,#blockGridPanel #blockGridGameCard,#colourSortPanel #colourSortGameCard,#crossnumberPanel #crossnumberGamePanel,#pathRecallGameCard,#combatSequenceGameCard).recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen)::after{
+    content:""!important;display:block!important;position:absolute!important;
+    inset:12px 12px 12px auto!important;width:var(--recreation-fs-side)!important;
+    box-sizing:border-box!important;border:1px solid rgba(var(--recreation-copper-light-rgb),.52)!important;
+    border-radius:16px!important;background:rgba(var(--recreation-burgundy-rgb),.32)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05)!important;z-index:-1!important;pointer-events:none!important;
+  }
+  html body[data-app="recreation"] :is(#pairsPanel #pairsGameCard,#detectwordPanel #wordGameCard,#make24Panel #make24GameCard,#trackcoinPanel #trackCoinGamePanel,#ruleshiftPanel #ruleShiftGameCard,#pathRecallGameCard,#combatSequenceGameCard).recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .game-play-window{display:contents!important}
+  html body[data-app="recreation"] .game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .game-fullscreen-window-tabs{display:contents!important}
+  html body[data-app="recreation"] :is(#pairsPanel #pairsGameCard,#detectwordPanel #wordGameCard,#make24Panel #make24GameCard,#trackcoinPanel #trackCoinGamePanel,#ruleshiftPanel #ruleShiftGameCard,#blockGridPanel #blockGridGameCard,#colourSortPanel #colourSortGameCard,#crossnumberPanel #crossnumberGamePanel,#pathRecallGameCard,#combatSequenceGameCard).recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .game-fullscreen-window-tabs > .game-fullscreen-window-tabbar{
+    grid-column:-2/-1!important;grid-row:1!important;align-self:start!important;
+    width:calc(100% - 16px)!important;max-width:calc(100% - 16px)!important;margin:8px 8px 0!important;
+  }
+  html body[data-app="recreation"] :is(#pairsPanel #pairsGameCard,#detectwordPanel #wordGameCard,#make24Panel #make24GameCard,#trackcoinPanel #trackCoinGamePanel,#ruleshiftPanel #ruleShiftGameCard,#blockGridPanel #blockGridGameCard,#colourSortPanel #colourSortGameCard,#crossnumberPanel #crossnumberGamePanel,#pathRecallGameCard,#combatSequenceGameCard).recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .game-fullscreen-window-tabs > .game-fullscreen-window-pane:not([hidden]){
+    grid-column:-2/-1!important;grid-row:2/5!important;min-height:0!important;max-height:100%!important;
+    width:calc(100% - 16px)!important;margin:0 8px!important;overflow:auto!important;z-index:3!important;
+  }
+  html body[data-app="recreation"] .recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .game-fullscreen-window-tabs > .recreation-mobile-fullscreen-close{
+    grid-column:-2/-1!important;grid-row:4!important;align-self:end!important;justify-self:end!important;margin:0 8px!important;
+  }
+  html body[data-app="recreation"] :is(#pairsPanel #pairsGameCard,#detectwordPanel #wordGameCard,#make24Panel #make24GameCard,#trackcoinPanel #trackCoinGamePanel,#ruleshiftPanel #ruleShiftGameCard).recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .game-toolbar,
+  html body[data-app="recreation"] :is(#blockGridGameCard,#colourSortGameCard).recreation-idle-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .game-toolbar{
+    grid-column:-2/-1!important;grid-row:2!important;min-width:0!important;margin:0 8px!important;padding:8px!important;
+    border:1px solid rgba(var(--recreation-copper-light-rgb),.26)!important;border-radius:10px!important;
+    background:rgba(var(--recreation-burgundy-rgb),.35)!important;
+  }
+  html body[data-app="recreation"] :is(#pairsPanel #pairsGameCard,#detectwordPanel #wordGameCard,#make24Panel #make24GameCard,#trackcoinPanel #trackCoinGamePanel,#ruleshiftPanel #ruleShiftGameCard,#blockGridPanel #blockGridGameCard,#colourSortPanel #colourSortGameCard,#crossnumberPanel #crossnumberGamePanel).recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .game-live-xp{
+    grid-column:-2/-1!important;grid-row:3!important;min-width:0!important;margin:0 8px!important;
+    padding:9px!important;border:1px solid rgba(var(--recreation-copper-light-rgb),.26)!important;
+    border-radius:10px!important;background:rgba(var(--recreation-burgundy-rgb),.35)!important;
+  }
+  html body[data-app="recreation"] :is(#pairsPanel #pairsGameCard,#detectwordPanel #wordGameCard,#make24Panel #make24GameCard,#trackcoinPanel #trackCoinGamePanel,#ruleshiftPanel #ruleShiftGameCard).recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .game-play-window > .game-play-surface{
+    grid-column:1!important;grid-row:1/-1!important;box-sizing:border-box!important;
+    align-self:stretch!important;justify-self:stretch!important;min-height:0!important;
+    width:100%!important;max-width:100%!important;height:100%!important;max-height:100%!important;
+    padding:clamp(10px,1.3vw,20px)!important;border:1px solid rgba(var(--recreation-copper-light-rgb),.48)!important;
+    border-radius:16px!important;
+  }
+  /* Pairs active cells must remain square and use its engine's fitted size. */
+  html body[data-app="recreation"] #pairsPanel #pairsGameCard.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) #pairsBoard:not(.is-pairs-idle){
+    align-self:center!important;justify-self:center!important;
+    width:min(100%,var(--pairs-board-max,630px))!important;height:min(100%,var(--pairs-fit-height,520px))!important;max-height:100%!important;
+  }
+  html body[data-app="recreation"] :is(#pairsPanel #pairsGameCard,#detectwordPanel #wordGameCard,#make24Panel #make24GameCard,#trackcoinPanel #trackCoinGamePanel,#ruleshiftPanel #ruleShiftGameCard).recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .game-play-window > .game-specific-actions{
+    grid-column:-2/-1!important;grid-row:5!important;
+  }
+  html body[data-app="recreation"] :is(#pairsPanel #pairsGameCard,#detectwordPanel #wordGameCard,#make24Panel #make24GameCard,#trackcoinPanel #trackCoinGamePanel,#ruleshiftPanel #ruleShiftGameCard,#blockGridPanel #blockGridGameCard,#colourSortPanel #colourSortGameCard,#pathRecallGameCard,#combatSequenceGameCard).recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) :is(.game-window-actions.game-common-actions.recreation-unified-controls){
+    grid-column:-2/-1!important;grid-row:6!important;align-self:end!important;
+    width:calc(100% - 16px)!important;max-width:calc(100% - 16px)!important;margin:0 8px 8px!important;
+  }
+  html body[data-app="recreation"] :is(#pairsGameCard,#wordGameCard,#make24GameCard,#trackCoinGamePanel,#ruleShiftGameCard,#blockGridGameCard,#colourSortGameCard,#crossnumberGamePanel).recreation-framed-fullscreen[data-fullscreen-window-view]:not([data-fullscreen-window-view="game"]) > :is(.game-toolbar,.game-live-xp,.recreation-extension-idle-toolbar){display:none!important}
+  html body[data-app="recreation"] :is(#pathRecallGameCard,#combatSequenceGameCard).recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > [data-sequence-board]{
+    grid-column:1!important;grid-row:1/-1!important;align-self:stretch!important;height:100%!important;overflow:auto!important;
+  }
+  html body[data-app="recreation"] :is(#pathRecallGameCard,#combatSequenceGameCard).recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .sequence-specific-actions{grid-column:2!important;grid-row:5!important}
+  html body[data-app="recreation"] :is(#blockGridPanel #blockGridGameCard,#colourSortPanel #colourSortGameCard).recreation-idle-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .recreation-extension-idle{
+    grid-column:1!important;grid-row:1/-1!important;align-self:stretch!important;min-height:0!important;height:100%!important;
+    width:100%!important;max-width:none!important;border:1px solid rgba(var(--recreation-copper-light-rgb),.48)!important;border-radius:16px!important;
+  }
+}
+@media(max-width:820px){
+  html body[data-app="recreation"] .game-play-root.recreation-framed-fullscreen .game-fullscreen-window-tabbar{
+    border:1px solid rgba(var(--recreation-copper-light-rgb),.40)!important;
+    border-radius:12px!important;padding:6px!important;
+  }
+  html body[data-app="recreation"] .game-play-root.recreation-framed-fullscreen .game-fullscreen-window-tabbar > button{font-size:clamp(10px,2.6vw,13px)!important;min-height:44px!important}
+}
+/* One idle content pattern: large, centered card, not an implied game grid. */
+html body[data-app="recreation"] :is(#pairsPanel #pairsBoard.is-pairs-idle,#trackcoinPanel #trackCoinBoard:has(>.trackcoin-idle-card),#ruleshiftPanel #ruleShiftBoard:has(>.ruleshift-idle-card),#blockGridPanel .recreation-extension-idle,#colourSortPanel .recreation-extension-idle){
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;
+  align-content:center!important;align-items:center!important;justify-items:center!important;
+  box-sizing:border-box!important;min-width:0!important;
+}
+html body[data-app="recreation"] :is(#pairsPanel #pairsBoard,#detectwordPanel #wordBoard,#make24Panel #make24Board,#trackcoinPanel #trackCoinBoard,#ruleshiftPanel #ruleShiftBoard,#blockGridPanel .recreation-extension-idle,#colourSortPanel .recreation-extension-idle) > .empty-box{
+  align-self:center!important;justify-self:center!important;
+  display:grid!important;gap:12px!important;align-content:center!important;text-align:center!important;
+  width:min(100%,760px)!important;min-width:0!important;max-width:100%!important;
+  padding:clamp(20px,3vw,40px)!important;min-height:140px!important;
+  border:1px solid rgba(var(--recreation-copper-light-rgb),.35)!important;border-radius:12px!important;
+  background:var(--recreation-card)!important;
+}
+html body[data-app="recreation"] :is(#blockGridPanel #blockGridGameCard,#colourSortPanel #colourSortGameCard).recreation-idle-root:not(:fullscreen):not(.recreation-mobile-pseudo-fullscreen){
+  display:flex!important;flex-direction:column!important;min-width:0!important;gap:10px!important;
+}
+html body[data-app="recreation"] :is(#blockGridPanel #blockGridGameCard,#colourSortPanel #colourSortGameCard).recreation-idle-root:not(:fullscreen):not(.recreation-mobile-pseudo-fullscreen) > .recreation-extension-idle{
+  min-height:220px!important;padding:0!important;border:0!important;
+}
+
+/* Low-glare, high-contrast adjustable on-screen keyboard. Label sizes only:
+   control size and board geometry are stable when the player changes text. */
+html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard) .mobile-game-keypad{
+  --key-text:clamp(20px,2.5vw,30px);
+  box-sizing:border-box!important;padding:10px!important;gap:7px!important;
+  border:1px solid rgba(var(--recreation-copper-light-rgb),.51)!important;border-radius:14px!important;
+  background:#351923!important;box-shadow:inset 0 1px 0 #ffffff10!important;
+  min-width:0!important;max-width:100%!important;
+}
+html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard) .mobile-game-keypad[data-keypad-text-size="0"]{--key-text:clamp(16px,2vw,22px)}
+html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard) .mobile-game-keypad[data-keypad-text-size="2"]{--key-text:clamp(26px,3vw,38px)}
+html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard) .mobile-game-keypad[data-keypad-text-size="3"]{--key-text:clamp(30px,3.8vw,46px)}
+html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard) .mobile-game-keypad :is(.mobile-game-key,.recreation-keypad-size button){
+  box-sizing:border-box!important;position:relative!important;
+  display:grid!important;place-items:center!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  height:clamp(44px,5.2vw,64px)!important;min-height:44px!important;max-height:none!important;
+  padding:3px!important;border:1px solid #b77f80!important;border-radius:8px!important;
+  background:#583040!important;color:#fff9f4!important;-webkit-text-fill-color:#fff9f4!important;
+  font-family:var(--font,system-ui,sans-serif)!important;font-weight:700!important;
+  font-size:var(--key-text)!important;letter-spacing:0!important;line-height:1!important;
+  text-shadow:none!important;box-shadow:0 2px 0 #1d1018!important;cursor:pointer!important;white-space:nowrap!important;
+}
+html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard) .mobile-game-keypad :is(.mobile-game-key,.recreation-keypad-size button):focus-visible{
+  outline:3px solid #fff4da!important;outline-offset:2px!important;
+}
+html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard) .mobile-game-keypad :is(.mobile-game-key,.recreation-keypad-size button):hover:not(:disabled){background:#754250!important;border-color:#f2c7a9!important}
+html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard) .mobile-game-keypad :is(.mobile-game-key,.recreation-keypad-size button):active:not(:disabled){transform:translateY(1px)!important;box-shadow:none!important}
+html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard) .mobile-game-keypad :is(.mobile-game-key--utility,.mobile-game-key--submit,.recreation-keypad-size button){
+  font-size:clamp(13px,1.45vw,17px)!important;line-height:1.15!important;
+}
+html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard) .mobile-game-keypad .recreation-keypad-footer{
+  grid-column:1/-1!important;display:grid!important;grid-template-columns:minmax(78px,1fr) minmax(0,2fr)!important;
+  align-items:center!important;gap:8px!important;width:100%!important;padding-top:3px!important;
+}
+html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard) .mobile-game-keypad .recreation-keypad-footer .mobile-game-key--submit{
+  grid-column:1!important;background:#865043!important;border-color:#edbb91!important;
+}
+html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard) .recreation-keypad-size{
+  display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px!important;gap:4px!important;align-items:center!important;
+}
+html body[data-app="recreation"] .recreation-keypad-size [data-keypad-size-label]{font:650 12px/1.2 var(--font,system-ui);color:#fff9f4;text-align:center}
+html body[data-app="recreation"] .recreation-keypad-size button:disabled{opacity:.48!important;cursor:default!important}
+html body[data-app="recreation"] #detectwordPanel #wordGameCard .mobile-word-keypad .mobile-game-key.is-word-correct{background:#20563a!important;border-color:#bbebc5!important}
+html body[data-app="recreation"] #detectwordPanel #wordGameCard .mobile-word-keypad .mobile-game-key.is-word-present{background:#745019!important;border-color:#ffe1a2!important}
+html body[data-app="recreation"] #detectwordPanel #wordGameCard .mobile-word-keypad .mobile-game-key.is-word-absent{background:#34313b!important;border-color:#a9a4b5!important}
+html body[data-app="recreation"] #detectwordPanel #wordGameCard .mobile-word-keypad .mobile-game-key:is(.is-word-correct,.is-word-present,.is-word-absent)::after{
+  position:absolute;right:3px;top:2px;font:700 11px/1 system-ui;color:#fff9f4;
+}
+html body[data-app="recreation"] #detectwordPanel #wordGameCard .mobile-word-keypad .mobile-game-key.is-word-correct::after{content:"✓"}
+html body[data-app="recreation"] #detectwordPanel #wordGameCard .mobile-word-keypad .mobile-game-key.is-word-present::after{content:"•"}
+html body[data-app="recreation"] #detectwordPanel #wordGameCard .mobile-word-keypad .mobile-game-key.is-word-absent::after{content:"×"}
+html body[data-app="recreation"] #make24Panel #make24GameCard .mobile-make24-keypad > .mobile-game-key--utility{grid-column:span 2!important}
+@media(min-width:821px){
+  html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard).recreation-framed-fullscreen.desktop-keypad-open:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) :is(#wordBoard,#make24Board){
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;
+    align-content:center!important;align-items:center!important;gap:14px!important;overflow:auto!important;
+  }
+  html body[data-app="recreation"] #detectwordPanel #wordGameCard .mobile-word-keypad{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+}
+@media(max-width:820px){
+  html body[data-app="recreation"] #detectwordPanel #wordGameCard .mobile-word-keypad{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+  html body[data-app="recreation"] #detectwordPanel #wordGameCard .mobile-word-keypad > .mobile-game-key--utility{grid-column:span 2!important}
+  html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard) .mobile-game-keypad{gap:4px!important;padding:6px!important}
+}
+
+/* Cross Number's detached pointer visual inherits the same finish and
+   exact dimensions as an equation cell instead of a browser-default ghost. */
+html body[data-app="recreation"] .crossnumber-touch-drag-ghost{
+  box-sizing:border-box!important;width:var(--cn-drag-width,54px)!important;min-width:0!important;max-width:none!important;
+  height:var(--cn-drag-height,54px)!important;min-height:0!important;max-height:none!important;
+  border:2px solid var(--cn-focus,#e8b493)!important;border-radius:8px!important;
+  background:var(--cn-active,#92513b)!important;color:var(--cn-ink,#fff5ed)!important;
+  -webkit-text-fill-color:var(--cn-ink,#fff5ed)!important;font-family:var(--font,system-ui)!important;
+  font-size:var(--cn-drag-font,20px)!important;font-weight:850!important;
+  transform:translate(-50%,calc(-100% - 8px))!important;
+  box-shadow:0 8px 20px #0007!important;
+}
+html body[data-app="recreation"] .crossnumber-touch-drag-ghost.is-over-slot{transform:translate(-50%,-50%)!important;opacity:.84!important}
+html body[data-app="recreation"] #crossnumberGamePanel .crossnumber-number-cell.is-touch-drop-target{
+  outline:2px solid var(--cn-focus)!important;outline-offset:2px!important;box-shadow:inset 0 0 0 1px var(--cn-focus)!important;
+}
+/* Colour Sort: a clear glass silhouette, softly shaded liquid layers and
+   readable non-colour symbols. Preserve the underlying puzzle and cues. */
+html body[data-app="recreation"] :is(#colourSortPanel,.colour-sort-drag-ghost) .colour-sort-glass{
+  border:2px solid #d8c2bb!important;border-top-color:#d8c2bb!important;
+  border-radius:10px 10px 26px 26px!important;
+  background:linear-gradient(90deg,#ffffff14,#ffffff03 18%,#ffffff03 80%,#ffffff16)!important;
+  box-shadow:inset 3px 0 9px #ffffff13,0 8px 15px #0004!important;
+}
+html body[data-app="recreation"] :is(#colourSortPanel,.colour-sort-drag-ghost) .colour-sort-glass::before{left:0;right:0;top:0;height:9px;border:1px solid #e2cbc4;background:#ffffff0c!important}
+html body[data-app="recreation"] :is(#colourSortPanel,.colour-sort-drag-ghost) .colour-sort-segment{
+  box-shadow:inset 0 1px 0 #fff4,inset 0 -2px 2px #0002!important;
+  color:#fff!important;text-shadow:0 1px 3px #000!important;
+  font-weight:750!important;
+}
+html body[data-app="recreation"] :is(#colourSortPanel,.colour-sort-drag-ghost) .colour-sort-segment:not(.is-covered) > span:first-child{
+  display:grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;
+  background:#14101d8f;color:#fff!important;text-shadow:none!important;
+}
+html body[data-app="recreation"] :is(#colourSortPanel,.colour-sort-drag-ghost) .colour-sort-bottle:is(.is-selected,.is-valid-target,.is-drag-valid) .colour-sort-glass{
+  border-color:#fff0b8!important;box-shadow:0 0 0 2px #e9bc8e,0 6px 14px #0004!important;
+}
+html body[data-app="recreation"] :is(#colourSortPanel,.colour-sort-drag-ghost) .colour-sort-bottle:focus-visible .colour-sort-glass{outline:3px solid #fff!important;outline-offset:3px!important}
+
+/* The normal window and fullscreen use the same frame; keep the board
+   visible while switching the right-side information section. */
+@media(min-width:821px){
+  html body[data-app="recreation"] #crossnumberPanel #crossnumberGamePanel.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .crossnumber-actions.game-common-actions{
+    grid-column:2!important;grid-row:6!important;width:calc(100% - 16px)!important;margin:0 8px 8px!important;
+  }
+  html body[data-app="recreation"] #crossnumberPanel #crossnumberGamePanel.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .crossnumber-play-layout{
+    grid-column:1!important;grid-row:1/-1!important;min-height:0!important;
+  }
+  html body[data-app="recreation"] :is(#wordGameCard,#make24GameCard).recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen):not(.desktop-keypad-open) :is(#wordBoard,#make24Board){
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-content:center!important;justify-items:center!important;
+  }
+  html body[data-app="recreation"] :is(#wordGameCard,#make24GameCard).recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) :is(#wordBoard,#make24Board)>:is(.word-box,.formula-box){
+    min-width:0!important;max-width:100%!important;justify-self:center!important;
+  }
+  html body[data-app="recreation"] :is(#blockGridPanel #blockGridGameCard,#colourSortPanel #colourSortGameCard).recreation-idle-root.recreation-framed-fullscreen[data-fullscreen-window-view="game"] > .game-toolbar{display:block!important}
+}
+
+/* Keep the text size within the actual key width, not the monitor width. */
+html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard) .mobile-game-keypad{container-type:inline-size;--key-text:clamp(18px,7cqw,30px)}
+html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard) .mobile-game-keypad[data-keypad-text-size="0"]{--key-text:clamp(15px,5.5cqw,22px)}
+html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard) .mobile-game-keypad[data-keypad-text-size="2"]{--key-text:clamp(22px,8.8cqw,38px)}
+html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard) .mobile-game-keypad[data-keypad-text-size="3"]{--key-text:clamp(26px,10.5cqw,46px)}
+@media(min-width:821px) and (max-width:1280px){
+  html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard).desktop-keypad-open:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) :is(#wordBoard,#make24Board),
+  html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard).desktop-keypad-open:not(:fullscreen):not(.recreation-mobile-pseudo-fullscreen) :is(#wordBoard,#make24Board){
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-content:start!important;justify-items:center!important;overflow:auto!important;
+  }
+  html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard).desktop-keypad-open :is(#wordBoard,#make24Board)>.mobile-game-keypad{
+    grid-column:1!important;grid-row:2!important;width:min(100%,500px)!important;max-width:100%!important;
+  }
+  html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard).desktop-keypad-open :is(#wordBoard,#make24Board)>:is(.empty-box,.word-box,.formula-box){grid-column:1!important;grid-row:1!important}
+}
+html body[data-app="recreation"] :is(#colourSortPanel,.colour-sort-drag-ghost) :is(.colour-sort-segment,.colour-sort-pour-stream)[data-colour="0"]{background:#bd7437!important}
+html body[data-app="recreation"] :is(#colourSortPanel,.colour-sort-drag-ghost) :is(.colour-sort-segment,.colour-sort-pour-stream)[data-colour="1"]{background:#2a8580!important}
+html body[data-app="recreation"] :is(#colourSortPanel,.colour-sort-drag-ghost) :is(.colour-sort-segment,.colour-sort-pour-stream)[data-colour="2"]{background:#bd5448!important}
+html body[data-app="recreation"] :is(#colourSortPanel,.colour-sort-drag-ghost) :is(.colour-sort-segment,.colour-sort-pour-stream)[data-colour="3"]{background:#7654a8!important}
+html body[data-app="recreation"] :is(#colourSortPanel,.colour-sort-drag-ghost) :is(.colour-sort-segment,.colour-sort-pour-stream)[data-colour="4"]{background:#416ea8!important}
+html body[data-app="recreation"] :is(#colourSortPanel,.colour-sort-drag-ghost) :is(.colour-sort-segment,.colour-sort-pour-stream)[data-colour="5"]{background:#518655!important}
+html body[data-app="recreation"] :is(#colourSortPanel,.colour-sort-drag-ghost) :is(.colour-sort-segment,.colour-sort-pour-stream)[data-colour="6"]{background:#ae4a72!important}
+html body[data-app="recreation"] :is(#colourSortPanel,.colour-sort-drag-ghost) :is(.colour-sort-segment,.colour-sort-pour-stream)[data-colour="7"]{background:#c4a039!important}
+
+@media(min-width:821px){
+  html body[data-app="recreation"] :is(#pairsPanel #pairsGameCard,#detectwordPanel #wordGameCard,#make24Panel #make24GameCard,#trackcoinPanel #trackCoinGamePanel,#ruleshiftPanel #ruleShiftGameCard,#blockGridPanel #blockGridGameCard,#colourSortPanel #colourSortGameCard,#crossnumberPanel #crossnumberGamePanel,#pathRecallGameCard,#combatSequenceGameCard).recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen)::before{
+    content:""!important;display:block!important;position:absolute!important;
+    inset:12px calc(var(--recreation-fs-side) + 24px) 12px 12px!important;
+    border:1px solid rgba(var(--recreation-copper-light-rgb),.52)!important;border-radius:16px!important;
+    background:none!important;box-shadow:none!important;z-index:-1!important;pointer-events:none!important;
+  }
+  html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard).desktop-keypad-open :is(#wordBoard,#make24Board) > .mobile-game-keypad{
+    grid-auto-rows:max-content!important;align-content:center!important;align-self:center!important;height:auto!important;
+  }
+}
+
+/* Retain the active sorting game's dedicated progress and action rows; the
+   idle version uses six rows, the active game needs nine. */
+@media(min-width:821px){
+  html body[data-app="recreation"] #colourSortPanel #colourSortGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen){
+    grid-template-rows:auto auto auto auto auto auto minmax(0,1fr) auto auto!important;
+  }
+  html body[data-app="recreation"] #colourSortPanel #colourSortGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .game-window-actions.game-common-actions.recreation-unified-controls{grid-column:2!important;grid-row:9!important}
+  html body[data-app="recreation"] #colourSortPanel #colourSortGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .game-fullscreen-window-tabs > .game-fullscreen-window-pane:not([hidden]){grid-row:2/8!important}
+  html body[data-app="recreation"] #colourSortPanel #colourSortGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .colour-sort-board{
+    grid-column:1!important;grid-row:1/-1!important;min-height:0!important;height:100%!important;max-height:100%!important;align-content:center!important;
+  }
+  html body[data-app="recreation"] #colourSortPanel #colourSortGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > :is(.colour-sort-active-header,.colour-sort-progress-head,.colour-sort-progress-meter,.colour-sort-mechanic-note,.game-specific-actions){
+    grid-column:2!important;margin-inline:8px!important;min-width:0!important;
+  }
+  html body[data-app="recreation"] #colourSortPanel #colourSortGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .colour-sort-active-header{grid-row:2!important}
+  html body[data-app="recreation"] #colourSortPanel #colourSortGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .colour-sort-progress-head{grid-row:5!important}
+  html body[data-app="recreation"] #colourSortPanel #colourSortGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .colour-sort-progress-meter{grid-row:6!important}
+  html body[data-app="recreation"] #colourSortPanel #colourSortGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .colour-sort-mechanic-note{grid-row:7!important}
+  html body[data-app="recreation"] #colourSortPanel #colourSortGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .game-specific-actions{grid-row:8!important}
+  html body[data-app="recreation"] #blockGridPanel #blockGridGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .block-grid-play-cluster{grid-column:2!important;grid-row:1/-1!important}
+  html body[data-app="recreation"] #blockGridPanel #blockGridGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .block-grid-score-skills-rail{grid-column:1!important;grid-row:1/-1!important}
+  html body[data-app="recreation"] #blockGridPanel #blockGridGameCard.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .block-grid-run-objective{grid-column:3!important;grid-row:4!important}
+  html body[data-app="recreation"] #crossnumberPanel #crossnumberGamePanel.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .crossnumber-round-toolbar{grid-column:2!important;grid-row:2!important}
+  html body[data-app="recreation"] .game-play-root.recreation-framed-fullscreen.recreation-mobile-pseudo-fullscreen > .game-fullscreen-window-tabs > .recreation-mobile-fullscreen-close{display:none!important}
+}
+
+/* A fullscreen grid area does not constrain a legacy surface that declares
+   width:100% against its former containing block. Bound the actual pixel
+   width to the playable region, not merely the grid placement. */
+@media(min-width:821px){
+  html body[data-app="recreation"] :is(#pairsPanel #pairsGameCard,#detectwordPanel #wordGameCard,#make24Panel #make24GameCard,#trackcoinPanel #trackCoinGamePanel,#ruleshiftPanel #ruleShiftGameCard).recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) :is(#pairsBoard.is-pairs-idle,#wordBoard,#make24Board,#trackCoinBoard,#ruleShiftBoard),
+  html body[data-app="recreation"] :is(#blockGridPanel #blockGridGameCard,#colourSortPanel #colourSortGameCard).recreation-idle-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .recreation-extension-idle{
+    grid-column:1/2!important;grid-row:1/-1!important;
+    width:calc(100vw - var(--recreation-fs-side) - 36px)!important;
+    max-width:calc(100vw - var(--recreation-fs-side) - 36px)!important;
+    margin-inline:0!important;justify-self:start!important;
+  }
+}
+
+@media(min-width:821px){
+  html body[data-app="recreation"] :is(#pairsPanel #pairsGameCard,#detectwordPanel #wordGameCard,#make24Panel #make24GameCard,#trackcoinPanel #trackCoinGamePanel,#ruleshiftPanel #ruleShiftGameCard,#blockGridPanel #blockGridGameCard,#colourSortPanel #colourSortGameCard,#crossnumberPanel #crossnumberGamePanel,#pathRecallGameCard,#combatSequenceGameCard).recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .game-fullscreen-window-tabs > .game-fullscreen-window-tabbar{
+    display:grid!important;grid-template-columns:repeat(var(--fullscreen-tab-count,5),minmax(0,1fr))!important;
+    grid-auto-rows:minmax(40px,auto)!important;gap:5px!important;
+  }
+  html body[data-app="recreation"] #pairsPanel #pairsGameCard.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) #pairsBoard.is-pairs-idle{
+    height:calc(100dvh - 26px)!important;max-height:calc(100dvh - 26px)!important;
+  }
+}
