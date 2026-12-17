@@ -271,3 +271,44 @@ test('Focused sports docks keep fullscreen and music physically separate',async(
     await expect(page.locator('#gamesOverviewCard')).toBeVisible();
   }
 });
+
+
+// Visual regressions reported 17 December: don't assert only that a root
+// exists; assert that the actual rendered board and right tab rail fit.
+test('Core fullscreen idle frames and adjustable word keyboard remain usable',async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  const games=[['pairs','pairsGameCard','#pairsBoard'],['detect-the-word','wordGameCard','#wordBoard'],['make-the-number','make24GameCard','#make24Board'],['block-grid','blockGridGameCard','.recreation-extension-idle'],['colour-sort','colourSortGameCard','.recreation-extension-idle']];
+  for(const [route,id,board] of games){
+    await page.goto('/baseline-recreation/games/'+route,{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>globalThis.BASELINE_RECREATION_CORE_READY===true);
+    const root=page.locator('#'+id);
+    await expect(root).toBeVisible();
+    await root.locator('.game-fullscreen-toggle').click();
+    await expect(root).toHaveClass(/recreation-framed-fullscreen/);
+    const tabbar=root.locator('.game-fullscreen-window-tabbar');
+    await expect(tabbar).toBeVisible();
+    const [play,rail]=await Promise.all([root.locator(board).boundingBox(),tabbar.boundingBox()]);
+    expect(play.width).toBeGreaterThan(500);
+    expect(rail.x).toBeGreaterThanOrEqual(play.x+play.width-2);
+    expect(rail.x+rail.width).toBeLessThanOrEqual(1440);
+    const frame=await root.evaluate(el=>getComputedStyle(el,'::after').borderTopWidth);
+    expect(frame).not.toBe('0px');
+    if(route==='detect-the-word'||route==='make-the-number'){
+      await root.locator('[data-desktop-keypad-toggle]').click();
+      const keypad=root.locator('.mobile-game-keypad');
+      await expect(keypad).toBeVisible();
+      const key=keypad.locator('.mobile-game-key').first();
+      const size=await key.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+      await keypad.locator('[data-keypad-text-step="1"]').click();
+      await expect(keypad).toHaveAttribute('data-keypad-text-size','2');
+      expect(await key.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(size);
+      await keypad.locator('[data-keypad-text-step="-1"]').click();
+      await expect(keypad).toHaveAttribute('data-keypad-text-size','1');
+    }
+    await tabbar.getByRole('tab',{name:'Tiers',exact:true}).click();
+    await expect(root.locator('.game-fullscreen-window-pane')).toBeVisible();
+    await tabbar.getByRole('tab',{name:'Game',exact:true}).click();
+    await root.locator('.game-fullscreen-toggle').click();
+    await expect(root.locator('.game-fullscreen-window-tabbar')).toHaveCount(0);
+  }
+});
