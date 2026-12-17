@@ -637,3 +637,13 @@ html body[data-app="recreation"] :is(#colourSortPanel,.colour-sort-drag-ghost) :
     margin-inline:0!important;justify-self:start!important;
   }
 }
+
+@media(min-width:821px){
+  html body[data-app="recreation"] :is(#pairsPanel #pairsGameCard,#detectwordPanel #wordGameCard,#make24Panel #make24GameCard,#trackcoinPanel #trackCoinGamePanel,#ruleshiftPanel #ruleShiftGameCard,#blockGridPanel #blockGridGameCard,#colourSortPanel #colourSortGameCard,#crossnumberPanel #crossnumberGamePanel,#pathRecallGameCard,#combatSequenceGameCard).recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .game-fullscreen-window-tabs > .game-fullscreen-window-tabbar{
+    display:grid!important;grid-template-columns:repeat(var(--fullscreen-tab-count,5),minmax(0,1fr))!important;
+    grid-auto-rows:minmax(40px,auto)!important;gap:5px!important;
+  }
+  html body[data-app="recreation"] #pairsPanel #pairsGameCard.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) #pairsBoard.is-pairs-idle{
+    height:calc(100dvh - 26px)!important;max-height:calc(100dvh - 26px)!important;
+  }
+}
