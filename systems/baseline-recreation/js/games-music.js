@@ -260,6 +260,24 @@
     'darts-focused':{bpm:76,bars:48,lead:'pluck',chords:[[53,60,65],[50,57,62],[55,62,67],[48,55,64]],beats:[0,1.75,3],phrases:[[65,72,69],[69,74,65],[67,74,71],[64,67,72]],bassBeats:[0],kickBeats:[],pad:.008,leadLevel:.009},
     'badminton-focused':{bpm:116,bars:48,lead:'pluck',chords:[[50,57,62],[55,62,67],[52,59,64],[57,64,69]],beats:[0,.5,1.5,2.75,3.5],phrases:[[74,78,69,76,74],[79,74,71,76,79],[76,71,67,74,76],[81,76,73,69,74]],bassBeats:[0,1.5,3],kickBeats:[0,2.5],pad:.005,leadLevel:.009}
   };
+  // Additional original, game-specific arrangements. Existing playlist IDs,
+  // ordering and score data above remain intact.
+  var WINTER_TRACKS={
+    'pairs':{bpm:79,bars:48,lead:'mallet',chords:[[48,55,64],[45,52,60],[53,60,69],[55,62,71]],beats:[0,1.5,2.5,3.5],phrases:[[72,67,64,67],[69,72,76,72],[77,72,69,67],[74,71,67,64]],bassBeats:[0,2.5],kickBeats:[],pad:.007,leadLevel:.009},
+    'detectword':{bpm:86,bars:48,lead:'flute',chords:[[50,57,66],[47,54,62],[55,62,71],[57,64,73]],beats:[0,.75,2,3],phrases:[[66,73,69,76],[74,71,66,62],[67,74,71,79],[73,76,69,66]],bassBeats:[0,3],kickBeats:[],pad:.007,leadLevel:.009},
+    'make24':{bpm:100,bars:48,lead:'pluck',chords:[[45,52,57],[53,60,65],[48,55,64],[55,62,67]],beats:[0,.5,1.75,2.5,3.25],phrases:[[69,64,72,67,64],[65,72,77,74,69],[72,67,76,72,64],[74,79,71,67,69]],bassBeats:[0,2],kickBeats:[0,2.75],pad:.005,leadLevel:.008},
+    'trackcoin':{bpm:108,bars:48,lead:'bell',chords:[[52,59,67],[48,55,64],[55,62,71],[50,57,66]],beats:[0,.6,1.6,2.4,3.3],phrases:[[76,71,67,74,76],[72,64,67,76,72],[79,74,71,67,74],[74,69,66,71,76]],bassBeats:[0,1.75,3],kickBeats:[0,2.5],pad:.005,leadLevel:.008},
+    'ruleshift':{bpm:105,bars:48,lead:'pluck',chords:[[50,57,65],[53,60,69],[55,62,70],[48,55,67]],beats:[0,.75,1.25,2.5,3.5],phrases:[[74,69,65,77,72],[77,69,72,81,77],[79,74,70,77,74],[72,67,76,67,72]],bassBeats:[0,2],kickBeats:[0,3],pad:.005,leadLevel:.008},
+    'path-recall':{bpm:90,bars:48,lead:'flute',chords:[[48,55,64],[52,59,67],[53,60,69],[50,57,65]],beats:[0,1.2,2.4,3.4],phrases:[[64,67,72,76],[67,71,76,74],[69,72,77,76],[65,69,74,72]],bassBeats:[0,2.5],kickBeats:[],pad:.008,leadLevel:.008},
+    'combat-sequence':{bpm:106,bars:48,lead:'mallet',chords:[[43,50,58],[46,53,62],[48,55,63],[50,57,65]],beats:[0,.5,1.5,2.25,3.5],phrases:[[67,74,70,77,74],[70,65,74,77,70],[72,67,75,79,75],[74,69,77,72,67]],bassBeats:[0,2,3],kickBeats:[0,2.75],pad:.005,leadLevel:.008},
+    'block-grid':{bpm:94,bars:48,lead:'mallet',chords:[[48,55,60],[55,62,67],[45,52,64],[53,60,65]],beats:[0,1,1.75,2.75,3.5],phrases:[[60,67,72,76,72],[67,74,71,79,74],[69,64,72,76,69],[65,72,77,72,67]],bassBeats:[0,2],kickBeats:[0],pad:.006,leadLevel:.009},
+    'colour-sort':{bpm:85,bars:48,lead:'flute',chords:[[53,60,69],[48,55,64],[50,57,65],[55,62,71]],beats:[0,1.25,2,3.4],phrases:[[69,77,72,74],[67,72,76,72],[65,74,69,72],[71,79,74,69]],bassBeats:[0,2.5],kickBeats:[],pad:.008,leadLevel:.009},
+    'jigsaw':{bpm:73,bars:56,lead:'bell',chords:[[48,55,62],[53,60,67],[45,52,64],[55,62,69]],beats:[0,1.5,3],phrases:[[72,67,74],[77,72,69],[76,69,72],[74,79,67]],bassBeats:[0],kickBeats:[],pad:.009,leadLevel:.008},
+    'crossnumber':{bpm:91,bars:48,lead:'pluck',chords:[[50,57,66],[55,62,71],[52,59,67],[57,64,73]],beats:[0,.75,1.5,2.5,3.25],phrases:[[74,69,66,73,69],[71,79,74,67,71],[76,71,67,74,76],[73,81,76,69,74]],bassBeats:[0,2.5],kickBeats:[0],pad:.006,leadLevel:.008},
+    'ninja':{bpm:83,bars:56,lead:'flute',chords:[[45,52,60],[48,55,62],[43,50,58],[50,57,65]],beats:[0,1,2.4,3.3],phrases:[[69,72,76,67],[72,74,67,76],[67,70,74,72],[69,77,74,72]],bassBeats:[0,2.75],kickBeats:[],pad:.01,leadLevel:.008},
+    'darts-focused':{bpm:81,bars:48,lead:'bell',chords:[[50,57,65],[48,55,64],[53,60,69],[45,52,60]],beats:[0,1.75,3.25],phrases:[[65,74,69],[64,72,67],[69,77,72],[72,69,64]],bassBeats:[0],kickBeats:[],pad:.007,leadLevel:.008},
+    'badminton-focused':{bpm:110,bars:48,lead:'mallet',chords:[[55,62,71],[48,55,64],[50,57,66],[52,59,67]],beats:[0,.5,1.5,2.75,3.5],phrases:[[79,74,71,76,79],[72,76,67,74,72],[74,78,69,76,74],[76,71,67,79,76]],bassBeats:[0,2,3],kickBeats:[0,2.5],pad:.005,leadLevel:.008}
+  };
   var PLAYLISTS = Object.create(null);
   MUSIC_GAMES.forEach(function(game){
     var playlist=[];
@@ -276,6 +294,7 @@
       score:TRACKS[game]
     });
     if(ADDITIONAL_TRACKS[game])playlist.push({id:game+'-dec16-original',game:game,family:'modern',form:[0,2,1,3,1,2,0],score:ADDITIONAL_TRACKS[game]});
+    if(WINTER_TRACKS[game])playlist.push({id:game+'-dec17-original',game:game,family:'modern',form:[0,1,3,2,1,0,3],score:WINTER_TRACKS[game]});
     PLAYLISTS[game]=playlist;
   });
   var activeSongIndex = 0;
