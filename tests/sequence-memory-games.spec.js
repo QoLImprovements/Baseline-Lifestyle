@@ -309,6 +309,12 @@ test('Core fullscreen idle frames and adjustable word keyboard remain usable',as
     await tabbar.getByRole('tab',{name:'Tiers',exact:true}).click();
     await expect(root.locator('.game-fullscreen-window-pane')).toBeVisible();
     await tabbar.getByRole('tab',{name:'Game',exact:true}).click();
+    if(route==='block-grid'||route==='colour-sort'){
+      await root.locator('.start-new-game-toggle').click();
+      await expect(root.locator(route==='block-grid'?'.block-grid-board':'.colour-sort-board')).toBeVisible();
+      await expect(root.locator('.game-fullscreen-window-tabbar')).toBeVisible();
+      await expect(root).not.toHaveClass(/recreation-idle-root/);
+    }
     await root.locator('.game-fullscreen-toggle').click();
     await expect(root.locator('.game-fullscreen-window-tabbar')).toHaveCount(0);
   }
