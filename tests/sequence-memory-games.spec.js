@@ -288,8 +288,9 @@ test('Core fullscreen idle frames and adjustable word keyboard remain usable',as
     const tabbar=root.locator('.game-fullscreen-window-tabbar');
     await expect(tabbar).toBeVisible();
     const [play,rail]=await Promise.all([root.locator(board).boundingBox(),tabbar.boundingBox()]);
-    expect(play.width).toBeGreaterThan(500);
-    expect(rail.x).toBeGreaterThanOrEqual(play.x+play.width-2);
+    console.log('FULLSCREEN GEOMETRY',route,JSON.stringify({play,rail,root:await root.evaluate(el=>({display:getComputedStyle(el).display,columns:getComputedStyle(el).gridTemplateColumns,fullscreen:!!document.fullscreenElement,idle:el.classList.contains('recreation-idle-root')}))}));
+    expect(play.width,route+' board width').toBeGreaterThan(500);
+    expect(rail.x,route+' board and sidebar must not overlap').toBeGreaterThanOrEqual(play.x+play.width-2);
     expect(rail.x+rail.width).toBeLessThanOrEqual(1440);
     const frame=await root.evaluate(el=>getComputedStyle(el,'::after').borderTopWidth);
     expect(frame).not.toBe('0px');
