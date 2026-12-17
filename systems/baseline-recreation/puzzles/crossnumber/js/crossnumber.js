@@ -1086,6 +1086,12 @@
     ghost.setAttribute('aria-hidden','true');
     ghost.classList.remove('is-selected');
     ghost.classList.add('crossnumber-touch-drag-ghost');
+    const cell=document.querySelector('#crossnumberGamePanel .crossnumber-number-cell');
+    const cellRect=cell?.getBoundingClientRect();
+    const style=getComputedStyle(cell||tile);
+    if(cellRect?.width>0&&cellRect?.height>0){ghost.style.setProperty('--cn-drag-width',cellRect.width+'px');ghost.style.setProperty('--cn-drag-height',cellRect.height+'px');}
+    ['--cn-active','--cn-focus','--cn-ink','--cn-border','--cn-centre'].forEach(key=>ghost.style.setProperty(key,style.getPropertyValue(key)));
+    ghost.style.setProperty('--cn-drag-font',style.fontSize);
     ghost.textContent=String(tileValue(tileId));
     touchDragHost().appendChild(ghost);
     return ghost;
@@ -1207,7 +1213,8 @@
     positionTouchDragGhost(touchDrag.ghost,event.clientX,event.clientY);
     if(touchDrag.moved){
       event.preventDefault();
-      touchDropCellAt(event.clientX,event.clientY);
+      const target=touchDropCellAt(event.clientX,event.clientY);
+      touchDrag.ghost.classList.toggle('is-over-slot',!!target);
       updateTouchDragAutoScroll(event.clientX,event.clientY);
     }
   });
