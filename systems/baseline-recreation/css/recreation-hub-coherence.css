@@ -624,3 +624,16 @@ html body[data-app="recreation"] :is(#colourSortPanel,.colour-sort-drag-ghost) :
   html body[data-app="recreation"] #crossnumberPanel #crossnumberGamePanel.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .crossnumber-round-toolbar{grid-column:2!important;grid-row:2!important}
   html body[data-app="recreation"] .game-play-root.recreation-framed-fullscreen.recreation-mobile-pseudo-fullscreen > .game-fullscreen-window-tabs > .recreation-mobile-fullscreen-close{display:none!important}
 }
+
+/* A fullscreen grid area does not constrain a legacy surface that declares
+   width:100% against its former containing block. Bound the actual pixel
+   width to the playable region, not merely the grid placement. */
+@media(min-width:821px){
+  html body[data-app="recreation"] :is(#pairsPanel #pairsGameCard,#detectwordPanel #wordGameCard,#make24Panel #make24GameCard,#trackcoinPanel #trackCoinGamePanel,#ruleshiftPanel #ruleShiftGameCard).recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) :is(#pairsBoard.is-pairs-idle,#wordBoard,#make24Board,#trackCoinBoard,#ruleShiftBoard),
+  html body[data-app="recreation"] :is(#blockGridPanel #blockGridGameCard,#colourSortPanel #colourSortGameCard).recreation-idle-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) > .recreation-extension-idle{
+    grid-column:1/2!important;grid-row:1/-1!important;
+    width:calc(100vw - var(--recreation-fs-side) - 36px)!important;
+    max-width:calc(100vw - var(--recreation-fs-side) - 36px)!important;
+    margin-inline:0!important;justify-self:start!important;
+  }
+}
