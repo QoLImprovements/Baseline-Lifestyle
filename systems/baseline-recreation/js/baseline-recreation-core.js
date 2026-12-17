@@ -109,6 +109,7 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
   const autoNextTimers = Object.create(null);
   const autoNextRegistrations = Object.create(null);
   let desktopKeypadOpenGame = '';
+  let keypadTextScale = 1; // Shared for the current Recreation session; never touches game saves.
   let coreNewGamePointerId = '';
   let coreNewGamePointerAt = 0;
   const GAME_IDS = REGISTERED_CORE_GAMES.length ? REGISTERED_CORE_GAMES.map(function(game){ return game.runtimeId; }) : ['pairs','detectword','make24','trackcoin','ruleshift','ninja'];
@@ -418,13 +419,30 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
   }
   function syncAllMobileInputModes(){ ['detectword','make24'].forEach(syncMobileInputMode); }
   function keypadButton(gameId, key, label, extra){
-    return '<button class="mobile-game-key' + (extra ? ' ' + extra : '') + '" data-mobile-game-key="' + gameId + ':' + key + '" type="button">' + label + '</button>';
+    const accessible = key==='backspace'?'Delete last character':key==='clear'?'Clear input':key==='submit'?'Submit answer':key==='*'?'Multiply':key==='/'?'Divide':label;
+    return '<button class="mobile-game-key' + (extra ? ' ' + extra : '') + '" data-mobile-game-key="' + gameId + ':' + key + '" type="button" aria-label="'+escapeHtml(accessible)+'">' + label + '</button>';
+  }
+  function keypadFooter(gameId){
+    return '<div class="recreation-keypad-footer">'+keypadButton(gameId,'submit','Submit','mobile-game-key--submit')+
+      '<div class="recreation-keypad-size" role="group" aria-label="Keyboard text size"><button type="button" data-keypad-text-step="-1" aria-label="Decrease keyboard text size" title="Smaller keyboard text">A−</button><span data-keypad-size-label aria-live="polite"></span><button type="button" data-keypad-text-step="1" aria-label="Increase keyboard text size" title="Larger keyboard text">A+</button></div></div>';
+  }
+  function syncKeypadTextScale(){
+    const labels=['Small','Medium','Large','Extra large'];
+    qsa('.mobile-game-keypad').forEach(function(keypad){
+      keypad.dataset.keypadTextSize=String(keypadTextScale);
+      const label=keypad.querySelector('[data-keypad-size-label]');
+      if(label&&label.textContent!==labels[keypadTextScale])label.textContent=labels[keypadTextScale];
+      keypad.querySelectorAll('[data-keypad-text-step]').forEach(function(button){
+        const step=Number(button.dataset.keypadTextStep);
+        button.disabled=keypadTextScale+step<0||keypadTextScale+step>3;
+      });
+    });
   }
   function injectMobileGameControls(gameId){
     ensureGamePlayContract();
     if(gameId === 'detectword' && refs.wordBoard && !q('.mobile-game-keypad[data-keypad="detectword"]', refs.wordBoard)){
       const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(function(letter){ return keypadButton('detectword', letter.toLowerCase(), letter, 'mobile-game-key--letter'); }).join('');
-      refs.wordBoard.insertAdjacentHTML('beforeend', '<div class="mobile-game-keypad mobile-word-keypad" data-keypad="detectword" aria-label="Word input keyboard">' + letters + keypadButton('detectword','backspace','⌫','mobile-game-key--utility') + keypadButton('detectword','clear','Clear','mobile-game-key--utility') + keypadButton('detectword','submit','Submit','mobile-game-key--submit') + '</div>');
+      refs.wordBoard.insertAdjacentHTML('beforeend', '<div class="mobile-game-keypad mobile-word-keypad" data-keypad="detectword" aria-label="Word input keyboard">' + letters + keypadButton('detectword','backspace','⌫','mobile-game-key--utility') + keypadButton('detectword','clear','Clear','mobile-game-key--utility') + keypadFooter('detectword') + '</div>');
     }
     if(gameId === 'make24' && isMobileGameViewport()){
       const duplicateKeypad = refs.make24Board ? q('.mobile-game-keypad[data-keypad="make24"]', refs.make24Board) : null;
@@ -435,7 +453,7 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
       const keys = ['7','8','9','(','4','5','6',')','1','2','3','+','0','-','*','/'];
       const symbols = { '*':'×', '/':'÷', '-':'−' };
       const keysHtml = keys.map(function(key){ return keypadButton('make24', key, symbols[key] || key, /[0-9]/.test(key) ? 'mobile-game-key--number' : 'mobile-game-key--operator'); }).join('');
-      refs.make24Board.insertAdjacentHTML('beforeend', '<div class="mobile-game-keypad mobile-make24-keypad" data-keypad="make24" aria-label="Number expression keypad">' + keysHtml + keypadButton('make24','backspace','⌫','mobile-game-key--utility') + keypadButton('make24','clear','Clear','mobile-game-key--utility') + keypadButton('make24','submit','Submit','mobile-game-key--submit') + '</div>');
+      refs.make24Board.insertAdjacentHTML('beforeend', '<div class="mobile-game-keypad mobile-make24-keypad" data-keypad="make24" aria-label="Number expression keypad">' + keysHtml + keypadButton('make24','backspace','⌫','mobile-game-key--utility') + keypadButton('make24','clear','Clear','mobile-game-key--utility') + keypadFooter('make24') + '</div>');
     }
   }
   function wordLetterKnowledge(){
@@ -448,9 +466,11 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
       const letter = raw.split(':')[1] || '';
       button.classList.remove('is-word-correct','is-word-present','is-word-absent');
       if(knowledge[letter]) button.classList.add('is-word-' + knowledge[letter]);
+      const state=knowledge[letter];
+      button.setAttribute('aria-label',letter.toUpperCase()+(state==='correct'?', correct position':state==='present'?', present in word':state==='absent'?', not in word':''));
     });
   }
-  function injectAllMobileGameControls(){ injectMobileGameControls('detectword'); injectMobileGameControls('make24'); }
+  function injectAllMobileGameControls(){ injectMobileGameControls('detectword'); injectMobileGameControls('make24'); syncKeypadTextScale(); }
   function isDesktopKeypadGame(gameId){ return gameId === 'detectword' || gameId === 'make24'; }
   function syncDesktopKeypadState(){
     if(typeof document === 'undefined') return;
@@ -507,6 +527,8 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
         injectAllMobileGameControls();
         syncAllMobileInputModes();
         syncDesktopKeypadState();
+        const active=activeRecreationFullscreenRoot();
+        if(active&&fullscreenGameIdFromElement(active)&&!active.querySelector(':scope > .game-fullscreen-window-tabs')) syncFullscreenWindowTabs();
       });
     });
     observer.observe(host, { childList:true, subtree:true });
@@ -1202,7 +1224,7 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
       const selected=button.getAttribute('data-fullscreen-window-tab')===next;
       button.classList.toggle('is-active',selected);
       button.setAttribute('aria-selected',String(selected));
-      button.tabIndex=selected?0:-1;
+      button.tabIndex=0; // Every visible tab is reachable with Tab as well as pointer input.
     });
     const pane=root.querySelector(':scope > .game-fullscreen-window-tabs > .game-fullscreen-window-pane');
     if(!pane) return;
@@ -1228,7 +1250,7 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
   function syncFullscreenWindowTabs(preferredGameId){
     const fullscreen=activeRecreationFullscreenRoot();
     qsa('.game-fullscreen-window-tabs').forEach(function(shell){
-      if(!fullscreen||!fullscreen.contains(shell)) shell.remove();
+      if(!fullscreen||!fullscreen.contains(shell)){shell.parentElement?.classList.remove('recreation-framed-fullscreen');shell.remove();}
     });
     if(!fullscreen) return;
     const inferred=fullscreenGameIdFromElement(fullscreen);
@@ -1243,6 +1265,7 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
       shell.setAttribute('data-fullscreen-window-tabs',id);
       fullscreen.appendChild(shell);
     }
+    fullscreen.classList.add('recreation-framed-fullscreen');
     if(!shell.firstElementChild)shell.innerHTML='<div class="game-fullscreen-window-tabbar" role="tablist" aria-label="Game sections">'
       + config.tabs.map(function(tab){
           return '<button type="button" role="tab" data-fullscreen-window-tab="'+tab[0]+'">'+tab[1]+'</button>';
@@ -2919,7 +2942,7 @@ injectMobileGameControls('make24');
     if(!wordState){
       refs.wordGuessesValue.textContent = '0 / 6';
       refs.wordRoundBankValue.textContent = '0';
-      refs.wordBoard.innerHTML = '<div class="empty-box"><strong>Detect The Word is idle.</strong><span class="inline-note">' + escapeHtml(wordIdleMessage) + '</span></div>';
+      refs.wordBoard.innerHTML = '<div class="empty-box"><strong>Detect The Word is ready.</strong><span class="inline-note">' + escapeHtml(wordIdleMessage) + '</span></div>';
       refs.wordRoundSummary.innerHTML = coherentRoundStatusHtml('Round Status','No word round is active yet.',profiles.detectword,currentWordTier().name,undefined,[['Previous Word',profiles.detectword.lastRoundWord||'—']]);
 return;
     }
@@ -3541,7 +3564,7 @@ if(refs.wordGuessInput && !ended) focusGameInput('wordGuessInput');
 }
 
     if(!trackCoinState){
-      refs.trackCoinBoard.innerHTML = '<div class="empty-box trackcoin-idle-card"><strong>Track the Coin is idle.</strong><span class="inline-note">Choose a tier and press New Game when you are ready.</span><span class="inline-note">The coin will be shown first, then covered, then shuffled. ' + escapeHtml(trackCoinSpeedStatusText(profile)) + '.</span><span class="inline-note">Use the New Game control at the bottom-right of the game window.</span></div>';
+      refs.trackCoinBoard.innerHTML = '<div class="empty-box trackcoin-idle-card"><strong>Track the Coin is ready.</strong><span class="inline-note">Choose a tier and press New Game when you are ready.</span><span class="inline-note">The coin will be shown first, then covered, then shuffled. ' + escapeHtml(trackCoinSpeedStatusText(profile)) + '.</span><span class="inline-note">Use the New Game control at the bottom-right of the game window.</span></div>';
       ensureGamePlayContract();
       return;
     }
@@ -3989,7 +4012,7 @@ if(refs.wordGuessInput && !ended) focusGameInput('wordGuessInput');
     if(refs.ruleShiftMistakesValue) refs.ruleShiftMistakesValue.textContent = ruleShiftState ? ruleShiftState.mistakes : 0;
     if(refs.ruleShiftRoundBankValue) refs.ruleShiftRoundBankValue.textContent = ruleShiftState ? ruleShiftState.roundBank : 0;
     if(!ruleShiftState){
-      refs.ruleShiftBoard.innerHTML = '<div class="empty-box ruleshift-idle-card"><strong>Rule Shift is idle.</strong><span class="inline-note">' + escapeHtml(ruleShiftIdleMessage) + '</span><span class="inline-note">The target shape is always present. Start when ready.</span></div>';
+      refs.ruleShiftBoard.innerHTML = '<div class="empty-box ruleshift-idle-card"><strong>Rule Shift is ready.</strong><span class="inline-note">' + escapeHtml(ruleShiftIdleMessage) + '</span><span class="inline-note">The target shape is always present. Start when ready.</span></div>';
       refs.ruleShiftRoundSummary.innerHTML = coherentRoundStatusHtml('Round Status','No Rule Shift run is active yet.',profiles.ruleshift,currentRuleShiftTier().name);
 return;
     }
@@ -4441,6 +4464,12 @@ function toggleGameFullscreen(gameId){
             if(games && typeof games.focus === 'function') games.focus({ preventScroll:true });
           }catch(_scrollError){}
         }, 80);
+        return;
+      }
+      const keypadTextButton=event.target.closest('[data-keypad-text-step]');
+      if(keypadTextButton){
+        keypadTextScale=clamp(keypadTextScale+Number(keypadTextButton.dataset.keypadTextStep),0,3);
+        syncKeypadTextScale();
         return;
       }
       const mobileKeyBtn = event.target.closest('[data-mobile-game-key]');
