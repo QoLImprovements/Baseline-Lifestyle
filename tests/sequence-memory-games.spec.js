@@ -496,3 +496,96 @@ test('Focused sports active artwork scales without stretching',async({page})=>{
   expect(size.height).toBeCloseTo(size.width,1);
   await badminton.locator('.focused-game-dock').getByRole('button',{name:'Exit Full Screen',exact:true}).click();
 });
+
+
+// Regression: the root can fit while its final letter row covers the legend.
+// Exercise actual guesses through the form, then resize the completed round.
+test('Detect the Word fullscreen reserves space for every guess, legend and result',async({page})=>{
+  test.setTimeout(60000);
+  await page.setViewportSize({width:2048,height:1280});
+  await page.goto('/baseline-recreation/games/detect-the-word',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>globalThis.BASELINE_RECREATION_CORE_READY===true&&globalThis.BASELINE_UK_WORDS?.has);
+  const root=page.locator('#wordGameCard');
+  await root.locator('.game-fullscreen-toggle').click();
+  await root.locator('.start-new-game-toggle').click();
+  async function assertFit(label){
+    const fit=await root.evaluate(el=>{
+      const r=node=>{const a=node.getBoundingClientRect();return {left:a.left,top:a.top,right:a.right,bottom:a.bottom,width:a.width,height:a.height};};
+      const box=el.querySelector('.word-box--active');
+      const board=el.querySelector('#wordBoard');
+      const grid=box.querySelector('.word-grid');
+      const legend=box.querySelector('.word-feedback-legend');
+      const footer=box.querySelector('.word-entry-stack,.word-result-box');
+      const cells=[...grid.querySelectorAll('.letter-cell')].map(r);
+      return {board:r(board),box:r(box),grid:r(grid),legend:r(legend),footer:r(footer),cells,
+        keypad:el.querySelector('.mobile-game-keypad[aria-hidden="false"]')?r(el.querySelector('.mobile-game-keypad[aria-hidden="false"]')):null};
+    });
+    console.log('WORD FULLSCREEN FIT',label,JSON.stringify({...fit,cells:[fit.cells[0],fit.cells.at(-1)]}));
+    expect(fit.cells.length).toBeGreaterThanOrEqual(18);
+    for(const c of fit.cells){
+      expect(c.left,label).toBeGreaterThanOrEqual(fit.grid.left-2);
+      expect(c.right,label).toBeLessThanOrEqual(fit.grid.right+2);
+      expect(c.top,label).toBeGreaterThanOrEqual(fit.grid.top-2);
+      expect(c.bottom,label).toBeLessThanOrEqual(fit.legend.top+1);
+      expect(Math.abs(c.width-c.height),label).toBeLessThan(2);
+    }
+    expect(fit.grid.bottom,label).toBeLessThanOrEqual(fit.legend.top+1);
+    expect(fit.legend.bottom,label).toBeLessThanOrEqual(fit.footer.top+1);
+    expect(fit.footer.bottom,label).toBeLessThanOrEqual(fit.board.bottom-2);
+    if(fit.keypad){
+      expect(fit.box.right,label).toBeLessThanOrEqual(fit.keypad.left+1);
+      expect(fit.keypad.bottom,label).toBeLessThanOrEqual(fit.board.bottom+1);
+    }
+  }
+  for(const viewport of [{width:2048,height:1280},{width:1920,height:1080},{width:1280,height:720}]){
+    await root.locator('.game-fullscreen-toggle').click();
+    await expect(root.locator('.game-fullscreen-window-tabbar')).toHaveCount(0);
+    await page.setViewportSize(viewport);
+    await root.locator('.game-fullscreen-toggle').click();
+    await expect(root).toHaveClass(/recreation-framed-fullscreen/);
+    await assertFit('active '+viewport.width);
+    await root.locator('[data-desktop-keypad-toggle]').click();
+    await assertFit('keyboard '+viewport.width);
+    await root.locator('[data-desktop-keypad-toggle]').click();
+  }
+  // Deliberately use six different invalid entries: they consume turns
+  // deterministically without a chance of accidentally solving early.
+  for(const guess of ['zzz','zzx','zzq','qqz','xxz','xzx']){
+    await root.locator('#wordGuessInput').fill(guess);
+    await root.locator('#wordGuessInput').press('Enter');
+  }
+  await expect(root.locator('.word-result-box')).toBeVisible();
+  for(const viewport of [{width:2048,height:1280},{width:1920,height:1080},{width:1280,height:720}]){
+    await root.locator('.game-fullscreen-toggle').click();
+    await expect(root.locator('.game-fullscreen-window-tabbar')).toHaveCount(0);
+    await page.setViewportSize(viewport);
+    await root.locator('.game-fullscreen-toggle').click();
+    await expect(root).toHaveClass(/recreation-framed-fullscreen/);
+    await assertFit('completed '+viewport.width);
+  }
+  await root.locator('.game-fullscreen-toggle').click();
+  await expect(root.locator('.word-result-box')).toBeVisible();
+});
+
+test('Block Grid actual board and tray never overlap in fullscreen',async({page})=>{
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto('/baseline-recreation/games/block-grid',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>globalThis.BASELINE_RECREATION_CORE_READY===true);
+  const root=page.locator('#blockGridGameCard');
+  await root.locator('.game-fullscreen-toggle').click();
+  await root.locator('.start-new-game-toggle').click();
+  for(const viewport of [{width:1280,height:720},{width:1920,height:1080},{width:2048,height:1280}]){
+    await root.locator('.game-fullscreen-toggle').click();
+    await expect(root.locator('.game-fullscreen-window-tabbar')).toHaveCount(0);
+    await page.setViewportSize(viewport);
+    await root.locator('.game-fullscreen-toggle').click();
+    await expect(root).toHaveClass(/recreation-framed-fullscreen/);
+    const board=await root.locator('.block-grid-board').boundingBox();
+    const tray=await root.locator('.block-grid-tray-wrap').boundingBox();
+    const cluster=await root.locator('.block-grid-play-cluster').boundingBox();
+    console.log('BLOCK FULLSCREEN FIT',viewport.width,JSON.stringify({board,tray,cluster}));
+    expect(Math.abs(board.width-board.height)).toBeLessThan(3);
+    expect(board.y+board.height).toBeLessThanOrEqual(tray.y+1);
+    expect(tray.y+tray.height).toBeLessThanOrEqual(cluster.y+cluster.height+1);
+  }
+});

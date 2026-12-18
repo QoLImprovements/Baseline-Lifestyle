@@ -733,9 +733,9 @@ html body[data-app="recreation"] :is(#colourSortPanel,.colour-sort-drag-ghost) :
     margin:0!important;padding:clamp(10px,1.4vmin,24px)!important;container-type:inline-size;
   }
   html body[data-app="recreation"] #detectwordPanel #wordGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .word-row{
-    --fs-letter-size:clamp(30px,min(calc((100dvh - 190px) / var(--fs-word-rows,6)),calc((100cqw - (var(--letters,5) - 1) * 8px) / var(--letters,5))),160px);
+    --fs-letter-size:min(calc((100cqh - (var(--fs-word-rows,6) - 1) * var(--fs-letter-gap)) / var(--fs-word-rows,6)),calc((100cqw - (var(--letters,5) - 1) * var(--fs-letter-gap)) / var(--letters,5)));
     grid-template-columns:repeat(var(--letters,5),var(--fs-letter-size))!important;
-    gap:8px!important;
+    gap:var(--fs-letter-gap)!important;min-height:0!important;
   }
   html body[data-app="recreation"] #detectwordPanel #wordGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .letter-cell{
     box-sizing:border-box!important;width:var(--fs-letter-size)!important;height:var(--fs-letter-size)!important;
@@ -1100,4 +1100,88 @@ html body[data-app="recreation"] #pairsPanel #pairsGameCard #pairsBoard .memory-
   html body[data-app="recreation"] #ninjaPanel #realmSceneFrame .jrpg-manage-card > .jrpg-portrait{
     width:var(--realm-manage-portrait);height:var(--realm-manage-portrait);
   }
+}
+
+
+/* Fullscreen fit: allocate vertical space to ancillary controls before sizing
+   the playable grid. In particular, the final Word row must never occupy the
+   legend/result track, including Reserve skill's extra guesses. */
+@media(min-width:821px){
+  html body[data-app="recreation"] #detectwordPanel #wordGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) #wordBoard:has(>.word-box--active){
+    grid-template-rows:minmax(0,1fr)!important;
+    align-content:stretch!important;align-items:stretch!important;
+    overflow:auto!important;
+  }
+  html body[data-app="recreation"] #detectwordPanel #wordGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .word-box--active{
+    display:grid!important;grid-template-rows:minmax(0,1fr) auto auto!important;
+    align-content:stretch!important;align-self:stretch!important;
+    height:100%!important;max-height:100%!important;min-height:0!important;
+    gap:clamp(6px,1vmin,12px)!important;box-sizing:border-box!important;
+    overflow:auto!important;
+  }
+  html body[data-app="recreation"] #detectwordPanel #wordGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .word-grid{
+    --fs-letter-gap:clamp(4px,.65vmin,10px);
+    container-type:size;
+    width:100%!important;height:100%!important;min-height:0!important;
+    grid-template-rows:repeat(var(--fs-word-rows,6),minmax(0,1fr))!important;
+    align-content:stretch!important;place-items:center!important;
+    gap:var(--fs-letter-gap)!important;
+  }
+  html body[data-app="recreation"] #detectwordPanel #wordGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .word-feedback-legend{
+    position:static!important;inset:auto!important;transform:none!important;
+    margin:0!important;align-self:center!important;
+  }
+  html body[data-app="recreation"] #detectwordPanel #wordGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) :is(.word-entry-stack,.word-result-box){
+    min-height:0!important;position:static!important;margin:0!important;align-self:end!important;
+  }
+
+  /* The tray may grow when a long Block Grid piece is generated. Size the
+     square from the remaining grid track, not a fixed screen-height estimate. */
+  html body[data-app="recreation"] #blockGridPanel #blockGridGameCard.game-play-root.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .block-grid-board-stage{
+    container-type:size;
+    display:grid!important;place-items:center!important;
+    width:100%!important;height:100%!important;max-height:100%!important;
+    min-height:0!important;min-width:0!important;
+  }
+  html body[data-app="recreation"] #blockGridPanel #blockGridGameCard.game-play-root.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .block-grid-board{
+    width:min(100cqw,100cqh)!important;height:auto!important;
+    max-width:100%!important;max-height:100%!important;
+  }
+  /* Safe centring lets an unusually tall expression/hint scroll from its
+     beginning rather than clipping the target or the submit controls. */
+  html body[data-app="recreation"] #make24Panel #make24GameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) #make24Board{
+    align-content:safe center!important;align-items:safe center!important;
+    overflow:auto!important;
+  }
+  html body[data-app="recreation"] #make24Panel #make24GameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .formula-box{
+    max-height:100%!important;overflow:auto!important;align-content:safe center!important;
+  }
+  html body[data-app="recreation"] #make24Panel #make24GameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .make-number-operators{
+    grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  }
+
+  /* Keep controls accessible on short desktop displays. A very narrow
+     split-keyboard layout uses a scrollable stack instead of tiny keys. */
+  html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard).game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .mobile-game-keypad{
+    max-height:100%!important;overflow:auto!important;
+    align-content:safe center!important;
+  }
+}
+@media(min-width:821px) and (max-width:1100px){
+  html body[data-app="recreation"] #detectwordPanel #wordGameCard.game-play-root.recreation-framed-fullscreen.desktop-keypad-open:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) #wordBoard:has(>.word-box--active){
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:minmax(380px,1fr) auto!important;
+    align-content:start!important;overflow:auto!important;
+  }
+  html body[data-app="recreation"] #make24Panel #make24GameCard.game-play-root.recreation-framed-fullscreen.desktop-keypad-open:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .formula-box{
+    max-height:none!important;
+  }
+}
+@media(min-width:821px) and (max-height:760px){
+  html body[data-app="recreation"] #make24Panel #make24GameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .formula-box{
+    gap:7px!important;padding:10px!important;
+  }
+  html body[data-app="recreation"] #make24Panel #make24GameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .make-number-target strong{font-size:clamp(36px,7vmin,72px)!important}
+  html body[data-app="recreation"] #make24Panel #make24GameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .number-chip{min-height:clamp(44px,7vmin,70px)!important}
+  html body[data-app="recreation"] :is(#detectwordPanel #wordGameCard,#make24Panel #make24GameCard).game-play-root.recreation-framed-fullscreen.desktop-keypad-open:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .mobile-game-keypad .mobile-game-key{height:clamp(44px,7vmin,72px)!important}
 }
