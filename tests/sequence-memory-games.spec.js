@@ -589,3 +589,77 @@ test('Block Grid actual board and tray never overlap in fullscreen',async({page}
     expect(tray.y+tray.height).toBeLessThanOrEqual(cluster.y+cluster.height+1);
   }
 });
+
+
+// First-time misses reveal information. Only a miss involving a previously
+// selected physical card may break a Pairs clean streak.
+test('Pairs clean recall streak rewards discovery and only breaks on repeated misses',async({page})=>{
+  test.setTimeout(90000);
+  await page.setViewportSize({width:1280,height:800});
+  await page.goto('/baseline-recreation/games/pairs',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>globalThis.BASELINE_RECREATION_CORE_READY===true);
+  const root=page.locator('#pairsGameCard');
+  await root.locator('.game-fullscreen-toggle').click();
+  await expect(root).toHaveClass(/recreation-framed-fullscreen/);
+  const card=id=>root.locator('[data-card="'+id+'"]');
+  const streak=page.locator('#pairsCleanStreakValue');
+  const bonus=page.locator('#pairsCleanBonusValue');
+  const bank=root.locator('#pairsRoundBankValue');
+  async function start(){
+    await root.locator('.start-new-game-toggle').click();
+    await expect(root.locator('.memory-card')).toHaveCount(12);
+    await expect(root.locator('.memory-card.is-open')).toHaveCount(0);
+  }
+  async function miss(a,b){
+    await card(a).click();
+    await card(b).click();
+    await expect(card(a)).not.toHaveClass(/is-open/);
+    await expect(card(b)).not.toHaveClass(/is-open/);
+    await expect(card(b)).toBeEnabled();
+  }
+  async function matchAll(){
+    for(let i=0;i<6;i++){
+      await card('a-'+i).click();
+      await card('b-'+i).click();
+    }
+    await expect(root.locator('.pairs-result-card')).toBeVisible();
+    await expect(root.locator('.memory-card.is-matched')).toHaveCount(12);
+  }
+  for(let round=1;round<=3;round++){
+    await start();
+    // On the first round, reveal all 12 cards in six first-time misses;
+    // on later rounds reveal two, then recall their locations successfully.
+    for(let i=0;i<(round===1?6:2);i+=2){
+      await miss('a-'+i,'a-'+(i+1));
+      if(round===1)await miss('b-'+i,'b-'+(i+1));
+    }
+    await expect(streak).toHaveText(String(round-1));
+    await expect(bonus).toHaveText('+'+((round-1)*5)+'%');
+    await expect(bank).toHaveText('0');
+    await matchAll();
+    await expect(streak).toHaveText(String(round));
+    await expect(bonus).toHaveText('+'+(round*5)+'%');
+    await expect(root.locator('.pairs-result-card')).toContainText('Clean Streak Bonus +'+(round*5)+'%');
+    await expect(bank).toHaveText(String(Math.round(10*(1+round*.05))));
+    console.log('PAIRS CLEAN ROUND',round,await root.locator('.pairs-result-card').innerText());
+  }
+  await start();
+  await miss('a-0','a-1'); // both new: preserve existing clean streak
+  await expect(streak).toHaveText('3');
+  await miss('a-0','a-2'); // one known, one new: clean bonus breaks, no coin penalty
+  await expect(streak).toHaveText('0');
+  await expect(bonus).toHaveText('+0%');
+  await expect(bank).toHaveText('0');
+  await miss('a-1','a-2'); // both known: preserve the existing repeated-miss penalty
+  await expect(bank).toHaveText('-1');
+  await matchAll();
+  await expect(streak).toHaveText('0');
+  await expect(root.locator('.pairs-result-card')).toContainText('Clean Streak Bonus +0%');
+  await expect(bank).toHaveText('9');
+  // A fresh round can start earning the streak again.
+  await start();
+  await miss('a-0','a-1');
+  await matchAll();
+  await expect(streak).toHaveText('1');
+  await expect(bonus).toHaveText('+5%');
+});
