@@ -390,7 +390,30 @@ test('Active game content stays inside the fullscreen workspace',async({page})=>
     expect(canvas.x+canvas.width,route+' sidebar overlap').toBeLessThanOrEqual(rail.x+2);
     expect(target.x,route+' left boundary').toBeGreaterThanOrEqual(canvas.x-2);
     expect(target.x+target.width,route+' right boundary').toBeLessThanOrEqual(canvas.x+canvas.width+2);
+    if(route!=='track-the-coin'){
+      expect(target.y,route+' top boundary').toBeGreaterThanOrEqual(canvas.y-2);
+      expect(target.y+target.height,route+' bottom boundary').toBeLessThanOrEqual(canvas.y+canvas.height+2);
+    }
     await root.locator('.game-fullscreen-toggle').click();
     await expect(root.locator('.game-fullscreen-window-tabbar')).toHaveCount(0);
   }
+});
+
+test('Cross Numbers fullscreen uses more than the legacy 44px cell cap',async({page})=>{
+  await page.setViewportSize({width:1920,height:1080});
+  await page.goto('/baseline-recreation/puzzles/crossnumber',{waitUntil:'domcontentloaded'});
+  const root=page.locator('#crossnumberGamePanel');
+  await expect(root).toBeVisible();
+  await root.locator('.start-new-game-toggle').click();
+  await expect(root.locator('.crossnumber-number-cell').first()).toBeVisible();
+  await root.locator('.game-fullscreen-toggle').click();
+  await expect(root).toHaveClass(/recreation-framed-fullscreen/);
+  await expect.poll(()=>root.locator('.crossnumber-number-cell').first().evaluate(e=>e.getBoundingClientRect().width)).toBeGreaterThan(44);
+  const board=await root.locator('.crossnumber-board').boundingBox();
+  const area=await root.locator('.crossnumber-board-scroll').boundingBox();
+  console.log('CROSSNUMBER FULLSCREEN FIT',JSON.stringify({board,area}));
+  expect(board.width).toBeLessThanOrEqual(area.width+2);
+  expect(board.height).toBeLessThanOrEqual(area.height+2);
+  await root.locator('.game-fullscreen-toggle').click();
+  await expect(root.locator('.game-fullscreen-window-tabbar')).toHaveCount(0);
 });
