@@ -935,3 +935,169 @@ html body[data-app="recreation"] :is(#colourSortPanel,.colour-sort-drag-ghost) :
     margin:0!important;place-self:stretch!important;
   }
 }
+
+/* Artwork sizing authority: size the playing cue, not only its enclosing board.
+   Container units follow the actual tile, including dense Pairs/Rule Shift tiers.
+   Keep game coordinates, asset aspect ratios, theme and accessible controls. */
+html body[data-app="recreation"] #pairsPanel #pairsGameCard #pairsBoard .memory-card {
+  container-type:inline-size;
+}
+html body[data-app="recreation"] #pairsPanel #pairsGameCard #pairsBoard .memory-card-front {
+  font-size:60cqw!important;
+  line-height:1!important;
+  padding:0!important;
+}
+html body[data-app="recreation"] #pairsPanel #pairsGameCard #pairsBoard .memory-card-front > :is(img,svg) {
+  width:68%!important;height:68%!important;max-width:68%!important;max-height:68%!important;
+  object-fit:contain!important;
+}
+html body[data-app="recreation"] #pairsPanel #pairsGameCard #pairsBoard .memory-card-back::after {
+  font-size:27cqw!important;
+}
+html body[data-app="recreation"] #pairsPanel #pairsGameCard #pairsBoard .memory-card.is-matched {
+  opacity:1!important;filter:none!important;
+  border-color:var(--recreation-copper-light)!important;
+  outline:none!important;box-shadow:inset 0 0 0 1px var(--recreation-copper-light)!important;
+}
+html body[data-app="recreation"] #pairsPanel #pairsGameCard #pairsBoard .memory-card.is-matched .memory-card-front {
+  opacity:1!important;filter:none!important;border:0!important;
+}
+html body[data-app="recreation"] #pairsPanel #pairsGameCard #pairsBoard .memory-card.is-matched .memory-card-front::after {
+  content:"✓";position:absolute;top:6%;right:6%;font-size:clamp(12px,9cqw,26px);
+  line-height:1;color:var(--recreation-ink);text-shadow:0 1px 2px #240813;
+}
+@media(min-width:821px){
+  html body[data-app="recreation"] #pairsPanel #pairsGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) #pairsBoard .memory-card{
+    container-type:size;
+  }
+  html body[data-app="recreation"] #pairsPanel #pairsGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) #pairsBoard .memory-card-front{
+    font-size:66cqmin!important;
+  }
+  html body[data-app="recreation"] #pairsPanel #pairsGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) #pairsBoard .memory-card-back::after{
+    font-size:27cqmin!important;
+  }
+  /* Rule Shift: preserve a visible and consistent large/small ratio, fitting
+     both axes so artwork cannot spill out of higher-tier choice tiles. */
+  html body[data-app="recreation"] #ruleshiftPanel #ruleShiftGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .ruleshift-token{
+    container-type:size;
+  }
+  html body[data-app="recreation"] #ruleshiftPanel #ruleShiftGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .ruleshift-shape{
+    width:66cqmin!important;height:66cqmin!important;
+  }
+  html body[data-app="recreation"] #ruleshiftPanel #ruleShiftGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .ruleshift-size--small .ruleshift-shape{
+    width:42cqmin!important;height:42cqmin!important;
+  }
+  html body[data-app="recreation"] #ruleshiftPanel #ruleShiftGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .ruleshift-shape--oval{
+    width:min(74cqw,94cqh)!important;height:min(47.36cqw,60.16cqh)!important;
+  }
+  html body[data-app="recreation"] #ruleshiftPanel #ruleShiftGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .ruleshift-size--small .ruleshift-shape--oval{
+    width:min(47cqw,60cqh)!important;height:min(30.08cqw,38.4cqh)!important;
+  }
+  /* Make the Number: the expression is itself a playing cue. */
+  html body[data-app="recreation"] #make24Panel #make24GameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) #make24ExpressionInput{
+    font-size:clamp(18px,3vmin,38px)!important;min-height:clamp(44px,7vmin,78px)!important;
+  }
+  /* Path/Combat Recall: scale the active path marker and movement pictograms. */
+  html body[data-app="recreation"] #pathRecallGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .sequence-cell{
+    container-type:inline-size;
+  }
+  html body[data-app="recreation"] #pathRecallGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .sequence-cell > span{
+    font-size:56cqw!important;line-height:1!important;
+  }
+  html body[data-app="recreation"] #combatSequenceGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .sequence-move{
+    container-type:inline-size;
+  }
+  html body[data-app="recreation"] #combatSequenceGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .sequence-movement-icon{
+    width:min(76cqw,17vmin)!important;height:auto!important;max-height:18vmin!important;aspect-ratio:52 / 56;
+  }
+  /* Block Grid: the tray previews should not be 18px miniatures of the
+     full-size board. Reserve height for the tallest (five-block) piece. */
+  html body[data-app="recreation"] #blockGridPanel #blockGridGameCard.game-play-root.recreation-framed-fullscreen:not(.recreation-idle-root):is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .block-grid-board-stage{
+    width:min(100%,max(220px,calc(100dvh - max(200px,22vmin))))!important;
+  }
+  html body[data-app="recreation"] #blockGridPanel #blockGridGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .block-grid-tray{
+    max-height:none!important;min-height:0!important;align-items:stretch!important;
+  }
+  html body[data-app="recreation"] #blockGridPanel #blockGridGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .block-grid-piece{
+    container-type:inline-size;min-height:74px!important;
+  }
+  html body[data-app="recreation"] #blockGridPanel #blockGridGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .block-grid-piece-shape{
+    --block-piece-mini-cell:min(clamp(20px,2.9vmin,38px),calc((100cqw - (var(--piece-cols) - 1) * 3px) / var(--piece-cols)))!important;
+    gap:3px!important;
+  }
+  /* Pattern/covered-layer symbols supplement colour, and need to scale
+     with the glass as much as the coloured layer itself. */
+  html body[data-app="recreation"] #colourSortPanel #colourSortGameCard.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .colour-sort-segment{
+    font-size:clamp(15px,calc(var(--fs-bottle-width) * .29),52px)!important;
+  }
+  html body[data-app="recreation"] #crossnumberPanel #crossnumberGamePanel.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .crossnumber-number-tile{
+    font-size:clamp(18px,2.7vmin,38px)!important;min-height:clamp(44px,6vmin,72px)!important;
+  }
+  /* Sports use the original SVGs and percentage-based motion paths. */
+  html body[data-app="recreation"] #badmintonGameCard:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) :is(.badminton-freeze-scene,.badminton-tactical-scene) > svg{
+    width:min(100%,calc(100dvh * 1.12))!important;height:auto!important;max-height:calc(100dvh - 270px)!important;
+  }
+  html body[data-app="recreation"] #badmintonGameCard:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .badminton-shuttle{
+    width:clamp(38px,6vmin,80px)!important;height:clamp(38px,6vmin,80px)!important;
+  }
+  html body[data-app="recreation"] #badmintonGameCard:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .badminton-distractor{
+    width:clamp(24px,3.8vmin,50px)!important;height:clamp(24px,3.8vmin,50px)!important;
+  }
+  html body[data-app="recreation"] #badmintonGameCard:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .badminton-contact-panel .badminton-contact-light{
+    width:clamp(120px,20vmin,220px)!important;height:clamp(120px,20vmin,220px)!important;font-size:clamp(16px,2.5vmin,32px)!important;
+  }
+  html body[data-app="recreation"] #dartsGameCard:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) :is(.darts-visual-intro__art,.darts-memory-veil) > img{
+    width:min(90%,clamp(280px,40vmin,460px))!important;height:auto!important;object-fit:contain!important;
+  }
+  html body[data-app="recreation"] #dartsGameCard:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .darts-sequence-dots > span{
+    min-width:clamp(78px,12vmin,142px)!important;min-height:clamp(60px,9vmin,105px)!important;font-size:clamp(18px,3vmin,42px)!important;
+  }
+}
+@media(min-width:821px) and (min-height:701px){
+  /* Keep the coin wholly visible during reveal, lift and lower the same
+     scaled cups, and preserve the engine's timed position changes. */
+  html body[data-app="recreation"] #trackcoinPanel #trackCoinGamePanel.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .trackcoin-lane{
+    container-type:size;
+    --trackcoin-stage-offset:max(0px,calc(50cqh - 132px));
+    --fs-coin-size:clamp(40px,5.4vmin,70px);
+    --fs-cup-scale:clamp(1,calc(100cqw / 1040px),1.24);
+  }
+  html body[data-app="recreation"] #trackcoinPanel #trackCoinGamePanel.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .trackcoin-lane[data-cups="3"] .trackcoin-cup{
+    --fs-cup-scale:clamp(1,calc(100cqw / 780px),1.65);
+  }
+  html body[data-app="recreation"] #trackcoinPanel #trackCoinGamePanel.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .trackcoin-lane[data-cups="4"] .trackcoin-cup{
+    --fs-cup-scale:clamp(1,calc(100cqw / 920px),1.42);
+  }
+  html body[data-app="recreation"] #trackcoinPanel #trackCoinGamePanel.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .trackcoin-lane:is([data-cups="5"],[data-cups="6"]) .trackcoin-cup{
+    --fs-cup-scale:clamp(1,calc(100cqw / 1040px),1.24);
+  }
+  html body[data-app="recreation"] #trackcoinPanel #trackCoinGamePanel.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .trackcoin-lane[data-cups] .trackcoin-cup:not(.is-lifted){
+    transform:translateX(-50%) translateY(var(--trackcoin-stage-offset,0px)) rotate(var(--cup-tilt,0deg)) scale(var(--fs-cup-scale,1))!important;
+    transform-origin:50% 60%!important;
+  }
+  html body[data-app="recreation"] #trackcoinPanel #trackCoinGamePanel.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .trackcoin-lane[data-cups] .trackcoin-cup.is-lifted{
+    transform:translateX(-50%) translateY(calc(var(--trackcoin-stage-offset,0px) - 78px - 48px * (var(--fs-cup-scale,1) - 1))) rotate(var(--cup-tilt,0deg)) scale(var(--fs-cup-scale,1))!important;
+    transform-origin:50% 60%!important;
+  }
+  html body[data-app="recreation"] #trackcoinPanel #trackCoinGamePanel.game-play-root.recreation-framed-fullscreen:is(:fullscreen,.recreation-mobile-pseudo-fullscreen) .trackcoin-lane .trackcoin-item-token{
+    width:var(--fs-coin-size)!important;height:var(--fs-coin-size)!important;
+  }
+}
+/* Realm: only displayed portraits, not map/collision coordinates or sprite
+   sheet frame geometry. Keep the column and image size in agreement. */
+@media(min-width:1200px){
+  html body[data-app="recreation"] #ninjaPanel #realmSceneFrame .jrpg-enemy-card{
+    --realm-enemy-portrait:clamp(72px,7.5vmin,105px);
+    width:min(280px,32%);grid-template-columns:var(--realm-enemy-portrait) minmax(0,1fr);
+  }
+  html body[data-app="recreation"] #ninjaPanel #realmSceneFrame .jrpg-enemy-card .jrpg-enemy-portrait{
+    width:var(--realm-enemy-portrait);height:var(--realm-enemy-portrait);
+  }
+  html body[data-app="recreation"] #ninjaPanel #realmSceneFrame .jrpg-manage-card{
+    --realm-manage-portrait:clamp(78px,9vmin,120px);
+    grid-template-columns:var(--realm-manage-portrait) minmax(0,1fr);
+  }
+  html body[data-app="recreation"] #ninjaPanel #realmSceneFrame .jrpg-manage-card > .jrpg-portrait{
+    width:var(--realm-manage-portrait);height:var(--realm-manage-portrait);
+  }
+}
