@@ -356,8 +356,25 @@ for(const viewport of [{width:1280,height:800},{width:1920,height:1080}]){
     expect(geom.frames.borderBefore).toBe('1px');
     expect(geom.frames.borderAfter).toBe('1px');
     expect(geom.frames.secondLeft-(viewport.width-geom.frames.firstRight)).toBeGreaterThanOrEqual(9);
-    await root.locator('.memory-card').first().click();
-    await expect(root.locator('.memory-card').first()).toHaveClass(/is-open/);
+    const first=root.locator('.memory-card').first();
+    const firstId=await first.getAttribute('data-card');
+    const partnerId=(firstId.startsWith('a-')?'b-':'a-')+firstId.slice(2);
+    await first.click();
+    await expect(first).toHaveClass(/is-open/);
+    const artwork=await first.evaluate(card=>{
+      const front=card.querySelector('.memory-card-front');
+      const range=document.createRange();range.selectNodeContents(front);
+      const glyph=range.getBoundingClientRect(),box=card.getBoundingClientRect();
+      return {font:parseFloat(getComputedStyle(front).fontSize),shortSide:Math.min(box.width,box.height),glyphWidth:glyph.width,cardWidth:box.width};
+    });
+    console.log('PAIRS ARTWORK',viewport.width,JSON.stringify(artwork));
+    expect(artwork.font).toBeGreaterThan(artwork.shortSide*.58);
+    expect(artwork.font).toBeLessThan(artwork.shortSide*.74);
+    expect(artwork.glyphWidth).toBeLessThanOrEqual(artwork.cardWidth);
+    await root.locator('[data-card="'+partnerId+'"]').click();
+    await expect(root.locator('.memory-card.is-matched')).toHaveCount(2);
+    const matched=await root.locator('.memory-card.is-matched').first().evaluate(card=>({opacity:getComputedStyle(card).opacity,outline:getComputedStyle(card).outlineStyle,frontOpacity:getComputedStyle(card.querySelector('.memory-card-front')).opacity}));
+    expect(matched).toEqual({opacity:'1',outline:'none',frontOpacity:'1'});
     await root.locator('.game-fullscreen-toggle').click();
     await expect(root.locator('.game-fullscreen-window-tabbar')).toHaveCount(0);
   });
@@ -396,6 +413,34 @@ test('Active game content stays inside the fullscreen workspace',async({page})=>
       expect(target.y,route+' top boundary').toBeGreaterThanOrEqual(canvas.y-2);
       expect(target.y+target.height,route+' bottom boundary').toBeLessThanOrEqual(canvas.y+canvas.height+2);
     }
+    // A larger board is not sufficient: artwork/cues must also fit and grow.
+    const cueSelectors={
+      'detect-the-word':'.letter-cell',
+      'make-the-number':'#make24ExpressionInput',
+      'track-the-coin':'.trackcoin-cup',
+      'rule-shift':'.ruleshift-token .ruleshift-shape',
+      'path-recall':'.sequence-cell > span',
+      'combat-sequence':'.sequence-movement-icon',
+      'block-grid':'.block-grid-piece-cell.is-filled',
+      'colour-sort':'.colour-sort-segment'
+    };
+    const cue=await root.locator(cueSelectors[route]).first().evaluate(el=>{
+      const r=el.getBoundingClientRect(),parent=el.parentElement.getBoundingClientRect(),cs=getComputedStyle(el);
+      return {width:r.width,height:r.height,font:parseFloat(cs.fontSize),parentWidth:parent.width,parentHeight:parent.height};
+    });
+    console.log('ACTIVE ARTWORK',route,JSON.stringify(cue));
+    if(route==='detect-the-word')expect(cue.font).toBeGreaterThanOrEqual(cue.width*.4);
+    if(route==='make-the-number')expect(cue.font).toBeGreaterThanOrEqual(24);
+    if(route==='track-the-coin')expect(cue.width).toBeGreaterThan(100);
+    if(route==='rule-shift'){
+      expect(cue.width).toBeGreaterThan(20);
+      expect(cue.width).toBeLessThanOrEqual(cue.parentWidth);
+      expect(cue.height).toBeLessThanOrEqual(cue.parentHeight);
+    }
+    if(route==='path-recall')expect(cue.font).toBeGreaterThan(cue.parentWidth*.45);
+    if(route==='combat-sequence')expect(cue.width).toBeGreaterThan(75);
+    if(route==='block-grid')expect(cue.width).toBeGreaterThan(21);
+    if(route==='colour-sort')expect(cue.font).toBeGreaterThan(20);
     await root.locator('.game-fullscreen-toggle').click();
     await expect(root.locator('.game-fullscreen-window-tabbar')).toHaveCount(0);
   }
@@ -418,4 +463,36 @@ test('Cross Numbers fullscreen uses more than the legacy 44px cell cap',async({p
   expect(board.height).toBeLessThanOrEqual(area.height+2);
   await root.locator('.game-fullscreen-toggle').click();
   await expect(root.locator('.game-fullscreen-window-tabbar')).toHaveCount(0);
+});
+
+test('Focused sports active artwork scales without stretching',async({page})=>{
+  await page.setViewportSize({width:1920,height:1080});
+  await openHub(page);
+  await page.getByRole('button',{name:'Open Darts Focused',exact:true}).click();
+  await page.locator('[data-darts-game="target-lock"]').click();
+  const darts=page.locator('#dartsGameCard');
+  const dartsImage=darts.locator('.darts-visual-intro__art img');
+  await expect(dartsImage).toBeVisible();
+  await darts.locator('.focused-game-dock').getByRole('button',{name:'Full Screen',exact:true}).click();
+  const d=await dartsImage.boundingBox();
+  expect(d.width).toBeGreaterThan(270);
+  expect(Math.abs(d.width-d.height)).toBeLessThan(2);
+  await darts.locator('[data-start-target-lock]').click();
+  const board=darts.locator('.darts-real-board');
+  await expect(board).toBeVisible();
+  const b=await board.boundingBox();
+  expect(b.width).toBeGreaterThan(400);
+  expect(Math.abs(b.width-b.height)).toBeLessThan(2);
+  await darts.locator('.focused-game-dock').getByRole('button',{name:'Exit Full Screen',exact:true}).click();
+  await page.locator('.tabs [data-target="games"]').click();
+  await page.getByRole('button',{name:'Open Badminton Focused',exact:true}).click();
+  await page.locator('[data-badminton-game="shuttle-first"]').click();
+  const badminton=page.locator('#badmintonGameCard');
+  const shuttle=badminton.locator('.badminton-shuttle');
+  await expect(shuttle).toBeVisible();
+  await badminton.locator('.focused-game-dock').getByRole('button',{name:'Full Screen',exact:true}).click();
+  const size=await shuttle.evaluate(el=>({width:parseFloat(getComputedStyle(el).width),height:parseFloat(getComputedStyle(el).height)}));
+  expect(size.width).toBeGreaterThan(55);
+  expect(size.height).toBeCloseTo(size.width,1);
+  await badminton.locator('.focused-game-dock').getByRole('button',{name:'Exit Full Screen',exact:true}).click();
 });
