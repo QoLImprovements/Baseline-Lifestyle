@@ -1953,15 +1953,21 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
       profiles.pairs.bank = Math.max(0, profiles.pairs.bank - penalty);
       pairsBoardState.roundBank -= penalty;
     }
-    pairsBoardState.hadFailure = true;
-    profiles.pairs.cleanWinStreak = 0;
-    profiles.pairs.currentStreak = 0;
+    // Seeing two new cards is discovery, not a recall failure. Only a
+    // mismatch involving a previously selected physical card breaks the streak.
+    if(cleanBreak){
+      pairsBoardState.hadFailure = true;
+      profiles.pairs.cleanWinStreak = 0;
+      profiles.pairs.currentStreak = 0;
+    }
     if(penaltyEligible && penalty > 0){
-      pairsBoardState.lastMessage = 'Repeated miss. -' + penalty + ' Bank Coins. Continue the board.';
+      pairsBoardState.lastMessage = 'Repeated miss. Clean bonus lost. -' + penalty + ' Bank Coins. Continue the board.';
     }else if(cleanBreak){
-      pairsBoardState.lastMessage = 'A previously selected card was chosen again in a miss. Continue the board.';
+      pairsBoardState.lastMessage = 'A previously selected card was chosen again in a miss. Clean bonus lost.';
     }else{
-      pairsBoardState.lastMessage = 'Mismatch. Continue the board; this round is no longer clean.';
+      pairsBoardState.lastMessage = pairsBoardState.hadFailure
+        ? 'New cards revealed. Continue the board.'
+        : 'Both cards were new. Clean bonus remains available.';
     }
     persistPairsRound();
     window.setTimeout(function(){
@@ -1990,7 +1996,7 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
       b.matched = true;
       pairsBoardState.selected = [];
       pairsBoardState.matchedPairs += 1;
-      pairsBoardState.lastMessage = 'Pair matched cleanly.';
+      pairsBoardState.lastMessage = pairsBoardState.hadFailure ? 'Pair matched.' : 'Pair matched cleanly.';
       if(pairsBoardState.matchedPairs >= currentPairsTier().pairs){ completePairsBoard(); return; }
       persistPairsRound();
       renderAll();
@@ -2114,7 +2120,7 @@ return;
     applyPairsBoardLayout(tier);
     const cardsHtml = pairsBoardState.cards.map(card => '<button class="memory-card' + ((card.open || card.matched) ? ' is-open' : '') + (card.matched ? ' is-matched' : '') + '" data-card="' + card.id + '" type="button" aria-pressed="' + String(Boolean(card.open || card.matched)) + '"' + ((card.matched || pairsBoardState.completed || pairsBoardState.flipLock || card.open) ? ' disabled' : '') + '><span class="memory-card-face memory-card-back" aria-hidden="' + String(Boolean(card.open || card.matched)) + '"></span><span class="memory-card-face memory-card-front" aria-hidden="' + String(!card.open && !card.matched) + '">' + card.face + '</span></button>').join('');
     const resultHtml = pairsBoardState.completed
-      ? '<div class="pairs-result-card"><strong>Board cleared</strong><div class="inline-note">' + pairsBoardState.moves + ' moves · ' + tier.pairs + ' pairs · Round Bank Coins ' + pairsBoardState.roundBank + '</div></div>'
+      ? '<div class="pairs-result-card"><strong>Board cleared</strong><div class="inline-note">' + pairsBoardState.moves + ' moves · ' + tier.pairs + ' pairs · Round Bank Coins ' + pairsBoardState.roundBank + ' · Clean Streak Bonus +' + cleanWinBonusPct(profiles.pairs.cleanWinStreak) + '%</div></div>'
       : '';
     refs.pairsBoard.innerHTML = cardsHtml + resultHtml;
     refs.pairsRoundSummary.innerHTML = coherentRoundStatusHtml('Round Status',pairsBoardState.lastMessage,profiles.pairs,currentPairsTier().name);
