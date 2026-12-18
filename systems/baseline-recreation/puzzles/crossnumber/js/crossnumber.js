@@ -983,7 +983,7 @@
     const rows=Math.max(1,Number(layout.rows)||1);
     const gap=2;
     const minCell=32;
-    const maxCell=44;
+    const maxCell=full?Infinity:44;
 
 
     if(!full){
