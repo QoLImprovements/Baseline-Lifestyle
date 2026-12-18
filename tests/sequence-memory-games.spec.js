@@ -340,7 +340,7 @@ for(const viewport of [{width:1280,height:800},{width:1920,height:1080}]){
       const board=rect(el.querySelector('#pairsBoard')),rail=rect(el.querySelector('.game-fullscreen-window-tabbar'));
       const dock=rect(el.querySelector('.game-window-actions.game-common-actions'));
       const before=getComputedStyle(el,'::before'),after=getComputedStyle(el,'::after'),outer=getComputedStyle(el);
-      return {board,rail,dock,bounds,cards,frames:{firstRight:parseFloat(before.right),secondLeft:parseFloat(after.left),outerBorder:outer.borderTopWidth,borderBefore:before.borderTopWidth,borderAfter:after.borderTopWidth}};
+      return {board,rail,dock,bounds,cards,xp:rect(el.querySelector('.game-live-xp')),frames:{firstRight:parseFloat(before.right),secondLeft:parseFloat(after.left),outerBorder:outer.borderTopWidth,borderBefore:before.borderTopWidth,borderAfter:after.borderTopWidth}};
     });
     console.log('ACTIVE PAIRS GEOMETRY',viewport.width,JSON.stringify(geom));
     expect(geom.board.height).toBeGreaterThan(viewport.height*.94);
@@ -350,6 +350,8 @@ for(const viewport of [{width:1280,height:800},{width:1920,height:1080}]){
     expect(geom.dock.bottom).toBeLessThan(viewport.height-8);
     expect(geom.dock.x).toBeGreaterThan(geom.board.right);
     expect(geom.dock.right).toBeLessThan(viewport.width-8);
+    expect(geom.xp.right).toBeLessThanOrEqual(viewport.width-16);
+    expect(geom.xp.x).toBeGreaterThan(geom.board.right);
     expect(geom.frames.outerBorder).toBe('0px');
     expect(geom.frames.borderBefore).toBe('1px');
     expect(geom.frames.borderAfter).toBe('1px');
