@@ -319,3 +319,101 @@ test('Core fullscreen idle frames and adjustable word keyboard remain usable',as
     await expect(root.locator('.game-fullscreen-window-tabbar')).toHaveCount(0);
   }
 });
+
+
+// The board itself (not merely its outer fullscreen element) must fill the
+// play territory. Measure the cards, dock and both frame edges in active play.
+for(const viewport of [{width:1280,height:800},{width:1920,height:1080}]){
+  test('Pairs active board fills fullscreen at '+viewport.width+'×'+viewport.height,async({page})=>{
+    await page.setViewportSize(viewport);
+    await page.goto('/baseline-recreation/games/pairs',{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>globalThis.BASELINE_RECREATION_CORE_READY===true);
+    const root=page.locator('#pairsGameCard');
+    await root.locator('.game-fullscreen-toggle').click();
+    await expect(root).toHaveClass(/recreation-framed-fullscreen/);
+    await root.locator('.start-new-game-toggle').click();
+    await expect(root.locator('.memory-card')).toHaveCount(12);
+    const geom=await root.evaluate(el=>{
+      const rect=elem=>{const r=elem.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
+      const cards=[...el.querySelectorAll('.memory-card')].map(rect);
+      const bounds={x:Math.min(...cards.map(r=>r.x)),y:Math.min(...cards.map(r=>r.y)),right:Math.max(...cards.map(r=>r.right)),bottom:Math.max(...cards.map(r=>r.bottom))};
+      const board=rect(el.querySelector('#pairsBoard')),rail=rect(el.querySelector('.game-fullscreen-window-tabbar'));
+      const dock=rect(el.querySelector('.game-window-actions.game-common-actions'));
+      const before=getComputedStyle(el,'::before'),after=getComputedStyle(el,'::after'),outer=getComputedStyle(el);
+      return {board,rail,dock,bounds,cards,frames:{firstRight:parseFloat(before.right),secondLeft:parseFloat(after.left),outerBorder:outer.borderTopWidth,borderBefore:before.borderTopWidth,borderAfter:after.borderTopWidth}};
+    });
+    console.log('ACTIVE PAIRS GEOMETRY',viewport.width,JSON.stringify(geom));
+    expect(geom.board.height).toBeGreaterThan(viewport.height*.94);
+    expect(geom.bounds.right-geom.bounds.x).toBeGreaterThan(geom.board.width*.93);
+    expect(geom.bounds.bottom-geom.bounds.y).toBeGreaterThan(geom.board.height*.93);
+    expect(geom.board.right).toBeLessThan(geom.rail.x);
+    expect(geom.dock.bottom).toBeLessThan(viewport.height-8);
+    expect(geom.dock.x).toBeGreaterThan(geom.board.right);
+    expect(geom.dock.right).toBeLessThan(viewport.width-8);
+    expect(geom.frames.outerBorder).toBe('0px');
+    expect(geom.frames.borderBefore).toBe('1px');
+    expect(geom.frames.borderAfter).toBe('1px');
+    expect(geom.frames.secondLeft-(viewport.width-geom.frames.firstRight)).toBeGreaterThanOrEqual(9);
+    await root.locator('.memory-card').first().click();
+    await expect(root.locator('.memory-card').first()).toHaveClass(/is-open/);
+    await root.locator('.game-fullscreen-toggle').click();
+    await expect(root.locator('.game-fullscreen-window-tabbar')).toHaveCount(0);
+  });
+}
+
+test('Active game content stays inside the fullscreen workspace',async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  const games=[
+    ['detect-the-word','wordGameCard','#wordBoard','.word-box--active'],
+    ['make-the-number','make24GameCard','#make24Board','.formula-box'],
+    ['track-the-coin','trackCoinGamePanel','#trackCoinBoard','.trackcoin-cup'],
+    ['rule-shift','ruleShiftGameCard','#ruleShiftBoard','.ruleshift-token'],
+    ['path-recall','pathRecallGameCard','[data-sequence-board]','.sequence-grid'],
+    ['combat-sequence','combatSequenceGameCard','[data-sequence-board]','.sequence-moves'],
+    ['block-grid','blockGridGameCard','.block-grid-play-cluster','.block-grid-board'],
+    ['colour-sort','colourSortGameCard','.colour-sort-board','.colour-sort-glass']
+  ];
+  for(const [route,id,surface,content] of games){
+    await page.goto('/baseline-recreation/games/'+route,{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>globalThis.BASELINE_RECREATION_CORE_READY===true);
+    const root=page.locator('#'+id);
+    await expect(root).toBeVisible();
+    await root.locator('.game-fullscreen-toggle').click();
+    await expect(root).toHaveClass(/recreation-framed-fullscreen/);
+    await root.locator('.start-new-game-toggle').click();
+    await expect(root.locator(content).first()).toBeVisible();
+    const canvas=await root.locator(surface).boundingBox();
+    const rail=await root.locator('.game-fullscreen-window-tabbar').boundingBox();
+    const target=await root.locator(content).first().boundingBox();
+    console.log('ACTIVE FULLSCREEN CONTENT',route,JSON.stringify({canvas,rail,target}));
+    expect(canvas.height,route+' workspace height').toBeGreaterThan(600);
+    expect(canvas.x+canvas.width,route+' sidebar overlap').toBeLessThanOrEqual(rail.x+2);
+    expect(target.x,route+' left boundary').toBeGreaterThanOrEqual(canvas.x-2);
+    expect(target.x+target.width,route+' right boundary').toBeLessThanOrEqual(canvas.x+canvas.width+2);
+    if(route!=='track-the-coin'){
+      expect(target.y,route+' top boundary').toBeGreaterThanOrEqual(canvas.y-2);
+      expect(target.y+target.height,route+' bottom boundary').toBeLessThanOrEqual(canvas.y+canvas.height+2);
+    }
+    await root.locator('.game-fullscreen-toggle').click();
+    await expect(root.locator('.game-fullscreen-window-tabbar')).toHaveCount(0);
+  }
+});
+
+test('Cross Numbers fullscreen uses more than the legacy 44px cell cap',async({page})=>{
+  await page.setViewportSize({width:1920,height:1080});
+  await page.goto('/baseline-recreation/puzzles/crossnumber',{waitUntil:'domcontentloaded'});
+  const root=page.locator('#crossnumberGamePanel');
+  await expect(root).toBeVisible();
+  await root.locator('.start-new-game-toggle').click();
+  await expect(root.locator('.crossnumber-number-cell').first()).toBeVisible();
+  await root.locator('.game-fullscreen-toggle').click();
+  await expect(root).toHaveClass(/recreation-framed-fullscreen/);
+  await expect.poll(()=>root.locator('.crossnumber-number-cell').first().evaluate(e=>e.getBoundingClientRect().width)).toBeGreaterThan(44);
+  const board=await root.locator('.crossnumber-board').boundingBox();
+  const area=await root.locator('.crossnumber-board-scroll').boundingBox();
+  console.log('CROSSNUMBER FULLSCREEN FIT',JSON.stringify({board,area}));
+  expect(board.width).toBeLessThanOrEqual(area.width+2);
+  expect(board.height).toBeLessThanOrEqual(area.height+2);
+  await root.locator('.game-fullscreen-toggle').click();
+  await expect(root.locator('.game-fullscreen-window-tabbar')).toHaveCount(0);
+});
