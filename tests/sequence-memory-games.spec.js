@@ -538,7 +538,11 @@ test('Detect the Word fullscreen reserves space for every guess, legend and resu
     }
   }
   for(const viewport of [{width:2048,height:1280},{width:1920,height:1080},{width:1280,height:720}]){
+    await root.locator('.game-fullscreen-toggle').click();
+    await expect(root.locator('.game-fullscreen-window-tabbar')).toHaveCount(0);
     await page.setViewportSize(viewport);
+    await root.locator('.game-fullscreen-toggle').click();
+    await expect(root).toHaveClass(/recreation-framed-fullscreen/);
     await assertFit('active '+viewport.width);
     await root.locator('[data-desktop-keypad-toggle]').click();
     await assertFit('keyboard '+viewport.width);
@@ -552,7 +556,11 @@ test('Detect the Word fullscreen reserves space for every guess, legend and resu
   }
   await expect(root.locator('.word-result-box')).toBeVisible();
   for(const viewport of [{width:2048,height:1280},{width:1920,height:1080},{width:1280,height:720}]){
+    await root.locator('.game-fullscreen-toggle').click();
+    await expect(root.locator('.game-fullscreen-window-tabbar')).toHaveCount(0);
     await page.setViewportSize(viewport);
+    await root.locator('.game-fullscreen-toggle').click();
+    await expect(root).toHaveClass(/recreation-framed-fullscreen/);
     await assertFit('completed '+viewport.width);
   }
   await root.locator('.game-fullscreen-toggle').click();
@@ -567,7 +575,11 @@ test('Block Grid actual board and tray never overlap in fullscreen',async({page}
   await root.locator('.game-fullscreen-toggle').click();
   await root.locator('.start-new-game-toggle').click();
   for(const viewport of [{width:1280,height:720},{width:1920,height:1080},{width:2048,height:1280}]){
+    await root.locator('.game-fullscreen-toggle').click();
+    await expect(root.locator('.game-fullscreen-window-tabbar')).toHaveCount(0);
     await page.setViewportSize(viewport);
+    await root.locator('.game-fullscreen-toggle').click();
+    await expect(root).toHaveClass(/recreation-framed-fullscreen/);
     const board=await root.locator('.block-grid-board').boundingBox();
     const tray=await root.locator('.block-grid-tray-wrap').boundingBox();
     const cluster=await root.locator('.block-grid-play-cluster').boundingBox();
