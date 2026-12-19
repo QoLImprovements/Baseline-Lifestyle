@@ -6,25 +6,32 @@ const {test,expect}=require('@playwright/test');
 async function withPausedRuntime(page,navigate,inspect){
   let release;
   const gate=new Promise(resolve=>{release=resolve;});
+  const runtimeRequest=url=>/\.js$/i.test(url.pathname) || (url.pathname.endsWith('/favourites.php') && url.searchParams.has('bootstrap'));
   const handler=async route=>{
-    const url=new URL(route.request().url());
-    if(/\.js$/i.test(url.pathname) || (url.pathname.endsWith('/favourites.php') && url.searchParams.has('bootstrap'))) await gate;
+    await gate;
     await route.continue();
   };
-  await page.route('**/*',handler);
+  // Intercept only runtime requests; the HTML and styles must load normally.
+  await page.route(runtimeRequest,handler);
   let result;
   try{
     await navigate();
     result=await inspect();
   } finally {
     release();
-    await page.unroute('**/*',handler);
+    // Wait for the paused handlers and full load before removing interception.
+    // Otherwise a refresh can race a previously continued request.
+    try {
+      await page.waitForLoadState('load');
+    } finally {
+      await page.unrouteAll({behavior:'wait'});
+    }
   }
-  await page.waitForLoadState('domcontentloaded');
   return result;
 }
 async function typography(locator){
-  return locator.evaluate(node=>{
+  return locator.evaluate(async node=>{
+    await document.fonts.ready;
     const css=getComputedStyle(node);
     return {font:css.fontFamily,size:css.fontSize,weight:css.fontWeight,line:css.lineHeight,text:node.textContent.trim()};
   });
@@ -55,6 +62,22 @@ for(const viewport of [{width:1366,height:900},{width:390,height:844}]){
         expect(refreshed).toEqual(before);
         await expect(card).toHaveAttribute('data-recipe-tools-ready','1');
         expect(await typography(card.locator('.recipe-title-row h3'))).toEqual(before);
+      });
+    }
+    for(const {url,count} of [{url:'/baseline-food-approach/recipes',count:15},{url:'/baseline-natural-skincare/recipes',count:12}]){
+      test('complete recipe overview is present before scripts and after refresh: '+url,async({page})=>{
+        const overview=page.locator('#recipes-landing');
+        const inspect=async()=>{
+          await expect(overview).toBeVisible();
+          await expect(overview.locator('a.recipe-open:visible')).toHaveCount(count);
+          await expect(page.locator('#recipes .recipe-page:visible')).toHaveCount(0);
+          await expect(page.locator('#system')).toBeHidden();
+          return typography(overview.locator('a.recipe-open').first());
+        };
+        const before=await withPausedRuntime(page,()=>page.goto(url,{waitUntil:'commit'}),inspect);
+        expect(await typography(overview.locator('a.recipe-open').first())).toEqual(before);
+        expect(await withPausedRuntime(page,()=>page.reload({waitUntil:'commit'}),inspect)).toEqual(before);
+        expect(await typography(overview.locator('a.recipe-open').first())).toEqual(before);
       });
     }
     test('ingredient cards are already complete and keep identical heading typography through boot and refresh',async({page})=>{
