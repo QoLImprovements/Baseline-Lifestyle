@@ -8,13 +8,12 @@ const read=path=>readFileSync(url(path),'utf8');
 
 const summary=read('systems/baseline-fitness/js/fitness-routine-summary-v2.js');
 const structure=read('systems/baseline-fitness/js/fitness-routine-structure-v4.js');
-const css=read('systems/baseline-fitness/css/fitness-routine-summary-v2.css');
-const loader=read('systems/baseline-fitness/js/fitness-routine-workspace.js');
-const cssEntry=read('systems/baseline-fitness/css/fitness-routine-workspace.css');
+const css=read('systems/baseline-fitness/css/fitness-routine-workspace.css');
+const page=read('systems/baseline-fitness/baseline-fitness.html');
 
 test('v2 is the sole Fitness Routine Summary content/filter owner',()=>{
-  assert.match(loader,/fitness-routine-summary-v2\.js/);
-  assert.doesNotMatch(loader,/fitness-routine-summary-v1\.js/);
+  assert.match(page,/fitness-routine-summary-v2\.js/);
+  assert.doesNotMatch(page,/fitness-routine-summary-v1\.js/);
   assert.equal(existsSync(url('systems/baseline-fitness/js/fitness-routine-summary-v1.js')),false);
   assert.doesNotMatch(structure,/function renderSummary\s*\(/);
   assert.doesNotMatch(structure,/function renderSummaryFilter\s*\(/);
@@ -47,11 +46,9 @@ test('user-facing Summary headings do not expose implementation terminology',()=
 });
 
 test('dropdown distinguishes My Routine first and then contains complete catalogues',()=>{
-  const mine=summary.indexOf('My Workout — Routine Groups');
-  const mineCalisthenics=summary.indexOf('My Workout — Calisthenics');
-  const exerciseLibrary=summary.indexOf('Exercise Library — ${esc(category)}');
-  const activityLibrary=summary.indexOf('Activity Library — ${esc(activitySectionTitle(section))}');
-  assert.ok(mine>=0 && mine<mineCalisthenics && mineCalisthenics<exerciseLibrary && exerciseLibrary<activityLibrary);
+  const options=summary.match(/select\.innerHTML=`<option value="all"[\s\S]*?\$\{libraryActivityGroups\}`/)[0];
+  const order=['All My Workout','label="Groups"','label="Calisthenic Plans"','label="Cardio"','label="Sports"','label="Other Fitness Activities"','${libraryExerciseGroups}','${libraryActivityGroups}'];
+  order.forEach((label,index)=>assert.ok(options.includes(label) && (index===0 || options.indexOf(order[index-1])<options.indexOf(label)),label));
   assert.match(summary,/BASELINE_FITNESS_EXERCISE_CATALOGUE\?\.EXERCISES/);
   assert.match(summary,/BASELINE_FITNESS_ACTIVITY_CATALOGUE\?\.ACTIVITIES/);
   assert.match(summary,/sort\(\(a,b\)=>alpha\(a\.category,b\.category\) \|\| alpha\(a\.name,b\.name\)\)/);
@@ -74,9 +71,9 @@ test('one canonical Summary select survives duplicate wrappers and refresh',()=>
   assert.match(structure,/selects\.slice\(1\)/);
 });
 
-test('exercise and library filters have functional Summary previews',()=>{
-  assert.match(summary,/filterOption\(`entity:\$\{plan\.key\}`,exercise\.filterKey/);
-  assert.match(summary,/exerciseParent=`plan:\$\{parts\[1\]/);
+test('plan and library filters have functional Summary previews',()=>{
+  assert.match(summary,/filterOption\(`entity:\$\{plan\.key\}`,`entity:\$\{plan\.key\}`/);
+  assert.match(summary,/filter\.startsWith\('entity:'\)/);
   assert.match(summary,/library-exercise:/);
   assert.match(summary,/library-activity:/);
   assert.match(summary,/renderLibraryPreview/);
@@ -85,15 +82,19 @@ test('exercise and library filters have functional Summary previews',()=>{
   assert.doesNotMatch(summary,/stopImmediatePropagation\(\)/);
 });
 
-test('Summary filter persists its exact URL state for clean refresh',()=>{
-  assert.match(summary,/searchParams\.set\('routine-view','summary'\)/);
-  assert.match(summary,/searchParams\.set\('routine-filter',next\)/);
-  assert.match(summary,/sessionStorage\?\.setItem\(FILTER_STORAGE_KEY,next\)/);
+test('Summary filter owns in-page selection without restoring retired URL or storage authorities',()=>{
+  assert.match(summary,/function persistedFilter\(\)\s*\{\s*return String\(activeFilter/);
+  assert.match(summary,/function persistFilter\(value\)\s*\{\s*activeFilter=String\(value/);
+  assert.match(summary,/persistFilter\(selectedFilter\(\)\)/);
+  assert.match(summary,/currentOption\?\.dataset\.filterKey \|\| persistedFilter\(\)/);
+  assert.doesNotMatch(summary,/localStorage|sessionStorage|searchParams/);
+  assert.match(structure,/'routine-view','routine-plan','routine-filter','routine-date','new-plan'\]\.forEach\(\(key\)=>url\.searchParams\.delete\(key\)\)/);
 });
 
-test('Summary v2 stylesheet is in the Fitness CSS chain',()=>{
-  assert.match(cssEntry,/fitness-routine-summary-v2\.css/);
-  assert.match(cssEntry,/BASELINE_ROUTINE_COHERENCE_20260809_10/);
+test('Summary uses the directly linked consolidated Fitness workspace stylesheet',()=>{
+  assert.match(page,/fitness-routine-workspace\.css\?v=[\w-]+/);
+  assert.doesNotMatch(page,/fitness-routine-summary-v2\.css/);
+  assert.equal(existsSync(url('systems/baseline-fitness/css/fitness-routine-summary-v2.css')),false);
 });
 
 test('Fitness Summary and structure JavaScript parse',()=>{

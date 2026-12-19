@@ -3,19 +3,25 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 
 const here=path.dirname(fileURLToPath(import.meta.url));
 const root=path.resolve(here,'..');
 const profiles=fs.readFileSync(path.join(root,'sitewide/js/baseline-ingredient-profiles.js'),'utf8');
 const main=fs.readFileSync(path.join(root,'systems/baseline-natural-skincare/baseline-natural-skincare.html'),'utf8');
-const recipeDir=path.join(root,'systems/baseline-natural-skincare/recipes');
-const recipeFiles=fs.readdirSync(recipeDir).filter((name)=>name.endsWith('.html'));
-const source=[main,...recipeFiles.map((name)=>fs.readFileSync(path.join(recipeDir,name),'utf8'))].join('\n');
-const used=new Set([...source.matchAll(/data-ingredient=["'](ing-[^"']+)["']/g)].map((match)=>match[1]));
-const blocks=new Map([...profiles.matchAll(/"(ing-[^"]+)"\s*:\s*withDerived\(\{([\s\S]*?)\}\)/g)].map((match)=>[match[1],match[2]]));
+// Recipes are consolidated into the main Personal Care page. Scope profile
+// assertions to SKIN rather than letting coincident Food IDs overwrite them.
+const recipeStarts=[...main.matchAll(/<div\b[^>]*data-recipe-slug="[^"]+"[^>]*>/g)].map(match=>match.index);
+const recipeBlocks=recipeStarts.map((start,index)=>main.slice(start,recipeStarts[index+1]??main.indexOf('</main>',start)));
+const used=new Set([...main.matchAll(/data-ingredient=["'](ing-[^"']+)["']/g)].map(match=>match[1]));
+const skinSource=profiles.slice(profiles.indexOf('const SKIN = {'),profiles.indexOf('window.BASELINE_MEASURE_CONSTANTS'));
+const blocks=new Map([...skinSource.matchAll(/"(ing-[^"]+)"\s*:\s*withDerived\(\{([\s\S]*?)\}\)/g)].map(match=>[match[1],match[2]]));
 const anchors=['g_per_ml','g_per_cup','g_per_tbsp','g_per_tsp','g_per_unit','g_per_drop','g_per_pinch','ml_per_unit','ml_per_drop'];
 
 test('every skincare recipe ingredient has explicit conversion data',()=>{
+  assert.ok(recipeBlocks.length>0,'consolidated recipe markup not found');
+  assert.ok(recipeBlocks.every(block=>/data-ingredient=/.test(block)),'recipe with no ingredient links');
+  assert.ok(used.size>0,'no ingredient IDs found');
   const missing=[];
   const noAnchor=[];
   for(const id of [...used].sort()){
@@ -41,5 +47,5 @@ test('previously missing safflower and Dead Sea salt conversions stay covered',(
 });
 
 test('ingredient profile fix is cache-busted on skincare',()=>{
-  assert.match(main,/baseline-ingredient-profiles\.js\?v=SKINCARE_NEW_RECIPES_20261011_1/);
+  assert.ok(main.includes(versionedAssetUrl('/sitewide/js/baseline-ingredient-profiles.js',root)));
 });
