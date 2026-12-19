@@ -133,14 +133,7 @@ export function createNinjaTrainingRuntime(dependencies) {
     if(!profile) return;
     const workshop = profile.workshop || defaultRealmWorkshopState();
 
-    const settlement = document.getElementById('realmDrawerSettlement');
-    if(settlement){
-      settlement.innerHTML = '<div class="realm-manage-grid">'
-        + '<article class="realm-manage-card"><strong>Basecamp</strong><span class="inline-note">Basecamp is the Realm hub. Enter buildings and routes from the illustrated camp rather than from this management panel.</span></article>'
-        + '<article class="realm-manage-card"><strong>Shared systems</strong><span class="inline-note">Coins, inventory, party state, crafted items and connected rewards are shared across Realm destinations.</span></article>'
-        + '</div>';
-    }
-
+    // BasecampController is the sole renderer of settlement, stores and expeditions.
     const workshopPane = document.getElementById('realmDrawerWorkshop');
     if(workshopPane){
       const stations = [
@@ -155,20 +148,6 @@ export function createNinjaTrainingRuntime(dependencies) {
       }).join('');
     }
 
-    const storesPane = document.getElementById('realmDrawerStores');
-    if(storesPane){
-      storesPane.innerHTML = '<div class="realm-manage-grid">'
-        + '<article class="realm-manage-card"><strong>Merchant Post</strong><span class="inline-note">Buy and sell supplies through the Merchant Post in Basecamp. Transactions use the shared Realm wallet and inventory.</span></article>'
-        + '</div>';
-    }
-
-    const expeditions = document.getElementById('realmDrawerExpeditions');
-    if(expeditions){
-      expeditions.innerHTML = '<div class="realm-manage-grid">'
-        + '<article class="realm-manage-card"><strong>Exploration</strong><span class="inline-note">Meridian Grove owns route movement, encounters, rewards and route progress. Enter it through the Exploration destination in Basecamp.</span></article>'
-        + '<article class="realm-manage-card"><strong>Operations</strong><span class="inline-note">Calorie Escape and Tactical Operations are separate Realm destinations with their own game state and controls.</span></article>'
-        + '</div>';
-    }
   }
 
   function readDartsProfile(){
@@ -859,8 +838,11 @@ function renderRealmChrome(){
   });
   const title = document.getElementById('realmDrawerTitle');
   const note = document.getElementById('realmDrawerNote');
-  if(title) title.textContent = realmView === 'training' ? 'Ninja Training Management' : 'Basecamp Management';
-  if(note){ note.textContent = ''; note.hidden = true; }
+  const focusedBasecampService = realmView === 'basecamp' && drawer?.hasAttribute('data-basecamp-service');
+  if(!focusedBasecampService){
+    if(title) title.textContent = realmView === 'training' ? 'Ninja Training Management' : 'Basecamp Management';
+    if(note){ note.textContent = ''; note.hidden = true; }
+  }
   const paneMap = {
     upgrades:'realmDrawerUpgrades', spirit:'realmDrawerSpirit', skills:'realmDrawerSkills', bonuses:'realmDrawerBonuses', rebirth:'realmDrawerRebirth', stats:'realmDrawerStats',
     settlement:'realmDrawerSettlement', workshop:'realmDrawerWorkshop', stores:'realmDrawerStores', expeditions:'realmDrawerExpeditions'
@@ -1014,3 +996,4 @@ function showNinjaOfflineToast(message){
     strike:strike, shuriken:performNinjaShurikenVolley, prestige:performNinjaPrestige, buyUpgradeByHotkey:buyUpgradeByHotkey
   });
 }
+
