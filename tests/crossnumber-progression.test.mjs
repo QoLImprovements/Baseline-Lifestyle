@@ -19,8 +19,8 @@ const realmRuntime=read('systems/baseline-recreation/games/baseline-realm/ninja-
 const core=read('systems/baseline-recreation/js/baseline-recreation-core.js');
 
 function loadGenerator(){
-  const cut=crossnumber.indexOf("  refs.bank.addEventListener('click'");
-  assert.ok(cut>0,'Cross Number event binding anchor should exist');
+  const cut=crossnumber.indexOf("  refs.bank.addEventListener('pointerdown'");
+  assert.ok(cut>0,'Cross Number first pointer-handler boundary should exist');
   const source=crossnumber.slice(0,cut)+"\n  globalThis.__crossnumberTest={generateLayout,TIERS,SKILLS,getRealmContribution};\n})();";
   const rootNode={closest(){return null;},querySelector(){return {};}};
   const context={
@@ -91,7 +91,7 @@ test('Cross Number inherits the Recreation palette rather than defining a compet
     assert.ok(css.includes('var('+token+')'),token);
   });
   ['#fff7d2','#eadb9b','#fbf3d0','#f5f2e8'].forEach(retired=>assert.doesNotMatch(css,new RegExp(retired,'i')));
-  assert.match(html,/crossnumber\.css\?v=CROSS_NUMBER_DESKTOP_FIT_20261029_1/);
+  assert.match(html,/crossnumber\.css\?v=RECREATION_UNIFIED_20261104_1/);
 });
 
 test('Cross Number follows the Recreation single-panel navigation contract',()=>{
@@ -121,8 +121,9 @@ test('Cross Number keeps desktop equation cells legible and both play panes reac
   assert.match(html,/class="crossnumber-bank-panel"/);
   assert.match(crossnumber,/function fitCrossNumberBoard\(\)/);
   assert.match(crossnumber,/const minCell=32/);
-  assert.match(crossnumber,/const minimumBoardHeight=rows\*minCell/);
-  assert.match(crossnumber,/Math\.max\(360,minimumBoardHeight\+16,visibleSpace\)/);
+  // The reviewed fitter bounds the window and scrolls the large board independently.
+  assert.match(crossnumber,/const playHeight=Math\.max\(360,visibleSpace\)/);
+  assert.match(crossnumber,/const cell=Math\.max\(minCell,/);
   assert.match(crossnumber,/refs\.board\.style\.setProperty\('--crossnumber-cell-size',cell\+'px'\)/);
   assert.match(crossnumber,/fullscreenchange[\s\S]*?resetCrossNumberFit\(\)[\s\S]*?requestAnimationFrame\(fitCrossNumberBoard\)/);
   assert.match(crossnumber,/visualViewport\?\.addEventListener\?\.\('resize'[\s\S]*?requestAnimationFrame\(fitCrossNumberBoard\)/);
@@ -146,7 +147,7 @@ test('Cross Number profile participates in shared account persistence',()=>{
   assert.match(gamesData,/['"]crossnumber['"]/);
   assert.match(savedData,/'crossnumber'\s*=>\s*'crossnumber\.json'/);
   assert.match(crossnumber,/BaselineGameStorage/);
-  assert.match(crossnumber,/saveProfile\?\.\(APP,profile\)/);
+  assert.match(crossnumber,/saveProfile\?\.\(APP,profile,\{immediate:true,keepalive:false\}\)/);
 });
 
 test('Cross Number Realm contribution is bounded and wired into the Realm resolver',()=>{

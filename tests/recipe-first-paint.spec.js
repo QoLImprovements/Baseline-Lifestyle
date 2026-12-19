@@ -30,8 +30,9 @@ async function withPausedRuntime(page,navigate,inspect){
   return result;
 }
 async function typography(locator){
-  return locator.evaluate(async node=>{
-    await document.fonts.ready;
+  return locator.evaluate(node=>{
+    // Computed CSS is available during parsing; FontFaceSet.ready may wait
+    // for document completion while the external runtime is intentionally held.
     const css=getComputedStyle(node);
     return {font:css.fontFamily,size:css.fontSize,weight:css.fontWeight,line:css.lineHeight,text:node.textContent.trim()};
   });
