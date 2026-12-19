@@ -1914,7 +1914,7 @@ Method steps MUST follow this format:
 <div class="card routine-card routine-card-full">
 <div class="routine-log-head">
 <div><h2>Routine Log</h2><p class="note">Record completed actions for the selected date. Weekly actions remain available until their weekly target is reached.</p></div>
-<div class="routine-log-date"><label for="routineLogDate">Log date</label><input id="routineLogDate" type="date"/></div>
+<div class="routine-log-date"><label for="routineLogDate">Log date</label><input id="routineLogDate" type="date"/><script id="skincare-log-date-first-paint">!function(){const input=document.getElementById("routineLogDate"),now=new Date(),today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");input.value=today;input.max=today;}();</script></div>
 </div>
 <div class="routine-log-progress" id="routineLogProgress"></div>
 <div class="routine-log-items" id="routineLogItems" aria-live="polite"></div>

@@ -27,7 +27,7 @@ These Markdown rules are a human reference point, not live runtime config.
 <link href="/sitewide/css/baseline-sitewide.css?v=sha256-61e301edbd21b2b5" rel="stylesheet"/>
 <link href="/sitewide/css/baseline-header-canonical.css?v=SITEWIDE_HEADER_CSS_20261021_1" rel="stylesheet"/>
 <link href="/sitewide/css/baseline-pattern.css?v=20260527gradienttruth" rel="stylesheet"/>
-<link href="/systems/baseline-food-approach/css/baseline-diet-log.css?v=FOOD_FINAL_CSS_AUTHORITY_20261004_1" rel="stylesheet"/>
+<link href="/systems/baseline-food-approach/css/baseline-diet-log.css?v=sha256-32c0baec966d9383" rel="stylesheet"/>
 <link href="/systems/baseline-food-approach/css/baseline-food-approach.css?v=sha256-1f8f091e76c2132b" rel="stylesheet"/>
 <link href="/systems/baseline-food-approach/css/baseline-food-main.css?v=FOOD_FINAL_CSS_AUTHORITY_20261004_1" rel="stylesheet"/>
 <link href="/systems/baseline-food-approach/css/baseline-food-ingredient-detail.css?v=FOOD_INGREDIENT_RECORDS_20261022_2" rel="stylesheet"/>
@@ -1767,19 +1767,33 @@ Food does not use Skincare-only fields such as Comedogenic Rating.
 <div class="card">
 <h2>Diet Log</h2>
 <p class="note">Daily vegan food logging with stored gram/ml/cup/spoon/unit conversions and automatic nutrient totals.</p>
-<p id="dietLogLoadStatus" class="note" role="status" aria-live="polite" hidden></p>
-<div id="dietLogApp">
+<p id="dietLogLoadStatus" class="note diet-log-status" role="status" aria-live="polite">Loading Diet Log…</p>
+<div id="dietLogApp" inert aria-busy="true">
 <div class="diet-log-app">
             <div class="diet-log-panel diet-log-header-panel">
               <div class="diet-log-panel-header">
                 <div>
                   <h3>Daily Log</h3>
-                  <p class="note">Move through the log by feature. Only the current section is shown.</p>
+                  
                 </div>
                 <div class="diet-log-toolbar diet-log-toolbar--header">
                   <div class="diet-field">
                     <label for="dietLogDate">Day</label>
                     <input id="dietLogDate" type="date" />
+                    <script id="diet-log-route-bootstrap">
+                    // Date and subview are available before deferred code or account/catalogue requests.
+                    window.BASELINE_DIET_ROUTE = function(){
+                      const now = new Date();
+                      const today = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
+                      const query = new URLSearchParams(location.search);
+                      const view = (query.get("view") || "").toLowerCase();
+                      const candidate = query.get("date") || "";
+                      const date = /^\d{4}-\d{2}-\d{2}$/.test(candidate) && Number.isFinite(Date.parse(candidate)) &&
+                        new Date(candidate).toISOString().slice(0,10) === candidate ? candidate : today;
+                      return {today, date, view:["food","recipes","breakdown","health"].includes(view) ? view : "food"};
+                    };
+                    document.getElementById("dietLogDate").value = window.BASELINE_DIET_ROUTE().date;
+                    </script>
                   </div>
                   <div class="diet-log-view-nav" id="dietLogFeatureNav">
                     <button id="dietViewBtnFood" type="button" class="action">Add food item</button>
@@ -1807,7 +1821,7 @@ Food does not use Skincare-only fields such as Comedogenic Rating.
                         </div>
                         <div class="diet-field">
                           <label for="dietLogCategory">Category</label>
-                          <select id="dietLogCategory"></select>
+                          <select id="dietLogCategory" data-native-select="true"><option value="all">All categories</option></select>
                         </div>
                         <div class="diet-log-helper-row diet-log-helper-row--right">
                           <span id="dietLogResultCount" role="status" aria-live="polite"></span>
@@ -1825,7 +1839,7 @@ Food does not use Skincare-only fields such as Comedogenic Rating.
                         <p class="note">Choose meal, amount, and measure here.</p>
                       </div>
                     </div>
-                    <div id="dietLogSelected"></div>
+                    <div id="dietLogSelected"><p class="note">Search and select a food to view its details.</p></div>
                   </div>
                 </aside>
               </div>
@@ -1847,7 +1861,7 @@ Food does not use Skincare-only fields such as Comedogenic Rating.
                     </div>
                     <div class="diet-field">
                       <label for="dietRecipeSourceMeal">Build from</label>
-                      <select id="dietRecipeSourceMeal"></select>
+                      <select id="dietRecipeSourceMeal" data-native-select="true"><option value="all">All logged entries</option></select>
                     </div>
                     <div class="diet-field">
                       <label for="dietRecipeYield">Eating portions in full batch</label>
@@ -1894,7 +1908,7 @@ Food does not use Skincare-only fields such as Comedogenic Rating.
                     </div>
                   </div>
                   <div class="diet-field">
-                    <textarea id="dietLogNotes" rows="6" placeholder="Add daily notes here"></textarea>
+                    <textarea id="dietLogNotes" aria-label="Daily notes" rows="6" placeholder="Add daily notes here"></textarea>
                   </div>
                 </div>
               </div>
@@ -1924,7 +1938,7 @@ Food does not use Skincare-only fields such as Comedogenic Rating.
                     </div>
                     <div class="diet-field">
                       <label for="dietHealthSex">Sex</label>
-                      <select id="dietHealthSex">
+                      <select id="dietHealthSex" data-native-select="true">
                         <option value="unspecified">Unspecified</option>
                         <option value="female">Female</option>
                         <option value="male">Male</option>
@@ -1932,7 +1946,7 @@ Food does not use Skincare-only fields such as Comedogenic Rating.
                     </div>
                     <div class="diet-field">
                       <label for="dietHealthActivity">Activity</label>
-                      <select id="dietHealthActivity">
+                      <select id="dietHealthActivity" data-native-select="true">
                         <option value="sedentary">Sedentary</option>
                         <option value="light">Lightly active</option>
                         <option value="moderate">Moderately active</option>
@@ -1942,7 +1956,7 @@ Food does not use Skincare-only fields such as Comedogenic Rating.
                     </div>
                     <div class="diet-field">
                       <label for="dietHealthGoal">Goal</label>
-                      <select id="dietHealthGoal">
+                      <select id="dietHealthGoal" data-native-select="true">
                         <option value="maintain">Maintain</option>
                         <option value="fat_loss">Fat loss</option>
                         <option value="gain">Gain</option>
@@ -1954,6 +1968,19 @@ Food does not use Skincare-only fields such as Comedogenic Rating.
               </div>
             </section>
           </div>
+          <script id="diet-log-initial-view">
+          // The same route reader is used by the full Diet Log controller.
+          (function(){
+            const view = window.BASELINE_DIET_ROUTE().view;
+            for(const name of ["Food","Recipes","Breakdown","Health"]){
+              const active = name.toLowerCase() === view;
+              document.getElementById("dietView"+name).hidden = !active;
+              const button = document.getElementById("dietViewBtn"+name);
+              button.classList.toggle("secondary", !active);
+              button.setAttribute("aria-pressed", String(active));
+            }
+          })();
+          </script>
 </div>
 </div>
 </div>
@@ -1968,10 +1995,10 @@ Food does not use Skincare-only fields such as Comedogenic Rating.
 <script defer src="/systems/baseline-food-approach/js/baseline-food-recipe-index.js?v=FOOD_RECIPE_INDEX_20261216_9_DOG_BINDER"></script>
 <script defer src="/sitewide/js/baseline-protected-access.js?v=SAVED_DATA_REVISION_CLIENT_20260823_1"></script>
 <script defer src="/sitewide/js/baseline-api.js?v=SITEWIDE_API_JS_20261021_1"></script><script defer src="/sitewide/js/baseline-store.js?v=SITEWIDE_STORE_BOUNDARY_20260802_1"></script><script defer src="/sitewide/js/baseline-auth.js?v=SITEWIDE_AUTH_JS_20261021_1"></script>
-<script defer src="/systems/baseline-food-approach/js/food-data-service.js?v=FOOD_DATA_SERVICE_20261004_1"></script>
+<script defer src="/systems/baseline-food-approach/js/food-data-service.js?v=sha256-5db544bef54ec052"></script>
 <script defer src="/sitewide/js/baseline-shared.js?v=sha256-72f0c7cfa6d6507c"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-93a15692ab9f42a9"></script>
 <script defer="" src="/systems/baseline-food-approach/js/baseline-diet-food-library.js?v=FOOD_CATALOGUE_ON_DEMAND_20261219_1"></script>
-<script defer="" src="/systems/baseline-food-approach/js/baseline-diet-log.js?v=FOOD_CATALOGUE_ON_DEMAND_20261219_1"></script>
+<script defer="" src="/systems/baseline-food-approach/js/baseline-diet-log.js?v=sha256-dc010d749e4da070"></script>
 </body>
 </html>

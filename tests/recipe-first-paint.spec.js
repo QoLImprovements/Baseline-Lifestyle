@@ -132,3 +132,39 @@ for(const viewport of [{width:1366,height:900},{width:768,height:1024},{width:39
     });
   });
 }
+
+// Whole-section entrance fades were also present in these independent CSS
+// owners. Check the rendered section, not only Playwright visibility.
+for(const viewport of [{width:1366,height:900},{width:768,height:1024},{width:390,height:844}]){
+  test.describe('Other system first paint '+viewport.width+'px',()=>{
+    test.use({viewport});
+    for(const family of ['baseline-fitness','baseline-massage','baseline-badminton-session']){
+      test('System content is opaque through navigation and refresh: '+family,async({page})=>{
+        const section=page.locator('#system');
+        const inspect=async()=>{
+          await expect(section).toBeVisible();
+          await expectStaticPaint(section);
+        };
+        await withPausedRuntime(page,()=>page.goto('/'+family+'/system',{waitUntil:'commit'}),inspect);
+        await inspect();
+        await withPausedRuntime(page,()=>page.reload({waitUntil:'commit'}),inspect);
+        await inspect();
+      });
+    }
+    test('Skincare Routine Log starts with a real local date',async({page})=>{
+      const inspect=async()=>{
+        await expect(page.locator('#routineLogDate')).toBeVisible();
+        const today=await page.evaluate(()=>{
+          const d=new Date();
+          return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+        });
+        await expect(page.locator('#routineLogDate')).toHaveValue(today);
+        await expect(page.locator('#routineLogDate')).toHaveAttribute('max',today);
+      };
+      await withPausedRuntime(page,()=>page.goto('/baseline-natural-skincare/my-routine/log',{waitUntil:'commit'}),inspect);
+      await inspect();
+      await withPausedRuntime(page,()=>page.reload({waitUntil:'commit'}),inspect);
+      await inspect();
+    });
+  });
+}
