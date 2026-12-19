@@ -92,6 +92,21 @@ export function createInitialState(seed = makeRouteSeed()) {
   return state;
 }
 
+// A new route resets map objectives, not the character or earned possessions.
+export function restartRoute(previous, seed = makeRouteSeed()) {
+  const next = createInitialState(seed);
+  next.party = deepClone(previous.party);
+  next.party.forEach((member) => {
+    member.atb = 0;
+    member.defending = false;
+  });
+  next.inventory = deepClone(previous.inventory);
+  next.settings = deepClone(previous.settings);
+  next.totalBattles = previous.totalBattles;
+  next.totalSteps = previous.totalSteps;
+  return next;
+}
+
 export function normaliseState(raw) {
   if (!raw || raw.version !== SAVE_VERSION || raw.zoneId !== ZONE_ID) return createInitialState();
   const fallback = createInitialState(Number(raw.routeSeed) || makeRouteSeed());
