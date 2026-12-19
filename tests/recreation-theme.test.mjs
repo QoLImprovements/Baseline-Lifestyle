@@ -1,3 +1,4 @@
+import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -77,7 +78,7 @@ test('Recreation account UI has one burgundy/copper palette authority',async()=>
   assert.match(sitewide,/--bl-surface-active-solid:var\(--recreation-copper-deep\)/);
   assert.match(theme,/#bl-auth-flyout select/);
   assert.match(theme,/#bl-auth-flyout #bl-favorites-select \+ \.bl-select-btn/);
-  assert.match(hub,/baseline-sitewide\.css\?v=SITEWIDE_CONTROL_COHERENCE_20261215_2/);
+  assert.ok(hub.includes(versionedAssetUrl('/sitewide/css/baseline-sitewide.css')));
   assert.match(hub,/recreation-theme\.css\?v=RECREATION_ACCOUNT_COHERENCE_20261024_1/);
 });
 

@@ -70,7 +70,15 @@ FileETag None
 
 # CLEAN-DEPLOY-SAFETY-20260526cleanroot
 Options -Indexes
-<FilesMatch "\.(sqlite|db|env|ini|log|bak|old|zip)$">
+# Repository and server-maintenance files are never public website routes.
+# CLI migration tools still run from the shell; HTTP access is denied before
+# compatibility rewrites. Private roots must also remain outside document root.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(?:\.git|\.github|docs|tests|tools|node_modules|sitewide/(?:docs|migration)|Saved\x20Data|Runtime|private-auth|Migration\x20Evidence)(?:/|$) - [F,L,NC]
+  RewriteRule ^(?:\.env(?:\.[^/]*)?|\.baseline-private\.env)(?:/|$) - [F,L,NC]
+</IfModule>
+<FilesMatch "\.(sqlite3?|db|env|ini|log|bak|old|zip)$">
   Require all denied
 </FilesMatch>
 

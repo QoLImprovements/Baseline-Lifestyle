@@ -1,0 +1,112 @@
+# Website-wide engineering audit — 19 December 2026
+
+Repository: QoLImprovements/Baseline-Lifestyle
+Baseline: main at `473c0280` (Fix Pairs clean recall streak on first-time misses)
+Scope: repository inventory, primary page entrypoints, shared/runtime boundaries, static assets, legacy routes, server persistence architecture, automated verification and handover. This is a source-code audit and first corrective batch, not a full live security penetration test or visual/functional sign-off of every screen.
+
+## 1. Executive findings
+
+| Priority | Finding | Status |
+| --- | --- | --- |
+| Critical release discipline | Existing test debt: full baseline run reports 1,007 passed, 63 failed; outdated source references and unavailable PHP are among the causes. The failure count is not a count of confirmed website defects. | Improved to 1,020 passed, 61 failed (11 additional tests, two existing failures resolved). Remaining findings must be triaged and tested; production merge not approved by this audit. |
+| High performance | Diet Log eagerly requested 98 generated bundles (17,317,486 uncompressed bytes) and one missing legacy bridge on all Food routes, whether the catalogue was used or not. | Corrected on this branch: activate once on demand, fail closed on incomplete load, remove the obsolete bridge. |
+| High cache consistency | Identical shared static files had multiple version strings. In particular, shared CSS had three variants, theme CSS two and shared JS three. Cross-page cache reuse was unnecessarily fragmented. | Corrected for five high-impact shared assets, 131 references / 59 consumers. Deterministic content-based versioning and CI check added. Other legacy/dynamic asset version keys remain a future scope. |
+| High verification fidelity | Local browser fixture served obsolete Home subroutes, used a different Recreation cookie/cache policy and missed some Fitness routes. It also could return raw PHP source rather than an honest unsupported response. | Corrected fixture and added actual HTTP tests; production policy not silently changed to match stale tests. |
+| High HTTP boundary | Web root access rules did not explicitly deny repository maintenance paths, private root directory names and .sqlite3 files. CLI migration sources belong outside public routing. | Added defence-in-depth Apache restrictions and equivalent fixture tests. Requires real Apache/LiteSpeed verification before release; no claim of prior live exposure. |
+| Medium code maintenance | Large shared and Recreation runtimes, overlapping CSS and numerous versioned modules make isolated editing difficult. Single-authority scanner reports up to 500 conflicting selector/property candidates (its output is capped; intentional responsive/cascade overrides may be included). | Inventory and prioritised cleanup areas documented. Do not mechanically delete candidate declarations. |
+| Medium portability | Many useful but dated docs and rule files existed, with no root onboarding contract tying them together. | Root README, AGENTS.md and developer handbook added; preserve historical evidence. |
+
+## 2. Inventory and starting architecture
+
+Tracked files at baseline: **17,712**, approximately **73,243,725 bytes** in the working tree (excluding Git's own storage). The general Diet Log food-library accounts for **16,967 files** and **52,095,297 bytes**: generated records and runtime bundles, not 16,967 independent application modules. Do not delete that data for cosmetic repository cleanup.
+
+The pre-change single-authority scan examined 17,384 code files (52,682,042 characters). It reported:
+
+- 0 unreviewed runtime browser-storage groups; 2 reviewed legacy storage tokens/references in Recreation migration code.
+- 0 runtime style creators, 0 large inline style blocks, 0 conflict markers.
+- 1 script creator (the intentional Diet Log bundle loader).
+- 7 authority/repair/stability-named runtime files, none reported unreferenced.
+- 133 timing/paint heuristic matches, and a capped 500 CSS conflict candidates. These are review leads, not evidence that all matching timers or rules are wrong.
+
+An exact byte duplicate scan of non-generated/non-test JS, MJS, CSS, HTML and PHP did not find identical file groups. Do not consolidate logically separate modules solely because they have similar names.
+
+The existing source is already organised into Home, eight system owners, shared client/server layers, tests and private-data tooling. The previous production migration evidence records server-side Saved Data as application authority and protected SQLite as account identity. Preserve this design. Do not introduce a database migration or use browser storage to compensate for a UI performance issue.
+
+## 3. Entry-point load assessment (baseline)
+
+Raw static declarations directly referenced in each primary document, not dynamically loaded files, inline markup, media or actual compressed network measurements. No missing files were found in the scanned direct local CSS/JS declarations.
+
+| Primary entrypoint | JS/MJS | CSS | Referenced bytes (uncompressed) |
+| --- | ---: | ---: | ---: |
+| Home | 5 | 6 | 586,910 |
+| Badminton Session | 20 | 8 | 958,863 |
+| Fitness | 28 | 17 | 1,340,516 |
+| Food Approach | 12 | 12 | 783,978 |
+| Massage | 7 | 8 | 725,116 |
+| Personal Care | 19 | 13 | 1,072,727 |
+| Psychology | 9 | 9 | 672,204 |
+| Recreation | 33 | 25 | 2,273,411 |
+| Charity Shop | 7 | 10 | 691,557 |
+
+The biggest hand-authored JavaScript owners include `sitewide/js/baseline-shared.js` (363,686 bytes) and `systems/baseline-recreation/js/baseline-recreation-core.js` (281,487 bytes). The largest system HTML and CSS files also accumulate concerns. Source files are not inherently bad because they are large; use measured parse/runtime cost and ownership analysis before splitting them.
+
+### Cache improvement explained
+
+Five managed files now use a single content-derived key: baseline-sitewide.css, baseline-themes.css, baseline-shared.js, baseline-ingredient-profiles.js and baseline-recipe-overview.js. The new tool derives a 16-hex-character prefix of SHA-256 from exact file bytes and finds literal quoted consumer URLs in the runtime source trees (excluding generated food records, docs, tests, rules and migration tooling). It changes only those URLs; the actual CSS, shared JS and authored content did not change in this batch, except for the Diet Log changes and one stray literal newline in Food markup. It checks for invalid queries and refuses to rewrite managed asset-to-asset literal dependencies without a deliberate strategy.
+
+The five shared assets have 59, 59, 9, 2 and 2 consumers respectively. All consumers now use the same version for identical bytes. This enables cache reuse, not a promise of a particular measured speed improvement. Node is not needed by production; a maintainer runs `npm run assets:sync` and commits the result. A new automated check detects drift or a content edit without a refreshed key. Further managed asset migration should account for dynamic stylesheet references and system dependencies, not merely replace strings.
+
+### Diet Log improvement explained
+
+The old catalogue loader began its entire download on Food document boot and attempted a retired `food-saved-data-bridge.js` path that no longer exists. The canonical account service is `food-data-service.js`. The new loader creates one promise only on demand, loads the unchanged 98 bundles, and reuses that promise. The Diet Log observes the shared tab controller's activation; it does not intercept navigation or poll. It waits for the existing food data service and defers initialisation when the user leaves during download. Loading/unavailable status is visible; an incomplete catalogue does not masquerade as complete. The server save service, records, account revision checks and paths are unchanged.
+
+Expected improvement on System, Recipes and ingredient views within the Food shell: **98 catalogue requests and up to 17.3 MB of uncompressed catalogue JavaScript no longer initiated**. The full catalogue still downloads when Diet Log is actually opened; warm-cache/connection behaviour and perceived latency require a browser/network measurement. Consider smaller indexed/search-on-demand catalogue delivery in a later phase only after validating search completeness and data licensing/source integrity.
+
+## 4. Structural, system and security findings
+
+| Area | Findings / direction |
+| --- | --- |
+| Home and sitewide | Keep root canonical and shared first-paint controls. Some static tests referenced an obsolete Home view; update behaviour assertions to current approved structure. Measure header/recipe/routine shared script split opportunities. |
+| Food | Preserve one recipe source/body, registry, ingredient links, shared template and exact method on refresh. Catalogue request issue fixed. Existing recipe assertion failures reference old quantities, headings, names and CSS; review against current authored recipes rather than restore obsolete formulations. |
+| Personal Care | Preserve canonical parent-contained recipe content and shared presentation. Old tests still refer to a removed `recipes/` folder and old catalogue/summary contracts. Reconcile source of truth and explicitly test real navigation. |
+| Massage | Existing local persistence owner and coherent UI; shared assets adjusted. Inspect save/readback, responsive card dimensions and route refresh in browser; do not redesign. |
+| Fitness | Many separated routine/plan modules; stale tests reference removed/renamed workspace CSS/JS and cache tokens. Review selected-plan and cross-view continuity, calendar/summary ownership, Body/Profile and grouped routine interactions. |
+| Badminton | Dedicated matchmaking, roster, restrictions, ratings, results and server modules; preserve local rules. PHP lint test could not run in environment. Verify score authorisation and concurrent writes in a PHP + browser environment. |
+| Recreation | 58 direct JS/CSS references and the largest static payload. Core Games and optional Realm need explicit lazy code/asset boundaries. Several historical Realm tests reference removed CSS, old stage structures; crossnumber and word/number engine assertions also fail. Re-test current game rules, input, fullscreen, refresh and saving. Pairs test updated to reflect intentional first-discovery rule, with executable cases. |
+| Protected Psychology / Charity | Real server-side access gating must remain; fixture only demonstrates signed-out redirect and returns unsupported for PHP. Verify direct URL/API checks with real hosting and authorised access. |
+| Persistence | Existing strict audit passes its limited unreviewed storage/style/conflict-marker gate. Read historical cutover reports plus current backend code. Actual private data, environment values, account index, permissions, authentication and live migration health were not inspected in this turn. |
+| Accessibility and visual coherence | Existing browser checks cover desktop/mobile/header/layout. Need a complete interactive pass including focus, labels, keyboard/controller, touch, contrast, loading/error/status feedback, and reset/refresh. Static count/syntax results are not visual sign-off. |
+| Security / release | Added HTTP deny rules for repo, maintenance and private-root paths. Preserve server session/authorisation, revision validation, atomic locking, protected paths and secret handling. Run real PHP/hosting checks. No branch-protection settings modified. |
+
+## 5. Verification evidence for this branch
+
+| Check | Outcome |
+| --- | --- |
+| `npm ci` | Installed locked dependencies. |
+| `npm run test:stability-contracts` | 9 passed: asset URL/hash consistency, controlled rewrite, invalid-query rejection, static route and access boundaries, catalogue demand, deduplication, failure and activation cases. |
+| Pairs and Games round regression | 13 passed; executed mismatch cases distinguish first-time discovery from repeated recall. |
+| Targeted structure, Charity header, Recreation theme tests | 34 passed. |
+| Full discovered Node unit suite | Baseline 1,070 tests, 1,007 pass / 63 fail. After batch 1,081 tests, 1,020 pass / 61 fail. No new failures identified; two outdated/incorrect tests resolved, 11 additional tests pass. One original failure is a PHP invocation unavailable in this environment. |
+| `npm run audit:authority:strict` | Passed the specific strict authority gate (unreviewed persistence, style injection, conflict markers). CSS conflicts remain advisory. |
+| JavaScript syntax and `git diff --check` | Passed on the changed files. |
+| Playwright browser regression | Test authored for catalogue demand and repeat navigation, but browser executable download blocked (403) and local Chromium wrapper has no binary. Browser execution remains required. |
+| PHP / production / private data | Not validated; PHP CLI and Apache/LiteSpeed runtime unavailable locally. No live account access or mutations, no deployment attempted. |
+
+### Existing failing-test investigation
+
+At least eight individual test files fail immediately because they load nonexistent sources or directories: `baseline-recreation-loader-cache.test.mjs` (old Realm final-authority sheet), `fitness-activity-picker-line-removal.test.mjs` and `fitness-compact-log-countdown.test.mjs` (old workspace sheet), `fitness-routine-log-ownership.test.mjs` (old workspace script), `fitness-routine-summary-v2.test.mjs` (old summary sheet), `routine-final-interface.test.mjs` (old Skincare runtime), `sitewide-routine-group-settings.test.mjs` (old groups settings file), `skincare-ingredient-conversion-coverage.test.mjs` (old Skincare recipe directory). These tests should be migrated deliberately to the current owner or replaced with equivalent behavioural regression coverage. Do not restore obsolete shadow files just to satisfy historic path strings.
+
+Other surviving failures cover Realm optional loading, mobile geometry and Basecamp/Workshop, Detect The Word and Make The Number engine/core boundaries, Cross Number geometry/progression, Fitness cached scripts and calendar/attribution, Food recipe versions/content, Skincare catalogue/summary/recipe templates and measurement labels. Some are stale source-string assumptions and others may indicate regressions. They are **open** until individually reproduced and distinguished. Listing a failure here does not establish a live defect.
+
+## 6. Completion roadmap (not yet done)
+
+| Phase | Work and exit criterion |
+| --- | --- |
+| 1 — foundation | Branch changes in this audit; content-derived shared versions, lazy Diet Log, canonical test routes, private HTTP guard, durable documentation. New tests pass. |
+| 2 — trustworthy release gate | Reconcile every existing failure with current intended behaviour; retain meaningful equivalent tests. Run PHP and Chromium CI; check changed routes in real Apache/LiteSpeed. No unexplained failing test or missing runtime owner. |
+| 3 — cross-system performance | Gather cold/warm network and CPU measurements for all systems, especially Recreation/Fitness/Personal Care. Review unused assets/SVGs and startup work by route; split high-cost shared responsibilities only when code loading and event ownership can be verified. Extend asset versioning to system and dynamic dependencies. |
+| 4 — structural coherence | Review the capped CSS conflict candidates by actual cascade/media context, consolidate one component family at a time, test screenshots and behaviour at desktop/tablet/mobile. Map shared controls and all game layouts; no late corrective overlays or unintended design differences. |
+| 5 — backend and production acceptance | Run PHP contracts and isolated account/save/revision/auth tests; validate production configuration/read-only health and private route denial, check rollback readiness, then merge and verify actual deployed commit and live behaviour. Do not touch private records for public-code fixes. |
+| Ongoing maintenance | Update README/AGENTS/handbook/system rules when changing owners or contracts; keep tests behaviour-oriented and version tooling checked in; publish clean pull requests with verification evidence and explicit remaining limits. |
+
+This roadmap is intentionally ordered: trustworthy tests and a known-good deployment boundary before broad refactors. The website is not a greenfield rebuild; existing approved behaviour is the contract.

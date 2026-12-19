@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { managedAssets, syncSharedAssets } from '../tools/shared-asset-versions.mjs';
 
 const root = process.cwd();
 const systemNames = [
@@ -409,7 +410,13 @@ test('mobile header keeps branding visible through one consolidated utility menu
 });
 
 
-test('primary entrypoints use one cache key per shared static asset', () => {
+test('shared asset consumers use the current content-derived cache keys', () => {
+  const result = syncSharedAssets(root);
+  assert.deepEqual(result.changes, [], 'run npm run assets:sync after managed asset edits');
+  for (const asset of managedAssets) assert.ok(result.counts.get(asset) > 0, asset);
+});
+
+test('primary entrypoints retain the remaining shared static asset versions', () => {
   const entries = [
     'index.html',
     'systems/baseline-food-approach/baseline-food-approach.html',
@@ -422,39 +429,21 @@ test('primary entrypoints use one cache key per shared static asset', () => {
     'systems/charity-shop/charity-shop.php'
   ];
   const expected = new Map([
-    ['/sitewide/css/baseline-themes.css','SITEWIDE_THEMES_CSS_20261022_2'],
-    ['/sitewide/css/baseline-sitewide.css','SITEWIDE_STATIONARY_TABS_20261215_3_UNIFORM_ACTIONS'],
     ['/sitewide/css/baseline-header-canonical.css','SITEWIDE_HEADER_CSS_20261021_1'],
     ['/sitewide/css/baseline-protected-access.css','PROTECTED_ACCESS_CSS_20261021_1'],
     ['/sitewide/css/baseline-protected-key-placement.css','PROTECTED_KEY_CSS_20261021_1'],
     ['/sitewide/css/baseline-ui-fixes.css','SITEWIDE_UI_FIXES_20261021_1'],
     ['/sitewide/js/baseline-api.js','SITEWIDE_API_JS_20261021_1'],
     ['/sitewide/js/baseline-auth.js','SITEWIDE_AUTH_JS_20261021_1'],
-    ['/sitewide/js/baseline-shared.js','SITEWIDE_SHARED_RECIPE_ROUTE_STABILITY_20261025_1'],
     ['/sitewide/js/baseline-public-routine-viewonly-v4.js','SITEWIDE_PUBLIC_ROUTINE_VIEWONLY_JS_20261021_1'],
     ['/sitewide/js/baseline-routine-coherence-v12.js','SITEWIDE_ROUTINE_COHERENCE_JS_20261021_1'],
-    ['/sitewide/js/baseline-ingredient-profiles.js','SITEWIDE_INGREDIENT_PROFILES_JS_20261215_2']
   ]);
 
   for (const entry of entries) {
     const source = fs.readFileSync(path.join(root, entry), 'utf8');
     for (const [asset, version] of expected) {
       if (!source.includes(asset)) continue;
-      const escaped = asset.replaceAll('/', '\\/').replaceAll('.', '\\.');
-      const match = source.match(new RegExp(escaped + "(?:\\?[^\"']*)?"));
-      assert.ok(match, entry + ': missing ' + asset);
-      const expectedVersion = entry === 'index.html' && asset === '/sitewide/js/baseline-shared.js'
-        ? 'SITEWIDE_SHARED_JS_20261022_HOME_ROOT_1'
-        : entry === 'systems/baseline-food-approach/baseline-food-approach.html' && asset === '/sitewide/js/baseline-shared.js'
-          ? 'SITEWIDE_RECIPE_INGREDIENT_DESCRIPTORS_20261215_2_FOOD_QUANTITIES_2'
-          : entry === 'systems/baseline-natural-skincare/baseline-natural-skincare.html' && asset === '/sitewide/js/baseline-shared.js'
-            ? 'SITEWIDE_RECIPE_INGREDIENT_DESCRIPTORS_20261215_2'
-            : version;
-      assert.equal(
-        match[0].replaceAll('&amp;','&'),
-        asset + '?v=' + expectedVersion,
-        entry + ': inconsistent cache key for ' + asset
-      );
+      assert.ok(source.includes(asset + '?v=' + version), entry + ': inconsistent cache key for ' + asset);
     }
   }
 });

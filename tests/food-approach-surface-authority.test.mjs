@@ -1,3 +1,4 @@
+import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -375,7 +376,7 @@ test('all recipes use one responsive method amount grid and shared renderer', ()
   assert.doesNotMatch(shared,/pill\.textContent=entry\.display/);
   assert.doesNotMatch(recipeCss,/body\[data-app="(?:food|skin)"\] \.recipe-universal-template \.method-amt/);
   assert.match(foodHtml,/baseline-recipes\.css\?v=SITEWIDE_RECIPE_[A-Z0-9_]+/);
-  assert.match(foodHtml,/baseline-shared\.js\?v=SITEWIDE_RECIPE_[A-Z0-9_]+/);
+  assert.ok(foodHtml.includes(versionedAssetUrl('/sitewide/js/baseline-shared.js')));
 });
 
 test('shared method amount formatting removes descriptive qualifiers but retains quantity-critical context', () => {

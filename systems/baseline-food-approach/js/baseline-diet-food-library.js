@@ -1,11 +1,10 @@
 /* Complete official Diet Log food-library loader. */
 (function(){
   "use strict";
-  window.BASELINE_DIET_FOOD_LIBRARY=[];
+  var ready=null;
   var here=document.currentScript&&document.currentScript.src?document.currentScript.src:"";
   var base=here?here.replace(/[^/]*$/,""):"";
   var files=[
-  "food-saved-data-bridge.js",
   "../Diet Log/food-library/runtime/cofid-current/cofid-current--beverages--20260617.js",
   "../Diet Log/food-library/runtime/cofid-current/cofid-current--condiments-and-sauces--20260617.js",
   "../Diet Log/food-library/runtime/cofid-current/cofid-current--fish-and-seafood--20260617.js",
@@ -114,10 +113,18 @@
       document.head.appendChild(script);
     });
   }
-  window.BASELINE_DIET_FOOD_LIBRARY_READY=Promise.allSettled(files.map(load)).then(function(results){
-    var failed=results.filter(function(result){return result.status==="rejected";});
-    failed.forEach(function(result){if(window.console)console.error(result.reason);});
-    if(failed.length)throw new Error(failed.length+" food-library bundle(s) failed to load");
-    return window.BASELINE_DIET_FOOD_LIBRARY;
-  });
+  // The catalogue is large and is only needed inside Diet Log. Keep this
+  // loader cheap on every other Food route, and coalesce all callers.
+  window.BASELINE_DIET_FOOD_LIBRARY_LOAD=function(){
+    if(ready)return ready;
+    window.BASELINE_DIET_FOOD_LIBRARY=[];
+    ready=Promise.allSettled(files.map(load)).then(function(results){
+      var failed=results.filter(function(result){return result.status==="rejected";});
+      failed.forEach(function(result){if(window.console)console.error(result.reason);});
+      if(failed.length)throw new Error(failed.length+" food-library bundle(s) failed to load");
+      return window.BASELINE_DIET_FOOD_LIBRARY;
+    });
+    window.BASELINE_DIET_FOOD_LIBRARY_READY=ready;
+    return ready;
+  };
 })();

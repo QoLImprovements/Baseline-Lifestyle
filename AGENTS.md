@@ -1,0 +1,27 @@
+# Baseline Lifestyle — instructions for maintainers and AI editors
+
+Read this file, [README.md](README.md), [docs/developer-handbook.md](docs/developer-handbook.md), the current audit, and the affected system's local rules before editing.
+
+## Non-negotiable architecture
+
+- The repository is the portable source of truth. Decisions, new conventions, contracts, test instructions and unresolved work belong in Git, not only in a conversation.
+- Keep website code inside the existing owners: `sitewide/` for genuinely shared behaviour and styling, `systems/<system>/` for section-specific implementation, `index.html` for Home. Do not recreate root-level css/js/api/game shadow trees.
+- Preserve clean public routes, stable content/game IDs, aliases, history and exact subview restoration. Physical paths are implementation details. Root `/` is the canonical Home URL.
+- Canonical account identity is the server's session / protected authentication SQLite. Canonical authenticated application persistence is revisioned private Saved Data in production. Do not introduce localStorage/sessionStorage as account-data authority, fallback imports, client authentication, or duplicate write paths. Read `sitewide/migration/browser_storage_map.json` before adding any browser persistence.
+- Do not change production database settings, saved-data paths, account data, authentication credentials or resource authority to resolve a UI issue. No live-account mutations during ordinary tests.
+- Keep one authority for each component or mechanic. Modify the existing owner; avoid late overlays, duplicate event handlers, repeated timers, copied styles, competing route handlers, and workaround files. Version markers are not design authorities.
+- Maintain website-wide visual coherence. Reuse shared controls, fonts, surface tokens, navigation, recipe templates and other shared behaviours. Do not redesign an approved interface, switch colours, rename tabs or rearrange controls unless explicitly asked. Verify related sections, not just the one screenshot or page.
+- Recreation Games, Puzzles and Concepts are distinct. Preserve each game's mechanics, identities and persistence. Common game controls keep the same coherent arrangement (including the A control below +, where applicable); check mobile, desktop, fullscreen and exit, saving and refresh. Read each game's rules.
+- Food and Personal Care share recipe presentation but have distinct content owners. Food recipes are standalone source records; Skincare recipe bodies are authored in the canonical parent document. Use bullet lists and bold method-step headings; alternative appliances should be separate selectable methods, preserve selection on refresh. Hob first where appropriate. Do not add garlic or black pepper to Peter's authored recipes. Do not remove factual catalogue records merely because they contain these terms.
+- Keep protected pages protected on the server, not just hidden in browser markup. No real private values in Git, docs, tests, output or logs.
+
+## Before merging
+
+1. Inspect current `main`, existing implementation and local rules. Use a branch, not an unrelated replacement.
+2. Establish and record the baseline. Make a small coherent change. Update tests for the intended behaviour, not merely to silence a failing assertion. Do not revive deleted code solely to satisfy a stale source-string test.
+3. Run `npm run assets:sync` when editing managed shared assets; `npm run test:stability-contracts`, targeted checks, `npm run test:unit-all`, `npm run audit:authority:strict`, and applicable PHP/browser checks. Verify no new unexplained failures.
+4. Review the whole diff, including content and public route changes. Test affected pages at desktop, tablet/mobile and after refresh, Back/Forward and account save/readback where applicable.
+5. Add/update source-owner notes, tests and any unresolved limitation in the handbook/audit or relevant system rules. Explain trade-offs and validation honestly.
+6. Never merge a known unsafe change or claim production verification from a static fixture. Inspect CI and production deployment; roll back public code separately from private data if required.
+
+A maintainer with another account only needs repository access plus separately authorised hosting access when a live operation is necessary. No dependency on historical chat context is acceptable.
