@@ -68,6 +68,11 @@ test('fixture denies repository and maintenance routes and never returns raw PHP
   const api = await get('/sitewide/api/me.php');
   assert.equal(api.status, 501);
   assert.equal((await api.json()).error, 'php_not_available_in_static_fixture');
+  for(const method of ['GET','POST']){
+    const food=await get('/systems/baseline-food-approach/api/food_data.php',{method});
+    assert.equal(food.status,401);
+    assert.deepEqual(await food.json(),{ok:false,error:'not_logged_in'});
+  }
   const protectedPage = await get('/baseline-psychology/system');
   assert.equal(protectedPage.status, 302);
   assert.equal(protectedPage.headers.get('location'), '/?protected=locked');

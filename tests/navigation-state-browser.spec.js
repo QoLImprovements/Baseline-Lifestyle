@@ -25,7 +25,7 @@ async function stubGames(page){
 
 test('Diet Log exact inner view and date survive refresh and history',async({page})=>{
   await page.goto('/baseline-food-approach/diet-log',{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>Boolean(document.getElementById('dietViewBtnBreakdown')));
+  await expect(page.locator('#dietLogApp')).not.toHaveAttribute('inert','');
   await page.locator('#dietLogDate').fill('2026-10-01');
   await page.locator('#dietLogDate').dispatchEvent('change');
   await page.locator('#dietViewBtnBreakdown').click();
@@ -34,6 +34,7 @@ test('Diet Log exact inner view and date survive refresh and history',async({pag
   await page.reload({waitUntil:'domcontentloaded'});
   await expect(page.locator('#dietViewBreakdown')).toBeVisible();
   await expect(page.locator('#dietLogDate')).toHaveValue('2026-10-01');
+  await expect(page.locator('#dietLogApp')).not.toHaveAttribute('inert','');
   await page.locator('#dietViewBtnHealth').click();
   await page.goBack();
   await expect(page.locator('#dietViewBreakdown')).toBeVisible();

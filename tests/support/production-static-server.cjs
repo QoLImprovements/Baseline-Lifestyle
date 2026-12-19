@@ -10,6 +10,7 @@ const CACHE_EPOCH = '20261022_2';
 const CACHE_COOKIE = `baseline_recreation_epoch=${CACHE_EPOCH}`;
 const GAME_DATA_PATH = '/systems/baseline-recreation/api/games_data.php';
 const FAVOURITES_PATH = '/sitewide/api/favourites.php';
+const FOOD_DATA_PATH = '/systems/baseline-food-approach/api/food_data.php';
 const gameProfiles = new Map();
 
 const CONTENT_TYPES = Object.freeze({
@@ -248,6 +249,9 @@ const server = http.createServer((req, res) => {
 
   if (pathname === GAME_DATA_PATH) return handleGameData(req, res, requestUrl);
   if (pathname === FAVOURITES_PATH) return handleFavouritesBootstrap(req, res, requestUrl);
+  // Explicit signed-out fixture: no private data and no accepted writes.
+  // Tests for a server failure override this response with a 5xx.
+  if (pathname === FOOD_DATA_PATH) return sendJson(res, 401, {ok:false,error:'not_logged_in'});
 
   if (/\.php$/i.test(pathname)) return sendJson(res, 501, { ok:false, error:'php_not_available_in_static_fixture' });
 
