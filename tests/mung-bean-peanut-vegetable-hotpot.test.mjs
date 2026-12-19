@@ -1,3 +1,4 @@
+import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -59,5 +60,5 @@ test('Food descriptor stays clean and the hotpot is visible in the Recipes overv
   assert.doesNotMatch(subtitle,/cosmetic|odour control/i);
   assert.doesNotMatch(food,/cosmetic/i);
   assert.match(food,/<div class="recipe-landing recipe-overview-columns" id="recipes-landing">\s*<ul[^>]*>(?:(?!<\/ul>)[\s\S])*data-recipe-id="r12"[^>]*>Mung Bean &amp; Peanut Vegetable Hotpot<\/a>/);
-  assert.match(food,/baseline-food-approach\.css\?v=FOOD_SHARED_CONTROLS_20261215_1/);
+  assert.ok(food.includes(versionedAssetUrl('/systems/baseline-food-approach/css/baseline-food-approach.css')));
 });

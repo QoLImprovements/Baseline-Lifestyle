@@ -409,8 +409,8 @@ test('Food and Skincare primary cards and tabs have one sitewide visual owner', 
 });
 
 test('Food and Skincare single-authority assets use refreshed cache keys', () => {
-  assert.match(foodHtml, /baseline-food-approach\.css\?v=FOOD_SHARED_CONTROLS_20261215_1/);
-  assert.match(skincareHtml, /baseline-natural-skincare\.css\?v=SKINCARE_SINGLE_VISUAL_AUTHORITY_20261016_1/);
+  assert.ok(foodHtml.includes(versionedAssetUrl('/systems/baseline-food-approach/css/baseline-food-approach.css')));
+  assert.ok(skincareHtml.includes(versionedAssetUrl('/systems/baseline-natural-skincare/css/baseline-natural-skincare.css')));
   assert.ok(foodHtml.includes(versionedAssetUrl('/sitewide/js/baseline-shared.js')));
   assert.ok(skincareHtml.includes(versionedAssetUrl('/sitewide/js/baseline-shared.js')));
 });
