@@ -36,7 +36,7 @@ if($accessUntil <= time()){
   <link rel="stylesheet" href="/sitewide/css/baseline-protected-key-placement.css?v=PROTECTED_KEY_CSS_20261021_1" data-protected-key-placement="true">
   <link rel="stylesheet" href="/sitewide/css/baseline-ui-fixes.css?v=SITEWIDE_UI_FIXES_20261021_1" data-baseline-ui-fixes="true">
   <link rel="stylesheet" href="/systems/charity-shop/css/charity-shop-presentation.css?v=CHARITY_PRESENTATION_SINGLE_AUTHORITY_20261022_1" data-charity-presentation="true">
-  <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=BASELINE_GRADIENT_ALIGNMENT_20260801_1" data-baseline-gradient-alignment="true">
+  <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-2297873e6a3f86f1" data-baseline-gradient-alignment="true">
 </head>
 <body data-app="charity-shop" data-page="charity-shop-guidance">
   <div class="bl-homebar" role="navigation" aria-label="Charity shop guidance navigation">
@@ -600,7 +600,7 @@ if($accessUntil <= time()){
   <script defer src="/sitewide/js/baseline-api.js?v=SITEWIDE_API_JS_20261021_1"></script>
   <script defer src="/sitewide/js/baseline-store.js?v=SITEWIDE_STORE_BOUNDARY_20260802_1"></script>
   <script defer src="/sitewide/js/baseline-auth.js?v=SITEWIDE_AUTH_JS_20261021_1"></script>
-  <script defer src="/sitewide/js/baseline-shared.js?v=sha256-f2f98270e7ad41df"></script>
+  <script defer src="/sitewide/js/baseline-shared.js?v=sha256-2a6e5b4f2bb0bc13"></script>
   <script defer src="/systems/charity-shop/js/charity-float.js?v=CHARITY_FLOAT_20260801_1"></script>
   <script defer src="/systems/charity-shop/js/charity-shop.js?v=CHARITY_FLOAT_COPY_20260801_2"></script>
 </body>

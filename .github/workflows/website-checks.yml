@@ -39,6 +39,33 @@ jobs:
         if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: npx playwright test tests/home-pictograms-browser.spec.js tests/sitewide-navigation-interaction.spec.js --workers=1 --reporter=line
 
+  recipe_first_paint:
+    name: Recipe and ingredient first paint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify recipe and ingredient first paint before external runtime
+        run: npx playwright test tests/recipe-first-paint.spec.js --workers=2 --reporter=line
+      - name: Preserve first-paint failure details
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: recipe-first-paint-failures
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 1
+
   validate:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -95,10 +122,6 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         id: chromium
         run: npx playwright install --with-deps chromium
-
-      - name: Verify recipe and ingredient first paint before external runtime
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
-        run: npx playwright test tests/recipe-first-paint.spec.js --workers=1 --reporter=line
 
       - name: Verify Diet Log catalogue loads only on demand
         if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
