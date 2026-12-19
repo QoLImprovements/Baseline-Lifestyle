@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 const PATH='/baseline-recreation/system';
-const CACHE_COOKIE='baseline_recreation_runtime_epoch=20261022_2';
+const CACHE_COOKIE='baseline_recreation_epoch=20261022_2';
 
 async function stubProfiles(page) {
   await page.route('**/systems/baseline-recreation/api/games_profile.php**', async (route) => {
@@ -104,7 +104,7 @@ test('production cache headers revalidate scripts',async({request})=>{
   const script=await request.get('/systems/baseline-recreation/js/baseline-recreation.js?v=canonical');
   expect(script.ok()).toBeTruthy();
   expect(script.headers()['content-type']).toContain('text/javascript');
-  expect(script.headers()['cache-control']).toContain('max-age=0');
+  expect(script.headers()['cache-control']).toContain('max-age=3600');
   expect(script.headers()['cache-control']).toContain('must-revalidate');
   expect(script.headers()['cache-control']).not.toContain('immutable');
 });

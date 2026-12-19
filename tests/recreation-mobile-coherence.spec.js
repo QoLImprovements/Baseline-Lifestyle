@@ -131,6 +131,12 @@ test('mobile Colour Sort shows a separate Round tab and a usable three-column bo
   });
   expect(bottleLayout.columns).toBe(3);
   expect(bottleLayout.scrollWidth).toBeLessThanOrEqual(bottleLayout.width+2);
+  // Round navigation must also hide the actual play surface after starting.
+  await page.locator('#colourSortPanel [data-colour-tab="round"]').click();
+  await expect(page.locator('#colourSortRoundCard')).toBeVisible();
+  await expect(page.locator('#colourSortGameCard')).toBeHidden();
+  await page.locator('#colourSortPanel [data-colour-tab="game"]').click();
+  await expect(page.locator('#colourSortGameCard .colour-sort-bottle').first()).toBeVisible();
   const back=page.locator('#colourSortPanel .game-header [data-close-game-extension="colour-sort"]');
   await expect(back).toBeVisible();
   await expect(back).toHaveAttribute('aria-label','Return to games overview');

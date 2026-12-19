@@ -16,6 +16,8 @@
 
   let activeView='overview';
   let activeJigsaw='';
+  let renderedTypeRanks='';
+  let renderedJigsawRanks='';
 
   function ownsPuzzleRoute(){
     try{
@@ -63,6 +65,8 @@
       }
       const next=pathname+(url.searchParams.toString()?'?'+url.searchParams.toString():'')+url.hash;
       const state={baselinePuzzles:true,view:view,jigsaw:jigsaw||''};
+      // No duplicate history entries when a user reselects the current view.
+      if(mode==='push' && next===window.location.pathname+window.location.search+window.location.hash) return;
       if(mode==='replace') window.history.replaceState(state,'',next);
       else window.history.pushState(state,'',next);
     }catch(_error){}
@@ -98,12 +102,25 @@
   }
 
   function renderTypes(){
+    const ranks=new Map(registry.types.map(type=>[type.id,puzzleTypeRank(type.id)]));
+    const signature=JSON.stringify([...ranks]);
+    if(signature===renderedTypeRanks) return;
+    renderedTypeRanks=signature;
+    // On progression/account events update only rank text. Preserve focus,
+    // pointer targets and decoded artwork instead of rebuilding the catalogue.
+    if(refs.types.querySelector('[data-puzzle-type-rank]')){
+      refs.types.querySelectorAll('[data-puzzle-type-rank]').forEach(node=>{
+        const text='Player Rank '+ranks.get(node.dataset.puzzleTypeRank);
+        if(node.textContent!==text) node.textContent=text;
+      });
+      return;
+    }
     refs.types.innerHTML=registry.types.map(function(type){
       return '<div class="puzzle-library-row-wrap">' +
         '<div class="puzzle-library-row recreation-catalogue-row">' +
-          '<img class="puzzle-library-art recreation-catalogue-art" src="' + escapeHtml(type.preview) + '" alt="" aria-hidden="true"/>' +
+          '<img class="puzzle-library-art recreation-catalogue-art" src="' + escapeHtml(type.preview) + '" alt="" aria-hidden="true" decoding="async" loading="lazy"/>' +
           '<div class="puzzle-library-copy recreation-catalogue-copy"><h3>' + escapeHtml(type.name) + '</h3><p>' + escapeHtml(type.note) + '</p></div>' +
-          '<div class="puzzle-library-meta recreation-catalogue-rank"><strong>Player Rank ' + puzzleTypeRank(type.id) + '</strong></div>' +
+          '<div class="puzzle-library-meta recreation-catalogue-rank"><strong data-puzzle-type-rank="' + escapeHtml(type.id) + '">Player Rank ' + ranks.get(type.id) + '</strong></div>' +
           '<button class="action ghost recreation-catalogue-open" data-puzzle-type="' + escapeHtml(type.id) + '" aria-label="Open '+escapeHtml(type.name)+'" type="button">Open</button>' +
         '</div>' +
       '</div>';
@@ -111,6 +128,17 @@
   }
 
   function renderJigsaws(){
+    const ranks=new Map(registry.jigsaws.map(item=>[item.id,jigsawProgress(item).level]));
+    const signature=JSON.stringify([...ranks]);
+    if(signature===renderedJigsawRanks) return;
+    renderedJigsawRanks=signature;
+    if(refs.jigsawsList.querySelector('[data-puzzle-jigsaw-rank]')){
+      refs.jigsawsList.querySelectorAll('[data-puzzle-jigsaw-rank]').forEach(node=>{
+        const text='Player Rank '+ranks.get(node.dataset.puzzleJigsawRank);
+        if(node.textContent!==text) node.textContent=text;
+      });
+      return;
+    }
     const groups=[];
     registry.jigsaws.forEach(function(item){
       let group=groups.find(function(entry){return entry.name===item.group;});
@@ -130,12 +158,11 @@
     refs.jigsawsList.innerHTML=groups.map(function(group){
       return '<div class="puzzle-library-group">' + escapeHtml(group.name) + '</div>' +
         group.items.map(function(item){
-          const progress=jigsawProgress(item);
           return '<div class="puzzle-library-row-wrap">' +
             '<div class="puzzle-library-row recreation-catalogue-row">' +
-              '<img class="puzzle-library-art recreation-catalogue-art" src="' + escapeHtml(item.image) + '" alt=""/>' +
+              '<img class="puzzle-library-art recreation-catalogue-art" src="' + escapeHtml(item.image) + '" alt="" decoding="async" loading="lazy"/>' +
               '<div class="puzzle-library-copy recreation-catalogue-copy"><h3>' + escapeHtml(item.title) + '</h3><p>' + escapeHtml(item.libraryDescription||item.description) + '</p></div>' +
-              '<div class="puzzle-library-meta recreation-catalogue-rank"><strong>Player Rank ' + progress.level + '</strong></div>' +
+              '<div class="puzzle-library-meta recreation-catalogue-rank"><strong data-puzzle-jigsaw-rank="' + escapeHtml(item.id) + '">Player Rank ' + ranks.get(item.id) + '</strong></div>' +
               '<button class="action ghost recreation-catalogue-open" data-jigsaw-id="' + escapeHtml(item.id) + '" aria-label="Open '+escapeHtml(item.title)+'" type="button">Open</button>' +
             '</div>' +
           '</div>';
@@ -167,7 +194,6 @@
     const puzzle=registry.findJigsaw(id);
     if(!puzzle) return;
     activeJigsaw=puzzle.id;
-    renderJigsaws();
     document.dispatchEvent(new CustomEvent('baseline:jigsaw-select',{detail:{puzzle:puzzle,openPanel:'game'}}));
     showView('player','push');
     try{ refs.player.scrollIntoView({behavior:window.innerWidth<=760?'auto':'smooth',block:'start'}); }catch(_error){}
@@ -181,8 +207,10 @@
       if(type==='crossnumber') showView('crossnumber','push');
       return;
     }
-    const jigsawButton=event.target.closest('[data-jigsaw-id]');
-    if(jigsawButton){
+    // The active player also carries data-jigsaw-id as identity metadata.
+    // It is not a catalogue button: gameplay clicks must never reopen it.
+    const jigsawButton=event.target.closest('button[data-jigsaw-id]');
+    if(jigsawButton && refs.jigsawsList.contains(jigsawButton)){
       openJigsaw(jigsawButton.getAttribute('data-jigsaw-id'));
       return;
     }
@@ -216,7 +244,6 @@
       const puzzle=registry.findJigsaw(activeJigsaw);
       if(puzzle) document.dispatchEvent(new CustomEvent('baseline:jigsaw-select',{detail:{puzzle:puzzle}}));
     }
-    renderJigsaws();
     showView(next.view);
   });
 

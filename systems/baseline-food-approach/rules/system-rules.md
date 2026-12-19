@@ -48,3 +48,9 @@ Do not reintroduce hash/filter routes for public ingredient links.
 Diet Log entries are content records. Each entry should be its own file inside `Diet Log/`.
 
 The main Food Approach page should act as the index/control surface, not the storage container for every Diet Log entry.
+
+## Static content and first-paint contract
+
+`recipes/*.html` and `ingredients/*.html` are the sole authored sources. The main HTML is the shared shell plus checked, generated record regions. Do not edit those regions by hand or restore a browser hydrator that swaps in a second design. For any recipe, ingredient, registry or shared recipe stylesheet change, run `npm run assets:sync` and commit authoring sources, generated output and cache-key references together. `npm run recipes:check` only verifies drift. The static projection is larger than the old index, but avoids the previous collection fetches and ingredient reflows. The Diet Log catalogue remains independently lazy.
+
+Recipe geometry and behaviour are sitewide owners; final viewbar/title/actions markup is authored from the outset. Test the clean route before external JS runs, including the filtered Ingredient Library, then verify the same layout and typography after enhancement and on refresh. No new timers or overlay CSS to disguise late data.

@@ -9,7 +9,7 @@ const fitness=require('../systems/baseline-fitness/js/baseline-fitness-app.js');
 const app=read('systems/baseline-fitness/js/baseline-fitness-app.js');
 const voice=read('systems/baseline-fitness/js/baseline-fitness-voice.js');
 const workspace=read('systems/baseline-fitness/js/fitness-routine-workspace-v2.js');
-const workspaceCss=read('systems/baseline-fitness/css/fitness-routine-workspace-v2.css');
+const workspaceCss=read('systems/baseline-fitness/css/fitness-routine-workspace.css');
 
 test('alternating exercises keep their targets without displaying per-side wording',()=>{
   const work=fitness.workForSession([

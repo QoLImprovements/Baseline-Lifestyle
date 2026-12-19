@@ -11,7 +11,7 @@ const registry = JSON.parse('[' + index.match(/Object\.freeze\(\[([\s\S]*?)\]\);
 test('Potato bake is a canonical Food recipe using the shared four-view shell', () => {
   assert.match(recipe, /class="recipe card recipe-page recipe-universal-template"/);
   assert.match(recipe, /data-recipe-slug="creamy-maris-piper-peanut-potato-bake"/);
-  assert.match(recipe, /data-category="Bake"/);
+  assert.match(recipe, /data-category="Recipes"/);
   assert.match(recipe, /id="r13"/);
   assert.equal((recipe.match(/data-static-recipe-controls="1"/g) || []).length, 1);
   assert.equal((recipe.match(/class="recipe-detail-block"/g) || []).length, 6);
@@ -20,17 +20,17 @@ test('Potato bake is a canonical Food recipe using the shared four-view shell', 
   assert.match(recipe, /Back To Recipes/);
 });
 
-test('published ingredients and BAKE instructions match the adapted recipe', () => {
+test('published ingredients and covered oven instructions preserve the reviewed formulation', () => {
   assert.match(recipe, /800 g Maris Piper .*Potato<\/a>/);
   assert.match(recipe, /50 g .*Peanut Butter<\/a>/);
-  assert.match(recipe, /230 g .*data-ingredient="ing-water"/);
-  assert.match(recipe, /20 g .*data-ingredient="ing-water"/);
-  assert.equal([...recipe.matchAll(/(\d+) g <a[^>]*data-ingredient="ing-water"/g)].reduce((sum, match) => sum + Number(match[1]), 0), 250);
+  assert.match(recipe, /230 ml .*data-ingredient="ing-water"/);
+  assert.match(recipe, /20 ml .*data-ingredient="ing-water"/);
+  assert.equal([...recipe.matchAll(/(\d+) ml <a[^>]*data-ingredient="ing-water"/g)].reduce((sum, match) => sum + Number(match[1]), 0), 250);
   assert.match(recipe, /10 g .*Tapioca Starch/);
   assert.match(recipe, /1½ tsp .*Herbes de Provence/);
-  assert.match(recipe, /180°C fan/);
-  assert.match(recipe, /200°C conventional/);
-  assert.match(recipe, /60–75 minutes/);
+  assert.match(recipe, /160°C fan/);
+  assert.match(recipe, /180°C conventional/);
+  assert.match(recipe, /75–90 minutes/);
   assert.match(recipe, /Cooking times are estimates/);
   assert.match(recipe, /an oven-safe baking dish/);
   assert.doesNotMatch(recipe, /Ninja|Foodi|PossibleCooker/i);
@@ -42,8 +42,13 @@ test('recipe overview, registry and linked ingredient records remain consistent'
   const entry = registry.find(recipe => recipe.id === 'r13');
   assert.ok(entry);
   assert.equal(entry.slug, slug);
-  assert.equal(entry.category, 'Bake');
-  assert.match(food, /<h4>Bake<\/h4>[\s\S]*data-recipe-id="r13"/);
+  assert.equal(entry.category, 'Recipes');
+  const landing = food.match(/<div class="recipe-landing recipe-overview-columns" id="recipes-landing">([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(landing);
+  const firstList = landing.match(/<ul[^>]*>([\s\S]*?)<\/ul>/)?.[1];
+  assert.ok(firstList);
+  assert.match(firstList, /data-recipe-id="r13" href="\/baseline-food-approach\/recipes\/creamy-maris-piper-peanut-potato-bake">Creamy Maris Piper &amp; Peanut Potato Bake<\/a>/);
+  assert.match(firstList, /data-recipe-id="r13"[^\n]*aria-label="Oven"/);
   assert.ok(food.includes(entry.href));
   for (const ingredientId of entry.ingredients) {
     assert.ok(recipe.includes('data-ingredient="' + ingredientId + '"'), ingredientId + ' recipe reference');

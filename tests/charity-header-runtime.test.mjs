@@ -1,3 +1,4 @@
+import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,7 +13,7 @@ test('Charity loads account and Binaural dependencies before the shared runtime'
   const shared = html.indexOf('/sitewide/js/baseline-shared.js');
   assert.ok(api >= 0 && store >= 0 && auth >= 0 && shared >= 0);
   assert.ok(api < store && store < auth && auth < shared);
-  assert.match(html, /baseline-shared\.js\?v=SITEWIDE_SHARED_RECIPE_ROUTE_STABILITY_20261025_1/);
+  assert.ok(html.includes(versionedAssetUrl('/sitewide/js/baseline-shared.js')));
 });
 
 test('Cash To Bank final label and amount are owned by the Charity presentation stylesheet', () => {

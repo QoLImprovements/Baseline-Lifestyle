@@ -436,7 +436,7 @@ html body[data-app="recreation"] :is(#pairsPanel #pairsBoard,#detectwordPanel #w
   border:1px solid rgba(var(--recreation-copper-light-rgb),.35)!important;border-radius:12px!important;
   background:var(--recreation-card)!important;
 }
-html body[data-app="recreation"] :is(#blockGridPanel #blockGridGameCard,#colourSortPanel #colourSortGameCard).recreation-idle-root:not(:fullscreen):not(.recreation-mobile-pseudo-fullscreen){
+html body[data-app="recreation"] :is(#blockGridPanel #blockGridGameCard,#colourSortPanel #colourSortGameCard).recreation-idle-root:not([hidden]):not(:fullscreen):not(.recreation-mobile-pseudo-fullscreen){
   display:flex!important;flex-direction:column!important;min-width:0!important;gap:10px!important;
 }
 html body[data-app="recreation"] :is(#blockGridPanel #blockGridGameCard,#colourSortPanel #colourSortGameCard).recreation-idle-root:not(:fullscreen):not(.recreation-mobile-pseudo-fullscreen) > .recreation-extension-idle{

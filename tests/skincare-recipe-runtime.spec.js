@@ -72,8 +72,8 @@ test('Skincare Details tab retains authored detail content after the presentatio
   await expect(card.locator('.recipe-detail-block').filter({ hasText:'Design Rationale' })).toBeVisible();
   await expect(card.locator('.recipe-detail-block').filter({ hasText:'Variables & Fixed Elements' })).toBeVisible();
   await expect(card.locator('.recipe-detail-block').filter({ hasText:'Limitations & Trade-offs' })).toBeVisible();
-  await expect(card.getByText('Barrier-first balm with a high-glide, protective finish.', { exact:false })).toBeVisible();
-  await expect(card.getByText('100 g balm. One batch;', { exact:false })).toBeVisible();
+  await expect(card.getByText('A balm for lips and localised dry areas, with a lasting protective finish and adjustable glide.', { exact:false })).toBeVisible();
+  await expect(card.getByText('100 g reference batch', { exact:false })).toBeVisible();
 });
 
 test('Oil Cleanser is authored as one two-slider formula before external JavaScript runs', async ({ page }) => {
@@ -339,8 +339,12 @@ test('Comfort Barrier Balm preserves 100 g slider balance and returns from ingre
 
   const defaultButton = page.locator('#r12 .slider-default-btn');
   await expect(defaultButton).toHaveText('Reset to recipe default');
-  const defaultRadius = await defaultButton.evaluate((el) => parseFloat(getComputedStyle(el).borderRadius));
-  expect(defaultRadius).toBeGreaterThan(10);
+  const defaultRadius = await defaultButton.evaluate((el) => ({
+    actual:parseFloat(getComputedStyle(el).borderRadius),
+    token:parseFloat(getComputedStyle(el).getPropertyValue('--bl-ui-radius'))
+  }));
+  expect(defaultRadius.token).toBe(4);
+  expect(defaultRadius.actual).toBe(defaultRadius.token);
   await defaultButton.click();
   await expect(page.locator('[data-formula-key="mango"]')).toHaveText('15 g');
   await expect(page.locator('[data-formula-key="kokum"]')).toHaveText('10 g');

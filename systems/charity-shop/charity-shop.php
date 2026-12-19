@@ -27,8 +27,8 @@ if($accessUntil <= time()){
   <meta name="theme-color" content="#6f1218">
   <style>html[data-app="charity-shop"],body[data-app="charity-shop"]{margin:0;min-height:100%;color:#0c2232;background:linear-gradient(90deg,#6f1218 0%,#861920 12%,#9f2426 25%,#b43724 38%,#c44f1f 50%,#b43724 62%,#9f2426 75%,#861920 88%,#6f1218 100%);}</style>
   <link rel="canonical" href="https://baselinelifestyle.org/baseline-charity-shop/guidance">
-  <link rel="stylesheet" href="/sitewide/css/baseline-themes.css?v=SITEWIDE_THEMES_CSS_20261022_2">
-  <link rel="stylesheet" href="/sitewide/css/baseline-sitewide.css?v=SITEWIDE_STATIONARY_TABS_20261215_3_UNIFORM_ACTIONS">
+  <link rel="stylesheet" href="/sitewide/css/baseline-themes.css?v=sha256-8c5f16de6e3950ba">
+  <link rel="stylesheet" href="/sitewide/css/baseline-sitewide.css?v=sha256-61e301edbd21b2b5">
   <link rel="stylesheet" href="/sitewide/css/baseline-header-canonical.css?v=SITEWIDE_HEADER_CSS_20261021_1">
   <link rel="stylesheet" href="/sitewide/css/baseline-pattern.css?v=20260527gradienttruth">
   <link rel="stylesheet" href="/systems/charity-shop/css/charity-shop.css?v=CHARITY_GUIDANCE_20260728_2">
@@ -36,7 +36,7 @@ if($accessUntil <= time()){
   <link rel="stylesheet" href="/sitewide/css/baseline-protected-key-placement.css?v=PROTECTED_KEY_CSS_20261021_1" data-protected-key-placement="true">
   <link rel="stylesheet" href="/sitewide/css/baseline-ui-fixes.css?v=SITEWIDE_UI_FIXES_20261021_1" data-baseline-ui-fixes="true">
   <link rel="stylesheet" href="/systems/charity-shop/css/charity-shop-presentation.css?v=CHARITY_PRESENTATION_SINGLE_AUTHORITY_20261022_1" data-charity-presentation="true">
-  <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=BASELINE_GRADIENT_ALIGNMENT_20260801_1" data-baseline-gradient-alignment="true">
+  <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-2297873e6a3f86f1" data-baseline-gradient-alignment="true">
 </head>
 <body data-app="charity-shop" data-page="charity-shop-guidance">
   <div class="bl-homebar" role="navigation" aria-label="Charity shop guidance navigation">
@@ -600,7 +600,7 @@ if($accessUntil <= time()){
   <script defer src="/sitewide/js/baseline-api.js?v=SITEWIDE_API_JS_20261021_1"></script>
   <script defer src="/sitewide/js/baseline-store.js?v=SITEWIDE_STORE_BOUNDARY_20260802_1"></script>
   <script defer src="/sitewide/js/baseline-auth.js?v=SITEWIDE_AUTH_JS_20261021_1"></script>
-  <script defer src="/sitewide/js/baseline-shared.js?v=SITEWIDE_SHARED_RECIPE_ROUTE_STABILITY_20261025_1"></script>
+  <script defer src="/sitewide/js/baseline-shared.js?v=sha256-72f0c7cfa6d6507c"></script>
   <script defer src="/systems/charity-shop/js/charity-float.js?v=CHARITY_FLOAT_20260801_1"></script>
   <script defer src="/systems/charity-shop/js/charity-shop.js?v=CHARITY_FLOAT_COPY_20260801_2"></script>
 </body>

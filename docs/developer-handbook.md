@@ -1,0 +1,103 @@
+# Developer handbook — Baseline Lifestyle
+
+Last reviewed: 19 December 2026. This is the current onboarding and development contract, not a declaration of live deployment state. Read [root AGENTS.md](../AGENTS.md) before changing code.
+
+## 1. Architecture and ownership
+
+Baseline Lifestyle is a static HTML/CSS/JavaScript front end with server-side PHP endpoints, deployed to Hostinger using Apache/LiteSpeed-compatible rewrites. This is not a bundled SPA and it does not need a Node server in production. Browser code progressively enhances authored markup and clean public URLs. Node and Playwright provide tooling and tests.
+
+| Location | Owns |
+| --- | --- |
+| `index.html`, `sitewide/css/baseline-home.css` | Home content, mirrored cards, pictogram presentation |
+| `.htaccess`, system `.htaccess` files | Public route resolution, compatibility redirects, cache and HTTP access boundaries |
+| `sitewide/css/baseline-sitewide.css` | Shared structural UI, form and control primitives |
+| `sitewide/css/baseline-themes.css` | System colour and material tokens |
+| `sitewide/css/baseline-header-canonical.css` | Shared navigation/header geometry, including mobile |
+| `sitewide/css/baseline-recipes.css` | Food and Personal Care common recipe layout, views and controls |
+| `sitewide/css/baseline-routine-system.css`, `baseline-routine-coherence-v12.css` | Shared routine UI contracts |
+| `sitewide/js/baseline-shared.js` | Shared tab/router, header/control enhancement and recipe behaviour; large existing owner |
+| `sitewide/js/baseline-recipe-overview.js`, `baseline-ingredient-profiles.js` | Recipe overview / ingredient-specific enhancement |
+| `sitewide/js/baseline-api.js`, `baseline-store.js`, `baseline-auth.js` | Shared API transport, persistence boundary and authenticated session identity |
+| `sitewide/js/baseline-protected-access.js`, `sitewide/api/protected_access.php` | Protected-entry UI and server-side access |
+| `sitewide/api/` | PHP session, account/recovery, HTTP, config, database, saved data and shared resource endpoints |
+| `systems/<system>/` | System-local primary markup, scripts, styles, APIs, rules and content |
+| `sitewide/migration/` | CLI migration/verification and reviewed browser-storage classification, not public UI |
+| `tests/`, `tools/`, `.github/workflows/` | Contract, runtime, browser and release checks; development only |
+
+CSS cascade order is part of the current contract. Before removing a declaration or stylesheet, inspect its actual consumers, scope, media conditions and computed style. Do not move shared declarations into every component or add an overriding stylesheet to mask an unresolved owner conflict. Similarly, do not replace authored first-paint markup with delayed reconstruction.
+
+## 2. System-by-system map
+
+System folders below are relative to `systems/`; each has a primary document with its name unless noted.
+
+| Public family | Source owner and editing guidance |
+| --- | --- |
+| `/` | `index.html`; homepage rules in `index/rules/`, shared header/themes; preserve mirrored grey cards, approved artwork and black/white pictogram assignments. |
+| `/baseline-food-approach/*` | `baseline-food-approach/`; parent shell, recipe index `js/baseline-food-recipe-index.js`, standalone `recipes/*.html` content bodies, `ingredients/*.html` records. The build projects the authored recipe and ingredient records into marked regions of the parent HTML. The shared router opens the existing card; no browser fetch/replacement queue. Diet Log `baseline-diet-log.js`, `baseline-diet-food-library.js`, `food-data-service.js`, `api/food_data.php`; catalogue loads on first Diet Log activation only. |
+| `/baseline-natural-skincare/*` (Personal Care) | `baseline-natural-skincare/`; recipe bodies authored exactly once inside primary HTML, stable IDs/slugs. `ingredients/` records, `skincare-recipe-*` presentation integration, `skincare-routine-*` model/catalogue and routine runtime. Saved-data endpoints in local `api/`. |
+| `/baseline-massage/*` | `baseline-massage/`; System, Library, Planner and Routines; `massage-routines.js`, `baseline-massage-persistence.js`, `massage_data.php`. Preserve shared surfaces; preferences server-side in the Massage resource. |
+| `/baseline-fitness/*` | `baseline-fitness/`; workout/app `baseline-fitness-app.js`, exercise/activity catalogue, generator, workout records, plan continuity, routine workspace/log/groups/summary, voice service, `fitness-saved-data-bridge.js` and local APIs. Do not create separate client persistence for subsections of the same account resource. |
+| `/baseline-badminton-session/*` | `baseline-badminton-session/`; `baseline-badminton-session.js` orchestration, dedicated roster/matchmaking/restriction/hardship/court/ratings/results modules, `badminton_session.php` and storage. Read local rules for game generation, score authorisation, terminology, hardship and rating model. |
+| `/baseline-recreation/*` | `baseline-recreation/`; System, Games, Puzzles, Concepts. `games-registry.js` is canonical public/game identity metadata, `baseline-recreation-core.js` shared Core Games behaviour, `baseline-recreation-guard.js` account persistence capability, `baseline-recreation-loader.js` optional modules. Game-specific logic and rules stay in each game folder; puzzle/concept folders are separate. |
+| `/baseline-recreation/games/baseline-realm` | `games/baseline-realm/` inside Recreation. Shared entry/model/scene-router/state/inventory/input/audio/asset/save services beneath `shared/js/`; Basecamp, Workshop, Ninja Training, Exploration, Calorie Escape and Tactical Operations are local scene families. Use the existing scene/module boundary, not a competing runtime. |
+| `/baseline-psychology/*` | `baseline-psychology/`; protected PHP entry verifies an active session before serving the HTML, FACS data/engine/renderer and page runtime. |
+| `/baseline-charity-shop/guidance` | `charity-shop/`; protected `charity-shop.php`, local artwork and float/charity tools. Server access is not replaced by frontend hiding. |
+
+Each system's local `rules/` (or Recreation activity's `rules/`) is its detailed contract. Some historical files describe old structures; compare to current code and public requirements rather than blindly restoring an obsolete file.
+
+### Recipes and ingredients
+
+Keep authoring separate from presentation. For Food, update the source recipe, its index entry, and ingredient relationships where required. Run `npm run assets:sync` to regenerate the marked recipe, ingredient, and filter regions plus exact route CSS selectors. Never manually edit generated markup. There is one authored record per ingredient/recipe; the static projection is deployable output, not a competing content authority. For Personal Care, update its canonical HTML record, registry/category metadata and ingredient links. Preserve IDs and clean slugs; use compatibility redirects for a rename.
+
+Shared recipe surfaces use Details/Ingredients/Method/Guidance where applicable, common measurement/scaling and favourites behaviour. Alternative cooking methods such as Hob and Soup Maker are separate selectable methods, not duplicated sequential directions. Hob is first when appropriate; reload retains the actual selected method. Preserve vegan/gluten-free intent and Peter's recipe conventions; distinguish authored recipes from the general Diet Log data.
+
+### Recreation interfaces
+
+Read `rules/recreation-system-rules.md` and the game-specific rules. Central controls and geometry should be coherent across games (including full-screen, exit, game/round state, keyboard/controller navigation and accessible focus), while individual mechanics and artwork remain independent. Save identities and aliases are permanent once in use. A rule fix must not change unrelated scoring. For Pairs, a miss involving only first-time cards is discovery; selecting a previously seen physical card and missing breaks the clean streak. The separate bank penalty policy is tested independently.
+
+## 3. Routing, caching and performance
+
+- `/` is Home. The legacy Home URLs redirect to root. Every primary section has a clean route; page changes inside a system use the shared router; exact detail and subview routes must reload correctly. Where a route changes, review the root Apache rules, shared JS mapping, local system rules and static test fixture together.
+- HTML/PHP and account APIs are no-store; private data is never cached as public assets. Production CSS/JS have a one-hour browser cache and must revalidate after expiry. Versioned static assets are independent of server-side saving.
+- Managed static assets currently include themes, sitewide structure, recipe styling, gradient/header alignment, shared runtime, ingredient profiles, recipe overview, the Fitness app/workspace scripts and styles, and Recreation core/puzzle catalogue. `tools/shared-asset-versions.mjs` generates one SHA-256-derived key from actual bytes for every quoted consumer; run `npm run assets:sync` after edits. Commit source + changed references together. Do not manually change only one page's URL. The shared gradient/header stylesheet is linked in the head rather than injected by runtime; preserve the established cascade order. The other CSS/JS and dynamically constructed URLs still use legacy release keys and need a coordinated future migration.
+- Keep initial payloads small. The Diet Log catalogue's generated records and runtime bundles are distinct from hand-authored logic. Do not load all data for unrelated tabs; do not delete generated records to reduce the file count. It is now loaded once upon entering Diet Log; a failed catalogue refuses to become a complete input authority.
+- Baseline Realm is optional until selected. Continue isolating scene assets; do not eagerly download all scene art for simple games. Profile requests and authenticated saving must remain properly isolated.
+- Measure actual requests, transferred bytes, script execution/render time and cache reuse on a cold and warm visit. Static reference totals are diagnostic, not measured network latency. A cache hit is not the same thing as a fresh network download.
+- Avoid recurring cache purges, artificial timeout-based paints and shadow styles. A renderer/observer must be idempotent: never replace unchanged DOM children from a subtree mutation callback. Puzzle catalogue ranks update in place and gameplay clicks must not be interpreted as catalogue selection. Retire existing compatibility mechanisms only after verified release and rollback criteria.
+
+## 4. Backend, data and trust boundaries
+
+Do not migrate the site in order to work on an unrelated UI. Prior production evidence describes three private root families, independent of the public site release:
+
+- Protected SQLite: authentication, account identity, passwords/provider/recovery details.
+- Private Saved Data: authoritative app resources, revisioned JSON envelopes and account index. Fitness, routines, skincare, food, massage, game profiles, favourites, voice and other resources have distinct logical owners. Shared Badminton is a shared server resource, not user-local cache.
+- Runtime: private locks, leases, temporary files. Migration Evidence: private operational evidence; never a live source for automatic import.
+
+`.env.example` names configuration settings only. Actual secrets and account information must never enter source control or tests. Production's previously verified authority mode is `saved-data`; transition modes remain for controlled migration/rollback only. Confirm the current mode read-only when needed, instead of assuming dated reports establish live health.
+
+PHP authority layers: `private_environment.php`, `config.php`, `session.php`, `authentication.php`, `http.php`, `database.php`, `saved_data.php`, `resource_authority.php`. Reuse these rather than creating parallel endpoints. Endpoints authenticate/authorise before reading or writing. Keep private roots outside document root, reject unsafe paths/symlinks, use revision checks under locks and atomic replacement. Preserve monotonically increasing revisions even after emptying a record. Conflict, unauthenticated and unavailable responses must not silently overwrite account data.
+
+The browser is a working copy, not authenticated truth. No localStorage/sessionStorage/IndexedDB as durable account-state authority. Consult `sitewide/migration/browser_storage_map.json` for approved non-authoritative cases. Account switching, stale revisions, logout, and server failures must be tested. Never use a real account in an ordinary fixture run.
+
+## 5. Development, verification and release
+
+1. Clone repository and branch from fresh main; read local rules. Inspect existing tests and baseline before changing code.
+2. Use `npm ci` (Node 24). Run `node tests/support/production-static-server.cjs` at loopback port 4173; it serves static content and named API stubs, not PHP or real auth. A test fixture can verify routing, layout and client behaviour, but is not a production server.
+3. Run `npm run test:stability-contracts` for asset versions, fixture routes/access and lazy Diet Log. Run `npm run test:unit-all` for all discovered unit tests and `npm run audit:authority:strict`. Where old source-string tests fail, investigate the real intended requirement, reproduce and replace a stale expectation with a behaviour test; don't suppress it.
+4. Run affected scripts from `package.json` (games, Realm, Fitness, Badminton, etc.). For real backend contracts use PHP CLI, PDO SQLite and isolated temporary fixtures: `npm run test:saved-data-php`. Use Playwright Chromium for focused and cross-system browser verification. Record unavailable tools separately from test failures.
+5. Test desktop/tablet/mobile, clean-route refresh with external runtime paused, Back/Forward, account state, error handling, and shared component coherence. Recreation: test fullscreen enter/exit, game selection, control input, progression and save/readback. Food: test Home/System/Recipes do not request Diet Log bundles, Diet Log activation and errors, recipe methods/refresh.
+6. Inspect `git diff --check`, branch diff and CI. A proposed change needs actual tests and an appropriate PR; don't merge if important failures are unexplained. Existing production workflows run after changes to main, but a successful Git merge alone is not deployment evidence.
+7. Hostinger production deploys public code from the repository's main branch per historical release evidence. Verify this remains true in the hosting account; note the actual deployed revision, route status, exact assets and browser checks. Verify account save/readback only with an authorised test account and keep saves private.
+8. Roll back by reverting the relevant public-code commit and verifying the redeployed revision. Do not restore an old private data copy as a normal code rollback. For data migrations/rollback use the separate private procedures with backups, read-only health checks and explicit approval.
+
+Historical supporting references: [Saved Data architecture review](../sitewide/docs/PHASE_6_ARCHITECTURE_REVIEW_20260920.md), [post-cutover acceptance](../sitewide/docs/PHASE_5_POST_CUTOVER_ACCEPTANCE_20261016.md), [Hostinger rollback](../sitewide/docs/HOSTINGER_DEPLOYMENT_AND_ROLLBACK_20260802.md), [production recovery readiness](phase-4-hostinger-production-cutover-readiness.md).
+
+## 6. Handover when using another account or developer
+
+Connect the GitHub repository to the new tool/account with the least necessary permissions. The repository, root instructions, handbook, system rules and audit are the source of project context. Do not share login credentials or copy private data between AI accounts. A separate hosting login is needed only for authorised production operations.
+
+Suggested starting instruction (copy and paste):
+
+> Work on QoLImprovements/Baseline-Lifestyle from current main. Read README.md, AGENTS.md, docs/developer-handbook.md, the latest audit, and the affected system's rules before changing anything. Respect canonical source owners, existing coherent visual design, public routes, game mechanics and server-side account data. Work on a branch; update tests and documentation; report actual verification and any remaining risks. Do not create shadow runtime files or overwrite live account data. Do not claim a merge or deployment until it is verified.
+
+When handing off a change, record the branch/commit, what changed and why, tests passed/failed/unavailable, open risks, and next action. Keep the notes in the repository.

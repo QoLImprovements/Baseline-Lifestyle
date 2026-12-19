@@ -55,7 +55,7 @@ test('Block Grid tiers match the core Games tier contract, and Skills contains n
 });
 
 test('A single late-loaded stylesheet owns card geometry, palette, type and progress layout',()=>{
-  assert.match(html,/recreation-hub-coherence\.css\?v=RECREATION_FULLSCREEN_FIT_20261218_1/);
+  assert.match(html,/recreation-hub-coherence\.css\?v=RECREATION_HIDDEN_IDLE_20261219_1/);
   assert.match(css,/#gamesList,#puzzlesList,#jigsawsList,#conceptsList/);
   assert.match(css,/font-family:var\(--font\)!important/);
   assert.match(css,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
@@ -78,4 +78,13 @@ test('fullscreen frames persist independently of idle and active play, and the k
     assert.match(src,/root\.classList\.toggle\('recreation-idle-root', !active\)/);
     assert.match(src,/BaselineFullscreenTabs\?\.sync\?\.\(APP\)/);
   }
+});
+
+
+test('extension idle geometry never overrides a hidden Game card after Round navigation',()=>{
+  const selector = css.match(/([^{}]+\.recreation-idle-root[^{}]*?)\{\s*display:flex!important;flex-direction:column!important;/);
+  assert.ok(selector, 'the existing idle layout rule remains the owner');
+  assert.match(selector[1], /#blockGridGameCard/);
+  assert.match(selector[1], /#colourSortGameCard/);
+  assert.match(selector[1], /\.recreation-idle-root:not\(\[hidden\]\)/);
 });

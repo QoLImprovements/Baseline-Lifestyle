@@ -71,17 +71,40 @@ test('Puzzles exact non-default jigsaw survives Back and Forward',async({page})=
   await page.locator('[data-puzzle-type="jigsaws"]').click();
   await expect(page).toHaveURL(/\/baseline-recreation\/puzzles\/jigsaws$/);
   const id='tears-without-witness';
-  await page.locator('[data-jigsaw-id="'+id+'"]').click();
+  await page.locator('#jigsawsList button[data-jigsaw-id="'+id+'"]').click();
   expect(new URL(page.url()).pathname).toBe('/baseline-recreation/puzzles/jigsaws/'+id);
   await expect(page.locator('#weightCoherencePuzzle')).toHaveAttribute('data-jigsaw-id',id);
   await expect(page.locator('#weightCoherenceTitle')).toHaveText('Tears Without Witness');
   // A separate test reloads every registered jigsaw directly. This test
   // exercises browser history without a redundant same-URL full navigation.
-  await page.goBack();
+  await page.goBack({waitUntil:'domcontentloaded'});
   await expect.poll(()=>page.evaluate(()=>globalThis.BaselinePuzzlesLibrary?.getView())).toBe('jigsaws');
-  await page.goForward();
+  await page.goForward({waitUntil:'domcontentloaded'});
   await expect.poll(()=>page.evaluate(()=>globalThis.BaselinePuzzlesLibrary?.getJigsaw())).toBe(id);
   await expect(page.locator('#weightCoherencePuzzle')).toHaveAttribute('data-jigsaw-id',id);
+});
+
+test('Jigsaw catalogue keeps interactive nodes and player clicks never reopen the puzzle',async({page})=>{
+  await stubGames(page);
+  await page.goto('/baseline-recreation/puzzles/jigsaws',{waitUntil:'domcontentloaded'});
+  const button=page.locator('#jigsawsList button[data-jigsaw-id="tears-without-witness"]');
+  await expect(button).toBeVisible();
+  await button.evaluate(node=>{
+    window.__jigsawCatalogueButton=node;
+    document.dispatchEvent(new CustomEvent('baseline:jigsaw-progress'));
+    document.dispatchEvent(new CustomEvent('baseline:game-storage'));
+  });
+  expect(await button.evaluate(node=>node===window.__jigsawCatalogueButton)).toBe(true);
+  await button.click();
+  await expect(page.locator('#weightCoherencePuzzle')).toHaveAttribute('data-jigsaw-id','tears-without-witness');
+  await page.evaluate(()=>{
+    window.__jigsawSelectEvents=0;
+    document.addEventListener('baseline:jigsaw-select',()=>window.__jigsawSelectEvents++);
+  });
+  const current=page.url();
+  await page.locator('#weightCoherenceTitle').click();
+  expect(await page.evaluate(()=>window.__jigsawSelectEvents)).toBe(0);
+  expect(page.url()).toBe(current);
 });
 
 test('every registered jigsaw restores its rendered selection after a real refresh',async({page})=>{
@@ -220,6 +243,24 @@ test('Block Grid and Colour Sort nested tabs survive refresh',async({page})=>{
   await expect(page).toHaveURL(/[?&]view=tiers/);
   await page.reload({waitUntil:'domcontentloaded'});
   await expect(page.locator('#colourSortLevelsCard')).toBeVisible();
+});
+
+test('shared keyboard synchronisation settles after another game updates',async({page})=>{
+  await stubGames(page);
+  await page.goto('/baseline-recreation/games/detect-the-word',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>globalThis.BASELINE_RECREATION_CORE_READY===true);
+  // The SVG used to be destroyed and replaced after every observer callback,
+  // causing a permanent animation-frame/DOM-mutation feedback loop.
+  const icon=page.locator('#wordGameCard [data-desktop-keypad-toggle="detectword"] svg');
+  await expect(icon).toHaveCount(1);
+  await icon.evaluate(node=>{
+    window.__sharedKeypadIcon=node;
+    const marker=document.createElement('span');
+    document.getElementById('games').append(marker);
+    marker.remove();
+  });
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))));
+  expect(await icon.evaluate(node=>node===window.__sharedKeypadIcon)).toBe(true);
 });
 
 test('Baseline Realm exact scene survives refresh',async({page})=>{

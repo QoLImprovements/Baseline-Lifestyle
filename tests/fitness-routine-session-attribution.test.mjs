@@ -1,3 +1,4 @@
+import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -29,7 +30,6 @@ test('Routine Log tooltip title and workout values use one session index',() => 
 });
 
 test('attribution fix is cache-busted so browsers cannot keep the stale completion runtime',() => {
-  assert.match(app,/const BUILD = 'BASELINE_FITNESS_ROUTINE_LOG_SESSION_ATTRIBUTION_20260828_2';/);
-  assert.match(html,/baseline-fitness-app\.js\?v=BASELINE_FITNESS_ROUTINE_LOG_SESSION_ATTRIBUTION_20260828_2/);
+  assert.ok(html.includes(versionedAssetUrl('/systems/baseline-fitness/js/baseline-fitness-app.js')));
   assert.doesNotMatch(html,/baseline-fitness-app\.js\?v=SAVED_DATA_REVISION_CLIENT_20260823_1/);
 });

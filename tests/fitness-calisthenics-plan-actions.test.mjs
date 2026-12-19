@@ -1,3 +1,4 @@
+import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -23,7 +24,7 @@ test('saved Calisthenics plan binds Edit Plan and Delete Plan to the newly rende
 });
 
 test('Routine Plan serves the corrected action binding without a stale browser cache',()=>{
-  assert.match(page,/baseline-fitness-app\.js\?v=SAVED_DATA_REVISION_CLIENT_20260823_1/);
+  assert.ok(page.includes(versionedAssetUrl('/systems/baseline-fitness/js/baseline-fitness-app.js')));
 });
 
 test('Delete Plan retains confirmation before deleting the selected plan',()=>{

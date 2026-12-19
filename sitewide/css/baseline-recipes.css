@@ -281,8 +281,8 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   margin:0;
   padding:0;
   font-family:inherit;
-  font-size:var(--recipe-title-font-size,1em);
-  line-height:var(--recipe-title-line-height,1);
+  font-size:28px;
+  line-height:1.25;
   color:var(--accent-2,var(--ink));
   cursor:pointer;
 }
@@ -1189,7 +1189,22 @@ html[data-initial-recipe-route="1"] #recipes .recipes{
 html[data-initial-recipe-route="1"] #recipes #recipes-landing{display:none!important}
 html[data-initial-recipe-route="1"] #recipes .recipe-page{display:none!important;visibility:hidden!important}
 
-/* Skincare recipes are authored in the parent HTML, so reveal the exact record pre-JS. */
+/* GENERATED RECIPE FIRST PAINT START */
+html[data-initial-recipe-slug="aubergine-and-carrot-sauce"] #recipes .recipe-page[data-recipe-slug="aubergine-and-carrot-sauce"],
+html[data-initial-recipe-slug="banana-buckwheat-and-peanut-butter-biscuits"] #recipes .recipe-page[data-recipe-slug="banana-buckwheat-and-peanut-butter-biscuits"],
+html[data-initial-recipe-slug="pure-stovetop-chickpea-baked-beans"] #recipes .recipe-page[data-recipe-slug="pure-stovetop-chickpea-baked-beans"],
+html[data-initial-recipe-slug="creamy-maris-piper-peanut-potato-bake"] #recipes .recipe-page[data-recipe-slug="creamy-maris-piper-peanut-potato-bake"],
+html[data-initial-recipe-slug="creamy-mushroom-sauce"] #recipes .recipe-page[data-recipe-slug="creamy-mushroom-sauce"],
+html[data-initial-recipe-slug="creamy-stovetop-polenta"] #recipes .recipe-page[data-recipe-slug="creamy-stovetop-polenta"],
+html[data-initial-recipe-slug="hearty-oat-porridge-with-apple-pear-and-vanilla"] #recipes .recipe-page[data-recipe-slug="hearty-oat-porridge-with-apple-pear-and-vanilla"],
+html[data-initial-recipe-slug="mung-bean-and-peanut-vegetable-hotpot"] #recipes .recipe-page[data-recipe-slug="mung-bean-and-peanut-vegetable-hotpot"],
+html[data-initial-recipe-slug="mushroom-and-rosemary-oat-groats-risotto"] #recipes .recipe-page[data-recipe-slug="mushroom-and-rosemary-oat-groats-risotto"],
+html[data-initial-recipe-slug="potato-and-carrot-vegan-cheese"] #recipes .recipe-page[data-recipe-slug="potato-and-carrot-vegan-cheese"],
+html[data-initial-recipe-slug="sattu-balanced-nut-butter-spread-base"] #recipes .recipe-page[data-recipe-slug="sattu-balanced-nut-butter-spread-base"],
+html[data-initial-recipe-slug="sweet-potato-and-bell-pepper-sauce"] #recipes .recipe-page[data-recipe-slug="sweet-potato-and-bell-pepper-sauce"],
+html[data-initial-recipe-slug="sweet-potato-oat-and-linseed-dog-treats"] #recipes .recipe-page[data-recipe-slug="sweet-potato-oat-and-linseed-dog-treats"],
+html[data-initial-recipe-slug="tomato-and-herb-almond-pizza-base"] #recipes .recipe-page[data-recipe-slug="tomato-and-herb-almond-pizza-base"],
+html[data-initial-recipe-slug="tomato-and-red-pepper-sauce"] #recipes .recipe-page[data-recipe-slug="tomato-and-red-pepper-sauce"],
 html[data-initial-recipe-slug="nurturing-glow-butter"] #recipes .recipe-page[data-recipe-slug="nurturing-glow-butter"],
 html[data-initial-recipe-slug="anhydrous-oil-cleanser"] #recipes .recipe-page[data-recipe-slug="anhydrous-oil-cleanser"],
 html[data-initial-recipe-slug="protective-touch-balm"] #recipes .recipe-page[data-recipe-slug="protective-touch-balm"],
@@ -1199,27 +1214,34 @@ html[data-initial-recipe-slug="clarity-face-mask"] #recipes .recipe-page[data-re
 html[data-initial-recipe-slug="sebum-compatible-cleansing-oil"] #recipes .recipe-page[data-recipe-slug="sebum-compatible-cleansing-oil"],
 html[data-initial-recipe-slug="skin-soft-massage-oil"] #recipes .recipe-page[data-recipe-slug="skin-soft-massage-oil"],
 html[data-initial-recipe-slug="calming-shave-gel"] #recipes .recipe-page[data-recipe-slug="calming-shave-gel"],
-html[data-initial-recipe-slug="hydrating-conductive-mist"] #recipes .recipe-page[data-recipe-slug="hydrating-conductive-mist"],
-html[data-initial-recipe-slug="testing-shaving-gel"] #recipes .recipe-page[data-recipe-slug="testing-shaving-gel"],
-html[data-initial-recipe-slug="testing-natural-tooth-brightening-powder"] #recipes .recipe-page[data-recipe-slug="testing-natural-tooth-brightening-powder"]{
+html[data-initial-recipe-slug="tooth-polishing-powder"] #recipes .recipe-page[data-recipe-slug="tooth-polishing-powder"],
+html[data-initial-recipe-slug="microcurrent-glide-gel"] #recipes .recipe-page[data-recipe-slug="microcurrent-glide-gel"],
+html[data-initial-recipe-slug="comfort-barrier-balm"] #recipes .recipe-page[data-recipe-slug="comfort-barrier-balm"]{
   display:block!important;
   visibility:visible!important;
   max-width:none!important;
 }
-html[data-initial-recipe-slug="comfort-barrier-balm"] #recipes #r12,
-html[data-initial-recipe-slug="testing-lip-balm"] #recipes #r12,
-html[data-initial-recipe-slug$="-glide-gel"] #recipes #r10,
-html[data-initial-recipe-slug="tooth-polishing-powder"] #recipes #r9,
-html[data-initial-recipe-slug$="-shave-gel"] #recipes #r8{
-  display:block!important;
-  visibility:visible!important;
-  max-width:none!important;
-}
+html[data-initial-food-ingredient-filter="r9"] body[data-app="food"] #ingredients .food-ingredient-record:not([data-food-recipe-ids~="r9"]){display:none!important}
+html[data-initial-food-ingredient-filter="r15"] body[data-app="food"] #ingredients .food-ingredient-record:not([data-food-recipe-ids~="r15"]){display:none!important}
+html[data-initial-food-ingredient-filter="r3"] body[data-app="food"] #ingredients .food-ingredient-record:not([data-food-recipe-ids~="r3"]){display:none!important}
+html[data-initial-food-ingredient-filter="r13"] body[data-app="food"] #ingredients .food-ingredient-record:not([data-food-recipe-ids~="r13"]){display:none!important}
+html[data-initial-food-ingredient-filter="r5"] body[data-app="food"] #ingredients .food-ingredient-record:not([data-food-recipe-ids~="r5"]){display:none!important}
+html[data-initial-food-ingredient-filter="r2"] body[data-app="food"] #ingredients .food-ingredient-record:not([data-food-recipe-ids~="r2"]){display:none!important}
+html[data-initial-food-ingredient-filter="r4"] body[data-app="food"] #ingredients .food-ingredient-record:not([data-food-recipe-ids~="r4"]){display:none!important}
+html[data-initial-food-ingredient-filter="r12"] body[data-app="food"] #ingredients .food-ingredient-record:not([data-food-recipe-ids~="r12"]){display:none!important}
+html[data-initial-food-ingredient-filter="r6"] body[data-app="food"] #ingredients .food-ingredient-record:not([data-food-recipe-ids~="r6"]){display:none!important}
+html[data-initial-food-ingredient-filter="r11"] body[data-app="food"] #ingredients .food-ingredient-record:not([data-food-recipe-ids~="r11"]){display:none!important}
+html[data-initial-food-ingredient-filter="r7"] body[data-app="food"] #ingredients .food-ingredient-record:not([data-food-recipe-ids~="r7"]){display:none!important}
+html[data-initial-food-ingredient-filter="r8"] body[data-app="food"] #ingredients .food-ingredient-record:not([data-food-recipe-ids~="r8"]){display:none!important}
+html[data-initial-food-ingredient-filter="r14"] body[data-app="food"] #ingredients .food-ingredient-record:not([data-food-recipe-ids~="r14"]){display:none!important}
+html[data-initial-food-ingredient-filter="r1"] body[data-app="food"] #ingredients .food-ingredient-record:not([data-food-recipe-ids~="r1"]){display:none!important}
+html[data-initial-food-ingredient-filter="r10"] body[data-app="food"] #ingredients .food-ingredient-record:not([data-food-recipe-ids~="r10"]){display:none!important}
+/* GENERATED RECIPE FIRST PAINT END */
 
 /* Clean-route subview is honoured before runtime attaches. */
 html[data-initial-recipe-view="details"] body[data-app] #recipes .recipe-universal-template [data-recipe-view-group="standard"],
 html[data-initial-recipe-view="details"] body[data-app] #recipes .recipe-universal-template [data-recipe-view-group="guidance"],
-html[data-initial-recipe-view="details"] body[data-app] #recipes .recipe-universal-template > .recipe-adjustments-row,
+html[data-initial-recipe-view="details"] body[data-app] #recipes .recipe-universal-template > .recipe-viewbar > .recipe-adjustments-toggle,
 html[data-initial-recipe-view="details"] body[data-app] #recipes .recipe-universal-template > .variant-heading,
 html[data-initial-recipe-view="details"] body[data-app] #recipes .recipe-universal-template > .variant-switcher{display:none!important}
 html[data-initial-recipe-view="details"] body[data-app] #recipes .recipe-universal-template > .recipe-details-intro.recipe-view-hidden{
@@ -1228,7 +1250,7 @@ html[data-initial-recipe-view="details"] body[data-app] #recipes .recipe-univers
 }
 html[data-initial-recipe-view="guidance"] body[data-app] #recipes .recipe-universal-template [data-recipe-view-group="standard"],
 html[data-initial-recipe-view="guidance"] body[data-app] #recipes .recipe-universal-template > .recipe-details-intro,
-html[data-initial-recipe-view="guidance"] body[data-app] #recipes .recipe-universal-template > .recipe-adjustments-row,
+html[data-initial-recipe-view="guidance"] body[data-app] #recipes .recipe-universal-template > .recipe-viewbar > .recipe-adjustments-toggle,
 html[data-initial-recipe-view="guidance"] body[data-app] #recipes .recipe-universal-template > .variant-heading,
 html[data-initial-recipe-view="guidance"] body[data-app] #recipes .recipe-universal-template > .variant-switcher{display:none!important}
 html[data-initial-recipe-view="guidance"] body[data-app] #recipes .recipe-universal-template [data-recipe-view-group="guidance"]{display:revert!important}

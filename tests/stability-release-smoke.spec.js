@@ -142,7 +142,7 @@ test('clean routes paint the exact tab before external application JavaScript ru
   await expect(page.locator('[data-body-panel="profile"]')).toBeVisible();
 });
 
-test('Food Recipes clean route keeps only Recipes visible and preserves pill-tab geometry', async ({ page }) => {
+test('Food Recipes clean route keeps only Recipes visible and preserves shared tab geometry', async ({ page }) => {
   await page.route('**/*', (route) => {
     const pathname = new URL(route.request().url()).pathname;
     if (/\.js$/i.test(pathname)) return route.abort();
@@ -164,46 +164,41 @@ test('Food Recipes clean route keeps only Recipes visible and preserves pill-tab
     const style = getComputedStyle(node);
     return {
       radius: parseFloat(style.borderTopLeftRadius),
+      sharedRadius:parseFloat(style.getPropertyValue('--bl-ui-radius')),
       paddingLeft: parseFloat(style.paddingLeft),
       paddingRight: parseFloat(style.paddingRight)
     };
   });
-  expect(tabGeometry.radius).toBeGreaterThanOrEqual(12);
+  expect(tabGeometry.sharedRadius).toBe(4);
+  expect(tabGeometry.radius).toBe(tabGeometry.sharedRadius);
   expect(tabGeometry.paddingLeft).toBeGreaterThanOrEqual(10);
   expect(tabGeometry.paddingRight).toBeGreaterThanOrEqual(10);
 });
 
-test('Food recipe ingredient waits for its full record before revealing Ingredient Library', async ({ page }) => {
-  let releaseIngredient;
-  const ingredientGate = new Promise(resolve => { releaseIngredient = resolve; });
-  let ingredientRequestSeen = false;
-
+test('Food recipe ingredient reveals its existing complete record without a fragment request', async ({ page }) => {
+  const requests=[];
   await page.route('**/baseline-food-approach/ingredient-library/potato', async route => {
-    ingredientRequestSeen = true;
-    await ingredientGate;
-    await route.continue();
+    requests.push(route.request().url());
+    await route.abort();
   });
-
   await page.goto('/baseline-food-approach/recipes/mung-bean-and-peanut-vegetable-hotpot', { waitUntil:'domcontentloaded' });
   const potatoLink = page.locator('#r12 a.ing-link[data-ingredient="ing-potato"]').first();
   await expect(potatoLink).toBeVisible();
-
   await potatoLink.click();
-  await expect.poll(() => ingredientRequestSeen).toBe(true);
 
-  // While the full record is still loading, remain on the recipe. The
-  // lightweight Ingredient Library index card must never be shown to the user.
-  await expect(page.locator('#recipes')).toBeVisible();
-  await expect(page.locator('#ingredients')).toBeHidden();
-
-  releaseIngredient();
-
+  const complete = page.locator('#ing-potato');
   await expect(page.locator('#ingredients')).toBeVisible();
   await expect(page.locator('#recipes')).toBeHidden();
-  await expect(page.locator('#ing-potato')).toBeVisible();
-  await expect(page.locator('#ing-potato')).not.toHaveClass(/ingredient-index-card/);
-  await expect(page.locator('#ing-potato')).toContainText('Nutrition & composition');
+  await expect(complete).toBeVisible();
+  await expect(complete).not.toHaveClass(/ingredient-index-card/);
+  await expect(complete).toContainText('Nutrition & composition');
   await expect(page).toHaveURL(/\/baseline-food-approach\/ingredient-library\?filter=r12#ing-potato$/);
+  await page.goBack();
+  await expect(page.locator('#r12')).toBeVisible();
+  await page.goForward();
+  await expect(complete).toBeVisible();
+  await expect(complete).toContainText('Nutrition & composition');
+  expect(requests).toEqual([]);
 });
 
 test('embedded Skincare recipe first paint is exact before external JavaScript runs', async ({ page }) => {

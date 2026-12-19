@@ -1,13 +1,13 @@
 const { test, expect } = require('@playwright/test');
 
 const foodRecipes = [
-  { id:'r1', slug:'raw-40-c-almond-flax-pizza-base', title:'Raw 40°C Almond–Flax Pizza Base' },
-  { id:'r6', slug:'mushroom-and-rosemary-oat-groats-risotto', title:'Mushroom and Rosemary Oat Groats Risotto' },
+  { id:'r1', slug:'tomato-and-herb-almond-pizza-base', title:'Tomato & Herb Almond Pizza Base (Testing)' },
+  { id:'r6', slug:'mushroom-and-rosemary-oat-groats-risotto', title:'Mushroom, Sage & Herb Oat Groats' },
   { id:'r5', slug:'creamy-mushroom-sauce', title:'Creamy Mushroom Sauce' },
   { id:'r7', slug:'sattu-balanced-nut-butter-spread-base', title:'Sattu-Balanced Nut Butter Spread Base' },
   { id:'r2', slug:'creamy-stovetop-polenta', title:'Creamy Stovetop Polenta' },
   { id:'r4', slug:'hearty-oat-porridge-with-apple-pear-and-vanilla', title:'Hearty Oat Porridge with Apple, Pear & Vanilla' },
-  { id:'r3', slug:'pure-stovetop-chickpea-baked-beans', title:'Pure Stovetop Chickpea Baked Beans' },
+  { id:'r3', slug:'pure-stovetop-chickpea-baked-beans', title:'Chickpea Baked Beans' },
   { id:'r11', slug:'potato-and-carrot-vegan-cheese', title:'Potato & Carrot Vegan Cheese' },
   { id:'r8', slug:'sweet-potato-and-bell-pepper-sauce', title:'Sweet Potato & Bell Pepper Sauce' },
   { id:'r9', slug:'aubergine-and-carrot-sauce', title:'Aubergine & Carrot Sauce' },
@@ -105,13 +105,13 @@ async function expectAdjustmentsContract(card) {
     const tabs = el.querySelector('.recipe-viewbar > .recipe-subtabs').getBoundingClientRect();
     const adjustments = el.querySelector('.recipe-viewbar > .recipe-adjustments-toggle').getBoundingClientRect();
     return {
-      tabsTop: tabs.top,
+      tabsCenter: tabs.top+tabs.height/2,
       tabsRight: tabs.right,
-      adjustmentsTop: adjustments.top,
+      adjustmentsCenter: adjustments.top+adjustments.height/2,
       adjustmentsLeft: adjustments.left
     };
   });
-  expect(Math.abs(geometry.adjustmentsTop - geometry.tabsTop)).toBeLessThan(8);
+  expect(Math.abs(geometry.adjustmentsCenter - geometry.tabsCenter)).toBeLessThan(2);
   expect(geometry.adjustmentsLeft).toBeGreaterThanOrEqual(geometry.tabsRight - 1);
 
   const adjustmentSurface = await adjustments.evaluate(el => ({
@@ -184,9 +184,9 @@ test('recipe title favourite and subtab rhythm stay visually consistent', async 
   const viewbarGeometry = await card.evaluate((el) => {
     const tabs = el.querySelector('.recipe-viewbar > .recipe-subtabs').getBoundingClientRect();
     const adjustments = el.querySelector('.recipe-viewbar > .recipe-adjustments-toggle').getBoundingClientRect();
-    return { tabsTop:tabs.top, tabsRight:tabs.right, adjustmentsTop:adjustments.top, adjustmentsLeft:adjustments.left };
+    return { tabsCenter:tabs.top+tabs.height/2, tabsRight:tabs.right, adjustmentsCenter:adjustments.top+adjustments.height/2, adjustmentsLeft:adjustments.left };
   });
-  expect(Math.abs(viewbarGeometry.adjustmentsTop - viewbarGeometry.tabsTop)).toBeLessThan(8);
+  expect(Math.abs(viewbarGeometry.adjustmentsCenter - viewbarGeometry.tabsCenter)).toBeLessThan(2);
   expect(viewbarGeometry.adjustmentsLeft).toBeGreaterThanOrEqual(viewbarGeometry.tabsRight - 1);
 
   await card.locator('[data-recipe-subtab="details"]').click();
@@ -285,6 +285,13 @@ for (const recipe of foodRecipes) {
   });
 }
 
+test('former almond pizza recipe URL redirects to the exact current recipe', async ({page})=>{
+  await page.goto('/baseline-food-approach/recipes/raw-40-c-almond-flax-pizza-base');
+  await expect(page).toHaveURL(/\/baseline-food-approach\/recipes\/tomato-and-herb-almond-pizza-base$/);
+  await expect(page.locator('#r1 h3')).toHaveText('Tomato & Herb Almond Pizza Base (Testing)');
+  await expect(page.locator('#recipes .recipe-page:visible')).toHaveCount(1);
+});
+
 test('Food recipe subtab route state also survives refresh without exposing another recipe', async ({ page }) => {
   await page.goto('/baseline-food-approach/recipes/tomato-and-red-pepper-sauce');
   const card = page.locator('#r10');
@@ -301,7 +308,7 @@ test('Food recipe subtab route state also survives refresh without exposing anot
   await expect(page.locator('#recipes .recipe-page:visible')).toHaveCount(1);
   await expect(card.locator('[data-recipe-subtab="details"]')).toHaveAttribute('aria-selected','true');
   expect(new URL(page.url()).pathname).toBe('/baseline-food-approach/recipes/tomato-and-red-pepper-sauce');
-  expect(new URL(page.url()).searchParams.get('view')).toBeNull();
+  expect(new URL(page.url()).searchParams.get('view')).toBe('details');
 
   await page.goto('/baseline-food-approach/recipes/creamy-mushroom-sauce');
   const next = page.locator('#r5');
@@ -524,16 +531,21 @@ test('Protective Touch Balm method ignores optional sliders and mirrors current 
     pill: expect.stringContaining('12')
   }));
 
+  // Compact method tags intentionally omit non-quantity preparation notes.
+  // Match the current amount and ingredient identity, not the full row prose.
   const liveMatch = await card.evaluate(el => {
     const rows = Array.from(el.querySelectorAll('[data-method-tag-key]'));
     const norm = value => String(value || '').replace(/\s+/g,' ').replace(/\s*([–—-])\s*/g,' $1 ').trim();
-    return rows.every(row => {
+    return rows.map(row => {
       const key = row.dataset.methodTagKey || '';
       const pill = el.querySelector('.method-amt[data-method-ingredient-key="' + CSS.escape(key) + '"]');
-      return pill && norm(pill.textContent) === norm(row.textContent);
+      const name=norm(row.querySelector('a.ing-link')?.textContent).replace(/\s*\([^)]*\)/g,'');
+      const amount=norm(row.querySelector('.amt')?.textContent || row.textContent.match(/^\s*[0-9.]+\s*g\b/)?.[0]);
+      return {name,amount,matched:Boolean(pill && name && amount && norm(pill.textContent).includes(name) && norm(pill.textContent).includes(amount))};
     });
   });
-  expect(liveMatch).toBe(true);
+  expect(liveMatch).toHaveLength(6);
+  expect(liveMatch.filter(row=>!row.matched)).toEqual([]);
 });
 
 test('Oil Cleanser method tags follow the continuous recipe and never instruct slider changes', async ({ page }) => {
@@ -552,9 +564,9 @@ test('Food recipes keep repeated water quantities at their authored first-use st
   await page.goto('/baseline-food-approach/recipes/hearty-oat-porridge-with-apple-pear-and-vanilla');
   const steps = page.locator('#r4 ol').first().locator(':scope > li');
 
-  await expect(steps.nth(1).locator('.method-amt').filter({hasText:/Water/i})).toContainText('30 g');
-  await expect(steps.nth(3).locator('.method-amt').filter({hasText:/Water/i})).toContainText('600 g');
-  await expect(steps.nth(4)).toContainText('15–30 g of hot water');
+  await expect(steps.nth(1).locator('.method-amt').filter({hasText:/Water/i})).toContainText('30 ml');
+  await expect(steps.nth(3).locator('.method-amt').filter({hasText:/Water/i})).toContainText('600 ml');
+  await expect(steps.nth(4)).toContainText('15–30 ml of hot water');
   await expect(steps.nth(4).locator('.method-amt')).toHaveCount(0);
 
 });
@@ -903,9 +915,9 @@ test('Sweet potato sauce defaults to Hob and switches methods without changing b
   await expect(hobSteps.locator('li').nth(1).locator('.method-amt')).toHaveCount(2);
   await expect(hobSteps.locator('li').nth(2).locator('.method-amt')).toHaveCount(0);
   await expect(hobSteps.locator('li').nth(3).locator('.method-amt')).toHaveCount(2);
-  await expect(hobSteps.locator('li').nth(3).locator('.method-amt').filter({ hasText:/Lemon Juice/ })).toContainText('2 tbsp');
+  await expect(hobSteps.locator('li').nth(3).locator('.method-amt').filter({ hasText:/Lemon\s+juice/i })).toContainText('2 tbsp');
   await expect(ingredientList.locator('li').filter({ hasText:/cooked weight/ })).toHaveCount(0);
-  await expect(hobSteps.locator('[data-method-grams-min]')).toHaveText('15–30 g');
+  await expect(hobSteps.locator('[data-method-grams-min]')).toHaveText('15–30 ml');
   await expect(card.locator('.print-summary')).toContainText('Method: Hob');
 
   await card.locator('.recipe-adjustments-toggle').click();
@@ -913,9 +925,9 @@ test('Sweet potato sauce defaults to Hob and switches methods without changing b
   await batch.fill('2');
   await batch.dispatchEvent('input');
   await expect(card.locator('.recipe-meta-item')).toHaveText('Batch: 2×');
-  await expect(ingredientList.locator('li').filter({ hasText:/Water/ })).toContainText('600 g');
-  await expect(hobSteps.locator('.method-amt').filter({ hasText:/Water/ })).toContainText('600 g');
-  await expect(hobSteps.locator('[data-method-grams-min]')).toHaveText('30–60 g');
+  await expect(ingredientList.locator('li').filter({ hasText:/Water/ })).toContainText('600 ml');
+  await expect(hobSteps.locator('.method-amt').filter({ hasText:/Water/ })).toContainText('600 ml');
+  await expect(hobSteps.locator('[data-method-grams-min]')).toHaveText('30–60 ml');
   const before = await ingredientList.innerText();
 
   await soup.click();
@@ -929,8 +941,8 @@ test('Sweet potato sauce defaults to Hob and switches methods without changing b
   await expect(soupSteps.locator('li').nth(0).locator('.method-amt')).toHaveCount(3);
   await expect(soupSteps.locator('li').nth(1).locator('.method-amt')).toHaveCount(2);
   await expect(soupSteps.locator('li').nth(2).locator('.method-amt')).toHaveCount(2);
-  await expect(soupSteps.locator('.method-amt').filter({ hasText:/Water/ })).toContainText('600 g');
-  await expect(soupSteps.locator('li').nth(2).locator('.method-amt').filter({ hasText:/Lemon Juice/ })).toContainText('4 tbsp');
+  await expect(soupSteps.locator('.method-amt').filter({ hasText:/Water/ })).toContainText('600 ml');
+  await expect(soupSteps.locator('li').nth(2).locator('.method-amt').filter({ hasText:/Lemon\s+juice/i })).toContainText('4 tbsp');
   expect(await ingredientList.innerText()).toBe(before);
   await expect(card.locator('.recipe-meta-item')).toHaveText('Batch: 2×');
   await expect(card.locator('.print-summary')).toContainText('Method: Soup Maker');
@@ -954,8 +966,8 @@ test('Sweet potato sauce defaults to Hob and switches methods without changing b
   await expect(card.locator('.recipe-meta-item')).toHaveText('Batch: 1×');
   await expect(ingredientList.locator('li').filter({ hasText:/Cashews/ })).toContainText('70 g');
   await expect(ingredientList.locator('li').filter({ hasText:/Cashew Butter/ })).toHaveCount(0);
-  await expect(hobSteps.locator('[data-method-grams-min]')).toHaveText('15–30 g');
-  await expect(hobSteps.locator('.method-amt').filter({ hasText:/Water/ })).toContainText('300 g');
+  await expect(hobSteps.locator('[data-method-grams-min]')).toHaveText('15–30 ml');
+  await expect(hobSteps.locator('.method-amt').filter({ hasText:/Water/ })).toContainText('300 ml');
   await page.reload();
   await expect(hob).toHaveAttribute('aria-pressed','true');
   await expect(hobSteps.locator('.method-amt')).toHaveCount(7);

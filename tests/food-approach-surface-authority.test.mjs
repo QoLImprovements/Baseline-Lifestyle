@@ -1,3 +1,4 @@
+import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -180,9 +181,9 @@ test('Food and Skincare use the same shell-first recipe system', () => {
     htaccess.includes('RewriteRule ^baseline-food-approach/recipes/([^/]+)/?$ systems/baseline-food-approach/baseline-food-approach.html [L,QSA]')
   );
   assert.match(foodHtml, /class="recipes" data-recipe-source-host="1"/);
-  assert.match(shared, /async function hydrateFolderBackedRecipeCollection\(\)/);
-  assert.match(shared, /Promise\.all\([\s\S]*BASELINE_FOOD_RECIPE_INDEX/);
-  assert.match(shared, /card\.classList\.add\('recipe-universal-template'\)/);
+  assert.match(foodHtml,/GENERATED FOOD RECIPES START/);
+  assert.equal((foodHtml.match(/class="recipe card recipe-page recipe-universal-template"/g)||[]).length,fs.readdirSync(recipeDir).filter(name=>name.endsWith('.html')).length);
+  assert.doesNotMatch(shared,/hydrateFolderBackedRecipe/);
   assert.doesNotMatch(shared, /standalone-recipe-card|ensureStandaloneSystemTabs|baseline-standalone-primary-tabs/);
 });
 
@@ -206,7 +207,9 @@ test('Food Diet Log persistence remains server-authoritative', () => {
 test('canonical Food ingredient files own detailed records', () => {
   const files = fs.readdirSync(ingredientDir).filter((entry) => entry.endsWith('.html'));
   assert.equal(files.length, 50);
-  assert.match(foodHtml, /class="lib ingredient-index"/);
+  assert.match(foodHtml,/GENERATED FOOD INGREDIENTS START/);
+  assert.equal((foodHtml.match(/class="card food-ingredient-record"/g)||[]).length,files.length);
+  assert.doesNotMatch(foodHtml,/ingredient-index-card/);
   assert.doesNotMatch(foodHtml, /<div class="card" id="ing-apple">/);
 
   for (const name of files) {
@@ -374,8 +377,8 @@ test('all recipes use one responsive method amount grid and shared renderer', ()
   assert.match(shared,/appendMethodAmountTag\(pill,entry,selectedMethodText\);/);
   assert.doesNotMatch(shared,/pill\.textContent=entry\.display/);
   assert.doesNotMatch(recipeCss,/body\[data-app="(?:food|skin)"\] \.recipe-universal-template \.method-amt/);
-  assert.match(foodHtml,/baseline-recipes\.css\?v=SITEWIDE_RECIPE_[A-Z0-9_]+/);
-  assert.match(foodHtml,/baseline-shared\.js\?v=SITEWIDE_RECIPE_[A-Z0-9_]+/);
+  assert.ok(foodHtml.includes(versionedAssetUrl('/sitewide/css/baseline-recipes.css')));
+  assert.ok(foodHtml.includes(versionedAssetUrl('/sitewide/js/baseline-shared.js')));
 });
 
 test('shared method amount formatting removes descriptive qualifiers but retains quantity-critical context', () => {
@@ -484,7 +487,12 @@ test('Food recipes use prescribed quantities, single-ingredient cashews and meth
   const registry=context.window.BASELINE_FOOD_RECIPE_INDEX;
   for(const entry of registry){
     const recipe=read('systems/baseline-food-approach/recipes/'+entry.slug+'.html');
-    assert.doesNotMatch(recipe,/\b(?:to taste|as needed|extra (?:hot )?water|add extra fruit)\b/i,entry.slug);
+    assert.doesNotMatch(recipe,/\b(?:to taste|extra (?:hot )?water|add extra fruit)\b/i,entry.slug);
+    // "As needed" must not replace a prescribed ingredient quantity.
+    // An experimental recipe may describe variable cooking time in Details.
+    for (const list of recipe.matchAll(/<ul\b[^>]*data-recipe-view-group="standard"[^>]*>([\s\S]*?)<\/ul>/g)) {
+      assert.doesNotMatch(list[1], /\bas needed\b/i, entry.slug+' ingredient quantity');
+    }
     const ingredients=[...recipe.matchAll(/<a class="ing-link[^"]*"[^>]*data-ingredient="([^"]+)"/g)].map(m=>m[1]);
     assert.deepEqual([...new Set(ingredients)].sort(),[...entry.ingredients].sort(),entry.slug);
     for(const row of recipe.matchAll(/<li[^>]*>[^\n]*data-ingredient="ing-water"[^\n]*<\/li>/g)){

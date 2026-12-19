@@ -8,9 +8,9 @@ const optional=fs.readFileSync('systems/baseline-recreation/js/baseline-recreati
 const storageUi=fs.readFileSync('systems/baseline-recreation/js/games-server-storage-ui.js','utf8');
 const core=fs.readFileSync('systems/baseline-recreation/js/baseline-recreation-core.js','utf8');
 const guard=fs.readFileSync('systems/baseline-recreation/js/baseline-recreation-guard.js','utf8');
-const realmAuthority=fs.readFileSync('systems/baseline-recreation/games/baseline-realm/ninja-training/css/ninja-training-final-authority.css','utf8');
-const realmRebuild=fs.readFileSync('systems/baseline-recreation/games/baseline-realm/ninja-training/css/ninja-training-rebuild.css','utf8');
-const realmWood=fs.readFileSync('systems/baseline-recreation/games/baseline-realm/shared/css/realm-wood-authority.css','utf8');
+const ninjaCss=fs.readFileSync('systems/baseline-recreation/games/baseline-realm/ninja-training/css/ninja-training.css','utf8');
+const realmShell=fs.readFileSync('systems/baseline-recreation/games/baseline-realm/shared/css/realm-shell.css','utf8');
+const realmEntry=fs.readFileSync('systems/baseline-recreation/games/baseline-realm/shared/js/realm-entry.js','utf8');
 const basecampCss=fs.readFileSync('systems/baseline-recreation/games/baseline-realm/basecamp/css/basecamp.css','utf8');
 const hubTheme=fs.readFileSync('systems/baseline-recreation/css/recreation-theme.css','utf8');
 const rootHtaccess=fs.readFileSync('.htaccess','utf8');
@@ -24,8 +24,8 @@ test('HTML loads storage authority, core, then normal modules',()=>{
 });
 
 test('Recreation first paint is route-owned before optional modules settle',()=>{
-  assert.match(html,/id="baseline-games-route-state"/);
-  assert.match(html,/setAttribute\("data-initial-section",t\)/);
+  assert.match(html,/id="baseline-recreation-route-state"/);
+  assert.match(html,/setAttribute\('data-initial-section',section\)/);
   assert.doesNotMatch(html,/data-games-hub-boot|baseline:games-hub:visual-ready|visibility:hidden!important/);
   assert.match(core,/BASELINE_RECREATION_INITIAL_RENDER_READY=initialRenderReady/);
   assert.match(optional,/function waitCore\(\)/);
@@ -38,27 +38,26 @@ test('module entry loads non-blocking storage messaging before optional loaders'
   const storageIndex=bootstrap.indexOf('games-server-storage-ui.js');
   const optionalIndex=bootstrap.indexOf('baseline-recreation-loader.js');
   assert.ok(storageIndex>=0&&optionalIndex>storageIndex);
-  assert.match(storageUi,/GAMES_SERVER_STORAGE_UI_20260913_1/);
+  assert.match(storageUi,/GAMES_SAVE_ROUTE_20261115_3/);
   assert.match(storageUi,/Temporary play is active/);
   assert.match(storageUi,/does not overwrite account data/);
   assert.doesNotMatch(storageUi,/blockLockedGameHotkeys|BROWSE_HOTKEYS|stopImmediatePropagation/);
 });
 
 test('optional loader keeps normal navigation authoritative and Realm playable',()=>{
-  assert.match(optional,/GAMES_HUB_DARTS_ACCESS_20260706_1/);
+  assert.match(optional,/RECREATION_LEGACY_DARTS_ACCESS_20260706_1/);
   assert.match(optional,/DartsFocusedLoader/);
   assert.match(optional,/data-open-darts-focused/);
   assert.doesNotMatch(optional,/requestIdleCallback|showTab\(|showGame\(|function canProgress/);
-  assert.match(optional,/renderGamesList=function\(\)\{\}/);
-  assert.match(optional,/sceneRouter\.navigate\('basecamp'/);
-  assert.doesNotMatch(optional,/sceneRouter\.navigate\('ninja-training'\)/);
-  assert.match(optional,/host\.applyOfflineProgress\(\);host\.render\(\)/);
-  assert.match(optional,/host\.startLoop\(\)/);
-  assert.match(optional,/baselineRealmSaving=canSave\(\)\?'account':'temporary'/);
+  assert.match(optional,/host\.whenSceneReady\(\)/);
+  assert.match(optional,/if\(real\(existing\)\) return existing/);
+  assert.match(realmEntry,/sceneReady = sceneRouter\.navigate\(initialScene/);
+  assert.doesNotMatch(optional,/host\.applyOfflineProgress\(\)|host\.startLoop\(\)|host\.render\(\)/);
+  assert.match(optional,/showRealmFailure\(error\)/);
 });
 
 test('storage authority owns persistence only and never game controls',()=>{
-  assert.match(guard,/GAMES_HUB_SERVER_AUTHORITY_20261006_1/);
+  assert.match(guard,/RECREATION_MANUAL_SAVE_RECOVERY_20261115_2/);
   assert.match(guard,/canBrowse:\(\)=>true/);
   assert.match(guard,/canPlay:\(\)=>true/);
   assert.match(guard,/canSave:\(\)=>state\.canSave/);
@@ -68,7 +67,7 @@ test('storage authority owns persistence only and never game controls',()=>{
 
 test('account-state settlement reboots storage in place without reloading the page',()=>{
   assert.doesNotMatch(guard,/location\.reload\s*\(/);
-  assert.match(guard,/document\.addEventListener\('baseline:auth',\(\)=>bootstrap\(\)\);/);
+  assert.match(guard,/document\.addEventListener\('baseline:auth',event=>\{[\s\S]*?if\(state.ready && state.authenticated===authed\)[\s\S]*?if\(bootstrap\(\)&&unsavedCount\(\)\)retryFailedSaves\(\)/);
   assert.match(guard,/function setState\([\s\S]*?emitStorageState\(\);/);
 });
 
@@ -85,13 +84,13 @@ test('Basecamp exposes every registered Realm destination through positioned lan
   }
   assert.match(html,/data-realm-view="calorie-escape"/);
   assert.match(html,/data-realm-view="tactical-operations"/);
-  assert.match(html,/data-realm-open-tab="workshop" data-workshop-category="cooking"/);
+  assert.match(html,/data-realm-view="workshop" data-workshop-category="cooking"/);
   assert.ok((html.match(/class="realm-location-caption"/g)||[]).length>=10);
 });
 
 test('Realm root is not transformed by inherited Recreation card hover effects',()=>{
-  assert.match(realmWood,/#ninjaPanel,\s*#ninjaPanel:hover,\s*#ninjaPanel:focus-within\{[\s\S]*?transform:none!important/);
-  assert.match(realmWood,/#ninjaPanel #realmSceneFrame\{[\s\S]*?text-rendering:optimizeLegibility/);
+  assert.match(realmShell,/#ninjaPanel,\s*#ninjaPanel:hover,\s*#ninjaPanel:focus-within\{[\s\S]*?transform:none!important/);
+  assert.match(realmShell,/#ninjaPanel #realmSceneFrame\{[\s\S]*?text-rendering:optimizeLegibility/);
 });
 
 test('Recreation Indigo theme does not paint Baseline Realm internals',()=>{
@@ -102,27 +101,27 @@ test('Recreation Indigo theme does not paint Baseline Realm internals',()=>{
 });
 
 test('final Realm visual authority preserves visible Ninja action sprite sheets',()=>{
-  assert.match(realmWood,/is-dash-cut \.ninja-runtime-sprite--runner[\s\S]*?alder-veil-dash\.svg/);
-  assert.match(realmWood,/is-throwing \.ninja-runtime-sprite--runner[\s\S]*?alder-veil-throw\.svg/);
+  assert.match(ninjaCss,/is-dash-cut \.ninja-runtime-sprite--runner[\s\S]*?alder-veil-dash\.svg/);
+  assert.match(ninjaCss,/is-throwing \.ninja-runtime-sprite--runner[\s\S]*?alder-veil-throw\.svg/);
 });
 
 test('final Realm authority guarantees characters and controls',()=>{
-  assert.match(realmAuthority,/alder-veil-run\.svg/);
-  assert.match(realmAuthority,/mossblade-pursuer\.svg/);
-  assert.match(realmAuthority,/pointer-events:auto!important/);
-  assert.match(realmRebuild,/animation-play-state:paused!important/);
+  assert.match(ninjaCss,/alder-veil-run\.svg/);
+  assert.match(ninjaCss,/mossblade-pursuer\.svg/);
+  assert.match(ninjaCss,/pointer-events:auto!important/);
+  assert.match(ninjaCss,/animation-play-state:paused!important/);
 });
 
 test('JavaScript and CSS use the central revalidation policy',()=>{
   assert.match(rootHtaccess,/<FilesMatch "\\\.\(css\|js\|mjs\)\$">/);
-  assert.match(rootHtaccess,/Cache-Control "public, max-age=0, must-revalidate"/);
+  assert.match(rootHtaccess,/Cache-Control "public, max-age=3600, must-revalidate"/);
   const start=rootHtaccess.indexOf('<FilesMatch "\\.(css|js|mjs)$">');
   const end=rootHtaccess.indexOf('</FilesMatch>',start);
   assert.equal(rootHtaccess.slice(start,end).includes('immutable'),false);
 });
 
 test('Recreation cache refresh policy remains present',()=>{
-  assert.match(hubHtaccess,/baseline_games_hub_epoch=/);
+  assert.match(hubHtaccess,/baseline_recreation_epoch=/);
   assert.match(hubHtaccess,/Clear-Site-Data/);
   assert.match(hubHtaccess,/SameSite=Lax/);
 });

@@ -1176,14 +1176,61 @@
       }
     })();
   }
-  var libraryReady=window.BASELINE_DIET_FOOD_LIBRARY_READY;
-  var dataReady=window.BASELINE_FOOD_DATA_READY;
-  var waits=[];
-  if(libraryReady&&typeof libraryReady.then==="function") waits.push(libraryReady);
-  if(dataReady&&typeof dataReady.then==="function") waits.push(dataReady);
-  if(waits.length){
-    Promise.allSettled(waits).then(start);
-  }else{
-    start();
+  // The shared tabs controller remains authoritative. Observe its active
+  // section instead of intercepting navigation or starting background loads.
+  var section=document.getElementById("diet-log");
+  var host=document.getElementById("dietLogApp");
+  var status=document.getElementById("dietLogLoadStatus");
+  if(!section||!host||!status)return;
+  var loading=false, loaded=false, started=false, failed=false;
+  var observer=new MutationObserver(activate);
+  host.inert=true;
+
+  function isActive(){
+    return section.classList.contains("active") ||
+      document.documentElement.getAttribute("data-initial-section")==="diet-log";
   }
+
+  function activate(){
+    if(started||failed||!isActive())return;
+    if(loaded){
+      started=true;
+      observer.disconnect();
+      host.inert=false;
+      host.removeAttribute("aria-busy");
+      status.hidden=true;
+      start();
+      return;
+    }
+    if(loading)return;
+    loading=true;
+    host.setAttribute("aria-busy","true");
+    status.hidden=false;
+    status.textContent="Loading Food Library…";
+    var load=window.BASELINE_DIET_FOOD_LIBRARY_LOAD;
+    // Account-data failures are handled by the existing server service. A
+    // failed catalogue, however, must not masquerade as a complete library.
+    var library=typeof load==="function" ? Promise.resolve().then(load)
+      : Promise.reject(new Error("Food Library loader unavailable"));
+    Promise.all([library,Promise.allSettled([window.BASELINE_FOOD_DATA_READY])])
+      .then(function(){
+        loading=false;
+        loaded=true;
+        // A user can navigate away before the download finishes. Initialise
+        // only when Diet Log is active, so route state is never written to
+        // another section.
+        activate();
+      }).catch(function(error){
+        loading=false;
+        failed=true;
+        host.removeAttribute("aria-busy");
+        status.textContent="Food Library could not load. Refresh this page to retry.";
+        if(window.console)console.error(error);
+        observer.disconnect();
+      });
+  }
+
+  observer.observe(section,{attributes:true,attributeFilter:["class"]});
+  observer.observe(document.documentElement,{attributes:true,attributeFilter:["data-initial-section"]});
+  activate();
 })();

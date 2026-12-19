@@ -8,7 +8,7 @@ const dir=path.join(root,'systems/baseline-food-approach/ingredients');
 const files=fs.readdirSync(dir).filter(name=>name.endsWith('.html'));
 const css=fs.readFileSync(path.join(root,'systems/baseline-food-approach/css/baseline-food-ingredient-detail.css'),'utf8');
 const parent=fs.readFileSync(path.join(root,'systems/baseline-food-approach/baseline-food-approach.html'),'utf8');
-const hydrator=fs.readFileSync(path.join(root,'systems/baseline-food-approach/js/baseline-food-ingredient-library.js'),'utf8');
+const retiredHydrator=path.join(root,'systems/baseline-food-approach/js/baseline-food-ingredient-library.js');
 
 test('all Food ingredient records use the comprehensive v2 structure',()=>{
   assert.equal(files.length,50);
@@ -33,7 +33,16 @@ test('ingredient record layout is two-column on wide screens and one-column on n
   assert.match(parent,/baseline-food-ingredient-detail\.css\?v=FOOD_INGREDIENT_RECORDS_20261022_2/);
 });
 
-test('hydrated Ingredient Library cards receive the same comprehensive record class',()=>{
-  assert.match(hydrator,/card\.classList\.add\('food-ingredient-record'\)/);
-  assert.match(parent,/baseline-food-ingredient-library\.js\?v=FOOD_INGREDIENT_LIBRARY_NO_FLASH_20261022_2/);
+test('Ingredient Library initially contains every comprehensive record, without browser hydration',()=>{
+  assert.equal(fs.existsSync(retiredHydrator),false);
+  assert.doesNotMatch(parent,/baseline-food-ingredient-library\.js|ingredient-index-card/);
+  for(const name of files){
+    const source=fs.readFileSync(path.join(dir,name),'utf8');
+    const id=source.match(/<article[^>]*id="(ing-[^"]+)"/)[1];
+    const title=source.match(/<h1>([^<]+)<\/h1>/)[1];
+    const card=parent.match(new RegExp('<article[^>]*id="'+id+'"[^>]*>[\\s\\S]*?<\\/article>'))?.[0];
+    assert.ok(card,id);
+    assert.ok(card.includes('<h3>'+title+'</h3>'),id+' title');
+    assert.equal((card.match(/class="ingredient-detail-section"/g)||[]).length,4,id+' stable four sections');
+  }
 });

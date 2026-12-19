@@ -3,8 +3,8 @@
 
   /* Lightweight Food recipe registry.
      Category "Recipes" means an unheaded overview entry for a reviewed recipe.
-     Recipe bodies live only in /recipes/*.html; the parent Food page consumes
-     this index for overview navigation and ingredient filtering. */
+     Recipe bodies are authored only in /recipes/*.html; the build projects them
+     into the parent, and this index owns overview navigation and filtering. */
   global.BASELINE_FOOD_RECIPE_INDEX = Object.freeze([
   {
     "id": "r1",

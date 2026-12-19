@@ -1,3 +1,4 @@
+import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -62,7 +63,7 @@ test('Recreation idle start states stay centred and cannot inherit active game c
   assert.match(nonRealmCss,/#blockGridPanel #blockGridGameCard > \.block-grid-empty[\s\S]*?#colourSortPanel #colourSortGameCard > \.colour-sort-empty/);
   assert.match(nonRealmCss,/> :is\(\.block-grid-empty,\.colour-sort-empty\)\{[\s\S]*?grid-column:1\/-1!important[\s\S]*?grid-row:1\/-1!important[\s\S]*?justify-self:stretch!important[\s\S]*?align-self:stretch!important/);
   assert.match(nonRealmCss,/\.game-window-actions\.game-common-actions\{[\s\S]*?justify-self:center!important[\s\S]*?justify-content:center!important/);
-  assert.match(html,/non-realm-game-refinement\.css\?v=RECREATION_MOBILE_TOUCH_20261117_1/);
+  assert.match(html,/non-realm-game-refinement\.css\?v=RECREATION_MOBILE_TOUCH_20261219_1/);
 });
 
 test('non-Realm progression uses Player Rank while Tier remains the difficulty label',()=>{
@@ -139,7 +140,7 @@ test('Auto-next has one registered terminal-state authority across all supported
   assert.match(colourSort,/autoNextApi\(\)\?\.complete\?\.\(APP\)/);
   assert.match(crossnumber,/autoNextTerminal=true;[\s\S]*?autoNextApi\(\)\?\.complete\?\.\(APP\)/);
   assert.match(crossnumber,/autoNextApi\(\)\?\.register\?\.\([\s\S]*?function\(\)\{return autoNextTerminal;\}/);
-  assert.match(html,/baseline-recreation-core\.js\?v=PAIRS_CLEAN_RECALL_20261218_1/);
+  assert.ok(html.includes(versionedAssetUrl('/systems/baseline-recreation/js/baseline-recreation-core.js')));
   assert.match(html,/games-profile-rules\.js\?v=RECREATION_COHERENCE_20261114_1/);
   assert.match(html,/block-grid\.js\?v=RECREATION_REPAIR_20261217_1/);
   assert.match(html,/colour-sort\.js\?v=RECREATION_REPAIR_20261217_1/);
@@ -659,4 +660,10 @@ test('canonical and legacy recreation routes preserve direct game destinations o
   assert.match(core,/base \+ '\/games\/'/);
   assert.match(core,/const routeSlug = String\(rest\.split\('\/'\)\[0\] \|\| ''\)\.toLowerCase\(\)/);
   assert.match(core,/if\(EXTERNAL_GAME_ROUTE_SLUGS\.has\(routeSlug\)\)[\s\S]*?const game = normaliseGameId\(routeSlug\)/);
+});
+
+// The canonical dock must not shrink its interactive targets on touch screens.
+test('shared Recreation dock keeps a 44px mobile target',()=>{
+  assert.match(nonRealmCss,/--bl-icon-size:44px/);
+  assert.doesNotMatch(nonRealmCss,/--bl-icon-size:42px/);
 });

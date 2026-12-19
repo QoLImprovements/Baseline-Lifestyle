@@ -1,3 +1,4 @@
+import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -72,7 +73,7 @@ test('Skincare universal recipe chrome is authored once in canonical HTML', () =
   for (const {id,html} of blocks) {
     assert.equal((html.match(/data-static-recipe-controls="1"/g)||[]).length,1,id+' static controls');
     assert.equal((html.match(/class="recipe-meta-row/g)||[]).length,1,id+' metadata row');
-    assert.equal((html.match(/class="recipe-adjustments-row/g)||[]).length,1,id+' adjustments row');
+    assert.equal((html.match(/class="recipe-viewbar/g)||[]).length,1,id+' final viewbar');
     assert.equal((html.match(/class="recipe-subtabs/g)||[]).length,1,id+' tab set');
     assert.equal((html.match(/class="recipe-details-intro/g)||[]).length,1,id+' details block');
     assert.match(html,/data-recipe-view="standard"/);
@@ -175,7 +176,8 @@ test('Food and Skincare use the same authored Details structure with domain-spec
   for (const {id,html} of skincareRecipeBlocks()) {
     assert.match(html,/class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details"/,id+' Details starts hidden');
     assert.equal((html.match(/class="recipe-detail-block"/g)||[]).length,6,id+' Details blocks');
-    assert.match(html,/class="recipe-comedogenic-rating"/,id+' skincare comedogenic rating');
+    if (id === 'r9') assert.doesNotMatch(html,/class="recipe-comedogenic-rating"/,id+' oral powder is not rated as a skin product');
+    else assert.match(html,/class="recipe-comedogenic-rating"/,id+' skincare comedogenic rating');
     assert.match(html,/<h4>Limitations &amp; Trade-offs<\/h4>/,id+' limitations heading');
   }
 
@@ -275,10 +277,9 @@ test('Food and Skincare share one shell-first universal recipe architecture', ()
   assert.ok(
     htaccess.includes('RewriteRule ^baseline-natural-skincare/recipes/([^/]+)/?$ systems/baseline-natural-skincare/baseline-natural-skincare.html [L,QSA]')
   );
-  assert.match(shared, /async function hydrateFolderBackedRecipeCollection\(\)/);
-  assert.match(shared, /card\.classList\.add\('recipe-universal-template'\)/);
-  assert.match(shared, /await hydrateFolderBackedRecipeCollection\(\)/);
-  assert.match(shared, /Promise\.all\([\s\S]*BASELINE_FOOD_RECIPE_INDEX/);
+  assert.match(foodHtml,/GENERATED FOOD RECIPES START/);
+  assert.equal((foodHtml.match(/class="recipe card recipe-page recipe-universal-template"/g)||[]).length,foodRecipeBlocks().length);
+  assert.doesNotMatch(shared,/hydrateFolderBackedRecipe/);
   assert.doesNotMatch(shared, /ensureStandaloneSystemTabs|baseline-standalone-primary-tabs/);
   assert.doesNotMatch(css, /BASELINE-STANDALONE-SYSTEM-TABS-20261004/);
 });
@@ -331,11 +332,9 @@ test('structural recipe card class remains required by the universal enhancer', 
 
 
 test('recipe favourite star is one sitewide title-aligned rule', () => {
-  assert.match(shared, /getComputedStyle\(h3\)/);
-  assert.match(shared, /--recipe-title-font-size/);
-  assert.match(shared, /--recipe-title-line-height/);
-  assert.match(css, /font-size:var\(--recipe-title-font-size,1em\)/);
-  assert.match(css, /line-height:var\(--recipe-title-line-height,1\)/);
+  assert.doesNotMatch(shared,/getComputedStyle\(h3\)/);
+  assert.match(css,/\.recipe-title-row > \.fav-btn\{[^}]*font-size:28px;\s*line-height:1\.25;/);
+  for(const block of [...foodRecipeBlocks(),...skincareRecipeBlocks()]) assert.match(block.html,/class="fav-btn"[^>]*aria-busy="true"[^>]*disabled/);
   assert.match(css, /justify-content:space-between/);
   assert.match(css, /align-items:baseline/);
   assert.doesNotMatch(css, /data-app="skin"[^{}]*fav-btn[^{}]*font-size/);
@@ -343,13 +342,13 @@ test('recipe favourite star is one sitewide title-aligned rule', () => {
 });
 
 
-test('recipe favourite first paint is server-authoritative and signed-out stars stay interactive', () => {
+test('favourite pending state has static geometry and signed-out stars stay interactive after server response', () => {
   assert.match(foodHtml, /favourites\.php\?bootstrap=1&amp;app=food/);
   assert.match(skincareHtml, /favourites\.php\?bootstrap=1&amp;app=skincare/);
   assert.match(shared, /__BASELINE_RECIPE_FAVOURITES_BOOTSTRAP__/);
   assert.match(shared, /btn\.setAttribute\('data-tip','log in required to favorite this recipe\.'\)/);
   assert.match(shared, /btn\.classList\.add\('tip-show'\)/);
-  assert.match(shared, /btn\.disabled = false/);
+  assert.match(shared, /btn\.disabled = !favsReady/);
   assert.doesNotMatch(shared, /btn\.style\.visibility = favsReady \? '' : 'hidden'/);
   assert.doesNotMatch(shared, /btn\.disabled = !favsReady \|\| !authState\.authed/);
   const toggleStart = shared.indexOf('async function toggleFav(recipeId)');
@@ -379,7 +378,7 @@ test('all Food recipes use the authored universal shell before runtime enhanceme
     assert.match(html,/data-static-recipe-shell="1"/,name+' static shell');
     assert.equal((html.match(/data-static-recipe-controls="1"/g)||[]).length,1,name+' static controls');
     assert.equal((html.match(/class="recipe-meta-row/g)||[]).length,1,name+' metadata row');
-    assert.equal((html.match(/class="recipe-adjustments-row/g)||[]).length,1,name+' adjustments row');
+    assert.equal((html.match(/class="recipe-viewbar/g)||[]).length,1,name+' final viewbar');
     assert.equal((html.match(/class="recipe-subtabs/g)||[]).length,1,name+' tab set');
     assert.equal((html.match(/class="recipe-details-intro/g)||[]).length,1,name+' details block');
     assert.equal((html.match(/class="recipe-detail-block"/g)||[]).length,6,name+' six Details sections');
@@ -410,10 +409,10 @@ test('Food and Skincare primary cards and tabs have one sitewide visual owner', 
 });
 
 test('Food and Skincare single-authority assets use refreshed cache keys', () => {
-  assert.match(foodHtml, /baseline-food-approach\.css\?v=FOOD_SINGLE_VISUAL_AUTHORITY_20261022_1/);
+  assert.match(foodHtml, /baseline-food-approach\.css\?v=FOOD_SHARED_CONTROLS_20261215_1/);
   assert.match(skincareHtml, /baseline-natural-skincare\.css\?v=SKINCARE_SINGLE_VISUAL_AUTHORITY_20261016_1/);
-  assert.match(foodHtml, /baseline-shared\.js\?v=SITEWIDE_RECIPE_INGREDIENT_DESCRIPTORS_20261215_2/);
-  assert.match(skincareHtml, /baseline-shared\.js\?v=SITEWIDE_RECIPE_INGREDIENT_DESCRIPTORS_20261215_2/);
+  assert.ok(foodHtml.includes(versionedAssetUrl('/sitewide/js/baseline-shared.js')));
+  assert.ok(skincareHtml.includes(versionedAssetUrl('/sitewide/js/baseline-shared.js')));
 });
 
 test('recipe subview bootstrap and favourite caption remain route/layout stable', () => {
@@ -476,9 +475,10 @@ test('sitewide primitives do not contain recipe-specific presentation overrides'
   assert.match(css, /Canonical recipe surface/);
 });
 
-test('Food mushroom groats recipe keeps a 325 g scaling anchor with kitchen-first cup estimates', () => {
+test('Food mushroom groats keeps the reviewed 325 g weight anchor and shared conversion capability', () => {
   const html = fs.readFileSync('systems/baseline-food-approach/recipes/mushroom-and-rosemary-oat-groats-risotto.html', 'utf8');
-  assert.match(html, /data-kitchen-estimate-from-weight="1"[^>]*><span class="amt" data-base-min="325" data-base-max="325" data-base-unit="g" data-base-display="4 cups">4 cups<\/span>/);
+  assert.match(html, /325 g <a[^>]*data-ingredient="ing-mushrooms"/);
+  assert.doesNotMatch(html, /data-kitchen-estimate-from-weight/);
   assert.match(shared, /li\.dataset\.kitchenEstimateFromWeight === '1'/);
   assert.match(shared, /g \/ profile\.g_per_cup/);
   assert.match(shared, /mode === 'standard' \|\| mode === 'cups'/);
@@ -494,7 +494,7 @@ test('Recipe measurements never render the approximation symbol', () => {
   assert.doesNotMatch(recipe, /≈/);
   assert.doesNotMatch(shared, /≈/);
   assert.doesNotMatch(profiles, /≈/);
-  assert.match(recipe, /data-base-display="4 cups">4 cups<\/span>/);
+  assert.match(recipe, /325 g <a[^>]*data-ingredient="ing-mushrooms"/);
   assert.match(shared, /span\.textContent = `\$\{cupText\} \$\{unitLabel\('cup', cupMax\)\}`;/);
 });
 
@@ -519,6 +519,9 @@ test('shared ingredient labels keep the canonical linked name and move condition
   assert.deepEqual(format('Oats (Jumbo, Gluten-Free)','Oats (Jumbo, Gluten-Free)'),{name:'Oats',descriptor:' (jumbo, gluten-free)',before:'',after:''});
   assert.deepEqual(format('Oats (Porridge, Gluten-Free)','Oats (Porridge, Gluten-Free)'),{name:'Oats',descriptor:' (porridge, gluten-free)',before:'',after:''});
   assert.deepEqual(format('Apple','apples','2 ', ', chopped (with peel)'),{name:'Apple',descriptor:' (chopped, with peel)',before:'2 ',after:''});
+  assert.deepEqual(format('Lemon','Lemon Juice','2 tbsp '),{name:'Lemon Juice',descriptor:'',before:'2 tbsp ',after:''});
+  assert.deepEqual(format('Lemon','lemon juice','13 g '),{name:'Lemon Juice',descriptor:'',before:'13 g ',after:''});
+  assert.deepEqual(format('Lemon Juice','Lemon','½ '),{name:'Lemon',descriptor:'',before:'½ ',after:''});
   assert.deepEqual(format('Sea Salt','Sea Salt','',', to taste if needed'),{name:'Sea Salt',descriptor:' (to taste if needed)',before:'',after:''});
   assert.deepEqual(format('Cashews','Cashews','70 g ',' (weighed before soaking) or 2½ tbsp '),{name:'Cashews',descriptor:' (weighed before soaking)',before:'70 g ',after:' or 2½ tbsp '});
   assert.deepEqual(format('Shea Butter (Unrefined)','Shea Butter (Unrefined)','420 g ',' (softened)'),{name:'Shea Butter',descriptor:' (unrefined, softened)',before:'420 g ',after:''});
@@ -529,7 +532,7 @@ test('shared ingredient labels keep the canonical linked name and move condition
   assert.deepEqual(format('Vitamin E (Tocopherol)','Vitamin E (Tocopherol)'),{name:'Vitamin E',descriptor:' (tocopherol)',before:'',after:''});
   assert.deepEqual(format('Water','Water','230 ml WARM ',' (42 °C)'),{name:'Water',descriptor:' (warm, 42 °C)',before:'230 ml ',after:''});
   assert.deepEqual(format('Tahini (100%, Raw Whole or Roasted)','roasted unhulled tahini'),{name:'Tahini',descriptor:' (100%, roasted unhulled)',before:'',after:''});
-  assert.match(css,/\.recipe-universal-template a\.ing-link\[data-recipe-ingredient-label="1"\]\{\s*font-weight:700;/);
+  assert.match(css,/\.recipe-universal-template a\.ing-link\[data-recipe-ingredient-label="1"\],\s*\.recipe-universal-template \.recipe-ingredient-name a\.ing-link\{\s*font-weight:400;/);
   assert.match(css,/\.recipe-universal-template \.recipe-ingredient-descriptor\{\s*font-weight:400;/);
   assert.match(shared,/descriptor\.className='recipe-ingredient-descriptor'/);
   assert.match(shared,/formatRecipeIngredientLink\(a,title \|\| a\.textContent\)/);
