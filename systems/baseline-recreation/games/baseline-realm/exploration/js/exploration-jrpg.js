@@ -33,6 +33,7 @@ import {
   poiKey,
   reorderParty,
   resolveVictory,
+  restartRoute,
   restParty,
   routeStage,
   startBattle,
@@ -766,14 +767,14 @@ export class MeridianGroveGame {
     const key = poiKey(this.state);
     if (action === 'close') { this.closeModal(); return; }
     if (action === 'abandon-exploration') {
-      this.state = refreshSharedEquipment(createInitialState(), this.inventoryService);
+      this.state = refreshSharedEquipment(restartRoute(this.state), this.inventoryService);
       this.state.flags.introSeen = true;
       this.save('route-abandoned');
       this.leaveExploration(false);
       return;
     }
     if (action === 'confirm-reset') {
-      this.openChoice('Start a new route?', 'This replaces the current Meridian Grove save with a newly assembled route. Character and route progress in this slice will reset.', [{ label: 'Start new route', action: 'new-route' }, { label: 'Keep current route', action: 'close' }]);
+      this.openChoice('Start a new route?', 'This assembles a new Meridian Grove route. Map objectives reset, but character progress, earned supplies and equipment are retained.', [{ label: 'Start new route', action: 'new-route' }, { label: 'Keep current route', action: 'close' }]);
       return;
     }
     if (action === 'treasure') {
@@ -821,7 +822,7 @@ export class MeridianGroveGame {
       this.startEncounter(['hollow-hart'], 'boss');
     }
     if (action === 'new-route') {
-      this.state = refreshSharedEquipment(createInitialState(), this.inventoryService);
+      this.state = refreshSharedEquipment(restartRoute(this.state), this.inventoryService);
       this.closeModal();
       this.renderAll();
       this.save('new-route');
@@ -847,7 +848,7 @@ export class MeridianGroveGame {
       this.returnToBasecampFromBattle();
       return;
     }
-    if (abandon) this.state = refreshSharedEquipment(createInitialState(), this.inventoryService);
+    if (abandon) this.state = refreshSharedEquipment(restartRoute(this.state), this.inventoryService);
     this.save(abandon ? 'route-abandoned' : 'return-basecamp');
     this.music.setActive(false);
     Promise.resolve(this.onExit?.()).catch((error) => console.error('Unable to return to Basecamp.', error));
@@ -979,7 +980,7 @@ export class MeridianGroveGame {
     const shared = this.sharedResources();
     const sharedMaterials = Object.entries(shared?.inventory.materials || {}).filter(([, quantity]) => quantity > 0)
       .map(([id, quantity]) => `<article><strong>${escapeHtml(REALM_MATERIAL_BY_ID[id]?.name || id)} ×${quantity}</strong><span>${escapeHtml(REALM_MATERIAL_BY_ID[id]?.description || '')}</span></article>`).join('');
-    return `<div class="jrpg-inventory-summary"><span><b>${shared?.wallet.coins ?? this.state.inventory.coins}</b> Realm coins</span><span><b>${Object.values(this.state.inventory.keyItems).reduce((sum, amount) => sum + amount, 0)}</b> quest records</span></div><div class="jrpg-inventory-columns"><section><h3>Expedition battle supplies</h3>${itemRows}</section><section><h3>Expedition equipment</h3>${equipmentRows}</section></div><h3>Shared crafting and trade materials</h3><p class="jrpg-shared-inventory-note">Current shared stock available for crafting and trading at Basecamp.</p><div class="jrpg-discipline-grid"><section class="jrpg-inventory-discipline">${sharedMaterials || '<p>No shared materials in storage.</p>'}</section></div><h3>Expedition discoveries</h3><p class="jrpg-shared-inventory-note">Historic route discoveries, not additional spendable stock.</p><div class="jrpg-discipline-grid">${disciplineRows}</div>`;
+    return `<div class="jrpg-inventory-summary"><span><b>${shared?.wallet.coins ?? this.state.inventory.coins}</b> Realm coins</span><span><b>${Object.values(this.state.inventory.keyItems).reduce((sum, amount) => sum + amount, 0)}</b> quest records</span></div><div class="jrpg-inventory-columns"><section><h3>Expedition battle supplies</h3>${itemRows}</section><section><h3>Expedition equipment</h3>${equipmentRows}</section></div><h3>Shared crafting and trade materials</h3><p class="jrpg-shared-inventory-note">Current shared stock available for crafting and trading at Basecamp.</p><div class="jrpg-discipline-grid"><section class="jrpg-inventory-discipline">${sharedMaterials || '<p>No shared materials in storage.</p>'}</section></div><h3>Expedition discoveries</h3><p class="jrpg-shared-inventory-note">Historic route discoveries, not additional spendable stock. Recorded expedition coins: ${Math.round(this.state.inventory.coins)}.</p><div class="jrpg-discipline-grid">${disciplineRows}</div>`;
 
   }
 
