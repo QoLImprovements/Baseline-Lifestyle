@@ -25,6 +25,7 @@ async function mockProfiles(page) {
     if(app) revisions[app]=(revisions[app]||0)+1;
     await route.fulfill({ status:200, contentType:'application/json', body:JSON.stringify({ ok:true, app, profile:profiles[app]||body.profile||{}, revision:revisions[app]||0 }) });
   });
+  return profiles;
 }
 
 async function openRealm(page) {
@@ -96,4 +97,65 @@ test('Meridian Grove resumes an ATB battle with all six commands', async ({ page
   await expect(page.locator('[data-battle-target][data-stability-probe="same-node"]')).toBeVisible();
 
   await expect(page.getByText('Exploration Route', { exact: true })).toHaveCount(0);
+});
+
+
+test('Meridian Grove victory survives reload and Basecamp recovers the same party', async ({page}) => {
+  test.setTimeout(90000);
+  const profiles = await mockProfiles(page);
+  await openRealm(page);
+  const fixture = await page.evaluate(async () => {
+    const engine = await import('/systems/baseline-recreation/games/baseline-realm/exploration/js/jrpg-engine.js');
+    const state=engine.createInitialState(91919);
+    state.flags.introSeen=true;
+    state.party[0].hp=80;
+    state.party[0].mp=9;
+    engine.startBattle(state,['galesprout']);
+    state.battle.enemies[0].hp=1;
+    state.battle.enemies[0].drops=[{id:'glowseed',chance:1,min:2,max:2}];
+    state.party[0].atb=100;
+    state.battle.activeActorIndex=0;
+    globalThis.BaselineGameStorage.setTemporaryProfile('meridiangrove',state);
+    return {coins:state.battle.enemies[0].coins};
+  });
+  const walletBefore=await page.evaluate(()=>globalThis.BaselineRealmHost.getStateService().wallet().coins);
+  await page.locator('#realmCampExplorationBtn').click();
+  await expect(page.locator('#jrpgBattleLayer')).toBeVisible();
+  await page.getByRole('button',{name:'Attack',exact:true}).click();
+  await page.locator('[data-battle-target]').first().click();
+  await expect(page.locator('[data-battle-finish="victory"]')).toBeVisible();
+  await expect.poll(()=>profiles.ninja?.realm?.meridianGrove?.battle?.victory).toBe(true);
+  const after=profiles.ninja.realm;
+  expect(after.wallet.coins).toEqual(walletBefore+fixture.coins);
+  expect(after.inventory.materials.healing_herb).toEqual(2);
+  expect(after.party.characters.rowan.xp).toBeGreaterThan(0);
+  await openRealm(page);
+  await page.locator('#realmCampExplorationBtn').click();
+  await expect(page.locator('[data-battle-finish="victory"]')).toBeVisible();
+  await expect.poll(()=>profiles.ninja.realm.wallet.coins).toEqual(after.wallet.coins);
+  expect(profiles.ninja.realm.inventory.materials.healing_herb).toEqual(2);
+  await page.locator('[data-battle-finish="victory"]').click();
+  await expect(page.locator('#jrpgBattleLayer')).toBeHidden();
+  await page.locator('[data-jrpg-action="return-basecamp"]').click();
+  await expect(page.locator('#realmBasecampScreen')).toBeVisible();
+  // Real Basecamp landmark and rest button, not a service-only simulation.
+  await page.locator('#realmCampRestBtn').click();
+  await page.locator('[data-basecamp-action="rest"]').click({timeout:8000});
+  await expect.poll(()=>profiles.ninja.realm.meridianGrove.party[0].hp).toEqual(132);
+  await expect.poll(()=>profiles.ninja.realm.meridianGrove.party[0].mp).toEqual(32);
+  await page.locator('[data-realm-drawer="close"]').click();
+  await page.locator('#realmCampExplorationBtn').click();
+  await expect(page.locator('#jrpgPartyStrip')).toContainText('132 / 132');
+  await expect(page.locator('#jrpgPartyStrip')).toContainText('32 / 32');
+  await page.locator('[data-jrpg-action="fullscreen"]').click();
+  await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toEqual('realmSceneFrame');
+  const frame=await page.locator('#realmSceneFrame').boundingBox();
+  const map=await page.locator('#jrpgMapViewport').boundingBox();
+  expect(map.x).toBeGreaterThanOrEqual(frame.x);
+  expect(map.y).toBeGreaterThanOrEqual(frame.y);
+  expect(map.x+map.width).toBeLessThanOrEqual(frame.x+frame.width+1);
+  expect(map.y+map.height).toBeLessThanOrEqual(frame.y+frame.height+1);
+  const before=await page.evaluate(()=>globalThis.BaselineRealmHost.getStateService().read().realm.meridianGrove.player.x);
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(()=>page.evaluate(()=>globalThis.BaselineRealmHost.getStateService().read().realm.meridianGrove.player.x)).toEqual(before+1);
 });

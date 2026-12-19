@@ -13,6 +13,7 @@ const engine = read('js/jrpg-engine.js');
 const ui = read('js/exploration-jrpg.js');
 const integrity = read('js/exploration-jrpg-state-integrity.js');
 const scene = read('js/exploration-scene.js');
+const expeditionState = read('js/expedition-realm-state.js');
 const css = read('css/exploration-jrpg.css');
 const art = read('art/meridian-grove-sprites.svg');
 
@@ -83,7 +84,8 @@ test('progression, equipment, status, drops, and save/resume systems are present
   assert.doesNotMatch(ui, /localStorage|sessionStorage|indexedDB/);
   assert.match(ui, /save\('battle-victory'\)/);
   assert.match(scene, /getInventoryService/);
-  assert.match(ui, /inventoryService\.transact/);
+  assert.match(ui, /commitExpedition\(this\.inventoryService/);
+  assert.match(expeditionState, /inventoryService\.transact/);
   assert.match(integrity, /repairSavedParty/);
   assert.match(integrity, /state\.battle\.victory = Boolean\(state\.battle\.victory\)/);
   assert.match(integrity, /outcome === 'defeat'/);

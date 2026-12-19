@@ -60,11 +60,9 @@ export class BasecampController {
 
   open(mode, tab) {
     this.mode = mode;
+    this.prepareFocusedMenu();
     this.runtime?.openDrawerTab?.(tab);
-    queueMicrotask(() => {
-      this.prepareFocusedMenu();
-      this.render();
-    });
+    this.render();
   }
 
   prepareFocusedMenu() {
@@ -80,6 +78,8 @@ export class BasecampController {
     const close = event.target.closest?.('[data-realm-drawer="close"]');
     if (close) {
       document.getElementById('realmPanelDrawer')?.removeAttribute('data-basecamp-service');
+      this.mode = 'storage';
+      this.render();
       return;
     }
     const landmark = event.target.closest?.('[data-basecamp-landmark]');
@@ -127,7 +127,19 @@ export class BasecampController {
   restParty() {
     if (!this.stateService) return;
     const save = this.stateService.read();
-    Object.values(save.realm.party.characters).forEach((character) => { character.hp = character.maxHp; });
+    Object.values(save.realm.party.characters).forEach((character) => {
+      character.hp = character.maxHp;
+      if (Number.isFinite(character.maxMp)) character.mp = character.maxMp;
+    });
+    const expedition = save.realm.meridianGrove;
+    // Do not heal a suspended encounter by changing scenes.
+    if (expedition && !expedition.battle) {
+      expedition.party.forEach((member) => {
+        member.hp = member.maxHp;
+        member.mp = member.maxMp;
+        member.statuses = [];
+      });
+    }
     save.realm.basecamp.lastRestAt = Date.now();
     this.stateService.commit(save, { type: 'basecamp-rest' });
     this.notice('The active roster is fully restored.');
@@ -184,11 +196,13 @@ export class BasecampController {
   render() {
     if (!this.mounted || this.runtime?.getView?.() !== 'basecamp') return;
     const drawer = document.getElementById('realmPanelDrawer');
-    if (!drawer?.hidden) this.prepareFocusedMenu();
-    if (this.mode === 'merchant') this.renderMerchant();
-    else if (this.mode === 'rest') this.renderRest();
-    else if (this.mode === 'party') this.renderParty();
+    // Generic management tabs retain useful content, while focused services
+    // own their content and title until the drawer is closed.
+    const focused = !drawer?.hidden && drawer?.dataset.basecampService;
+    if (focused === 'rest') this.renderRest();
     else this.renderStorage();
+    this.renderMerchant();
+    this.renderParty();
   }
 
   renderStorage() {
@@ -216,7 +230,7 @@ export class BasecampController {
     if (!pane || !this.stateService) return;
     const save = this.stateService.read();
     const members = Object.values(save.realm.party.characters);
-    pane.innerHTML = `<div class="basecamp-service"><header><span>Campfire & Rest</span><strong>Roster recovery</strong><small>Rest restores every registered character to maximum HP.</small></header><div class="basecamp-item-grid">${members.map((member) => `<article><strong>${escapeHtml(member.name || member.id)}</strong><span>${Math.round(member.hp)} / ${Math.round(member.maxHp)} HP</span></article>`).join('') || '<p>No characters registered.</p>'}</div><button class="action" data-basecamp-action="rest" ${members.length ? '' : 'disabled'}>Rest the roster</button></div>`;
+    pane.innerHTML = `<div class="basecamp-service"><header><span>Campfire & Rest</span><strong>Roster recovery</strong><small>Rest restores HP and MP at Basecamp. A suspended battle is not healed.</small></header><div class="basecamp-item-grid">${members.map((member) => `<article><strong>${escapeHtml(member.name || member.id)}</strong><span>${Math.round(member.hp)} / ${Math.round(member.maxHp)} HP</span></article>`).join('') || '<p>No characters registered.</p>'}</div><button class="action" data-basecamp-action="rest" ${members.length ? '' : 'disabled'}>Rest the roster</button></div>`;
   }
 
   renderParty() {
@@ -229,3 +243,4 @@ export class BasecampController {
     pane.innerHTML = `<div class="basecamp-service"><header><span>Party Preparation</span><strong>${save.realm.party.active.length} / 4 active</strong><small>Select a character, set active/reserve status, and transfer shared equipment.</small></header><div class="basecamp-roster">${Object.values(save.realm.party.characters).map((member) => `<button class="${member.id === character?.id ? 'is-selected' : ''}" data-basecamp-action="select-character" data-character-id="${member.id}"><strong>${escapeHtml(member.name || member.id)}</strong><span>${active.has(member.id) ? 'Active' : 'Reserve'} · Level ${member.level}</span></button>`).join('')}</div>${character ? `<section><h5>${escapeHtml(character.name || character.id)}</h5><button data-basecamp-action="toggle-party" data-character-id="${character.id}">${active.has(character.id) ? 'Move to reserve' : 'Add to active party'}</button><h5>Equipped</h5><div class="basecamp-item-grid">${Object.entries(character.equipment || {}).map(([slot, record]) => `<article><strong>${escapeHtml(record.name || titleCase(record.itemId || record.id))}</strong><button data-basecamp-action="unequip" data-slot="${slot}">Unequip ${titleCase(slot)}</button></article>`).join('') || '<p>No shared equipment equipped.</p>'}</div><h5>Stash equipment</h5><div class="basecamp-item-grid">${stash.map((record) => `<article><strong>${escapeHtml(record.name || titleCase(record.itemId || record.id))}</strong><button data-basecamp-action="equip" data-instance-id="${record.id}">Equip ${titleCase(record.slot || 'utility')}</button></article>`).join('') || '<p>No equipment in the stash.</p>'}</div></section>` : '<p>No character selected.</p>'}</div>`;
   }
 }
+

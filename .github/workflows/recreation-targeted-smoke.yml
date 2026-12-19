@@ -6,6 +6,8 @@ on:
       - '.github/workflows/recreation-targeted-smoke.yml'
       - 'systems/baseline-recreation/games/baseline-realm/**'
       - 'tests/baseline-realm-meridian-grove-live.spec.js'
+      - 'tests/baseline-realm-phase1.test.mjs'
+      - 'tests/baseline-realm-integration.spec.js'
       - 'tests/universal-recipe-template.spec.js'
   workflow_dispatch:
 
@@ -24,12 +26,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - name: Verify Realm expedition state and inventory transactions
+        run: node --test tests/baseline-realm-phase1.test.mjs tests/baseline-realm-inventory-transactions.test.mjs tests/baseline-realm-exploration-jrpg.test.mjs tests/baseline-realm-integration.test.mjs
       - name: Reproduce ATB target selection and recipe tooltip layout
         run: |
           npx playwright test tests/baseline-realm-meridian-grove-live.spec.js \
             tests/universal-recipe-template.spec.js \
-            --grep 'Meridian Grove resumes an ATB battle|signed-out favourite caption floats' \
+            --grep 'Meridian Grove resumes an ATB battle|Meridian Grove victory survives reload|Exploration Gate removes|signed-out favourite caption floats' \
             --workers=1 --reporter=line
+      - name: Verify Realm scene navigation and layout
+        run: npx playwright test tests/baseline-realm-integration.spec.js --workers=1 --reporter=line
       - name: Preserve focused browser failures
         if: failure()
         uses: actions/upload-artifact@v7
@@ -40,3 +46,4 @@ jobs:
             playwright-results.json
           if-no-files-found: ignore
           retention-days: 3
+

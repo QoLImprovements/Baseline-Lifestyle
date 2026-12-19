@@ -1,6 +1,6 @@
 import { INITIAL_PARTY_IDS, PARTY_BLUEPRINTS } from '../data/meridian-grove.js?v=REALM_CANONICAL_COMPLETE_20261018_1';
-import { chooseRandomEncounter, movePlayer } from './jrpg-engine.js?v=REALM_CANONICAL_COMPLETE_20261018_1';
-import { MeridianGroveGame } from './exploration-jrpg.js?v=MERIDIAN_AUDIO_INPUT_20261117_1';
+import { chooseRandomEncounter, movePlayer } from './jrpg-engine.js?v=REALM_PHASE1_20261219_1';
+import { MeridianGroveGame } from './exploration-jrpg.js?v=REALM_PHASE1_20261219_1';
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -61,7 +61,7 @@ export class MeridianGroveStateSafeGame extends MeridianGroveGame {
     const now = performance.now();
     if (now < this.moveLockUntil || this.modal || this.state.battle) return;
     this.moveLockUntil = now + 92;
-    this.music.ensure();
+    try { this.music.ensure(); } catch (_) {}
     const zoneComplete = this.state.zoneComplete;
     this.state.zoneComplete = false;
     const result = movePlayer(this.state, dx, dy);
@@ -88,3 +88,4 @@ export function mountMeridianGrove(options) {
   game.mount();
   return game;
 }
+
