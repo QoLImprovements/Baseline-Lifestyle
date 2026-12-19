@@ -92,6 +92,21 @@ export function createInitialState(seed = makeRouteSeed()) {
   return state;
 }
 
+// A new route resets map objectives, not the character or earned possessions.
+export function restartRoute(previous, seed = makeRouteSeed()) {
+  const next = createInitialState(seed);
+  next.party = deepClone(previous.party);
+  next.party.forEach((member) => {
+    member.atb = 0;
+    member.defending = false;
+  });
+  next.inventory = deepClone(previous.inventory);
+  next.settings = deepClone(previous.settings);
+  next.totalBattles = previous.totalBattles;
+  next.totalSteps = previous.totalSteps;
+  return next;
+}
+
 export function normaliseState(raw) {
   if (!raw || raw.version !== SAVE_VERSION || raw.zoneId !== ZONE_ID) return createInitialState();
   const fallback = createInitialState(Number(raw.routeSeed) || makeRouteSeed());
@@ -153,8 +168,8 @@ function normaliseBattle(battle) {
     readyQueue: Array.isArray(battle.readyQueue) ? battle.readyQueue : [],
     activeActorIndex: Number.isInteger(battle.activeActorIndex) ? battle.activeActorIndex : null,
     log: Array.isArray(battle.log) ? battle.log.slice(-14) : [],
-    escaped: false,
-    victory: false,
+    escaped: Boolean(battle.escaped),
+    victory: Boolean(battle.victory),
     rewards: battle.rewards || null,
     startedAt: Number(battle.startedAt || Date.now())
   };
@@ -301,14 +316,15 @@ export function derivedStats(member) {
     defence: Number(member.defence || 1),
     speed: Number(member.speed || 1)
   };
-  Object.values(member.equipment || {}).forEach((equipmentId) => {
-    const item = EQUIPMENT[equipmentId];
-    if (!item) return;
-    stats.attack += Number(item.attack || 0);
-    stats.magic += Number(item.magic || 0);
-    stats.defence += Number(item.defence || 0);
-    stats.speed += Number(item.speed || 0);
-  });
+  const equipment = member.equipment || {};
+  const shared = member.sharedEquipment || {};
+  for (const slot of new Set([...Object.keys(equipment), ...Object.keys(shared)])) {
+    const item = shared[slot]?.effects || EQUIPMENT[equipment[slot]];
+    if (!item) continue;
+    for (const key of ['attack', 'magic', 'defence', 'speed']) {
+      stats[key] += Number(item[key] || 0);
+    }
+  }
   return stats;
 }
 
@@ -445,7 +461,7 @@ function commandResult(log, extra = {}) {
 export function executePartyCommand(state, actorIndex, command, payload = {}, random = Math.random) {
   const battle = state.battle;
   const actor = state.party[actorIndex];
-  if (!battle || !actor || actor.hp <= 0) return { ok: false, reason: 'Actor unavailable.' };
+  if (!battle || battle.victory || battle.escaped || !actor || actor.hp <= 0 || battle.activeActorIndex !== actorIndex) return { ok: false, reason: 'Actor unavailable.' };
   const log = [];
   const complete = () => {
     actor.atb = 0;
@@ -467,12 +483,12 @@ export function executePartyCommand(state, actorIndex, command, payload = {}, ra
 
   if (command === 'ability' || command === 'magic') {
     const ability = ABILITIES[payload.abilityId];
-    if (!ability || ability.kind !== command) return { ok: false, reason: 'Ability unavailable.' };
+    if (!ability || ability.kind !== command || !actor.abilities.includes(ability.id)) return { ok: false, reason: 'Ability unavailable.' };
     if (actor.mp < ability.cost) return { ok: false, reason: 'Not enough MP.' };
-    actor.mp -= ability.cost;
     if (ability.target === 'enemy') {
       const target = battle.enemies[payload.targetIndex];
       if (!target || target.hp <= 0) return { ok: false, reason: 'Target unavailable.' };
+      actor.mp -= ability.cost;
       const damage = computeDamage(actor, target, { power: ability.power, element: ability.element, magic: command === 'magic' }, random);
       target.hp = Math.max(0, target.hp - damage);
       log.push(`${actor.name} uses ${ability.name}; ${target.name} takes ${damage}.`);
@@ -481,10 +497,12 @@ export function executePartyCommand(state, actorIndex, command, payload = {}, ra
     } else if (ability.target === 'ally') {
       const target = state.party[payload.targetIndex];
       if (!target || target.hp <= 0) return { ok: false, reason: 'Target unavailable.' };
+      actor.mp -= ability.cost;
       const amount = computeHealing(actor, ability.power);
       target.hp = clamp(target.hp + amount, 0, target.maxHp);
       log.push(`${actor.name} uses ${ability.name}; ${target.name} recovers ${amount} HP.`);
     } else if (ability.target === 'party') {
+      actor.mp -= ability.cost;
       if (ability.healing) {
         const amount = computeHealing(actor, ability.power);
         livingParty(state).forEach(({ member }) => { member.hp = clamp(member.hp + amount, 0, member.maxHp); });
@@ -501,8 +519,9 @@ export function executePartyCommand(state, actorIndex, command, payload = {}, ra
     const item = ITEMS[payload.itemId];
     const count = Number(state.inventory.items[payload.itemId] || 0);
     if (!item || count <= 0) return { ok: false, reason: 'Item unavailable.' };
-    state.inventory.items[payload.itemId] = count - 1;
     const targets = item.target === 'party' ? livingParty(state).map(({ member }) => member) : [state.party[payload.targetIndex]].filter(Boolean);
+    if (!targets.length || targets.some((target) => target.hp <= 0)) return { ok: false, reason: 'Target unavailable.' };
+    state.inventory.items[payload.itemId] = count - 1;
     targets.forEach((target) => {
       if (item.effect === 'heal') target.hp = clamp(target.hp + item.amount, 0, target.maxHp);
       if (item.effect === 'mp') target.mp = clamp(target.mp + item.amount, 0, target.maxMp);
@@ -576,7 +595,8 @@ function rollDrops(enemy, random) {
 
 export function resolveVictory(state, random = Math.random) {
   const battle = state.battle;
-  if (!battle || livingEnemies(state).length) return null;
+  if (!battle || battle.escaped || livingEnemies(state).length) return null;
+  if (battle.victory) return null;
   const rewards = { xp: 0, coins: 0, materials: {}, equipment: [] };
   battle.enemies.forEach((enemy) => {
     rewards.xp += Math.round(enemy.xp * (1 + state.stageIndex * 0.12));
@@ -603,9 +623,9 @@ export function resolveVictory(state, random = Math.random) {
 
 export function finishBattle(state) {
   const kind = state.battle?.kind;
-  const escaped = state.battle?.escaped;
-  if (!escaped && kind === 'elite') state.flags.eliteDefeated = true;
-  if (!escaped && kind === 'boss') {
+  const victory = Boolean(state.battle?.victory && !state.battle?.escaped);
+  if (victory && kind === 'elite') state.flags.eliteDefeated = true;
+  if (victory && kind === 'boss') {
     state.flags.bossDefeated = true;
     state.zoneComplete = true;
   }
@@ -705,3 +725,4 @@ export function materialDiscipline(id) {
 export function routeStage(state) {
   return STAGES[state.stageIndex];
 }
+

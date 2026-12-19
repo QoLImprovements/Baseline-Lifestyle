@@ -72,9 +72,12 @@ export class RealmInventoryService {
     const produced = normaliseOperations(produce);
     [...consumed, ...produced].forEach((operation) => this.assertBucket(operation.bucket));
 
-    const save = this.read();
+    const original = this.read();
+    const save = normaliseRealmSave(original);
     const inventory = save.realm.inventory;
 
+    // Validate and consume on an isolated draft. Duplicate ids and equipment
+    // aliases must not each pass against the same original stock.
     for (const operation of consumed) {
       const available = operation.bucket === 'equipment'
         ? this.equipmentKeys(inventory.equipment, operation.id).length
@@ -87,12 +90,9 @@ export class RealmInventoryService {
           id: operation.id,
           required: operation.amount,
           available,
-          save
+          save: original
         };
       }
-    }
-
-    for (const operation of consumed) {
       const bucket = inventory[operation.bucket];
       if (operation.bucket === 'equipment') {
         this.equipmentKeys(bucket, operation.id).slice(0, operation.amount).forEach((key) => delete bucket[key]);
@@ -150,6 +150,7 @@ export class RealmInventoryService {
     const wallet = save.realm.wallet;
     const coinDelta = Math.round(Number(coins || 0));
     const spiritDelta = Math.round(Number(spirit || 0));
+    if (!Number.isFinite(coinDelta) || !Number.isFinite(spiritDelta)) return { ok: false, code: 'INVALID_WALLET_DELTA', wallet: { ...wallet }, save };
     if (wallet.coins + coinDelta < 0 || wallet.spirit + spiritDelta < 0) {
       return { ok: false, code: 'INSUFFICIENT_WALLET', wallet: { ...wallet }, save };
     }
@@ -166,3 +167,4 @@ export class RealmInventoryService {
 }
 
 export const realmInventoryBuckets = Object.freeze([...ALL_BUCKETS]);
+

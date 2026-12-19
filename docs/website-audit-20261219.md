@@ -1,14 +1,14 @@
 # Website-wide engineering audit — 19 December 2026
 
 Repository: QoLImprovements/Baseline-Lifestyle
-Baseline: main at `473c0280` (Fix Pairs clean recall streak on first-time misses)
+Baseline: main at `473c0280` (Fix Pairs clean recall streak on first-time misses); subsequently integrated `94017d2b` (Realm Phase 1) and reran checks.
 Scope: repository inventory, primary page entrypoints, shared/runtime boundaries, static assets, legacy routes, server persistence architecture, automated verification and handover. This is a source-code audit and first corrective batch, not a full live security penetration test or visual/functional sign-off of every screen.
 
 ## 1. Executive findings
 
 | Priority | Finding | Status |
 | --- | --- | --- |
-| Critical release discipline | Existing test debt: full baseline run reports 1,007 passed, 63 failed; outdated source references and unavailable PHP are among the causes. The failure count is not a count of confirmed website defects. | Improved to 1,020 passed, 61 failed (11 additional tests, two existing failures resolved). Remaining findings must be triaged and tested; production merge not approved by this audit. |
+| Critical release discipline | Existing test debt: full baseline run reports 1,007 passed, 63 failed; outdated source references and unavailable PHP are among the causes. The failure count is not a count of confirmed website defects. | Improved to 1,020 passed, 61 failed on original baseline; after incorporating Realm Phase 1, 1,029 passed / 61 failed compared with 1,016 passed / 63 failed on updated main (11 additional tests, two existing failures resolved). Remaining findings must be triaged and tested; production merge not approved by this audit. |
 | High performance | Diet Log eagerly requested 98 generated bundles (17,317,486 uncompressed bytes) and one missing legacy bridge on all Food routes, whether the catalogue was used or not. | Corrected on this branch: activate once on demand, fail closed on incomplete load, remove the obsolete bridge. |
 | High cache consistency | Identical shared static files had multiple version strings. In particular, shared CSS had three variants, theme CSS two and shared JS three. Cross-page cache reuse was unnecessarily fragmented. | Corrected for five high-impact shared assets, 131 references / 59 consumers. Deterministic content-based versioning and CI check added. Other legacy/dynamic asset version keys remain a future scope. |
 | High verification fidelity | Local browser fixture served obsolete Home subroutes, used a different Recreation cookie/cache policy and missed some Fitness routes. It also could return raw PHP source rather than an honest unsupported response. | Corrected fixture and added actual HTTP tests; production policy not silently changed to match stale tests. |
@@ -86,10 +86,10 @@ Expected improvement on System, Recipes and ingredient views within the Food she
 | `npm run test:stability-contracts` | 9 passed: asset URL/hash consistency, controlled rewrite, invalid-query rejection, static route and access boundaries, catalogue demand, deduplication, failure and activation cases. |
 | Pairs and Games round regression | 13 passed; executed mismatch cases distinguish first-time discovery from repeated recall. |
 | Targeted structure, Charity header, Recreation theme tests | 34 passed. |
-| Full discovered Node unit suite | Baseline 1,070 tests, 1,007 pass / 63 fail. After batch 1,081 tests, 1,020 pass / 61 fail. No new failures identified; two outdated/incorrect tests resolved, 11 additional tests pass. One original failure is a PHP invocation unavailable in this environment. |
+| Full discovered Node unit suite | Baseline 1,070 tests, 1,007 pass / 63 fail. After batch 1,081 tests, 1,020 pass / 61 fail. After merging updated main `94017d2b`: unmodified main 1,079 tests, 1,016 pass / 63 fail; combined audit branch 1,090 tests, 1,029 pass / 61 fail. Comparing failure names confirms no new failures; two outdated/incorrect tests resolved, 11 additional tests pass. One original failure is a PHP invocation unavailable in this environment. |
 | `npm run audit:authority:strict` | Passed the specific strict authority gate (unreviewed persistence, style injection, conflict markers). CSS conflicts remain advisory. |
 | JavaScript syntax and `git diff --check` | Passed on the changed files. |
-| Playwright browser regression | Test authored for catalogue demand and repeat navigation, but browser executable download blocked (403) and local Chromium wrapper has no binary. Browser execution remains required. |
+| Playwright browser regression | Test authored for catalogue demand and repeat navigation, but browser executable download blocked (403) and local Chromium wrapper has no binary. Seven targeted browser test definitions were enumerated successfully; browser execution remains required. |
 | PHP / production / private data | Not validated; PHP CLI and Apache/LiteSpeed runtime unavailable locally. No live account access or mutations, no deployment attempted. |
 
 ### Existing failing-test investigation
