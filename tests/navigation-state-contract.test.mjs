@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import vm from 'node:vm';
 
 const root=process.cwd();
 const read=(file)=>fs.readFileSync(path.join(root,file),'utf8');
@@ -29,7 +30,17 @@ test('page-like nested navigation is URL-owned and refresh-restorable',()=>{
   const workshop=read('systems/baseline-recreation/games/baseline-realm/workshop/js/workshop-ui.js');
   const psychology=read('systems/baseline-psychology/js/baseline-psychology.js');
 
-  assert.match(diet,/URLSearchParams\(window\.location\.search/);
+  const foodHtml=read('systems/baseline-food-approach/baseline-food-approach.html');
+  const bootstrap=foodHtml.match(/<script id="diet-log-route-bootstrap">([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(bootstrap,'Diet Log route must be available before deferred runtime');
+  const input={value:''},window={},location={search:'?view=breakdown&date=2026-10-14'};
+  vm.runInNewContext(bootstrap,{window,location,URLSearchParams,Date,document:{getElementById:()=>input}});
+  assert.equal(input.value,'2026-10-14');
+  assert.equal(window.BASELINE_DIET_ROUTE().view,'breakdown');
+  location.search='?view=invalid&date=2026-02-31';
+  assert.equal(window.BASELINE_DIET_ROUTE().view,'food');
+  assert.equal(window.BASELINE_DIET_ROUTE().date,window.BASELINE_DIET_ROUTE().today);
+  assert.match(diet,/return window\.BASELINE_DIET_ROUTE\(\)/);
   assert.match(diet,/url\.searchParams\.set\("view",state\.activeView\)/);
   assert.match(diet,/url\.searchParams\.set\("date",state\.date\)/);
   assert.match(diet,/addEventListener\("popstate",restoreRouteState\)/);

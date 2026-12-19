@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 
 const html=fs.readFileSync('systems/baseline-massage/baseline-massage.html','utf8');
 const js=fs.readFileSync('systems/baseline-massage/js/massage-routines.js','utf8');
@@ -441,7 +442,7 @@ test('Massage Routines and System use identical full grid-width cards on desktop
   assert.match(fix,/\.massage-routines-card\{[\s\S]*?justify-self:stretch/);
   assert.match(fix,/\.massage-routines-card\{[\s\S]*?margin:0!important/);
   assert.doesNotMatch(fix,/width:auto!important/);
-  assert.match(html,/baseline-massage\.css\?v=MASSAGE_ROUTINE_CONTRAST_20261120_18/);
+  assert.ok(html.includes(versionedAssetUrl('/systems/baseline-massage/css/baseline-massage.css')),'Massage base CSS must use the exact content-derived version');
   assert.match(html,/class="card system-card"/);
   assert.match(html,/class="card massage-routines-card"/);
 });
