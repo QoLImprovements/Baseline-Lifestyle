@@ -39,7 +39,9 @@ import {
   tickAtb,
   unequipItem,
   xpForNextLevel
-} from './jrpg-engine.js';
+} from './jrpg-engine.js?v=REALM_PHASE1_20261219_1';
+import { commitExpedition, loadExpedition, refreshSharedEquipment, explorationDirection } from './expedition-realm-state.js?v=REALM_PHASE1_20261219_1';
+import { REALM_MATERIAL_BY_ID } from '../../shared/data/realm-materials.js';
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const percent = (value, max) => `${clamp(max ? (value / max) * 100 : 0, 0, 100)}%`;
@@ -141,7 +143,9 @@ export class MeridianGroveGame {
     this.root = root;
     this.onSave = onSave || (() => {});
     this.inventoryService = inventoryService || null;
+    this.pendingRealmRewards = { coins: 0, materials: {} };
     this.state = this.load();
+    this.controllerEnabled = this.inventoryService?.read()?.realm?.settings?.controls?.controllerEnabled !== false;
     this.music = new GroveMusic();
     this.music.setEnabled(this.state.settings.music);
     this.mounted = false;
@@ -167,7 +171,7 @@ export class MeridianGroveGame {
   load() {
     try {
       const profile=globalThis.BaselineGameStorage?.getProfile?.('meridiangrove');
-      return normaliseState(profile || null);
+      return refreshSharedEquipment(normaliseState(loadExpedition(this.inventoryService, profile) || null), this.inventoryService);
     } catch (error) {
       console.warn('Meridian Grove account state could not be loaded.', error);
       return createInitialState();
@@ -177,8 +181,14 @@ export class MeridianGroveGame {
   save(reason = 'autosave') {
     this.state.lastSaveAt = Date.now();
     try {
-      globalThis.BaselineGameStorage?.setTemporaryProfile?.('meridiangrove',this.state);
-      globalThis.BaselineGameStorage?.saveProfile?.('meridiangrove',this.state);
+      if (this.inventoryService) {
+        const result = commitExpedition(this.inventoryService, this.state, this.pendingRealmRewards, reason);
+        if (!result?.ok) throw new Error(result?.code || 'EXPEDITION_COMMIT_FAILED');
+        this.pendingRealmRewards = { coins: 0, materials: {} };
+      } else {
+        globalThis.BaselineGameStorage?.setTemporaryProfile?.('meridiangrove',this.state);
+        globalThis.BaselineGameStorage?.saveProfile?.('meridiangrove',this.state);
+      }
       this.onSave(this.state, reason);
       this.updateSaveStatus(reason);
     } catch (error) {
@@ -187,24 +197,26 @@ export class MeridianGroveGame {
     }
   }
 
-  syncMaterialsToRealm(materials, source = 'exploration') {
+  syncMaterialsToRealm(materials) {
     if (!this.inventoryService || !materials) return;
-    const produce = Object.entries(materials)
-      .map(([id, amount]) => ({ bucket: 'materials', id: MATERIALS[id]?.sharedId, amount: Math.max(0, Math.round(Number(amount || 0))) }))
-      .filter((operation) => operation.id && operation.amount > 0);
-    if (!produce.length) return;
-    try {
-      this.inventoryService.transact(
-        { produce },
-        { type: 'exploration-drop', zone: 'meridian-grove', source }
-      );
-    } catch (error) {
-      console.warn('Meridian Grove materials could not be copied to the shared Realm inventory.', error);
+    for (const [id, quantity] of Object.entries(materials)) {
+      if (!MATERIALS[id]?.sharedId) continue;
+      this.pendingRealmRewards.materials[id] = (this.pendingRealmRewards.materials[id] || 0) + Math.max(0, Math.round(Number(quantity) || 0));
     }
   }
 
-  syncMaterialToRealm(id, amount, source) {
-    this.syncMaterialsToRealm({ [id]: amount }, source);
+  syncRewardsToRealm(rewards) {
+    if (!this.inventoryService || !rewards) return;
+    this.syncMaterialsToRealm(rewards.materials);
+    this.pendingRealmRewards.coins += Math.max(0, Math.round(Number(rewards.coins) || 0));
+  }
+
+  syncMaterialToRealm(id, amount) {
+    this.syncMaterialsToRealm({ [id]: amount });
+  }
+
+  sharedResources() {
+    return this.inventoryService?.read()?.realm || null;
   }
 
   mount() {
@@ -223,6 +235,7 @@ export class MeridianGroveGame {
       this.panelObserver = new MutationObserver(() => this.syncAudioActivity());
       this.panelObserver.observe(realmPanel, { attributes: true, attributeFilter: ['class', 'hidden'] });
     }
+    this.save('scene-enter');
     this.renderAll();
     if (!this.state.flags.introSeen) {
       this.openStory('The Meridian Gate', STORY.opening, 'Enter the grove', () => {
@@ -409,9 +422,10 @@ export class MeridianGroveGame {
   renderResourceRibbon() {
     const element = this.byId('jrpgResourceRibbon');
     if (!element) return;
-    const materials = Object.values(this.state.inventory.materials).reduce((sum, quantity) => sum + Number(quantity || 0), 0);
+    const shared = this.sharedResources();
+    const materials = Object.values(shared?.inventory.materials || this.state.inventory.materials).reduce((sum, quantity) => sum + Number(quantity || 0), 0);
     const items = Object.values(this.state.inventory.items).reduce((sum, quantity) => sum + Number(quantity || 0), 0);
-    element.innerHTML = `<span><b>${Math.round(this.state.inventory.coins)}</b> coins</span><span><b>${materials}</b> materials</span><span><b>${items}</b> supplies</span><span><b>${this.state.totalBattles}</b> battles</span>`;
+    element.innerHTML = `<span><b>${Math.round(shared?.wallet.coins ?? this.state.inventory.coins)}</b> Realm coins</span><span><b>${materials}</b> materials</span><span><b>${items}</b> supplies</span><span><b>${this.state.totalBattles}</b> battles</span>`;
   }
 
   renderEncounterMeter() {
@@ -564,7 +578,7 @@ export class MeridianGroveGame {
         readyEnemies.forEach((enemyIndex) => executeEnemyTurn(this.state, enemyIndex));
         if (livingEnemies(this.state).length === 0 && !this.state.battle.victory) {
           const rewards = resolveVictory(this.state);
-          this.syncMaterialsToRealm(rewards?.materials, this.state.battle?.kind || 'battle');
+          this.syncRewardsToRealm(rewards);
           this.save('battle-victory');
         }
         if (readyEnemies.length) this.save('enemy-turn');
@@ -630,7 +644,7 @@ export class MeridianGroveGame {
       return;
     }
     if (button.dataset.jrpgPanel) this.openPanel(button.dataset.jrpgPanel);
-    if (button.dataset.jrpgAction === 'save') { this.save('manual'); this.toast('Exploration saved.'); }
+    if (button.dataset.jrpgAction === 'save') { this.save('manual'); this.toast('Exploration save requested.'); }
     if (button.dataset.jrpgAction === 'fullscreen') document.getElementById('realmFullscreenBtn')?.click();
     if (button.dataset.jrpgAction === 'return-basecamp') this.leaveExploration(false);
     if (button.dataset.jrpgAction === 'abandon') {
@@ -689,7 +703,7 @@ export class MeridianGroveGame {
     const now = performance.now();
     if (now < this.moveLockUntil || this.modal || this.state.battle) return;
     this.moveLockUntil = now + 92;
-    this.music.ensure();
+    try { this.music.ensure(); } catch (_) {}
     const result = movePlayer(this.state, dx, dy);
     if (!result.moved) {
       this.root.querySelector('.jrpg-map-viewport')?.classList.add('is-bumped');
@@ -711,7 +725,7 @@ export class MeridianGroveGame {
       const reward = gatherResource(this.state);
       markPoiClaimed(this.state, key);
       this.syncMaterialToRealm(reward.id, reward.quantity, 'resource-node');
-      this.log(`Gathered ${reward.quantity} ${itemLabel(reward.id)} for ${materialDiscipline(reward.id)} and copied it to the shared stores.`);
+      this.log(`Gathered ${reward.quantity} ${itemLabel(reward.id)} for ${materialDiscipline(reward.id)}.`);
       this.toast(`${itemLabel(reward.id)} ×${reward.quantity}`);
     }
     if (type === 'event') {
@@ -752,7 +766,7 @@ export class MeridianGroveGame {
     const key = poiKey(this.state);
     if (action === 'close') { this.closeModal(); return; }
     if (action === 'abandon-exploration') {
-      this.state = createInitialState();
+      this.state = refreshSharedEquipment(createInitialState(), this.inventoryService);
       this.state.flags.introSeen = true;
       this.save('route-abandoned');
       this.leaveExploration(false);
@@ -765,7 +779,8 @@ export class MeridianGroveGame {
     if (action === 'treasure') {
       const reward = applyTreasure(this.state);
       markPoiClaimed(this.state, key);
-      if (reward.kind === 'material') this.syncMaterialToRealm(reward.id, reward.quantity, 'treasure-cache');
+      if (reward.kind === 'material') this.syncMaterialToRealm(reward.id, reward.quantity);
+      if (reward.kind === 'coins') this.syncRewardsToRealm({ coins: reward.quantity });
       this.log(`Cache opened: ${itemLabel(reward.id)} ×${reward.quantity}.`);
       this.closeModal();
     }
@@ -806,7 +821,7 @@ export class MeridianGroveGame {
       this.startEncounter(['hollow-hart'], 'boss');
     }
     if (action === 'new-route') {
-      this.state = createInitialState();
+      this.state = refreshSharedEquipment(createInitialState(), this.inventoryService);
       this.closeModal();
       this.renderAll();
       this.save('new-route');
@@ -832,7 +847,7 @@ export class MeridianGroveGame {
       this.returnToBasecampFromBattle();
       return;
     }
-    if (abandon) this.state = createInitialState();
+    if (abandon) this.state = refreshSharedEquipment(createInitialState(), this.inventoryService);
     this.save(abandon ? 'route-abandoned' : 'return-basecamp');
     this.music.setActive(false);
     Promise.resolve(this.onExit?.()).catch((error) => console.error('Unable to return to Basecamp.', error));
@@ -890,7 +905,7 @@ export class MeridianGroveGame {
   afterPartyAction() {
     if (livingEnemies(this.state).length === 0 && !this.state.battle.victory) {
       const rewards = resolveVictory(this.state);
-      this.syncMaterialsToRealm(rewards?.materials, this.state.battle?.kind || 'battle');
+      this.syncRewardsToRealm(rewards);
     }
     this.save('party-turn');
     this.renderBattle();
@@ -949,6 +964,7 @@ export class MeridianGroveGame {
         const equippedId = member.equipment[slot];
         return `<label><span>${titleCase(slot)}</span><strong>${escapeHtml(equippedId ? EQUIPMENT[equippedId]?.name : 'Empty')}</strong><div><select data-equip-select="${index},${slot}"><option value="">Equip from inventory…</option>${equipmentOptions(slot)}</select>${equippedId ? `<button type="button" data-unequip="${index},${slot}">Unequip</button>` : ''}</div></label>`;
       }).join('')}</div>
+      ${Object.keys(member.sharedEquipment || {}).length ? '<p class="jrpg-shared-inventory-note">Shared equipment from Basecamp: ' + Object.values(member.sharedEquipment).map(record => escapeHtml(record.name || record.itemId)).join(', ') + '. Shared gear takes priority in its equipped slot.</p>' : ''}
       <div class="jrpg-ability-chips">${member.abilities.map((id) => `<span><b>${escapeHtml(ABILITIES[id].name)}</b>${escapeHtml(ABILITIES[id].description)}</span>`).join('')}</div></div></article>`;
     }).join('')}</div>`;
   }
@@ -960,7 +976,11 @@ export class MeridianGroveGame {
       return `<section class="jrpg-inventory-discipline"><h4>${titleCase(discipline)}</h4>${rows.length ? rows.map(([id, quantity]) => `<article><strong>${escapeHtml(MATERIALS[id].name)} ×${quantity}</strong><span>${escapeHtml(MATERIALS[id].description)}</span></article>`).join('') : '<p>Nothing gathered yet.</p>'}</section>`;
     }).join('');
     const equipmentRows = Object.entries(this.state.inventory.equipment).filter(([, quantity]) => quantity > 0).map(([id, quantity]) => `<article><strong>${escapeHtml(EQUIPMENT[id]?.name || id)} ×${quantity}</strong><span>${escapeHtml(EQUIPMENT[id]?.description || '')}</span></article>`).join('') || '<p>No unequipped gear.</p>';
-    return `<div class="jrpg-inventory-summary"><span><b>${this.state.inventory.coins}</b> coins</span><span><b>${Object.values(this.state.inventory.keyItems).reduce((sum, amount) => sum + amount, 0)}</b> quest records</span></div><div class="jrpg-inventory-columns"><section><h3>Battle supplies</h3>${itemRows}</section><section><h3>Equipment</h3>${equipmentRows}</section></div><h3>Crafting and trade materials</h3><p class="jrpg-shared-inventory-note">Every gathered material is retained in this expedition record and also converted into the existing shared Realm material catalogue for Blacksmith, Armourer, Tailoring, Alchemy, Cooking, Tools/quests, and Basecamp merchant trading.</p><div class="jrpg-discipline-grid">${disciplineRows}</div>`;
+    const shared = this.sharedResources();
+    const sharedMaterials = Object.entries(shared?.inventory.materials || {}).filter(([, quantity]) => quantity > 0)
+      .map(([id, quantity]) => `<article><strong>${escapeHtml(REALM_MATERIAL_BY_ID[id]?.name || id)} ×${quantity}</strong><span>${escapeHtml(REALM_MATERIAL_BY_ID[id]?.description || '')}</span></article>`).join('');
+    return `<div class="jrpg-inventory-summary"><span><b>${shared?.wallet.coins ?? this.state.inventory.coins}</b> Realm coins</span><span><b>${Object.values(this.state.inventory.keyItems).reduce((sum, amount) => sum + amount, 0)}</b> quest records</span></div><div class="jrpg-inventory-columns"><section><h3>Expedition battle supplies</h3>${itemRows}</section><section><h3>Expedition equipment</h3>${equipmentRows}</section></div><h3>Shared crafting and trade materials</h3><p class="jrpg-shared-inventory-note">Current shared stock available for crafting and trading at Basecamp.</p><div class="jrpg-discipline-grid"><section class="jrpg-inventory-discipline">${sharedMaterials || '<p>No shared materials in storage.</p>'}</section></div><h3>Expedition discoveries</h3><p class="jrpg-shared-inventory-note">Historic route discoveries, not additional spendable stock.</p><div class="jrpg-discipline-grid">${disciplineRows}</div>`;
+
   }
 
   settingsPanelTemplate() {
@@ -1017,24 +1037,21 @@ export class MeridianGroveGame {
     const element = this.byId('jrpgSaveStatus');
     if (!element) return;
     if (reason === 'save-error') element.textContent = 'Save unavailable';
-    else element.textContent = `Saved ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    else {
+      const authority = globalThis.BaselineGameStorage;
+      element.textContent = authority?.getStatus?.() === 'conflict' ? 'Save conflict'
+        : !authority?.canSave?.() ? 'Temporary session'
+        : authority?.getUnsavedCount?.() > 0 ? 'Save queued' : 'Account progress';
+    }
   }
 
   pollGamepad(time) {
-    if (!navigator.getGamepads || time < this.gamepadLockUntil || this.modal || this.state.battle) return;
+    if (!this.controllerEnabled || !navigator.getGamepads || time < this.gamepadLockUntil || this.modal || this.state.battle) return;
     const gamepad = Array.from(navigator.getGamepads()).find(Boolean);
-    if (!gamepad) return;
-    const axisX = gamepad.axes[0] || 0;
-    const axisY = gamepad.axes[1] || 0;
-    const left = gamepad.buttons[14]?.pressed || axisX < -0.55;
-    const right = gamepad.buttons[15]?.pressed || axisX > 0.55;
-    const up = gamepad.buttons[12]?.pressed || axisY < -0.55;
-    const down = gamepad.buttons[13]?.pressed || axisY > 0.55;
-    if (left || right || up || down) {
-      this.gamepadLockUntil = time + 165;
-      if (Math.abs(axisX) > Math.abs(axisY)) this.tryMove(left ? -1 : 1, 0);
-      else if (up || down) this.tryMove(0, up ? -1 : 1);
-    }
+    const direction = explorationDirection(gamepad);
+    if (!direction) return;
+    this.gamepadLockUntil = time + 165;
+    this.tryMove(...direction);
   }
 
   byId(id) { return this.root.querySelector(`#${id}`); }
@@ -1046,3 +1063,4 @@ export function mountMeridianGrove(options) {
   game.mount();
   return game;
 }
+
