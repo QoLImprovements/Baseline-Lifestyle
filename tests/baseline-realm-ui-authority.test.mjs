@@ -22,9 +22,9 @@ test('Recreation CSS does not own Realm presentation',()=>{
 });
 
 test('canonical mobile layout loads last and is the sole mobile viewport geometry owner',()=>{
-  const shellIndex=html.indexOf('realm-shell.css?v=REALM_CANONICAL_COMPLETE_20261018_1');
-  const basecampIndex=html.indexOf('basecamp.css?v=REALM_CANONICAL_COMPLETE_20261018_1');
-  const ninjaIndex=html.indexOf('ninja-training.css?v=REALM_CANONICAL_COMPLETE_20261018_1');
+  const shellIndex=html.indexOf('realm-shell.css?v=REALM_BASECAMP_FUNCTIONAL_20261018_2');
+  const basecampIndex=html.indexOf('basecamp.css?v=REALM_BASECAMP_FUNCTIONAL_20261018_2');
+  const ninjaIndex=html.indexOf('ninja-training.css?v=REALM_DISABLED_CONTROL_20261026_1');
   const mobileIndex=html.indexOf('realm-mobile.css?v=REALM_CANONICAL_COMPLETE_20261018_1');
   assert.ok(shellIndex>=0&&basecampIndex>shellIndex&&ninjaIndex>basecampIndex&&mobileIndex>ninjaIndex);
   assert.match(mobileCss,/only file allowed to own Realm mobile viewport geometry/);
@@ -66,7 +66,7 @@ test('Workshop and Cooking enter real room scenes rather than the management dra
   assert.match(html,/id="realmCampWorkshopBtn"[^>]*data-realm-view="workshop"[^>]*data-workshop-category="blacksmith"/);
   assert.match(html,/id="realmCampCookingBtn"[^>]*data-realm-view="workshop"[^>]*data-workshop-category="cooking"/);
   assert.doesNotMatch(html,/data-realm-open-tab="workshop"/);
-  assert.match(inputBindings,/realm:input:realm-view'[\s\S]*?category[\s\S]*?navigate\(detail\.view/);
+  assert.match(inputBindings,/realm:input:realm-view'[\s\S]*?navigate\(detail\.view, detail\.category \? \{ category:detail\.category \}/);
   assert.doesNotMatch(inputBindings,/detail\.tab === 'workshop'/);
   assert.match(workshopScene,/setView\('workshop'\)/);
   assert.doesNotMatch(workshopScene,/openDrawerTab/);
@@ -129,9 +129,9 @@ test('Basecamp service drawer and Workshop room sit above the active scene',()=>
 
 
 test('Realm loader reuses the one canonical module and waits for its initial scene',()=>{
-  assert.match(html,/realm-entry\.js\?v=REALM_DIRECT_WORKSHOP_ROUTE_20261019_1/);
-  assert.match(html,/baseline-recreation\.js\?v=REALM_DIRECT_WORKSHOP_ROUTE_20261019_1/);
-  assert.match(hubLoader,/const REALM_BUILD='REALM_DIRECT_WORKSHOP_ROUTE_20261019_1'/);
+  assert.match(html,/realm-entry\.js\?v=REALM_PHASE1_20261219_1/);
+  assert.match(html,/baseline-recreation\.js\?v=REALM_PHASE1_20261219_1/);
+  assert.match(hubLoader,/const REALM_BUILD='REALM_PHASE1_20261219_1'/);
   assert.match(hubLoader,/const existing=window\.BaselineRealmHost;[\s\S]*?if\(real\(existing\)\) return existing;/);
   assert.match(hubLoader,/whenSceneReady/);
   assert.doesNotMatch(hubLoader,/ninja-training-final-authority\.css|REALM_CSS/);
@@ -144,5 +144,5 @@ test('Realm loader reuses the one canonical module and waits for its initial sce
 test('management-tab controls no longer double as Workshop scene navigation',()=>{
   assert.doesNotMatch(hubLoader,/if\(tab==='workshop'\)/);
   assert.match(hubLoader,/if\(control\.hasAttribute\('data-realm-view'\)\)[\s\S]*?data-workshop-category[\s\S]*?sceneRouter\.navigate\(scene,category\?\{category\}:undefined\)/);
-  assert.match(realmEntry,/realm-input-bindings\.js\?v=REALM_DIRECT_WORKSHOP_ROUTE_20261019_1/);
+  assert.match(realmEntry,/realm-input-bindings\.js\?v=REALM_INPUT_ROUTING_FIX_20261117_1/);
 });

@@ -14,8 +14,9 @@ test('the Recreation yields to the canonical Realm presentation block',async()=>
   const alignmentIndex=hub.indexOf('data-baseline-gradient-alignment="true"');
   const shellIndex=hub.indexOf('data-realm-shell="true"');
   const mobileIndex=hub.indexOf('data-realm-mobile="true"');
-  assert.ok(themeIndex>=0&&alignmentIndex>themeIndex&&shellIndex>alignmentIndex&&mobileIndex>shellIndex);
-  assert.match(hub,/realm-entry\.js\?v=REALM_CANONICAL_COMPLETE_20261018_1/);
+  assert.ok(themeIndex>=0&&shellIndex>themeIndex&&mobileIndex>shellIndex&&alignmentIndex>themeIndex);
+  assert.ok(alignmentIndex<hub.indexOf('</head>'),'shared gradient must be present before first paint');
+  assert.match(hub,/realm-entry\.js\?v=REALM_PHASE1_20261219_1/);
 });
 
 test('Basecamp is static canonical markup rather than runtime reconstruction',async()=>{
@@ -26,14 +27,16 @@ test('Basecamp is static canonical markup rather than runtime reconstruction',as
     read(`${realm}/basecamp/css/basecamp.css`),
     read(`${realm}/shared/css/realm-shell.css`)
   ]);
-  assert.match(entry,/sceneRouter\.navigate\('basecamp',\s*\{ initial: true \}\)/);
+  assert.match(entry,/const initialScene = realmSceneFromLocation\(\)/);
+  assert.match(entry,/sceneRouter\.navigate\(initialScene, \{ initial: true, historyMode:'replace' \}\)/);
+  assert.match(entry,/if \(!realmGameRouteActive\(\)\) return 'basecamp'/);
   assert.match(runtime,/let realmView = 'basecamp'/);
   for(const id of ['realmCampNinjaBtn','realmCampExplorationBtn','realmCampWorkshopBtn','realmCampCalorieEscapeBtn','realmCampTacticalBtn','realmCampStorageBtn','realmCampMerchantBtn','realmCampRestBtn','realmCampCookingBtn','realmCampPartyBtn']){
     assert.match(hub,new RegExp(`id="${id}"`),id);
   }
   assert.doesNotMatch(entry,/realm-stage-1-shell\.js/);
   assert.doesNotMatch(entry,/ensureBasecampLandmarks|innerHTML=BASECAMP_LANDMARKS/);
-  assert.match(basecamp,/\.realm-location-caption\{[\s\S]*?opacity:0!important;[\s\S]*?visibility:hidden!important/);
+  assert.match(basecamp,/\.realm-location-caption\{[\s\S]*?opacity:1!important;[\s\S]*?visibility:visible!important/);
   assert.doesNotMatch(shell,/\.realm-location-button/);
 });
 
@@ -72,6 +75,6 @@ test('Realm audio stops outside the game and Ninja cooldown remains readable',as
   assert.match(audio,/pauseAll\(\)[\s\S]*?resumeAll\(\)/);
   assert.match(runtime,/--cooldown-progress/);
   assert.match(ninja,/classList\.add\('is-entering'\)/);
-  assert.match(ninjaCss,/#ninjaShurikenBtn:disabled\{[\s\S]*?opacity:1!important/);
+  assert.match(ninjaCss,/#ninjaShurikenBtn:disabled\{[\s\S]*?opacity:\.28!important/);
   assert.match(ninjaCss,/inset:0 0 0 var\(--cooldown-progress,0%\)!important/);
 });

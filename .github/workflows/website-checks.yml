@@ -66,7 +66,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 1
 
-  validate:
+  core_validate:
+    name: Core structure, authority and runtime checks
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -127,10 +128,6 @@ jobs:
         if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: npx playwright test tests/diet-log-demand-loading.spec.js --workers=1 --reporter=line
 
-      - name: Run Recreation coherence browser regression
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
-        run: npx playwright test tests/stability-release-smoke.spec.js --grep "Recreation restores account progress and keeps a game playable" --workers=1 --reporter=line
-
       - name: Verify mobile Recreation Pairs and Jigsaw layouts
         if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: npx playwright test tests/recreation-mobile-coherence.spec.js --reporter=line
@@ -142,10 +139,6 @@ jobs:
       - name: Run Baseline Realm stage-one browser checks
         if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: npm run test:realm-stage1
-
-      - name: Run Baseline Realm integration browser checks
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
-        run: npm run test:realm-integration
 
       - name: Run Badminton Session score authorization browser test
         if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
@@ -177,39 +170,9 @@ jobs:
             tests/site-structure-integrity.test.mjs \
             tests/live-stability-contract.test.mjs
 
-      - name: Run Phase 3 second-half browser regression verification
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
-        run: |
-          npx playwright test \
-            tests/baseline-fitness-voice.spec.js \
-            tests/fitness-saved-plan-reload-browser.spec.js \
-            tests/routine-system-browser.spec.js \
-            tests/skincare-recipe-runtime.spec.js \
-            tests/stability-release-smoke.spec.js \
-            tests/navigation-state-browser.spec.js \
-            tests/massage-routines-browser.spec.js \
-            --reporter=line
-
       - name: Run Phase 3 migration and cutover PHP verification
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: npm run test:migration-exporter
-
-      - name: Run finite stability, release and routine interaction smoke tests
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_NAME: playwright-results.json
-        run: npx playwright test tests/stability-release-smoke.spec.js tests/routine-system-browser.spec.js tests/fitness-saved-plan-reload-browser.spec.js tests/skincare-testing-recipes-browser.spec.js tests/universal-recipe-template.spec.js --reporter=line,json
-
-      - name: Preserve browser failure report
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: browser-failure-report
-          path: |
-            playwright-results.json
-            test-results
-          if-no-files-found: ignore
-          retention-days: 7
 
       - name: Run Badminton Recreation browser smoke
         if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
@@ -233,6 +196,14 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: npm run test:saved-data-php
 
+      - name: Preserve core browser failure report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: core-browser-failure
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
 
   discovered_unit_contracts:
     name: All discovered Node unit contracts
@@ -260,3 +231,65 @@ jobs:
           path: unit-all-output.txt
           if-no-files-found: ignore
           retention-days: 7
+
+  browser_regressions:
+    name: Browser regression (${{ matrix.group }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: recipe
+            files: tests/skincare-recipe-runtime.spec.js tests/skincare-testing-recipes-browser.spec.js tests/universal-recipe-template.spec.js
+          - group: routine
+            files: tests/baseline-fitness-voice.spec.js tests/fitness-saved-plan-reload-browser.spec.js tests/routine-system-browser.spec.js tests/massage-routines-browser.spec.js
+          - group: navigation
+            files: tests/navigation-state-browser.spec.js tests/stability-release-smoke.spec.js
+          - group: realm
+            files: tests/baseline-realm-integration.spec.js tests/baseline-recreation-startup-resilience.spec.js tests/baseline-recreation-independent-core.spec.js tests/baseline-recreation-core-controls.spec.js
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify ${{ matrix.group }} regressions
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: playwright-results.json
+        run: npx playwright test ${{ matrix.files }} --workers=2 --reporter=line,json
+      - name: Preserve browser failure report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-failure-${{ matrix.group }}
+          path: |
+            playwright-results.json
+            test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Preserve the existing required check as an aggregate release gate. Splitting
+  # independent browser suites reduces repeated runs without masking any failure.
+  validate:
+    runs-on: ubuntu-24.04
+    needs: [core_validate, discovered_unit_contracts, browser_regressions, recipe_first_paint, massage_visual_coherence]
+    if: ${{ always() }}
+    steps:
+      - name: Verify all website validation jobs passed
+        env:
+          CORE: ${{ needs.core_validate.result }}
+          UNIT: ${{ needs.discovered_unit_contracts.result }}
+          BROWSER: ${{ needs.browser_regressions.result }}
+          FIRST_PAINT: ${{ needs.recipe_first_paint.result }}
+          MASSAGE: ${{ needs.massage_visual_coherence.result }}
+        run: |
+          for result in "$CORE" "$UNIT" "$BROWSER" "$FIRST_PAINT" "$MASSAGE"; do
+            test "$result" = success || exit 1
+          done

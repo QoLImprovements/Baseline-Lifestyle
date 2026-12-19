@@ -1,5 +1,5 @@
 /**
- * One content-derived cache key for the shared assets with cross-page consumers.
+ * One content-derived cache key for the managed static assets.
  * The HTML stays static and deployable without Node. Run --write after editing
  * a managed asset; CI uses --check and never edits files.
  */
@@ -16,7 +16,13 @@ export const managedAssets = Object.freeze([
   '/sitewide/css/baseline-gradient-alignment.css',
   '/sitewide/js/baseline-shared.js',
   '/sitewide/js/baseline-ingredient-profiles.js',
-  '/sitewide/js/baseline-recipe-overview.js'
+  '/sitewide/js/baseline-recipe-overview.js',
+  '/systems/baseline-fitness/css/baseline-fitness.css',
+  '/systems/baseline-fitness/css/fitness-routine-workspace.css',
+  '/systems/baseline-fitness/js/baseline-fitness-app.js',
+  '/systems/baseline-fitness/js/fitness-routine-workspace-v2.js',
+  '/systems/baseline-recreation/js/baseline-recreation-core.js',
+  '/systems/baseline-recreation/puzzles/shared/js/puzzles-library.js'
 ]);
 
 export function versionedAssetUrl(asset, root = repoRoot) {

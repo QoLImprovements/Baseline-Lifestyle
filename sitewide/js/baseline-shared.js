@@ -6114,7 +6114,11 @@ function buildControls(recipeEl){
       notes=notes.filter(note=>note!=='very finely powdered');
       addNote('very finely powdered');
     }
-    if(/^lemon juice$/i.test(name) && /^lemon$/i.test(original.name)) name='Lemon';
+    // One library record describes the whole fruit, juice and zest. The
+    // recipe's measured form is authoritative: 2 tbsp of juice is not a
+    // whole lemon, and the method tag must preserve that distinction.
+    if(/^lemon(?: juice)?$/i.test(name) && /^lemon juice$/i.test(original.name)) name='Lemon Juice';
+    else if(/^lemon juice$/i.test(name) && /^lemon$/i.test(original.name)) name='Lemon';
     if(/^potato$/i.test(name) && /\bMaris Piper\s*$/i.test(before)){
       before=before.replace(/Maris Piper\s*$/i,'');
       name='Maris Piper Potato';

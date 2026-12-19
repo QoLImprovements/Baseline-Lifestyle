@@ -600,7 +600,7 @@ if($accessUntil <= time()){
   <script defer src="/sitewide/js/baseline-api.js?v=SITEWIDE_API_JS_20261021_1"></script>
   <script defer src="/sitewide/js/baseline-store.js?v=SITEWIDE_STORE_BOUNDARY_20260802_1"></script>
   <script defer src="/sitewide/js/baseline-auth.js?v=SITEWIDE_AUTH_JS_20261021_1"></script>
-  <script defer src="/sitewide/js/baseline-shared.js?v=sha256-2a6e5b4f2bb0bc13"></script>
+  <script defer src="/sitewide/js/baseline-shared.js?v=sha256-72f0c7cfa6d6507c"></script>
   <script defer src="/systems/charity-shop/js/charity-float.js?v=CHARITY_FLOAT_20260801_1"></script>
   <script defer src="/systems/charity-shop/js/charity-shop.js?v=CHARITY_FLOAT_COPY_20260801_2"></script>
 </body>

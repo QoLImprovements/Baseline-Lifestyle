@@ -181,11 +181,11 @@ test('mobile windowed page scrolls naturally and active procedure panel has no i
     const spacer=document.createElement('div');
     spacer.id='massage-scroll-regression-spacer';
     spacer.style.height='520px';
-    document.body.append(spacer);
+    document.querySelector('.bl-scroll').append(spacer);
   });
-  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollHeight)).toBeGreaterThan(844);
-  await page.evaluate(()=>scrollTo(0,350));
-  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(100);
+  await expect.poll(()=>page.locator('.bl-scroll').evaluate(node=>node.scrollHeight-node.clientHeight)).toBeGreaterThan(100);
+  await page.locator('.bl-scroll').evaluate(node=>node.scrollTo(0,350));
+  await expect.poll(()=>page.locator('.bl-scroll').evaluate(node=>node.scrollTop)).toBeGreaterThan(100);
   await page.evaluate(()=>document.getElementById('massage-scroll-regression-spacer')?.remove());
 });
 

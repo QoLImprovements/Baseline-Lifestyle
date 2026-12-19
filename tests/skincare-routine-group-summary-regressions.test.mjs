@@ -44,9 +44,9 @@ test('expanded group settings stay compact', () => {
 test('Skincare Summary has one canonical selector with requested option order', () => {
   assert.match(coherence,/removeDuplicateSkinSummarySelectors/);
   assert.match(coherence,/if \(select===keep\) return/);
-  const groupsAt=coherence.indexOf('optgroup label="Routine Groups"');
-  const individualAt=coherence.indexOf('optgroup label="Individual Routine Steps"');
-  const catalogueAt=coherence.indexOf('optgroup label="All Routine Steps Not In My Routine"');
+  const groupsAt=coherence.indexOf('optgroup label="My Routine — Routine Groups"');
+  const individualAt=coherence.indexOf('optgroup label="My Routine — Routine Steps"');
+  const catalogueAt=coherence.indexOf('\${libraryOptions}',individualAt);
   assert.ok(groupsAt>=0 && individualAt>groupsAt && catalogueAt>individualAt);
 });
 
@@ -58,9 +58,11 @@ test('Skincare Summary group filtering uses stable group IDs and hidden groups a
   assert.match(css,/\.routine-summary-group\[hidden\]\{display:none!important\}/);
 });
 
-test('Skincare Summary catalogue excludes owned actions', () => {
-  assert.match(coherence,/!ownedActionIds\.has\(String\(action\.id\)\)/);
-  assert.match(coherence,/Not in My Routine/);
+test('Skincare Summary offers the full catalogue independently of selected steps', () => {
+  assert.match(coherence,/actions:actions\.slice\(\).sort/);
+  assert.match(coherence,/Routine Library — \$/);
+  assert.match(coherence,/value="catalogue:\$\{esc\(action.id\)\}/);
+  assert.doesNotMatch(coherence,/!ownedActionIds\.has/);
 });
 
 test('catalogue Summary preview is stable and ignored by the shared mutation observer', () => {

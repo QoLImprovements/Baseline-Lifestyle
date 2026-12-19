@@ -12,7 +12,7 @@ const ordinary = [
 ];
 const promoted = [
   { id:'r8', slug:'calming-shave-gel', title:'Calming Shave Gel', oldSlug:'testing-shaving-gel' },
-  { id:'r9', slug:'tooth-polishing-powder', title:'Tooth Polishing Powder', oldSlug:'testing-natural-tooth-brightening-powder' },
+  { id:'r9', slug:'tooth-polishing-powder', title:'Tooth Polishing Powder (Testing)', oldSlug:'testing-natural-tooth-brightening-powder' },
   { id:'r10', slug:'microcurrent-glide-gel', title:'Microcurrent Glide Gel', oldSlug:'testing-microcurrent-conductive-gel' },
   { id:'r12', slug:'comfort-barrier-balm', title:'Comfort Barrier Balm', oldSlug:'testing-lip-balm' }
 ];
@@ -55,7 +55,8 @@ for (const recipe of [...ordinary, ...promoted, ...testing]) {
 }
 
 test('every Skincare Guidance subtab exposes separate Usage and Storage sections', async ({ page }) => {
-  for (const recipe of [...ordinary, ...promoted]) {
+  const withNotes=new Set(['protective-touch-balm','clarity-face-mask','tooth-polishing-powder','microcurrent-glide-gel','comfort-barrier-balm']);
+  for (const recipe of [...ordinary, ...promoted, ...testing]) {
     await page.goto(`/baseline-natural-skincare/recipes/${recipe.slug}`);
     const card = page.locator(`#${recipe.id}`);
 
@@ -63,7 +64,8 @@ test('every Skincare Guidance subtab exposes separate Usage and Storage sections
     await expect(card.locator('[data-recipe-subtab="guidance"]')).toHaveAttribute('aria-selected','true');
 
     const visibleHeadings = card.locator('h4[data-recipe-view-group="guidance"]:visible');
-    await expect(visibleHeadings).toHaveText(['Usage','Storage','Notes']);
+    await expect(visibleHeadings).toHaveText(withNotes.has(recipe.slug)?['Usage','Storage','Notes']:['Usage','Storage']);
+    if(withNotes.has(recipe.slug)) await expect(card.locator('h4[data-recipe-view-group="guidance"]',{hasText:/^Notes$/}).locator('+ ul > li, + ol > li').first()).toBeVisible();
     await expect(card.locator('[data-recipe-view-group="standard"]:visible')).toHaveCount(0);
     await expect(card.locator('.recipe-details-intro:visible')).toHaveCount(0);
 

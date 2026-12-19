@@ -491,7 +491,13 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
         btn.setAttribute('aria-label', keypadButtonLabel(open));
         btn.title = keypadButtonLabel(open) + ' — ' + SITEWIDE_KEYBOARD_HOTKEY_LABEL;
         btn.classList.add('game-shell-action','game-shell-action--icon','game-shell-action--keyboard');
-        btn.innerHTML = keyboardIconMarkup(open);
+        // The Games subtree observer calls this synchronisation after DOM
+        // changes. Replacing an unchanged SVG here schedules another pass
+        // indefinitely, even when a different game is being played.
+        const icon = btn.querySelector('svg.game-shell-action__svg');
+        const label = btn.querySelector('.sr-only');
+        if(!icon || !label) btn.innerHTML = keyboardIconMarkup(open);
+        else if(label.textContent !== keypadButtonLabel(open)) label.textContent = keypadButtonLabel(open);
         setHotkeyCaption(btn, SITEWIDE_KEYBOARD_HOTKEY_LABEL);
       });
       qsa('.mobile-game-keypad[data-keypad="' + gameId + '"]').forEach(function(keypad){

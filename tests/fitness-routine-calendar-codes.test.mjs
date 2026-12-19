@@ -1,3 +1,4 @@
+import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -66,18 +67,19 @@ test('calendar compositor includes only done Calisthenics sessions and detailed 
 
 test('Routine Log Open Plan delegates to canonical selected-plan continuity',async()=>{
   const source=await readFile(new URL('systems/baseline-fitness/js/fitness-multiple-plans.js',root),'utf8');
-  assert.match(source,/BASELINE_fitnessPlanSelectionContinuity\?\.openSelectedPlan/);
-  assert.match(source,/\/baseline-fitness\/my-routine\/plan/);
-  assert.match(source,/REVEAL_KEY/);
+  const log=await readFile(new URL('systems/baseline-fitness/js/fitness-routine-log-v1.js',root),'utf8');
+  const structure=await readFile(new URL('systems/baseline-fitness/js/fitness-routine-structure-v4.js',root),'utf8');
+  assert.match(log,/BASELINE_fitnessPlans\?\.openPlan\?\.\(Number\(open.dataset.fitnessLogOpenPlan/);
+  assert.match(source,/async function openPlan\(planId\)[\s\S]*?await setSelectedPlanId\(id\)[\s\S]*?if\(owner!=='guest'&&!saved\)return;[\s\S]*?activateTopView\?\.\('plan',true\)[\s\S]*?await global.BASELINE_fitnessWorkout\?\.reloadSelectedPlan/);
+  assert.match(structure,/\/baseline-fitness\/my-routine/);
 });
 
 test('the routine code owner loads before groups and the calendar compositor',async()=>{
-  const loader=await readFile(new URL('systems/baseline-fitness/js/fitness-routine-workspace.js',root),'utf8');
   const page=await readFile(new URL('systems/baseline-fitness/baseline-fitness.html',root),'utf8');
-  const codesIndex=loader.indexOf('fitness-routine-codes-v1.js');
-  const groupsIndex=loader.indexOf('fitness-routine-groups-v2.js');
-  const calendarIndex=loader.indexOf('baseline-routine-coherence-v12.js');
+  const codesIndex=page.indexOf('fitness-routine-codes-v1.js');
+  const groupsIndex=page.indexOf('fitness-routine-groups-v2.js');
+  const calendarIndex=page.indexOf('baseline-routine-coherence-v12.js');
   assert.ok(codesIndex>=0 && groupsIndex>codesIndex && calendarIndex>groupsIndex);
   assert.match(page,/fitness-routine-codes-v1\.js\?v=BASELINE_FITNESS_ROUTINE_CODES_20260821_1/);
-  assert.match(page,/fitness-routine-workspace\.css\?v=SAVED_DATA_REVISION_CLIENT_20260823_1/);
+  assert.ok(page.includes(versionedAssetUrl('/systems/baseline-fitness/css/fitness-routine-workspace.css')));
 });

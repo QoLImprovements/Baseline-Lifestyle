@@ -23,15 +23,16 @@ const calorieCss=read('systems/baseline-recreation/games/baseline-realm/calorie-
 
 test('Realm remains optional and Darts is a first-class module',()=>{
   assert.match(bootstrap,/games-server-storage-ui\.js/);
-  assert.match(bootstrap,/baseline-recreation-v14\.js/);
+  assert.match(bootstrap,/baseline-recreation-loader\.js/);
+  assert.match(html,/baseline-recreation-core\.js\?v=/);
   assert.match(optional,/DartsFocusedLoader/);
   assert.match(optional,/data-select-game="ninja"/);
   assert.match(guard,/canPlay:\(\)=>true/);
 });
 
 test('Realm has one canonical shared shell, one Ninja stylesheet and one mobile geometry owner',()=>{
-  assert.match(html,/realm-shell\.css\?v=REALM_CANONICAL_COMPLETE_20261018_1/);
-  assert.match(html,/ninja-training\.css\?v=REALM_CANONICAL_COMPLETE_20261018_1/);
+  assert.match(html,/realm-shell\.css\?v=REALM_BASECAMP_FUNCTIONAL_20261018_2/);
+  assert.match(html,/ninja-training\.css\?v=REALM_DISABLED_CONTROL_20261026_1/);
   assert.match(html,/realm-mobile\.css\?v=REALM_CANONICAL_COMPLETE_20261018_1/);
   assert.equal((html.match(/ninja-training\.css\?/g)||[]).length,1);
   assert.doesNotMatch(html,/realm-stage-1-shell\.css|realm-wood-authority\.css|realm-stage-1-mobile\.css|realm-integration\.css|ninja-training-rebuild\.css|ninja-training-final-authority\.css|baseline-realm-stability-fix\.css/);
@@ -57,9 +58,9 @@ test('patch-era and dormant Realm authorities are removed from the repository',(
 test('shared shell does not repaint destination-specific presentation',()=>{
   assert.doesNotMatch(shellCss,/\.jrpg-|\.tactical-|\.ce-|\.ninja-forest-layer|\.ninja-runtime-sprite|\.basecamp-service/);
   assert.match(explorationCss,/Realm cabin theming for Exploration is owned here/);
-  assert.match(tacticalCss,/Realm cabin theming for Tactical Operations is owned here/);
-  assert.match(calorieCss,/Realm cabin theming for Calorie Escape is owned here/);
-  assert.match(ninjaCss,/One destination stylesheet owns scenery, actors, combat presentation/);
+  assert.match(tacticalCss,/Tactical Operations owns its mounted scene surface/);
+  assert.match(calorieCss,/This file owns the complete game UI/);
+  assert.match(ninjaCss,/Owns only Ninja scenery, actors, combat feedback and training controls/);
 });
 
 test('optional Realm scenes remain lazy and isolated',()=>{

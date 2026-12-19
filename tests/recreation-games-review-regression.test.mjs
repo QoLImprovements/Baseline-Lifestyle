@@ -1,3 +1,4 @@
+import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -139,7 +140,7 @@ test('Auto-next has one registered terminal-state authority across all supported
   assert.match(colourSort,/autoNextApi\(\)\?\.complete\?\.\(APP\)/);
   assert.match(crossnumber,/autoNextTerminal=true;[\s\S]*?autoNextApi\(\)\?\.complete\?\.\(APP\)/);
   assert.match(crossnumber,/autoNextApi\(\)\?\.register\?\.\([\s\S]*?function\(\)\{return autoNextTerminal;\}/);
-  assert.match(html,/baseline-recreation-core\.js\?v=PAIRS_CLEAN_RECALL_20261218_1/);
+  assert.ok(html.includes(versionedAssetUrl('/systems/baseline-recreation/js/baseline-recreation-core.js')));
   assert.match(html,/games-profile-rules\.js\?v=RECREATION_COHERENCE_20261114_1/);
   assert.match(html,/block-grid\.js\?v=RECREATION_REPAIR_20261217_1/);
   assert.match(html,/colour-sort\.js\?v=RECREATION_REPAIR_20261217_1/);

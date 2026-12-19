@@ -519,6 +519,9 @@ test('shared ingredient labels keep the canonical linked name and move condition
   assert.deepEqual(format('Oats (Jumbo, Gluten-Free)','Oats (Jumbo, Gluten-Free)'),{name:'Oats',descriptor:' (jumbo, gluten-free)',before:'',after:''});
   assert.deepEqual(format('Oats (Porridge, Gluten-Free)','Oats (Porridge, Gluten-Free)'),{name:'Oats',descriptor:' (porridge, gluten-free)',before:'',after:''});
   assert.deepEqual(format('Apple','apples','2 ', ', chopped (with peel)'),{name:'Apple',descriptor:' (chopped, with peel)',before:'2 ',after:''});
+  assert.deepEqual(format('Lemon','Lemon Juice','2 tbsp '),{name:'Lemon Juice',descriptor:'',before:'2 tbsp ',after:''});
+  assert.deepEqual(format('Lemon','lemon juice','13 g '),{name:'Lemon Juice',descriptor:'',before:'13 g ',after:''});
+  assert.deepEqual(format('Lemon Juice','Lemon','½ '),{name:'Lemon',descriptor:'',before:'½ ',after:''});
   assert.deepEqual(format('Sea Salt','Sea Salt','',', to taste if needed'),{name:'Sea Salt',descriptor:' (to taste if needed)',before:'',after:''});
   assert.deepEqual(format('Cashews','Cashews','70 g ',' (weighed before soaking) or 2½ tbsp '),{name:'Cashews',descriptor:' (weighed before soaking)',before:'70 g ',after:' or 2½ tbsp '});
   assert.deepEqual(format('Shea Butter (Unrefined)','Shea Butter (Unrefined)','420 g ',' (softened)'),{name:'Shea Butter',descriptor:' (unrefined, softened)',before:'420 g ',after:''});

@@ -1,3 +1,4 @@
+import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -14,5 +15,5 @@ test('completion-date neighbours align to the date input rather than the labelle
 });
 
 test('the completion-date alignment stylesheet is served with a fresh cache key',()=>{
-  assert.match(page,/baseline-fitness\.css\?v=BASELINE_FITNESS_COMPLETION_DATE_ALIGNMENT_20260821_1/);
+  assert.ok(page.includes(versionedAssetUrl('/systems/baseline-fitness/css/baseline-fitness.css')));
 });
