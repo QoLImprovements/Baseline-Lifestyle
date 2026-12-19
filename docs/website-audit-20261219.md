@@ -195,3 +195,15 @@ Previous draft head `4033fbff`, GitHub run [50473017191](https://github.com/QoLI
 - The browser release checks previously duplicated multiple files in two sequential steps; four independent groups now report separately. The existing final `validate` job is a strict aggregate that fails if any required group or first-paint/visual job fails. No test group is omitted or made optional.
 
 Local targeted Node verification: **113 tests passed, 0 failed** (remaining Realm/routine/Fitness tests, shared asset versions and Recreation regressions). JavaScript syntax checked for changed browser specs and runtimes. A partial checkout cannot prove all repository checks; GitHub CI must validate these changes on the actual branch. The historical 90-second Jigsaw and Block Grid timeouts need browser confirmation after the observer fixes, not a claim of resolution based on source inspection. No production deployment or account changes.
+
+### Verification after the corrective commit
+
+Commit `70599628`, Website checks run [50510889290](https://github.com/QoLImprovements/Baseline-Lifestyle/actions/runs/50510889290):
+
+- Complete recipe/ingredient first paint: 10 passed.
+- Massage and sitewide visual coherence: 14 passed.
+- Browser regression — recipe: 83 passed; navigation and release smoke: 41 passed; routine: 26 passed; Realm: 26 passed. All six job groups passed (200 browser cases in total). The previous Jigsaw and Block Grid timeouts and the lemon-juice method failure did not recur.
+- The complete Node suite reached 1,131 passes of 1,132. Its sole failure was a Fitness plan-selection test requiring historical version keys for the newly managed assets. That test now verifies their actual content-derived URLs and retains the legacy-key assertions for the other owners; all 20 tests in that file pass locally.
+- Single authority audit, Core Games coherence, My Routine coherence, targeted Realm/recipe smoke, and Games save/refresh reliability also passed at that commit.
+
+Final combined local targeted run before the one-test follow-up was 235/235. The follow-up changes only that test and audit evidence. A new branch run is necessary to certify the aggregate release gate; no merge or production verification has been performed.
