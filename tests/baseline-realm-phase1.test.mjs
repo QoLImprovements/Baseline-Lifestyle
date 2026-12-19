@@ -157,3 +157,25 @@ test('D-pad left and right work even while the analogue axes are centred', async
   assert.deepEqual(explorationDirection(pad(-1,[0.8,0])),[1,0]);
   assert.equal(explorationDirection(pad(-1,[0.1,0.1])),null);
 });
+
+test('starting or abandoning a route retains character growth, supplies and equipment', () => {
+  const previous=grove.createInitialState(100);
+  grove.applyExperience(previous.party[0],150);
+  previous.inventory.items['field-tonic']=1;
+  previous.inventory.equipment['sunsteel-edge']=1;
+  previous.inventory.coins=123;
+  previous.totalBattles=7;
+  previous.totalSteps=91;
+  previous.stageIndex=2;
+  previous.zoneComplete=true;
+  const next=grove.restartRoute(previous,101);
+  assert.deepEqual(next.inventory,previous.inventory);
+  assert.equal(next.party[0].level,previous.party[0].level);
+  assert.equal(next.party[0].xp,previous.party[0].xp);
+  assert.equal(next.totalBattles,7);
+  assert.equal(next.totalSteps,91);
+  assert.equal(next.stageIndex,0);
+  assert.equal(next.zoneComplete,false);
+  assert.equal(next.battle,null);
+  assert.equal(next.routeSeed,101);
+});
