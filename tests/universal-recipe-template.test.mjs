@@ -73,7 +73,7 @@ test('Skincare universal recipe chrome is authored once in canonical HTML', () =
   for (const {id,html} of blocks) {
     assert.equal((html.match(/data-static-recipe-controls="1"/g)||[]).length,1,id+' static controls');
     assert.equal((html.match(/class="recipe-meta-row/g)||[]).length,1,id+' metadata row');
-    assert.equal((html.match(/class="recipe-adjustments-row/g)||[]).length,1,id+' adjustments row');
+    assert.equal((html.match(/class="recipe-viewbar/g)||[]).length,1,id+' final viewbar');
     assert.equal((html.match(/class="recipe-subtabs/g)||[]).length,1,id+' tab set');
     assert.equal((html.match(/class="recipe-details-intro/g)||[]).length,1,id+' details block');
     assert.match(html,/data-recipe-view="standard"/);
@@ -277,10 +277,9 @@ test('Food and Skincare share one shell-first universal recipe architecture', ()
   assert.ok(
     htaccess.includes('RewriteRule ^baseline-natural-skincare/recipes/([^/]+)/?$ systems/baseline-natural-skincare/baseline-natural-skincare.html [L,QSA]')
   );
-  assert.match(shared, /async function hydrateFolderBackedRecipeCollection\(\)/);
-  assert.match(shared, /card\.classList\.add\('recipe-universal-template'\)/);
-  assert.match(shared, /await hydrateFolderBackedRecipeCollection\(\)/);
-  assert.match(shared, /Promise\.all\([\s\S]*BASELINE_FOOD_RECIPE_INDEX/);
+  assert.match(foodHtml,/GENERATED FOOD RECIPES START/);
+  assert.equal((foodHtml.match(/class="recipe card recipe-page recipe-universal-template"/g)||[]).length,foodRecipeBlocks().length);
+  assert.doesNotMatch(shared,/hydrateFolderBackedRecipe/);
   assert.doesNotMatch(shared, /ensureStandaloneSystemTabs|baseline-standalone-primary-tabs/);
   assert.doesNotMatch(css, /BASELINE-STANDALONE-SYSTEM-TABS-20261004/);
 });
@@ -333,11 +332,9 @@ test('structural recipe card class remains required by the universal enhancer', 
 
 
 test('recipe favourite star is one sitewide title-aligned rule', () => {
-  assert.match(shared, /getComputedStyle\(h3\)/);
-  assert.match(shared, /--recipe-title-font-size/);
-  assert.match(shared, /--recipe-title-line-height/);
-  assert.match(css, /font-size:var\(--recipe-title-font-size,1em\)/);
-  assert.match(css, /line-height:var\(--recipe-title-line-height,1\)/);
+  assert.doesNotMatch(shared,/getComputedStyle\(h3\)/);
+  assert.match(css,/\.recipe-title-row > \.fav-btn\{[^}]*font-size:28px;\s*line-height:1\.25;/);
+  for(const block of [...foodRecipeBlocks(),...skincareRecipeBlocks()]) assert.match(block.html,/class="fav-btn"[^>]*aria-busy="true"[^>]*disabled/);
   assert.match(css, /justify-content:space-between/);
   assert.match(css, /align-items:baseline/);
   assert.doesNotMatch(css, /data-app="skin"[^{}]*fav-btn[^{}]*font-size/);
@@ -345,13 +342,13 @@ test('recipe favourite star is one sitewide title-aligned rule', () => {
 });
 
 
-test('recipe favourite first paint is server-authoritative and signed-out stars stay interactive', () => {
+test('favourite pending state has static geometry and signed-out stars stay interactive after server response', () => {
   assert.match(foodHtml, /favourites\.php\?bootstrap=1&amp;app=food/);
   assert.match(skincareHtml, /favourites\.php\?bootstrap=1&amp;app=skincare/);
   assert.match(shared, /__BASELINE_RECIPE_FAVOURITES_BOOTSTRAP__/);
   assert.match(shared, /btn\.setAttribute\('data-tip','log in required to favorite this recipe\.'\)/);
   assert.match(shared, /btn\.classList\.add\('tip-show'\)/);
-  assert.match(shared, /btn\.disabled = false/);
+  assert.match(shared, /btn\.disabled = !favsReady/);
   assert.doesNotMatch(shared, /btn\.style\.visibility = favsReady \? '' : 'hidden'/);
   assert.doesNotMatch(shared, /btn\.disabled = !favsReady \|\| !authState\.authed/);
   const toggleStart = shared.indexOf('async function toggleFav(recipeId)');
@@ -381,7 +378,7 @@ test('all Food recipes use the authored universal shell before runtime enhanceme
     assert.match(html,/data-static-recipe-shell="1"/,name+' static shell');
     assert.equal((html.match(/data-static-recipe-controls="1"/g)||[]).length,1,name+' static controls');
     assert.equal((html.match(/class="recipe-meta-row/g)||[]).length,1,name+' metadata row');
-    assert.equal((html.match(/class="recipe-adjustments-row/g)||[]).length,1,name+' adjustments row');
+    assert.equal((html.match(/class="recipe-viewbar/g)||[]).length,1,name+' final viewbar');
     assert.equal((html.match(/class="recipe-subtabs/g)||[]).length,1,name+' tab set');
     assert.equal((html.match(/class="recipe-details-intro/g)||[]).length,1,name+' details block');
     assert.equal((html.match(/class="recipe-detail-block"/g)||[]).length,6,name+' six Details sections');

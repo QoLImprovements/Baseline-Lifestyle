@@ -2,8 +2,10 @@
   "name": "baseline-lifestyle-site",
   "private": true,
   "scripts": {
-    "assets:sync": "node tools/shared-asset-versions.mjs --write",
-    "assets:check": "node tools/shared-asset-versions.mjs --check",
+    "recipes:sync": "node tools/sync-recipe-content.mjs --write",
+    "recipes:check": "node tools/sync-recipe-content.mjs --check",
+    "assets:sync": "npm run recipes:sync && node tools/shared-asset-versions.mjs --write",
+    "assets:check": "npm run recipes:check && node tools/shared-asset-versions.mjs --check",
     "test:unit-all": "node --test tests/*.test.mjs systems/baseline-recreation/games/baseline-realm/ninja-training/tests/*.test.mjs",
     "test:stability-contracts": "npm run assets:check && node --test tests/shared-asset-versions.test.mjs tests/static-server-contract.test.mjs tests/diet-log-demand-loading.test.mjs",
     "test": "npm run test:structure && npm run test:auth-contract && npm run test:api-client && npm run test:store-client && npm run test:auth-client && npm run test:float && npm run test:recreation-theme && npm run test:charity-interface && npm run test:saved-data && npm run test:browser-storage",

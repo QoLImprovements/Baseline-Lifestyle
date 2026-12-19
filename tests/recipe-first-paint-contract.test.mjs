@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { generatedRecipeContent } from '../tools/sync-recipe-content.mjs';
+import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
+
+const read = path => fs.readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const foodPath='systems/baseline-food-approach/baseline-food-approach.html';
+const skinPath='systems/baseline-natural-skincare/baseline-natural-skincare.html';
+
+test('all published Food cards and exact recipe route selectors are built deterministically from their canonical records',()=>{
+  for(const [path,expected] of generatedRecipeContent()) assert.equal(read(path),expected,path+' (run npm run recipes:sync)');
+  const food=read(foodPath),skin=read(skinPath),css=read('sitewide/css/baseline-recipes.css');
+  const cards = html=>[...html.matchAll(/class="recipe card recipe-page recipe-universal-template"[^>]*data-recipe-slug="([^"]+)"[^>]*\bid="(r\d+)"/g)];
+  assert.equal(cards(food).length,15);
+  assert.equal(cards(skin).length,12);
+  for(const html of [food,skin]){
+    for(const [,slug] of cards(html)) assert.ok(css.includes('html[data-initial-recipe-slug="'+slug+'"] #recipes .recipe-page[data-recipe-slug="'+slug+'"]'),slug);
+    const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(match=>match[1]);
+    assert.equal(ids.length,new Set(ids).size,'duplicate published element ID');
+    assert.ok(html.includes(versionedAssetUrl('/sitewide/css/baseline-recipes.css')));
+    assert.ok(html.includes(versionedAssetUrl('/sitewide/css/baseline-gradient-alignment.css')));
+    assert.doesNotMatch(html.split('</head>')[0],/favourites\.php\?bootstrap/,'private account read cannot block document parsing');
+  }
+});
+
+test('Food Ingredient Library starts with all complete cards and filters, rather than a temporary index',()=>{
+  const food=read(foodPath);
+  assert.equal((food.match(/class="card food-ingredient-record"/g)||[]).length,50);
+  assert.equal((food.match(/class="ingredient-detail-section"/g)||[]).length,200);
+  assert.doesNotMatch(food,/ingredient-index-card|baseline-food-ingredient-library\.js/);
+  assert.equal((food.match(/data-food-recipe-ids="/g)||[]).length,50);
+  assert.match(food,/data-initial-food-ingredient-filter/);
+  const shared=read('sitewide/js/baseline-shared.js');
+  assert.doesNotMatch(shared,/hydrateFolderBackedRecipe|ensureGradientAlignmentStylesheet/);
+  assert.match(shared,/recipeToolsReady === '1'/);
+  assert.match(shared,/if\(!recipeSelectResizeBound\)/);
+});

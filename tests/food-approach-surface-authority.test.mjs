@@ -181,9 +181,9 @@ test('Food and Skincare use the same shell-first recipe system', () => {
     htaccess.includes('RewriteRule ^baseline-food-approach/recipes/([^/]+)/?$ systems/baseline-food-approach/baseline-food-approach.html [L,QSA]')
   );
   assert.match(foodHtml, /class="recipes" data-recipe-source-host="1"/);
-  assert.match(shared, /async function hydrateFolderBackedRecipeCollection\(\)/);
-  assert.match(shared, /Promise\.all\([\s\S]*BASELINE_FOOD_RECIPE_INDEX/);
-  assert.match(shared, /card\.classList\.add\('recipe-universal-template'\)/);
+  assert.match(foodHtml,/GENERATED FOOD RECIPES START/);
+  assert.equal((foodHtml.match(/class="recipe card recipe-page recipe-universal-template"/g)||[]).length,fs.readdirSync(recipeDir).filter(name=>name.endsWith('.html')).length);
+  assert.doesNotMatch(shared,/hydrateFolderBackedRecipe/);
   assert.doesNotMatch(shared, /standalone-recipe-card|ensureStandaloneSystemTabs|baseline-standalone-primary-tabs/);
 });
 
@@ -207,7 +207,9 @@ test('Food Diet Log persistence remains server-authoritative', () => {
 test('canonical Food ingredient files own detailed records', () => {
   const files = fs.readdirSync(ingredientDir).filter((entry) => entry.endsWith('.html'));
   assert.equal(files.length, 50);
-  assert.match(foodHtml, /class="lib ingredient-index"/);
+  assert.match(foodHtml,/GENERATED FOOD INGREDIENTS START/);
+  assert.equal((foodHtml.match(/class="card food-ingredient-record"/g)||[]).length,files.length);
+  assert.doesNotMatch(foodHtml,/ingredient-index-card/);
   assert.doesNotMatch(foodHtml, /<div class="card" id="ing-apple">/);
 
   for (const name of files) {
@@ -375,7 +377,7 @@ test('all recipes use one responsive method amount grid and shared renderer', ()
   assert.match(shared,/appendMethodAmountTag\(pill,entry,selectedMethodText\);/);
   assert.doesNotMatch(shared,/pill\.textContent=entry\.display/);
   assert.doesNotMatch(recipeCss,/body\[data-app="(?:food|skin)"\] \.recipe-universal-template \.method-amt/);
-  assert.match(foodHtml,/baseline-recipes\.css\?v=SITEWIDE_RECIPE_[A-Z0-9_]+/);
+  assert.ok(foodHtml.includes(versionedAssetUrl('/sitewide/css/baseline-recipes.css')));
   assert.ok(foodHtml.includes(versionedAssetUrl('/sitewide/js/baseline-shared.js')));
 });
 

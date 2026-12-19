@@ -1749,6 +1749,7 @@ function parseViewStateHash(hash){
       // controller is running, they must never keep a section or tab pinned.
       try{
         document.documentElement.removeAttribute('data-initial-section');
+        if(id !== 'ingredients') document.documentElement.removeAttribute('data-initial-food-ingredient-filter');
         if(id !== 'recipes'){
           document.documentElement.removeAttribute('data-initial-recipe-route');
           document.documentElement.removeAttribute('data-initial-recipe-pending');
@@ -1855,74 +1856,9 @@ function parseViewStateHash(hash){
   // ---------------------------
   // Recipes: open-one mode
   // ---------------------------
-  function foodRecipeRecordForToken(token){
-    try{
-      const value = String(token || '').trim().toLowerCase().replace(/^#/, '').replace(/^recipe=/i, '');
-      if(!value || !Array.isArray(window.BASELINE_FOOD_RECIPE_INDEX)) return null;
-      return window.BASELINE_FOOD_RECIPE_INDEX.find(recipe=>{
-        if(!recipe) return false;
-        return String(recipe.id || '').toLowerCase() === value
-          || String(recipe.slug || '').toLowerCase() === value;
-      }) || null;
-    }catch(_e){ return null; }
-  }
-
-  async function hydrateFolderBackedRecipeSource(token){
-    try{
-      if(routePageFileFromPath(location.pathname || '') !== 'baseline-food-approach.html') return null;
-      const record = foodRecipeRecordForToken(token);
-      if(!record || !record.slug) return null;
-
-      const slug = String(record.slug || '').trim().toLowerCase();
-      const recipesSection = q('#recipes');
-      const host = recipesSection ? q('.recipes', recipesSection) : null;
-      if(!recipesSection || !host) return null;
-
-      const existingById = record.id ? document.getElementById(String(record.id)) : null;
-      if(existingById && recipesSection.contains(existingById)) return existingById;
-      const existingBySlug = q('.recipe-page[data-recipe-slug="' + CSS.escape(slug) + '"]', host);
-      if(existingBySlug) return existingBySlug;
-
-      const sourceUrl = '/systems/baseline-food-approach/recipes/' + encodeURIComponent(slug) + '.html';
-      const response = await fetch(sourceUrl, {
-        method:'GET',
-        credentials:'same-origin',
-        cache:'no-store',
-        headers:{'Accept':'text/html'}
-      });
-      if(!response.ok) throw new Error('recipe_source_' + response.status);
-
-      const sourceHtml = await response.text();
-      const sourceDoc = new DOMParser().parseFromString(sourceHtml, 'text/html');
-      const sourceCard = sourceDoc.querySelector('.recipe-page[data-recipe-slug="' + CSS.escape(slug) + '"]');
-      if(!sourceCard) throw new Error('recipe_source_missing_card');
-
-      const card = document.importNode(sourceCard, true);
-      card.classList.remove('active', 'is-open');
-      card.classList.add('recipe-universal-template');
-      card.style.display = '';
-      host.appendChild(card);
-      return card;
-    }catch(error){
-      console.error('[Baseline recipe] Food recipe hydration failed:', error);
-      return null;
-    }
-  }
-
-  async function hydrateFolderBackedRecipeCollection(){
-    try{
-      if(routePageFileFromPath(location.pathname || '') !== 'baseline-food-approach.html') return [];
-      if(!Array.isArray(window.BASELINE_FOOD_RECIPE_INDEX)) return [];
-      const cards = await Promise.all(
-        window.BASELINE_FOOD_RECIPE_INDEX.map(recipe=>hydrateFolderBackedRecipeSource(recipe && (recipe.id || recipe.slug)))
-      );
-      return cards.filter(Boolean);
-    }catch(error){
-      console.error('[Baseline recipe] Food recipe collection hydration failed:', error);
-      return [];
-    }
-  }
-
+  // Recipe bodies are present in the initial document (Food's build projects
+  // its canonical records; Personal Care authors them in its parent). The
+  // shared router enhances existing cards; there is no recipe-fetch waterfall.
   function setupRecipeActionBars(){
     const recipesSection = q('#recipes');
     if(!recipesSection) return;
@@ -2116,16 +2052,7 @@ function parseViewStateHash(hash){
       id = recipeIdForToken(id);
       if(!id) return;
       let liveCard = document.getElementById(id);
-      if(!liveCard || !recipesSection.contains(liveCard)){
-        const token = (a.dataset && a.dataset.recipeId) ? a.dataset.recipeId : recipeTokenFromHref(href);
-        if(foodRecipeRecordForToken(token)){
-          e.preventDefault();
-          hydrateFolderBackedRecipeSource(token).then(card=>{
-            if(card) openRecipe(card.id);
-          });
-        }
-        return;
-      }
+      if(!liveCard || !recipesSection.contains(liveCard)) return;
       e.preventDefault();
       openRecipe(id);
     }, { capture:true });
@@ -2484,14 +2411,14 @@ function parseViewStateHash(hash){
     // Default: all (or restore from URL view-state hash)
     try{
       const hv = parseViewStateHash(location.hash || '');
-      if(hv && hv.kind === 'tab' && hv.tabId === 'ingredients' && hv.recipeFilter){
-        select.value = hv.recipeFilter;
-        applyFilter(hv.recipeFilter);
-      }else{
-        applyFilter('all');
-      }
+      const initialFoodFilter = isFood ? new URLSearchParams(location.search || '').get('filter') : '';
+      const filter = initialFoodFilter || (hv && hv.recipeFilter) || 'all';
+      select.value = recipeToIngredients.has(filter) ? filter : 'all';
+      applyFilter(select.value);
     }catch(_e){
       applyFilter('all');
+    }finally{
+      document.documentElement.removeAttribute('data-initial-food-ingredient-filter');
     }
 
     // Legacy hash-based ingredient clicks remain only for non-Skincare systems.
@@ -2663,6 +2590,7 @@ function parseViewStateHash(hash){
   // ---------------------------
   // Per-recipe multiplier + measurement conversions
   // ---------------------------
+  let recipeSelectResizeBound = false;
   function setupRecipeTools(opts){
     opts = opts || {};
     const onlyId = opts.onlyId || null;
@@ -5664,7 +5592,8 @@ function buildControls(recipeEl){
       let metaSummary = metaRow ? q('.recipe-meta-summary', metaRow) : null;
       let adjustmentsRow = q('.recipe-adjustments-row[data-static-recipe-shell="1"]', recipeEl);
       let tabs = q('.recipe-subtabs[data-static-recipe-shell="1"]', recipeEl);
-      const preauthored = !!(metaRow && metaSummary && adjustmentsRow && tabs);
+      let viewbar = q(':scope > .recipe-viewbar', recipeEl);
+      const preauthored = !!(metaRow && metaSummary && (viewbar || adjustmentsRow) && tabs);
 
       function addMeta(label, value, className){
         const item = document.createElement('span');
@@ -5741,7 +5670,6 @@ function buildControls(recipeEl){
 
       const adjustmentsBtn = recipeEl.__baselineAdjustmentsButton || q('.recipe-adjustments-toggle', recipeEl);
 
-      let viewbar = q(':scope > .recipe-viewbar', recipeEl);
       if(!viewbar){
         viewbar = document.createElement('div');
         viewbar.className = 'recipe-viewbar print-hide';
@@ -6036,6 +5964,7 @@ function buildControls(recipeEl){
     }
 
     recipes.forEach(recipeEl=>{
+      if(recipeEl.dataset.recipeToolsReady === '1') return;
       // Prepare
       wrapAmounts(recipeEl);
       ensureLiteralRecipeStructure(recipeEl);
@@ -6051,20 +5980,24 @@ function buildControls(recipeEl){
       // Ensure method quantity tags exist immediately on first render.
       // Each ingredient is emitted only at its first assigned/actual-use step.
       try{ injectMethodAmounts(recipeEl); }catch(_e){}
+      recipeEl.dataset.recipeToolsReady = '1';
     });
 
     // Initial sizing of all dropdowns
     autosizeAllSelects();
 
     // Keep dropdown widths in sync with responsive breakpoints
-    let _selectRaf = null;
-    window.addEventListener('resize', ()=>{
-      if(_selectRaf) cancelAnimationFrame(_selectRaf);
-      _selectRaf = requestAnimationFrame(()=>{
-        _selectRaf = null;
-        autosizeAllSelects();
+    if(!recipeSelectResizeBound){
+      recipeSelectResizeBound = true;
+      let selectRaf = null;
+      window.addEventListener('resize', ()=>{
+        if(selectRaf) cancelAnimationFrame(selectRaf);
+        selectRaf = requestAnimationFrame(()=>{
+          selectRaf = null;
+          autosizeAllSelects();
+        });
       });
-    });
+    }
   }
 
   // ---------------------------
@@ -6266,24 +6199,8 @@ function buildControls(recipeEl){
  // ---------------------------
   async function bootBaselineShared(){
     try{ if(window.__BL_SHARED_BOOTED__) return; window.__BL_SHARED_BOOTED__ = true; }catch(_e){}
-    // Load one final geometry/alignment authority after each system's theme.
-    // Every full-width gradient is painted in viewport coordinates, so its
-    // centre and colour stops cannot drift when a scrollbar or nested wrapper
-    // changes the element's own width.
-    (function ensureGradientAlignmentStylesheet(){
-      try{
-        const build = 'BASELINE_GRADIENT_ALIGNMENT_20260801_1';
-        const href = '/sitewide/css/baseline-gradient-alignment.css?v=' + build;
-        let link = document.querySelector('link[data-baseline-gradient-alignment]');
-        if(!link){
-          link = document.createElement('link');
-          link.rel = 'stylesheet';
-          link.setAttribute('data-baseline-gradient-alignment','true');
-        }
-        if(link.getAttribute('href') !== href) link.setAttribute('href',href);
-        document.head.appendChild(link);
-      }catch(_e){ /* the existing canonical header remains the safe fallback */ }
-    })();
+    // Shared gradient/header geometry is linked in the document head. Never
+    // append a stylesheet after paint: it changes the banner and card geometry.
     // ------------------------------------------------------------
     // Theme sync for root element
     // ------------------------------------------------------------
@@ -8338,7 +8255,7 @@ function setupRecipeFavourites(){
           btn.removeAttribute('data-tip');
         }
         if(btn){
-          btn.disabled = false;
+          btn.disabled = !favsReady;
           btn.setAttribute('aria-busy', favsReady ? 'false' : 'true');
           btn.classList.toggle('is-fav', isFav);
           btn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
@@ -8438,36 +8355,28 @@ function setupRecipeFavourites(){
         row.appendChild(h3);
       }
 
-      try{
-        const titleStyle = getComputedStyle(h3);
-        if(titleStyle && titleStyle.fontSize) row.style.setProperty('--recipe-title-font-size', titleStyle.fontSize);
-        if(titleStyle && titleStyle.lineHeight && titleStyle.lineHeight !== 'normal'){
-          row.style.setProperty('--recipe-title-line-height', titleStyle.lineHeight);
-        }else{
-          row.style.setProperty('--recipe-title-line-height', '1.15');
-        }
-      }catch(_e){}
-
-      if(!q('.fav-btn', row)){
-        const btn = document.createElement('button');
+      // The source includes the final title/button geometry. Bind one
+      // listener to that control; legacy records get a compatible button.
+      let btn = q('.fav-btn', row);
+      if(!btn){
+        btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'fav-btn';
-        btn.disabled = false;
         btn.setAttribute('aria-pressed','false');
         btn.textContent = '☆';
-        btn.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); toggleFav(id); });
-        btn.addEventListener('blur', ()=>{
-          btn.classList.remove('tip-show');
-          btn.removeAttribute('data-tip');
-        });
         row.appendChild(btn);
       }
+      btn.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); toggleFav(id); });
+      btn.addEventListener('blur', ()=>{
+        btn.classList.remove('tip-show');
+        btn.removeAttribute('data-tip');
+      });
 
       // Safety: remove any legacy fav buttons that were injected into action bars.
       qsa('.recipe-actions-right .fav-btn', card).forEach(x=>{ try{ x.remove(); }catch(_e){} });
     });
 
-    // Apply the server-bootstrap state immediately so the first painted star is authoritative.
+    // Apply the server-bootstrap state without moving the preauthored button.
     updateButtons();
 
     onAuthChange(refreshFavs);
@@ -8518,7 +8427,7 @@ function setupRecipeFavourites(){
       || !!recipePathStateFromLocation()
       || !!(cleanContentRoute && cleanContentRoute.kind === 'ingredient')
       || !!(cleanContentRoute && cleanContentRoute.kind === 'tab' && ['recipes','ingredients','support'].includes(cleanContentRoute.tabId))
-      || (!isSkincarePage && !!q('.recipe.card.recipe-page'));
+      ;
 
     // Critical-path UI first so the banner and tabs paint without waiting on recipe-wide enhancement work.
     safeInit('sitewide information popovers', setupSitewideInfoPopovers);
@@ -8556,9 +8465,6 @@ function setupRecipeFavourites(){
       if(contentUiPromise) return contentUiPromise;
       contentUiStarted = true;
       contentUiPromise = (async()=>{
-        if(routePageFile === 'baseline-food-approach.html'){
-          await hydrateFolderBackedRecipeCollection();
-        }
         initContentUi();
       })();
       return contentUiPromise;
@@ -8573,7 +8479,7 @@ function setupRecipeFavourites(){
           const tab = target && target.closest ? target.closest('.tab[data-target], .tab[data-tab]') : null;
           if(tab){
             const id = String((tab.dataset && (tab.dataset.target || tab.dataset.tab)) || '').trim();
-            if(id && id !== 'system') return true;
+            if(['recipes','ingredients','support'].includes(id)) return true;
           }
           const link = target && target.closest ? target.closest('a[href^="#recipe="], a[href^="#r"], a[href^="#ing-"], a[href^="#ingredients"], a[href^="#recipes"], a.recipe-open, a.ing-link, a.ing-jump, [data-scroll-to-ingredients]') : null;
           return !!link;
