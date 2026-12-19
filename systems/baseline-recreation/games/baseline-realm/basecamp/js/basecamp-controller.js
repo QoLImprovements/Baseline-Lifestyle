@@ -60,11 +60,9 @@ export class BasecampController {
 
   open(mode, tab) {
     this.mode = mode;
+    this.prepareFocusedMenu();
     this.runtime?.openDrawerTab?.(tab);
-    queueMicrotask(() => {
-      this.prepareFocusedMenu();
-      this.render();
-    });
+    this.render();
   }
 
   prepareFocusedMenu() {
@@ -80,6 +78,8 @@ export class BasecampController {
     const close = event.target.closest?.('[data-realm-drawer="close"]');
     if (close) {
       document.getElementById('realmPanelDrawer')?.removeAttribute('data-basecamp-service');
+      this.mode = 'storage';
+      this.render();
       return;
     }
     const landmark = event.target.closest?.('[data-basecamp-landmark]');
@@ -196,11 +196,13 @@ export class BasecampController {
   render() {
     if (!this.mounted || this.runtime?.getView?.() !== 'basecamp') return;
     const drawer = document.getElementById('realmPanelDrawer');
-    if (!drawer?.hidden) this.prepareFocusedMenu();
-    if (this.mode === 'merchant') this.renderMerchant();
-    else if (this.mode === 'rest') this.renderRest();
-    else if (this.mode === 'party') this.renderParty();
+    // Generic management tabs retain useful content, while focused services
+    // own their content and title until the drawer is closed.
+    const focused = !drawer?.hidden && drawer?.dataset.basecampService;
+    if (focused === 'rest') this.renderRest();
     else this.renderStorage();
+    this.renderMerchant();
+    this.renderParty();
   }
 
   renderStorage() {
