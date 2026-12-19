@@ -6,7 +6,7 @@ import { RealmEventBus } from './realm-event-bus.js?v=REALM_CANONICAL_COMPLETE_2
 import { RealmGamepadProvider } from './realm-gamepad-provider.js?v=REALM_CANONICAL_COMPLETE_20261018_1';
 import { RealmInputManager } from './realm-input-manager.js?v=REALM_COMPOSED_POINTER_20261026_1';
 import { bindRealmInputs } from './realm-input-bindings.js?v=REALM_INPUT_ROUTING_FIX_20261117_1';
-import { RealmInventoryService } from './realm-inventory-service.js?v=REALM_CANONICAL_COMPLETE_20261018_1';
+import { RealmInventoryService } from './realm-inventory-service.js?v=REALM_PHASE1_20261219_1';
 import { RealmPerformanceMonitor } from './realm-performance.js?v=REALM_CANONICAL_COMPLETE_20261018_1';
 import { RealmRuntimeUi } from './realm-runtime-ui.js?v=REALM_CANONICAL_COMPLETE_20261018_1';
 import { RealmSceneRouter } from './realm-scene-router.js?v=REALM_IDEMPOTENT_NAV_20261117_1';
@@ -19,7 +19,7 @@ import {
   normaliseLegacyNinjaProfile,
   RealmSaveAdapter
 } from './realm-save-adapter.js?v=REALM_CANONICAL_COMPLETE_20261018_1';
-import { createBasecampScene } from '../../basecamp/js/basecamp-scene.js?v=REALM_CANONICAL_COMPLETE_20261018_1';
+import { createBasecampScene } from '../../basecamp/js/basecamp-scene.js?v=REALM_PHASE1_20261219_1';
 import { createNinjaTrainingScene } from '../../ninja-training/js/ninja-training-scene.js?v=REALM_CANONICAL_COMPLETE_20261018_1';
 import { createWorkshopScene } from '../../workshop/js/workshop-scene.js?v=REALM_BASECAMP_FUNCTIONAL_20261018_2';
 import { RealmWorkshopService } from '../../workshop/js/workshop-service.js?v=REALM_CANONICAL_COMPLETE_20261018_1';
@@ -28,7 +28,7 @@ import { createNinjaTrainingRuntime } from '../../ninja-training/js/ninja-traini
 const BUILD = 'REALM_CANONICAL_COMPLETE_20261018_1';
 const STAGE_ONE_READY_BUILD = BUILD;
 const OPTIONAL_MODULE_URLS = Object.freeze({
-  explorationScene: '../../exploration/js/exploration-scene.js?v=MERIDIAN_AUDIO_INPUT_20261117_1',
+  explorationScene: '../../exploration/js/exploration-scene.js?v=REALM_PHASE1_20261219_1',
   explorationRoster: `../../exploration/data/meridian-grove.js?v=${BUILD}`,
   calorieEscapeScene: `../../calorie-escape/js/calorie-escape-scene.js?v=${BUILD}`,
   tacticalScene: `../../tactical-operations/js/tactical-operations-scene.js?v=${BUILD}`,
@@ -515,3 +515,4 @@ if (!configureFromAvailableCore()) {
 }
 
 export { host as BaselineRealmHost };
+
