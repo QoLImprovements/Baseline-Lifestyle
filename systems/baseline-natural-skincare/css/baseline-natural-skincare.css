@@ -79,9 +79,9 @@
 }
 
   /* Layout width is owned by css/baseline-sitewide.css. */
-  .section{display:none; animation:fade var(--dur-3) var(--ease-soft)}
+  /* Routed content must be fully opaque on first paint and on activation. */
+  .section{display:none}
   .section.active{display:block}
-  @keyframes fade{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)}}
 
   /* Card surfaces are sitewide-owned; this file keeps page geometry/motion only. */
 .card{
@@ -224,7 +224,6 @@ h3{font-family:var(--font-soft)}
 
 @media (prefers-reduced-motion: reduce){
   *{scroll-behavior:auto !important}
-  .section{animation:none !important}
   .card,.tab,.action,.back-fab,.top-fab{transition:none !important}
 }
 

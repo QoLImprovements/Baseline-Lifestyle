@@ -36,3 +36,13 @@ test('Food Ingredient Library starts with all complete cards and filters, rather
   assert.match(shared,/recipeToolsReady === '1'/);
   assert.match(shared,/if\(!recipeSelectResizeBound\)/);
 });
+
+
+test('Food and Personal Care section visibility never starts with a fade animation',()=>{
+  for(const path of ['systems/baseline-food-approach/css/baseline-food-approach.css','systems/baseline-natural-skincare/css/baseline-natural-skincare.css']){
+    const css=read(path);
+    assert.doesNotMatch(css,/\.section(?:\.active)?\s*\{[^}]*\banimation\s*:/);
+    assert.doesNotMatch(css,/@keyframes\s+fade\b/);
+    assert.ok(read(path.replace(/css\/([^/]+)\.css$/,'$1.html')).includes(versionedAssetUrl('/'+path)));
+  }
+});
