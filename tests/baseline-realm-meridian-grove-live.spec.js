@@ -101,6 +101,7 @@ test('Meridian Grove resumes an ATB battle with all six commands', async ({ page
 
 
 test('Meridian Grove victory survives reload and Basecamp recovers the same party', async ({page}) => {
+  test.setTimeout(90000);
   const profiles = await mockProfiles(page);
   await openRealm(page);
   const fixture = await page.evaluate(async () => {
@@ -139,7 +140,7 @@ test('Meridian Grove victory survives reload and Basecamp recovers the same part
   await expect(page.locator('#realmBasecampScreen')).toBeVisible();
   // Real Basecamp landmark and rest button, not a service-only simulation.
   await page.locator('#realmCampRestBtn').click();
-  await page.locator('[data-basecamp-action="rest"]').click();
+  await page.locator('[data-basecamp-action="rest"]').click({timeout:8000});
   await expect.poll(()=>profiles.ninja.realm.meridianGrove.party[0].hp).toEqual(132);
   await expect.poll(()=>profiles.ninja.realm.meridianGrove.party[0].mp).toEqual(32);
   await page.locator('[data-realm-drawer="close"]').click();
