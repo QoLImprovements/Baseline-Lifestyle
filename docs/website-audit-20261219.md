@@ -110,3 +110,37 @@ Other surviving failures cover Realm optional loading, mobile geometry and Basec
 | Ongoing maintenance | Update README/AGENTS/handbook/system rules when changing owners or contracts; keep tests behaviour-oriented and version tooling checked in; publish clean pull requests with verification evidence and explicit remaining limits. |
 
 This roadmap is intentionally ordered: trustworthy tests and a known-good deployment boundary before broad refactors. The website is not a greenfield rebuild; existing approved behaviour is the contract.
+
+
+## 7. Phase 2 continuation — release-gate triage (19 December 2026)
+
+Reviewed the existing draft PR #582 at head `84e482fe`, based on main `94017d2b`. No changes to recipe content, account data, backend authority or production were made in this corrective batch.
+
+### Independent GitHub CI evidence before this batch
+
+On PR head `84e482fe`, Single authority audit, Core Games coherence checks and Games save/refresh reliability all passed. Website checks run `50462524558` completed unsuccessfully:
+
+- The new stability contracts and actual Chromium Diet Log demand-loading regression passed. The Recreation account-progress smoke, sequence gameplay, Badminton score-authorisation, focused sports smokes, and separate Massage/home/navigation visual job also passed.
+- The structure safeguard failed with 16 recipe assertions; focused Games and Games unit tests still passed.
+- Mobile Recreation had two failed and four passed browser cases. Both failures recorded a game element with the HTML `hidden` attribute still effectively visible: Colour Sort on mobile and Block Grid on desktop.
+- Fitness/voice, Realm, Phase 3, migration and PHP validation steps were skipped rather than independently evaluated because earlier failures blocked the normal step-success condition. The previous CI job cannot serve as evidence of those checks passing.
+
+### Executed triage and corrective decisions
+
+| Finding | Resolution / evidence |
+| --- | --- |
+| Historic Food recipe assertions contradicted recent reviews | Reconfirmed the later potato bake review (`95261e51`), water/ingredient-group review (`d902cd43`), and shared presentation review (`027ae87c`); retain precise current amount, ingredient link, covered oven and catalogue tests. Current Food source uses ml for measured water and an alphabetised unheaded general overview with method icons plus Dog's. The older local Food rules and handover describe grams and single-method appliance headings: those requirements conflict with subsequently reviewed source/tests. Record this for owner confirmation rather than silently rewriting recipes or architecture. |
+| Overbroad quantity wording test rejected a provisional dog recipe's explanatory text | Keep the prohibition on vague ingredient amounts, unmeasured extra water/fruit and "to taste"; apply "as needed" specifically to authored ingredient lists. Retain the untested-formula caveat and exact dog-recipe ingredient tests. The provisional biscuit recipe's flour/consistency adjustment remains a content review item; no new quantity or formulation imposed. |
+| Personal Care recipe contracts lagged the current authoring review | Current material (`af6421ad`, `027ae87c`, `c58f3fc5`) uses an accessible overview description span, separate Usage and Storage, selected authored Notes, the explicit Testing suffix on the oral powder, and no skin-specific comedogenic rating for that powder. Preserve stable IDs, clean links, categories, alphabetical order, current formulations, and existing Notes where authored. Verify the shared zero-quantity row authority through executable 0 → positive → 0 and independently hidden variant cases rather than requiring obsolete cleanser-specific code. |
+| Shared recipe typography and asset versions | Preserve the regular-weight links/descriptors established by `027ae87c` and the actual current Food stylesheet reference; continue content-hash verification of the shared script. Keep the 325 g mushroom weight anchor (not the retired default cup estimate), preserving shared conversion capability and no-approximation-symbol contract. |
+| Real tab visibility regression | The late idle geometry selector in `recreation-hub-coherence.css` specified `display:flex!important` at higher specificity than the canonical hidden-card rule. Restrict its existing selector to `:not([hidden])`; leave all active/idle geometry and round logic intact. Cache-bust the stylesheet once and strengthen the original mobile browser test to cover switching from an active board as well as idle. A source regression protects the selector; actual Chromium verification remains required on the new head. |
+| CI masks separate failure classes | Keep all checks failing honestly; prerequisite-aware conditions permit other checks to execute even after a test fails. Split combined Node/PHP, Fitness/voice and Realm steps, run the discovered unit suite as its own job with a failure artifact, and give the validation job additional runtime for previously skipped checks. No test is marked optional or continued-on-error; the draft remains blocked until unexplained failures are resolved. |
+
+### Local verification for the continuation
+
+- Retrieved the affected source and test files at the exact draft head using GitHub's file connector; the local workspace is a partial checkout, not the entire repository.
+- Six targeted Food/Personal Care recipe suites (including the newer Personal Care review): **115 passed / 16 failed before; 131 passed / 0 failed after**, using Node 24.
+- Recreation hub coherence suite: **7 passed / 0 failed** including the new hidden-idle selector contract. JavaScript syntax checked for modified browser spec.
+- Website checks YAML parsed and conditions inspected; the full discovered unit suite, strict authority scan, browser and PHP checks need the remote GitHub checkout. Chromium wrapper lacks its binary and PHP CLI is absent from this local environment.
+- Existing failures outside this focused batch remain open. Do not count the old 61 full-suite failures as all resolved or claim production verification; obtain complete new CI logs and work through path/owner debt, behaviour defects, backend and browser checks next, then proceed to performance and structural review.
+

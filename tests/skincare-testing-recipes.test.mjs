@@ -18,7 +18,7 @@ const lipBalm = html.slice(lipBalmStart, lipBalmEnd);
 
 const promoted = [
   ['r8', 'calming-shave-gel', 'Calming Shave Gel'],
-  ['r9', 'tooth-polishing-powder', 'Tooth Polishing Powder'],
+  ['r9', 'tooth-polishing-powder', 'Tooth Polishing Powder (Testing)'],
   ['r10', 'microcurrent-glide-gel', 'Microcurrent Glide Gel'],
   ['r12', 'comfort-barrier-balm', 'Comfort Barrier Balm']
 ];
@@ -30,25 +30,26 @@ const redirectCases = [
   ['hydrating-conductive-mist.html', '/baseline-natural-skincare/recipes/microcurrent-glide-gel']
 ];
 
-test('Skincare catalogue authors permanent and newly added recipe records directly', () => {
+test('Skincare catalogue authors canonical recipe records and accessible descriptions directly', () => {
   for (const [id, slug, title] of promoted) {
-    assert.match(html, new RegExp(`data-recipe-id="${id}" href="/baseline-natural-skincare/recipes/${slug}"[^>]*>${title} —`));
+    const link = html.match(new RegExp(`data-recipe-id="${id}" href="/baseline-natural-skincare/recipes/${slug}"[^>]*>([^<]+)<span class="recipe-overview-sr"> —`));
+    assert.equal(link?.[1], title, slug);
   }
-  assert.match(html, /data-recipe-id="r13" href="\/baseline-natural-skincare\/recipes\/clarity-face-mask">Clarity Face Mask —/);
-  assert.match(html, /data-recipe-id="r14" href="\/baseline-natural-skincare\/recipes\/sebum-compatible-cleansing-oil">Sebum-Compatible Cleansing Oil —/);
-  assert.match(html, /data-recipe-id="r15" href="\/baseline-natural-skincare\/recipes\/skin-soft-massage-oil">Skin Soft Massage Oil —/);
+  assert.match(html, /data-recipe-id="r13" href="\/baseline-natural-skincare\/recipes\/clarity-face-mask">Clarity Face Mask<span class="recipe-overview-sr"> —/);
+  assert.match(html, /data-recipe-id="r14" href="\/baseline-natural-skincare\/recipes\/sebum-compatible-cleansing-oil">Sebum-Compatible Cleansing Oil<span class="recipe-overview-sr"> —/);
+  assert.match(html, /data-recipe-id="r15" href="\/baseline-natural-skincare\/recipes\/skin-soft-massage-oil">Skin Soft Massage Oil<span class="recipe-overview-sr"> —/);
   assert.doesNotMatch(html, /testing-soap-free-powdered-hair-wash|Soap-Free Powdered Hair Wash|data-recipe-id="r11"/);
-  assert.match(html, /data-recipe-id="r12" href="\/baseline-natural-skincare\/recipes\/comfort-barrier-balm">Comfort Barrier Balm —/);
+  assert.match(html, /data-recipe-id="r12" href="\/baseline-natural-skincare\/recipes\/comfort-barrier-balm">Comfort Barrier Balm<span class="recipe-overview-sr"> —/);
 });
 
 test('Skincare recipe catalogue is authored as alphabetical categories with alphabetical recipes', () => {
-  const landingStart = html.indexOf('<div class="recipe-landing" id="recipes-landing">');
+  const landingStart = html.indexOf('<div class="recipe-landing recipe-overview-columns" id="recipes-landing">');
   const landingEnd = html.indexOf('<div class="recipes">', landingStart);
   const landing = html.slice(landingStart, landingEnd);
 
-  const categories = [...landing.matchAll(/<h4>([^<]+)<\/h4>\s*<ul>([\s\S]*?)<\/ul>/g)].map((match) => ({
+  const categories = [...landing.matchAll(/<h4>([^<]+)<\/h4>\s*<ul[^>]*>([\s\S]*?)<\/ul>/g)].map((match) => ({
     name: match[1].trim(),
-    recipes: [...match[2].matchAll(/<a class="recipe-open"[^>]*>([^<]+)<\/a>/g)]
+    recipes: [...match[2].matchAll(/<a class="recipe-open"[^>]*>([^<]+)<span class="recipe-overview-sr">/g)]
       .map((item) => item[1].split(' — ')[0].trim())
   }));
 
@@ -102,8 +103,36 @@ test('Oil Cleanser has no Vitamin E and authors Olive Oil as a zero-default cond
   assert.match(cleanser, /class="r2-olive-row" hidden aria-hidden="true"/);
   assert.match(cleanser, /class="amt r2-olive-amt"[^>]*>0 ml<\/span>/);
   assert.doesNotMatch(cleanser, /0 ml \(≈ 0 drops\)/);
-  assert.match(recipeRuntime, /oliveRow\.hidden = !oliveIncluded/);
-  assert.match(recipeRuntime, /oliveIncluded = olive > 0/);
+  assert.match(recipeRuntime, /applyScaledDisplay\(recipe, recipe\.querySelectorAll\('.r2-olive-amt'\), olive, 'ml'\)/);
+  assert.match(cleanser, /class="r2-olive-row" hidden aria-hidden="true" data-recipe-zero-hidden="1"/);
+  // Exercise the current shared owner: slider-derived amounts reveal and hide
+  // the ingredient on transitions, while unrelated variance hiding is retained.
+  const startOfOwner = shared.indexOf('    function recipeCountName(');
+  const endOfOwner = shared.indexOf('    function injectMethodAmounts(', startOfOwner);
+  assert.ok(startOfOwner >= 0 && endOfOwner > startOfOwner);
+  const amount = {dataset:{baseMin:'0',baseMax:'0',baseUnit:'ml'}};
+  const row = {hidden:true,dataset:{recipeZeroHidden:'1'},attrs:{'aria-hidden':'true'},
+    hasAttribute(name){return Object.hasOwn(this.attrs,name);},setAttribute(name,value){this.attrs[name]=value;},
+    removeAttribute(name){delete this.attrs[name];}};
+  const scope = vm.createContext({
+    q:()=>null,
+    qsa:(selector)=>selector==='li[data-method-step]'?[row]:selector==='.amt[data-base-min]'?[amount]:[]
+  });
+  vm.runInContext(shared.slice(startOfOwner,endOfOwner),scope);
+  scope.syncRecipeIngredientPresentation({});
+  assert.equal(row.hidden,true);
+  amount.dataset.baseMin=amount.dataset.baseMax='18';
+  scope.syncRecipeIngredientPresentation({});
+  assert.equal(row.hidden,false);
+  assert.equal(row.hasAttribute('aria-hidden'),false);
+  amount.dataset.baseMin=amount.dataset.baseMax='0';
+  scope.syncRecipeIngredientPresentation({});
+  assert.equal(row.hidden,true);
+  assert.equal(row.attrs['aria-hidden'],'true');
+  row.attrs['data-recipe-variant-only']='lavender';
+  amount.dataset.baseMin=amount.dataset.baseMax='18';
+  scope.syncRecipeIngredientPresentation({});
+  assert.equal(row.hidden,true);
 });
 
 test('recipe interaction module loads directly without post-load repair layers', () => {
@@ -123,6 +152,7 @@ test('every Skincare Guidance tab has separate expanded Usage and Storage sectio
 
   assert.equal(recipes.length, 12);
 
+  const withNotes = new Set(['protective-touch-balm','clarity-face-mask','tooth-polishing-powder','microcurrent-glide-gel','comfort-barrier-balm']);
   recipes.forEach((recipe, index) => {
     const end = index + 1 < recipes.length
       ? recipes[index + 1].start
@@ -131,14 +161,14 @@ test('every Skincare Guidance tab has separate expanded Usage and Storage sectio
     const headings = [...block.matchAll(/<h4 class="recipe-view-hidden" data-recipe-view-group="guidance">([^<]+)<\/h4>/g)]
       .map((match) => match[1].trim());
 
-    assert.deepEqual(headings, ['Usage','Storage','Notes'], recipe.slug);
+    assert.deepEqual(headings, withNotes.has(recipe.slug) ? ['Usage','Storage','Notes'] : ['Usage','Storage'], recipe.slug);
     assert.doesNotMatch(block, /Storage &amp; Use|>Storage & Use</, recipe.slug);
 
     const usageStart = block.indexOf('data-recipe-view-group="guidance">Usage</h4>');
     const storageStart = block.indexOf('data-recipe-view-group="guidance">Storage</h4>');
     const notesStart = block.indexOf('data-recipe-view-group="guidance">Notes</h4>');
     const usage = block.slice(usageStart, storageStart);
-    const storage = block.slice(storageStart, notesStart);
+    const storage = block.slice(storageStart, notesStart < 0 ? block.length : notesStart);
 
     assert.ok((usage.match(/<li>/g) || []).length >= 2, recipe.slug + ' expanded Usage');
     assert.ok((storage.match(/<li>/g) || []).length >= 2, recipe.slug + ' expanded Storage');
@@ -399,14 +429,14 @@ test('promoted Skincare recipes are canonical in initial HTML', () => {
   assert.match(htaccess, /testing-lip-balm\/\?\$ \/baseline-natural-skincare\/recipes\/comfort-barrier-balm/);
 });
 
-test('permanent promoted recipes use final titles and formulations in the canonical parent document', () => {
+test('promoted recipes retain canonical titles and reviewed formulations in the parent document', () => {
   const shave = html.slice(html.indexOf('data-recipe-slug="calming-shave-gel"'), html.indexOf('data-recipe-slug="tooth-polishing-powder"'));
   const tooth = html.slice(html.indexOf('data-recipe-slug="tooth-polishing-powder"'), html.indexOf('data-recipe-slug="microcurrent-glide-gel"'));
   const microcurrent = html.slice(html.indexOf('data-recipe-slug="microcurrent-glide-gel"'), html.indexOf('data-recipe-slug="comfort-barrier-balm"'));
   assert.match(shave, /<h3>Calming Shave Gel<\/h3>/);
   assert.match(shave, /Slippery Elm Powder/);
   assert.match(shave, /Guar Gum/);
-  assert.match(tooth, /<h3>Tooth Polishing Powder<\/h3>/);
+  assert.match(tooth, /<h3>Tooth Polishing Powder \(Testing\)<\/h3>/);
   assert.match(tooth, /Kaolin/);
   assert.match(microcurrent, /<h3>Microcurrent Glide Gel<\/h3>/);
   assert.match(microcurrent, /Dead Sea Salt/);

@@ -17,7 +17,7 @@ test('mung bean and peanut hotpot is a canonical 8-portion Food recipe',()=>{
   assert.match(recipe,/base batch makes 8 portions/);
   assert.match(recipe,/LOW for 8 hours/);
   assert.match(recipe,/data-base-min="40" data-base-max="40" data-base-unit="g" data-ingredient="ing-tapioca-starch"/);
-  assert.match(recipe,/data-base-min="53" data-base-max="53" data-base-unit="g" data-ingredient="ing-water"[^\n]*Water<\/a> \(cold\)/);
+  assert.match(recipe,/data-base-min="53" data-base-max="53" data-base-unit="ml" data-ingredient="ing-water"[^\n]*Water<\/a> \(cold\)/);
   assert.match(recipe,/data-base-min="8" data-base-max="8" data-base-unit="tsp" data-ingredient="ing-lemon"/);
   assert.match(recipe,/one teaspoon per original-size portion/);
   assert.equal((recipe.match(/class="recipe-detail-block"/g)||[]).length,6);
@@ -58,6 +58,6 @@ test('Food descriptor stays clean and the hotpot is visible in the Recipes overv
   const subtitle=(food.match(/<div class="subtitle">([\s\S]*?)<\/div>/)||[])[1]||'';
   assert.doesNotMatch(subtitle,/cosmetic|odour control/i);
   assert.doesNotMatch(food,/cosmetic/i);
-  assert.match(food,/<div class="recipe-landing" id="recipes-landing">\s*<p>[^<]*<\/p>\s*<ul>(?:(?!<\/ul>)[\s\S])*data-recipe-id="r12"[^>]*>Mung Bean &amp; Peanut Vegetable Hotpot<\/a>/);
-  assert.match(food,/baseline-food-approach\.css\?v=FOOD_SINGLE_VISUAL_AUTHORITY_20261022_1/);
+  assert.match(food,/<div class="recipe-landing recipe-overview-columns" id="recipes-landing">\s*<ul[^>]*>(?:(?!<\/ul>)[\s\S])*data-recipe-id="r12"[^>]*>Mung Bean &amp; Peanut Vegetable Hotpot<\/a>/);
+  assert.match(food,/baseline-food-approach\.css\?v=FOOD_SHARED_CONTROLS_20261215_1/);
 });

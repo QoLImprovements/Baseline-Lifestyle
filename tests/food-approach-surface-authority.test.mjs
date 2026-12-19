@@ -485,7 +485,12 @@ test('Food recipes use prescribed quantities, single-ingredient cashews and meth
   const registry=context.window.BASELINE_FOOD_RECIPE_INDEX;
   for(const entry of registry){
     const recipe=read('systems/baseline-food-approach/recipes/'+entry.slug+'.html');
-    assert.doesNotMatch(recipe,/\b(?:to taste|as needed|extra (?:hot )?water|add extra fruit)\b/i,entry.slug);
+    assert.doesNotMatch(recipe,/\b(?:to taste|extra (?:hot )?water|add extra fruit)\b/i,entry.slug);
+    // "As needed" must not replace a prescribed ingredient quantity.
+    // An experimental recipe may describe variable cooking time in Details.
+    for (const list of recipe.matchAll(/<ul\b[^>]*data-recipe-view-group="standard"[^>]*>([\s\S]*?)<\/ul>/g)) {
+      assert.doesNotMatch(list[1], /\bas needed\b/i, entry.slug+' ingredient quantity');
+    }
     const ingredients=[...recipe.matchAll(/<a class="ing-link[^"]*"[^>]*data-ingredient="([^"]+)"/g)].map(m=>m[1]);
     assert.deepEqual([...new Set(ingredients)].sort(),[...entry.ingredients].sort(),entry.slug);
     for(const row of recipe.matchAll(/<li[^>]*>[^\n]*data-ingredient="ing-water"[^\n]*<\/li>/g)){

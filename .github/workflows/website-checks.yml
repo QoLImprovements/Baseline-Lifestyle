@@ -27,17 +27,21 @@ jobs:
           node-version: 24
           cache: npm
       - name: Install dependencies
+        id: dependencies
         run: npm ci
       - name: Install Chromium
+        id: chromium
         run: npx playwright install --with-deps chromium
       - name: Compare System and Massage on desktop, tablet and mobile
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: npx playwright test tests/massage-routines-browser.spec.js --grep "Massage Routines card equals System card width|player uses System page inner surface colours" --workers=1 --reporter=line
       - name: Verify mirrored homepage artwork and coherent sitewide navigation
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: npx playwright test tests/home-pictograms-browser.spec.js tests/sitewide-navigation-interaction.spec.js --workers=1 --reporter=line
 
   validate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -49,12 +53,15 @@ jobs:
           cache: npm
 
       - name: Install locked dependencies
+        id: dependencies
         run: npm ci
 
       - name: Verify shared asset versions, static routes and lazy catalogue
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: npm run test:stability-contracts
 
       - name: Run structure safeguards
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: |
           set -o pipefail
           npm test 2>&1 | tee structure-test-output.txt
@@ -69,49 +76,60 @@ jobs:
           retention-days: 1
 
       - name: Run Games unit tests
-        if: always()
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: npm run test:games-unit
 
       - name: Run focused games unit tests
-        if: always()
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: npm run test:focused-games
 
-      - name: Run Fitness and voice unit tests
-        run: npm run test:fitness && npm run test:voice
+      - name: Run Fitness unit tests
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: npm run test:fitness
+
+      - name: Run voice unit tests
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: npm run test:voice
 
       - name: Install Chromium for browser checks
-        if: always()
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        id: chromium
         run: npx playwright install --with-deps chromium
 
       - name: Verify Diet Log catalogue loads only on demand
-        if: always()
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: npx playwright test tests/diet-log-demand-loading.spec.js --workers=1 --reporter=line
 
       - name: Run Recreation coherence browser regression
-        if: always()
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: npx playwright test tests/stability-release-smoke.spec.js --grep "Recreation restores account progress and keeps a game playable" --workers=1 --reporter=line
 
       - name: Verify mobile Recreation Pairs and Jigsaw layouts
-        if: always()
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: npx playwright test tests/recreation-mobile-coherence.spec.js --reporter=line
 
       - name: Verify coherent Core Games and sequence gameplay
-        if: always()
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: npx playwright test tests/sequence-memory-games.spec.js --workers=1 --reporter=line
 
-      - name: Run Baseline Realm browser checks
-        id: realm_checks
-        continue-on-error: true
-        run: npm run test:realm-stage1 && npm run test:realm-integration
+      - name: Run Baseline Realm stage-one browser checks
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: npm run test:realm-stage1
+
+      - name: Run Baseline Realm integration browser checks
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: npm run test:realm-integration
 
       - name: Run Badminton Session score authorization browser test
-        if: always()
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: npx playwright test tests/badminton-session-score-auth.spec.js --reporter=line
 
       - name: Run Fitness voice browser test
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: npm run test:voice-ui
 
       - name: Run Phase 3 first-half contract verification
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: |
           node --test \
             tests/resource-authority-contract.test.mjs \
@@ -119,15 +137,22 @@ jobs:
             tests/games-server-storage.test.mjs \
             tests/persistent-browser-revision-contract.test.mjs \
             tests/baseline-api-client.test.mjs
-          php tests/resource-authority-contract.php
+      - name: Run Phase 3 resource authority PHP contract
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: php tests/resource-authority-contract.php
 
-      - name: Run Phase 3 second-half regression verification
+      - name: Run Phase 3 second-half Node contract verification
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: |
           node --test \
             tests/public-routine-calendar-sync.test.mjs \
             tests/public-routine-summary-mirror.test.mjs \
             tests/site-structure-integrity.test.mjs \
             tests/live-stability-contract.test.mjs
+
+      - name: Run Phase 3 second-half browser regression verification
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: |
           npx playwright test \
             tests/baseline-fitness-voice.spec.js \
             tests/fitness-saved-plan-reload-browser.spec.js \
@@ -139,9 +164,11 @@ jobs:
             --reporter=line
 
       - name: Run Phase 3 migration and cutover PHP verification
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: npm run test:migration-exporter
 
       - name: Run finite stability, release and routine interaction smoke tests
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: playwright-results.json
         run: npx playwright test tests/stability-release-smoke.spec.js tests/routine-system-browser.spec.js tests/fitness-saved-plan-reload-browser.spec.js tests/skincare-testing-recipes-browser.spec.js tests/universal-recipe-template.spec.js --reporter=line,json
@@ -158,14 +185,15 @@ jobs:
           retention-days: 7
 
       - name: Run Badminton Recreation browser smoke
-        if: always()
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: npx playwright test tests/badminton-focused-browser.spec.js --reporter=line
 
       - name: Run Darts Recreation browser smoke
-        if: always()
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: npx playwright test tests/darts-focused-browser.spec.js --reporter=line
 
       - name: Lint PHP endpoints
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: |
           while IFS= read -r -d '' file; do
             php -l "$file"
@@ -175,10 +203,33 @@ jobs:
             -print0)
 
       - name: Exercise saved-data atomic-write contract
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: npm run test:saved-data-php
 
-      - name: Preserve Realm failure status
-        if: ${{ always() && steps.realm_checks.outcome == 'failure' }}
+
+  discovered_unit_contracts:
+    name: All discovered Node unit contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run complete discovered unit suite
         run: |
-          echo "::error::Baseline Realm browser checks failed earlier in this job."
-          exit 1
+          set -o pipefail
+          npm run test:unit-all 2>&1 | tee unit-all-output.txt
+      - name: Preserve complete unit failure output
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-all-failure-output
+          path: unit-all-output.txt
+          if-no-files-found: ignore
+          retention-days: 7

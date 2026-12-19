@@ -176,7 +176,8 @@ test('Food and Skincare use the same authored Details structure with domain-spec
   for (const {id,html} of skincareRecipeBlocks()) {
     assert.match(html,/class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details"/,id+' Details starts hidden');
     assert.equal((html.match(/class="recipe-detail-block"/g)||[]).length,6,id+' Details blocks');
-    assert.match(html,/class="recipe-comedogenic-rating"/,id+' skincare comedogenic rating');
+    if (id === 'r9') assert.doesNotMatch(html,/class="recipe-comedogenic-rating"/,id+' oral powder is not rated as a skin product');
+    else assert.match(html,/class="recipe-comedogenic-rating"/,id+' skincare comedogenic rating');
     assert.match(html,/<h4>Limitations &amp; Trade-offs<\/h4>/,id+' limitations heading');
   }
 
@@ -411,7 +412,7 @@ test('Food and Skincare primary cards and tabs have one sitewide visual owner', 
 });
 
 test('Food and Skincare single-authority assets use refreshed cache keys', () => {
-  assert.match(foodHtml, /baseline-food-approach\.css\?v=FOOD_SINGLE_VISUAL_AUTHORITY_20261022_1/);
+  assert.match(foodHtml, /baseline-food-approach\.css\?v=FOOD_SHARED_CONTROLS_20261215_1/);
   assert.match(skincareHtml, /baseline-natural-skincare\.css\?v=SKINCARE_SINGLE_VISUAL_AUTHORITY_20261016_1/);
   assert.ok(foodHtml.includes(versionedAssetUrl('/sitewide/js/baseline-shared.js')));
   assert.ok(skincareHtml.includes(versionedAssetUrl('/sitewide/js/baseline-shared.js')));
@@ -477,9 +478,10 @@ test('sitewide primitives do not contain recipe-specific presentation overrides'
   assert.match(css, /Canonical recipe surface/);
 });
 
-test('Food mushroom groats recipe keeps a 325 g scaling anchor with kitchen-first cup estimates', () => {
+test('Food mushroom groats keeps the reviewed 325 g weight anchor and shared conversion capability', () => {
   const html = fs.readFileSync('systems/baseline-food-approach/recipes/mushroom-and-rosemary-oat-groats-risotto.html', 'utf8');
-  assert.match(html, /data-kitchen-estimate-from-weight="1"[^>]*><span class="amt" data-base-min="325" data-base-max="325" data-base-unit="g" data-base-display="4 cups">4 cups<\/span>/);
+  assert.match(html, /325 g <a[^>]*data-ingredient="ing-mushrooms"/);
+  assert.doesNotMatch(html, /data-kitchen-estimate-from-weight/);
   assert.match(shared, /li\.dataset\.kitchenEstimateFromWeight === '1'/);
   assert.match(shared, /g \/ profile\.g_per_cup/);
   assert.match(shared, /mode === 'standard' \|\| mode === 'cups'/);
@@ -495,7 +497,7 @@ test('Recipe measurements never render the approximation symbol', () => {
   assert.doesNotMatch(recipe, /≈/);
   assert.doesNotMatch(shared, /≈/);
   assert.doesNotMatch(profiles, /≈/);
-  assert.match(recipe, /data-base-display="4 cups">4 cups<\/span>/);
+  assert.match(recipe, /325 g <a[^>]*data-ingredient="ing-mushrooms"/);
   assert.match(shared, /span\.textContent = `\$\{cupText\} \$\{unitLabel\('cup', cupMax\)\}`;/);
 });
 
@@ -530,7 +532,7 @@ test('shared ingredient labels keep the canonical linked name and move condition
   assert.deepEqual(format('Vitamin E (Tocopherol)','Vitamin E (Tocopherol)'),{name:'Vitamin E',descriptor:' (tocopherol)',before:'',after:''});
   assert.deepEqual(format('Water','Water','230 ml WARM ',' (42 °C)'),{name:'Water',descriptor:' (warm, 42 °C)',before:'230 ml ',after:''});
   assert.deepEqual(format('Tahini (100%, Raw Whole or Roasted)','roasted unhulled tahini'),{name:'Tahini',descriptor:' (100%, roasted unhulled)',before:'',after:''});
-  assert.match(css,/\.recipe-universal-template a\.ing-link\[data-recipe-ingredient-label="1"\]\{\s*font-weight:700;/);
+  assert.match(css,/\.recipe-universal-template a\.ing-link\[data-recipe-ingredient-label="1"\],\s*\.recipe-universal-template \.recipe-ingredient-name a\.ing-link\{\s*font-weight:400;/);
   assert.match(css,/\.recipe-universal-template \.recipe-ingredient-descriptor\{\s*font-weight:400;/);
   assert.match(shared,/descriptor\.className='recipe-ingredient-descriptor'/);
   assert.match(shared,/formatRecipeIngredientLink\(a,title \|\| a\.textContent\)/);
