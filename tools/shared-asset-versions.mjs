@@ -17,6 +17,8 @@ export const managedAssets = Object.freeze([
   '/sitewide/js/baseline-shared.js',
   '/sitewide/js/baseline-ingredient-profiles.js',
   '/sitewide/js/baseline-recipe-overview.js',
+  '/systems/baseline-food-approach/css/baseline-food-approach.css',
+  '/systems/baseline-natural-skincare/css/baseline-natural-skincare.css',
   '/systems/baseline-fitness/css/baseline-fitness.css',
   '/systems/baseline-fitness/css/fitness-routine-workspace.css',
   '/systems/baseline-fitness/js/baseline-fitness-app.js',

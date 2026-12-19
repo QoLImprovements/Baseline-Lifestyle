@@ -37,11 +37,20 @@ async function typography(locator){
     return {font:css.fontFamily,size:css.fontSize,weight:css.fontWeight,line:css.lineHeight,text:node.textContent.trim()};
   });
 }
+// Playwright's toBeVisible() accepts opacity:0. Check the entire selected
+// section directly so a route fade cannot pass as a visible first paint.
+async function expectStaticPaint(section){
+  const style=await section.evaluate(node=>{
+    const css=getComputedStyle(node);
+    return {animation:css.animationName,opacity:css.opacity,transform:css.transform};
+  });
+  expect(style).toEqual({animation:'none',opacity:'1',transform:'none'});
+}
 const routes=[
   {url:'/baseline-food-approach/recipes/creamy-maris-piper-peanut-potato-bake',id:'#r13'},
   {url:'/baseline-natural-skincare/recipes/comfort-barrier-balm',id:'#r12'}
 ];
-for(const viewport of [{width:1366,height:900},{width:390,height:844}]){
+for(const viewport of [{width:1366,height:900},{width:768,height:1024},{width:390,height:844}]){
   test.describe(viewport.width+'px first paint',()=>{
     test.use({viewport});
     for(const {url,id} of routes){
@@ -49,6 +58,7 @@ for(const viewport of [{width:1366,height:900},{width:390,height:844}]){
         const card=page.locator('#recipes '+id);
         const inspect=async()=>{
           await expect(card).toBeVisible();
+          await expectStaticPaint(page.locator('#recipes'));
           await expect(page.locator('#system')).toBeHidden();
           await expect(page.locator('#recipes .recipe-page:visible')).toHaveCount(1);
           await expect(card.locator('.recipe-viewbar > .recipe-subtabs')).toBeVisible();
@@ -58,10 +68,12 @@ for(const viewport of [{width:1366,height:900},{width:390,height:844}]){
         };
         const before=await withPausedRuntime(page,()=>page.goto(url,{waitUntil:'commit'}),inspect);
         await expect(card).toHaveAttribute('data-recipe-tools-ready','1');
+        await expectStaticPaint(page.locator('#recipes'));
         expect(await typography(card.locator('.recipe-title-row h3'))).toEqual(before);
         const refreshed=await withPausedRuntime(page,()=>page.reload({waitUntil:'commit'}),inspect);
         expect(refreshed).toEqual(before);
         await expect(card).toHaveAttribute('data-recipe-tools-ready','1');
+        await expectStaticPaint(page.locator('#recipes'));
         expect(await typography(card.locator('.recipe-title-row h3'))).toEqual(before);
       });
     }
@@ -70,14 +82,17 @@ for(const viewport of [{width:1366,height:900},{width:390,height:844}]){
         const overview=page.locator('#recipes-landing');
         const inspect=async()=>{
           await expect(overview).toBeVisible();
+          await expectStaticPaint(page.locator('#recipes'));
           await expect(overview.locator('a.recipe-open:visible')).toHaveCount(count);
           await expect(page.locator('#recipes .recipe-page:visible')).toHaveCount(0);
           await expect(page.locator('#system')).toBeHidden();
           return typography(overview.locator('a.recipe-open').first());
         };
         const before=await withPausedRuntime(page,()=>page.goto(url,{waitUntil:'commit'}),inspect);
+        await expectStaticPaint(page.locator('#recipes'));
         expect(await typography(overview.locator('a.recipe-open').first())).toEqual(before);
         expect(await withPausedRuntime(page,()=>page.reload({waitUntil:'commit'}),inspect)).toEqual(before);
+        await expectStaticPaint(page.locator('#recipes'));
         expect(await typography(overview.locator('a.recipe-open').first())).toEqual(before);
       });
     }
@@ -90,6 +105,7 @@ for(const viewport of [{width:1366,height:900},{width:390,height:844}]){
       const card=page.locator('#ingredients #ing-almonds');
       const inspect=async()=>{
         await expect(card).toBeVisible();
+        await expectStaticPaint(page.locator('#ingredients'));
         await expect(page.locator('#ingredients .food-ingredient-record')).toHaveCount(50);
         await expect(page.locator('#ingredients .ingredient-index-card')).toHaveCount(0);
         await expect(card.locator('.ingredient-detail-section')).toHaveCount(4);
@@ -97,14 +113,17 @@ for(const viewport of [{width:1366,height:900},{width:390,height:844}]){
       };
       const before=await withPausedRuntime(page,()=>page.goto('/baseline-food-approach/ingredient-library',{waitUntil:'commit'}),inspect);
       await expect(page.locator('html')).not.toHaveAttribute('data-initial-section','ingredients');
+      await expectStaticPaint(page.locator('#ingredients'));
       expect(await typography(card.locator('h3'))).toEqual(before);
       expect(await withPausedRuntime(page,()=>page.reload({waitUntil:'commit'}),inspect)).toEqual(before);
       await expect(page.locator('html')).not.toHaveAttribute('data-initial-section','ingredients');
+      await expectStaticPaint(page.locator('#ingredients'));
       expect(await typography(card.locator('h3'))).toEqual(before);
       expect(requests).toEqual([]);
       // A filtered deep link must not flash every ingredient on its first paint.
       await withPausedRuntime(page,()=>page.goto('/baseline-food-approach/ingredient-library?filter=r5#ing-mushrooms',{waitUntil:'commit'}),async()=>{
         await expect(page.locator('#ing-mushrooms')).toBeVisible();
+        await expectStaticPaint(page.locator('#ingredients'));
         await expect(card).toBeHidden();
         await expect(page.locator('#ingredientFilter')).toHaveValue('r5');
       });

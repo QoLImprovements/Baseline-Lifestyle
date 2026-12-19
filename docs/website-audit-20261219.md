@@ -207,3 +207,8 @@ Commit `70599628`, Website checks run [50510889290](https://github.com/QoLImprov
 - Single authority audit, Core Games coherence, My Routine coherence, targeted Realm/recipe smoke, and Games save/refresh reliability also passed at that commit.
 
 Final combined local targeted run before the one-test follow-up was 235/235. The follow-up changes only that test and audit evidence. A new branch run is necessary to certify the aggregate release gate; no merge or production verification has been performed.
+
+
+## 10. Production acceptance follow-up
+
+PR #582 merged as `5c14c85811a7b3a976ef298e29ad578da1e794f5`. Production Food overview served the exact newly merged shared CSS/JS keys and all 15 recipe cards; the Ingredient Library rendered all 50 records and retained a 34px serif heading on reload. A live recipe detail inspection exposed a remaining legacy 420ms section fade from opacity 0, which a Playwright visibility assertion did not detect. Remove that entrance animation at both original Food and Personal Care CSS owners, put both owners under the existing content-derived cache contract, and explicitly test computed opacity/animation/transform before JS, after enhancement and on refresh across desktop, tablet and mobile. No account or private data changes. Deployment of this follow-up requires separate CI and production verification.
