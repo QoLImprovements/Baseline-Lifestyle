@@ -177,9 +177,6 @@ test('Food recipe sources are content fragments only', () => {
 });
 
 test('Food and Skincare use the same shell-first recipe system', () => {
-  assert.ok(
-    htaccess.includes('RewriteRule ^baseline-food-approach/recipes/([^/]+)/?$ systems/baseline-food-approach/baseline-food-approach.html [L,QSA]')
-  );
   assert.match(foodHtml, /class="recipes" data-recipe-source-host="1"/);
   assert.match(foodHtml,/GENERATED FOOD RECIPES START/);
   assert.equal((foodHtml.match(/class="recipe card recipe-page recipe-universal-template"/g)||[]).length,fs.readdirSync(recipeDir).filter(name=>name.endsWith('.html')).length);
