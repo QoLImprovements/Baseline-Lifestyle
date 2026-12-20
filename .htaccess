@@ -40,6 +40,10 @@ FileETag None
 </IfModule>
 
 <IfModule mod_headers.c>
+  # The public guide describes the site. Preserve any existing Link fields.
+  <Files "index.html">
+    Header add Link "</llms.txt>; rel=describedby"
+  </Files>
   Header unset ETag
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN"

@@ -9,6 +9,13 @@ const root = 'https://baselinelifestyle.org/';
 
 test('Public discovery guide covers only canonical sitemap pages', () => {
   assert.equal(urls[0], root);
+  const entries = [...read('sitemap.xml').matchAll(/<url>([\s\S]*?)<\/url>/g)];
+  assert.equal(entries.length, urls.length);
+  for (const [, entry] of entries) {
+    const date = entry.match(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)[1];
+    assert.equal(new Date(date).toISOString().slice(0, 10), date);
+  }
+  assert.ok(read('.htaccess').includes('</llms.txt>; rel=describedby'));
   assert.deepEqual([...guide.matchAll(/\]\((https:[^)]+)\)/g)].map(m => m[1]), urls);
   assert.equal(new Set(urls).size, urls.length);
   assert.ok(read('robots.txt').includes('Sitemap: ' + root + 'sitemap.xml'));
