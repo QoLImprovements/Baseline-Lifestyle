@@ -102,6 +102,8 @@ test('Meridian Grove resumes an ATB battle with all six commands', async ({ page
 
 test('Meridian Grove victory survives reload and Basecamp recovers the same party', async ({page}) => {
   test.setTimeout(90000);
+  // Keep the exact victory reward separate from time-based training income.
+  await page.clock.setFixedTime(new Date());
   const profiles = await mockProfiles(page);
   await openRealm(page);
   const fixture = await page.evaluate(async () => {

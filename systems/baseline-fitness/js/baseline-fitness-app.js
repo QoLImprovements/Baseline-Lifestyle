@@ -1005,7 +1005,8 @@
     }
     if (!force && current.planJson) return;
     const serial = ++planLoadSerial;
-    if ($('#myPlanStatus')) $('#myPlanStatus').textContent = 'Loading your plan…';
+    const planStatus = $('#myPlanStatus');
+    if (planStatus) planStatus.textContent = '';
     const response = FILE_PROTOCOL ? { ok:false,error:'server_required' } : await apiJson(`${API}/get_plan.php`);
     if (serial !== planLoadSerial) return;
     const saved = response && response.ok && response.hasPlan ? { planId: response.planId, planJson: response.planJson, sessions: response.sessions, progress: response.progress } : null;

@@ -194,7 +194,7 @@ test('jigsaws use the shared server storage authority and expose save state in t
   assert.match(jigsaw,/setTemporaryProfile\?\.\(APP,payload\)/);
   assert.match(jigsaw,/saveProfile\?\.\(APP,payload/);
   assert.match(storageUi,/#jigsawPlayerCard > \.puzzle-library-toolbar/);
-  assert.match(storageUi,/Progress is saved server-side to your Baseline Lifestyle account/);
+  assert.match(storageUi,/Game and puzzle progress is stored on the server and linked to your Baseline Lifestyle login/);
 });
 
 test('per-app server writes are serialised and immediate saves replace stale queued writes',()=>{

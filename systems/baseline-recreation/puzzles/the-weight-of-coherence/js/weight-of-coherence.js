@@ -41,7 +41,8 @@
     }
   }
 
-  let activePuzzle = initialPuzzleFromRoute() || registry?.findJigsaw?.('weight-of-coherence') || FALLBACK_PUZZLE;
+  const requestedPuzzle = initialPuzzleFromRoute();
+  let activePuzzle = requestedPuzzle || registry?.findJigsaw?.('weight-of-coherence') || FALLBACK_PUZZLE;
   let BOARD_WIDTH = Number(activePuzzle.width) || 1122;
   let BOARD_HEIGHT = Number(activePuzzle.height) || 1402;
   let APP = activePuzzle.app || 'weightcoherence';
@@ -158,6 +159,9 @@
   let pinchResetTimer = 0;
   let fullscreenLayoutTimer = 0;
 
+  image.addEventListener('error', function(){
+    setStatus('The puzzle artwork could not be loaded. Reopen the puzzle to retry.','error');
+  });
   image.addEventListener('load', function(){
     imageReady = true;
     rebuildPlacedCanvas();
@@ -779,18 +783,12 @@
     stabilisePieceFocus();
     if(zoomTarget && zoomTarget!==refs.boardWrap) resetZoom();
     renderSortTrays();
-    if(!state || !state.started){
+    if(!state || !state.started || !imageReady){
       lastTrayRenderKey='';
       refs.tray.replaceChildren();
-      refs.trayMeta.textContent='Choose a piece count and start the puzzle.';
+      refs.trayMeta.textContent='';
       refs.prev.disabled=true;
       refs.next.disabled=true;
-      return;
-    }
-    if(!imageReady){
-      lastTrayRenderKey='';
-      refs.tray.replaceChildren();
-      refs.trayMeta.textContent='Loading artwork…';
       return;
     }
     const config=difficultyConfig(state.difficulty);
@@ -1015,7 +1013,7 @@
     placedCtx.clearRect(0,0,BOARD_WIDTH,BOARD_HEIGHT);
     drawBoard();
     renderTray();
-    setStatus('Choose a piece count. A new jigsaw starts automatically and saved progress resumes automatically.','');
+    setStatus('','');
     renderJigsawProgress();
   }
 
@@ -2380,8 +2378,8 @@
     const authChanged=authenticated!==storageAuthenticated;
     storageAuthenticated=authenticated;
     hydrateJigsawZoom();
-    const untouched=!state || (state.placed && state.placed.size===0 && (state.elapsed||0)<8);
-    if(authChanged || untouched){
+    // A save acknowledgement must not restore the puzzle and trigger another Realm save.
+    if(authChanged && image.src){
       if(!restoreState() && !state && imageReady) beginPuzzle();
     }
   });
@@ -2390,7 +2388,7 @@
     const puzzle=event.detail&&event.detail.puzzle;
     const openPanel=event.detail&&event.detail.openPanel;
     if(openPanel==='game') setJigsawPanel('game',false);
-    if(puzzle && puzzle.id!==activePuzzle.id){
+    if(puzzle && (!image.src || (image.complete && !image.naturalWidth) || puzzle.id!==activePuzzle.id)){
       configurePuzzle(puzzle,true);
       return;
     }
@@ -2405,7 +2403,7 @@
   });
 
   hydrateJigsawZoom();
-  configurePuzzle(activePuzzle,false);
+  if(requestedPuzzle) configurePuzzle(requestedPuzzle,false);
 
   try{ document.documentElement.setAttribute('data-weight-of-coherence-jigsaw','1'); }catch(_error){}
 })();

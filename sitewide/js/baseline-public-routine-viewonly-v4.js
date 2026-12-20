@@ -257,8 +257,6 @@
     if (event.target?.matches?.('[data-public-log-date]')) { selectedDate=isoDate(event.target.value);if (selectedDate>todayIso()) selectedDate=todayIso();calendarAnchor=localDate(selectedDate);render();return; }
     if (event.target?.matches?.('[data-public-summary-filter]')) { summaryFilter=String(event.target.value || 'all');render(); }
   }
-  function updateIntro() { const panel=app==='skin'?$('[data-routine-panel="public"]'):$('[data-fitness-routine-panel="public"]');if (!panel) return;const heading=Array.from(panel.querySelectorAll('h1,h2,h3')).find((node) => /Public Routines/i.test(node.textContent || ''));const intro=heading?.parentElement?.querySelector('p') || heading?.nextElementSibling;if (intro) intro.textContent='Choose a public profile to view their My Routine in View Only format.';const input=field();if (input) $$(`#${input.id}`,panel).slice(1).forEach((duplicate) => duplicate.remove()); }
-
   function localGroups(settings=UI?.readSettings?.(owner()) || {}) { const groups=(settings.fitnessRoutineGroups || []).map((group) => ({ id:String(group?.id || ''),title:String(group?.title || '') })).filter((group) => group.id && group.title);const valid=new Set(groups.map((group) => group.id));const assignments={};Object.entries(settings.fitnessRoutineAssignments || {}).forEach(([key,id]) => { if (valid.has(String(id))) assignments[String(key)]=String(id); });return { groups,assignments }; }
   function signature(value) { return JSON.stringify(value); }
   async function pushGroups(value) { if (app!=='fitness' || owner()==='guest' || signature(value)===serverGroupSignature) return;const response=await request(GROUP_API,{ method:'POST',body:value });if (response?.ok) serverGroupSignature=signature({ groups:response.groups || [],assignments:response.assignments || {} }); }
@@ -266,7 +264,7 @@
   async function reconcileGroups() { if (app!=='fitness' || owner()==='guest' || !UI?.writeSettings) return;const local=localGroups();const response=await request(GROUP_API);if (!response?.ok) return;if (response.hasState) { const server={ groups:response.groups || [],assignments:response.assignments || {} };serverGroupSignature=signature(server);if (signature(local)!==serverGroupSignature) { syncingGroups=true;try { UI.writeSettings({ fitnessRoutineGroups:server.groups,fitnessRoutineAssignments:server.assignments },owner()); } finally { syncingGroups=false; } } } else if (local.groups.length || Object.keys(local.assignments).length) await pushGroups(local); }
 
   function boot() {
-    updateIntro();document.addEventListener('click',click,true);document.addEventListener('keydown',keydown,true);document.addEventListener('change',change,true);
+    document.addEventListener('click',click,true);document.addEventListener('keydown',keydown,true);document.addEventListener('change',change,true);
     if (app==='fitness') { document.addEventListener('baseline:routine-settings-changed',(event) => scheduleGroups(event.detail?.settings));reconcileGroups();try { global.BASELINE_auth?.onChange?.(reconcileGroups); } catch (_error) {} }
     document.documentElement.setAttribute('data-baseline-public-routine-viewer','v4-readonly');
   }

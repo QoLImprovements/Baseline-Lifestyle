@@ -181,3 +181,135 @@ for(const viewport of [{width:1366,height:900},{width:768,height:1024},{width:39
     });
   });
 }
+
+// Compare authored text, not just opacity or final screenshots. Record every
+// intermediate replacement, even if another writer restores the original.
+for (const family of ['food-approach','natural-skincare','fitness','massage','badminton-session','recreation']) {
+  test('System copy remains stable during startup and reload: '+family,async({page})=>{
+    const recreation=family==='recreation';
+    const hiddenSaves=[];
+    if(recreation){
+      await page.context().route('**/me.php*',route=>route.fulfill({json:{ok:true,authed:true,name:'Test player'}}));
+      page.on('request',request=>{
+        if(request.method()==='POST' && request.url().includes('games_data.php')){
+          const app=request.postDataJSON().app;
+          if(['weightcoherence','dartsfocused'].includes(app)) hiddenSaves.push(app);
+        }
+      });
+    }
+    async function inspect(){
+      await expect(page.locator('#system')).toBeVisible();
+      await expect(page.locator('#system p').first()).toBeVisible();
+      await page.evaluate(()=>{
+        const system=document.querySelector('#system');
+        const copy=[...system.querySelectorAll('h2,p')].filter(el=>el.offsetWidth && el.textContent.trim());
+        const original=copy.map(el=>el.textContent);
+        const changes=[];
+        const observer=new MutationObserver(records=>{
+          for(const record of records){
+            const el=copy.find(node=>node.contains(record.target));
+            if(el && (record.type==='characterData'||record.removedNodes.length)) changes.push(el.textContent.slice(0,90));
+          }
+        });
+        observer.observe(system,{subtree:true,childList:true,characterData:true});
+        const note=document.querySelector('#authStateNote');
+        const messages=[];
+        if(note) new MutationObserver(records=>{
+          for(const record of records) messages.push([...record.addedNodes].map(node=>node.textContent).join(''));
+        }).observe(note,{childList:true});
+        window.readSystemText=()=>({changes,messages,stable:copy.every((el,i)=>el.isConnected&&el.textContent===original[i])});
+      });
+    }
+    for(const reload of [false,true]){
+      await withPausedRuntime(page,()=>reload?page.reload({waitUntil:'commit'}):page.goto('/baseline-'+family+'/system',{waitUntil:'commit'}),inspect);
+      if(recreation){
+        await expect(page.locator('html')).toHaveAttribute('data-baseline-recreation-core','ready');
+        await expect(page.locator('#authStateNote')).toContainText('Account saving is available.');
+        expect(hiddenSaves).toEqual([]);
+        await expect(page.locator('#bankValue')).toHaveText(/[0-9]/);
+        await expect(page.locator('#gamesSummaryWrap details').first()).toBeVisible();
+      }
+      const trace=await page.evaluate(()=>window.readSystemText());
+      expect(trace.changes).toEqual([]);
+      expect(trace.stable).toBe(true);
+      if(recreation) expect(trace.messages).toEqual([expect.stringContaining('Account saving is available.')]);
+    }
+  });
+}
+
+test('Recreation guest never sees an account-save claim or unavailable warning',async({page})=>{
+  await page.route('**/games_data.php*',route=>route.fulfill({status:401,json:{ok:false,error:'not_logged_in'}}));
+  await page.addInitScript(()=>{
+    window.accountMessages=[];
+    new MutationObserver(records=>{
+      for(const record of records) if(record.target.id==='authStateNote'){
+        window.accountMessages.push([...record.addedNodes].map(node=>node.textContent).join(''));
+      }
+    }).observe(document,{subtree:true,childList:true});
+  });
+  await page.goto('/baseline-recreation/system');
+  await expect(page.locator('#authStateNote')).toContainText('Temporary play is active.');
+  await expect(page.locator('#gamesSummaryWrap details').first()).toBeVisible();
+  expect(await page.evaluate(()=>window.accountMessages)).toEqual([expect.stringContaining('Temporary play is active.')]);
+});
+
+const sections={
+ 'home':'/',
+ 'food-approach':'recipes ingredient-library diet-log',
+ 'natural-skincare':'recipes ingredient-library skin-support-system my-routine/log my-routine/summary my-routine/plan my-routine/public',
+ 'fitness':'library exercise-library achievements my-routine/log my-routine/summary my-routine/public my-routine/plan my-body/profile my-body/trends my-body/services my-plan/completed my-plan/future',
+ 'massage':'library planner routines',
+ 'badminton-session':'game-plan ratings-standings players-pairs session-history',
+ 'recreation':'games puzzles concepts games/pairs games/detect-the-word games/make-the-number games/track-the-coin games/rule-shift games/path-recall games/combat-sequence games/block-grid games/colour-sort games/darts-focused games/badminton-focused games/baseline-realm puzzles/crossnumber puzzles/jigsaws'
+};
+for(const [family,paths] of Object.entries(sections)){
+  test('Check refresh across '+family,async({page})=>{
+    test.setTimeout(150000);
+    await page.addInitScript(()=>{
+      const seen=new Map();
+      window.changed=[];
+      function sample(){
+        for(const node of document.querySelectorAll('h1,h2,h3,p,.tab,summary,[role=status],.inline-note')){
+          if(!node.offsetWidth || !node.offsetHeight)continue;
+          const key=node.id||node;
+          const value=node.innerText.trim().replace(/\s+/g,' ');
+          if(!value)continue;
+          if(seen.has(key) && seen.get(key)!==value && window.changed.length<8)window.changed.push([node.id||node.tagName,seen.get(key).slice(0,65),value.slice(0,65)]);
+          seen.set(key,value);
+        }
+        if(performance.now()<5000)requestAnimationFrame(sample);
+      }
+      requestAnimationFrame(sample);
+    });
+    for(const slug of paths.split(' ')){
+      const url=family==='home'?'/':'/baseline-'+family+'/'+slug;
+      for(const reload of [false,true]){
+        const response=reload?await page.reload():await page.goto(url);
+        expect(response.ok(),url).toBeTruthy();
+        await page.waitForTimeout(500);
+        const diff=await page.evaluate(()=>window.changed);
+        expect.soft(diff,url+(reload?' on reload':' on arrival')).toEqual([]);
+      }
+    }
+  });
+}
+
+test('Opening the default jigsaw from the catalogue starts and saves a playable board',async({page})=>{
+  const profiles={};
+  await page.route('**/me.php*',route=>route.fulfill({json:{ok:true,authed:true,name:'Test player'}}));
+  await page.route('**/games_data.php*',route=>{
+    if(route.request().method()==='GET') return route.fulfill({json:{ok:true,authed:true,accountId:'test',profiles}});
+    const {app,profile}=route.request().postDataJSON();
+    profiles[app]=profile;
+    return route.fulfill({json:{ok:true,app,profile}});
+  });
+  await page.goto('/baseline-recreation/puzzles/jigsaws');
+  expect(profiles.weightcoherence).toBeUndefined();
+  await page.locator('#jigsawsList button[data-jigsaw-id="weight-of-coherence"]').click();
+  await expect.poll(()=>profiles.weightcoherence?.started).toBe(true);
+  const board=profiles.weightcoherence;
+  expect(board.order.length).toBeGreaterThan(0);
+  await page.reload();
+  await expect(page.locator('#weightCoherencePuzzle')).toBeVisible();
+  expect(await page.evaluate(()=>window.BaselineGameStorage.getProfile('weightcoherence').order)).toEqual(board.order);
+});

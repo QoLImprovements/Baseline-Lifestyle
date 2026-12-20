@@ -85,7 +85,7 @@
   let touchDragScrollFrame=0;
   let touchDragScrollVelocity=0;
   let suppressBankClick=false;
-  let storageReloaded=false;
+  let storageAuthenticated=Boolean(storageAuthority()?.isAuthenticated?.());
   let newGamePointerAt=0;
   let autoNextTerminal=false;
 
@@ -1356,10 +1356,13 @@
     setCrossnumberPanel(panelFromLocation(),'none');
   });
   document.addEventListener('baseline:game-storage',function(){
-    if(storageReloaded) return;
-    const stored=storageAuthority()?.getProfile?.(APP);
-    if(!stored||typeof stored!=='object') return;
-    storageReloaded=true;
+    // Save confirmations share this event. Only a new login needs hydration.
+    const authenticated=Boolean(storageAuthority()?.isAuthenticated?.());
+    if(authenticated===storageAuthenticated) return;
+    storageAuthenticated=authenticated;
+    if(!authenticated) return;
+    const stored=readStoredProfile();
+    if(!stored) return;
     stopTimer();
     profile=normaliseProfile(stored);
     round=null;
@@ -1396,5 +1399,5 @@
   });
   document.documentElement.setAttribute('data-crossnumber-build',BUILD);
   try{document.dispatchEvent(new CustomEvent('baseline:crossnumber-progress',{detail:{profile:clone(profile),contribution:getRealmContribution(profile)}}));}catch(_error){}
-  window.addEventListener('pagehide',function(){saveProfile();});
+  window.addEventListener('pagehide',function(){if(round) saveProfile();});
 })();

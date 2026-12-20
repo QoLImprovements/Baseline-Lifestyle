@@ -8,7 +8,7 @@ import { RealmInputManager } from './realm-input-manager.js?v=REALM_COMPOSED_POI
 import { bindRealmInputs } from './realm-input-bindings.js?v=REALM_INPUT_ROUTING_FIX_20261117_1';
 import { RealmInventoryService } from './realm-inventory-service.js?v=REALM_PHASE1_20261219_1';
 import { RealmPerformanceMonitor } from './realm-performance.js?v=REALM_CANONICAL_COMPLETE_20261018_1';
-import { RealmRuntimeUi } from './realm-runtime-ui.js?v=REALM_CANONICAL_COMPLETE_20261018_1';
+import { RealmRuntimeUi } from './realm-runtime-ui.js?v=REALM_STATUS_20261220_1';
 import { RealmSceneRouter } from './realm-scene-router.js?v=REALM_IDEMPOTENT_NAV_20261117_1';
 import { RealmStateService } from './realm-state-service.js?v=REALM_CANONICAL_COMPLETE_20261018_1';
 import { createRealmLazySceneManager } from './realm-lazy-scenes.js?v=REALM_CANONICAL_COMPLETE_20261018_1';
@@ -23,7 +23,7 @@ import { createBasecampScene } from '../../basecamp/js/basecamp-scene.js?v=REALM
 import { createNinjaTrainingScene } from '../../ninja-training/js/ninja-training-scene.js?v=REALM_CANONICAL_COMPLETE_20261018_1';
 import { createWorkshopScene } from '../../workshop/js/workshop-scene.js?v=REALM_BASECAMP_FUNCTIONAL_20261018_2';
 import { RealmWorkshopService } from '../../workshop/js/workshop-service.js?v=REALM_CANONICAL_COMPLETE_20261018_1';
-import { createNinjaTrainingRuntime } from '../../ninja-training/js/ninja-training-runtime.js?v=REALM_PHASE1_20261219_1';
+import { createNinjaTrainingRuntime } from '../../ninja-training/js/ninja-training-runtime.js?v=REALM_STATUS_20261220_1';
 
 const BUILD = 'REALM_CANONICAL_COMPLETE_20261018_1';
 const STAGE_ONE_READY_BUILD = BUILD;
@@ -373,6 +373,7 @@ function configure(dependencies) {
     sceneRouter,
     assetLoader
   });
+  runtime.resolveBonuses();
   inventoryService = new RealmInventoryService({
     eventBus,
     getSave: () => migrateLegacyNinjaProfile(activeProfile()),

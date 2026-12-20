@@ -1,4 +1,4 @@
-const BUILD='GAMES_SAVE_ROUTE_20261115_3';
+const BUILD='RECREATION_STATUS_20261220_1';
 // 2026-07-10: refined save-state icon, custom caption tooltip, and lighter shared popup styling.
 
 function storageState(){
@@ -13,42 +13,35 @@ function storageState(){
     unsavedCount:Math.max(0,Number(authority?.getUnsavedCount?.()||0))
   };
 }
-function accountCard(){return document.getElementById('authStateNote')?.closest('.card')||null;}
 function accountCopy(state){
   if(state.canSave)return state.unsavedCount>0?{
-    html:'<strong>Saving game progress…</strong><span class="inline-note">Unsaved changes are queued for your account. Keep this page open until the save completes.</span>',
-    description:'Your changes are awaiting confirmation from the server.'
+    html:'<strong>Saving game progress…</strong><span class="inline-note">Unsaved changes are queued for your account. Keep this page open until the save completes.</span>'
   }:{
-    html:'<strong>Account saving is available.</strong><span class="inline-note">Game and puzzle progress is stored on the server and linked to your Baseline Lifestyle login.</span>',
-    description:'Progress is saved server-side to your Baseline Lifestyle account.'
+    html:'<strong>Account saving is available.</strong><span class="inline-note">Game and puzzle progress is stored on the server and linked to your Baseline Lifestyle login.</span>'
   };
   if(state.status==='conflict')return{
-    html:'<strong>Saving paused: another version exists.</strong><span class="inline-note">Unsaved progress is still in this tab. Do not refresh or close it before resolving the save conflict.</span>',
-    description:'Your server data has changed in another tab or session. The site will not overwrite it automatically.'
+    html:'<strong>Saving paused: another version exists.</strong><span class="inline-note">Unsaved progress is still in this tab. Do not refresh or close it before resolving the save conflict.</span>'
   };
   if(state.authenticated && state.unsavedCount>0)return{
-    html:'<strong>Account saving failed.</strong><span class="inline-note">Your latest changes remain in this open tab but are not yet stored on the server.</span> <button type="button" class="action secondary" data-games-retry-save>Retry saving</button>',
-    description:'The site retries automatically after connection failures. You can also retry now; wait for server confirmation before refreshing.'
+    html:'<strong>Account saving failed.</strong><span class="inline-note">Your latest changes remain in this open tab but are not yet stored on the server.</span> <button type="button" class="action secondary" data-games-retry-save>Retry saving</button>'
   };
   if(!state.authenticated && state.unsavedCount>0)return{
-    html:'<strong>Account connection interrupted.</strong><span class="inline-note">Unsaved progress is still in this open tab. Sign back into the same account without closing this page.</span>',
-    description:'Pending changes are not on the server yet. Signing back in will check the saved revision before a retry.'
+    html:'<strong>Account connection interrupted.</strong><span class="inline-note">Unsaved progress is still in this open tab. Sign back into the same account without closing this page.</span>'
   };
   if(state.status==='signed-out')return{
-    html:'<strong>Temporary play is active.</strong><span class="inline-note">Games and puzzles remain playable. Sign in to save progress to your Baseline Lifestyle account.</span>',
-    description:'You can play without signing in. Progress from this temporary session is not saved or written to account data.'
+    html:'<strong>Temporary play is active.</strong><span class="inline-note">Progress from this temporary session is not saved.</span>'
   };
   return{
-    html:'<strong>Temporary play is active; saving is unavailable.</strong><span class="inline-note">Games and puzzles remain playable while the save service is unavailable.</span>',
-    description:'Temporary progress is kept only for this page session and does not overwrite account data.'
+    html:'<strong>Temporary play is active; saving is unavailable.</strong><span class="inline-note">Temporary progress stays in this tab and does not overwrite account data.</span>'
   };
 }
-function enforceAccountCopy(){
+function enforceAccountCopy(state=storageState()){
+  if(!state.ready || state.status==='loading') return;
   const note=document.getElementById('authStateNote');if(!note)return;
-  const expected=accountCopy(storageState());
+  // The page owns the explanation. Only the storage authority knows whether
+  // progress can be saved. Never infer that from the login label.
+  const expected=accountCopy(state);
   if(note.innerHTML!==expected.html)note.innerHTML=expected.html;
-  const description=accountCard()?.querySelector('.header-row .note');
-  if(description&&description.textContent!==expected.description)description.textContent=expected.description;
 }
 function saveStatusLabel(state){
   if(state.canSave && state.unsavedCount>0)return 'Saving in progress: '+state.unsavedCount+' game profile(s) await server confirmation. Select to send pending changes now.';
@@ -181,8 +174,8 @@ function placeSaveIcons(){
   placeSaveIcon(document.querySelector('#realmTrainingBar .realm-route-meta'),state,{realm:true,position:'beforeend'});
   refreshActiveSaveTooltip();
 }
-function showSaveNotice(){document.getElementById('gamesServerLoginNotice')?.remove();placeSaveIcons();}
-function update(){const state=storageState();enforceAccountCopy();showSaveNotice();document.documentElement.toggleAttribute('data-games-save-unavailable',!state.canSave);}
+function showSaveNotice(){placeSaveIcons();}
+function update(){const state=storageState();enforceAccountCopy(state);showSaveNotice();document.documentElement.toggleAttribute('data-games-save-unavailable',!state.canSave);}
 function installSaveTooltipEvents(){
   document.addEventListener('mouseover',event=>{
     const button=event.target instanceof Element ? event.target.closest('[data-save-status-icon]') : null;

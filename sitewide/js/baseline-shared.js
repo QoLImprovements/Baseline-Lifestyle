@@ -6212,40 +6212,6 @@ function buildControls(recipeEl){
       }
     }catch(e){}
 
-    // Ensure comedogenic ranges are normalised to the highest value (used for recipe-relevance).
-    function maxifyComedogenicRanges(html){
-      return html.replace(/(\b\d+(?:\.\d+)?\b)\s*[–-]\s*(\b\d+(?:\.\d+)?\b)/g, function(_, a, b){
-        return b;
-      });
-    }
-    function applyComedogenicMax(){
-      // Ingredient meta lines
-      qsa('.meta-line').forEach(el=>{
-        const t = (el.textContent || '').toLowerCase();
-        if(t.includes('comedogenic')){
-          el.innerHTML = maxifyComedogenicRanges(el.innerHTML);
-        }
-      });
-
-      // Recipe sections: “Comedogenic considerations” lists
-      qsa('.recipe-page h4').forEach(h=>{
-        const t = (h.textContent || '').toLowerCase();
-        if(!t.includes('comedogenic')) return;
-        let nxt = h.nextElementSibling;
-        if(nxt && nxt.tagName === 'UL'){
-          nxt.querySelectorAll('li').forEach(li=>{
-            li.innerHTML = maxifyComedogenicRanges(li.innerHTML);
-          });
-        }
-      });
-
-      // Support card (if present)
-      const support = document.getElementById('support-comedogenic-rating');
-      if(support){
-        support.innerHTML = maxifyComedogenicRanges(support.innerHTML);
-      }
-    }
-
 // ---------------------------------------------------------------------------
   // Sitewide: Account auth + favourites + binaural player (banner right side)
   // ---------------------------------------------------------------------------
@@ -8285,7 +8251,6 @@ function setupRecipeFavourites(){
       safeInit('ingredient link label sync', syncIngredientLinkLabels);
       safeInit('recipe ingredient captions', ()=> ensureRecipeIngredientCaptions(document));
       safeInit('recipe tools', setupRecipeTools);
-      safeInit('comedogenic max', applyComedogenicMax);
       safeInit('select enhancement', ()=> enhanceAllSelects(document));
     };
 
