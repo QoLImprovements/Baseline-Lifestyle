@@ -238,12 +238,7 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
     return isMobileGameViewport() ? '' : '<div class="game-input-submit-row"><button class="action ghost submit-game-toggle" type="submit">Submit</button></div>';
   }
   function resyncHeaderAfterMobileGameExit(){
-    try{
-      if(typeof window.BASELINE_syncHomebarHeight === 'function') window.BASELINE_syncHomebarHeight();
-    }catch(_e){}
-    try{
-      document.dispatchEvent(new Event('baseline:homebar-resync'));
-    }catch(_e){}
+    // Clearing game overrides restores the CSS banner and scroll offsets.
     const scroller = q('.bl-scroll');
     if(scroller){
       try{

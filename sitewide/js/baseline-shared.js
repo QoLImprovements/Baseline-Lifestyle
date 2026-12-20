@@ -6770,45 +6770,6 @@ function buildControls(recipeEl){
     try{ onAuthChange(sync); }catch(_e){}
   }
 
-  // When the banner is allowed to wrap (left-aligned nav), its height becomes
-  // content-dependent. Keep --homebar-h synced so scroll offsets and the fixed
-  // scroll container remain correct.
-  function syncHomebarHeight(){
-    const hb = q('.bl-homebar');
-    if(!hb) return;
-    const MIN_HOMEBAR_HEIGHT = 56;
-    const set = ()=>{
-      try{
-        const cs = window.getComputedStyle ? window.getComputedStyle(hb) : null;
-        const hidden = !!(cs && cs.display === 'none');
-        const rectH = hidden ? 0 : Math.ceil(hb.getBoundingClientRect().height || 0);
-        const inner = q('.bl-homebar-inner', hb);
-        const innerH = (!hidden && inner) ? Math.ceil((inner.getBoundingClientRect().height || 0) + 16) : 0;
-        const currentRaw = String(document.documentElement.style.getPropertyValue('--homebar-h') || '').replace('px','');
-        const current = Number(currentRaw);
-        const safeCurrent = Number.isFinite(current) ? current : 0;
-        const h = Math.max(MIN_HOMEBAR_HEIGHT, rectH, innerH, safeCurrent > 0 ? safeCurrent : 0);
-        document.documentElement.style.setProperty('--homebar-h', h + 'px');
-      }catch(_e){
-        try{ document.documentElement.style.setProperty('--homebar-h', MIN_HOMEBAR_HEIGHT + 'px'); }catch(__e){}
-      }
-    };
-    try{ window.BASELINE_syncHomebarHeight = set; }catch(_e){}
-    set();
-    window.addEventListener('resize', set, { passive:true });
-    try{
-      // Also resync after auth label changes (button width can force wrapping).
-      onAuthChange(()=>set());
-    }catch(_e){}
-    try{
-      document.addEventListener('baseline:homebar-resync', function(){ set(); setTimeout(set, 0); setTimeout(set, 60); setTimeout(set, 180); });
-    }catch(_e){}
-    // Defer once to catch late font/layout changes.
-    setTimeout(set, 0);
-    setTimeout(set, 50);
-  }
-
-  
   function setupTopnavNavigation(){
     // Native links are more reliable for cross-page navigation than routing
     // through custom History API code. Leave anchors to the browser.
@@ -8302,7 +8263,6 @@ function setupRecipeFavourites(){
     // Critical-path UI first so the banner and tabs paint without waiting on recipe-wide enhancement work.
     safeInit('sitewide information popovers', setupSitewideInfoPopovers);
     safeInit('homebar right controls', setupHomebarRightControls);
-    safeInit('homebar height', syncHomebarHeight);
     safeInit('topnav navigation', setupTopnavNavigation);
     safeInit('delegated site navigation', setupDelegatedSiteNavigation);
     safeInit('scroll persistence', setupScrollPersistence);
