@@ -82,3 +82,18 @@
 - [Tomato & Herb Almond Pizza Base (Testing)](https://baselinelifestyle.org/baseline-food-approach/recipes/tomato-and-herb-almond-pizza-base)
 - [Tomato & Red Pepper Sauce](https://baselinelifestyle.org/baseline-food-approach/recipes/tomato-and-red-pepper-sauce)
 - [Hearty Oat Porridge with Apple, Pear & Vanilla](https://baselinelifestyle.org/baseline-food-approach/recipes/hearty-oat-porridge-with-apple-pear-and-vanilla)
+
+## Personal Care recipes
+
+- [Nurturing Glow Butter](https://baselinelifestyle.org/baseline-natural-skincare/recipes/nurturing-glow-butter)
+- [Anhydrous Oil Cleanser](https://baselinelifestyle.org/baseline-natural-skincare/recipes/anhydrous-oil-cleanser)
+- [Protective Touch Balm](https://baselinelifestyle.org/baseline-natural-skincare/recipes/protective-touch-balm)
+- [Anhydrous Massage Oil Blend](https://baselinelifestyle.org/baseline-natural-skincare/recipes/anhydrous-massage-oil-blend)
+- [Restorative Hydration Layer](https://baselinelifestyle.org/baseline-natural-skincare/recipes/restorative-hydration-layer)
+- [Clarity Face Mask](https://baselinelifestyle.org/baseline-natural-skincare/recipes/clarity-face-mask)
+- [Sebum-Compatible Cleansing Oil](https://baselinelifestyle.org/baseline-natural-skincare/recipes/sebum-compatible-cleansing-oil)
+- [Skin Soft Massage Oil](https://baselinelifestyle.org/baseline-natural-skincare/recipes/skin-soft-massage-oil)
+- [Calming Shave Gel](https://baselinelifestyle.org/baseline-natural-skincare/recipes/calming-shave-gel)
+- [Tooth Polishing Powder (Testing)](https://baselinelifestyle.org/baseline-natural-skincare/recipes/tooth-polishing-powder)
+- [Microcurrent Glide Gel](https://baselinelifestyle.org/baseline-natural-skincare/recipes/microcurrent-glide-gel)
+- [Comfort Barrier Balm](https://baselinelifestyle.org/baseline-natural-skincare/recipes/comfort-barrier-balm)

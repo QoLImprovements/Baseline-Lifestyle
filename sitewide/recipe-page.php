@@ -1,12 +1,17 @@
 <?php
 declare(strict_types=1);
 
-// Read the same checked, static projection as the interactive food catalogue.
-// Never select a file or construct a public URL from a query parameter.
-$source = file_get_contents(__DIR__ . '/baseline-food-approach.html');
+// Only the two public catalogues can supply recipe documents.
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-if (!preg_match('~^/baseline-food-approach/recipes/([a-z0-9-]+)/?$~D', (string)$path, $route)
-    || !str_contains($source, 'data-recipe-slug="' . $route[1] . '"')) {
+if (!preg_match('~^/(baseline-food-approach|baseline-natural-skincare)/recipes/([a-z0-9-]+)/?$~D', (string)$path, $route)) {
+    http_response_code(404);
+    exit;
+}
+[, $system, $slug] = $route;
+$isFood = $system === 'baseline-food-approach';
+$section = $isFood ? 'Baseline Food Approach' : 'Baseline Personal Care';
+$source = file_get_contents(__DIR__ . '/../systems/' . $system . '/' . $system . '.html');
+if (!str_contains($source, 'data-recipe-slug="' . $slug . '"')) {
     http_response_code(404);
     header('X-Robots-Tag: noindex');
     echo $source;
@@ -14,10 +19,12 @@ if (!preg_match('~^/baseline-food-approach/recipes/([a-z0-9-]+)/?$~D', (string)$
 }
 
 function recipeText(DOMNode $node): string {
-    return trim(preg_replace('/\s+/u', ' ', $node->textContent));
+    $text = trim(preg_replace('/\s+/u', ' ', $node->textContent));
+    $option = $node instanceof DOMElement ? $node->getAttribute('data-recipe-variant-only') : '';
+    return $option === '' ? $text : '['.ucfirst($option).' option only] '.$text;
 }
 
-function publicRecipe(string $source, string $slug): array {
+function publicRecipe(string $source, string $slug, string $system, string $section, bool $isFood): array {
     $doc = new DOMDocument();
     $doc->loadHTML('<?xml encoding="utf-8" ?>' . $source, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
     $xp = new DOMXPath($doc);
@@ -42,25 +49,41 @@ function publicRecipe(string $source, string $slug): array {
     if (!$title || !$ingredients || !$steps) {
         throw new RuntimeException('Incomplete recipe projection');
     }
-    $url = 'https://baselinelifestyle.org/baseline-food-approach/recipes/' . $slug;
+    $url = 'https://baselinelifestyle.org/' . $system . '/recipes/' . $slug;
     $name = $title . ($dog && stripos($title, 'dog') === false ? ' (for dogs)' : '');
-    $description = $name . ' — ingredients and preparation instructions from Baseline Food Approach.';
+    $description = $name . ' — ingredients and preparation instructions from '.$section.'.';
     $webpage = ['@type'=>'WebPage', '@id'=>$url.'#webpage', 'url'=>$url, 'name'=>$name,
         'description'=>$description, 'inLanguage'=>'en',
-        'isPartOf'=>['@id'=>'https://baselinelifestyle.org/baseline-food-approach/system#webpage']];
-    if (!$dog && stripos($title, '(Testing)') === false) {
+        'isPartOf'=>['@id'=>'https://baselinelifestyle.org/'.$system.'/system#webpage']];
+    if ($isFood && !$dog && stripos($title, '(Testing)') === false) {
         $webpage['mainEntity'] = ['@type'=>'Recipe', 'name'=>$name, 'url'=>$url,
             'recipeIngredient'=>$ingredients, 'recipeInstructions'=>$steps];
     }
-    return [$webpage, $lines, $steps];
+    $guidance = [];
+    if (!$isFood) {
+        foreach ($xp->query('.//div[@class="recipe-detail-block"] | .//h4[@data-recipe-view-group="guidance"]', $card) as $block) {
+            $detail = $block->tagName === 'div';
+            $heading = $detail ? $xp->query('./h4', $block)->item(0) : $block;
+            $rows = $xp->query($detail ? './p' : 'following-sibling::*[1][self::ul or self::ol]/li', $block);
+            if (!$heading || !$rows->length) continue;
+            $guidance[] = "\n## ".recipeText($heading)."\n";
+            foreach ($rows as $i => $row) {
+                $marker = $row->parentNode->nodeName === 'ol' ? ($i+1).'. ' : '- ';
+                $guidance[] = ($detail ? '' : $marker).recipeText($row);
+            }
+        }
+    }
+    return [$webpage, $lines, $steps, $guidance];
 }
 
 header('Vary: Accept', false);
 try {
-    [$page, $lines, $steps] = publicRecipe($source, $route[1]);
+    [$page, $lines, $steps, $guidance] = publicRecipe($source, $slug, $system, $section, $isFood);
     if (preg_match('~^\s*text/markdown\s*$~i', $_SERVER['HTTP_ACCEPT'] ?? '')) {
         header('Content-Type: text/markdown; charset=utf-8');
-        echo '# ', $page['name'], "\n\n[Interactive recipe](", $page['url'], ")\n\n## Ingredients\n";
+        echo '# ', $page['name'], "\n\n[Interactive recipe](", $page['url'], ")\n";
+        if ($guidance) echo implode("\n", $guidance), "\n";
+        echo "\n## Ingredients\n";
         echo "\n", implode("\n", $lines);
         echo "\n\n## Default method\n";
         foreach ($steps as $i=>$step) echo "\n", $i+1, '. ', $step['text'];
@@ -73,18 +96,18 @@ try {
         JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     [$head, $body] = explode('</head>', $source, 2);
     $head = preg_replace_callback('~<title>.*?</title>|<meta (?:name="description"|property="og:(?:title|description|url)") content="[^"]*">|<link rel="canonical" href="[^"]*">|<script type="application/ld\+json">.*?</script>~s',
-        static function ($match) use ($name, $summary, $page, $json) {
+        static function ($match) use ($name, $summary, $page, $json, $section) {
             $tag = $match[0];
-            if (str_starts_with($tag, '<title>')) return '<title>'.$name.' | Baseline Food Approach</title>';
+            if (str_starts_with($tag, '<title>')) return '<title>'.$name.' | '.$section.'</title>';
             if (str_starts_with($tag, '<script')) return '<script type="application/ld+json">'.$json.'</script>';
             if (str_starts_with($tag, '<link')) return '<link rel="canonical" href="'.$page['url'].'">';
             $value = str_contains($tag, 'og:title') ? $name :
                 (str_contains($tag, 'og:url') ? $page['url'] : $summary);
             return substr($tag, 0, strpos($tag, 'content="')+9).$value.'">';
         }, $head, -1, $count);
-    if ($count !== 7) throw new RuntimeException('Unexpected food metadata');
+    if ($count !== 7) throw new RuntimeException('Unexpected recipe metadata');
     echo $head, '</head>', $body;
 } catch (Throwable $error) {
-    error_log('Food metadata unavailable for ' . $route[1]);
+    error_log('Recipe metadata unavailable for ' . $slug);
     echo $source;
 }

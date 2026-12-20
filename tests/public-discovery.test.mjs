@@ -103,7 +103,7 @@ test('Homepage Markdown, link list and public contact match the page', () => {
 
 test('Food routes retain the complete app body and describe only the requested recipe', () => {
   const source = read('systems/baseline-food-approach/baseline-food-approach.html');
-  const script = 'systems/baseline-food-approach/recipe-page.php';
+  const script = 'sitewide/recipe-page.php';
   const recipes = urls.filter(url => url.startsWith(food + 'recipes/'));
   const records = [...source.matchAll(/<div class="recipe card [^>]*data-recipe-slug="([^"]+)"[^>]*>[\s\S]*?<h3>([^<]+)<\/h3>/g)];
   assert.deepEqual(recipes.slice().sort(), records.map(m => food + 'recipes/' + m[1]).sort());
@@ -128,5 +128,34 @@ test('Food routes retain the complete app body and describe only the requested r
       assert.deepEqual(data.mainEntity.recipeIngredient, [...md.matchAll(/^- (.+)$/gm)].map(m => m[1]));
       assert.deepEqual(data.mainEntity.recipeInstructions.map(step => step.text), [...md.matchAll(/^\d+\. (.+)$/gm)].map(m => m[1]));
     }
+  }
+});
+
+test('Personal Care keeps its full parent, options and guidance without food schema', () => {
+  const source = read('systems/baseline-natural-skincare/baseline-natural-skincare.html');
+  const prefix = root + 'baseline-natural-skincare/recipes/';
+  const records = [...source.matchAll(/<div class="recipe card [^>]*data-recipe-slug="([^"]+)"[^>]*>[\s\S]*?<h3>([^<]+)<\/h3>/g)];
+  assert.ok(records.length);
+  assert.deepEqual(urls.filter(url => url.startsWith(prefix)).sort(), records.map(m => prefix + m[1]).sort());
+  for (const [,slug,title] of records) {
+    const url = prefix + slug;
+    const path = new URL(url).pathname;
+    const html = render('sitewide/recipe-page.php', path, 'text/html');
+    assert.equal(html.split('</head>')[1], source.split('</head>')[1]);
+    assert.ok(html.includes('rel="canonical" href="' + url + '"'));
+    const data = JSON.parse(html.split('application/ld+json">')[1].split('</script>')[0]);
+    assert.equal(data.url, url);
+    assert.equal(data.name, title.replaceAll('&amp;', '&'));
+    assert.equal(data['@type'], 'WebPage');
+    assert.equal(data.mainEntity, undefined);
+    assert.ok(guide.includes('[' + data.name + '](' + url + ')'));
+    const md = render('sitewide/recipe-page.php', path, 'text/markdown');
+    assert.ok(md.startsWith('# ' + data.name + '\n'));
+    for (const h of ['Ingredients','Default method','Usage','Storage']) assert.ok(md.includes('## '+h), slug + ' ' + h);
+    if (slug === 'tooth-polishing-powder') {
+      assert.match(md, /## Usage\n\n1\. Testing formulation/);
+      assert.ok(md.includes('Do not use until') && md.indexOf('Do not use until') < md.indexOf('## Ingredients'));
+    }
+    if (slug === 'nurturing-glow-butter') assert.match(md, /\[Lavender option only\] 60 drops/);
   }
 });
