@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
@@ -26,7 +27,7 @@ const food = root + 'baseline-food-approach/';
 const ingredients = readdirSync(directory).filter(f => f.endsWith('.html')).sort();
 const sections = urls.filter(url => url === root || url.endsWith('/system'));
 test('Standalone ingredient records are discoverable without indexing app states', () => {
-  assert.deepEqual(urls.slice(sections.length), ingredients.map(f => food + 'ingredient-library/' + f.slice(0,-5)));
+  assert.deepEqual(urls.filter(url => url.startsWith(food + "ingredient-library/")), ingredients.map(f => food + 'ingredient-library/' + f.slice(0,-5)));
 });
 for (const file of ingredients) {
   test('Ingredient summary and canonical URL match ' + file, () => {
@@ -78,3 +79,54 @@ for (const url of sections) {
     }
   });
 }
+
+function render(script, path, accept) {
+  return execFileSync('php', [script], {
+    encoding: 'utf8',
+    env: {...process.env, REQUEST_URI: path, HTTP_ACCEPT: accept}
+  });
+}
+
+test('Homepage Markdown, link list and public contact match the page', () => {
+  const home = read('index.html');
+  const md = render('index/home-markdown.php', '/', 'text/markdown');
+  const email = home.match(/href="(mailto:[^"]+)"/)[1];
+  assert.ok(read('sitewide/js/baseline-shared.js').includes(email));
+  assert.ok(md.includes(email));
+  const graph = JSON.parse(home.split('application/ld+json">')[1].split('</script>')[0])['@graph'];
+  const list = graph.find(item => item['@type'] === 'WebPage').mainEntity;
+  assert.equal(list['@type'], 'ItemList');
+  assert.deepEqual(list.itemListElement.map(row => row.item['@id']), sections.slice(1).map(url => url + '#webpage'));
+  for (const url of sections.slice(1)) assert.ok(md.includes('](' + url + ')'));
+  assert.match(read('.htaccess'), /RewriteCond %\{HTTP_ACCEPT\} \^text\/markdown\$ \[NC\]\s+RewriteRule \^\$ index\/home-markdown\.php/);
+});
+
+test('Food routes retain the complete app body and describe only the requested recipe', () => {
+  const source = read('systems/baseline-food-approach/baseline-food-approach.html');
+  const script = 'systems/baseline-food-approach/recipe-page.php';
+  const recipes = urls.filter(url => url.startsWith(food + 'recipes/'));
+  const records = [...source.matchAll(/<div class="recipe card [^>]*data-recipe-slug="([^"]+)"[^>]*>[\s\S]*?<h3>([^<]+)<\/h3>/g)];
+  assert.deepEqual(recipes.slice().sort(), records.map(m => food + 'recipes/' + m[1]).sort());
+  for (const [card, slug, title] of records) {
+    const url = food + 'recipes/' + slug;
+    const path = new URL(url).pathname;
+    const page = render(script, path + '?view=standard', 'text/html');
+    assert.equal(page.split('</head>')[1], source.split('</head>')[1]);
+    assert.ok(page.includes('rel="canonical" href="' + url + '"'));
+    const data = JSON.parse(page.split('application/ld+json">')[1].split('</script>')[0]);
+    assert.equal(data.url, url);
+    assert.ok(data.name.startsWith(title.replaceAll('&amp;', '&')));
+    assert.ok(guide.includes('[' + data.name + '](' + url + ')'));
+    const md = render(script, path, 'text/markdown');
+    assert.ok(md.startsWith('# ' + data.name + '\n'));
+    assert.ok(md.includes('## Ingredients') && md.includes('## Default method'));
+    assert.ok(!md.includes('<script') && !md.includes('Batch Multiplier'));
+    if (card.includes("Dog's") || title.includes('(Testing)')) {
+      assert.equal(data.mainEntity, undefined);
+    } else {
+      assert.equal(data.mainEntity['@type'], 'Recipe');
+      assert.deepEqual(data.mainEntity.recipeIngredient, [...md.matchAll(/^- (.+)$/gm)].map(m => m[1]));
+      assert.deepEqual(data.mainEntity.recipeInstructions.map(step => step.text), [...md.matchAll(/^\d+\. (.+)$/gm)].map(m => m[1]));
+    }
+  }
+});

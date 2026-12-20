@@ -42,6 +42,7 @@ FileETag None
 <IfModule mod_headers.c>
   # The public guide describes the site. Preserve any existing Link fields.
   <Files "index.html">
+    Header merge Vary Accept
     Header add Link "</llms.txt>; rel=describedby"
   </Files>
   Header unset ETag
@@ -112,6 +113,10 @@ Options -Indexes
   RewriteEngine On
   RewriteCond %{THE_REQUEST} \s/+index\.html[?\s] [NC]
   RewriteRule ^index\.html$ / [R=301,L]
+
+  # Only an explicit Markdown request changes the representation.
+  RewriteCond %{HTTP_ACCEPT} ^text/markdown$ [NC]
+  RewriteRule ^$ index/home-markdown.php [L]
 </IfModule>
 
 # BASELINE-SYSTEMS-FOLDER-RESTRUCTURE-20260607
@@ -323,7 +328,7 @@ Options -Indexes
   # Food and Skincare share the same shell-first recipe architecture.
   # Clean detail routes keep their system shell; canonical recipe sources feed
   # the shared recipe runtime instead of becoming separate page experiences.
-  RewriteRule ^baseline-food-approach/recipes/([^/]+)/?$ systems/baseline-food-approach/baseline-food-approach.html [L,QSA]
+  RewriteRule ^baseline-food-approach/recipes/([^/]+)/?$ systems/baseline-food-approach/recipe-page.php [L,QSA]
   RewriteRule ^baseline-natural-skincare/recipes/testing-lip-balm/?$ /baseline-natural-skincare/recipes/comfort-barrier-balm [R=301,L]
   RewriteRule ^baseline-natural-skincare/recipes/([^/]+)/?$ systems/baseline-natural-skincare/baseline-natural-skincare.html [L,QSA]
 
