@@ -184,7 +184,8 @@ test('primary pages expose canonical discovery metadata and a level-one heading'
     const html = fs.readFileSync(path.join(root, relativePath), 'utf8');
     assert.match(html, /<meta[^>]+name=["']description["'][^>]*>/i, `${relativePath} is missing a description`);
     assert.ok(html.includes(`rel="canonical" href="${canonical}"`), `${relativePath} has the wrong canonical URL`);
-    assert.match(html, /role=["']heading["'][^>]+aria-level=["']1["']/i, `${relativePath} is missing a level-one heading`);
+    const headings = html.match(/<h1\b[^>]*>|<[^>]+role=["']heading["'][^>]+aria-level=["']1["'][^>]*>/gi) || [];
+    assert.equal(headings.length, 1, `${relativePath} must expose exactly one level-one heading`);
   }
 });
 
@@ -295,7 +296,7 @@ test('Baseline Personal Care is the visible system name while the existing route
   const shared = fs.readFileSync(path.join(root, 'sitewide/js/baseline-shared.js'), 'utf8');
   assert.ok(home.includes('Baseline Personal Care'));
   assert.ok(personalCare.includes('<title>Baseline Personal Care</title>'));
-  assert.ok(personalCare.includes('aria-level="1">Baseline Personal Care</div>'));
+  assert.ok(personalCare.includes('<h1 class="title">Baseline Personal Care</h1>'));
   assert.ok(shared.includes("['/baseline-natural-skincare/system','Baseline Personal Care']"));
   assert.ok(home.includes('href="/baseline-natural-skincare/system"'), 'existing Personal Care route compatibility must be retained');
 });
