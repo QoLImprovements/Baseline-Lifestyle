@@ -221,7 +221,7 @@ function renderSelectedGame() {
   renderTierControls();
   syncActiveControls();
   refreshSelectors();
-  saveProfile();
+  if(byId('dartsFocusedPanel')?.classList.contains('is-active')) saveProfile();
 }
 
 const RENDERERS = createDartsRenderers({

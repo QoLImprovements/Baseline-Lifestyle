@@ -187,16 +187,14 @@ for(const viewport of [{width:1366,height:900},{width:768,height:1024},{width:39
 for (const family of ['food-approach','natural-skincare','fitness','massage','badminton-session','recreation']) {
   test('System copy remains stable during startup and reload: '+family,async({page})=>{
     const recreation=family==='recreation';
+    const hiddenSaves=[];
     if(recreation){
       await page.context().route('**/me.php*',route=>route.fulfill({json:{ok:true,authed:true,name:'Test player'}}));
-      await page.addInitScript(()=>{
-        window.saveTraces={};
-        Object.defineProperty(window,'BaselineGameStorage',{configurable:true,set(api){
-          Object.defineProperty(window,'BaselineGameStorage',{value:{...api,saveProfile(...args){
-            window.saveTraces[args[0]] ||= new Error().stack;
-            return api.saveProfile(...args);
-          }}});
-        }});
+      page.on('request',request=>{
+        if(request.method()==='POST' && request.url().includes('games_data.php')){
+          const app=request.postDataJSON().app;
+          if(['weightcoherence','dartsfocused'].includes(app)) hiddenSaves.push(app);
+        }
       });
     }
     async function inspect(){
@@ -225,12 +223,9 @@ for (const family of ['food-approach','natural-skincare','fitness','massage','ba
     for(const reload of [false,true]){
       await withPausedRuntime(page,()=>reload?page.reload({waitUntil:'commit'}):page.goto('/baseline-'+family+'/system',{waitUntil:'commit'}),inspect);
       if(recreation){
-        try{
-          await expect(page.locator('#authStateNote')).toContainText('Account saving is available.');
-          expect((await page.evaluate(()=>window.readSystemText())).messages).toHaveLength(1);
-        }finally{
-          console.log(await page.evaluate(()=>[window.saveTraces,window.BaselineGameStorage?.getUnsavedApps(),window.readSystemText()]));
-        }
+        await expect(page.locator('html')).toHaveAttribute('data-baseline-recreation-core','ready');
+        await expect(page.locator('#authStateNote')).toContainText('Account saving is available.');
+        expect(hiddenSaves).toEqual([]);
         await expect(page.locator('#bankValue')).toHaveText(/[0-9]/);
         await expect(page.locator('#gamesSummaryWrap details').first()).toBeVisible();
       }
@@ -297,3 +292,23 @@ for(const [family,paths] of Object.entries(sections)){
     }
   });
 }
+
+test('Opening the default jigsaw from the catalogue starts and saves a playable board',async({page})=>{
+  const profiles={};
+  await page.route('**/me.php*',route=>route.fulfill({json:{ok:true,authed:true,name:'Test player'}}));
+  await page.route('**/games_data.php*',route=>{
+    if(route.request().method()==='GET') return route.fulfill({json:{ok:true,authed:true,accountId:'test',profiles}});
+    const {app,profile}=route.request().postDataJSON();
+    profiles[app]=profile;
+    return route.fulfill({json:{ok:true,app,profile}});
+  });
+  await page.goto('/baseline-recreation/puzzles/jigsaws');
+  expect(profiles.weightcoherence).toBeUndefined();
+  await page.locator('#jigsawsList button[data-jigsaw-id="weight-of-coherence"]').click();
+  await expect.poll(()=>profiles.weightcoherence?.started).toBe(true);
+  const board=profiles.weightcoherence;
+  expect(board.order.length).toBeGreaterThan(0);
+  await page.reload();
+  await expect(page.locator('#weightCoherencePuzzle')).toBeVisible();
+  expect(await page.evaluate(()=>window.BaselineGameStorage.getProfile('weightcoherence').order)).toEqual(board.order);
+});
