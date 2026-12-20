@@ -104,6 +104,6 @@ When handing off a change, record the branch/commit, what changed and why, tests
 
 ## Shared banner ownership
 
-Edit the banner structure in `sitewide/templates/banner.mjs`. The public destinations and labels come from `publicPageLinks` in `sitewide/js/baseline-shared.js`, which also owns interactive behaviour and the shared control icons. Header geometry remains in the shared CSS. Home has a title and no audio button. Fitness includes voice. The protected Psychology destination belongs only in its own static menu.
+Edit the banner structure in `sitewide/templates/banner.mjs`. The public destinations and labels come from `publicPageLinks` in `sitewide/js/baseline-shared.js`, which also owns interactive behaviour and the shared control icons. Header geometry remains in the shared CSS. Home has a title and no audio button. Fitness includes voice. The protected Psychology destination belongs only in its own static menu. Charity Shop retains its locked label and public links.
 
 Do not edit generated banner regions in individual documents. Run `npm run assets:sync`, commit the resulting HTML alongside the source change, and run `npm run assets:check` and `node --test tests/shared-banner.test.mjs`. These static copies let visitors see the correct controls before JavaScript runs. A new public section also needs a Home card, sitemap entry and generated banner boundaries. Check desktop and mobile layouts on load and refresh.

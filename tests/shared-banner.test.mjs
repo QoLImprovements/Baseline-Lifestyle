@@ -44,3 +44,13 @@ for (const current of [...publicLinks, privateLink]) {
     assert.throws(() => renderBanner(page.replace('<!-- END GENERATED SITE BANNER -->',''), runtime, file), /boundaries/);
   });
 }
+
+test('Charity Shop keeps its locked label and only public destinations', () => {
+  const file = 'systems/charity-shop/charity-shop.php';
+  const page = read(file);
+  assert.equal(renderBanner(page, runtime, file) === page, true);
+  assert.ok(page.includes('data-protected-current-section="charity-shop"'));
+  assert.ok(page.includes('aria-label="Charity Shop, locked site"'));
+  const links = [...page.matchAll(/<a class="bl-pages-link" role="menuitem" href="([^"]+)"/g)];
+  assert.deepEqual(links.map(m=>m[1]), publicLinks);
+});

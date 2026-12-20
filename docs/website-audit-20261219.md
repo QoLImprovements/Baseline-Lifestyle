@@ -248,6 +248,6 @@ The shared recipe overview updates document titles, canonical and Open Graph fie
 
 ## 14. Shared banner consolidation
 
-Previously only part of the right-hand controls and current label were generated. Page markup owned the remaining structure and a legacy runtime scaffold rebuilt a second navigation list. The sitewide template now generates the banner for Home, six public sections and the Psychology document. The fallback menu uses the same public destinations without first inserting a redundant hidden navigation bar. Protected access rules are unchanged.
+Previously only part of the right-hand controls and current label were generated. Page markup owned the remaining structure and a legacy runtime scaffold rebuilt a second navigation list. The sitewide template now generates the banner for Home, six public sections and the protected Psychology and Charity Shop documents. The fallback menu uses the same public destinations without first inserting a redundant hidden navigation bar. Protected access rules are unchanged.
 
 The scope is banner markup and menu destinations. Section tabs, CSS ownership outside this component, games, persistence and other application behaviours need their own dependency and regression checks. This is not a certification of sitewide consolidation.
