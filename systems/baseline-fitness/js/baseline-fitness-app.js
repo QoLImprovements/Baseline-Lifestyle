@@ -973,7 +973,6 @@
     const next = snapshot && snapshot.authed ? { authed: true, name: String(snapshot.name || snapshot.user?.name || '').trim() } : { authed: false, name: '' };
     const unchanged = next.authed === auth.authed && next.name === auth.name;
     auth = next;
-    const button = $('#fitnessAccountBtn'); if (button) button.textContent = auth.authed ? 'Account' : 'Log in / Sign up';
     if (unchanged) {
       if (auth.authed && (activeTopTab === 'my-plan' || activeTopTab === 'achievements') && !current.planJson) ensurePlanLoaded();
       return;
@@ -1257,8 +1256,10 @@
     $('#cancelDeletePlanBtn')?.addEventListener('click', closeDeletePlanModal);
     $('#deletePlanConfirmInput')?.addEventListener('input', (event) => { if ($('#confirmDeletePlanBtn')) $('#confirmDeletePlanBtn').disabled = String(event.currentTarget.value || '').trim() !== 'DELETE'; });
     $('#confirmDeletePlanBtn')?.addEventListener('click', deletePlan);
-    const refresh = $('#profileRefresh'); const host = refresh?.parentElement;
-    if (host && !$('#fitnessAccountBtn')) { const button = document.createElement('button'); button.type = 'button'; button.id = 'fitnessAccountBtn'; button.className = 'action'; button.textContent = 'Log in / Sign up'; button.addEventListener('click', () => { try { global.BASELINE_openAuth?.(); } catch (_error) { $('#bl-auth-toggle')?.click(); } }); host.append(button); }
+    $('#fitnessAccountBtn')?.addEventListener('click', () => {
+      if (typeof global.BASELINE_openAuth === 'function') global.BASELINE_openAuth();
+      else $('#bl-auth-toggle')?.click();
+    });
   }
 
   function init() {

@@ -1990,16 +1990,17 @@ Food does not use Skincare-only fields such as Comedogenic Rating.
           </div>
           <script id="diet-log-initial-view">
           // The same route reader is used by the full Diet Log controller.
-          (function(){
-            const view = window.BASELINE_DIET_ROUTE().view;
+          window.BASELINE_DIET_SYNC_VIEW = function(view){
             for(const name of ["Food","Recipes","Breakdown","Health"]){
               const active = name.toLowerCase() === view;
-              document.getElementById("dietView"+name).hidden = !active;
+              const section = document.getElementById("dietView"+name);
+              if(section.hidden === active) section.hidden = !active;
               const button = document.getElementById("dietViewBtn"+name);
               button.classList.toggle("secondary", !active);
-              button.setAttribute("aria-pressed", String(active));
+              if(button.getAttribute("aria-pressed") !== String(active)) button.setAttribute("aria-pressed", String(active));
             }
-          })();
+          };
+          window.BASELINE_DIET_SYNC_VIEW(window.BASELINE_DIET_ROUTE().view);
           </script>
 </div>
 </div>
@@ -2016,9 +2017,9 @@ Food does not use Skincare-only fields such as Comedogenic Rating.
 <script defer src="/sitewide/js/baseline-protected-access.js?v=SAVED_DATA_REVISION_CLIENT_20260823_1"></script>
 <script defer src="/sitewide/js/baseline-api.js?v=SITEWIDE_API_JS_20261021_1"></script><script defer src="/sitewide/js/baseline-store.js?v=SITEWIDE_STORE_BOUNDARY_20260802_1"></script><script defer src="/sitewide/js/baseline-auth.js?v=SITEWIDE_AUTH_JS_20261021_1"></script>
 <script defer src="/systems/baseline-food-approach/js/food-data-service.js?v=sha256-5db544bef54ec052"></script>
-<script defer src="/sitewide/js/baseline-shared.js?v=sha256-d14f1246137f5809"></script>
+<script defer src="/sitewide/js/baseline-shared.js?v=sha256-873049e648a375a6"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-9c331b4c56866f4e"></script>
 <script defer="" src="/systems/baseline-food-approach/js/baseline-diet-food-library.js?v=FOOD_CATALOGUE_ON_DEMAND_20261219_1"></script>
-<script defer="" src="/systems/baseline-food-approach/js/baseline-diet-log.js?v=sha256-93a1a2b2aafbff0c"></script>
+<script defer="" src="/systems/baseline-food-approach/js/baseline-diet-log.js?v=sha256-33c1177b9bf3f523"></script>
 </body>
 </html>

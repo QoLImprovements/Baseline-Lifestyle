@@ -6,3 +6,6 @@ import './baseline-recreation-loader.js?v=RECREATION_STATUS_20261220_2';
 // ../games/darts-focused/js/darts-focused.js
 // ../games/badminton-focused/js/badminton-focused.js
 // ../games/baseline-realm/shared/js/realm-entry.js
+
+// The storage UI import has now painted the authoritative account status.
+document.dispatchEvent(new CustomEvent('baseline:recreation:summary-ready'));
