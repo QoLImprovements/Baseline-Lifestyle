@@ -102,7 +102,6 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
   let wordOpenPanel = 'wordGameCard';
   let make24OpenPanel = 'make24GameCard';
   let ninjaOpenPanel = 'ninjaGameCard';
-  const openSummaryIds = new Set();
   let suspendHashSync = false;
   let renderingAll = false;
   let autoNextSettings = readAutoNextSettings();
@@ -1497,7 +1496,6 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
   }
   async function loadAllProfiles(){
     await hydrateProfiles();
-    renderAuthState();
     safeRenderAll();
   }
 
@@ -1520,21 +1518,9 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
     });
   }
 
-  function syncAuthHeaderLabel(){
-    try{
-      const button=document.getElementById('bl-auth-toggle');
-      if(!button) return;
-      const label='Account';
-      const labelNode=button.querySelector('.bl-btn-label');
-      if(labelNode) labelNode.textContent=label;
-      button.setAttribute('aria-label',label);
-    }catch(_e){}
-  }
-
   function resolveInitialAuth(){
     authState=getAuth();
     lastAuthStateKey=authStateKey(authState);
-    syncAuthHeaderLabel();
   }
   function scheduleSave(app){
     const profile=profiles[app];
@@ -1583,15 +1569,6 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
     const crossnumber = crossnumberProfile();
     return (profiles.pairs ? profiles.pairs.bank : 0) + (profiles.make24 ? profiles.make24.bank : 0) + (profiles.detectword ? profiles.detectword.bank : 0) + (profiles.trackcoin ? profiles.trackcoin.coins : 0) + (profiles.ruleshift ? profiles.ruleshift.bank : 0) + Math.max(0, Number(darts && darts.bank || 0)) + Math.max(0, Number(badminton && badminton.bank || 0)) + Math.max(0, Number(crossnumber && crossnumber.bank || 0)) + ['pathrecall','combatsequence','blockgrid','coloursort'].reduce(function(total,app){return total + Math.max(0,Number(serverStorageAuthority()?.getProfile?.(app)?.bank||0));},0);
   }
-  function renderAuthState(){
-    if(!refs.authStateNote) return;
-    if(authState.authed){
-      refs.authStateNote.innerHTML = '<strong>Account save is active.</strong><span class="inline-note">Registered Recreation game and puzzle progress saves to ' + escapeHtml(authState.name || 'your account') + ', including Jigsaws and Baseline Realm.</span>';
-    }else{
-      refs.authStateNote.innerHTML = '<strong>Temporary play is active.</strong><span class="inline-note">You can play while signed out, but progress is not saved. Sign in to save game progress to your account.</span>';
-    }
-  }
-
   function profileOrDefault(app){
     return profiles[app] || defaultProfileForApp(app);
   }
@@ -1838,15 +1815,21 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
       return '<div class="game-summary-row"><span>'+escapeHtml(entry.title)+'</span><span>Rank '+Math.max(1,Number(p.level)||1)+' · '+Math.max(0,Number(p.completions)||0)+' completed</span></div>';
     }).join('')+'</div></details>';
   }
+  // Only private values and progress depend on the resolved game profiles.
+  let lastSummaryMarkup = '';
   function renderSystemSummary(){
-    const existing = refs.gamesSummaryWrap ? Array.from(refs.gamesSummaryWrap.querySelectorAll('details[open][data-summary]')).map(function(el){ return el.getAttribute('data-summary'); }) : [];
-    openSummaryIds.clear(); existing.forEach(function(id){ openSummaryIds.add(id); });
-    refs.bankSummary.innerHTML = '<strong>Bank Coins</strong><span class="bank-value">' + formatInt(totalBank()) + '</span><span class="inline-note">Bank-earning Core Games, Cross Number, Darts Focused and Badminton Focused contribute to Recreation Bank Coins. Baseline Realm uses its own connected campaign coin economy.</span>';
+    if(!refs.gamesSummaryWrap || !refs.bankValue || GAME_APPS.some(app=>!profiles[app])) return;
+    const coins = formatInt(totalBank());
+    if(refs.bankValue.textContent !== coins) refs.bankValue.textContent = coins;
     const summaries={detectword:renderDetectWordSummary,make24:renderMake24Summary,pairs:renderPairsSummary,trackcoin:renderTrackCoinSummary,ruleshift:renderRuleShiftSummary,ninja:renderNinjaSummary};
-    refs.gamesSummaryWrap.innerHTML = REGISTERED_OVERVIEW_GAMES.map(function(game){
+    const markup = REGISTERED_OVERVIEW_GAMES.map(function(game){
       return summaries[game.runtimeId] ? summaries[game.runtimeId]() : renderRegisteredSummary(game);
     }).concat(renderCrossnumberSummary(),renderJigsawSummary()).join('');
-    Array.from(refs.gamesSummaryWrap.querySelectorAll('details[data-summary]')).forEach(function(el){ el.open = openSummaryIds.has(el.getAttribute('data-summary')); });
+    if(markup === lastSummaryMarkup) return;
+    const open = new Set(Array.from(refs.gamesSummaryWrap.querySelectorAll('details[open]'),el=>el.dataset.summary));
+    refs.gamesSummaryWrap.innerHTML = markup;
+    lastSummaryMarkup = markup;
+    refs.gamesSummaryWrap.querySelectorAll('details[data-summary]').forEach(el=>{ el.open = open.has(el.dataset.summary); });
   }
 
   function levelUpFromGain(profile, xpGain){
@@ -4332,7 +4315,7 @@ function toggleGameFullscreen(gameId){
 
   function cacheRefs(){
     [
-      'authStateNote','bankSummary','gamesSummaryWrap','gamesList',
+      'bankValue','gamesSummaryWrap','gamesList',
       'pairsPanel','pairsLevelHeading','pairsXpMeta','pairsXpFill','pairsSkillAlertBtn','pairsSkillTree','pairsSkillTreeGrid','pairsSkillPointsValue','pairsBoardsClearedValue','pairsGamesPlayedValue','pairsTierValue','pairsStreakValue','pairsCleanStreakValue','pairsCleanBonusValue','pairsTierNameValue','pairsMovesValue','pairsMatchedValue','pairsRoundBankValue','pairsHintBtn','pairsRoundSummary','pairsBoard','pairsTierSelectList','pairsSkillSummary','pairsStats','newPairsBoardBtn',
       'detectwordPanel','wordLevelHeading','wordXpMeta','wordXpFill','wordSkillAlertBtn','wordSkillTree','wordSkillTreeGrid','wordSkillPointsValue','wordSolvedValue','wordStreakValue','wordTierValue','wordBestStreakValue','wordCleanStreakValue','wordCleanBonusValue','wordTierNameValue','wordGuessesValue','wordRoundBankValue','wordRoundSummary','wordBoard','wordTierSelectList','wordSkillSummary','wordStats','newWordRoundBtn',
       'make24Panel','make24LevelHeading','make24XpMeta','make24XpFill','make24SkillAlertBtn','make24SkillTree','make24SkillTreeGrid','make24SkillPointsValue','make24SolvedValue','make24GamesPlayedValue','make24TierValue','make24CleanStreakValue','make24CleanBonusValue','make24TierNameValue','make24TargetValue','make24MistakesValue','make24RoundBankValue','make24HintBtn','make24RerollBtn','make24RoundSummary','make24Board','make24TierSelectList','make24SkillSummary','make24Stats','newMake24Btn',
@@ -4657,7 +4640,6 @@ function toggleGameFullscreen(gameId){
     if(refs.make24HintBtn){ setCompactActionButton(refs.make24HintBtn,'?','Guide','H'); refs.make24HintBtn.addEventListener('click', useMake24Hint); }
     if(refs.make24RerollBtn){ setCompactActionButton(refs.make24RerollBtn,'↻','Reroll','J'); refs.make24RerollBtn.addEventListener('click', rerollMake24Puzzle); }
     if(refs.make24SkillAlertBtn) refs.make24SkillAlertBtn.addEventListener('click', function(){ if(profiles.make24.skillPoints > 0) setMake24Panel('make24SkillCard', 'push'); });
-    if(refs.gamesSummaryWrap) refs.gamesSummaryWrap.addEventListener('toggle', function(event){ const details = event.target.closest('details[data-summary]'); if(!details) return; const id = details.getAttribute('data-summary'); if(details.open) openSummaryIds.add(id); else openSummaryIds.delete(id); }, true);
   }
   function markCoreReady(coreDependencies){
     window.BASELINE_RECREATION_CORE_READY = true;
@@ -4674,7 +4656,6 @@ function toggleGameFullscreen(gameId){
       await hydrateProfiles();
       restoreFromHashState({ useStored:true });
       ensureRecreationBackEntry();
-      renderAuthState();
       safeRenderAll();
       startNinjaLoop();
       bindAuthStateChanges();
@@ -4686,7 +4667,6 @@ function toggleGameFullscreen(gameId){
       // exposing a sequence of temporary states.
       try{
         authState=getAuth();
-        renderAuthState();
         safeRenderAll();
       }catch(_e){}
     }

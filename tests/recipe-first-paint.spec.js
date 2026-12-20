@@ -181,3 +181,62 @@ for(const viewport of [{width:1366,height:900},{width:768,height:1024},{width:39
     });
   });
 }
+
+// Compare authored text, not just opacity or final screenshots. Record every
+// intermediate replacement, even if another writer restores the original.
+for (const family of ['food-approach','natural-skincare','fitness','massage','badminton-session','recreation']) {
+  test('System copy remains stable during startup and reload: '+family,async({page})=>{
+    const recreation=family==='recreation';
+    async function inspect(){
+      await expect(page.locator('#system')).toBeVisible();
+      await expect(page.locator('#system p').first()).toBeVisible();
+      await page.evaluate(()=>{
+        const system=document.querySelector('#system');
+        const copy=[...system.querySelectorAll('h2,p')].filter(el=>el.offsetWidth && el.textContent.trim());
+        const original=copy.map(el=>el.textContent);
+        const changes=[];
+        const observer=new MutationObserver(records=>{
+          for(const record of records){
+            const el=copy.find(node=>node.contains(record.target));
+            if(el && (record.type==='characterData'||record.removedNodes.length)) changes.push(el.textContent.slice(0,90));
+          }
+        });
+        observer.observe(system,{subtree:true,childList:true,characterData:true});
+        const note=document.querySelector('#authStateNote');
+        const messages=[];
+        if(note) new MutationObserver(records=>{
+          for(const record of records) messages.push([...record.addedNodes].map(node=>node.textContent).join(''));
+        }).observe(note,{childList:true});
+        window.readSystemText=()=>({changes,messages,stable:copy.every((el,i)=>el.isConnected&&el.textContent===original[i])});
+      });
+    }
+    for(const reload of [false,true]){
+      await withPausedRuntime(page,()=>reload?page.reload({waitUntil:'commit'}):page.goto('/baseline-'+family+'/system',{waitUntil:'commit'}),inspect);
+      if(recreation){
+        await expect(page.locator('#authStateNote')).toContainText('Account saving is available.');
+        await expect(page.locator('#bankValue')).toHaveText(/[0-9]/);
+        await expect(page.locator('#gamesSummaryWrap details').first()).toBeVisible();
+      }
+      const trace=await page.evaluate(()=>window.readSystemText());
+      expect(trace.changes).toEqual([]);
+      expect(trace.stable).toBe(true);
+      if(recreation) expect(trace.messages).toEqual([expect.stringContaining('Account saving is available.')]);
+    }
+  });
+}
+
+test('Recreation guest never sees an account-save claim or unavailable warning',async({page})=>{
+  await page.route('**/games_data.php*',route=>route.fulfill({status:401,json:{ok:false,error:'not_logged_in'}}));
+  await page.addInitScript(()=>{
+    window.accountMessages=[];
+    new MutationObserver(records=>{
+      for(const record of records) if(record.target.id==='authStateNote'){
+        window.accountMessages.push([...record.addedNodes].map(node=>node.textContent).join(''));
+      }
+    }).observe(document,{subtree:true,childList:true});
+  });
+  await page.goto('/baseline-recreation/system');
+  await expect(page.locator('#authStateNote')).toContainText('Temporary play is active.');
+  await expect(page.locator('#gamesSummaryWrap details').first()).toBeVisible();
+  expect(await page.evaluate(()=>window.accountMessages)).toEqual([expect.stringContaining('Temporary play is active.')]);
+});

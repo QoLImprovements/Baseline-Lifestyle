@@ -38,7 +38,7 @@ test('module entry loads non-blocking storage messaging before optional loaders'
   const storageIndex=bootstrap.indexOf('games-server-storage-ui.js');
   const optionalIndex=bootstrap.indexOf('baseline-recreation-loader.js');
   assert.ok(storageIndex>=0&&optionalIndex>storageIndex);
-  assert.match(storageUi,/GAMES_SAVE_ROUTE_20261115_3/);
+  assert.match(storageUi,/RECREATION_STATUS_20261220_1/);
   assert.match(storageUi,/Temporary play is active/);
   assert.match(storageUi,/does not overwrite account data/);
   assert.doesNotMatch(storageUi,/blockLockedGameHotkeys|BROWSE_HOTKEYS|stopImmediatePropagation/);

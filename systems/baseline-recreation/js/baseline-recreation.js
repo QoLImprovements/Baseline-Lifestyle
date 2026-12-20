@@ -1,4 +1,4 @@
-import './games-server-storage-ui.js?v=GAMES_SAVE_ROUTE_20261115_3';
+import './games-server-storage-ui.js?v=RECREATION_STATUS_20261220_1';
 import './baseline-recreation-loader.js?v=REALM_PHASE1_20261219_1';
 
 // Independently preloaded by baseline-recreation.html so a failure in either

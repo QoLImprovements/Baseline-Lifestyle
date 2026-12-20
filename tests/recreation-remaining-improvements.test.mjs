@@ -100,7 +100,8 @@ test('Recreation has no artificial first-paint gate and one primary startup auth
   assert.doesNotMatch(core, /document\.addEventListener\('baseline:auth',\s*loadAllProfiles\)/);
   assert.doesNotMatch(core, /await window\.BASELINE_auth\.refresh\(\)/);
   assert.match(core, /storage\.isAuthenticated\(\)/);
-  assert.match(core, /resolveInitialAuth\(\);[\s\S]*await hydrateProfiles\(\);[\s\S]*renderAuthState\(\);[\s\S]*safeRenderAll\(\)/);
+  assert.match(core, /resolveInitialAuth\(\);[\s\S]*await hydrateProfiles\(\);[\s\S]*safeRenderAll\(\)/);
+  assert.doesNotMatch(core,/renderAuthState|authStateNote|syncAuthHeaderLabel/);
   assert.match(core, /window\.BASELINE_auth\.onChange\(function\(next\)/);
   assert.match(core, /if\(nextKey===lastAuthStateKey\) return;/);
   assert.equal(fs.existsSync(new URL('../systems/baseline-recreation/css/games-page-refresh.css',import.meta.url)),false);

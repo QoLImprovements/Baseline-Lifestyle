@@ -1,3 +1,4 @@
+import {versionedAssetUrl} from '../tools/shared-asset-versions.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -130,7 +131,7 @@ test('Basecamp service drawer and Workshop room sit above the active scene',()=>
 
 test('Realm loader reuses the one canonical module and waits for its initial scene',()=>{
   assert.match(html,/realm-entry\.js\?v=REALM_PHASE1_20261219_1/);
-  assert.match(html,/baseline-recreation\.js\?v=REALM_PHASE1_20261219_1/);
+  assert.ok(html.includes(versionedAssetUrl('/systems/baseline-recreation/js/baseline-recreation.js')));
   assert.match(hubLoader,/const REALM_BUILD='REALM_PHASE1_20261219_1'/);
   assert.match(hubLoader,/const existing=window\.BaselineRealmHost;[\s\S]*?if\(real\(existing\)\) return existing;/);
   assert.match(hubLoader,/whenSceneReady/);

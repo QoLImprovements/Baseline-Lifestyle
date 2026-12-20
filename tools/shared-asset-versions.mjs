@@ -30,6 +30,7 @@ export const managedAssets = Object.freeze([
   '/systems/baseline-fitness/js/baseline-fitness-app.js',
   '/systems/baseline-fitness/js/fitness-routine-workspace-v2.js',
   '/systems/baseline-recreation/js/baseline-recreation-core.js',
+  '/systems/baseline-recreation/js/baseline-recreation.js',
   '/systems/baseline-recreation/puzzles/shared/js/puzzles-library.js'
 ]);
 
