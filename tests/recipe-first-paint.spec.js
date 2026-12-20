@@ -257,3 +257,43 @@ test('Recreation guest never sees an account-save claim or unavailable warning',
   await expect(page.locator('#gamesSummaryWrap details').first()).toBeVisible();
   expect(await page.evaluate(()=>window.accountMessages)).toEqual([expect.stringContaining('Temporary play is active.')]);
 });
+
+const sections={
+ 'food-approach':'recipes ingredient-library diet-log',
+ 'natural-skincare':'recipes ingredient-library skin-support-system my-routine/log my-routine/summary my-routine/plan my-routine/public',
+ 'fitness':'library exercise-library achievements my-routine/log my-routine/summary my-routine/public my-routine/plan my-body/profile my-body/trends my-body/services my-plan/completed my-plan/future',
+ 'massage':'library planner routines',
+ 'badminton-session':'game-plan ratings-standings players-pairs session-history',
+ 'recreation':'games puzzles concepts games/pairs games/detect-the-word games/make-the-number games/track-the-coin games/rule-shift games/path-recall games/combat-sequence games/block-grid games/colour-sort games/darts-focused games/badminton-focused games/baseline-realm puzzles/crossnumber puzzles/jigsaws'
+};
+for(const [family,paths] of Object.entries(sections)){
+  test('Check refresh across '+family,async({page})=>{
+    test.setTimeout(150000);
+    await page.addInitScript(()=>{
+      const seen=new Map();
+      window.changed=[];
+      function sample(){
+        for(const node of document.querySelectorAll('h1,h2,h3,p,.tab,summary,[role=status],.inline-note')){
+          if(!node.offsetWidth || !node.offsetHeight)continue;
+          const key=node.id||node;
+          const value=node.innerText.trim().replace(/\s+/g,' ');
+          if(!value)continue;
+          if(seen.has(key) && seen.get(key)!==value && window.changed.length<8)window.changed.push([node.id||node.tagName,seen.get(key).slice(0,65),value.slice(0,65)]);
+          seen.set(key,value);
+        }
+        if(performance.now()<5000)requestAnimationFrame(sample);
+      }
+      requestAnimationFrame(sample);
+    });
+    for(const slug of paths.split(' ')){
+      const url='/baseline-'+family+'/'+slug;
+      for(const reload of [false,true]){
+        const response=reload?await page.reload():await page.goto(url);
+        expect(response.ok(),url).toBeTruthy();
+        await page.waitForTimeout(500);
+        const diff=await page.evaluate(()=>window.changed);
+        if(diff.length)console.log('TEXTDIFF',url,reload,JSON.stringify(diff));
+      }
+    }
+  });
+}
