@@ -116,3 +116,11 @@ component overrides. Keep Food's smaller headings and system colours local
 where they differ. Check the ingredient detail pages too. Run
 `node --test tests/shared-reading-styles.test.mjs` and `npm run assets:sync`
 after changes. Compare mobile and desktop before and after scripts run.
+
+### Shared controls
+
+Keep Food and Skincare action row and button geometry in `baseline-sitewide.css`.
+The shared desktop select enhancer in `baseline-shared.js` links each trigger to
+its listbox and skips disabled options and disabled groups. Touch devices keep
+native selects. Run `npx playwright test tests/sitewide-navigation-interaction.spec.js`
+for keyboard coverage and check native touch pickers separately.

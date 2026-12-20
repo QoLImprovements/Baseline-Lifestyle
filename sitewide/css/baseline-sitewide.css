@@ -437,6 +437,22 @@ body[data-app="massage"]{
 :where(body[data-app="food"], body[data-app="skin"], body[data-app="fitness"]) li { margin: 6px 0; }
 :where(body[data-app="food"], body[data-app="skin"]) li { position: relative; }
 
+/* Food and Skincare share action geometry. Keep palette and shadows local. */
+:where(body[data-app="food"], body[data-app="skin"]) .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+:where(body[data-app="food"], body[data-app="skin"]) .action {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  font-size: 16px;
+  font-weight: 770;
+}
+
 /* Notes bullet lists inside ingredient cards */
 .notes-list{
   margin: 8px 0 0 0;

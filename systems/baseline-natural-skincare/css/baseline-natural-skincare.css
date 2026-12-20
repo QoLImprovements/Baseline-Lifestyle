@@ -140,8 +140,7 @@
 }
 
   /* Overview routine chips */
-  .actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px}
-  .action{display:inline-flex;align-items:center;gap:10px;padding:10px 12px;border-radius:999px;background:linear-gradient(180deg, rgba(247,233,220,0.86), rgba(255,231,214,0.80));border:1px solid rgba(188,95,70,0.22);font-size:16px;text-decoration:none;color:var(--accent-2);font-weight:770;box-shadow:0 14px 26px -24px rgba(188,95,70,0.30);transition:transform .08s ease, box-shadow .12s ease, filter .12s ease;}
+  .action{background:linear-gradient(180deg, rgba(247,233,220,0.86), rgba(255,231,214,0.80));border:1px solid rgba(188,95,70,0.22);text-decoration:none;box-shadow:0 14px 26px -24px rgba(188,95,70,0.30);transition:transform .08s ease, box-shadow .12s ease, filter .12s ease;}
   .action:hover{transform:translateY(-1px); box-shadow:0 10px 14px -14px rgba(0,0,0,.35)}
   .a-icon{font-size:16px}
 
