@@ -19,11 +19,11 @@ These Markdown rules are a human reference point, not live runtime config.
 <style>html[data-app="skin"],body[data-app="skin"]{margin:0;min-height:100%;color:#2b2b28;background:linear-gradient(90deg,#b8644d 0%,#cf8167 10%,#dc9f88 24%,#e1ad9b 38%,#e8c1b2 48%,#e8c1b2 52%,#e1ad9b 62%,#dc9f88 76%,#cf8167 90%,#b8644d 100%);}</style>
 <script id="baseline-skincare-route-state">!function(){var d=document.documentElement,p=String(location.pathname||"").replace(/\/+$/,""),t="system",v="",m;try{t=/^\/baseline-natural-skincare\/recipes(?:\/|$)/i.test(p)?"recipes":/^\/baseline-natural-skincare\/my-routine(?:\/|$)/i.test(p)?"routine":/^\/baseline-natural-skincare\/ingredient-library(?:\/|$)/i.test(p)?"ingredients":/^\/baseline-natural-skincare\/skin-support-system\/?$/i.test(p)?"support":"system";d.setAttribute("data-initial-section",t);d.setAttribute("data-initial-skincare-tab",t);m=p.match(/^\/baseline-natural-skincare\/my-routine\/(log|summary|plan|public)$/i);if(m)v=m[1].toLowerCase();else if(t==="routine")v="log";else{var u=new URL(location.href),q=String(u.searchParams.get("routine-view")||"");if(["log","summary","plan","public"].includes(q))v=q}if(v)d.setAttribute("data-initial-routine-view",v)}catch(_e){}}()</script>
 <script id="baseline-recipe-route-first-paint">!function(){try{var d=document.documentElement,p=String(location.pathname||'').replace(/\/+$/,'');if(/^\/(?:baseline-natural-skincare|baseline-food-approach)\/recipes(?:\/|$)/i.test(p)){d.setAttribute('data-initial-section','recipes');if(/^\/(?:baseline-natural-skincare|baseline-food-approach)\/recipes\/[^/]+$/i.test(p)){d.setAttribute('data-initial-recipe-route','1');d.setAttribute('data-initial-recipe-pending','1');d.setAttribute('data-initial-recipe-slug',decodeURIComponent(p.split('/').pop()||'').toLowerCase());var q=new URLSearchParams(location.search||''),v=String(q.get('view')||'').toLowerCase(),r=String(q.get('variant')||'').toLowerCase();d.setAttribute('data-initial-recipe-view',['details','guidance','show-all'].includes(v)?v:'standard');if(r)d.setAttribute('data-initial-recipe-variant',r)}}}catch(_e){}}()</script>
-<meta name="description" content="Natural personal care guidance, ingredient profiles, recipes, routines, and dedicated skin support.">
+<meta name="description" content="Explore barrier-first skincare, ingredient profiles, personal care recipes and routines.">
 <link rel="canonical" href="https://baselinelifestyle.org/baseline-natural-skincare/system">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Baseline Personal Care">
-<meta property="og:description" content="Natural personal care guidance, ingredient profiles, recipes, routines, and dedicated skin support.">
+<meta property="og:description" content="Explore barrier-first skincare, ingredient profiles, personal care recipes and routines.">
 <meta property="og:url" content="https://baselinelifestyle.org/baseline-natural-skincare/system">
 <link href="/sitewide/css/baseline-themes.css?v=sha256-8c5f16de6e3950ba" rel="stylesheet"/>
 <link href="/sitewide/css/baseline-sitewide.css?v=sha256-61e301edbd21b2b5" rel="stylesheet"/>
@@ -46,6 +46,24 @@ These Markdown rules are a human reference point, not live runtime config.
 
 
 <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-2297873e6a3f86f1" data-baseline-gradient-alignment="true">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://baselinelifestyle.org/baseline-natural-skincare/system#webpage",
+      "url": "https://baselinelifestyle.org/baseline-natural-skincare/system",
+      "name": "Baseline Personal Care",
+      "description": "Explore barrier-first skincare, ingredient profiles, personal care recipes and routines.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://baselinelifestyle.org/#website"
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body data-app="skin" data-page="baseline-natural-skincare">
 <!-- BaselineLifestyle: global home link -->
@@ -55,7 +73,7 @@ These Markdown rules are a human reference point, not live runtime config.
 <div class="bl-pages-dd">
 <button aria-expanded="false" aria-haspopup="menu" class="bl-mini-btn bl-pages-btn" id="bl-pages-toggle" type="button"><span class="bl-pages-label">Baseline Personal Care</span><span class="bl-pages-caret" aria-hidden="true">▾</span></button>
 <div class="bl-pages-menu" hidden="" role="menu">
-<a class="bl-pages-link" href="/home/1" role="menuitem">Home</a>
+<a class="bl-pages-link" href="/" role="menuitem">Home</a>
 <a class="bl-pages-link" href="/baseline-food-approach/system" role="menuitem">Baseline Food Approach</a>
 <a class="bl-pages-link" href="/baseline-massage/system" role="menuitem">Baseline Massage</a>
 <a aria-current="page" class="bl-pages-link" href="/baseline-natural-skincare/system" role="menuitem">Baseline Personal Care</a>
@@ -71,7 +89,7 @@ These Markdown rules are a human reference point, not live runtime config.
 <header class="hero" id="top">
 <div class="hero-inner">
 <div>
-<div class="title" role="heading" aria-level="1">Baseline Personal Care</div>
+<h1 class="title">Baseline Personal Care</h1>
 <div class="subtitle">A calm, protective, vegan routine — designed to help skin feel safe, nourished, and steady.</div>
 </div>
 <!-- Removed update line from header (per request) -->
