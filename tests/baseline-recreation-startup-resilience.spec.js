@@ -1,7 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
 const PATH='/baseline-recreation/system';
-const REALM_LOADER_BUILD='REALM_PHASE1_20261219_1';
 const REALM_RUNTIME_BUILD='REALM_CANONICAL_COMPLETE_20261018_1';
 
 async function stubProfiles(page){
@@ -43,7 +42,10 @@ test('broken Realm loading cannot disable Hub controls',async({page})=>{
   await page.goto(PATH,{waitUntil:'domcontentloaded'});
   await openGames(page);
   await page.locator('[data-select-game="ninja"]:visible').first().click();
-  await expect(page.locator('html')).toHaveAttribute('data-baseline-realm-unavailable',REALM_LOADER_BUILD);
+  const entry=await page.locator('script[src*="/realm-entry.js?"]').getAttribute('src');
+  const version=new URL(entry,page.url()).searchParams.get('v');
+  expect(version).toBeTruthy();
+  await expect(page.locator('html')).toHaveAttribute('data-baseline-realm-unavailable',version);
   await page.getByRole('button',{name:'Games',exact:true}).click();
   await page.locator('[data-select-game="pairs"]:visible').first().click();
   await expect(page.locator('#pairsPanel')).toHaveClass(/is-active/);
