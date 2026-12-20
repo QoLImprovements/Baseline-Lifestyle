@@ -1,7 +1,16 @@
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /sitewide/api/
 Disallow: /systems/*/api/
 Disallow: /baseline-psychology/
 Disallow: /charity-shop/
+
+# Keep public search and user-requested retrieval under the rules above.
+# Google-Extended covers both training and some non-Search grounding.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+Disallow: /
+
 Sitemap: https://baselinelifestyle.org/sitemap.xml
