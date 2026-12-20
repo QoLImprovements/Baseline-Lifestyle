@@ -120,6 +120,7 @@ test('Food Ingredient Library and Diet Log use the shared gold, red and field co
     await expect(el).toHaveCSS('font-weight','500');
     await expect(el).toHaveCSS('min-height','38px');
   }
+  await expect(page.locator('#dietLogApp')).not.toHaveAttribute('inert','');
   await inactive.click();
   await expect(inactive).toHaveCSS('background-color','rgb(177, 18, 38)');
   await expect(active).toHaveCSS('background-color','rgb(255, 176, 0)');

@@ -4,7 +4,7 @@
   function start(){
     (function(){
       "use strict";
-      try{ if(window.__BASELINE_DIET_LOG__) return; window.__BASELINE_DIET_LOG__ = true; }catch(_e){}
+      if(window.__BASELINE_DIET_LOG__) return;
     
       const CATEGORY_ORDER = [
         "Fruit",
@@ -90,7 +90,7 @@
         activeView: "food",
         search: "",
         category: "all",
-        selectedFoodId: FOOD_LIBRARY[0] ? FOOD_LIBRARY[0].id : "",
+        selectedFoodId: "",
         amount: 1,
         meal: "Breakfast",
         measureKey: "",
@@ -105,15 +105,7 @@
       let refs = null;
 
       function readRouteState(){
-        try{
-          const params=new URLSearchParams(window.location.search||"");
-          const view=String(params.get("view")||"").toLowerCase();
-          const date=String(params.get("date")||"");
-          return {
-            view:["food","recipes","breakdown","health"].includes(view)?view:"food",
-            date:/^\d{4}-\d{2}-\d{2}$/.test(date)?date:todayISO()
-          };
-        }catch(_e){ return {view:"food",date:todayISO()}; }
+        return window.BASELINE_DIET_ROUTE();
       }
 
       function writeRouteState(mode){
@@ -124,13 +116,18 @@
           if(state.activeView!=="food") url.searchParams.set("view",state.activeView);
           if(state.date!==todayISO()) url.searchParams.set("date",state.date);
           const next=url.pathname+(url.searchParams.toString()?"?"+url.searchParams.toString():"")+url.hash;
-          const data={baselineDietLog:true,view:state.activeView,date:state.date};
+          if(next === window.location.pathname + window.location.search + window.location.hash && mode !== "replace") return;
+          const data=Object.assign({},window.history.state, {
+            __baseline_nav_v1__: {kind:"tab",tabId:"diet-log"},
+            baselineDietLog:true,view:state.activeView,date:state.date
+          });
           if(mode==="replace") window.history.replaceState(data,"",next);
           else window.history.pushState(data,"",next);
         }catch(_e){}
       }
 
       function restoreRouteState(){
+        if(!section.classList.contains("active")) return;
         const route=readRouteState();
         state.activeView=route.view;
         state.date=route.date;
@@ -143,8 +140,7 @@
       let searchRenderTimer = null;
     
       function todayISO(){
-        const now = new Date();
-        return [now.getFullYear(), String(now.getMonth()+1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+        return readRouteState().today;
       }
     
       function uid(prefix){
@@ -304,7 +300,7 @@
       }
     
       function getSelectedFood(){
-        return FOOD_BY_ID.get(state.selectedFoodId) || FOOD_LIBRARY[0] || null;
+        return FOOD_BY_ID.get(state.selectedFoodId) || null;
       }
     
       function getMeasure(food, measureKey){
@@ -313,22 +309,12 @@
       }
     
       function ensureSelectedFood(){
-        const filtered = getFilteredFoods();
         const selected = getSelectedFood();
         if(selected && !state.measureKey){
           state.measureKey = selected.defaultMeasure || (selected.measures[0] && selected.measures[0].key) || "g";
         }
-        const stillVisible = filtered.some(item => item.id === state.selectedFoodId);
-        if(filtered.length && (!state.selectedFoodId || (!stillVisible && state.search))){
-          state.selectedFoodId = filtered[0].id;
-          state.measureKey = filtered[0].defaultMeasure || (filtered[0].measures[0] && filtered[0].measures[0].key) || "g";
-        }
-        if(!state.selectedFoodId && FOOD_LIBRARY[0]){
-          state.selectedFoodId = FOOD_LIBRARY[0].id;
-          state.measureKey = FOOD_LIBRARY[0].defaultMeasure || (FOOD_LIBRARY[0].measures[0] && FOOD_LIBRARY[0].measures[0].key) || "g";
-        }
       }
-    
+
       function getFilteredFoods(){
         const key = [normaliseSearch(state.search), state.category].join("||");
         if(filteredFoodsCache.key === key) return filteredFoodsCache.foods;
@@ -496,6 +482,7 @@
         setEntries(state.date, entries);
         resetForm();
         state.activeView = "breakdown";
+        writeRouteState("push");
         renderAll();
       }
     
@@ -516,12 +503,16 @@
         state.meal = entry.meal;
         state.editingEntryId = entry.id;
         state.activeView = "food";
+        writeRouteState("push");
         renderAll();
       }
     
       function clearDay(){
-        setEntries(state.date, []);
-        setNote(state.date, "");
+        if(!window.confirm("Clear all entries and notes for this day?")) return;
+        const store = getStore();
+        store.logs[state.date] = [];
+        store.notes[state.date] = "";
+        safeWrite(store);
         state.noteDraft = "";
         resetForm();
         renderAll();
@@ -540,7 +531,12 @@
           renderRecipesView();
           return;
         }
-        const yieldCount = Math.max(0.1, Number(state.recipeYield || 1));
+        const yieldCount = Number(state.recipeYield);
+        if(!Number.isFinite(yieldCount) || yieldCount < 0.1){
+          state.recipeMessage = "Enter a valid number of eating portions.";
+          refs.recipeStatus.textContent = state.recipeMessage;
+          return;
+        }
         const recipes = getRecipes().slice();
         recipes.unshift({
           id: uid("recipe"),
@@ -564,7 +560,7 @@
           }))
         });
         setRecipes(recipes);
-        state.recipeMessage = "Recipe saved.";
+        state.recipeMessage = "Recipe added to your recipes.";
         state.recipeName = "";
         renderRecipesView();
       }
@@ -600,6 +596,7 @@
         });
         setEntries(state.date, entries);
         state.activeView = "breakdown";
+        writeRouteState("push");
         renderAll();
       }
     
@@ -752,11 +749,7 @@
           if(event.target.id === "dietSelectedMeal") state.meal = event.target.value;
           if(event.target.id === "dietSelectedMeasure") state.measureKey = event.target.value;
           if(event.target.id === "dietSelectedAmount") state.amount = Number(String(event.target.value || "").replace(',', '.'));
-          if(event.target.id === "dietSelectedMeal" || event.target.id === "dietSelectedMeasure"){
-            renderSelected();
-          }else{
-            updateSelectedPreview();
-          }
+          updateSelectedPreview();
         });
     
         refs.selected.addEventListener("input", function(event){
@@ -841,7 +834,6 @@
           updateSelectedPreview();
         };
         [refs.healthWeight, refs.healthHeight, refs.healthAge].forEach(function(input){
-          input.addEventListener("input", persistHealth);
           input.addEventListener("change", persistHealth);
         });
         [refs.healthSex, refs.healthActivity, refs.healthGoal].forEach(function(select){
@@ -893,13 +885,14 @@
         if(!refs || !refs.selected) return;
         const food = getSelectedFood();
         if(!food){
-          refs.selected.innerHTML = '<p class="note">No food is currently selected.</p>';
+          refs.selected.innerHTML = '<p class="note">Search and select a food to view its details.</p>';
           return;
         }
         const measureOptions = (food.measures || []).map(function(measure){
           return '<option value="' + escapeHtml(measure.key) + '"' + (measure.key === state.measureKey ? ' selected' : '') + '>' + escapeHtml(measure.label) + '</option>';
         }).join('');
-        const amountValue = Number(state.amount || 0) > 0 ? formatCompact(state.amount, 2) : '';
+        // Number input values are machine-readable, never locale-formatted.
+        const amountValue = Number(state.amount || 0) > 0 ? String(state.amount) : '';
         refs.selected.innerHTML = `
           <div class="diet-selected-card">
             <div class="diet-selected-head">
@@ -913,7 +906,7 @@
             <div class="diet-field-grid">
               <div class="diet-field">
                 <label for="dietSelectedMeal">Meal</label>
-                <select id="dietSelectedMeal">${MEAL_ORDER.map(function(meal){ return '<option value="' + meal + '"' + (meal === state.meal ? ' selected' : '') + '>' + meal + '</option>'; }).join('')}</select>
+                <select id="dietSelectedMeal" data-native-select="true">${MEAL_ORDER.map(function(meal){ return '<option value="' + meal + '"' + (meal === state.meal ? ' selected' : '') + '>' + meal + '</option>'; }).join('')}</select>
               </div>
               <div class="diet-field">
                 <label for="dietSelectedAmount">Amount</label>
@@ -921,7 +914,7 @@
               </div>
               <div class="diet-field">
                 <label for="dietSelectedMeasure">Measure</label>
-                <select id="dietSelectedMeasure">${measureOptions}</select>
+                <select id="dietSelectedMeasure" data-native-select="true">${measureOptions}</select>
               </div>
             </div>
             <div id="dietSelectedGrams" class="diet-serving-line"></div>
@@ -978,7 +971,7 @@
       function renderRecipesView(){
         if(!refs || !refs.recipes) return;
         refs.recipeName.value = state.recipeName || '';
-        refs.recipeYield.value = state.recipeYield || 1;
+        refs.recipeYield.value = state.recipeYield;
         refs.recipeStatus.textContent = state.recipeMessage || '';
         const recipes = getRecipes();
         if(!recipes.length){
@@ -1000,11 +993,11 @@
               <div class="diet-field-grid diet-field-grid--recipe-readd">
                 <div class="diet-field">
                   <label>Portion of saved batch</label>
-                  <input type="number" min="0.01" step="0.01" value="1" data-recipe-fraction />
+                  <input type="number" min="0.01" step="0.01" value="1" aria-label="Portion of saved batch" data-recipe-fraction />
                 </div>
                 <div class="diet-field">
                   <label>Log into meal</label>
-                  <select data-recipe-target-meal>
+                  <select data-native-select="true" data-recipe-target-meal aria-label="Log into meal">
                     <option value="keep">Keep original meal(s)</option>
                     ${MEAL_ORDER.map(function(meal){ return '<option value="' + meal + '">' + meal + '</option>'; }).join('')}
                   </select>
@@ -1135,7 +1128,7 @@
         clearScheduledSearchRender();
         ensureSelectedFood();
         if(refs){
-          refs.dateInput.value = state.date;
+          if(refs.dateInput.value !== state.date) refs.dateInput.value = state.date;
           if(refs.searchInput && refs.searchInput.value !== state.search) refs.searchInput.value = state.search;
           if(refs.categorySelect && refs.categorySelect.value !== state.category) refs.categorySelect.value = state.category;
           if(refs.notes) refs.notes.value = getNote(state.date);
@@ -1143,6 +1136,8 @@
         syncFeatureView();
         renderFoodGrid();
         renderSelected();
+        const accountStatus = window.BaselineFoodData?.getStatus?.() || "unavailable";
+        if(accountStatus === "loading" || accountStatus === "unavailable") return;
         renderRecipesView();
         renderEntries();
         renderTotals();
@@ -1156,24 +1151,34 @@
         state.activeView=initialRoute.view;
         state.date=initialRoute.date;
         state.noteDraft = getNote(state.date);
-        if(!bindAppMarkup(host)) return;
+        if(!bindAppMarkup(host)) throw new Error("Diet Log markup unavailable");
         renderAll();
         writeRouteState("replace");
         window.addEventListener("popstate",restoreRouteState);
 
         document.addEventListener("baseline:food-data", function(event){
           const detail = event && event.detail ? event.detail : {};
-          if(detail.status !== "ready" || !refs) return;
+          updateAccountStatus(detail.status);
+          // Save acknowledgements do not replace controls or drafts. Only a
+          // newly loaded account snapshot may replace the working copy.
+          if(detail.reason !== "load" || !refs) return;
+          if(detail.status === "loading"){
+            // Account change: remove the previous account's visible content
+            // immediately, without pretending an empty day has been loaded.
+            [refs.entries, refs.recipes, refs.totals, refs.healthSummary].forEach(node=>{node.textContent="";});
+            [refs.notes,refs.healthWeight,refs.healthHeight,refs.healthAge].forEach(node=>{node.value="";});
+            return;
+          }
           state.noteDraft = getNote(state.date);
+          state.selectedFoodId = "";
+          resetForm();
           renderAll();
         });
+        updateAccountStatus(window.BaselineFoodData?.getStatus?.());
       }
     
-      if(document.readyState === "loading"){
-        document.addEventListener("DOMContentLoaded", init, { once:true });
-      }else{
-        init();
-      }
+      init();
+      window.__BASELINE_DIET_LOG__ = true;
     })();
   }
   // The shared tabs controller remains authoritative. Observe its active
@@ -1186,6 +1191,23 @@
   var observer=new MutationObserver(activate);
   host.inert=true;
 
+  function updateAccountStatus(accountStatus){
+    const messages = {
+      loading:"Loading saved Diet Log…",
+      ready:"Changes are saved automatically.",
+      saving:"Saving changes…",
+      "signed-out":"Sign in to save your Diet Log. Changes made now are temporary.",
+      conflict:"Changes were not saved because the log changed elsewhere. Refresh to reload the saved log.",
+      unavailable:"Saved Diet Log is unavailable. Changes cannot be saved; refresh to retry."
+    };
+    const message = messages[accountStatus] || messages.unavailable;
+    if(status.textContent !== message) status.textContent = message;
+    const blocked = !["ready","saving","signed-out"].includes(accountStatus);
+    host.inert=blocked;
+    if(accountStatus==="loading") host.setAttribute("aria-busy","true");
+    else host.removeAttribute("aria-busy");
+  }
+
   function isActive(){
     return section.classList.contains("active") ||
       document.documentElement.getAttribute("data-initial-section")==="diet-log";
@@ -1196,23 +1218,19 @@
     if(loaded){
       started=true;
       observer.disconnect();
-      host.inert=false;
-      host.removeAttribute("aria-busy");
-      status.hidden=true;
-      start();
+      try{ start(); }catch(error){ fail(error); }
       return;
     }
     if(loading)return;
     loading=true;
     host.setAttribute("aria-busy","true");
-    status.hidden=false;
-    status.textContent="Loading Food Library…";
+    status.textContent="Loading Diet Log…";
     var load=window.BASELINE_DIET_FOOD_LIBRARY_LOAD;
     // Account-data failures are handled by the existing server service. A
     // failed catalogue, however, must not masquerade as a complete library.
     var library=typeof load==="function" ? Promise.resolve().then(load)
       : Promise.reject(new Error("Food Library loader unavailable"));
-    Promise.all([library,Promise.allSettled([window.BASELINE_FOOD_DATA_READY])])
+    Promise.all([library, waitForAccount()])
       .then(function(){
         loading=false;
         loaded=true;
@@ -1220,14 +1238,27 @@
         // only when Diet Log is active, so route state is never written to
         // another section.
         activate();
-      }).catch(function(error){
-        loading=false;
-        failed=true;
-        host.removeAttribute("aria-busy");
-        status.textContent="Food Library could not load. Refresh this page to retry.";
-        if(window.console)console.error(error);
-        observer.disconnect();
-      });
+      }).catch(fail);
+  }
+
+  function fail(error){
+    loading=false;
+    failed=true;
+    host.inert=true;
+    host.removeAttribute("aria-busy");
+    status.textContent="Diet Log could not load. Refresh this page to retry.";
+    if(window.console)console.error(error);
+    observer.disconnect();
+  }
+
+  async function waitForAccount(){
+    const service = window.BaselineFoodData;
+    if(!service) return;
+    let pending;
+    do {
+      pending = service.whenReady();
+      await pending;
+    } while(pending !== service.whenReady());
   }
 
   observer.observe(section,{attributes:true,attributeFilter:["class"]});
