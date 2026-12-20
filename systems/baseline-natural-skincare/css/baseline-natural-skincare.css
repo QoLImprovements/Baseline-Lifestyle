@@ -103,12 +103,6 @@
   .grid{display:grid; gap:14px; grid-template-columns:1fr;}
   @media (min-width:900px){.grid-2{grid-template-columns:1fr 1fr}}
 
-  h2{margin:0 0 var(--space-2) 0; font-size:34px; line-height:1.15}
-  h3{margin:var(--space-4) 0 var(--space-1) 0; font-size:28px; color:var(--accent-2); line-height:1.25}
-  h4{margin:var(--space-3) 0 var(--space-1) 0; font-size:20px; color:var(--ink)}
-  p{margin:0 0 var(--space-3) 0; line-height:1.58}
-  ul,ol{margin:0 0 var(--space-3) 20px; padding:0}
-  li{margin:6px 0; position:relative}
   .divider{height:1px;background:linear-gradient(90deg, rgba(188,95,70,0.18), rgba(122,74,58,0.10), rgba(215,168,108,0.14));margin:14px 0}
 
   /* Congruent button language (inviting, optional) */
