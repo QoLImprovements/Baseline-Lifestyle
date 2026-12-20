@@ -436,7 +436,7 @@ test('primary entrypoints retain the remaining shared static asset versions', ()
     ['/sitewide/css/baseline-ui-fixes.css','SITEWIDE_UI_FIXES_20261021_1'],
     ['/sitewide/js/baseline-api.js','SITEWIDE_API_JS_20261021_1'],
     ['/sitewide/js/baseline-auth.js','SITEWIDE_AUTH_JS_20261021_1'],
-    ['/sitewide/js/baseline-public-routine-viewonly-v4.js','SITEWIDE_PUBLIC_ROUTINE_VIEWONLY_JS_20261021_1'],
+    ['/sitewide/js/baseline-public-routine-viewonly-v4.js','SITEWIDE_PUBLIC_ROUTINE_VIEWONLY_JS_20261220_1'],
     ['/sitewide/js/baseline-routine-coherence-v12.js','SITEWIDE_ROUTINE_COHERENCE_JS_20261021_1'],
   ]);
 

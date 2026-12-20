@@ -254,6 +254,7 @@ test('Recreation guest never sees an account-save claim or unavailable warning',
 });
 
 const sections={
+ 'home':'/',
  'food-approach':'recipes ingredient-library diet-log',
  'natural-skincare':'recipes ingredient-library skin-support-system my-routine/log my-routine/summary my-routine/plan my-routine/public',
  'fitness':'library exercise-library achievements my-routine/log my-routine/summary my-routine/public my-routine/plan my-body/profile my-body/trends my-body/services my-plan/completed my-plan/future',
@@ -281,13 +282,13 @@ for(const [family,paths] of Object.entries(sections)){
       requestAnimationFrame(sample);
     });
     for(const slug of paths.split(' ')){
-      const url='/baseline-'+family+'/'+slug;
+      const url=family==='home'?'/':'/baseline-'+family+'/'+slug;
       for(const reload of [false,true]){
         const response=reload?await page.reload():await page.goto(url);
         expect(response.ok(),url).toBeTruthy();
         await page.waitForTimeout(500);
         const diff=await page.evaluate(()=>window.changed);
-        if(diff.length)console.log('TEXTDIFF',url,reload,JSON.stringify(diff));
+        expect.soft(diff,url+(reload?' on reload':' on arrival')).toEqual([]);
       }
     }
   });

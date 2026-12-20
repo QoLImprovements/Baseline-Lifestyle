@@ -16,7 +16,7 @@ test('the Recreation yields to the canonical Realm presentation block',async()=>
   const mobileIndex=hub.indexOf('data-realm-mobile="true"');
   assert.ok(themeIndex>=0&&shellIndex>themeIndex&&mobileIndex>shellIndex&&alignmentIndex>themeIndex);
   assert.ok(alignmentIndex<hub.indexOf('</head>'),'shared gradient must be present before first paint');
-  assert.match(hub,/realm-entry\.js\?v=REALM_PHASE1_20261219_1/);
+  assert.match(hub,/realm-entry\.js\?v=REALM_STATUS_20261220_1/);
 });
 
 test('Basecamp is static canonical markup rather than runtime reconstruction',async()=>{

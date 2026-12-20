@@ -204,6 +204,8 @@ test('Basecamp landmarks enter external games and reliably return to the hub', a
 test('authenticated save/load, shared wallet, crafting, battle and inventory transfer remain connected', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const page = await context.newPage();
+  // Isolate the exact wallet assertions from time-based battle rewards.
+  await page.clock.setFixedTime(new Date());
   const serverProfiles = await openRealm(page);
 
   const integration = await page.evaluate(() => {

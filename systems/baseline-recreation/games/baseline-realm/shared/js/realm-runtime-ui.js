@@ -11,7 +11,6 @@ export class RealmRuntimeUi {
     this.frame = null;
     this.loading = null;
     this.progress = null;
-    this.status = null;
     this.settingsPanel = null;
     this.settingsButton = null;
     this.inventoryPanel = null;
@@ -34,12 +33,11 @@ export class RealmRuntimeUi {
       this.loading.className = 'realm-loading-screen';
       this.loading.setAttribute('role', 'status');
       this.loading.setAttribute('aria-live', 'polite');
-      this.loading.innerHTML = '<div class="realm-loading-card"><strong>Preparing Baseline Realm</strong><progress max="100" value="0"></progress><span>Loading shared systems…</span></div>';
+      this.loading.innerHTML = '<div class="realm-loading-card"><strong>Preparing Baseline Realm</strong><progress aria-label="Realm loading progress" max="100" value="0"></progress></div>';
       this.frame.append(this.loading);
     }
 
     this.progress = this.loading.querySelector('progress');
-    this.status = this.loading.querySelector('span');
     this.settingsButton = this.root.getElementById('realmSettingsBtn');
     this.inventoryButton = this.root.getElementById('realmInventoryBtn');
     this.coinValue = this.root.getElementById('realmCoinsValue');
@@ -176,20 +174,16 @@ export class RealmRuntimeUi {
     if (this.coinValue) this.coinValue.textContent = coins.toLocaleString('en-GB');
   }
 
-  showLoading(label = 'Loading shared systems…') {
+  showLoading() {
     if (!this.loading && !this.mount()) return;
     this.loading.hidden = false;
     this.loading.dataset.state = 'loading';
-    if (this.status) this.status.textContent = label;
   }
 
   setProgress(detail = {}) {
     if (!this.loading && !this.mount()) return;
     const progress = Math.max(0, Math.min(1, Number(detail.progress || 0)));
     if (this.progress) this.progress.value = Math.round(progress * 100);
-    if (this.status) this.status.textContent = detail.status === 'failed'
-      ? `Continuing after an asset failed: ${detail.entry?.path || 'unknown asset'}`
-      : `Loading ${detail.loaded + detail.failed} of ${detail.total} assets…`;
     this.eventBus?.emit('realm:loading:progress', detail);
   }
 
@@ -197,7 +191,6 @@ export class RealmRuntimeUi {
     if (!this.loading && !this.mount()) return;
     this.loading.dataset.state = report.failed ? 'partial' : 'ready';
     if (this.progress) this.progress.value = 100;
-    if (this.status) this.status.textContent = report.failed ? 'Realm ready; optional assets will retry when needed.' : 'Realm ready.';
     this.root?.documentElement?.setAttribute('data-realm-assets-ready', report.failed ? 'partial' : 'complete');
     setTimeout(() => { if (this.loading) this.loading.hidden = true; }, 120);
   }
