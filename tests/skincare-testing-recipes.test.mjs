@@ -82,9 +82,9 @@ test('Comfort Barrier Balm is a permanent recipe with a canonical route and lega
   assert.doesNotMatch(lipBalm, /data-category="Testing"|\bTesting\b/);
   assert.match(html, /<h3>Comfort Barrier Balm<\/h3>/);
   assert.match(html, /class="recipe-open" data-recipe-id="r12" href="\/baseline-natural-skincare\/recipes\/comfort-barrier-balm"/);
-  assert.match(htaccess, /testing-lip-balm\/\?\$ \/baseline-natural-skincare\/recipes\/comfort-barrier-balm \[R=301,L\]/);
+  assert.match(htaccess, /testing-lip-balm\/\?\$ \/baseline-natural-skincare\/recipes\/comfort-barrier-balm \[R=301,L,NE\]/);
   assert.match(testServer, /'\/baseline-natural-skincare\/recipes\/testing-lip-balm', '\/baseline-natural-skincare\/recipes\/comfort-barrier-balm'/);
-  assert.match(htaccess, /RewriteRule \^baseline-natural-skincare\/recipes\/\(\[\^\/\]\+\)\/\?\$ systems\/baseline-natural-skincare\/baseline-natural-skincare\.html/);
+  assert.match(htaccess, /RewriteRule \^baseline-natural-skincare\/recipes\/\(\[\^\/\]\+\)\/\?\$ sitewide\/recipe-page\.php/);
 });
 test('new and altered Skincare recipes do not add one-off Recipe-tab intro notes', () => {
   for (const slug of ['anhydrous-oil-cleanser','restorative-hydration-layer','clarity-face-mask','sebum-compatible-cleansing-oil','skin-soft-massage-oil']) {

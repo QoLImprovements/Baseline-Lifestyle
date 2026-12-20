@@ -258,10 +258,54 @@
       });
     });
   }
+  // The router changes the URL without reloading the catalogue. Keep the
+  // matching public page identity in the head, including on history traversal.
+  function bindRecipeMetadata(){
+    const ld=document.head.querySelector('script[type="application/ld+json"]');
+    if(!ld)return;
+    const initial=JSON.parse(ld.textContent);
+    const section=initial['@graph']?.[0] || initial.isPartOf;
+    if(!section?.url)return;
+    const prefix=section.url.replace(/\/system$/, '/recipes/');
+    const directory=new URL(prefix).pathname;
+    let current=initial.url || section.url;
+    function sync(){
+      const path=location.pathname.replace(/\/+$/, '');
+      const slug=path.startsWith(directory) ? path.slice(directory.length) : '';
+      const card=/^[a-z0-9-]+$/.test(slug) && document.querySelector('[data-recipe-slug="'+slug+'"]');
+      const heading=card && card.querySelector('.recipe-title-row h3');
+      const url=heading ? prefix+slug : section.url;
+      if(url===current)return;
+      current=url;
+      let page=section;
+      if(heading){
+        const title=heading.textContent.trim();
+        const dog=card.dataset.category==="Dog's" && !/dog/i.test(title);
+        const name=title+(dog?' (for dogs)':'');
+        page=initial.url===url ? initial : {
+          '@type':'WebPage','@id':url+'#webpage',url,name,inLanguage:section.inLanguage,
+          description:name+' — ingredients and preparation instructions from '+section.name+'.',
+          isPartOf:section
+        };
+      }
+      document.title=heading ? page.name+' | '+section.name : section.name;
+      document.head.querySelector('link[rel="canonical"]').href=url;
+      document.head.querySelector('meta[property="og:url"]').content=url;
+      document.head.querySelector('meta[property="og:title"]').content=page.name;
+      document.head.querySelector('meta[property="og:description"]').content=page.description;
+      document.head.querySelector('meta[name="description"]').content=page.description;
+      ld.textContent=JSON.stringify({'@context':'https://schema.org',...page});
+    }
+    window.addEventListener('baseline:navigation-state',sync);
+    window.addEventListener('popstate',sync);
+    sync();
+  }
+
   function init(){
     const landing=document.getElementById('recipes-landing');
     if(!landing)return;
     enhance();
+    bindRecipeMetadata();
     // Skincare's catalogue and lazy recipe setup can rebuild the overview.
     const observer=new MutationObserver(()=>enhance());
     observer.observe(landing,{childList:true,subtree:true});
