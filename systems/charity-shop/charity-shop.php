@@ -28,7 +28,7 @@ if($accessUntil <= time()){
   <style>html[data-app="charity-shop"],body[data-app="charity-shop"]{margin:0;min-height:100%;color:#0c2232;background:linear-gradient(90deg,#6f1218 0%,#861920 12%,#9f2426 25%,#b43724 38%,#c44f1f 50%,#b43724 62%,#9f2426 75%,#861920 88%,#6f1218 100%);}</style>
   <link rel="canonical" href="https://baselinelifestyle.org/baseline-charity-shop/guidance">
   <link rel="stylesheet" href="/sitewide/css/baseline-themes.css?v=sha256-8c5f16de6e3950ba">
-  <link rel="stylesheet" href="/sitewide/css/baseline-sitewide.css?v=sha256-5b44fa3cb689c1eb">
+  <link rel="stylesheet" href="/sitewide/css/baseline-sitewide.css?v=sha256-288ef6d446538a55">
   <link rel="stylesheet" href="/sitewide/css/baseline-header-canonical.css?v=SITEWIDE_HEADER_CSS_20261021_1">
   <link rel="stylesheet" href="/sitewide/css/baseline-pattern.css?v=20260527gradienttruth">
   <link rel="stylesheet" href="/systems/charity-shop/css/charity-shop.css?v=CHARITY_GUIDANCE_20260728_2">
@@ -597,7 +597,7 @@ if($accessUntil <= time()){
   <script defer src="/sitewide/js/baseline-api.js?v=SITEWIDE_API_JS_20261021_1"></script>
   <script defer src="/sitewide/js/baseline-store.js?v=SITEWIDE_STORE_BOUNDARY_20260802_1"></script>
   <script defer src="/sitewide/js/baseline-auth.js?v=SITEWIDE_AUTH_JS_20261021_1"></script>
-  <script defer src="/sitewide/js/baseline-shared.js?v=sha256-b76758820e120df7"></script>
+  <script defer src="/sitewide/js/baseline-shared.js?v=sha256-d14f1246137f5809"></script>
   <script defer src="/systems/charity-shop/js/charity-float.js?v=CHARITY_FLOAT_20260801_1"></script>
   <script defer src="/systems/charity-shop/js/charity-shop.js?v=CHARITY_FLOAT_COPY_20260801_2"></script>
 </body>

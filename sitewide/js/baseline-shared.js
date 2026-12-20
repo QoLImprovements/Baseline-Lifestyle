@@ -800,6 +800,7 @@
     }
   }
 
+  let selectMenuId = 0;
   function enhanceSelect(selectEl){
     if(!selectEl || selectEl[BL_SELECT_KEY]) return;
     if(selectEl.multiple) return;
@@ -826,12 +827,23 @@
     btn.className = 'bl-select-btn';
     btn.setAttribute('aria-haspopup', 'listbox');
     btn.setAttribute('aria-expanded', 'false');
-    btn.setAttribute('aria-label', selectEl.getAttribute('aria-label') || 'Select');
 
     const menu = document.createElement('div');
     menu.className = 'bl-select-menu';
     menu.hidden = true;
     menu.setAttribute('role', 'listbox');
+    do { menu.id = 'bl-select-list-' + (++selectMenuId); } while(document.getElementById(menu.id));
+    btn.setAttribute('aria-controls', menu.id);
+    const labelledBy = selectEl.getAttribute('aria-labelledby');
+    const fieldName = selectEl.getAttribute('aria-label') || Array.from(selectEl.labels || [], label => {
+      const copy = label.cloneNode(true);
+      copy.querySelectorAll('select,button').forEach(control => control.remove());
+      return copy.textContent.trim();
+    }).join(' ').trim() || 'Select';
+    for(const control of [btn, menu]){
+      if(labelledBy) control.setAttribute('aria-labelledby', labelledBy);
+      else control.setAttribute('aria-label', fieldName);
+    }
 
     wrapper.appendChild(btn);
     wrapper.appendChild(menu);
@@ -953,7 +965,7 @@
         item.setAttribute('data-value', o.value);
         item.setAttribute('aria-selected', o.selected ? 'true' : 'false');
         item.textContent = (o.textContent || '').trim();
-        item.disabled = o.disabled;
+        item.disabled = o.matches(':disabled');
 
         function commitOption(e, closeDelay){
           consumeSelectEvent(e, true, true);
@@ -1046,13 +1058,19 @@
       if(e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown'){
         e.preventDefault();
         if(menu.hidden) open();
-        const selected = q('[role="option"][aria-selected="true"]', menu) || q('[role="option"]', menu);
-        if(selected) selected.focus();
+        const items = enabledItems();
+        const selected = items.find(item => item.getAttribute('aria-selected') === 'true');
+        const target = selected || items[0];
+        if(target) target.focus();
       }
     });
 
+    function enabledItems(){
+      return qsa('[role="option"]', menu).filter(item => !item.disabled);
+    }
+
     menu.addEventListener('keydown', function(e){
-      const items = qsa('[role="option"]', menu).filter(x=>!x.disabled);
+      const items = enabledItems();
       if(!items.length) return;
       const idx = Math.max(0, items.indexOf(document.activeElement));
 

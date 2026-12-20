@@ -125,3 +125,41 @@ test('Food Ingredient Library and Diet Log use the shared gold, red and field co
   await expect(inactive).toHaveCSS('background-color','rgb(177, 18, 38)');
   await expect(active).toHaveCSS('background-color','rgb(255, 176, 0)');
 });
+
+test('shared dropdown skips unavailable choices and restores keyboard focus', async ({page}) => {
+  await page.goto('/baseline-food-approach/system');
+  await page.waitForFunction(() => typeof window.BASELINE_enhanceAllSelects === 'function');
+  await page.evaluate(() => {
+    const host = document.createElement('div');
+    host.id = 'select-test';
+    host.style.cssText = 'position:fixed;top:180px;left:120px;z-index:10000';
+    host.innerHTML = '<label>Test choices<select><option selected disabled>Unavailable</option>' +
+      '<optgroup disabled label="Unavailable group"><option>Blocked</option></optgroup>' +
+      '<option>First</option><option>Last</option></select></label>';
+    document.body.prepend(host);
+    window.BASELINE_enhanceAllSelects(host);
+  });
+  const host = page.locator('#select-test');
+  const button = host.getByRole('button', {name:'Test choices', exact:true});
+  await button.press('ArrowDown');
+  const menu = page.getByRole('listbox', {name:'Test choices'});
+  await expect(menu).toBeVisible();
+  await expect(button).toHaveAttribute('aria-controls', await menu.getAttribute('id'));
+  await expect(menu.getByRole('option', {name:'Blocked'})).toBeDisabled();
+  await expect(menu.getByRole('option', {name:'First'})).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(menu.getByRole('option', {name:'Last'})).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(button).toBeFocused();
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+  await expect(host.locator('select')).toHaveValue('Unavailable');
+  await button.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(host.locator('select')).toHaveValue('First');
+  await expect(button).toBeFocused();
+  await expect(menu).toBeHidden();
+  await button.click();
+  await menu.getByRole('option', {name:'Last'}).click();
+  await expect(host.locator('select')).toHaveValue('Last');
+  await expect(menu).toBeHidden();
+});
