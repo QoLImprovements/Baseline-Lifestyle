@@ -98,8 +98,16 @@
   font-weight:850;
   box-shadow:none;
 }
+/* The select paints its own label throughout. Desktop uses the existing
+   themed listbox trigger for input without painting a second label. */
+#ingredients .filter-bar .bl-select[data-bl-enhanced="1"] select{
+  opacity:1;
+}
+#ingredients .filter-bar .bl-select-btn{
+  opacity:0;
+}
 #ingredients .filter-bar select:focus,
-#ingredients .filter-bar .bl-select-btn:focus-visible{
+#ingredients .filter-bar .bl-select:has(.bl-select-btn:focus-visible) select{
   outline:none;
   box-shadow:0 0 0 4px var(--ring);
 }
@@ -662,7 +670,6 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   justify-self:start;
   margin:0;
 }
-.recipe-universal-template .recipe-edit-options button:not(.bl-step),
 /* Main recipe section headings share one stronger, theme-aware divider. */
 .recipe-universal-template .recipe-ingredients-heading,
 .recipe-universal-template h4[data-recipe-view-group="standard"]:has(+ ul > li > .recipe-ingredient-row),

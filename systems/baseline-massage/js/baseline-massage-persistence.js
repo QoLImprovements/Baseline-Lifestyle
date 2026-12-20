@@ -19,7 +19,7 @@
 
   function status(message){
     const node = qs('#massageSaveStatus');
-    if(node) node.textContent = message;
+    if(node){ node.hidden = !message; node.textContent = message; }
   }
 
   function checkboxKey(control){
@@ -143,7 +143,7 @@
     if(result.status === 401){
       hydrating = false;
       canSave = false;
-      status('Sign in to save massage preferences to your account.');
+      status('');
       return;
     }
 
@@ -158,7 +158,7 @@
     if(result.data.found && result.data.document) apply(result.data.document);
     hydrating = false;
     canSave = true;
-    status(result.data.found ? 'Massage preferences loaded from your account.' : 'Massage preferences will save to your account when changed.');
+    status('');
   }
 
   function queueSave(){

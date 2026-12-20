@@ -334,7 +334,8 @@ test('sitewide Contact control opens one themed shared flyout before Account', (
   assert.ok(sitewideCss.includes('#bl-contact-flyout .bl-contact-email'));
   assert.ok(sitewideCss.includes('body[data-app] #bl-contact-flyout .card'));
   assert.equal(sitewideCss.includes('body[data-app="home"] #bl-beats-toggle'), false, 'Home Binaural absence must be owned by shared JS, not hidden by CSS');
-  assert.equal(home.includes('id="bl-contact-toggle"'), false, 'Contact must be owned by shared header generation, not duplicated in homepage markup');
+  assert.equal(home.split('id="bl-contact-toggle"').length,2,'Home must ship exactly one generated Contact control');
+  assert.ok(home.indexOf('id="bl-contact-toggle"') < home.indexOf('id="bl-auth-toggle"'));
   assert.equal(fs.existsSync(path.join(root, 'contact/index.html')), false, 'Contact must not have a standalone page');
 });
 

@@ -1193,14 +1193,14 @@
 
   function updateAccountStatus(accountStatus){
     const messages = {
-      loading:"Loading saved Diet Log…",
+      loading:"",
       ready:"Changes are saved automatically.",
       saving:"Saving changes…",
-      "signed-out":"Sign in to save your Diet Log. Changes made now are temporary.",
+      "signed-out":"",
       conflict:"Changes were not saved because the log changed elsewhere. Refresh to reload the saved log.",
       unavailable:"Saved Diet Log is unavailable. Changes cannot be saved; refresh to retry."
     };
-    const message = messages[accountStatus] || messages.unavailable;
+    const message = messages[accountStatus] ?? messages.unavailable;
     if(status.textContent !== message) status.textContent = message;
     const blocked = !["ready","saving","signed-out"].includes(accountStatus);
     host.inert=blocked;
@@ -1224,7 +1224,7 @@
     if(loading)return;
     loading=true;
     host.setAttribute("aria-busy","true");
-    status.textContent="Loading Diet Log…";
+    status.textContent="";
     var load=window.BASELINE_DIET_FOOD_LIBRARY_LOAD;
     // Account-data failures are handled by the existing server service. A
     // failed catalogue, however, must not masquerade as a complete library.

@@ -19,7 +19,7 @@ test('Food catalogue downloads only on Diet Log activation and is reused', async
 
   await page.getByRole('button',{name:'Diet Log',exact:true}).click();
   await expect(page.locator('#dietLogApp')).not.toHaveAttribute('inert','', { timeout:30000 });
-  await expect(page.locator('#dietLogLoadStatus')).toContainText('temporary');
+  await expect(page.locator('#dietLogLoadStatus')).toBeEmpty();
   await expect.poll(() => page.evaluate(() => window.BASELINE_DIET_FOOD_LIBRARY?.length || 0)).toBeGreaterThan(100);
   await expect(page.locator('#dietLogDate')).not.toHaveValue('');
   expect(bundleRequests.length).toBeGreaterThan(80);
@@ -57,7 +57,7 @@ function today(){
 async function inspectPending(page,date,view){
   await expect(page.locator('#dietLogDate')).toHaveValue(date);
   await expect(page.locator('#dietLogApp')).toHaveAttribute('inert','');
-  await expect(page.locator('#dietLogLoadStatus')).toContainText('Loading Diet Log');
+  await expect(page.locator('#dietLogLoadStatus')).toBeEmpty();
   await expect(page.locator('#dietView'+view)).toBeVisible();
   await expect(page.locator('#dietViewBtn'+view)).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('#diet-log .diet-view:visible')).toHaveCount(1);
@@ -112,7 +112,7 @@ test('cold catalogue loading retains the real date, validates route date and blo
   await expect(page.locator('#dietLogApp')).not.toHaveAttribute('inert','');
   await expect(page.locator('#dietLogSelected')).toContainText('Search and select');
   await expect(page.locator('[data-diet-save]')).toHaveCount(0);
-  await expect(page.locator('#dietLogLoadStatus')).toContainText('temporary');
+  await expect(page.locator('#dietLogLoadStatus')).toBeEmpty();
   await page.locator('#dietLogSearch').fill('fixture apple');
   await page.locator('[data-select-food="fixture-apple"]').click();
   await page.locator('#dietSelectedAmount').fill('1234.5');

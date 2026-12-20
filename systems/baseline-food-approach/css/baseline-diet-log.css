@@ -2,7 +2,8 @@
 
 #diet-log .grid{ grid-template-columns:1fr; }
 #dietLogApp{ min-height:0; }
-.diet-log-status{ min-height:1.5em; margin-block:0 12px; }
+.diet-log-status{ margin-block:0 12px; }
+.diet-log-status:empty{ display:none; }
 .diet-log-app, .diet-log-shell, .diet-log-main, .diet-log-side, .diet-log-panel{ min-width:0; }
 
 .diet-log-app,
