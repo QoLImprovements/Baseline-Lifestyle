@@ -15,7 +15,7 @@ const publicPages = [
 test('public system header controls exist in initial HTML and Voice is Fitness-only', () => {
   for (const path of publicPages) {
     const html = readFileSync(path, 'utf8');
-    for (const id of ['blProtectedKey','bl-beats-toggle','bl-auth-toggle']) {
+    for (const id of ['blProtectedKey','bl-beats-toggle','bl-contact-toggle','bl-auth-toggle','bl-mobile-actions-toggle','bl-mobile-actions-menu']) {
       assert.equal((html.match(new RegExp('id="' + id + '"', 'g')) || []).length, 1);
     }
     const voiceCount=(html.match(/id="bl-voice-toggle"/g)||[]).length;

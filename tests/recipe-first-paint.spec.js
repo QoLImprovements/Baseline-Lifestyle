@@ -46,6 +46,19 @@ async function expectStaticPaint(section){
   });
   expect(style).toEqual({animation:'none',opacity:'1',transform:'none'});
 }
+async function initialControls(page){
+  return page.locator('.bl-homebar-inner button:visible, #ingredientFilter:visible').evaluateAll(nodes=>nodes.map(node=>{
+    const rect=node.getBoundingClientRect(), css=getComputedStyle(node);
+    return [node.id,rect.x,rect.y,rect.width,rect.height,css.paddingLeft,css.textAlign,css.fontSize,css.opacity];
+  }));
+}
+async function recipePaint(card){
+  const item=card.locator('.recipe-ingredient-row:visible').first();
+  await expect(item).toHaveCSS('display','grid');
+  await expect(item.locator('..')).toHaveCSS('list-style-type','none');
+  await expect(card.locator('ol.recipe-method-steps:visible').first()).toHaveCSS('list-style-type','none');
+  return typography(card.locator('.recipe-title-row h3'));
+}
 const routes=[
   {url:'/baseline-food-approach/recipes/creamy-maris-piper-peanut-potato-bake',id:'#r13'},
   {url:'/baseline-natural-skincare/recipes/comfort-barrier-balm',id:'#r12'}
@@ -64,17 +77,17 @@ for(const viewport of [{width:1366,height:900},{width:768,height:1024},{width:39
           await expect(card.locator('.recipe-viewbar > .recipe-subtabs')).toBeVisible();
           await expect(card.locator('.recipe-viewbar > .recipe-adjustments-toggle')).toBeVisible();
           await expect(card.locator('.recipe-title-row > .fav-btn')).toHaveCount(1);
-          return typography(card.locator('.recipe-title-row h3'));
+          return recipePaint(card);
         };
         const before=await withPausedRuntime(page,()=>page.goto(url,{waitUntil:'commit'}),inspect);
         await expect(card).toHaveAttribute('data-recipe-tools-ready','1');
         await expectStaticPaint(page.locator('#recipes'));
-        expect(await typography(card.locator('.recipe-title-row h3'))).toEqual(before);
+        expect(await recipePaint(card)).toEqual(before);
         const refreshed=await withPausedRuntime(page,()=>page.reload({waitUntil:'commit'}),inspect);
         expect(refreshed).toEqual(before);
         await expect(card).toHaveAttribute('data-recipe-tools-ready','1');
         await expectStaticPaint(page.locator('#recipes'));
-        expect(await typography(card.locator('.recipe-title-row h3'))).toEqual(before);
+        expect(await recipePaint(card)).toEqual(before);
       });
     }
     for(const {url,count} of [{url:'/baseline-food-approach/recipes',count:15},{url:'/baseline-natural-skincare/recipes',count:12}]){
@@ -109,16 +122,16 @@ for(const viewport of [{width:1366,height:900},{width:768,height:1024},{width:39
         await expect(page.locator('#ingredients .food-ingredient-record')).toHaveCount(50);
         await expect(page.locator('#ingredients .ingredient-index-card')).toHaveCount(0);
         await expect(card.locator('.ingredient-detail-section')).toHaveCount(4);
-        return typography(card.locator('h3'));
+        return [await typography(card.locator('h3')),await initialControls(page)];
       };
       const before=await withPausedRuntime(page,()=>page.goto('/baseline-food-approach/ingredient-library',{waitUntil:'commit'}),inspect);
       await expect(page.locator('html')).not.toHaveAttribute('data-initial-section','ingredients');
       await expectStaticPaint(page.locator('#ingredients'));
-      expect(await typography(card.locator('h3'))).toEqual(before);
+      expect([await typography(card.locator('h3')),await initialControls(page)]).toEqual(before);
       expect(await withPausedRuntime(page,()=>page.reload({waitUntil:'commit'}),inspect)).toEqual(before);
       await expect(page.locator('html')).not.toHaveAttribute('data-initial-section','ingredients');
       await expectStaticPaint(page.locator('#ingredients'));
-      expect(await typography(card.locator('h3'))).toEqual(before);
+      expect([await typography(card.locator('h3')),await initialControls(page)]).toEqual(before);
       expect(requests).toEqual([]);
       // A filtered deep link must not flash every ingredient on its first paint.
       await withPausedRuntime(page,()=>page.goto('/baseline-food-approach/ingredient-library?filter=r5#ing-mushrooms',{waitUntil:'commit'}),async()=>{

@@ -570,12 +570,19 @@ test('reviewed mushroom oat groats preserve standard volumes and weights and com
 
 
 test('shared recipe presentation aligns ingredient quantities without changing method tags',()=>{
-  assert.match(shared,/function layoutRecipeIngredientRows\(recipeEl\)/);
-  assert.match(shared,/layoutRecipeIngredientRows\(recipeEl\);/);
-  assert.match(shared,/leading\.matches\('\.amt'\)/);
-  assert.match(shared,/leading\.matches\('\.thickness-swap'\)/);
-  assert.match(shared,/li\.classList\.contains\('ing-subhead'\)/);
-  assert.match(shared,/row\.append\(quantity,name\)/);
+  assert.doesNotMatch(shared,/layoutRecipeIngredientRows/);
+  for(const html of [foodHtml,read('systems/baseline-natural-skincare/baseline-natural-skincare.html')]){
+    const lists=[...html.matchAll(/<h4\b[^>]*>Ingredients\b[^\n]*?<\/h4>\s*<ul\b[^>]*>([\s\S]*?)<\/ul>/g)];
+    assert.equal(lists.length,html===foodHtml?15:12);
+    for(const [,list] of lists){
+      for(const [,attrs,body] of list.matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/g)){
+        if(attrs.includes('ing-subhead')) assert.doesNotMatch(body,/recipe-ingredient-row/);
+        else assert.match(body,/^<span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">.*?<\/span><span class="recipe-ingredient-name">.*?ing-link.*?<\/span><\/span>$/s);
+      }
+    }
+  }
+  assert.match(foodHtml,/recipe-ingredient-quantity"><span class="thickness-swap"/);
+  assert.match(foodHtml,/recipe-ingredient-quantity"><span class="amt"/);
   assert.match(recipeCss,/\.recipe-ingredient-row\{\s*display:grid;\s*grid-template-columns:minmax\(0,min\(4\.5em,34%\)\) minmax\(0,1fr\)/);
 });
 
@@ -657,10 +664,13 @@ test('Hearty oat porridge keeps the compote separate and uses ml for both oat va
 
 
 test('Shared recipe method layout removes redundant labels while retaining ordered steps and tag grids', () => {
-  assert.match(shared,/function layoutRecipeMethodSteps\(recipeEl\)/);
-  assert.match(shared,/layoutRecipeMethodSteps\(recipeEl\);/);
-  assert.doesNotMatch(shared,/label\.textContent='Amounts:'/);
-  assert.match(shared,/list\.classList\.add\('recipe-method-steps'\)/);
+  assert.doesNotMatch(shared,/layoutRecipeMethodSteps|label\.textContent='Amounts:'/);
+  for(const html of [foodHtml,read('systems/baseline-natural-skincare/baseline-natural-skincare.html')]){
+    const methods=[...html.matchAll(/<ol\b[^>]*data-recipe-view-group="standard"[^>]*>/g)];
+    assert.ok(methods.length>0);
+    for(const [tag] of methods) assert.match(tag,/class="recipe-method-steps" role="list"/);
+    assert.match(html,/<strong class="recipe-method-action">/);
+  }
   assert.match(recipeCss,/ol\.recipe-method-steps\{\s*list-style:none;/);
   assert.match(recipeCss,/ol\.recipe-method-steps > li > \.recipe-method-action:first-child\{[\s\S]*?display:block;[\s\S]*?font-size:\.9em;[\s\S]*?font-weight:600;/);
 });

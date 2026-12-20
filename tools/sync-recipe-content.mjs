@@ -32,6 +32,32 @@ function recipeIdentity(source) {
   return {slug:match[1], id:match[2]};
 }
 
+// Render both catalogues with the same row structure before the browser paints.
+// Preserve authored scaling spans, variant metadata and ingredient links.
+function recipeLayout(html) {
+  const methods=html.replace(/<ol\b([^>]*data-recipe-view-group="standard"[^>]*)>([\s\S]*?)<\/ol>/g, (_,attrs,body)=>{
+    if(!attrs.includes('recipe-method-steps')) attrs+=' class="recipe-method-steps" role="list"';
+    const steps=body.replace(/(<li\b[^>]*>\s*)<strong>([^<]+?)<\/strong>(\s*:)?/g, (original,li,text,colon)=>{
+      if(/^\s*[\d¼½¾⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/.test(text)) return original;
+      return li+'<strong class="recipe-method-action">'+text.replace(/:\s*$/,'')+'</strong>';
+    });
+    return '<ol'+attrs+'>'+steps+'</ol>';
+  });
+  return methods.replace(/(<h4\b[^>]*>Ingredients\b[^\n]*?<\/h4>\s*<ul\b[^>]*>)([\s\S]*?)<\/ul>/g, (_,start,body)=>{
+    const rows=body.replace(/(<li\b[^>]*>)([\s\S]*?)<\/li>/g, (original,tag,content)=>{
+      if(tag.includes('ing-subhead') || content.startsWith('<span class="recipe-ingredient-row">')) return original;
+      const link=content.search(/<a\b[^>]*\bing-link\b/);
+      if(link<0) fail('Missing ingredient link: '+content);
+      const prefix=content.slice(0,link);
+      const amount=prefix.startsWith('<') ? prefix.trimEnd() :
+        (prefix.match(/^(?:pinch|[\d.¼½¾⅛⅜⅝⅞⅓⅔\/–— -]+(?:cups?\b|drops?\b|tbsp\b|tsp\b|ml\b|g\b)?)/i)?.[0] || '').trimEnd();
+      return tag+'<span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">'+amount+
+        '</span><span class="recipe-ingredient-name">'+content.slice(amount.length)+'</span></span></li>';
+    });
+    return start+rows+'</ul>';
+  });
+}
+
 export function generatedRecipeContent() {
   const context = {window:{}};
   vm.runInNewContext(read(food+'/js/baseline-food-recipe-index.js'),context,{timeout:1000});
@@ -68,18 +94,32 @@ export function generatedRecipeContent() {
   let html=read(page);
   html=replaceRegion(html,'<!-- GENERATED FOOD RECIPES START -->','<!-- GENERATED FOOD RECIPES END -->',recipes.map(r=>r.source).join('\n'));
   html=replaceRegion(html,'<!-- GENERATED FOOD INGREDIENTS START -->','<!-- GENERATED FOOD INGREDIENTS END -->',ingredients.map(i=>i.markup).join('\n'));
-  html=replaceRegion(html,'<!-- GENERATED FOOD FILTER OPTIONS START -->','<!-- GENERATED FOOD FILTER OPTIONS END -->',
-    ['<option value="all">All ingredients</option>',...recipes.map(r=>'<option value="'+r.id+'">'+escape(r.title)+'</option>')].join('\n'));
+  // Both filters need every option at first layout for stable intrinsic width.
+  function filterOptions(source,system,records){
+    const region='<!-- GENERATED '+system+' FILTER OPTIONS ';
+    const options=records.slice().sort((a,b)=>a.title.localeCompare(b.title,'en-GB'))
+      .map(r=>'<option value="'+r.id+'">'+r.title+'</option>');
+    return replaceRegion(source,region+'START -->',region+'END -->',
+      ['<option value="all">All ingredients</option>',...options].join('\n'));
+  }
+  html=filterOptions(html,'FOOD',recipes.map(r=>({id:r.id,title:escape(r.title)})));
 
   // CSS cannot compare two dynamic attribute values. Generate the exact
   // slug selectors from BOTH canonical sets instead of maintaining a second
   // hand-written list or injecting styles at runtime.
-  const skincare=[...read(skin).matchAll(/<div\b[^>]*class="recipe card recipe-page recipe-universal-template"[^>]*data-recipe-slug="([a-z0-9-]+)"[^>]*\bid="(r\d+)"/g)].map(m=>({slug:m[1],id:m[2]}));
+  const skinSource=read(skin);
+  const cards=[...skinSource.matchAll(/<div\b[^>]*class="recipe card recipe-page recipe-universal-template"[^>]*data-recipe-slug="([a-z0-9-]+)"[^>]*\bid="(r\d+)"/g)];
+  const skincare=cards.map((match,index)=>{
+    const card=skinSource.slice(match.index,cards[index+1]?.index);
+    const title=card.match(/<div class="recipe-title-row"><h3>([^<]+)<\/h3>/)?.[1];
+    if(!title) fail('Missing Personal Care title: '+match[1]);
+    return {slug:match[1],id:match[2],title};
+  });
   if(!skincare.length || new Set(skincare.map(r=>r.slug)).size!==skincare.length) fail('Invalid Personal Care recipe identities');
   const rules=[...recipes,...skincare].map(r=>'html[data-initial-recipe-slug="'+r.slug+'"] #recipes .recipe-page[data-recipe-slug="'+r.slug+'"]').join(',\n')+'{\n  display:block!important;\n  visibility:visible!important;\n  max-width:none!important;\n}';
   const filters=recipes.map(r=>'html[data-initial-food-ingredient-filter="'+r.id+'"] body[data-app="food"] #ingredients .food-ingredient-record:not([data-food-recipe-ids~="'+r.id+'"]){display:none!important}').join('\n');
   const style=replaceRegion(read(css),'/* GENERATED RECIPE FIRST PAINT START */','/* GENERATED RECIPE FIRST PAINT END */',rules+'\n'+filters);
-  return new Map([[page,html],[css,style]]);
+  return new Map([[page,recipeLayout(html)],[skin,recipeLayout(filterOptions(skinSource,'SKIN',skincare))],[css,style]]);
 }
 
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {

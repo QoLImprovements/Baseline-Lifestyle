@@ -59,7 +59,7 @@ function activationFixture({active=false, firstPaint=false} = {}) {
   const node=()=>({value:'',innerHTML:'',textContent:'',hidden:false,
     addEventListener(){},setAttribute(){},classList:{toggle(){}},querySelector(){return null;}});
   const host={inert:true,setAttribute:(key,value)=>attrs.set(key,value),removeAttribute:key=>attrs.delete(key),querySelector:()=>({})};
-  const status={textContent:'Loading Diet Log…'};
+  const status={textContent:''};
   const nodes=new Map();
   const section={classList:{contains:()=>active}};
   const root={getAttribute:()=>firstPaint?'diet-log':null};
@@ -96,7 +96,7 @@ test('System and Recipes do not activate Diet Log; leaving during load defers in
   fixture.setActive(true);
   await settle();
   assert.equal(fixture.loads(),1);
-  assert.equal(fixture.status.textContent,'Loading Diet Log…');
+  assert.equal(fixture.status.textContent,'');
   assert.equal(fixture.host.inert,true);
   fixture.setActive(false);
   fixture.resolve([]);
@@ -106,7 +106,7 @@ test('System and Recipes do not activate Diet Log; leaving during load defers in
   await settle();
   assert.equal(fixture.window.__BASELINE_DIET_LOG__,true);
   assert.equal(fixture.host.inert,false);
-  assert.match(fixture.status.textContent,/temporary/);
+  assert.equal(fixture.status.textContent,'');
   assert.equal(fixture.disconnected(),true);
   assert.equal(fixture.loads(),1);
 });

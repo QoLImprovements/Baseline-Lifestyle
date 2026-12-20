@@ -36,7 +36,7 @@ These Markdown rules are a human reference point, not live runtime config.
 <link href="/sitewide/css/baseline-protected-access.css?v=PROTECTED_ACCESS_CSS_20261021_1" rel="stylesheet" data-protected-access-style="true"/>
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=PROTECTED_KEY_CSS_20261021_1" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=SITEWIDE_UI_FIXES_20261021_1" rel="stylesheet" data-baseline-ui-fixes="true"/>
-<link href="/sitewide/css/baseline-recipes.css?v=sha256-11146335be599774" rel="stylesheet"/>
+<link href="/sitewide/css/baseline-recipes.css?v=sha256-32cbd9e2423e84e1" rel="stylesheet"/>
 
 <!-- Shared CSS loaded via <link> tags above. -->
 
@@ -53,7 +53,7 @@ These Markdown rules are a human reference point, not live runtime config.
 <div aria-label="BaselineLifestyle" class="bl-homebar" role="navigation">
 <div class="bl-homebar-inner">
 <div class="bl-pages-dd">
-<button aria-expanded="false" aria-haspopup="menu" class="bl-mini-btn bl-pages-btn" id="bl-pages-toggle" type="button">Baseline Personal Care ▾</button>
+<button aria-expanded="false" aria-haspopup="menu" class="bl-mini-btn bl-pages-btn" id="bl-pages-toggle" type="button"><span class="bl-pages-label">Baseline Personal Care</span><span class="bl-pages-caret" aria-hidden="true">▾</span></button>
 <div class="bl-pages-menu" hidden="" role="menu">
 <a class="bl-pages-link" href="/home/1" role="menuitem">Home</a>
 <a class="bl-pages-link" href="/baseline-food-approach/system" role="menuitem">Baseline Food Approach</a>
@@ -64,7 +64,7 @@ These Markdown rules are a human reference point, not live runtime config.
 <a class="bl-pages-link" href="/baseline-recreation/system" role="menuitem">Baseline Recreation</a>
 </div>
 </div>
-<button id="blProtectedKey" class="bl-protected-key" type="button" aria-haspopup="dialog" aria-controls="blProtectedAccessOverlay" aria-expanded="false" aria-label="Open protected sections" title="Protected sections"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4.2"></circle><path d="M12.2 12H22M18 12v3M15 12v2"></path></svg></button><div class="bl-homebar-right" aria-label="Site controls"><button id="bl-beats-toggle" class="bl-mini-btn" type="button" aria-label="Binaural" aria-expanded="false"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0v5a3 3 0 0 1-3 3h-1a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h2v-.2a6 6 0 0 0-12 0v.2h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H7a3 3 0 0 1-3-3v-5z"></path></svg></span><span class="bl-btn-label">Binaural</span></button><button id="bl-auth-toggle" class="bl-mini-btn" type="button" aria-label="Account" aria-expanded="false"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M12 12.2a4.4 4.4 0 1 0 0-8.8 4.4 4.4 0 0 0 0 8.8z"></path><path d="M4.8 21a7.2 7.2 0 0 1 14.4 0H4.8z"></path></svg></span><span class="bl-btn-label">Account</span></button></div>
+<button id="blProtectedKey" class="bl-protected-key" type="button" aria-haspopup="dialog" aria-controls="blProtectedAccessOverlay" aria-expanded="false" aria-label="Open protected sections" title="Protected sections"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4.2"></circle><path d="M12.2 12H22M18 12v3M15 12v2"></path></svg></button><div class="bl-homebar-spacer" aria-hidden="true"></div><div class="bl-homebar-right" aria-label="Site controls"><button id="bl-beats-toggle" class="bl-mini-btn" type="button" aria-label="Binaural" aria-expanded="false"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0v5a3 3 0 0 1-3 3h-1a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h2v-.2a6 6 0 0 0-12 0v.2h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H7a3 3 0 0 1-3-3v-5z"/></svg></span><span class="bl-btn-label">Binaural</span></button><button id="bl-contact-toggle" class="bl-mini-btn" type="button" aria-label="Contact Baseline Lifestyle" aria-expanded="false"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M3.5 5.5h17v13h-17z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m4.5 7 7.5 6 7.5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bl-btn-label">Contact</span></button><button id="bl-auth-toggle" class="bl-mini-btn" type="button" aria-label="Account" aria-expanded="false"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M12 12.2a4.4 4.4 0 1 0 0-8.8 4.4 4.4 0 0 0 0 8.8z"/><path d="M4.8 21a7.2 7.2 0 0 1 14.4 0H4.8z"/></svg></span><span class="bl-btn-label">Account</span></button><div class="bl-mobile-actions"><button type="button" id="bl-mobile-actions-toggle" class="bl-mini-btn bl-mobile-actions-toggle" aria-label="Open site controls" aria-haspopup="menu" aria-expanded="false" aria-controls="bl-mobile-actions-menu"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false"><path d="m6.5 9 5.5 5.5L17.5 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bl-btn-label">Site controls</span></button><div id="bl-mobile-actions-menu" class="bl-mobile-actions-menu" role="menu" hidden></div></div></div>
 </div>
 </div>
 <div class="bl-scroll">
@@ -247,21 +247,21 @@ Method steps MUST follow this format:
 <h4 class="recipe-ingredients-heading" data-recipe-view-group="standard">Ingredients <a class="info-link recipe-info-view-link print-hide recipe-view-hidden" data-scroll-to-ingredients="" data-recipe-view-group="details" href="#ingredients" aria-label="View recipe ingredient information">(View)</a></h4>
 <ul data-recipe-view-group="standard">
 <li class="ing-subhead"><strong>Butter</strong></li>
-<li data-method-step="1" data-tip="Unrefined butter rich in stearic &amp; oleic acids; occlusive, softens and supports barrier repair.">420 g <a class="ing-link" data-from-recipe="r1" data-ingredient="ing-shea" href="/baseline-natural-skincare/ingredient-library/shea-butter">Shea Butter (Unrefined)</a></li>
+<li data-method-step="1" data-tip="Unrefined butter rich in stearic &amp; oleic acids; occlusive, softens and supports barrier repair."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">420 g</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r1" data-ingredient="ing-shea" href="/baseline-natural-skincare/ingredient-library/shea-butter">Shea Butter (Unrefined)</a></span></span></li>
 <li class="ing-subhead"><strong>Oils</strong></li>
-<li data-method-step="2" data-tip="Light emollient; high in linoleic acid &amp; phytosterols; supports elasticity and fast absorption.">60 ml <a class="ing-link" data-from-recipe="r1" data-ingredient="ing-cucumber" href="/baseline-natural-skincare/ingredient-library/cucumber-seed-oil">Cucumber Seed Oil</a></li>
-<li data-method-step="2" data-tip="Stable, vitamin-E rich oil; smooths texture and enhances skin suppleness.">60 ml <a class="ing-link" data-from-recipe="r1" data-ingredient="ing-argan" href="/baseline-natural-skincare/ingredient-library/argan">Argan Oil</a></li>
-<li data-method-step="2" data-tip="Liquid wax ester similar to human sebum; balances oil flow and improves glide.">120 ml <a class="ing-link" data-from-recipe="r1" data-ingredient="ing-jojoba" href="/baseline-natural-skincare/ingredient-library/jojoba-oil">Jojoba Oil</a></li>
+<li data-method-step="2" data-tip="Light emollient; high in linoleic acid &amp; phytosterols; supports elasticity and fast absorption."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">60 ml</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r1" data-ingredient="ing-cucumber" href="/baseline-natural-skincare/ingredient-library/cucumber-seed-oil">Cucumber Seed Oil</a></span></span></li>
+<li data-method-step="2" data-tip="Stable, vitamin-E rich oil; smooths texture and enhances skin suppleness."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">60 ml</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r1" data-ingredient="ing-argan" href="/baseline-natural-skincare/ingredient-library/argan">Argan Oil</a></span></span></li>
+<li data-method-step="2" data-tip="Liquid wax ester similar to human sebum; balances oil flow and improves glide."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">120 ml</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r1" data-ingredient="ing-jojoba" href="/baseline-natural-skincare/ingredient-library/jojoba-oil">Jojoba Oil</a></span></span></li>
 <li class="ing-subhead" data-recipe-variant-only="lavender"><strong>Finishing Ingredients</strong></li>
-<li data-method-step="4" data-recipe-variant-only="lavender" data-tip="Adds lavender fragrance in the Lavender variance.">60 drops <a class="ing-link" data-from-recipe="r1" data-ingredient="ing-lavender" href="/baseline-natural-skincare/ingredient-library/lavender">Lavender Essential Oil</a></li>
+<li data-method-step="4" data-recipe-variant-only="lavender" data-tip="Adds lavender fragrance in the Lavender variance."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">60 drops</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r1" data-ingredient="ing-lavender" href="/baseline-natural-skincare/ingredient-library/lavender">Lavender Essential Oil</a></span></span></li>
 </ul>
 <h4 data-recipe-view-group="standard">Method</h4>
-<ol data-recipe-view-group="standard">
-<li><strong>Prepare Butter</strong>: Whip the softened shea butter until light and fluffy.</li>
-<li><strong>Incorporate Oils</strong>: Gradually add the cucumber seed oil, argan oil and jojoba oil while continuing to whip until evenly incorporated.</li>
-<li><strong>Chill &amp; Whip</strong>: Chill for 10 minutes, then whip again until light and uniform.</li>
-<li data-recipe-variant-only="lavender"><strong>Incorporate Lavender</strong>: Add the lavender essential oil and whip briefly until evenly distributed.</li>
-<li><strong>Transfer &amp; Seal</strong>: Transfer immediately to clean, dry jars. Tap gently to release large trapped air pockets, then fit the lids.</li>
+<ol data-recipe-view-group="standard" class="recipe-method-steps" role="list">
+<li><strong class="recipe-method-action">Prepare Butter</strong> Whip the softened shea butter until light and fluffy.</li>
+<li><strong class="recipe-method-action">Incorporate Oils</strong> Gradually add the cucumber seed oil, argan oil and jojoba oil while continuing to whip until evenly incorporated.</li>
+<li><strong class="recipe-method-action">Chill &amp; Whip</strong> Chill for 10 minutes, then whip again until light and uniform.</li>
+<li data-recipe-variant-only="lavender"><strong class="recipe-method-action">Incorporate Lavender</strong> Add the lavender essential oil and whip briefly until evenly distributed.</li>
+<li><strong class="recipe-method-action">Transfer &amp; Seal</strong> Transfer immediately to clean, dry jars. Tap gently to release large trapped air pockets, then fit the lids.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
@@ -342,15 +342,15 @@ Method steps MUST follow this format:
 </div>
 <h4 class="recipe-ingredients-heading" data-recipe-view-group="standard">Ingredients <a class="info-link recipe-info-view-link print-hide recipe-view-hidden" data-scroll-to-ingredients="" data-recipe-view-group="details" href="#ingredients" aria-label="View recipe ingredient information">(View)</a></h4>
 <ul data-recipe-view-group="standard">
-<li data-method-step="1" data-tip="High-linoleic base oil that keeps the cleanser mobile and automatically fills the remainder after castor and olive are set."><span class="amt r2-safflower-amt" data-base-display="90 ml" data-base-max="90" data-base-min="90" data-base-unit="ml">90 ml</span> <a class="ing-link" data-from-recipe="r2" data-ingredient="ing-safflower" href="/baseline-natural-skincare/ingredient-library/safflower">Safflower Oil</a></li>
-<li data-method-step="1" data-tip="Viscous ricinoleic-rich oil; increases cling and cleansing pull as its percentage rises."><span class="amt r2-castor-amt" data-base-display="10 ml" data-base-max="10" data-base-min="10" data-base-unit="ml">10 ml</span> <a class="ing-link" data-from-recipe="r2" data-ingredient="ing-castor" href="/baseline-natural-skincare/ingredient-library/castor-oil">Castor Oil</a></li>
-<li class="r2-olive-row" hidden aria-hidden="true" data-recipe-zero-hidden="1" data-method-step="1" data-tip="Oleic-rich oil that adds cushion and a richer post-cleanse barrier feel as its percentage rises."><span class="amt r2-olive-amt" data-base-display="0 ml" data-base-max="0" data-base-min="0" data-base-unit="ml">0 ml</span> <a class="ing-link" data-from-recipe="r2" data-ingredient="ing-olive" href="/baseline-natural-skincare/ingredient-library/olive">Olive Oil</a></li>
+<li data-method-step="1" data-tip="High-linoleic base oil that keeps the cleanser mobile and automatically fills the remainder after castor and olive are set."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt r2-safflower-amt" data-base-display="90 ml" data-base-max="90" data-base-min="90" data-base-unit="ml">90 ml</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r2" data-ingredient="ing-safflower" href="/baseline-natural-skincare/ingredient-library/safflower">Safflower Oil</a></span></span></li>
+<li data-method-step="1" data-tip="Viscous ricinoleic-rich oil; increases cling and cleansing pull as its percentage rises."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt r2-castor-amt" data-base-display="10 ml" data-base-max="10" data-base-min="10" data-base-unit="ml">10 ml</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r2" data-ingredient="ing-castor" href="/baseline-natural-skincare/ingredient-library/castor-oil">Castor Oil</a></span></span></li>
+<li class="r2-olive-row" hidden aria-hidden="true" data-recipe-zero-hidden="1" data-method-step="1" data-tip="Oleic-rich oil that adds cushion and a richer post-cleanse barrier feel as its percentage rises."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt r2-olive-amt" data-base-display="0 ml" data-base-max="0" data-base-min="0" data-base-unit="ml">0 ml</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r2" data-ingredient="ing-olive" href="/baseline-natural-skincare/ingredient-library/olive">Olive Oil</a></span></span></li>
 </ul>
 <h4 data-recipe-view-group="standard">Method</h4>
-<ol data-recipe-view-group="standard">
-<li><strong>Combine</strong>: Measure the safflower oil, castor oil (if using) and olive oil (if using) into a clean, completely dry bottle.</li>
-<li><strong>Blend</strong>: Seal the bottle and gently roll or swirl until evenly combined.</li>
-<li><strong>Rest</strong>: Allow the blend to settle for 30 minutes.</li>
+<ol data-recipe-view-group="standard" class="recipe-method-steps" role="list">
+<li><strong class="recipe-method-action">Combine</strong> Measure the safflower oil, castor oil (if using) and olive oil (if using) into a clean, completely dry bottle.</li>
+<li><strong class="recipe-method-action">Blend</strong> Seal the bottle and gently roll or swirl until evenly combined.</li>
+<li><strong class="recipe-method-action">Rest</strong> Allow the blend to settle for 30 minutes.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
@@ -433,24 +433,24 @@ Method steps MUST follow this format:
 <h4 class="recipe-ingredients-heading" data-recipe-view-group="standard">Ingredients <a class="info-link recipe-info-view-link print-hide recipe-view-hidden" data-scroll-to-ingredients="" data-recipe-view-group="details" href="#ingredients" aria-label="View recipe ingredient information">(View)</a></h4>
 <ul data-recipe-view-group="standard">
 <li class="ing-subhead"><strong>Wax &amp; Oils</strong></li>
-<li data-method-step="2" data-tip="High-melting plant wax; raises structure and heat resistance as the firmness slider increases."><span class="amt r3-firmness-carnauba-amt" data-base-display="8.0 g" data-base-max="8" data-base-min="8" data-base-unit="g">8.0 g</span> <a class="ing-link" data-from-recipe="r3" data-ingredient="ing-carnauba" href="/baseline-natural-skincare/ingredient-library/carnauba">Carnauba Wax</a></li>
-<li data-method-step="2" data-tip="Liquid wax ester similar to human sebum; increases slip and smoothness when the castor balance is kept lower."><span class="amt r3-balance-jojoba-amt" data-base-display="38.5 g" data-base-max="38.5" data-base-min="38.5" data-base-unit="g">38.5 g</span> <a class="ing-link" data-from-recipe="r3" data-ingredient="ing-jojoba" href="/baseline-natural-skincare/ingredient-library/jojoba-oil">Jojoba Oil</a></li>
-<li data-method-step="2" data-tip="Viscous ricinoleic-rich oil; adds cling and protective cushioning as you raise the slider."><span class="amt r3-balance-castor-amt" data-base-display="8.0 g" data-base-max="8" data-base-min="8" data-base-unit="g">8.0 g</span> <a class="ing-link" data-from-recipe="r3" data-ingredient="ing-castor" href="/baseline-natural-skincare/ingredient-library/castor-oil">Castor Oil</a></li>
+<li data-method-step="2" data-tip="High-melting plant wax; raises structure and heat resistance as the firmness slider increases."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt r3-firmness-carnauba-amt" data-base-display="8.0 g" data-base-max="8" data-base-min="8" data-base-unit="g">8.0 g</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r3" data-ingredient="ing-carnauba" href="/baseline-natural-skincare/ingredient-library/carnauba">Carnauba Wax</a></span></span></li>
+<li data-method-step="2" data-tip="Liquid wax ester similar to human sebum; increases slip and smoothness when the castor balance is kept lower."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt r3-balance-jojoba-amt" data-base-display="38.5 g" data-base-max="38.5" data-base-min="38.5" data-base-unit="g">38.5 g</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r3" data-ingredient="ing-jojoba" href="/baseline-natural-skincare/ingredient-library/jojoba-oil">Jojoba Oil</a></span></span></li>
+<li data-method-step="2" data-tip="Viscous ricinoleic-rich oil; adds cling and protective cushioning as you raise the slider."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt r3-balance-castor-amt" data-base-display="8.0 g" data-base-max="8" data-base-min="8" data-base-unit="g">8.0 g</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r3" data-ingredient="ing-castor" href="/baseline-natural-skincare/ingredient-library/castor-oil">Castor Oil</a></span></span></li>
 <li class="ing-subhead"><strong>Butter</strong></li>
-<li data-method-step="3" data-tip="Rich in stearic/oleic lipids; offsets wax so the balm keeps some softness as firmness rises or falls."><span class="amt r3-firmness-shea-amt" data-base-display="40.0 g" data-base-max="40" data-base-min="40" data-base-unit="g">40.0 g</span> <a class="ing-link" data-from-recipe="r3" data-ingredient="ing-shea" href="/baseline-natural-skincare/ingredient-library/shea-butter">Shea Butter (Unrefined)</a></li>
+<li data-method-step="3" data-tip="Rich in stearic/oleic lipids; offsets wax so the balm keeps some softness as firmness rises or falls."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt r3-firmness-shea-amt" data-base-display="40.0 g" data-base-max="40" data-base-min="40" data-base-unit="g">40.0 g</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r3" data-ingredient="ing-shea" href="/baseline-natural-skincare/ingredient-library/shea-butter">Shea Butter (Unrefined)</a></span></span></li>
 <li class="ing-subhead"><strong>Finishing Ingredients</strong></li>
-<li data-method-step="4" data-tip="Soothing botanical infusion (in sunflower oil); supports comfort and barrier feel.">5.0 g <a class="ing-link" data-from-recipe="r3" data-ingredient="ing-calendula" href="/baseline-natural-skincare/ingredient-library/calendula">Calendula Oil</a> (infused in sunflower oil)</li>
-<li data-method-step="5" data-tip="Antioxidant (mixed tocopherols) to slow oxidation; also conditions skin.">0.5 g <a class="ing-link" data-from-recipe="r3" data-ingredient="ing-vitamin-e" href="/baseline-natural-skincare/ingredient-library/vitamin-e">Vitamin E (Tocopherol)</a></li>
+<li data-method-step="4" data-tip="Soothing botanical infusion (in sunflower oil); supports comfort and barrier feel."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">5.0 g</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r3" data-ingredient="ing-calendula" href="/baseline-natural-skincare/ingredient-library/calendula">Calendula Oil</a> (infused in sunflower oil)</span></span></li>
+<li data-method-step="5" data-tip="Antioxidant (mixed tocopherols) to slow oxidation; also conditions skin."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">0.5 g</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r3" data-ingredient="ing-vitamin-e" href="/baseline-natural-skincare/ingredient-library/vitamin-e">Vitamin E (Tocopherol)</a></span></span></li>
 </ul>
 <h4 data-recipe-view-group="standard">Method</h4>
-<ol data-recipe-view-group="standard">
-<li><strong>Prepare</strong>: Clean and completely dry all utensils and containers. Bring the water in the lower pan of the double boiler to a gentle simmer.</li>
-<li><strong>Melt</strong>: Add the carnauba wax, jojoba oil and castor oil to the upper vessel of the double boiler. Heat gently, stirring until the wax has fully melted.</li>
-<li><strong>Incorporate Shea Butter</strong>: Add the shea butter and stir gently until fully melted and uniform.</li>
-<li><strong>Incorporate Calendula Oil</strong>: Add the calendula oil and stir to incorporate.</li>
-<li><strong>Incorporate Vitamin E</strong>: Remove from the heat and allow to cool for 1–2 minutes while remaining fully liquid. Stir in the vitamin E thoroughly.</li>
-<li><strong>Rest &amp; Pour</strong>: Leave undisturbed for 3–5 minutes to allow air bubbles to rise, then pour into clean, dry containers.</li>
-<li><strong>Set &amp; Seal</strong>: Leave loosely covered until completely cool and set. Fit the lids and allow to rest overnight.</li>
+<ol data-recipe-view-group="standard" class="recipe-method-steps" role="list">
+<li><strong class="recipe-method-action">Prepare</strong> Clean and completely dry all utensils and containers. Bring the water in the lower pan of the double boiler to a gentle simmer.</li>
+<li><strong class="recipe-method-action">Melt</strong> Add the carnauba wax, jojoba oil and castor oil to the upper vessel of the double boiler. Heat gently, stirring until the wax has fully melted.</li>
+<li><strong class="recipe-method-action">Incorporate Shea Butter</strong> Add the shea butter and stir gently until fully melted and uniform.</li>
+<li><strong class="recipe-method-action">Incorporate Calendula Oil</strong> Add the calendula oil and stir to incorporate.</li>
+<li><strong class="recipe-method-action">Incorporate Vitamin E</strong> Remove from the heat and allow to cool for 1–2 minutes while remaining fully liquid. Stir in the vitamin E thoroughly.</li>
+<li><strong class="recipe-method-action">Rest &amp; Pour</strong> Leave undisturbed for 3–5 minutes to allow air bubbles to rise, then pour into clean, dry containers.</li>
+<li><strong class="recipe-method-action">Set &amp; Seal</strong> Leave loosely covered until completely cool and set. Fit the lids and allow to rest overnight.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
@@ -523,16 +523,16 @@ Method steps MUST follow this format:
 </div>
 <h4 class="recipe-ingredients-heading" data-recipe-view-group="standard">Ingredients <a class="info-link recipe-info-view-link print-hide recipe-view-hidden" data-scroll-to-ingredients="" data-recipe-view-group="details" href="#ingredients" aria-label="View recipe ingredient information">(View)</a></h4>
 <ul data-recipe-view-group="standard">
-<li data-method-step="2" data-tip="Stable liquid wax ester; keeps the blend smooth and more balanced on skin.">15 ml <a class="ing-link" data-from-recipe="r6" data-ingredient="ing-jojoba" href="/baseline-natural-skincare/ingredient-library/jojoba-oil">Jojoba Oil</a></li>
-<li data-method-step="2" data-tip="Viscous ricinoleic-rich oil; increases traction and slows the glide as the percentage rises."><span class="amt glide-castor-amt" data-base-display="7.5 ml" data-base-max="7.5" data-base-min="7.5" data-base-unit="ml">7.5 ml</span> <a class="ing-link" data-from-recipe="r6" data-ingredient="ing-castor" href="/baseline-natural-skincare/ingredient-library/castor-oil">Castor Oil</a></li>
-<li data-method-step="2" data-tip="Oleic-rich carrier; provides the main body of the blend and keeps the massage stroke long and cushioned."><span class="amt glide-olive-amt" data-base-display="77.5 ml" data-base-max="77.5" data-base-min="77.5" data-base-unit="ml">77.5 ml</span> <a class="ing-link" data-from-recipe="r6" data-ingredient="ing-olive" href="/baseline-natural-skincare/ingredient-library/olive">Olive Oil</a></li>
+<li data-method-step="2" data-tip="Stable liquid wax ester; keeps the blend smooth and more balanced on skin."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">15 ml</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r6" data-ingredient="ing-jojoba" href="/baseline-natural-skincare/ingredient-library/jojoba-oil">Jojoba Oil</a></span></span></li>
+<li data-method-step="2" data-tip="Viscous ricinoleic-rich oil; increases traction and slows the glide as the percentage rises."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt glide-castor-amt" data-base-display="7.5 ml" data-base-max="7.5" data-base-min="7.5" data-base-unit="ml">7.5 ml</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r6" data-ingredient="ing-castor" href="/baseline-natural-skincare/ingredient-library/castor-oil">Castor Oil</a></span></span></li>
+<li data-method-step="2" data-tip="Oleic-rich carrier; provides the main body of the blend and keeps the massage stroke long and cushioned."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt glide-olive-amt" data-base-display="77.5 ml" data-base-max="77.5" data-base-min="77.5" data-base-unit="ml">77.5 ml</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r6" data-ingredient="ing-olive" href="/baseline-natural-skincare/ingredient-library/olive">Olive Oil</a></span></span></li>
 </ul>
 <h4 data-recipe-view-group="standard">Method</h4>
-<ol data-recipe-view-group="standard">
-<li><strong>Prepare</strong>: Ensure the bottle, cap, funnel and utensils are clean and completely dry.</li>
-<li><strong>Combine</strong>: Measure the jojoba oil, olive oil and castor oil (if using) into the bottle.</li>
-<li><strong>Blend</strong>: Seal the bottle and roll or swirl gently until evenly combined.</li>
-<li><strong>Rest</strong>: Allow the blend to settle for 30 minutes.</li>
+<ol data-recipe-view-group="standard" class="recipe-method-steps" role="list">
+<li><strong class="recipe-method-action">Prepare</strong> Ensure the bottle, cap, funnel and utensils are clean and completely dry.</li>
+<li><strong class="recipe-method-action">Combine</strong> Measure the jojoba oil, olive oil and castor oil (if using) into the bottle.</li>
+<li><strong class="recipe-method-action">Blend</strong> Seal the bottle and roll or swirl gently until evenly combined.</li>
+<li><strong class="recipe-method-action">Rest</strong> Allow the blend to settle for 30 minutes.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
@@ -611,16 +611,16 @@ Method steps MUST follow this format:
 </div>
 <h4 class="recipe-ingredients-heading" data-recipe-view-group="standard">Ingredients <a class="info-link recipe-info-view-link print-hide recipe-view-hidden" data-scroll-to-ingredients="" data-recipe-view-group="details" href="#ingredients" aria-label="View recipe ingredient information">(View)</a></h4>
 <ul data-recipe-view-group="standard">
-<li data-method-step="1" data-tip="Aqueous phase that automatically fills the remainder after glycerin and inulin are set."><span class="amt r7-water-amt" data-base-display="80 g" data-base-max="80" data-base-min="80" data-base-unit="g">80 g</span> <a class="ing-link" data-from-recipe="r7" data-ingredient="ing-water" href="/baseline-natural-skincare/ingredient-library/water">Filtered Water</a></li>
-<li data-method-step="2" data-tip="Humectant that binds water at the skin surface; adjustable from 10–30% of the finished formula."><span class="amt r7-glycerin-amt" data-base-display="20 g" data-base-max="20" data-base-min="20" data-base-unit="g">20 g</span> <a class="ing-link" data-from-recipe="r7" data-ingredient="ing-glycerin" href="/baseline-natural-skincare/ingredient-library/glycerin">Vegetable Glycerin</a></li>
-<li hidden aria-hidden="true" data-recipe-zero-hidden="1" data-method-step="3" data-tip="Water-soluble fructan humectant and conditioning ingredient; optional from 0–5%."><span class="amt r7-inulin-amt" data-base-display="0 g" data-base-max="0" data-base-min="0" data-base-unit="g">0 g</span> <a class="ing-link" data-from-recipe="r7" data-ingredient="ing-inulin-powder" href="/baseline-natural-skincare/ingredient-library/inulin-powder">Chicory-Root Inulin</a></li>
+<li data-method-step="1" data-tip="Aqueous phase that automatically fills the remainder after glycerin and inulin are set."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt r7-water-amt" data-base-display="80 g" data-base-max="80" data-base-min="80" data-base-unit="g">80 g</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r7" data-ingredient="ing-water" href="/baseline-natural-skincare/ingredient-library/water">Filtered Water</a></span></span></li>
+<li data-method-step="2" data-tip="Humectant that binds water at the skin surface; adjustable from 10–30% of the finished formula."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt r7-glycerin-amt" data-base-display="20 g" data-base-max="20" data-base-min="20" data-base-unit="g">20 g</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r7" data-ingredient="ing-glycerin" href="/baseline-natural-skincare/ingredient-library/glycerin">Vegetable Glycerin</a></span></span></li>
+<li hidden aria-hidden="true" data-recipe-zero-hidden="1" data-method-step="3" data-tip="Water-soluble fructan humectant and conditioning ingredient; optional from 0–5%."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt r7-inulin-amt" data-base-display="0 g" data-base-max="0" data-base-min="0" data-base-unit="g">0 g</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r7" data-ingredient="ing-inulin-powder" href="/baseline-natural-skincare/ingredient-library/inulin-powder">Chicory-Root Inulin</a></span></span></li>
 </ul>
 <h4 data-recipe-view-group="standard">Method</h4>
-<ol data-recipe-view-group="standard">
-<li><strong>Prepare</strong>: Measure the filtered water into a clean mixing vessel.</li>
-<li><strong>Incorporate Glycerin</strong>: Add the vegetable glycerin and stir until evenly combined.</li>
-<li><strong>Incorporate Inulin</strong>: If using inulin, stir it into the mixture until fully dissolved.</li>
-<li><strong>Finish</strong>: Stir until completely uniform.</li>
+<ol data-recipe-view-group="standard" class="recipe-method-steps" role="list">
+<li><strong class="recipe-method-action">Prepare</strong> Measure the filtered water into a clean mixing vessel.</li>
+<li><strong class="recipe-method-action">Incorporate Glycerin</strong> Add the vegetable glycerin and stir until evenly combined.</li>
+<li><strong class="recipe-method-action">Incorporate Inulin</strong> If using inulin, stir it into the mixture until fully dissolved.</li>
+<li><strong class="recipe-method-action">Finish</strong> Stir until completely uniform.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
@@ -671,16 +671,16 @@ Method steps MUST follow this format:
 </div>
 <h4 class="recipe-ingredients-heading" data-recipe-view-group="standard">Ingredients <a class="info-link recipe-info-view-link print-hide recipe-view-hidden" data-scroll-to-ingredients="" data-recipe-view-group="details" href="#ingredients" aria-label="View recipe ingredient information">(View)</a></h4>
 <ul data-recipe-view-group="standard">
-<li data-method-step="1" data-tip="Fine oat powder that softens the feel of the clay-led blend and adds gentle skin-conditioning support.">30 g <a class="ing-link" data-from-recipe="r13" data-ingredient="ing-colloidal-oatmeal" href="/baseline-natural-skincare/ingredient-library/colloidal-oatmeal">Colloidal Oatmeal</a></li>
-<li data-method-step="1" data-tip="Mucilage-rich root powder that develops slip and a softer wet texture after hydration.">12 g <a class="ing-link" data-from-recipe="r13" data-ingredient="ing-marshmallow-root-powder" href="/baseline-natural-skincare/ingredient-library/marshmallow-root-powder">Marshmallow Root Powder</a></li>
-<li data-method-step="1" data-tip="Fine absorbent mineral clay that gives the mask its clarifying oil-and-residue absorbing action.">12 g <a class="ing-link" data-from-recipe="r13" data-ingredient="ing-white-kaolin" href="/baseline-natural-skincare/ingredient-library/white-kaolin-clay">White Kaolin Clay</a></li>
-<li data-method-step="1" data-tip="Water-soluble fructan that adds humectant and conditioning support when the mask is hydrated.">6 g <a class="ing-link" data-from-recipe="r13" data-ingredient="ing-inulin-powder" href="/baseline-natural-skincare/ingredient-library/inulin-powder">Chicory-Root Inulin</a></li>
+<li data-method-step="1" data-tip="Fine oat powder that softens the feel of the clay-led blend and adds gentle skin-conditioning support."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">30 g</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r13" data-ingredient="ing-colloidal-oatmeal" href="/baseline-natural-skincare/ingredient-library/colloidal-oatmeal">Colloidal Oatmeal</a></span></span></li>
+<li data-method-step="1" data-tip="Mucilage-rich root powder that develops slip and a softer wet texture after hydration."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">12 g</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r13" data-ingredient="ing-marshmallow-root-powder" href="/baseline-natural-skincare/ingredient-library/marshmallow-root-powder">Marshmallow Root Powder</a></span></span></li>
+<li data-method-step="1" data-tip="Fine absorbent mineral clay that gives the mask its clarifying oil-and-residue absorbing action."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">12 g</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r13" data-ingredient="ing-white-kaolin" href="/baseline-natural-skincare/ingredient-library/white-kaolin-clay">White Kaolin Clay</a></span></span></li>
+<li data-method-step="1" data-tip="Water-soluble fructan that adds humectant and conditioning support when the mask is hydrated."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">6 g</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r13" data-ingredient="ing-inulin-powder" href="/baseline-natural-skincare/ingredient-library/inulin-powder">Chicory-Root Inulin</a></span></span></li>
 </ul>
 <h4 data-recipe-view-group="standard">Method</h4>
-<ol data-recipe-view-group="standard">
-<li><strong>Combine</strong>: Add all ingredients to a clean, completely dry bowl.</li>
-<li><strong>Mix</strong>: Stir gently until evenly combined, minimising airborne dust.</li>
-<li><strong>Store</strong>: Transfer to a clean, completely dry airtight container.</li>
+<ol data-recipe-view-group="standard" class="recipe-method-steps" role="list">
+<li><strong class="recipe-method-action">Combine</strong> Add all ingredients to a clean, completely dry bowl.</li>
+<li><strong class="recipe-method-action">Mix</strong> Stir gently until evenly combined, minimising airborne dust.</li>
+<li><strong class="recipe-method-action">Store</strong> Transfer to a clean, completely dry airtight container.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
 <ol class="recipe-view-hidden" data-recipe-view-group="guidance">
@@ -734,14 +734,14 @@ Method steps MUST follow this format:
 </div>
 <h4 class="recipe-ingredients-heading" data-recipe-view-group="standard">Ingredients <a class="info-link recipe-info-view-link print-hide recipe-view-hidden" data-scroll-to-ingredients="" data-recipe-view-group="details" href="#ingredients" aria-label="View recipe ingredient information">(View)</a></h4>
 <ul data-recipe-view-group="standard">
-<li data-method-step="1" data-tip="Liquid wax ester with smooth slip and a skin-compatible emollient character; forms the majority of this blend.">75 ml <a class="ing-link" data-from-recipe="r14" data-ingredient="ing-jojoba" href="/baseline-natural-skincare/ingredient-library/jojoba-oil">Jojoba Oil</a></li>
-<li data-method-step="1" data-tip="High-linoleic carrier oil that lightens the jojoba-led blend and supports easy spread.">25 ml <a class="ing-link" data-from-recipe="r14" data-ingredient="ing-safflower" href="/baseline-natural-skincare/ingredient-library/safflower">Safflower Oil</a></li>
+<li data-method-step="1" data-tip="Liquid wax ester with smooth slip and a skin-compatible emollient character; forms the majority of this blend."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">75 ml</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r14" data-ingredient="ing-jojoba" href="/baseline-natural-skincare/ingredient-library/jojoba-oil">Jojoba Oil</a></span></span></li>
+<li data-method-step="1" data-tip="High-linoleic carrier oil that lightens the jojoba-led blend and supports easy spread."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">25 ml</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r14" data-ingredient="ing-safflower" href="/baseline-natural-skincare/ingredient-library/safflower">Safflower Oil</a></span></span></li>
 </ul>
 <h4 data-recipe-view-group="standard">Method</h4>
-<ol data-recipe-view-group="standard">
-<li><strong>Combine</strong>: Measure the jojoba oil and safflower oil into a clean, completely dry bottle.</li>
-<li><strong>Blend</strong>: Seal the bottle and gently roll or swirl until evenly combined.</li>
-<li><strong>Rest</strong>: Allow the blend to settle before first use.</li>
+<ol data-recipe-view-group="standard" class="recipe-method-steps" role="list">
+<li><strong class="recipe-method-action">Combine</strong> Measure the jojoba oil and safflower oil into a clean, completely dry bottle.</li>
+<li><strong class="recipe-method-action">Blend</strong> Seal the bottle and gently roll or swirl until evenly combined.</li>
+<li><strong class="recipe-method-action">Rest</strong> Allow the blend to settle before first use.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
@@ -811,18 +811,18 @@ Method steps MUST follow this format:
 <h4 class="recipe-ingredients-heading" data-recipe-view-group="standard">Ingredients <a class="info-link recipe-info-view-link print-hide recipe-view-hidden" data-scroll-to-ingredients="" data-recipe-view-group="details" href="#ingredients" aria-label="View recipe ingredient information">(View)</a></h4>
 <ul data-recipe-view-group="standard">
 <li class="ing-subhead"><strong>Liquid Oils</strong></li>
-<li data-method-step="1" data-tip="Stable, lightweight emollient derived from olive squalene; provides soft slip without a heavy oily feel."><span class="amt r15-squalane-amt" data-base-display="45 g" data-base-max="45" data-base-min="45" data-base-unit="g">45 g</span> <a class="ing-link" data-from-recipe="r15" data-ingredient="ing-olive-squalane" href="/baseline-natural-skincare/ingredient-library/olive-squalane">Olive Squalane</a></li>
-<li data-method-step="1" data-tip="Liquid wax ester that supplies smooth glide; automatically reduces as apricot kernel oil rises."><span class="amt r15-jojoba-amt" data-base-display="35 g" data-base-max="35" data-base-min="35" data-base-unit="g">35 g</span> <a class="ing-link" data-from-recipe="r15" data-ingredient="ing-jojoba" href="/baseline-natural-skincare/ingredient-library/jojoba-oil">Jojoba Oil</a></li>
-<li hidden aria-hidden="true" data-recipe-zero-hidden="1" data-method-step="1" data-tip="Optional carrier oil that adds softer glide while replacing jojoba one-for-one."><span class="amt r15-apricot-amt" data-base-display="0 g" data-base-max="0" data-base-min="0" data-base-unit="g">0 g</span> <a class="ing-link" data-from-recipe="r15" data-ingredient="ing-apricot-kernel-oil" href="/baseline-natural-skincare/ingredient-library/apricot-kernel-oil">Apricot Kernel Oil</a></li>
+<li data-method-step="1" data-tip="Stable, lightweight emollient derived from olive squalene; provides soft slip without a heavy oily feel."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt r15-squalane-amt" data-base-display="45 g" data-base-max="45" data-base-min="45" data-base-unit="g">45 g</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r15" data-ingredient="ing-olive-squalane" href="/baseline-natural-skincare/ingredient-library/olive-squalane">Olive Squalane</a></span></span></li>
+<li data-method-step="1" data-tip="Liquid wax ester that supplies smooth glide; automatically reduces as apricot kernel oil rises."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt r15-jojoba-amt" data-base-display="35 g" data-base-max="35" data-base-min="35" data-base-unit="g">35 g</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r15" data-ingredient="ing-jojoba" href="/baseline-natural-skincare/ingredient-library/jojoba-oil">Jojoba Oil</a></span></span></li>
+<li hidden aria-hidden="true" data-recipe-zero-hidden="1" data-method-step="1" data-tip="Optional carrier oil that adds softer glide while replacing jojoba one-for-one."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt r15-apricot-amt" data-base-display="0 g" data-base-max="0" data-base-min="0" data-base-unit="g">0 g</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r15" data-ingredient="ing-apricot-kernel-oil" href="/baseline-natural-skincare/ingredient-library/apricot-kernel-oil">Apricot Kernel Oil</a></span></span></li>
 <li class="ing-subhead"><strong>Coconut Oil</strong></li>
-<li data-method-step="2" data-tip="Unrefined coconut oil that adds body and richer emollience; may become solid or cloudy when cool."><span class="amt r15-coconut-amt" data-base-display="20 g" data-base-max="20" data-base-min="20" data-base-unit="g">20 g</span> <a class="ing-link" data-from-recipe="r15" data-ingredient="ing-extra-virgin-coconut-oil" href="/baseline-natural-skincare/ingredient-library/extra-virgin-coconut-oil">Extra Virgin Coconut Oil</a></li>
+<li data-method-step="2" data-tip="Unrefined coconut oil that adds body and richer emollience; may become solid or cloudy when cool."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt r15-coconut-amt" data-base-display="20 g" data-base-max="20" data-base-min="20" data-base-unit="g">20 g</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r15" data-ingredient="ing-extra-virgin-coconut-oil" href="/baseline-natural-skincare/ingredient-library/extra-virgin-coconut-oil">Extra Virgin Coconut Oil</a></span></span></li>
 </ul>
 <h4 data-recipe-view-group="standard">Method</h4>
-<ol data-recipe-view-group="standard">
-<li><strong>Combine Liquid Oils</strong>: Weigh the olive squalane, jojoba oil and apricot kernel oil (if using) into a clean, dry mixing vessel.</li>
-<li><strong>Incorporate Coconut Oil</strong>: Gently melt the coconut oil if solid, then add it to the liquid oils.</li>
-<li><strong>Blend</strong>: Stir until evenly combined.</li>
-<li><strong>Transfer</strong>: Pour into a clean, dry container and allow to return to room temperature.</li>
+<ol data-recipe-view-group="standard" class="recipe-method-steps" role="list">
+<li><strong class="recipe-method-action">Combine Liquid Oils</strong> Weigh the olive squalane, jojoba oil and apricot kernel oil (if using) into a clean, dry mixing vessel.</li>
+<li><strong class="recipe-method-action">Incorporate Coconut Oil</strong> Gently melt the coconut oil if solid, then add it to the liquid oils.</li>
+<li><strong class="recipe-method-action">Blend</strong> Stir until evenly combined.</li>
+<li><strong class="recipe-method-action">Transfer</strong> Pour into a clean, dry container and allow to return to room temperature.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
 <ul class="recipe-view-hidden" data-recipe-view-group="guidance">
@@ -874,22 +874,22 @@ Method steps MUST follow this format:
 <h4 class="recipe-ingredients-heading" data-recipe-view-group="standard">Ingredients <a class="info-link recipe-info-view-link print-hide recipe-view-hidden" data-scroll-to-ingredients="" data-recipe-view-group="details" href="#ingredients" aria-label="View recipe ingredient information">(View)</a></h4>
 <ul data-recipe-view-group="standard">
 <li class="ing-subhead"><strong>Gel Base</strong></li>
-<li data-method-step="1" data-tip="Hydrates the slippery elm and guar gum.">240 ml <a class="ing-link" data-from-recipe="r8" data-ingredient="ing-water" href="/baseline-natural-skincare/ingredient-library/water">Water</a></li>
-<li data-method-step="1" data-tip="Provides strong mucilage, razor slip and cushioning.">2 tbsp <a class="ing-link" data-from-recipe="r8" data-ingredient="ing-slipperyelm" href="/baseline-natural-skincare/ingredient-library/slipperyelm">Slippery Elm Powder</a></li>
-<li data-method-step="3" data-tip="Adds glide and helps retain moisture.">5 ml <a class="ing-link" data-from-recipe="r8" data-ingredient="ing-glycerin" href="/baseline-natural-skincare/ingredient-library/glycerin">Vegetable Glycerin</a></li>
+<li data-method-step="1" data-tip="Hydrates the slippery elm and guar gum."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">240 ml</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r8" data-ingredient="ing-water" href="/baseline-natural-skincare/ingredient-library/water">Water</a></span></span></li>
+<li data-method-step="1" data-tip="Provides strong mucilage, razor slip and cushioning."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">2 tbsp</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r8" data-ingredient="ing-slipperyelm" href="/baseline-natural-skincare/ingredient-library/slipperyelm">Slippery Elm Powder</a></span></span></li>
+<li data-method-step="3" data-tip="Adds glide and helps retain moisture."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">5 ml</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r8" data-ingredient="ing-glycerin" href="/baseline-natural-skincare/ingredient-library/glycerin">Vegetable Glycerin</a></span></span></li>
 <li class="ing-subhead"><strong>Thickener</strong></li>
-<li data-method-step="4" data-tip="Creates the gel structure and controls thickness."><a class="ing-link" data-recipe-ingredient-label="1" data-from-recipe="r8" data-ingredient="ing-guar-gum" href="/baseline-natural-skincare/ingredient-library/guar-gum">Guar Gum</a> (As Required)</li>
+<li data-method-step="4" data-tip="Creates the gel structure and controls thickness."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"></span><span class="recipe-ingredient-name"><a class="ing-link" data-recipe-ingredient-label="1" data-from-recipe="r8" data-ingredient="ing-guar-gum" href="/baseline-natural-skincare/ingredient-library/guar-gum">Guar Gum</a> (As Required)</span></span></li>
 <li class="ing-subhead"><strong>Finishing Ingredients</strong></li>
-<li data-method-step="5" data-tip="Provides lubrication and leaves a light protective emollient layer on the skin.">1.25 ml <a class="ing-link" data-from-recipe="r8" data-ingredient="ing-jojoba" href="/baseline-natural-skincare/ingredient-library/jojoba-oil">Jojoba Oil</a></li>
+<li data-method-step="5" data-tip="Provides lubrication and leaves a light protective emollient layer on the skin."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">1.25 ml</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r8" data-ingredient="ing-jojoba" href="/baseline-natural-skincare/ingredient-library/jojoba-oil">Jojoba Oil</a></span></span></li>
 </ul>
 
 <h4 data-recipe-view-group="standard">Method</h4>
-<ol data-recipe-view-group="standard">
-<li><strong>Prepare Gel Base</strong>: Add the slippery elm powder to the water and stir until evenly incorporated.</li>
-<li><strong>Hydrate</strong>: Allow the slippery elm to hydrate until its mucilage develops.</li>
-<li><strong>Incorporate Glycerin</strong>: Add the vegetable glycerin and stir until evenly combined.</li>
-<li><strong>Thicken</strong>: Gradually incorporate the guar gum, allowing it to hydrate until the desired consistency is reached.</li>
-<li><strong>Incorporate Jojoba Oil</strong>: Add the jojoba oil and stir until evenly incorporated.</li>
+<ol data-recipe-view-group="standard" class="recipe-method-steps" role="list">
+<li><strong class="recipe-method-action">Prepare Gel Base</strong> Add the slippery elm powder to the water and stir until evenly incorporated.</li>
+<li><strong class="recipe-method-action">Hydrate</strong> Allow the slippery elm to hydrate until its mucilage develops.</li>
+<li><strong class="recipe-method-action">Incorporate Glycerin</strong> Add the vegetable glycerin and stir until evenly combined.</li>
+<li><strong class="recipe-method-action">Thicken</strong> Gradually incorporate the guar gum, allowing it to hydrate until the desired consistency is reached.</li>
+<li><strong class="recipe-method-action">Incorporate Jojoba Oil</strong> Add the jojoba oil and stir until evenly incorporated.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
 <ol class="recipe-view-hidden" data-recipe-view-group="guidance">
@@ -940,17 +940,17 @@ Method steps MUST follow this format:
 </div>
 <h4 class="recipe-ingredients-heading" data-recipe-view-group="standard">Ingredients <a class="info-link recipe-info-view-link print-hide recipe-view-hidden" data-scroll-to-ingredients="" data-recipe-view-group="details" href="#ingredients" aria-label="View recipe ingredient information">(View)</a></h4>
 <ul data-recipe-view-group="standard">
-<li data-method-step="2" data-tip="Provides the polishing component.">24 g <a class="ing-link" data-from-recipe="r9" data-ingredient="ing-white-kaolin" href="/baseline-natural-skincare/ingredient-library/white-kaolin-clay?filter=r9">Superfine Food/Pharmaceutical-Grade White Kaolin Clay</a></li>
-<li data-method-step="2" data-tip="Traditional oral-care herb that complements the cleansing powder.">4.5 g <a class="ing-link" data-from-recipe="r9" data-ingredient="ing-sage-leaf-powder" href="/baseline-natural-skincare/ingredient-library/sage-leaf-powder?filter=r9">Very Finely Powdered Sage Leaf</a></li>
-<li data-method-step="2" data-tip="Provides natural freshness and a mild peppermint flavour.">1.5 g <a class="ing-link" data-from-recipe="r9" data-ingredient="ing-peppermint-leaf-powder" href="/baseline-natural-skincare/ingredient-library/peppermint-leaf-powder?filter=r9">Very Finely Powdered Peppermint Leaf</a></li>
+<li data-method-step="2" data-tip="Provides the polishing component."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">24 g</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r9" data-ingredient="ing-white-kaolin" href="/baseline-natural-skincare/ingredient-library/white-kaolin-clay?filter=r9">Superfine Food/Pharmaceutical-Grade White Kaolin Clay</a></span></span></li>
+<li data-method-step="2" data-tip="Traditional oral-care herb that complements the cleansing powder."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">4.5 g</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r9" data-ingredient="ing-sage-leaf-powder" href="/baseline-natural-skincare/ingredient-library/sage-leaf-powder?filter=r9">Very Finely Powdered Sage Leaf</a></span></span></li>
+<li data-method-step="2" data-tip="Provides natural freshness and a mild peppermint flavour."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">1.5 g</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r9" data-ingredient="ing-peppermint-leaf-powder" href="/baseline-natural-skincare/ingredient-library/peppermint-leaf-powder?filter=r9">Very Finely Powdered Peppermint Leaf</a></span></span></li>
 </ul>
 
 <h4 data-recipe-view-group="standard">Method</h4>
-<ol data-recipe-view-group="standard">
-<li><strong>Prepare</strong>: Weigh all ingredients separately.</li>
-<li><strong>Combine</strong>: Add all ingredients to a clean, completely dry bowl.</li>
-<li><strong>Mix</strong>: Stir until the powders are evenly distributed.</li>
-<li><strong>Store</strong>: Transfer to a clean, completely dry airtight container.</li>
+<ol data-recipe-view-group="standard" class="recipe-method-steps" role="list">
+<li><strong class="recipe-method-action">Prepare</strong> Weigh all ingredients separately.</li>
+<li><strong class="recipe-method-action">Combine</strong> Add all ingredients to a clean, completely dry bowl.</li>
+<li><strong class="recipe-method-action">Mix</strong> Stir until the powders are evenly distributed.</li>
+<li><strong class="recipe-method-action">Store</strong> Transfer to a clean, completely dry airtight container.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
 <ol class="recipe-view-hidden" data-recipe-view-group="guidance">
@@ -1002,21 +1002,21 @@ Method steps MUST follow this format:
 <h4 class="recipe-ingredients-heading" data-recipe-view-group="standard">Ingredients <a class="info-link recipe-info-view-link print-hide recipe-view-hidden" data-scroll-to-ingredients="" data-recipe-view-group="details" href="#ingredients" aria-label="View recipe ingredient information">(View)</a></h4>
 <ul data-recipe-view-group="standard">
 <li class="ing-subhead"><strong>Gum Dispersion</strong></li>
-<li data-method-step="1" data-tip="Helps retain moisture, improves glide and slows the gel from drying during microcurrent use.">4 g <a class="ing-link" data-from-recipe="r10" data-ingredient="ing-glycerin" href="/baseline-natural-skincare/ingredient-library/glycerin">Vegetable Glycerin</a></li>
-<li data-method-step="1" data-tip="Creates a thick, scoopable gel consistency and helps the product remain in place on the skin.">0.6 g <a class="ing-link" data-from-recipe="r10" data-ingredient="ing-guar-gum" href="/baseline-natural-skincare/ingredient-library/guar-gum">Guar Gum</a></li>
+<li data-method-step="1" data-tip="Helps retain moisture, improves glide and slows the gel from drying during microcurrent use."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">4 g</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r10" data-ingredient="ing-glycerin" href="/baseline-natural-skincare/ingredient-library/glycerin">Vegetable Glycerin</a></span></span></li>
+<li data-method-step="1" data-tip="Creates a thick, scoopable gel consistency and helps the product remain in place on the skin."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">0.6 g</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r10" data-ingredient="ing-guar-gum" href="/baseline-natural-skincare/ingredient-library/guar-gum">Guar Gum</a></span></span></li>
 <li class="ing-subhead"><strong>Electrolyte Solution</strong></li>
-<li data-method-step="2" data-tip="Provides the main water-based conductive medium.">35.36 g <a class="ing-link" data-from-recipe="r10" data-ingredient="ing-water" href="/baseline-natural-skincare/ingredient-library/water">Distilled Water</a></li>
-<li data-method-step="2" data-tip="Provides dissolved minerals and electrolytes to support conductivity.">0.04 g <a class="ing-link" data-from-recipe="r10" data-ingredient="ing-dead-sea-salt" href="/baseline-natural-skincare/ingredient-library/dead-sea-salt">Dead Sea Salt</a></li>
+<li data-method-step="2" data-tip="Provides the main water-based conductive medium."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">35.36 g</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r10" data-ingredient="ing-water" href="/baseline-natural-skincare/ingredient-library/water">Distilled Water</a></span></span></li>
+<li data-method-step="2" data-tip="Provides dissolved minerals and electrolytes to support conductivity."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">0.04 g</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r10" data-ingredient="ing-dead-sea-salt" href="/baseline-natural-skincare/ingredient-library/dead-sea-salt">Dead Sea Salt</a></span></span></li>
 </ul>
 <p class="recipe-view-hidden" data-recipe-view-group="details"><strong>Total – 40.00 g</strong></p>
 
 <h4 data-recipe-view-group="standard">Method</h4>
-<ol data-recipe-view-group="standard">
-<li><strong>Prepare Gum Dispersion</strong>: Stir the guar gum into the vegetable glycerin until evenly dispersed.</li>
-<li><strong>Prepare Electrolyte Solution</strong>: Dissolve the Dead Sea salt completely in the distilled water.</li>
-<li><strong>Combine</strong>: Gradually add the electrolyte solution to the gum dispersion, stirring continuously until smooth.</li>
-<li><strong>Hydrate</strong>: Allow the guar gum to hydrate fully, then stir until uniform.</li>
-<li><strong>Portion</strong>: Transfer the required amount to a clean, dry dish.</li>
+<ol data-recipe-view-group="standard" class="recipe-method-steps" role="list">
+<li><strong class="recipe-method-action">Prepare Gum Dispersion</strong> Stir the guar gum into the vegetable glycerin until evenly dispersed.</li>
+<li><strong class="recipe-method-action">Prepare Electrolyte Solution</strong> Dissolve the Dead Sea salt completely in the distilled water.</li>
+<li><strong class="recipe-method-action">Combine</strong> Gradually add the electrolyte solution to the gum dispersion, stirring continuously until smooth.</li>
+<li><strong class="recipe-method-action">Hydrate</strong> Allow the guar gum to hydrate fully, then stir until uniform.</li>
+<li><strong class="recipe-method-action">Portion</strong> Transfer the required amount to a clean, dry dish.</li>
 </ol>
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
 <ol class="recipe-view-hidden" data-recipe-view-group="guidance">
@@ -1104,29 +1104,29 @@ Method steps MUST follow this format:
 <h4 data-recipe-view-group="standard">Ingredients</h4>
 <ul data-recipe-view-group="standard">
 <li class="ing-subhead"><strong>Butters &amp; Wax</strong></li>
-<li data-method-step="3" data-tip="Rich, firm butter that gives body, cushion and long-lasting emollience."><span class="amt" data-formula-key="cocoa" data-base-display="20 g" data-base-min="20" data-base-max="20" data-base-unit="g">20 g</span> <a class="ing-link" data-from-recipe="r12" data-ingredient="ing-cocoa-butter" href="/baseline-natural-skincare/ingredient-library/cocoa-butter?filter=r12">Cocoa Butter</a></li>
-<li data-method-step="3" data-tip="Softer butter that improves creaminess and spreadability."><span class="amt" data-formula-key="mango" data-base-display="15 g" data-base-min="15" data-base-max="15" data-base-unit="g">15 g</span> <a class="ing-link" data-from-recipe="r12" data-ingredient="ing-mango-butter" href="/baseline-natural-skincare/ingredient-library/mango-butter?filter=r12">Mango Butter</a></li>
-<li data-method-step="3" data-tip="Harder butter that increases structure and gives a relatively dry, smooth finish."><span class="amt" data-formula-key="kokum" data-base-display="10 g" data-base-min="10" data-base-max="10" data-base-unit="g">10 g</span> <a class="ing-link" data-from-recipe="r12" data-ingredient="ing-kokum-butter" href="/baseline-natural-skincare/ingredient-library/kokum-butter?filter=r12">Kokum Butter</a></li>
+<li data-method-step="3" data-tip="Rich, firm butter that gives body, cushion and long-lasting emollience."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-formula-key="cocoa" data-base-display="20 g" data-base-min="20" data-base-max="20" data-base-unit="g">20 g</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r12" data-ingredient="ing-cocoa-butter" href="/baseline-natural-skincare/ingredient-library/cocoa-butter?filter=r12">Cocoa Butter</a></span></span></li>
+<li data-method-step="3" data-tip="Softer butter that improves creaminess and spreadability."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-formula-key="mango" data-base-display="15 g" data-base-min="15" data-base-max="15" data-base-unit="g">15 g</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r12" data-ingredient="ing-mango-butter" href="/baseline-natural-skincare/ingredient-library/mango-butter?filter=r12">Mango Butter</a></span></span></li>
+<li data-method-step="3" data-tip="Harder butter that increases structure and gives a relatively dry, smooth finish."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-formula-key="kokum" data-base-display="10 g" data-base-min="10" data-base-max="10" data-base-unit="g">10 g</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r12" data-ingredient="ing-kokum-butter" href="/baseline-natural-skincare/ingredient-library/kokum-butter?filter=r12">Kokum Butter</a></span></span></li>
 
-<li data-method-step="3" data-tip="Vegan wax that improves structure, film persistence and resistance to softening."><span class="amt" data-formula-key="candelilla" data-base-display="3 g" data-base-min="3" data-base-max="3" data-base-unit="g">3 g</span> <a class="ing-link" data-from-recipe="r12" data-ingredient="ing-candelilla-wax" href="/baseline-natural-skincare/ingredient-library/candelilla-wax?filter=r12">Candelilla Wax</a></li>
+<li data-method-step="3" data-tip="Vegan wax that improves structure, film persistence and resistance to softening."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-formula-key="candelilla" data-base-display="3 g" data-base-min="3" data-base-max="3" data-base-unit="g">3 g</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r12" data-ingredient="ing-candelilla-wax" href="/baseline-natural-skincare/ingredient-library/candelilla-wax?filter=r12">Candelilla Wax</a></span></span></li>
 <li class="ing-subhead"><strong>Oils</strong></li>
-<li data-method-step="4" data-tip="Primary liquid oil; improves slip and keeps the high-butter formula spreadable."><span class="amt" data-formula-key="apricot" data-base-display="25.5 g" data-base-min="25.5" data-base-max="25.5" data-base-unit="g">25.5 g</span> <a class="ing-link" data-from-recipe="r12" data-ingredient="ing-apricot-kernel-oil" href="/baseline-natural-skincare/ingredient-library/apricot-kernel-oil?filter=r12">Apricot Kernel Oil</a></li>
-<li data-method-step="4" data-tip="Rich emollient oil that adds body and a more substantial conditioning feel."><span class="amt" data-formula-key="avocado" data-base-display="15 g" data-base-min="15" data-base-max="15" data-base-unit="g">15 g</span> <a class="ing-link" data-from-recipe="r12" data-ingredient="ing-avocado" href="/baseline-natural-skincare/ingredient-library/avocado?filter=r12">Avocado Oil</a></li>
-<li data-method-step="4" data-tip="Seed oil that contributes fatty-acid diversity and antioxidant-containing unsaponifiables."><span class="amt" data-formula-key="raspberry" data-base-display="11 g" data-base-min="11" data-base-max="11" data-base-unit="g">11 g</span> <a class="ing-link" data-from-recipe="r12" data-ingredient="ing-red-raspberry-seed-oil" href="/baseline-natural-skincare/ingredient-library/red-raspberry-seed-oil?filter=r12">Red Raspberry Seed Oil</a></li>
+<li data-method-step="4" data-tip="Primary liquid oil; improves slip and keeps the high-butter formula spreadable."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-formula-key="apricot" data-base-display="25.5 g" data-base-min="25.5" data-base-max="25.5" data-base-unit="g">25.5 g</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r12" data-ingredient="ing-apricot-kernel-oil" href="/baseline-natural-skincare/ingredient-library/apricot-kernel-oil?filter=r12">Apricot Kernel Oil</a></span></span></li>
+<li data-method-step="4" data-tip="Rich emollient oil that adds body and a more substantial conditioning feel."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-formula-key="avocado" data-base-display="15 g" data-base-min="15" data-base-max="15" data-base-unit="g">15 g</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r12" data-ingredient="ing-avocado" href="/baseline-natural-skincare/ingredient-library/avocado?filter=r12">Avocado Oil</a></span></span></li>
+<li data-method-step="4" data-tip="Seed oil that contributes fatty-acid diversity and antioxidant-containing unsaponifiables."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-formula-key="raspberry" data-base-display="11 g" data-base-min="11" data-base-max="11" data-base-unit="g">11 g</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r12" data-ingredient="ing-red-raspberry-seed-oil" href="/baseline-natural-skincare/ingredient-library/red-raspberry-seed-oil?filter=r12">Red Raspberry Seed Oil</a></span></span></li>
 
 <li class="ing-subhead"><strong>Finishing Ingredients</strong></li>
-<li data-method-step="5" data-tip="Antioxidant that helps slow oxidation of the oil phase. It is not a preservative."><span class="amt" data-formula-key="vitamin-e" data-base-display="0.5 g" data-base-min="0.5" data-base-max="0.5" data-base-unit="g">0.5 g</span> <a class="ing-link" data-from-recipe="r12" data-ingredient="ing-vitamin-e" href="/baseline-natural-skincare/ingredient-library/vitamin-e?filter=r12">Vitamin E (Tocopherol)</a></li>
+<li data-method-step="5" data-tip="Antioxidant that helps slow oxidation of the oil phase. It is not a preservative."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-formula-key="vitamin-e" data-base-display="0.5 g" data-base-min="0.5" data-base-max="0.5" data-base-unit="g">0.5 g</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r12" data-ingredient="ing-vitamin-e" href="/baseline-natural-skincare/ingredient-library/vitamin-e?filter=r12">Vitamin E (Tocopherol)</a></span></span></li>
 </ul>
 
 <h4 data-recipe-view-group="standard">Method</h4>
-<ol data-recipe-view-group="standard">
-<li><strong>Prepare</strong>: Clean and completely dry the working area, utensils, heat-safe container and final balm containers.</li>
-<li><strong>Weigh</strong>: Weigh all ingredients separately according to the ingredient list.</li>
-<li><strong>Melt</strong>: Gently melt the cocoa butter, mango butter, kokum butter and candelilla wax using a double boiler.</li>
-<li><strong>Incorporate Oils</strong>: Remove from the heat. Add the apricot kernel, avocado and red raspberry seed oils, and stir until completely uniform.</li>
-<li><strong>Incorporate Vitamin E</strong>: Allow the mixture to cool slightly while remaining fully liquid, then stir in the vitamin E thoroughly.</li>
-<li><strong>Pour</strong>: Pour into clean, dry containers and leave undisturbed until completely set and cool.</li>
-<li><strong>Seal</strong>: Fit the lids once the balm is fully cool.</li>
+<ol data-recipe-view-group="standard" class="recipe-method-steps" role="list">
+<li><strong class="recipe-method-action">Prepare</strong> Clean and completely dry the working area, utensils, heat-safe container and final balm containers.</li>
+<li><strong class="recipe-method-action">Weigh</strong> Weigh all ingredients separately according to the ingredient list.</li>
+<li><strong class="recipe-method-action">Melt</strong> Gently melt the cocoa butter, mango butter, kokum butter and candelilla wax using a double boiler.</li>
+<li><strong class="recipe-method-action">Incorporate Oils</strong> Remove from the heat. Add the apricot kernel, avocado and red raspberry seed oils, and stir until completely uniform.</li>
+<li><strong class="recipe-method-action">Incorporate Vitamin E</strong> Allow the mixture to cool slightly while remaining fully liquid, then stir in the vitamin E thoroughly.</li>
+<li><strong class="recipe-method-action">Pour</strong> Pour into clean, dry containers and leave undisturbed until completely set and cool.</li>
+<li><strong class="recipe-method-action">Seal</strong> Fit the lids once the balm is fully cool.</li>
 </ol>
 
 <h4 class="recipe-view-hidden" data-recipe-view-group="guidance">Usage</h4>
@@ -1163,9 +1163,23 @@ Method steps MUST follow this format:
 <p class="note">Comedogenic ratings are informal guides; real-world responses vary by skin type and blend.</p>
 <div aria-label="Ingredient filters" class="filter-bar">
 <label for="ingredientFilter"><strong>Filter ingredients by recipe</strong></label>
-<select aria-label="Filter ingredients by recipe" id="ingredientFilter">
+<div class="bl-select"><select aria-label="Filter ingredients by recipe" id="ingredientFilter">
+<!-- GENERATED SKIN FILTER OPTIONS START -->
 <option value="all">All ingredients</option>
-</select>
+<option value="r6">Anhydrous Massage Oil Blend</option>
+<option value="r2">Anhydrous Oil Cleanser</option>
+<option value="r8">Calming Shave Gel</option>
+<option value="r13">Clarity Face Mask</option>
+<option value="r12">Comfort Barrier Balm</option>
+<option value="r10">Microcurrent Glide Gel</option>
+<option value="r1">Nurturing Glow Butter</option>
+<option value="r3">Protective Touch Balm</option>
+<option value="r7">Restorative Hydration Layer</option>
+<option value="r14">Sebum-Compatible Cleansing Oil</option>
+<option value="r15">Skin Soft Massage Oil</option>
+<option value="r9">Tooth Polishing Powder (Testing)</option>
+<!-- GENERATED SKIN FILTER OPTIONS END -->
+</select></div>
 <button aria-label="Clear ingredient filter" class="clear" id="clearIngredientFilter" type="button">Show all</button>
 <span id="ingredientRecipeLink" style="display:none; margin-left:6px;"></span>
 </div>
@@ -2003,7 +2017,7 @@ Method steps MUST follow this format:
 <script src="/sitewide/js/baseline-protected-access.js?v=SAVED_DATA_REVISION_CLIENT_20260823_1"></script>
 <script id="baseline-recipe-route-state-first-paint-apply">!function(){try{var d=document.documentElement;if(d.getAttribute('data-initial-recipe-route')!=='1')return;var slug=String(d.getAttribute('data-initial-recipe-slug')||''),view=String(d.getAttribute('data-initial-recipe-view')||'standard'),variant=String(d.getAttribute('data-initial-recipe-variant')||''),recipe=null,section=document.getElementById('recipes');document.querySelectorAll('#recipes .recipe-page[data-recipe-slug]').forEach(function(card){var match=String(card.getAttribute('data-recipe-slug')||'').toLowerCase()===slug;card.classList.toggle('active',match);if(match&&!recipe)recipe=card});if(recipe){if(section){section.classList.add('active','recipe-open-mode');section.hidden=false}recipe.setAttribute('data-recipe-view',view);recipe.querySelectorAll('.recipe-subtab').forEach(function(btn){var on=btn.getAttribute('data-recipe-subtab')===view;btn.setAttribute('aria-selected',on?'true':'false');btn.tabIndex=on?0:-1});if(variant){var valid=false;recipe.querySelectorAll('.variant-tab').forEach(function(btn){var on=btn.getAttribute('data-variant')===variant;if(on)valid=true;btn.setAttribute('aria-selected',on?'true':'false');btn.tabIndex=on?0:-1});if(valid){recipe.querySelectorAll('.variant-panel').forEach(function(panel){panel.hidden=panel.getAttribute('data-variant-panel')!==variant});recipe.querySelectorAll('[data-recipe-variant-only]').forEach(function(row){row.hidden=String(row.getAttribute('data-recipe-variant-only')).split(/\s+/).indexOf(variant)===-1})}}}d.removeAttribute('data-initial-recipe-pending')}catch(_e){try{document.documentElement.removeAttribute('data-initial-recipe-pending')}catch(__e){}}}()</script>
 <script src="/sitewide/js/baseline-api.js?v=SITEWIDE_API_JS_20261021_1"></script><script src="/sitewide/js/baseline-store.js?v=SITEWIDE_STORE_BOUNDARY_20260802_1"></script><script src="/sitewide/js/baseline-auth.js?v=SITEWIDE_AUTH_JS_20261021_1"></script><script src="/sitewide/api/favourites.php?bootstrap=1&amp;app=skincare"></script>
-<script src="/sitewide/js/baseline-shared.js?v=sha256-72f0c7cfa6d6507c"></script>
+<script src="/sitewide/js/baseline-shared.js?v=sha256-8346d9be917e364e"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-93a15692ab9f42a9"></script>
 <script src="/systems/baseline-natural-skincare/js/skincare-recipe-runtime-20261004.js?v=SITEWIDE_RECIPE_COHERENCE_20261216_1"></script>
 <script src="/systems/baseline-natural-skincare/js/skincare-recipe-ux-20260906.js?v=SKINCARE_COHERENCE_20261011_1"></script>

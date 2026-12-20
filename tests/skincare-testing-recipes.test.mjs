@@ -326,7 +326,7 @@ test('Comfort Barrier Balm uses the shared slider/explainer structure and explic
   assert.match(lipBalm, /data-method-step="4"[^>]*data-tip="Primary liquid oil/);
   assert.match(lipBalm, /data-method-step="4"[^>]*data-tip="Rich emollient oil/);
   assert.match(lipBalm, /data-method-step="4"[^>]*data-tip="Seed oil/);
-  assert.match(lipBalm, /<li data-method-step="5"[^>]*>[\s\S]*?Vitamin E \(Tocopherol\)<\/a><\/li>/);
+  assert.match(lipBalm, /<li data-method-step="5"[^>]*>[^\n]*?Vitamin E \(Tocopherol\)<\/a><\/span><\/span><\/li>/);
 });
 
 test('Comfort Barrier Balm default formula and slider compensation remain exactly 100 g', () => {

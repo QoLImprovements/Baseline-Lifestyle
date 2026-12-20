@@ -46,3 +46,15 @@ test('Food and Personal Care section visibility never starts with a fade animati
     assert.ok(read(path.replace(/css\/([^/]+)\.css$/,'$1.html')).includes(versionedAssetUrl('/'+path)));
   }
 });
+
+test('both ingredient filters ship exactly one option per published recipe before scripts run',()=>{
+  for(const path of [foodPath,skinPath]){
+    const html=read(path);
+    const options=html.match(/<select[^>]*id="ingredientFilter"[^>]*>([\s\S]*?)<\/select>/)[1];
+    const ids=[...options.matchAll(/<option value="([^"]+)">/g)].map(m=>m[1]);
+    const cards=[...html.matchAll(/class="recipe card recipe-page recipe-universal-template"[^>]*\bid="(r\d+)"/g)].map(m=>m[1]);
+    assert.equal(ids.shift(),'all');
+    assert.deepEqual(ids.sort(),cards.sort());
+    if(path===skinPath) assert.match(options,/<option value="r12">Comfort Barrier Balm<\/option>/);
+  }
+});

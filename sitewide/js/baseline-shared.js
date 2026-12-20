@@ -812,13 +812,14 @@
     try{ if(selectEl.matches && (selectEl.matches('[data-native-select="true"]') || selectEl.matches('select[data-hardship]'))) return; }catch(_e){}
     if(!shouldEnhanceSelect()) return;
 
-    const wrapper = document.createElement('div');
-    wrapper.className = 'bl-select' + (selectEl.className ? (' ' + selectEl.className) : '');
-
-    const parent = selectEl.parentNode;
+    const parent = selectEl.parentElement;
     if(!parent) return;
-    parent.insertBefore(wrapper, selectEl);
-    wrapper.appendChild(selectEl);
+    const wrapper = parent.matches('.bl-select') ? parent : document.createElement('div');
+    if(wrapper !== parent){
+      wrapper.className = 'bl-select' + (selectEl.className ? (' ' + selectEl.className) : '');
+      parent.insertBefore(wrapper, selectEl);
+      wrapper.appendChild(selectEl);
+    }
 
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -1093,7 +1094,7 @@
     sync();
     syncStyle();
 
-    try{ wrapper.setAttribute('data-bl-enhanced','1'); }catch(_e){}
+
   }
 
   function enhanceAllSelects(root=document){
@@ -2231,37 +2232,9 @@ function parseViewStateHash(hash){
       if(el) el.scrollIntoView({behavior:'auto', block:'start'});
     };
 
-    // Build recipe list from embedded recipe cards. Personal Care can also
-    // register folder-backed recipes without duplicating their recipe body here.
-    const recipeCards = qsa('#recipes .recipe.card.recipe-page[id]');
     const routePageFile = routePageFileFromPath(location.pathname || '');
     const isSkincare = routePageFile === 'baseline-natural-skincare.html';
     const isFood = routePageFile === 'baseline-food-approach.html';
-    const recipes = recipeCards.map(card => {
-      const h = q('h3', card);
-      const name = (h && h.textContent ? h.textContent : (card.id || '')).trim();
-      return { id: card.id, name, external:false, href:'' };
-    });
-    if(isFood && Array.isArray(window.BASELINE_FOOD_RECIPE_INDEX)){
-      window.BASELINE_FOOD_RECIPE_INDEX.forEach(recipe=>{
-        if(!recipe || !recipe.id || recipes.some(existing=>existing.id===recipe.id)) return;
-        recipes.push({
-          id:String(recipe.id),
-          name:String(recipe.title || recipe.id),
-          external:true,
-          href:String(recipe.href || '')
-        });
-      });
-    }
-    if(isSkincare){
-      recipes.push({
-        id:'r12',
-        name:'Lip/ balm',
-        external:true,
-        href:'/baseline-natural-skincare/recipes/testing-lip-balm'
-      });
-    }
-
     // Build map: recipeId -> Set(ingredientIds).
     // Skincare recipe ingredient links are real record URLs, not recipe-path
     // hashes. This keeps one public URL responsible for one visible record and
@@ -2274,13 +2247,6 @@ function parseViewStateHash(hash){
           Array.isArray(recipe.ingredients) ? recipe.ingredients.map(String) : []
         ));
       });
-    }
-    if(isSkincare){
-      recipeToIngredients.set('r12', new Set([
-        'ing-cocoa-butter','ing-mango-butter','ing-kokum-butter',
-        'ing-apricot-kernel-oil','ing-avocado','ing-red-raspberry-seed-oil',
-        'ing-candelilla-wax','ing-vitamin-e'
-      ]));
     }
     qsa('#recipes a.ing-link[data-from-recipe][data-ingredient]').forEach(a=>{
       const rid = a.getAttribute('data-from-recipe');
@@ -2297,27 +2263,6 @@ function parseViewStateHash(hash){
         a.setAttribute('href', ingredientsBase + '?filter=' + encodeURIComponent(rid) + '#' + encodeURIComponent(iid));
       }
     });
-
-    // Populate dropdown (replace existing options except “all”)
-    select.innerHTML = '';
-    const allOpt = document.createElement('option');
-    allOpt.value = 'all';
-    allOpt.textContent = 'All ingredients';
-    select.appendChild(allOpt);
-
-    // Alphabetical list by recipe name
-    recipes
-      .slice()
-      .sort((a,b)=>a.name.localeCompare(b.name))
-      .forEach(r=>{
-        const opt = document.createElement('option');
-        opt.value = r.id;
-        opt.textContent = r.name;
-        select.appendChild(opt);
-      });
-
-    // If the select is using the themed enhancement, rebuild its menu now that options exist.
-    try{ refreshEnhancedSelect(select); }catch(_e){}
 
     function applyFilter(recipeId){
       const showAll = !recipeId || recipeId === 'all';
@@ -2336,30 +2281,24 @@ function parseViewStateHash(hash){
         linkWrap.innerHTML = '';
         try{ linkWrap.style.display = showAll ? 'none' : 'block'; }catch(_e){}
         if(!showAll){
-          const recipe = recipes.find(r=>r.id===recipeId);
+          const selected = select.selectedOptions[0];
           const a = document.createElement('a');
           a.className = 'action';
-          a.textContent = recipe ? `View recipe: ${recipe.name}` : 'View recipe';
-          if(recipe && recipe.external && recipe.href){
-            // Folder-backed recipes use native navigation. Do not feed them into
-            // BASELINE_openRecipe because there is intentionally no embedded card.
-            a.href = recipe.href;
-          }else{
-            a.href = `#${recipeId}`;
-            a.addEventListener('click', (e)=>{
-              e.preventDefault();
-              if(typeof window.BASELINE_openRecipe === 'function'){
-                window.BASELINE_openRecipe(recipeId);
+          a.textContent = selected ? `View recipe: ${selected.textContent}` : 'View recipe';
+          a.href = `#${recipeId}`;
+          a.addEventListener('click', (e)=>{
+            e.preventDefault();
+            if(typeof window.BASELINE_openRecipe === 'function'){
+              window.BASELINE_openRecipe(recipeId);
+            }else{
+              if(typeof window.BASELINE_selectTab === 'function'){
+                window.BASELINE_selectTab('recipes', { silentHistory:true });
               }else{
-                if(typeof window.BASELINE_selectTab === 'function'){
-                  window.BASELINE_selectTab('recipes', { silentHistory:true });
-                }else{
-                  const recipesTab = q('.tab[data-tab="recipes"], .tab[data-target="recipes"]');
-                  if(recipesTab) recipesTab.click();
-                }
+                const recipesTab = q('.tab[data-tab="recipes"], .tab[data-target="recipes"]');
+                if(recipesTab) recipesTab.click();
               }
-            });
-          }
+            }
+          });
           linkWrap.appendChild(a);
         }
       }
@@ -3454,7 +3393,7 @@ function parseViewStateHash(hash){
         }
 
         // Find the first meaningful text node
-        const firstTextNode = Array.from(li.childNodes).find(n => n.nodeType === Node.TEXT_NODE && n.nodeValue && n.nodeValue.trim().length);
+        const firstTextNode = Array.from((q('.recipe-ingredient-quantity', li) || li).childNodes).find(n => n.nodeType === Node.TEXT_NODE && n.nodeValue && n.nodeValue.trim().length);
         if(!firstTextNode) return;
 
         const parsed = parseLeadingAmountFromText(firstTextNode.nodeValue);
@@ -3574,47 +3513,6 @@ function parseViewStateHash(hash){
       })();
 
       recipeEl.dataset.amountsWrapped = '1';
-    }
-
-    // Keep the original list item (and its bullet, tooltip, metadata and
-    // quantity spans). Group its contents without changing the text or scaling.
-    function layoutRecipeIngredientRows(recipeEl){
-      const lists=new Set(qsa('ul[data-ingredients-list], ul.ingredients-list',recipeEl));
-      qsa('h2,h3,h4',recipeEl).forEach(heading=>{
-        if(!/^ingredients\b/i.test(heading.textContent.trim())) return;
-        let next=heading.nextElementSibling;
-        while(next && !/^H[234]$/i.test(next.tagName)){
-          if(next.tagName==='UL'){ lists.add(next); break; }
-          next=next.nextElementSibling;
-        }
-      });
-      lists.forEach(list=>{
-        Array.from(list.children).forEach(li=>{
-          if(li.tagName!=='LI' || li.classList.contains('ing-subhead') ||
-              q(':scope > .recipe-ingredient-row',li)) return;
-          const nodes=Array.from(li.childNodes);
-          const first=nodes.findIndex(node=>node.nodeType!==Node.TEXT_NODE || node.textContent.trim());
-          if(first<0) return;
-          let amountEnd=-1;
-          const leading=nodes[first];
-          if(leading.nodeType===Node.ELEMENT_NODE && leading.matches('.amt')){
-            amountEnd=first;
-          }else if(leading.nodeType===Node.ELEMENT_NODE && leading.matches('.thickness-swap')){
-            amountEnd=first;
-            const unit=nodes.slice(first+1).find(node=>node.nodeType!==Node.TEXT_NODE || node.textContent.trim());
-            if(unit && unit.nodeType===Node.ELEMENT_NODE && unit.matches('.thickness-unit')) amountEnd=nodes.indexOf(unit);
-          }
-          const row=document.createElement('span');
-          row.className='recipe-ingredient-row';
-          const quantity=document.createElement('span');
-          quantity.className='recipe-ingredient-quantity';
-          const name=document.createElement('span');
-          name.className='recipe-ingredient-name';
-          nodes.forEach((node,index)=>(index<=amountEnd ? quantity : name).appendChild(node));
-          row.append(quantity,name);
-          li.appendChild(row);
-        });
-      });
     }
 
     function autosizeSelect(selectEl){
@@ -5790,17 +5688,6 @@ function buildControls(recipeEl){
         });
   
         function normalizeEmphasis(){
-          qsa('ol > li > strong:first-child', recipeEl).forEach(strong=>{
-            const value = String(strong.textContent || '').trim();
-            if(!value) return;
-            if(/^[0-9¼½¾⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/.test(value)) return;
-            strong.classList.add('recipe-method-action');
-            const next = strong.nextSibling;
-            if(next && next.nodeType === Node.TEXT_NODE && /^\s*:/.test(next.nodeValue || '') && !/:$/.test(value)){
-              strong.textContent = value + ':';
-              next.nodeValue = String(next.nodeValue || '').replace(/^\s*:\s*/, ' ');
-            }
-          });
           qsa('.ing-subhead > strong', recipeEl).forEach(strong=> strong.classList.add('recipe-subgroup-label'));
           qsa('[data-recipe-view-group="details"] li > strong:first-child', recipeEl).forEach(strong=> strong.classList.add('recipe-detail-label'));
           qsa('[data-recipe-view-group="guidance"] li > strong:first-child, [data-recipe-view-group="guidance"] p > strong:first-child', recipeEl).forEach(strong=> strong.classList.add('recipe-guidance-label'));
@@ -5941,28 +5828,6 @@ function buildControls(recipeEl){
       });
     }
 
-    // Use the same hierarchy for all recipe methods, including inactive variants.
-    // Keep the original ordered list and list items for semantic step order.
-    function layoutRecipeMethodSteps(recipeEl){
-      qsa('ol[data-recipe-view-group="standard"], ol[data-recipe-method-panel]',recipeEl).forEach(list=>{
-        list.classList.add('recipe-method-steps');
-        list.setAttribute('role','list');
-        Array.from(list.children).forEach(step=>{
-          if(step.tagName!=='LI') return;
-          const heading=q(':scope > strong:first-child',step);
-          if(!heading) return;
-          const value=String(heading.textContent || '').trim();
-          if(!value || /^[0-9¼½¾⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/.test(value)) return;
-          const next=heading.nextSibling;
-          const externalColon=next && next.nodeType===Node.TEXT_NODE && /^\s*:/.test(next.nodeValue || '');
-          if(!/:$/.test(value) && !externalColon && !heading.classList.contains('recipe-method-action')) return;
-          heading.classList.add('recipe-method-action');
-          if(/:$/.test(value)) heading.textContent=value.replace(/:\s*$/,'');
-          if(externalColon) next.nodeValue=String(next.nodeValue || '').replace(/^\s*:\s*/,' ');
-        });
-      });
-    }
-
     recipes.forEach(recipeEl=>{
       if(recipeEl.dataset.recipeToolsReady === '1') return;
       // Prepare
@@ -5974,8 +5839,6 @@ function buildControls(recipeEl){
       setupRecipeMethodChoices(recipeEl);
       normalizeRecipeSliderTemplate(recipeEl);
       normalizeRecipeSliderPlacement(recipeEl);
-      layoutRecipeIngredientRows(recipeEl);
-      layoutRecipeMethodSteps(recipeEl);
 
       // Ensure method quantity tags exist immediately on first render.
       // Each ingredient is emitted only at its first assigned/actual-use step.
@@ -6544,7 +6407,8 @@ function buildControls(recipeEl){
         control.setAttribute('aria-expanded', 'false');
         control.removeAttribute('href');
       }
-      control.innerHTML = '<span class="bl-btn-icon" aria-hidden="true">' + iconHtml + '</span><span class="bl-btn-label">' + label + '</span>';
+      if(!control.querySelector('.bl-btn-icon') || control.querySelector('.bl-btn-label')?.textContent !== label)
+        control.innerHTML = '<span class="bl-btn-icon" aria-hidden="true">' + iconHtml + '</span><span class="bl-btn-label">' + label + '</span>';
       control.setAttribute('aria-label', ariaLabel);
 
       if(control.parentNode !== right) right.appendChild(control);
@@ -6706,15 +6570,17 @@ function buildControls(recipeEl){
       if(!btn || !menu) return;
       if(!dd.hasAttribute('data-protected-current-section')){
         const exactLabel = currentLabelFromMenu(menu);
-        btn.replaceChildren();
-        const label = document.createElement('span');
-        label.className = 'bl-pages-label';
-        label.textContent = exactLabel;
-        const caret = document.createElement('span');
-        caret.className = 'bl-pages-caret';
-        caret.setAttribute('aria-hidden','true');
-        caret.textContent = '\u25be';
-        btn.append(label,caret);
+        if(q('.bl-pages-label',btn)?.textContent !== exactLabel || !q('.bl-pages-caret',btn)){
+          btn.replaceChildren();
+          const label = document.createElement('span');
+          label.className = 'bl-pages-label';
+          label.textContent = exactLabel;
+          const caret = document.createElement('span');
+          caret.className = 'bl-pages-caret';
+          caret.setAttribute('aria-hidden','true');
+          caret.textContent = '\u25be';
+          btn.append(label,caret);
+        }
         btn.setAttribute('aria-label',exactLabel);
       }
       dd.dataset.blPagesBound = '1';
@@ -6904,45 +6770,6 @@ function buildControls(recipeEl){
     try{ onAuthChange(sync); }catch(_e){}
   }
 
-  // When the banner is allowed to wrap (left-aligned nav), its height becomes
-  // content-dependent. Keep --homebar-h synced so scroll offsets and the fixed
-  // scroll container remain correct.
-  function syncHomebarHeight(){
-    const hb = q('.bl-homebar');
-    if(!hb) return;
-    const MIN_HOMEBAR_HEIGHT = 56;
-    const set = ()=>{
-      try{
-        const cs = window.getComputedStyle ? window.getComputedStyle(hb) : null;
-        const hidden = !!(cs && cs.display === 'none');
-        const rectH = hidden ? 0 : Math.ceil(hb.getBoundingClientRect().height || 0);
-        const inner = q('.bl-homebar-inner', hb);
-        const innerH = (!hidden && inner) ? Math.ceil((inner.getBoundingClientRect().height || 0) + 16) : 0;
-        const currentRaw = String(document.documentElement.style.getPropertyValue('--homebar-h') || '').replace('px','');
-        const current = Number(currentRaw);
-        const safeCurrent = Number.isFinite(current) ? current : 0;
-        const h = Math.max(MIN_HOMEBAR_HEIGHT, rectH, innerH, safeCurrent > 0 ? safeCurrent : 0);
-        document.documentElement.style.setProperty('--homebar-h', h + 'px');
-      }catch(_e){
-        try{ document.documentElement.style.setProperty('--homebar-h', MIN_HOMEBAR_HEIGHT + 'px'); }catch(__e){}
-      }
-    };
-    try{ window.BASELINE_syncHomebarHeight = set; }catch(_e){}
-    set();
-    window.addEventListener('resize', set, { passive:true });
-    try{
-      // Also resync after auth label changes (button width can force wrapping).
-      onAuthChange(()=>set());
-    }catch(_e){}
-    try{
-      document.addEventListener('baseline:homebar-resync', function(){ set(); setTimeout(set, 0); setTimeout(set, 60); setTimeout(set, 180); });
-    }catch(_e){}
-    // Defer once to catch late font/layout changes.
-    setTimeout(set, 0);
-    setTimeout(set, 50);
-  }
-
-  
   function setupTopnavNavigation(){
     // Native links are more reliable for cross-page navigation than routing
     // through custom History API code. Leave anchors to the browser.
@@ -8436,7 +8263,6 @@ function setupRecipeFavourites(){
     // Critical-path UI first so the banner and tabs paint without waiting on recipe-wide enhancement work.
     safeInit('sitewide information popovers', setupSitewideInfoPopovers);
     safeInit('homebar right controls', setupHomebarRightControls);
-    safeInit('homebar height', syncHomebarHeight);
     safeInit('topnav navigation', setupTopnavNavigation);
     safeInit('delegated site navigation', setupDelegatedSiteNavigation);
     safeInit('scroll persistence', setupScrollPersistence);

@@ -10,15 +10,17 @@ test('Nurturing Glow Butter has a single base formula and two selectable scent v
   const r=recipe('nurturing-glow-butter');
   assert.match(r,/data-variant="unscented" aria-selected="false"/);
   assert.match(r,/data-variant="lavender" aria-selected="true"/);
-  assert.equal((r.match(/420 g <a[^>]+data-ingredient="ing-shea"/g)||[]).length,1);
+  assert.equal((r.match(/420 g<\/span><span class="recipe-ingredient-name"> <a[^>]+data-ingredient="ing-shea"/g)||[]).length,1);
   assert.equal((r.match(/data-recipe-variant-only="lavender"/g)||[]).length,3);
-  assert.match(r,/data-recipe-variant-only="lavender"[^>]*>60 drops/);
-  assert.match(r,/data-recipe-variant-only="lavender"><strong>Incorporate Lavender/);
+  assert.match(r,/data-recipe-variant-only="lavender"[^>]*><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">60 drops<\/span>/);
+  assert.match(r,/data-recipe-variant-only="lavender"><strong class="recipe-method-action">Incorporate Lavender/);
   assert.match(css,/\[data-recipe-variant-only\]\[hidden\]\{display:none!important\}/);
   assert.match(shared,/\[data-recipe-variant-only\]\[hidden\], \.recipe-landing/);
 });
 test('method instructions omit labelling and preserve precise approved wording',()=>{
-  for(const [,method] of h.matchAll(/<ol data-recipe-view-group="standard">([\s\S]*?)<\/ol>/g)) assert.doesNotMatch(method,/\blabel(?:led|ling)?\b/i);
+  const methods=[...h.matchAll(/<ol\b[^>]*data-recipe-view-group="standard"[^>]*>([\s\S]*?)<\/ol>/g)];
+  assert.equal(methods.length,12);
+  for(const [,method] of methods) assert.doesNotMatch(method,/\blabel(?:led|ling)?\b/i);
   assert.match(recipe('skin-soft-massage-oil'),/apricot kernel oil \(if using\)/);
   assert.match(recipe('calming-shave-gel'),/Guar Gum<\/a> \(As Required\)/);
   assert.doesNotMatch(profiles,/enhanceTestingShaveGel|r8-thickness-guar-amt/);
@@ -46,7 +48,7 @@ test('reviewed skincare formulations use shared method assignments and concise q
     if(row[0].includes('data-from-recipe="r6"')) assert.equal(row[1],'2');
   }
   assert.doesNotMatch(recipe('nurturing-glow-butter'),/≈0\.5%|~0\.5%/);
-  assert.match(recipe('calming-shave-gel'),/2 tbsp <a[^>]*data-ingredient="ing-slipperyelm"/);
+  assert.match(recipe('calming-shave-gel'),/2 tbsp<\/span><span class="recipe-ingredient-name"> <a[^>]*data-ingredient="ing-slipperyelm"/);
   assert.doesNotMatch(recipe('tooth-polishing-powder'),/recipe-comedogenic-rating/);
   assert.match(recipe('restorative-hydration-layer'),/data-recipe-zero-hidden="1"/);
   assert.match(recipe('skin-soft-massage-oil'),/data-recipe-zero-hidden="1"/);
