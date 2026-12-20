@@ -101,3 +101,9 @@ Suggested starting instruction (copy and paste):
 > Work on QoLImprovements/Baseline-Lifestyle from current main. Read README.md, AGENTS.md, docs/developer-handbook.md, the latest audit, and the affected system's rules before changing anything. Respect canonical source owners, existing coherent visual design, public routes, game mechanics and server-side account data. Work on a branch; update tests and documentation; report actual verification and any remaining risks. Do not create shadow runtime files or overwrite live account data. Do not claim a merge or deployment until it is verified.
 
 When handing off a change, record the branch/commit, what changed and why, tests passed/failed/unavailable, open risks, and next action. Keep the notes in the repository.
+
+## Shared banner ownership
+
+Edit the banner structure in `sitewide/templates/banner.mjs`. The public destinations and labels come from `publicPageLinks` in `sitewide/js/baseline-shared.js`, which also owns interactive behaviour and the shared control icons. Header geometry remains in the shared CSS. Home has a title and no audio button. Fitness includes voice. The protected Psychology destination belongs only in its own static menu.
+
+Do not edit generated banner regions in individual documents. Run `npm run assets:sync`, commit the resulting HTML alongside the source change, and run `npm run assets:check` and `node --test tests/shared-banner.test.mjs`. These static copies let visitors see the correct controls before JavaScript runs. A new public section also needs a Home card, sitemap entry and generated banner boundaries. Check desktop and mobile layouts on load and refresh.

@@ -6244,35 +6244,7 @@ function buildControls(recipeEl){
       homebar.appendChild(inner);
     }
 
-    let nav = q('.bl-topnav', inner);
-    if(!nav){
-      nav = document.createElement('nav');
-      nav.className = 'bl-topnav';
-      nav.setAttribute('aria-label', 'Site');
-
-      const currentFile = ((location.pathname.split('/').pop() || '') || 'index.html').toLowerCase();
-      [
-        ['index.html', 'Home'],
-        ['baseline-food-approach.html', 'Baseline Food Approach'],
-        ['baseline-massage.html', 'Baseline Massage'],
-        ['baseline-natural-skincare.html', 'Baseline Personal Care'],
-        ['baseline-fitness.html', 'Baseline Fitness'],
-        ['baseline-badminton-session.html', 'Baseline Badminton Session'],
-        ['baseline-recreation.html', 'Baseline Recreation']
-      ].forEach(([href, label])=>{
-        const a = document.createElement('a');
-        a.href = normalisePageHref(href, label);
-        a.textContent = label;
-        const targetFile = (href.split('/').pop() || '').toLowerCase();
-        if(targetFile && currentFile && targetFile === currentFile){
-          a.setAttribute('aria-current', 'page');
-        }
-        nav.appendChild(a);
-      });
-
-      inner.appendChild(nav);
-    }
-
+    // ensurePagesDropdown supplies a missing menu from the public page list.
     return inner;
   }
 
@@ -6612,7 +6584,8 @@ function buildControls(recipeEl){
         if(!href) return;
         byHref.set(href, a);
       });
-      const desired = [
+      // Also read at build time by the shared static banner template.
+      const publicPageLinks = [
         ['/','Home'],
         ['/baseline-food-approach/system','Baseline Food Approach'],
         ['/baseline-massage/system','Baseline Massage'],
@@ -6623,7 +6596,7 @@ function buildControls(recipeEl){
       ];
       const currentFile = routePageFileFromPath(location.pathname || '');
       const out = [];
-      desired.forEach(function(pair){
+      publicPageLinks.forEach(function(pair){
         const href = pair[0];
         const label = pair[1];
         let src = byHref.get(href);

@@ -3,6 +3,7 @@
  * The HTML stays static and deployable without Node. Run --write after editing
  * a managed asset; CI uses --check and never edits files.
  */
+import { renderBanner } from '../sitewide/templates/banner.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -57,30 +58,6 @@ function* sources(root, relative) {
   }
 }
 
-// Project the same controls used by the runtime into every public banner.
-// Keep the existing per-page navigation, key and Home's audio exclusion.
-function renderBanner(source, runtime) {
-  if(!source.includes('class="bl-homebar-right"')) return source;
-  const icon = name => runtime.match(new RegExp("const BASELINE_"+name+"_ICON_SVG = '([^']+)';"))[1];
-  const mobile = runtime.match(/toggle\.innerHTML = '([^'\n]+Site controls<\/span>)';/)[1];
-  const button = (id,label,aria=label) =>
-    `<button id="bl-${id}-toggle" class="bl-mini-btn" type="button" aria-label="${aria}" aria-expanded="false"><span class="bl-btn-icon" aria-hidden="true">${icon(id.toUpperCase())}</span><span class="bl-btn-label">${label}</span></button>`;
-  const menu = `<div class="bl-mobile-actions"><button type="button" id="bl-mobile-actions-toggle" class="bl-mini-btn bl-mobile-actions-toggle" aria-label="Open site controls" aria-haspopup="menu" aria-expanded="false" aria-controls="bl-mobile-actions-menu">${mobile}</button><div id="bl-mobile-actions-menu" class="bl-mobile-actions-menu" role="menu" hidden></div></div>`;
-  const controls = (source.includes('id="bl-beats-toggle"') ? button('beats','Binaural') : '') +
-    (source.match(/<button id="bl-voice-toggle"[^>]*>[\s\S]*?<\/button>/)?.[0] || '') +
-    button('contact','Contact','Contact Baseline Lifestyle') + button('auth','Account') + menu;
-  const spacer = source.includes('class="bl-top-header"') ? '' : '<div class="bl-homebar-spacer" aria-hidden="true"></div>';
-  const pattern=/(?:<div class="bl-homebar-spacer"[^>]*><\/div>\s*)?(<div class="bl-homebar-right"[^>]*>)\s*(?:<button\b[^>]*>[\s\S]*?<\/button>\s*)+(?:<div class="bl-mobile-actions">[\s\S]*?<\/div><\/div>)?<\/div>/;
-  if(!pattern.test(source)) throw new Error('Unrecognised banner controls');
-  // Use the active menu link as the label, including on narrow screens.
-  const current = source.match(/<a\b[^>]*aria-current="page"[^>]*>([^<]+)<\/a>/)?.[1];
-  if(current && !source.includes('data-protected-current-section')){
-    source=source.replace(/(<button\b[^>]*id="bl-pages-toggle"[^>]*>)[\s\S]*?<\/button>/,
-      (_,tag)=>tag+'<span class="bl-pages-label">'+current+'</span><span class="bl-pages-caret" aria-hidden="true">▾</span></button>');
-  }
-  return source.replace(pattern,(_,opening)=>spacer+opening+controls+'</div>');
-}
-
 export function syncSharedAssets(root = repoRoot, { write = false } = {}) {
   const expected = new Map(managedAssets.map(asset => [asset, versionedAssetUrl(asset, root)]));
   const runtime = fs.readFileSync(path.join(root,"sitewide/js/baseline-shared.js"),"utf8");
@@ -95,7 +72,7 @@ export function syncSharedAssets(root = repoRoot, { write = false } = {}) {
     for (const file of sources(root, entry)) {
       const absolute = path.join(root, file);
       const source = fs.readFileSync(absolute, 'utf8');
-      const markup = /\.(html|php)$/.test(file) ? renderBanner(source,runtime) : source;
+      const markup = /\.(html|php)$/.test(file) ? renderBanner(source, runtime, file.split(path.sep).join('/')) : source;
       const updated = markup.replace(reference, (match, quote, asset, suffix) => {
         if (suffix && !/^\?v=[a-zA-Z0-9_-]+$/.test(suffix)) {
           throw new Error(file + ': invalid shared asset query: ' + asset + suffix);
@@ -124,10 +101,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const result = syncSharedAssets(repoRoot, { write: mode === '--write' });
   for (const [asset, count] of result.counts) console.log(count + ' consumer(s): ' + result.expected.get(asset));
   if (result.changes.length) {
-    console.log((mode === '--write' ? 'Updated' : 'Stale shared asset URLs in') + ' ' + result.changes.length + ' source file(s):');
+    console.log((mode === '--write' ? 'Updated' : 'Stale banners or asset URLs in') + ' ' + result.changes.length + ' source file(s):');
     for (const file of result.changes) console.log('  ' + file);
     if (mode === '--check') {
-      console.error('Run npm run assets:sync and commit the generated URL changes with the asset edit.');
+      console.error('Run npm run assets:sync and commit the generated changes with the source edit.');
       process.exitCode = 1;
     }
   } else {
