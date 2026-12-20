@@ -1039,3 +1039,30 @@ test('Recipe method stays selected on refresh and history navigation', async ({ 
   await expect(soupSteps).toBeHidden();
   expect(new URL(page.url()).searchParams.has('method')).toBe(false);
 });
+
+for (const [system, section, slug, name] of [
+  ['baseline-food-approach','Baseline Food Approach','aubergine-and-carrot-sauce','Aubergine & Carrot Sauce'],
+  ['baseline-natural-skincare','Baseline Personal Care','comfort-barrier-balm','Comfort Barrier Balm']
+]) {
+  test(section + ' keeps tab and canonical metadata aligned on recipe history changes', async ({page}) => {
+    const path = '/' + system + '/recipes/' + slug;
+    const base = 'https://baselinelifestyle.org';
+    async function check(open) {
+      const url = base + (open ? path : '/' + system + '/system');
+      await expect(page).toHaveTitle(open ? name + ' | ' + section : section);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', url);
+      await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', url);
+      const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+      expect((graph['@graph']?.[0] || graph).url).toBe(url);
+    }
+    await page.goto('/' + system + '/recipes');
+    await page.locator('a.recipe-open[href="' + path + '"]:visible').first().click();
+    await check(true);
+    await page.goBack();
+    await check(false);
+    await page.goForward();
+    await check(true);
+    await page.reload();
+    await check(true);
+  });
+}

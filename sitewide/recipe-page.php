@@ -52,9 +52,11 @@ function publicRecipe(string $source, string $slug, string $system, string $sect
     $url = 'https://baselinelifestyle.org/' . $system . '/recipes/' . $slug;
     $name = $title . ($dog && stripos($title, 'dog') === false ? ' (for dogs)' : '');
     $description = $name . ' — ingredients and preparation instructions from '.$section.'.';
+    $parent = json_decode($xp->query('//head/script[@type="application/ld+json"]')->item(0)->textContent,
+        true, 512, JSON_THROW_ON_ERROR)['@graph'][0];
     $webpage = ['@type'=>'WebPage', '@id'=>$url.'#webpage', 'url'=>$url, 'name'=>$name,
         'description'=>$description, 'inLanguage'=>'en',
-        'isPartOf'=>['@id'=>'https://baselinelifestyle.org/'.$system.'/system#webpage']];
+        'isPartOf'=>$parent];
     if ($isFood && !$dog && stripos($title, '(Testing)') === false) {
         $webpage['mainEntity'] = ['@type'=>'Recipe', 'name'=>$name, 'url'=>$url,
             'recipeIngredient'=>$ingredients, 'recipeInstructions'=>$steps];
