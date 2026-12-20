@@ -187,6 +187,18 @@ for(const viewport of [{width:1366,height:900},{width:768,height:1024},{width:39
 for (const family of ['food-approach','natural-skincare','fitness','massage','badminton-session','recreation']) {
   test('System copy remains stable during startup and reload: '+family,async({page})=>{
     const recreation=family==='recreation';
+    if(recreation){
+      await page.context().route('**/me.php*',route=>route.fulfill({json:{ok:true,authed:true,name:'Test player'}}));
+      await page.addInitScript(()=>{
+        window.saveTraces={};
+        Object.defineProperty(window,'BaselineGameStorage',{configurable:true,set(api){
+          Object.defineProperty(window,'BaselineGameStorage',{value:{...api,saveProfile(...args){
+            window.saveTraces[args[0]] ||= new Error().stack;
+            return api.saveProfile(...args);
+          }}});
+        }});
+      });
+    }
     async function inspect(){
       await expect(page.locator('#system')).toBeVisible();
       await expect(page.locator('#system p').first()).toBeVisible();
@@ -213,7 +225,12 @@ for (const family of ['food-approach','natural-skincare','fitness','massage','ba
     for(const reload of [false,true]){
       await withPausedRuntime(page,()=>reload?page.reload({waitUntil:'commit'}):page.goto('/baseline-'+family+'/system',{waitUntil:'commit'}),inspect);
       if(recreation){
-        await expect(page.locator('#authStateNote')).toContainText('Account saving is available.');
+        try{
+          await expect(page.locator('#authStateNote')).toContainText('Account saving is available.');
+          expect((await page.evaluate(()=>window.readSystemText())).messages).toHaveLength(1);
+        }finally{
+          console.log(await page.evaluate(()=>[window.saveTraces,window.BaselineGameStorage?.getUnsavedApps(),window.readSystemText()]));
+        }
         await expect(page.locator('#bankValue')).toHaveText(/[0-9]/);
         await expect(page.locator('#gamesSummaryWrap details').first()).toBeVisible();
       }
