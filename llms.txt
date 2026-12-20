@@ -1,0 +1,66 @@
+# Baseline Lifestyle
+
+> Guides and interactive tools for food, body care, physical activity and recreation.
+
+## Public pages
+
+- [Baseline Lifestyle](https://baselinelifestyle.org/): Explore vegan and gluten-free recipes, massage techniques, personal care, fitness plans, badminton sessions, games and puzzles.
+- [Baseline Food Approach](https://baselinelifestyle.org/baseline-food-approach/system): Browse vegan and gluten-free recipes and ingredient guides, and track meals in the diet log.
+- [Baseline Massage](https://baselinelifestyle.org/baseline-massage/system): Explore massage techniques and build a personalised massage plan.
+- [Baseline Personal Care](https://baselinelifestyle.org/baseline-natural-skincare/system): Explore barrier-first skincare, ingredient profiles, personal care recipes and routines.
+- [Baseline Fitness](https://baselinelifestyle.org/baseline-fitness/system): Build and track a fitness plan with bodyweight exercises, cardio and sports.
+- [Baseline Badminton Session](https://baselinelifestyle.org/baseline-badminton-session/system): Plan badminton sessions, balance courts, record results and track player and pair ratings.
+- [Baseline Recreation](https://baselinelifestyle.org/baseline-recreation/system): Explore games, puzzles and interactive explanations of concepts such as the Stroop effect.
+
+## Food ingredients
+
+- [Almond Butter](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/almond-butter)
+- [Almonds](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/almonds)
+- [Apple](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/apple)
+- [Aubergine](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/aubergine)
+- [Avocado](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/avocado)
+- [Banana](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/banana)
+- [Basil (Dried)](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/basil)
+- [Brazil Nut Butter](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/brazil-nut-butter)
+- [Buckwheat Flour](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/buckwheat-flour)
+- [Carrot](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/carrot)
+- [Cashew Butter](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/cashew-butter)
+- [Cashews](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/cashews)
+- [Cassava Flour](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/cassava-flour)
+- [Chickpeas](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/chickpeas)
+- [Cornflour](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/cornflour)
+- [Dried Mixed Herbs](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/dried-herbs)
+- [Linseed](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/flaxseed)
+- [Green Pepper](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/green-pepper)
+- [Ground Cinnamon](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/ground-cinnamon)
+- [Guar Gum](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/guar-gum)
+- [Herbes de Provence](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/herbes-de-provence)
+- [Jumbo Oats](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/jumbo-oats)
+- [Lemon](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/lemon)
+- [Macadamia Butter](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/macadamia-butter)
+- [Mung Beans](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/mung-beans)
+- [Nutritional Yeast](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/nutritional-yeast)
+- [Oat Groats](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/oat-groats)
+- [Parsley (Dried)](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/parsley)
+- [Peanut Butter](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/peanut-butter)
+- [Pear](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/pear)
+- [Peas](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/peas)
+- [Polenta](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/polenta)
+- [Porridge Oats](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/porridge-oats)
+- [Potato](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/potato)
+- [Red Pepper](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/red-pepper)
+- [Rosemary](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/rosemary)
+- [Sage](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/sage)
+- [Sattu](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/sattu)
+- [Sea Salt](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/sea-salt)
+- [Spinach](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/spinach)
+- [Sweet Potato](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/sweet-potato)
+- [Sweetcorn](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/sweetcorn)
+- [Tahini](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/tahini)
+- [Tapioca Starch](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/tapioca-starch)
+- [Tomatoes](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/tomatoes)
+- [Turmeric](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/turmeric)
+- [Vanilla Bean Powder](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/vanilla-bean-powder)
+- [Water](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/water)
+- [White Mushrooms](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/white-mushroom)
+- [Yellow Pepper](https://baselinelifestyle.org/baseline-food-approach/ingredient-library/yellow-pepper)
