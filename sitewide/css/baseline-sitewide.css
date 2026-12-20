@@ -410,6 +410,34 @@ body[data-app="massage"]{
 }
 
 
+/* Core content cards and containers. Route-specific first paint stays local. */
+:where(body[data-app="food"], body[data-app="skin"], body[data-app="fitness"]) .section { display: none; }
+:where(body[data-app="food"], body[data-app="skin"], body[data-app="fitness"]) .section.active { display: block; }
+:where(body[data-app="food"], body[data-app="skin"], body[data-app="fitness"]) .grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1fr;
+}
+:where(body[data-app="food"], body[data-app="skin"], body[data-app="fitness"]) .card {
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+/* Keep the system shadow ahead of the generic pattern sheet's .card fallback. */
+body:where([data-app="food"], [data-app="skin"], [data-app="fitness"]) .card {
+  box-shadow: var(--shadow);
+}
+:where(body[data-app="food"], body[data-app="skin"]) .card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+:where(body[data-app="food"], body[data-app="skin"]) .card:is(:hover, :focus-within) {
+  box-shadow: var(--shadow), var(--glow-soft);
+}
+@media (min-width: 900px) {
+  :where(body[data-app="food"], body[data-app="skin"], body[data-app="fitness"]) .grid-2 { grid-template-columns: 1fr 1fr; }
+}
+
 /* Shared reading defaults. Keep element specificity so component styles win. */
 :where(body[data-app="food"], body[data-app="skin"], body[data-app="fitness"]) h2 {
   margin: 0 0 var(--space-2);

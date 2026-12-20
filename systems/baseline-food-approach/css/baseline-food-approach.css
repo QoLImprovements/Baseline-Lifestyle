@@ -33,9 +33,6 @@
     max-width: 100%;
     overflow-x: hidden;
   }
-  @media (min-width: 900px){
-    .card{ padding: 28px 30px; }
-  }
 
   /*
     IMPORTANT (anti-tiling / anti-seams):
@@ -88,27 +85,7 @@
   /* Keep headings visible under sticky header */
   [id]{ scroll-margin-top: 18px; }
 
-  /* Layout width is owned by css/baseline-sitewide.css. */
-  /* Routed content must be fully opaque on first paint and on activation. */
-  .section{ display:none; }
-  .section.active{ display:block; }
 
-  /* Card surfaces are sitewide-owned; this file keeps page geometry/motion only. */
-  .card{
-    position:relative;
-    overflow:hidden;
-    border:1px solid var(--border);
-    border-radius:var(--radius-lg);
-    padding:20px;
-    box-shadow:var(--shadow);
-    transition:transform var(--dur-2) var(--ease-cushion), box-shadow var(--dur-2) var(--ease-soft);
-  }
-  .card:hover, .card:focus-within{
-    transform:translateY(-2px);
-    box-shadow:var(--shadow), var(--glow-soft);
-  }
-
-.grid{ display:grid; gap:14px; grid-template-columns:1fr; }
 
   /* System sections */
   .cols{ display:grid; gap:14px; }
@@ -125,7 +102,6 @@
   .avoid-item h4{ margin:0 0 6px 0; }
   .avoid-item ul{ margin:0 0 0 18px; }
 
-  @media (min-width:900px){ .grid-2{ grid-template-columns:1fr 1fr; } }
 
   h2{ font-size:30px; font-family:var(--font-soft); letter-spacing:.2px; }
   h3{ font-size:22px; line-height:1.2; font-family:var(--font-soft); }
