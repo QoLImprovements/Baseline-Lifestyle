@@ -427,11 +427,11 @@ export function createNinjaTrainingRuntime(dependencies) {
   function ninjaSpiritCampMultiplier(profile){ return 1 + (ninjaSpiritShopLevel(profile, 'tents') * 0.06); }
 
   function ninjaBaseDps(profile){
-    const bonus = profile.bonusCache || resolveNinjaBonuses() || { attackMult:1, critChance:0.02 };
+    const bonus = profile.bonusCache || resolveNinjaBonuses() || {};
     const bladeFlat = 1 + (profile.upgrades.blade * 1.4);
     const drillsMult = 1 + (profile.upgrades.drills * 0.08);
     const spiritMult = 1 + (profile.spirit * 0.06);
-    const critAvg = 1 + (bonus.critChance * 0.75);
+    const critAvg = 1 + ((Number.isFinite(bonus.critChance) ? bonus.critChance : 0.02) * 0.75);
     return bladeFlat * drillsMult * spiritMult * ninjaSpiritAttackMultiplier(profile) * ninjaSpiritCampMultiplier(profile) * (bonus.attackMult || 1) * critAvg;
   }
 
