@@ -410,6 +410,33 @@ body[data-app="massage"]{
 }
 
 
+/* Shared reading defaults. Keep element specificity so component styles win. */
+:where(body[data-app="food"], body[data-app="skin"], body[data-app="fitness"]) h2 {
+  margin: 0 0 var(--space-2);
+  line-height: 1.15;
+}
+:where(body[data-app="food"], body[data-app="skin"], body[data-app="fitness"]) h3 {
+  margin: var(--space-4) 0 var(--space-1);
+}
+:where(body[data-app="skin"], body[data-app="fitness"]) h2 { font-size: 34px; }
+:where(body[data-app="skin"], body[data-app="fitness"]) h3 { font-size: 28px; line-height: 1.25; }
+:where(body[data-app="food"], body[data-app="skin"]) h3 { color: var(--accent-2); }
+:where(body[data-app="food"], body[data-app="skin"], body[data-app="fitness"]) h4 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: 20px;
+  color: var(--ink);
+}
+:where(body[data-app="food"], body[data-app="skin"], body[data-app="fitness"]) p {
+  margin: 0 0 var(--space-3);
+  line-height: 1.58;
+}
+:where(body[data-app="food"], body[data-app="skin"], body[data-app="fitness"]) :is(ul, ol) {
+  margin: 0 0 var(--space-3) 20px;
+  padding: 0;
+}
+:where(body[data-app="food"], body[data-app="skin"], body[data-app="fitness"]) li { margin: 6px 0; }
+:where(body[data-app="food"], body[data-app="skin"]) li { position: relative; }
+
 /* Notes bullet lists inside ingredient cards */
 .notes-list{
   margin: 8px 0 0 0;
