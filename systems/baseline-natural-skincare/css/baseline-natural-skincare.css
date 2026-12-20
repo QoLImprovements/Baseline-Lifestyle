@@ -78,30 +78,7 @@
   scroll-margin-top: calc(var(--homebar-h) + 18px);
 }
 
-  /* Layout width is owned by css/baseline-sitewide.css. */
-  /* Routed content must be fully opaque on first paint and on activation. */
-  .section{display:none}
-  .section.active{display:block}
 
-  /* Card surfaces are sitewide-owned; this file keeps page geometry/motion only. */
-.card{
-  position:relative;
-  overflow:hidden;
-  padding:20px;
-  border:1px solid var(--border);
-  border-radius:var(--radius-lg);
-  box-shadow:var(--shadow);
-  transition:
-    transform var(--dur-2) var(--ease-cushion),
-    box-shadow var(--dur-2) var(--ease-soft);
-}
-.card:hover,
-.card:focus-within{
-  transform:translateY(-2px);
-  box-shadow:var(--shadow), var(--glow-soft);
-}
-  .grid{display:grid; gap:14px; grid-template-columns:1fr;}
-  @media (min-width:900px){.grid-2{grid-template-columns:1fr 1fr}}
 
   .divider{height:1px;background:linear-gradient(90deg, rgba(188,95,70,0.18), rgba(122,74,58,0.10), rgba(215,168,108,0.14));margin:14px 0}
 
@@ -226,9 +203,11 @@ h3{font-family:var(--font-soft)}
     max-width: 100%;
     overflow-x: hidden;
   }
-  @media (min-width: 900px){
-    .card{ padding: 28px 30px; }
-  }
+
+/* Skincare keeps its roomier desktop cards. */
+@media (min-width: 900px){
+  .card{ padding: 28px 30px; }
+}
 
 /* Recipe structure, controls, sliders and recipe-route presentation live only in sitewide/css/baseline-recipes.css. */
 

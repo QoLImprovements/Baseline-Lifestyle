@@ -16,9 +16,6 @@
     -webkit-font-smoothing:antialiased;
     -moz-osx-font-smoothing:grayscale;
   }
-  @media (min-width: 900px){
-    .card{ padding: 28px 30px; }
-  }
 
   /* Tabs */
   .tab{
@@ -47,9 +44,6 @@
     box-shadow: 0 18px 44px -28px rgba(143,15,31,0.60);
   }
 
-  /* Layout width is owned by css/baseline-sitewide.css. */
-  .section{ display:none; }
-  .section.active{ display:block; }
 
   /* Route-correct first paint. The data attribute is updated on every tab change. */
   html[data-initial-fitness-tab="my-plan"] #system.section.active{ display:none !important; }
@@ -67,16 +61,6 @@
     box-shadow:0 18px 44px -28px rgba(143,15,31,0.60) !important;
   }
 
-  /* Cards */
-  .card{
-    border-radius: var(--radius-lg);
-    padding: 20px;
-    box-shadow: var(--shadow);
-    backdrop-filter: blur(14px) saturate(120%);
-  }
-
-  .grid{ display:grid; gap:14px; grid-template-columns:1fr; }
-  @media (min-width:900px){ .grid-2{ grid-template-columns:1fr 1fr; } }
 
   h2{ color:var(--ink); }
   h3{ color:rgba(255,255,255,0.92); }
