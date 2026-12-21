@@ -41,7 +41,6 @@ test('Calorie Escape has one canonical presentation authority',()=>{
  assert.doesNotMatch(scene,/css\/a\.css/);
  assert.match(scene,/removeAttribute\('data-calorie-escape-live'\)/);
  assert.doesNotMatch(shell,/embeddedStyle/);
- assert.match(css,/Canonical Calorie Escape presentation/);
  assert.match(css,/\.ce-touch-controls button\{[^}]*pointer-events:auto/);
  assert.match(css,/\.ce-header/);
  assert.match(css,/\.ce-result-card/);

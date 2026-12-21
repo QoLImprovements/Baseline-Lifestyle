@@ -47,7 +47,6 @@ test('restore only the effective late-October gentle tracks alongside all ten No
 });
 
 test('desktop game controls form one dock while phones retain their own layout', () => {
-  assert.match(dock, /desktop Recreation control contract/);
   assert.match(dock, /@media \(min-width:821px\)/);
   assert.match(dock, /grid-template-columns:44px 44px minmax\(0,1fr\) 44px 44px 44px!important/);
   assert.match(dock, /\.start-new-game-toggle\{[\s\S]*?grid-column:1!important;grid-row:1/);
@@ -93,7 +92,6 @@ test('Cross Number puzzle-only actions remain in the spacious Numbers card in bo
   assert.match(crossCss, /\.crossnumber-bank-panel > \.crossnumber-specific-actions\.game-specific-actions\{/);
   assert.match(crossCss, /grid-template-columns:repeat\(4,44px\)!important/);
   assert.match(crossCss, /grid-template-rows:auto minmax\(0,1fr\) auto!important/);
-  assert.match(dock, /Cross Number universal dock: only the five shared controls belong here/);
   assert.match(dock, /\.games-settings-trigger\{\s*grid-column:4!important;grid-row:1/);
   assert.match(dock, /\.games-music-quick-toggle\{\s*grid-column:3!important;grid-row:2/);
   assert.match(dock, /\.game-fullscreen-toggle\{\s*grid-column:4!important;grid-row:2/);

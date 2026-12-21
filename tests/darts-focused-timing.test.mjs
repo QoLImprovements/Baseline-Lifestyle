@@ -1,3 +1,4 @@
+import { timerHarness } from './support/focused-game-timers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -7,43 +8,7 @@ import { createDartsTimerManager } from '../systems/baseline-recreation/games/da
 const dartsTimingSource=fs.readFileSync('systems/baseline-recreation/games/darts-focused/js/darts-focused-timing.js','utf8');
 const sharedTimingSource=fs.readFileSync('systems/baseline-recreation/js/focused-game-timing.js','utf8');
 
-function harness({auto=true}={}){
-  let gameId='checkout-pressure';
-  let visibility='visible';
-  let wall=0;
-  let perf=0;
-  let nextId=1;
-  const scheduled=new Map();
-  const hidden=[];
-  let resumes=0;
-
-  const manager=createDartsTimerManager({
-    getGameId:()=>gameId,
-    shouldAutoNext:()=>auto,
-    onHiddenDuration:ms=>hidden.push(ms),
-    onVisibleResume:()=>{resumes+=1;},
-    getVisibilityState:()=>visibility,
-    wallNow:()=>wall,
-    perfNow:()=>perf,
-    setTimer:(fn,ms)=>{const id=nextId++;scheduled.set(id,{fn,ms});return id;},
-    clearTimer:id=>scheduled.delete(id)
-  });
-
-  return {
-    manager,scheduled,hidden,
-    get resumes(){return resumes;},
-    setGame:id=>{gameId=id;},
-    advance:ms=>{wall+=ms;perf+=ms;},
-    hide:()=>{visibility='hidden';manager.handleVisibilityChange();},
-    show:()=>{visibility='visible';manager.handleVisibilityChange();},
-    fireFirst:()=>{
-      const first=[...scheduled.entries()][0];
-      assert.ok(first,'expected a scheduled timer');
-      scheduled.delete(first[0]);
-      first[1].fn();
-    }
-  };
-}
+const harness = options => timerHarness(createDartsTimerManager, 'checkout-pressure', options);
 
 test('Darts managed timers preserve remaining usable time across hidden tabs',()=>{
   const h=harness();
@@ -59,7 +24,7 @@ test('Darts managed timers preserve remaining usable time across hidden tabs',()
   assert.equal(h.manager.remaining(timer),750);
 
   h.show();
-  assert.equal(h.hidden[0],5000);
+  assert.equal(h.hiddenDurations[0],5000);
   assert.equal([...h.scheduled.values()][0].ms,750);
 
   h.fireFirst();

@@ -55,7 +55,6 @@ test('Recreation palette is Burgundy Rose Copper with one hue authority',()=>{
   const recreation=get('systems/baseline-recreation/css/recreation-theme.css');
   const structural=get('systems/baseline-recreation/css/baseline-recreation.css');
   assert.match(themes,/--recreation-mirror:linear-gradient\(90deg,#2A0B16 0%,#6E1D34 25%,#9E4D38 50%,#6E1D34 75%,#2A0B16 100%\)/);
-  assert.match(recreation,/Canonical hue values live in sitewide\/css\/baseline-themes\.css/);
   for(const retired of ['#080D22','#1E2759','#4656A6','#526BC2','#8CA7FF','#1A244D','#153d44','#cc694b','#e99455','#f4c56c']){
     assert.equal(recreation.toLowerCase().includes(retired.toLowerCase()),false,retired+' remains in Recreation theme');
     assert.equal(structural.toLowerCase().includes(retired.toLowerCase()),false,retired+' remains in structural Recreation CSS');

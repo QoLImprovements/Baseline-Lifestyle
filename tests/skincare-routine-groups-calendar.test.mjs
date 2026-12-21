@@ -54,7 +54,6 @@ test('My Routine static workspace shell is authored exactly once in HTML',() => 
 });
 
 test('Skincare has one canonical calendar renderer and no dynamic bootstrap fallback',() => {
-  assert.match(loader,/canonical My Routine bootstrap v35/);
   assert.doesNotMatch(loader,/skincare-recipe-bootstrap-20260906\.js|loadOrdered\(|loadScript\(|createElement\(['"]script['"]\)/);
   assert.match(sitewide,/function renderCalendar\(\)/);
   assert.match(sitewide,/UI\.observe\(root,renderCanonical\)/);

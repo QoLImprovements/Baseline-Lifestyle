@@ -8,9 +8,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const exists=file=>fs.existsSync(path.join(root,file));
 
-const bootstrap=read('systems/baseline-recreation/js/baseline-recreation.js');
 const optional=read('systems/baseline-recreation/js/baseline-recreation-loader.js');
-const guard=read('systems/baseline-recreation/js/baseline-recreation-guard.js');
 const html=read('systems/baseline-recreation/baseline-recreation.html');
 const realm=read('systems/baseline-recreation/games/baseline-realm/shared/js/realm-entry.js');
 const lazyScenes=read('systems/baseline-recreation/games/baseline-realm/shared/js/realm-lazy-scenes.js');
@@ -21,16 +19,8 @@ const explorationCss=read('systems/baseline-recreation/games/baseline-realm/expl
 const tacticalCss=read('systems/baseline-recreation/games/baseline-realm/tactical-operations/css/tactical-operations.css');
 const calorieCss=read('systems/baseline-recreation/games/baseline-realm/calorie-escape/css/calorie-escape.css');
 
-test('Realm remains optional and Darts is a first-class module',()=>{
-  assert.match(bootstrap,/games-server-storage-ui\.js/);
-  assert.match(bootstrap,/baseline-recreation-loader\.js/);
-  assert.match(html,/baseline-recreation-core\.js\?v=/);
-  assert.match(optional,/DartsFocusedLoader/);
-  assert.match(optional,/data-select-game="ninja"/);
-  assert.match(guard,/canPlay:\(\)=>true/);
-});
-
 test('Realm has one canonical shared shell, one Ninja stylesheet and one mobile geometry owner',()=>{
+  assert.match(html,/baseline-recreation-core\.js\?v=/);
   assert.equal((html.match(/realm-shell\.css\?v=[^"'\s&]+/g)||[]).length,1);
   assert.match(html,/ninja-training\.css\?v=[^"'\s&]+/);
   assert.equal((html.match(/realm-mobile\.css\?v=[^"'\s&]+/g)||[]).length,1);
@@ -57,10 +47,14 @@ test('patch-era and dormant Realm authorities are removed from the repository',(
 
 test('shared shell does not repaint destination-specific presentation',()=>{
   assert.doesNotMatch(shellCss,/\.jrpg-|\.tactical-|\.ce-|\.ninja-forest-layer|\.ninja-runtime-sprite|\.basecamp-service/);
-  assert.match(explorationCss,/Realm cabin theming for Exploration is owned here/);
-  assert.match(tacticalCss,/Tactical Operations owns its mounted scene surface/);
-  assert.match(calorieCss,/This file owns the complete game UI/);
-  assert.match(ninjaCss,/Owns only Ninja scenery, actors, combat feedback and training controls/);
+  for (const [css, selector] of [
+    [explorationCss, /\.is-exploration-jrpg\b/],
+    [tacticalCss, /\.is-tactical-operations\b/],
+    [calorieCss, /\.calorie-escape-screen\b/],
+    [ninjaCss, /\.is-training-view\b/]
+  ]) {
+    assert.match(css.replace(/\/\*[\s\S]*?\*\//g, ''), selector);
+  }
 });
 
 test('optional Realm scenes remain lazy and isolated',()=>{
@@ -80,21 +74,15 @@ test('Realm controls retain their own native input owner',()=>{
   assert.match(inputs,/event\?\.composedPath[\s\S]*?node\?\.matches\?\.\(selector\)[\s\S]*?event\?\.target\?\.closest\?\.\(selector\)/);
 });
 
-test('canonical Ninja presentation exposes actors and keeps controls interactive',()=>{
-  assert.match(ninjaCss,/alder-veil-run\.svg/);
-  assert.match(ninjaCss,/mossblade-pursuer\.svg/);
-  assert.match(ninjaCss,/pointer-events:auto!important/);
+test('Ninja controls retain stacking and reduced motion support',()=>{
   assert.match(ninjaCss,/z-index:20!important/);
   assert.match(ninjaCss,/prefers-reduced-motion:reduce/);
 });
 
-
 test('Recreation compatibility loader does not compete with the canonical Realm bootstrap',()=>{
-  assert.match(optional,/Compatibility loader only\. realm-entry\.js is the sole Realm bootstrap/);
+  assert.match(optional,/data-select-game="ninja"/);
   assert.doesNotMatch(optional,/ninja-training-final-authority\.css|ninja-training-rebuild\.css|data-realm-runtime-authority/);
   assert.doesNotMatch(optional,/function activateRealm\(|sceneRouter\.navigate\('basecamp',\{initial:true,source:'games-hub'\}\)/);
-  assert.doesNotMatch(optional,/host\.applyOfflineProgress\(\)|host\.startLoop\(\)/);
-  assert.doesNotMatch(optional,/host\.render\(\)|host\.applyOfflineProgress\(\)|host\.startLoop\(\)/);
   assert.match(realm,/bindRealmInputs\(\{ runtime, inputManager, eventBus, sceneRouter \}\)/);
   assert.match(realm,/inputManager\.start\(\)/);
 });

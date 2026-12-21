@@ -149,8 +149,13 @@ test('security and performance repairs stay in place', () => {
   }
 
   const fitnessHtml = fs.readFileSync(path.join(root, 'systems/baseline-fitness/baseline-fitness.html'), 'utf8');
-  assert.ok(fitnessHtml.includes('/sitewide/css/baseline-voice.css?v=BASELINE_VOICE_CANONICAL_20260720_1'));
-  assert.ok(fitnessHtml.includes('/sitewide/js/baseline-voice.js?v=SAVED_DATA_REVISION_CLIENT_20260823_1'));
+  for (const [attribute, asset] of [['href', '/sitewide/css/baseline-voice.css'], ['src', '/sitewide/js/baseline-voice.js']]) {
+    const references = [...fitnessHtml.matchAll(/\b(href|src)=["']([^"']+)["']/g)]
+      .filter(([, name, url]) => name === attribute && url.split('?')[0] === asset)
+      .map(([, , url]) => url);
+    assert.equal(references.length, 1, asset);
+    assert.ok(new URL(references[0], 'https://example.org').searchParams.get('v')?.trim(), asset);
+  }
   assert.equal(fitnessHtml.includes('/systems/baseline-fitness/css/baseline-voice.css'), false);
   assert.equal(fitnessHtml.includes('/systems/baseline-fitness/js/baseline-voice.js'), false);
   assert.equal(fs.existsSync(path.join(root, 'systems/baseline-fitness/css/baseline-voice.css')), false);

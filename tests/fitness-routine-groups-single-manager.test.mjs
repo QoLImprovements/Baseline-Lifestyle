@@ -9,7 +9,6 @@ const css=read('systems/baseline-fitness/css/fitness-routine-workspace.css');
 const html=read('systems/baseline-fitness/baseline-fitness.html');
 
 test('Routine Groups remains one collapsible manager above four Plan cards',()=>{
-  assert.match(groups,/Routine Groups appears ONCE above the four collapsible Routine Plan category/);
   assert.match(groups,/document\.createElement\('details'\)/);
   assert.match(groups,/dataset\.v4GroupCard = 'global'/);
   assert.match(groups,/planPanel\.insertBefore\(card,planCards\)/);
