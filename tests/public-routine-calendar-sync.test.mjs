@@ -1,3 +1,4 @@
+import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -58,7 +59,7 @@ test('Public Fitness saved-data plans preserve every completed session date for 
 });
 
 test('Fitness entry points cache-bust the synchronized Public Routine viewer',()=>{
-  assert.match(html,/baseline-public-routine-viewonly-v4\.js\?v=SITEWIDE_PUBLIC_ROUTINE_VIEWONLY_JS_20261220_1/);
+  assert.ok(html.includes(versionedAssetUrl('/sitewide/js/baseline-public-routine-viewonly-v4.js')));
   assert.doesNotMatch(html,/fitness-routine-workspace\.js/);
   assert.match(html,/fitness-routine-workspace-v2\.js/);
 });
