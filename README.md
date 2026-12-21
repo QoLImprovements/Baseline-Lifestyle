@@ -11,6 +11,8 @@ This repository is the source of the website, its rules, regression checks and d
 3. Read [Website audit and outstanding work](docs/website-audit-20261219.md): measured baseline, fixes, verification and gaps.
 4. Read the `rules/` files inside whichever system you are changing; these are the detailed domain rules.
 
+For documentation authority and conflict resolution, follow [AGENTS.md](AGENTS.md#documentation-authority). Keep this README focused on onboarding and links rather than independently maintained engineering rules.
+
 Historical architecture and production recovery evidence remains in [sitewide/docs](sitewide/docs/) and [docs](docs/). Dated reports explain past decisions; they are not proof of the current deployed commit or live data.
 
 ## Local development
