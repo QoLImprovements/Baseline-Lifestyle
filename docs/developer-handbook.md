@@ -214,3 +214,14 @@ Run `TZ=Europe/London node --test tests/shared-routine-week.test.mjs` to
 check every weekday, year rollover and both clock changes.
 
 The shared asset tool versions the Fitness Summary and Personal Care routine model alongside the Fitness workspace. Run the asset sync and drift checks after changes to any of the three scripts.
+
+### Recreation surface consolidation
+
+The hub stylesheet is managed by the shared asset tool. Keep its position
+before recreation-theme.css. At 01d5fc0, 15 unconditional blocks repeated
+properties set later by the same selectors with the same priority. Removing
+them preserved the final values in a static comparison of 2,163 high-priority
+selector/property pairs. This comparison does not prove layout on its own.
+Check selected tabs, controls, game cards and XP bars through the Recreation
+browser and theme suites before release. Keep conditional and fullscreen rules
+separate from the general palette.
