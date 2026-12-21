@@ -34,13 +34,6 @@ body{
   font-size:18px;
   line-height:1.58;
 }
-html[data-app="psychology"],
-body[data-app="psychology"],
-body[data-app="psychology"] .bl-scroll{
-  background:var(--page-bg)!important;
-  background-size:100% 100%!important;
-  background-attachment:fixed!important;
-}
 body[data-app="psychology"] .hero,
 body[data-app="psychology"] .bl-homebar,
 body[data-app="psychology"] .bl-homebar::before,

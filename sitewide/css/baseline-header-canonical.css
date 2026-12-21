@@ -359,14 +359,7 @@ body{
 .bl-homebar-inner{
   width:min(var(--bl-maxw), calc(100% - clamp(8px,2.5vw,24px)))!important;
   max-width:100%!important;
-  display:flex!important;
-  align-items:center!important;
-  flex-wrap:nowrap!important;
   gap:clamp(6px,2vw,12px)!important;
-  overflow:hidden!important;
-}
-html.bl-pages-dd-ready .bl-homebar-inner{
-  flex-wrap:nowrap!important;
 }
 .bl-mini-btn{
   min-height:38px!important;
@@ -379,8 +372,6 @@ html.bl-pages-dd-ready .bl-homebar-inner{
   box-sizing:border-box!important;
 }
 .bl-homebar-right{
-  flex:0 0 auto!important;
-  min-width:max-content!important;
   gap:clamp(6px,1.8vw,10px)!important;
 }
 .bl-homebar-right .bl-mini-btn{
@@ -554,9 +545,6 @@ html.bl-pages-dd-ready .bl-homebar-inner{
   overflow:hidden!important;
   white-space:nowrap!important;
   text-overflow:clip!important;
-}
-.bl-homebar-right{
-  margin-left:auto!important;
 }
 @media (max-width:520px){
   .bl-pages-dd{

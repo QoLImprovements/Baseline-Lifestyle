@@ -15,6 +15,7 @@ export const managedAssets = Object.freeze([
   '/systems/baseline-natural-skincare/js/skincare-routine-model.js',
   '/sitewide/css/baseline-sitewide.css',
   '/sitewide/css/baseline-header-canonical.css',
+  '/sitewide/css/baseline-pattern.css',
   '/systems/baseline-psychology/css/baseline-psychology.css',
   '/systems/baseline-psychology/css/facs.css',
   '/sitewide/css/baseline-protected-access.css',
