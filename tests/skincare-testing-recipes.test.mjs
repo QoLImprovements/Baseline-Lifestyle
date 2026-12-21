@@ -1,3 +1,4 @@
+import catalogue from './support/catalogue-routes.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,9 +13,15 @@ const recipeCss = fs.readFileSync('sitewide/css/baseline-recipes.css', 'utf8');
 const profiles = fs.readFileSync('sitewide/js/baseline-ingredient-profiles.js', 'utf8');
 const htaccess = fs.readFileSync('.htaccess', 'utf8');
 const testServer = fs.readFileSync('tests/support/production-static-server.cjs', 'utf8');
-const lipBalmStart = html.indexOf('<!-- Recipe 12 -->');
-const lipBalmEnd = html.indexOf('<!-- INGREDIENT LIBRARY -->');
-const lipBalm = html.slice(lipBalmStart, lipBalmEnd);
+function recipeSection(slug) {
+  const start = html.indexOf('data-recipe-slug="' + slug + '"');
+  assert.notEqual(start, -1, slug);
+  const next = html.indexOf('data-recipe-slug="', start + 1);
+  const end = next === -1 ? html.indexOf('</section>', start) : next;
+  assert.ok(end > start, slug);
+  return html.slice(start, end);
+}
+const lipBalm = recipeSection('comfort-barrier-balm');
 
 const promoted = [
   ['r8', 'calming-shave-gel', 'Calming Shave Gel'],
@@ -96,9 +103,7 @@ test('new and altered Skincare recipes do not add one-off Recipe-tab intro notes
 });
 
 test('Oil Cleanser has no Vitamin E and authors Olive Oil as a zero-default conditional ingredient', () => {
-  const start = html.indexOf('data-recipe-slug="anhydrous-oil-cleanser"');
-  const end = html.indexOf('<!-- Recipe 3 -->', start);
-  const cleanser = html.slice(start, end);
+  const cleanser = recipeSection('anhydrous-oil-cleanser');
   assert.doesNotMatch(cleanser, /Vitamin E|ing-vitamin-e|Optional antioxidant/);
   assert.match(cleanser, /class="r2-olive-row" hidden aria-hidden="true"/);
   assert.match(cleanser, /class="amt r2-olive-amt"[^>]*>0 ml<\/span>/);
@@ -146,7 +151,7 @@ test('every Skincare Guidance tab has separate expanded Usage and Storage sectio
     start:match.index
   }));
 
-  assert.equal(recipes.length, 12);
+  assert.equal(recipes.length, catalogue.skincare.length);
 
   const withNotes = new Set(['protective-touch-balm','clarity-face-mask','tooth-polishing-powder','microcurrent-glide-gel','comfort-barrier-balm']);
   recipes.forEach((recipe, index) => {
@@ -191,7 +196,7 @@ test('every Skincare Guidance tab has separate expanded Usage and Storage sectio
 });
 
 test('Skincare Details is authored hidden before JavaScript and toggled by the shared recipe owner', () => {
-  assert.equal((html.match(/class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details"/g) || []).length, 12);
+  assert.equal((html.match(/class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details"/g) || []).length, catalogue.skincare.length);
   assert.match(shared, /const visible = next === 'show-all' \|\| group === next/);
   assert.match(shared, /el\.hidden = !visible/);
   assert.doesNotMatch(recipeUx, /detailsMarkup|createElement/);
@@ -230,9 +235,7 @@ test('Skincare slider settings use the protected server resource without browser
 });
 
 test('Anhydrous Oil Cleanser uses two continuous controls instead of duplicate variant tabs', () => {
-  const start = html.indexOf('data-recipe-slug="anhydrous-oil-cleanser"');
-  const end = html.indexOf('<!-- Recipe 3 -->', start);
-  const cleanser = html.slice(start, end);
+  const cleanser = recipeSection('anhydrous-oil-cleanser');
   assert.doesNotMatch(cleanser, /variant-switcher|variant-tab|variant-panel|data-recipe-variant-detail/);
   assert.match(cleanser, /id="r2CleansingPull"[^>]*max="18"[^>]*min="0"[^>]*value="10"/);
   assert.match(cleanser, /id="r2BarrierRichness"[^>]*max="30"[^>]*min="0"[^>]*value="0"/);
@@ -242,9 +245,7 @@ test('Anhydrous Oil Cleanser uses two continuous controls instead of duplicate v
 });
 
 test('Restorative Hydration Layer keeps its name and gains glycerin plus inulin controls', () => {
-  const start = html.indexOf('data-recipe-slug="restorative-hydration-layer"');
-  const end = html.indexOf('data-recipe-slug="clarity-face-mask"', start);
-  const hydration = html.slice(start, end);
+  const hydration = recipeSection('restorative-hydration-layer');
   assert.match(hydration, /<h3>Restorative Hydration Layer<\/h3>/);
   assert.match(hydration, /id="r7Glycerin"[^>]*max="30"[^>]*min="10"[^>]*value="20"/);
   assert.match(hydration, /id="r7Inulin"[^>]*max="5"[^>]*min="0"[^>]*value="0"/);
@@ -271,9 +272,7 @@ test('new skincare formulas are authored as normal canonical recipes', () => {
 });
 
 test('Anhydrous Massage Oil Blend is one olive-led recipe with no Avocado variant', () => {
-  const start = html.indexOf('data-recipe-slug="anhydrous-massage-oil-blend"');
-  const end = html.indexOf('data-recipe-slug="restorative-hydration-layer"', start);
-  const massage = html.slice(start, end);
+  const massage = recipeSection('anhydrous-massage-oil-blend');
   assert.doesNotMatch(massage, /Avocado Blend|r6Avocado|r6-avocado|fractionated coconut|watermelon seed/i);
   assert.doesNotMatch(massage, /aria-label="Massage oil variants"|class="variant-switcher"/);
   assert.match(massage, /Jojoba remains fixed at 15%|jojoba remains fixed at 15%/i);

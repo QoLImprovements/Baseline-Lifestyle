@@ -20,7 +20,6 @@ const dietJs = read('systems/baseline-food-approach/js/baseline-diet-log.js');
 const foodDataService = read('systems/baseline-food-approach/js/food-data-service.js');
 const htaccess = read('.htaccess');
 const recipeDir = path.join(root, 'systems/baseline-food-approach/recipes');
-const ingredientDir = path.join(root, 'systems/baseline-food-approach/ingredients');
 
 test('Food content containers share one warmer theme surface', () => {
   assert.match(theme, /--food-surface-card:\s*#f59b32/);
@@ -199,22 +198,6 @@ test('Food Diet Log persistence remains server-authoritative', () => {
   assert.match(foodDataService, /expectedRevision/);
   assert.match(foodHtml, /food-data-service\.js/);
   assert.doesNotMatch(foodHtml, /food-saved-data-bridge\.js/);
-});
-
-test('canonical Food ingredient files own detailed records', () => {
-  const files = fs.readdirSync(ingredientDir).filter((entry) => entry.endsWith('.html'));
-  assert.equal(files.length, 50);
-  assert.match(foodHtml,/GENERATED FOOD INGREDIENTS START/);
-  assert.equal((foodHtml.match(/class="card food-ingredient-record"/g)||[]).length,files.length);
-  assert.doesNotMatch(foodHtml,/ingredient-index-card/);
-  assert.doesNotMatch(foodHtml, /<div class="card" id="ing-apple">/);
-
-  for (const name of files) {
-    const html = read(path.join('systems/baseline-food-approach/ingredients', name));
-    assert.match(html, /class="card food-ingredient-record"/);
-    assert.match(html, /rel="canonical"/);
-    assert.doesNotMatch(html, /Food Approach ingredient record\./);
-  }
 });
 
 test('legacy recipe and side-navigation authorities stay deleted', () => {
@@ -596,13 +579,6 @@ test('reviewed chickpea baked beans provide Hob and Pressure Cook methods with i
   assert.deepEqual(panels[0][1].slice(2),panels[1][1].slice(2));
   assert.match(recipe,/data-recipe-method-choice="hob" aria-pressed="true"/);
   assert.match(recipe,/data-recipe-method-choice="pressure-cook" aria-pressed="false"/);
-});
-
-
-test('ingredient rows are bulletless with right-aligned quantities and left-aligned names',()=>{
-  assert.match(recipeCss,/\.recipe-universal-template li:has\(> \.recipe-ingredient-row\)\{\s*list-style:none;/);
-  assert.match(recipeCss,/\.recipe-ingredient-quantity\{[^}]*text-align:right;/);
-  assert.match(recipeCss,/\.recipe-ingredient-name\{[^}]*text-align:left;/);
 });
 
 

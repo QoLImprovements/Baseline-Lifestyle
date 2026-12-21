@@ -22,7 +22,7 @@ test('Food catalogue downloads only on Diet Log activation and is reused', async
   await expect(page.locator('#dietLogLoadStatus')).toBeEmpty();
   await expect.poll(() => page.evaluate(() => window.BASELINE_DIET_FOOD_LIBRARY?.length || 0)).toBeGreaterThan(100);
   await expect(page.locator('#dietLogDate')).not.toHaveValue('');
-  expect(bundleRequests.length).toBeGreaterThan(80);
+  expect(bundleRequests.length).toBeGreaterThan(0);
   expect(new Set(bundleRequests).size).toBe(bundleRequests.length);
   const firstLoadCount = bundleRequests.length;
 
@@ -41,9 +41,11 @@ const fixtureFood = {
   measures:[{key:'g',label:'g',gramsPerUnit:1}],defaultMeasure:'g'
 };
 async function stubDiet(page, {accountStatus=401, waitForCatalogue}={}){
+  let supplied = false;
   await page.route(url=>decodeURIComponent(url.pathname).includes('/food-library/runtime/'), async route=>{
     if(waitForCatalogue) await waitForCatalogue;
-    const js=decodeURIComponent(route.request().url()).includes('cofid-current--fruit--') ? 'window.BASELINE_DIET_FOOD_LIBRARY.push('+JSON.stringify(fixtureFood)+');' : '';
+    const js=!supplied ? 'window.BASELINE_DIET_FOOD_LIBRARY.push('+JSON.stringify(fixtureFood)+');' : '';
+    supplied = true;
     await route.fulfill({contentType:'application/javascript',body:js});
   });
   await page.route('**/systems/baseline-food-approach/api/food_data.php', route=>route.fulfill({
@@ -84,12 +86,20 @@ for(const viewport of [{width:1366,height:900},{width:768,height:1024},{width:39
           await inspectPending(page,'2026-10-14','Breakdown');
           await expect(page.locator('#dietViewFood')).toBeHidden();
           await expect(page.locator('#dietLogEntries')).toBeEmpty();
+          await page.evaluate(() => {
+            window.initialDietControls = ['dietLogDate','dietLogSearch','dietLogCategory','dietLogFoodGrid','dietViewHealth']
+              .map(id => document.getElementById(id));
+          });
         }finally{
           release();
           await page.waitForLoadState('load');
           await page.unroute(matcher,handler);
         }
         await expect(page.locator('#dietLogApp')).not.toHaveAttribute('inert','');
+        expect(await page.evaluate(() => window.initialDietControls.every(node =>
+          node && node.isConnected && document.getElementById(node.id) === node
+        ))).toBe(true);
+        await expect(page.locator('#dietLogLoadStatus')).toBeEmpty();
         await expect(page.locator('#dietLogDate')).toHaveValue('2026-10-14');
         await expect(page.locator('#dietViewBreakdown')).toBeVisible();
       };

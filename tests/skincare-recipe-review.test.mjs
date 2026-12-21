@@ -1,3 +1,4 @@
+import catalogue from './support/catalogue-routes.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -19,7 +20,7 @@ test('Nurturing Glow Butter has a single base formula and two selectable scent v
 });
 test('method instructions omit labelling and preserve precise approved wording',()=>{
   const methods=[...h.matchAll(/<ol\b[^>]*data-recipe-view-group="standard"[^>]*>([\s\S]*?)<\/ol>/g)];
-  assert.equal(methods.length,12);
+  assert.equal(methods.length, catalogue.skincare.length);
   for(const [,method] of methods) assert.doesNotMatch(method,/\blabel(?:led|ling)?\b/i);
   assert.match(recipe('skin-soft-massage-oil'),/apricot kernel oil \(if using\)/);
   assert.match(recipe('calming-shave-gel'),/Guar Gum<\/a> \(As Required\)/);

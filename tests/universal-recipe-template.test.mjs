@@ -1,3 +1,4 @@
+import catalogue from './support/catalogue-routes.cjs';
 import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -68,7 +69,7 @@ test('shared method-tag engine maps every ingredient source to one first-use met
 
 test('Skincare universal recipe chrome is authored once in canonical HTML', () => {
   const blocks=skincareRecipeBlocks();
-  assert.equal(blocks.length,12);
+  assert.equal(blocks.length, catalogue.skincare.length);
   for (const {id,html} of blocks) {
     assert.equal((html.match(/data-static-recipe-controls="1"/g)||[]).length,1,id+' static controls');
     assert.equal((html.match(/class="recipe-meta-row/g)||[]).length,1,id+' metadata row');
@@ -411,7 +412,7 @@ test('recipe back navigation is shared, in-shell and authored consistently', () 
   assert.match(shared, /closest\('\.back-btn'\)/);
   assert.match(shared, /e\.preventDefault\(\)[\s\S]*e\.stopPropagation\(\)[\s\S]*showAll\(\{ silentHistory:false \}\)/);
   assert.doesNotMatch(skincareHtml, /back-btn"\s+onclick="BASELINE_showAllRecipes\(\)"/);
-  assert.equal((skincareHtml.match(/<button class="back-btn" type="button">Back To Recipes<\/button>/g) || []).length, 12);
+  assert.equal((skincareHtml.match(/<button class="back-btn" type="button">Back To Recipes<\/button>/g) || []).length, catalogue.skincare.length);
   for (const {name,html} of foodRecipeBlocks()) {
     assert.match(html, /<a class="back-btn" href="\/baseline-food-approach\/recipes">Back To Recipes<\/a>/, name+' canonical back link');
   }

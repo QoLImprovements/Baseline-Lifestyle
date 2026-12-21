@@ -1,3 +1,4 @@
+const catalogue = require('./support/catalogue-routes.cjs');
 const {test,expect}=require('@playwright/test');
 
 // Hold all external application code and the account bootstrap until the
@@ -53,9 +54,17 @@ async function initialControls(page){
   }));
 }
 async function recipePaint(card){
-  const item=card.locator('.recipe-ingredient-row:visible').first();
-  await expect(item).toHaveCSS('display','grid');
-  await expect(item.locator('..')).toHaveCSS('list-style-type','none');
+  const rows = card.locator('.recipe-ingredient-row:visible');
+  await expect(rows.first()).toBeVisible();
+  const failures = await rows.evaluateAll(items => items.flatMap(row => {
+    const quantity = row.querySelector('.recipe-ingredient-quantity');
+    const name = row.querySelector('.recipe-ingredient-name');
+    const aligned = quantity && name && getComputedStyle(quantity).textAlign === 'right' &&
+      getComputedStyle(name).textAlign === 'left';
+    return aligned && getComputedStyle(row).display === 'grid' &&
+      getComputedStyle(row.parentElement).listStyleType === 'none' ? [] : [row.textContent.trim()];
+  }));
+  expect(failures, 'Ingredient rows must be bulletless with aligned quantities and names').toEqual([]);
   await expect(card.locator('ol.recipe-method-steps:visible').first()).toHaveCSS('list-style-type','none');
   return typography(card.locator('.recipe-title-row h3'));
 }
@@ -90,13 +99,16 @@ for(const viewport of [{width:1366,height:900},{width:768,height:1024},{width:39
         expect(await recipePaint(card)).toEqual(before);
       });
     }
-    for(const {url,count} of [{url:'/baseline-food-approach/recipes',count:15},{url:'/baseline-natural-skincare/recipes',count:12}]){
+    for(const {url,slugs} of [{url:'/baseline-food-approach/recipes',slugs:catalogue.food},{url:'/baseline-natural-skincare/recipes',slugs:catalogue.skincare}]){
       test('complete recipe overview is present before scripts and after refresh: '+url,async({page})=>{
         const overview=page.locator('#recipes-landing');
         const inspect=async()=>{
           await expect(overview).toBeVisible();
           await expectStaticPaint(page.locator('#recipes'));
-          await expect(overview.locator('a.recipe-open:visible')).toHaveCount(count);
+          const links = overview.locator('a.recipe-open:visible');
+          await expect(links).toHaveCount(slugs.length);
+          expect(await links.evaluateAll(nodes => nodes.map(link => link.pathname).sort()))
+            .toEqual(slugs.map(slug => url + '/' + slug));
           await expect(page.locator('#recipes .recipe-page:visible')).toHaveCount(0);
           await expect(page.locator('#system')).toBeHidden();
           return typography(overview.locator('a.recipe-open').first());
@@ -119,7 +131,7 @@ for(const viewport of [{width:1366,height:900},{width:768,height:1024},{width:39
       const inspect=async()=>{
         await expect(card).toBeVisible();
         await expectStaticPaint(page.locator('#ingredients'));
-        await expect(page.locator('#ingredients .food-ingredient-record')).toHaveCount(50);
+        await expect(page.locator('#ingredients .food-ingredient-record')).toHaveCount(catalogue.ingredients.length);
         await expect(page.locator('#ingredients .ingredient-index-card')).toHaveCount(0);
         await expect(card.locator('.ingredient-detail-section')).toHaveCount(4);
         return [await typography(card.locator('h3')),await initialControls(page)];
