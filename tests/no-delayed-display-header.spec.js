@@ -1,11 +1,8 @@
+const { blockExternalScripts } = require('./support/browser-fixtures.cjs');
 const { test, expect } = require('@playwright/test');
 
 test('primary header controls are visible before external JavaScript runs', async ({ page }) => {
-  await page.route('**/*', route => {
-    const pathname = new URL(route.request().url()).pathname;
-    if (/\.js$/i.test(pathname)) return route.abort();
-    return route.continue();
-  });
+  await blockExternalScripts(page);
 
   for (const pathname of [
     '/baseline-food-approach/system',

@@ -353,4 +353,15 @@ test("voice workout can be started from the Calisthenics Routine Plan disclosure
     .poll(() => page.evaluate(() => window.BASELINE_fitnessVoice.state()))
     .toBe("awaiting_result");
   await expect(page.locator("#voiceWorkoutPrompt")).toContainText("Success or Fail");
+
+  // End the actual active session instead of forcing a modal open in the DOM.
+  const dialogs = [];
+  page.on('dialog', async dialog => {
+    dialogs.push(dialog.type());
+    await dialog.dismiss();
+  });
+  await page.locator('#endVoiceWorkoutBtn').click();
+  await expect(page.locator('#voiceWorkoutModal')).toBeHidden();
+  expect(dialogs).toEqual([]);
+
 });

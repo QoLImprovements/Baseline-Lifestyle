@@ -1,8 +1,6 @@
 # Hostinger Business deployment and rollback runbook
 
-> Historical/general deployment reference. For the current Phase 5 Saved Data deployment sequence, use `PHASE_5_HOSTINGER_DEPLOYMENT_FIRST_HALF_20260918.md` first. The Phase 5 first half keeps `BASELINE_RESOURCE_AUTHORITY=sqlite` and stops before mirror mode.
-
-The finite post-deployment release gate, safe private-path restore drill, stable-tag rule and forward-only Git rollback procedure are recorded in [`STABILITY_AND_RELEASE_CHECKPOINT_20260802.md`](./STABILITY_AND_RELEASE_CHECKPOINT_20260802.md).
+> **Historical reference (2 August 2026).** This runbook records the pre-cutover configuration, checks and rollback plan. Do not execute its old Phase 5 or resource-authority steps as present-day deployment instructions. Follow [AGENTS.md](../../AGENTS.md) and the [developer handbook](../../docs/developer-handbook.md#5-development-verification-and-release) for current release ownership; use old cutover documents only as evidence for an explicitly authorised recovery or migration.
 
 ## Deployment boundary
 

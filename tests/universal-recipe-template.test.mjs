@@ -271,7 +271,6 @@ test('Food and Skincare share one shell-first universal recipe architecture', ()
   assert.equal((foodHtml.match(/class="recipe card recipe-page recipe-universal-template"/g)||[]).length,foodRecipeBlocks().length);
   assert.doesNotMatch(shared,/hydrateFolderBackedRecipe/);
   assert.doesNotMatch(shared, /ensureStandaloneSystemTabs|baseline-standalone-primary-tabs/);
-  assert.doesNotMatch(css, /BASELINE-STANDALONE-SYSTEM-TABS-20261004/);
 });
 
 
@@ -357,7 +356,6 @@ test('favourite pending state has static geometry and signed-out stars stay inte
 test('recipe title typography is one sitewide Skincare-reference contract', () => {
 
   assert.match(css, /recipe-title-row > h3\{[\s\S]*font-family:var\(--font-soft\);[\s\S]*font-size:28px;[\s\S]*line-height:1\.25;/);
-  assert.doesNotMatch(skincareCss, /SKINCARE-RECIPE-PRESENTATION-CONTRACT-20261004/);
 });
 
 

@@ -43,7 +43,13 @@ test('Meridian Grove temporary battle controls remain playable',async({page})=>{
     state.flags.introSeen=true;
     state.party[0].atb=100;
     state.battle.activeActorIndex=0;
-    if (!globalThis.BaselineGameStorage?.setTemporaryProfile?.('meridiangrove',state)) throw new Error('Temporary play unavailable');
+    // Seed the canonical in-memory Realm inventory, not a legacy profile that
+    // can be superseded by a reconnecting storage bootstrap.
+    const inventory=globalThis.BaselineRealmHost.getInventoryService();
+    const result=inventory.transact({mutate:save=>{save.realm.meridianGrove=state;}});
+    if (!result?.ok) throw new Error('Temporary Realm state unavailable');
+    if (globalThis.BaselineGameStorage.canSave()) throw new Error('Fixture must not be able to save');
+
   });
   await expect(page.locator('#realmBasecampScreen')).toBeVisible();
   await page.locator('#realmCampExplorationBtn').click();
@@ -51,5 +57,8 @@ test('Meridian Grove temporary battle controls remain playable',async({page})=>{
   for(const command of ['Attack','Ability','Magic','Item','Defend','Escape']){
     await expect(page.getByRole('button',{name:command,exact:true})).toBeVisible();
   }
-  await expect(page.getByRole('button',{name:'Attack',exact:true})).toBeEnabled();
+  const attack=page.getByRole('button',{name:'Attack',exact:true});
+  await expect(attack).toBeEnabled();
+  await attack.click();
+  await expect(page.locator('[data-battle-target]').first()).toBeVisible();
 });

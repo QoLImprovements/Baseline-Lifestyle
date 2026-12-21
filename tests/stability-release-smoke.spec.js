@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-const { fulfillJson } = require('./support/browser-fixtures.cjs');
+const { fulfillJson, blockExternalScripts } = require('./support/browser-fixtures.cjs');
 
 test('primary production routes load without runtime errors', async ({ page }) => {
   const pageErrors = [];
@@ -103,11 +103,7 @@ test('canonical clean route families can be requested directly for browser refre
 });
 
 test('clean routes paint the exact tab before external application JavaScript runs', async ({ page }) => {
-  await page.route('**/*', (route) => {
-    const pathname = new URL(route.request().url()).pathname;
-    if (/\.js$/i.test(pathname)) return route.abort();
-    return route.continue();
-  });
+  await blockExternalScripts(page);
 
   const routes = [
     ['/baseline-food-approach/ingredient-library', 'ingredients'],
@@ -137,11 +133,7 @@ test('clean routes paint the exact tab before external application JavaScript ru
 });
 
 test('Food Recipes clean route keeps only Recipes visible and preserves shared tab geometry', async ({ page }) => {
-  await page.route('**/*', (route) => {
-    const pathname = new URL(route.request().url()).pathname;
-    if (/\.js$/i.test(pathname)) return route.abort();
-    return route.continue();
-  });
+  await blockExternalScripts(page);
 
   const response = await page.goto('/baseline-food-approach/recipes', { waitUntil:'load' });
   expect(response).not.toBeNull();
@@ -196,11 +188,7 @@ test('Food recipe ingredient reveals its existing complete record without a frag
 });
 
 test('embedded Skincare recipe first paint is exact before external JavaScript runs', async ({ page }) => {
-  await page.route('**/*', (route) => {
-    const pathname = new URL(route.request().url()).pathname;
-    if (/\.js$/i.test(pathname)) return route.abort();
-    return route.continue();
-  });
+  await blockExternalScripts(page);
 
   const routes = [
     ['/baseline-natural-skincare/recipes/nurturing-glow-butter', 'r1', 'Nurturing Glow Butter'],
