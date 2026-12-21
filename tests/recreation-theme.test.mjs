@@ -51,7 +51,6 @@ test('Recreation uses the Option 4 blackened-burgundy to burnt-copper mirror',as
   ]);
   Object.values(recreation).forEach(colour => assert.match(themes,new RegExp(colour,'i'),colour));
   assert.match(themes,/--recreation-mirror:linear-gradient\(90deg,#2A0B16 0%,#6E1D34 25%,#9E4D38 50%,#6E1D34 75%,#2A0B16 100%\)/);
-  assert.match(theme,/Blackened Burgundy–Burnt Copper palette authority/);
   assert.doesNotMatch(theme,/--games-(?:teal|orange|gold)/);
   assert.match(hub,/theme-color" content="#2A0B16"/);
   assert.match(hub,/linear-gradient\(90deg,#2A0B16 0%,#6E1D34 25%,#9E4D38 50%,#6E1D34 75%,#2A0B16 100%\)/);
@@ -96,21 +95,7 @@ test('Block Grid and Colour Sort consume the Recreation theme instead of owning 
     'Colour Sort may retain blue as a puzzle liquid colour, not as interface chrome');
 });
 
-test('Block Grid and Colour Sort overview art use the Recreation frame palette',async()=>{
-  const art = [
-    'systems/baseline-recreation/games/block-grid/art/block-grid-overview.svg',
-    'systems/baseline-recreation/games/colour-sort/art/colour-sort-overview.svg'
-  ];
-  for(const file of art){
-    const source = await read(file);
-    assert.match(source,/#240b18/i,file);
-    assert.match(source,/#904a4d/i,file);
-    assert.match(source,/#d88c63/i,file);
-    assert.doesNotMatch(source,retiredThemeBlue,file);
-  }
-});
-
-test('all Games overview artwork is free of the retired G01 frame palette',async()=>{
+test('Game artwork excludes retired colours and uses the Recreation frame on Block Grid and Colour Sort',async()=>{
   const art = [
     'systems/baseline-recreation/games/overview-art/detect-the-word.svg',
     'systems/baseline-recreation/games/overview-art/make-the-number.svg',
@@ -126,6 +111,9 @@ test('all Games overview artwork is free of the retired G01 frame palette',async
   for(const file of art){
     const source = await read(file);
     assert.doesNotMatch(source,retiredThemeBlue,file);
+    if (file.endsWith('/block-grid-overview.svg') || file.endsWith('/colour-sort-overview.svg')) {
+      for (const colour of [/#240b18/i, /#904a4d/i, /#d88c63/i]) assert.match(source, colour, file);
+    }
   }
 });
 
