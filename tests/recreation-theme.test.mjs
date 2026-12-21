@@ -79,7 +79,7 @@ test('Recreation account UI has one burgundy/copper palette authority',async()=>
   assert.match(theme,/#bl-auth-flyout select/);
   assert.match(theme,/#bl-auth-flyout #bl-favorites-select \+ \.bl-select-btn/);
   assert.ok(hub.includes(versionedAssetUrl('/sitewide/css/baseline-sitewide.css')));
-  assert.match(hub,/recreation-theme\.css\?v=RECREATION_ACCOUNT_COHERENCE_20261024_1/);
+  assert.ok(hub.includes(versionedAssetUrl('/systems/baseline-recreation/css/recreation-theme.css')));
 });
 
 test('Block Grid and Colour Sort consume the Recreation theme instead of owning a blue shell',async()=>{
@@ -157,4 +157,16 @@ test('Recreation ships the current hub stylesheet ahead of the palette', async (
   assert.ok(position >= 0);
   assert.ok(position < html.indexOf('/'+files.theme+'?'));
   assert.equal(html.split('/'+files.hubCss+'?').length,2);
+});
+
+test('Recreation hub aliases do not compete with the palette or repeat across layout blocks', async()=>{
+  const [hub,theme]=await Promise.all([read(files.hubCss),read(files.theme)]);
+  const aliases=Array.from(hub.matchAll(/^body\[data-app="recreation"\]\{([^}]*)\}/gm),m=>m[1]);
+  const keys=css=>Array.from(css.matchAll(/(--[\w-]+)\s*:/g),m=>m[1]);
+  const palette=new Set(keys(theme.split('}')[0]));
+  const names=keys(aliases.join('\n'));
+  assert.ok(palette.has('--games-control'));
+  assert.ok(names.includes('--games-control-gradient'));
+  assert.equal(new Set(names).size,names.length);
+  assert.deepEqual(names.filter(k=>palette.has(k)),[]);
 });

@@ -293,21 +293,9 @@ hr.rule{border:none;border-top:1px solid rgba(79,25,125,0.16);margin:16px 0}
 
 /* BASELINE-NO-WHITE-SURFACE-V1: badminton surfaces are lilac, including form fields and generated rows */
 body[data-app="badminton"]{
-  --bl-badminton-card-bg:linear-gradient(180deg,#ead4fb 0%,#ddbef4 100%);
-  --bl-badminton-card-deep-bg:linear-gradient(180deg,#e4c8f7 0%,#d4acef 100%);
-  --bl-badminton-panel-bg:linear-gradient(180deg,#ecd8fb 0%,#dfc1f3 100%);
-  --bl-badminton-panel-soft-bg:linear-gradient(180deg,#f0ddfb 0%,#e5c9f5 100%);
-  --bl-badminton-input-bg:linear-gradient(180deg,#ead2fa 0%,#dfc0f2 100%);
   --bl-badminton-tab-bg:linear-gradient(180deg,rgba(222,190,244,0.72),rgba(207,163,235,0.62));
   --bl-badminton-tab-hover-bg:linear-gradient(180deg,rgba(232,207,249,0.84),rgba(215,178,241,0.74));
-  --bl-badminton-border:rgba(106,31,179,0.34);
-  --bl-badminton-border-soft:rgba(106,31,179,0.24);
   --bl-badminton-shadow:0 22px 48px -34px rgba(74,23,116,0.52);
-  --card-bg:var(--bl-badminton-card-bg);
-  --showall-bg:var(--bl-badminton-panel-soft-bg);
-  --filter-bg:var(--bl-badminton-panel-soft-bg);
-  --border:var(--bl-badminton-border);
-  --border-strong:var(--bl-badminton-border-soft);
   --shadow-soft:var(--bl-badminton-shadow);
 }
 body[data-app="badminton"] .card,
@@ -662,24 +650,6 @@ body[data-app="badminton"] #currentGamesGrid .hardship-field select[data-hardshi
 }
 
 
-/* BASELINE-BADMINTON-LILAC-SURFACE-LOCK-20260526massagefix */
-body[data-app="badminton"]{
-  --bl-badminton-card-bg:linear-gradient(180deg,#ead4fb 0%,#ddbef4 100%);
-  --bl-badminton-card-deep-bg:linear-gradient(180deg,#e4c8f7 0%,#d7b4ef 100%);
-  --bl-badminton-panel-bg:linear-gradient(180deg,#ecd8fb 0%,#dfc1f3 100%);
-  --bl-badminton-panel-soft-bg:linear-gradient(180deg,#f0ddfb 0%,#e5c9f5 100%);
-  --bl-badminton-input-bg:linear-gradient(180deg,#ead2fa 0%,#dfc0f2 100%);
-  --bl-badminton-tab-bg:linear-gradient(180deg,rgba(222,190,244,0.72),rgba(207,163,235,0.62));
-  --bl-badminton-tab-hover-bg:linear-gradient(180deg,rgba(232,207,249,0.84),rgba(215,178,241,0.74));
-  --bl-badminton-border:rgba(106,31,179,0.34);
-  --bl-badminton-border-soft:rgba(106,31,179,0.24);
-  --card-bg:var(--bl-badminton-card-bg);
-  --filter-bg:var(--bl-badminton-panel-bg);
-  --showall-bg:var(--bl-badminton-input-bg);
-  --border:var(--bl-badminton-border);
-  --border-2:var(--bl-badminton-border-soft);
-  --border-strong:var(--bl-badminton-border-soft);
-}
 body[data-app="badminton"] .card,
 body[data-app="badminton"] .card--system-hero,
 body[data-app="badminton"] #gamePlanSetupCard,

@@ -95,36 +95,6 @@ body{
   --homebar-right-width: 0px;
 }
 
-/* --------------------------
-   Top navigation (sitewide)
-   Visible links: Home + 3 systems
-   -------------------------- */
-.bl-topnav{
-  /* Keep site navigation visible immediately so the banner does not appear blank
-     while JS upgrades it into the Pages dropdown. */
-  display:flex;
-  align-items:center;
-  justify-content:flex-start;
-  gap: 10px;
-
-  flex: 1 1 100%;
-  min-width: 0;
-
-  flex-wrap: wrap;
-
-  order: 2;
-
-  padding: 2px;
-  max-width: 100%;
-  overflow-x: visible;
-  overflow-y: visible;
-  -webkit-overflow-scrolling: touch;
-
-  scrollbar-width: none; /* Firefox */
-}
-
-html.bl-pages-dd-ready .bl-topnav{ display:none !important; }
-
 /* Pages dropdown */
 .bl-pages-dd{
   position: relative;
@@ -190,39 +160,6 @@ html.bl-pages-dd-ready .bl-topnav{ display:none !important; }
   width: min(440px, calc(100vw - 24px));
 }
 .bl-flyout[hidden]{ display:none !important; }
-.bl-topnav::-webkit-scrollbar{ display:none; }
-
-.bl-topnav a{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap: 8px;
-
-  padding: 10px 12px;
-  border-radius: 14px;
-
-  border: 1px solid var(--showall-border, rgba(0,0,0,.18));
-  background: var(--showall-bg, rgba(255,255,255,.18));
-
-  font-family: var(--bl-font-sans);
-  font-weight: 900;
-  letter-spacing: .02em;
-  text-decoration:none;
-
-  color: var(--ink, #1b0b09);
-  white-space: nowrap;
-}
-
-.bl-topnav a:hover{
-  background: var(--accent-soft, rgba(0,0,0,.06));
-}
-
-.bl-topnav a[aria-current="page"]{
-  background: var(--accent-soft, rgba(0,0,0,.08));
-  border-color: var(--border-2, rgba(0,0,0,.22));
-  color: var(--ink, #111);
-}
-
 
 /* --------------------------
    Hero header (in-flow)
@@ -407,9 +344,6 @@ html.bl-pages-dd-ready .bl-topnav{ display:none !important; }
    Shared banner / flyout gradient visuals are owned by baseline-sitewide.css.
    Keep this file focused on banner, hero, and tab geometry.
    -------------------------------------------------------------------------- */
-html:not(.bl-pages-dd-ready) .bl-topnav{
-  display:flex !important;
-}
 /* 20260606_banner_game_tabs_authority
    Dominant banner/dropdown geometry:
    - one coherent homebar button height sitewide;
@@ -526,9 +460,6 @@ html.bl-pages-dd-ready .bl-homebar-inner{
   .bl-homebar-inner,
   .bl-pages-dd{
     overflow:visible!important;
-  }
-  .bl-homebar-right > .bl-mini-btn{
-    display:none!important;
   }
   #bl-mobile-actions-toggle{
     width:42px!important;
