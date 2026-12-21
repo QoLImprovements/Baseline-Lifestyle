@@ -154,7 +154,8 @@ test('Recreation hub aliases do not compete with the palette or repeat across la
   const palette=new Set(keys(theme.split('}')[0]));
   const names=keys(aliases.join('\n'));
   assert.ok(palette.has('--games-control'));
-  assert.ok(names.includes('--games-control-gradient'));
+  const shared = new Set(['--shadow','--shadow-soft','--showall-border']);
+  assert.deepEqual([...keys(hub),...keys(theme)].filter(key=>shared.has(key)),[]);
   assert.equal(new Set(names).size,names.length);
   assert.deepEqual(names.filter(k=>palette.has(k)),[]);
 });

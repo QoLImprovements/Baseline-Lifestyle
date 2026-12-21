@@ -126,19 +126,9 @@ body{background:var(--page-bg)}
 
 body[data-app="recreation"]{
   /* Hub aliases. Shared game colours are supplied by recreation-theme.css. */
-  --games-shadow:0 22px 48px -30px rgba(var(--recreation-shadow-rgb),.58);
-  --games-panel-2:var(--recreation-card);
   --games-play:linear-gradient(180deg,var(--recreation-copper) 0%,var(--recreation-rose) 100%);
   --games-surface-gradient:linear-gradient(180deg,var(--recreation-copper-light) 0%,var(--recreation-copper) 100%);
-  --games-control-gradient:var(--games-control);
-  --games-active-gradient:var(--games-control-active);
   --games-row-gradient:linear-gradient(90deg,var(--recreation-copper-light) 0%,var(--recreation-copper) 56%,var(--recreation-rose) 100%);
-  --games-input-gradient:linear-gradient(180deg,var(--recreation-copper-light) 0%,var(--recreation-copper) 100%);
-  --shadow:var(--games-shadow)!important;
-  --shadow-soft:var(--games-shadow)!important;
-  --hero-bg:var(--games-page-gradient)!important;
-  --showall-border:var(--games-border)!important;
-  --games-surface:var(--recreation-panel);
   --games-control-hover:linear-gradient(180deg,var(--recreation-copper-light) 0%,var(--recreation-rose) 100%);
 }
 
@@ -152,7 +142,7 @@ body[data-app="recreation"] .game-panel .card{
   background:var(--games-card)!important;
   border:1px solid var(--games-border-strong)!important;
   color:var(--games-ink)!important;
-  box-shadow:var(--games-shadow)!important;
+  box-shadow:var(--shadow)!important;
 }
 
 body[data-app="recreation"] h1,
@@ -527,7 +517,7 @@ body[data-app="recreation"] .game-play-root:fullscreen .mobile-game-keypad{displ
     justify-content:flex-end!important;
   }
   body[data-app="recreation"] .game-window-actions .action{min-width:min(46vw,180px)!important;flex:0 1 auto!important;}
-  .mobile-game-keypad{display:grid;gap:7px;margin-top:10px;padding:10px;border-radius:18px;border:1px solid var(--games-border);background:var(--games-play);box-shadow:var(--games-shadow);}
+  .mobile-game-keypad{display:grid;gap:7px;margin-top:10px;padding:10px;border-radius:18px;border:1px solid var(--games-border);background:var(--games-play);box-shadow:var(--shadow);}
   .mobile-word-keypad{grid-template-columns:repeat(7,minmax(0,1fr));}
   .mobile-make24-keypad{grid-template-columns:repeat(4,minmax(0,1fr));}
   .mobile-game-key{min-height:44px;border-radius:14px;font-weight:950;font-size:18px;touch-action:manipulation;}
@@ -647,7 +637,7 @@ body[data-app="recreation"] .number-chip{
 body[data-app="recreation"] .text-input,
 body[data-app="recreation"] input.text-input,
 body[data-app="recreation"] textarea.text-input{
-  background:var(--games-input-gradient)!important;
+  background:var(--games-surface-gradient)!important;
   color:var(--games-ink)!important;
   -webkit-text-fill-color:var(--games-ink)!important;
   border-color:var(--games-border-strong)!important;
@@ -711,7 +701,7 @@ body[data-app="recreation"] .word-feedback-dot--present{
 }
 body[data-app="recreation"] .letter-cell.absent,
 body[data-app="recreation"] .word-feedback-dot--absent{
-  background:var(--games-input-gradient)!important;
+  background:var(--games-surface-gradient)!important;
   border-color:var(--games-border)!important;
   color:var(--games-muted)!important;
   -webkit-text-fill-color:var(--games-muted)!important;
@@ -732,7 +722,7 @@ body[data-app="recreation"] .word-feedback-legend span{
   gap:6px!important;
   padding:6px 10px!important;
   border-radius:999px!important;
-  background:var(--games-control-gradient)!important;
+  background:var(--games-control)!important;
   border:1px solid var(--games-border)!important;
 }
 body[data-app="recreation"] .word-feedback-dot{
@@ -798,7 +788,7 @@ body[data-app="recreation"] .tabs{
 }
 body[data-app="recreation"] .game-row,
 body[data-app="recreation"] .game-summary-details summary{
-  background:var(--games-surface)!important;
+  background:var(--games-panel)!important;
   background-image:none!important;
   color:var(--games-ink)!important;
   -webkit-text-fill-color:var(--games-ink)!important;
@@ -848,7 +838,7 @@ body[data-app="recreation"] .board-grid[data-game-play-surface="pairs"].is-pairs
 body[data-app="recreation"] .trackcoin-scene,
 body[data-app="recreation"] .trackcoin-game-status,
 body[data-app="recreation"] .trackcoin-idle-cue{
-  background:var(--games-surface)!important;
+  background:var(--games-panel)!important;
   background-image:none!important;
   border-color:var(--games-border)!important;
 }
@@ -989,8 +979,8 @@ body[data-app="recreation"] .desktop-keypad-toggle[aria-pressed="true"]{
 body[data-app="recreation"] .text-input,
 body[data-app="recreation"] input.text-input,
 body[data-app="recreation"] textarea.text-input{
-  background:var(--games-input-gradient)!important;
-  background-image:var(--games-input-gradient)!important;
+  background:var(--games-surface-gradient)!important;
+  background-image:var(--games-surface-gradient)!important;
   border-color:var(--games-border-strong)!important;
   color:var(--games-ink)!important;
   -webkit-text-fill-color:var(--games-ink)!important;
@@ -1056,7 +1046,7 @@ body[data-app="recreation"] .mobile-game-keypad{
   border-radius:18px!important;
   border:1px solid var(--games-border)!important;
   background:var(--games-surface-gradient)!important;
-  box-shadow:var(--games-shadow)!important;
+  box-shadow:var(--shadow)!important;
 }
 body[data-app="recreation"] .game-play-root:fullscreen{
   width:100vw!important;
@@ -1153,7 +1143,7 @@ body[data-app="recreation"] .game-play-root.desktop-keypad-open:fullscreen .mobi
     border-radius:18px!important;
     border:1px solid var(--games-border)!important;
     background:var(--games-surface-gradient)!important;
-    box-shadow:var(--games-shadow)!important;
+    box-shadow:var(--shadow)!important;
   }
   body[data-app="recreation"] .game-play-root.desktop-keypad-open #wordBoard,
   body[data-app="recreation"] .game-play-root.desktop-keypad-open #make24Board{
@@ -1222,7 +1212,7 @@ body[data-app="recreation"] .mobile-game-keypad{
   border-radius:22px!important;
   border:1px solid var(--games-border-strong)!important;
   background:var(--games-surface-gradient)!important;
-  box-shadow:var(--games-shadow)!important;
+  box-shadow:var(--shadow)!important;
   align-content:stretch!important;
 }
 body[data-app="recreation"] .game-play-root.desktop-keypad-open .mobile-game-keypad,
@@ -2184,7 +2174,7 @@ body[data-app="recreation"] .game-info-toggle{
   font-size:22px!important;
   font-weight:950!important;
   line-height:1!important;
-  background:var(--games-control-gradient)!important;
+  background:var(--games-control)!important;
   color:var(--games-ink)!important;
   -webkit-text-fill-color:var(--games-ink)!important;
   border:1px solid var(--games-border)!important;
@@ -2273,7 +2263,7 @@ body[data-app="recreation"] .games-modal__close{
   height:42px!important;
   border-radius:999px!important;
   border:1px solid var(--games-border)!important;
-  background:var(--games-control-gradient)!important;
+  background:var(--games-control)!important;
   color:var(--games-ink)!important;
   font-size:26px!important;
   line-height:1!important;

@@ -246,9 +246,10 @@ Check short windows as well as narrow screens without starting playback.
 ### Theme aliases and control spacing
 
 Keep the Recreation hub before recreation-theme.css and the non-Realm
-refinements. All three use managed cache keys. The shared theme supplies Recreation text, border and
-background defaults. The palette maps the same colours to game variables.
-The hub retains its distinct shadows, Show All border and structural gradients. The non-Realm sheet owns toggle row
+refinements. All three use managed cache keys. The shared theme owns Recreation text,
+backgrounds, standard and soft shadows and the Show All border. The palette
+maps colours to game variables. The hub supplies structural gradients.
+The non-Realm sheet owns toggle row
 padding. The Badminton app-scoped palette supplies the lilac surfaces
 for both html and body. Preserve its tab and shadow variables on body.
 
