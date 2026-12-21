@@ -47,10 +47,14 @@ test('Recreation registry exposes canonical identities with legacy compatibility
   assert.equal(registry.resolve('colour-sort').profileApp, 'coloursort');
   assert.equal(registry.resolve('block-grid').group, 'core');
   assert.equal(registry.resolve('colour-sort').group, 'core');
-  assert.equal(registry.resolve('path-recall').profileApp, 'pathrecall');
-  assert.equal(registry.resolve('combat-sequence').profileApp, 'combatsequence');
-  assert.equal(registry.resolve('path-recall').runtimeOwner, 'module');
-  assert.equal(registry.resolve('combat-sequence').runtimeOwner, 'module');
+  for (const [slug, app] of [['path-recall','pathrecall'], ['combat-sequence','combatsequence']]) {
+    const game = registry.resolve(slug);
+    assert.equal(game.id, slug);
+    assert.equal(game.route, slug);
+    assert.equal(game.profileApp, app);
+    assert.equal(game.core, true);
+    assert.equal(game.runtimeOwner, 'module');
+  }
 
   const core = registry.coreGames();
   assert.deepEqual(

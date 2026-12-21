@@ -149,11 +149,19 @@ test('Both sequence games use the canonical bottom dock: plus over A, Settings o
   for(const slug of ['path-recall','combat-sequence']){
     await page.locator('[data-open-game-extension="'+slug+'"]:visible').first().click();
     const panel=page.locator('#'+(slug==='path-recall'?'pathRecall':'combatSequence')+'Panel');
-    const dock=panel.locator('.sequence-game-actions.recreation-unified-controls');
-    await expect(dock.locator('.games-settings-trigger')).toHaveCount(1);
-    await expect(dock.locator('.games-music-quick-toggle')).toHaveCount(1);
-    await expect(dock.locator('.start-new-game-toggle')).toHaveCount(1);
-    await expect(dock.locator('.auto-next-toggle')).toHaveCount(1);
+    const dock=panel.locator('.sequence-game-actions.game-window-actions.game-common-actions.recreation-unified-controls');
+    for (const [control,row,column] of [
+      ['start-new-game-toggle','1','1'], ['auto-next-toggle','2','1'],
+      ['games-settings-trigger','1','4'], ['games-music-quick-toggle','2','3'],
+      ['game-fullscreen-toggle','2','4']
+    ]) {
+      const button=dock.locator(':scope > .'+control);
+      await expect(button).toHaveCount(1);
+      await expect(button).toBeVisible();
+      await expect(button).toHaveCSS('grid-row-start',row);
+      await expect(button).toHaveCSS('grid-column-start',column);
+    }
+    await expect(panel.locator('[data-sequence-board] ~ .game-specific-actions.sequence-specific-actions ~ .sequence-game-actions')).toHaveCount(1);
     const positions=await panel.evaluate(el=>{
       const rect=selector=>el.querySelector(selector).getBoundingClientRect();
       return {
