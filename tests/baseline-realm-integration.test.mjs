@@ -14,14 +14,9 @@ import { RealmSaveAdapter, realmSaveKeys } from '../systems/baseline-recreation/
 import { RealmStateService } from '../systems/baseline-recreation/games/baseline-realm/shared/js/realm-state-service.js';
 import { RealmWorkshopService } from '../systems/baseline-recreation/games/baseline-realm/workshop/js/workshop-service.js';
 
-const lazyScenesSource = fs.readFileSync(
-  new URL('../systems/baseline-recreation/games/baseline-realm/shared/js/realm-lazy-scenes.js', import.meta.url),
-  'utf8'
-);
-const inputBindingsSource = fs.readFileSync(
-  new URL('../systems/baseline-recreation/games/baseline-realm/shared/js/realm-input-bindings.js', import.meta.url),
-  'utf8'
-);
+import { bindRealmInputs } from '../systems/baseline-recreation/games/baseline-realm/shared/js/realm-input-bindings.js';
+import { createRealmLazySceneManager } from '../systems/baseline-recreation/games/baseline-realm/shared/js/realm-lazy-scenes.js';
+
 const realmEntrySource = fs.readFileSync(
   new URL('../systems/baseline-recreation/games/baseline-realm/shared/js/realm-entry.js', import.meta.url),
   'utf8'
@@ -55,23 +50,101 @@ function createHarness() {
   return { getState: () => state, inventoryService, workshopService, stateService };
 }
 
-test('external games own their keyboard and controller input without standard Realm shortcut collisions', () => {
-  assert.match(inputBindingsSource,/data-baseline-realm-external-scene/);
-  assert.match(inputBindingsSource,/\['calorie-escape','tactical-operations'\]\.includes\(sceneRouter\.getCurrentSceneId\(\)\)/);
-  assert.match(inputBindingsSource,/const persistentActive = \(\) => active\(\) && !externalSceneActive\(\)/);
-  assert.match(inputBindingsSource,/const standardActive = \(\) => persistentActive\(\) && !jrpgActive\(\)/);
-  assert.match(inputBindingsSource,/bindKeyboard\('realm-primary',[\s\S]*when: standardActive/);
-  assert.match(inputBindingsSource,/const standardOnly = \(handler\)/);
-  assert.match(inputBindingsSource,/realm:input:realm-primary', standardOnly/);
-  assert.match(inputBindingsSource,/runtime\.getView\(\) === 'basecamp'/);
+function withDocument(t, document) {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, 'document', previous);
+    else delete globalThis.document;
+  });
+  globalThis.document = document;
+}
+
+test('Realm shortcuts respect the active scene for keyboard and controller input', t => {
+  const keyboard = new Map(), pointer = new Map(), listeners = new Map();
+  const visits = [];
+  let active = true, marker = '', scene = 'ninja-training', view = 'training', strikes = 0;
+  withDocument(t, {
+    documentElement: { getAttribute: key => key === 'data-baseline-realm-external-scene' && marker },
+    getElementById: id => ({classList:{contains: name =>
+      (id === 'ninjaPanel' && name === 'is-active' && active) ||
+      (id === 'realmSceneFrame' && name === 'is-exploration-jrpg' && view === 'exploration')}})
+  });
+  const dispose = bindRealmInputs({
+    runtime: { getView: () => view, strike: () => strikes++ },
+    inputManager: {
+      bindKeyboard: (action, keys, options) => keyboard.set(action, options),
+      bindPointer: (action, selector) => pointer.set(action, selector)
+    },
+    sceneRouter: { getCurrentSceneId: () => scene, has: () => true, navigate: async id => visits.push(id) },
+    eventBus: { on(name, handler) { listeners.set(name, handler); return () => listeners.delete(name); } }
+  });
+  assert.equal(pointer.get('realm-view'), 'button[data-realm-view]');
+  assert.equal(pointer.get('ninja-strike'), '#ninjaManualStrikeBtn');
+  function checkPrimary(enabled) {
+    assert.equal(keyboard.get('realm-primary').when(), enabled);
+    const before = strikes;
+    listeners.get('realm:input:realm-primary')({});
+    assert.equal(strikes, before + Number(enabled));
+  }
+  checkPrimary(true);
+  for (scene of ['calorie-escape','tactical-operations']) checkPrimary(false);
+  scene = 'ninja-training';
+  marker = 'calorie-escape';
+  checkPrimary(false);
+  marker = '';
+  active = false;
+  checkPrimary(false);
+  active = true;
+  checkPrimary(true);
+  const explore = listeners.get('realm:input:realm-exploration');
+  explore({});
+  view = 'exploration';
+  checkPrimary(false);
+  explore({});
+  assert.deepEqual(visits, []);
+  view = 'basecamp';
+  explore({});
+  assert.deepEqual(visits, ['exploration']);
+  dispose();
+  assert.equal(listeners.size, 0);
 });
 
-test('external Realm scenes do not impersonate Basecamp and standard scenes restore the persistent shell', () => {
-  assert.doesNotMatch(lazyScenesSource,/getRuntime\(\)\?\.setView\?\.\('basecamp'\)/);
-  assert.match(lazyScenesSource,/function restorePersistentSceneView\(\)/);
-  assert.doesNotMatch(lazyScenesSource,/setHidden\('#ninjaScene, \.realm-command-banner, \.realm-action-dock',false\)/);
+test('external scenes leave persistent surfaces hidden until the destination takes over', t => {
+  const attributes = new Map();
+  const surfaces = new Map(['#ninjaScene', '.realm-command-banner', '.realm-action-dock'].map(selector =>
+    [selector, { setAttribute(name, value) { this[name] = value; } }]));
+  withDocument(t, {
+    getElementById: () => null,
+    documentElement: {
+      setAttribute: (key, value) => attributes.set(key, value),
+      removeAttribute: key => attributes.delete(key)
+    },
+    querySelectorAll: selector => selector.split(',').map(key => surfaces.get(key.trim())).filter(Boolean)
+  });
+  const externalSceneIds = ['calorie-escape', 'tactical-operations'];
+  const manager = createRealmLazySceneManager({
+    externalSceneIds,
+    getRuntime: () => ({ setView: () => assert.fail('The scene manager must not choose the destination') })
+  });
+  const marker = 'data-baseline-realm-external-scene';
+  for (const id of externalSceneIds) {
+    for (const restore of [manager.restoreExternalSceneView, manager.restorePersistentSceneView]) {
+      for (const surface of surfaces.values()) {
+        surface.hidden = false;
+        surface['aria-hidden'] = 'false';
+      }
+      manager.prepareExternalSceneView(id);
+      assert.equal(attributes.get(marker), id);
+      for (const surface of surfaces.values()) assert.equal(surface.hidden, true);
+      restore(id);
+      assert.equal(attributes.has(marker), false);
+      for (const surface of surfaces.values()) {
+        assert.equal(surface.hidden, true);
+        assert.equal(surface['aria-hidden'], 'true');
+      }
+    }
+  }
   assert.match(realmEntrySource,/restorePersistentSceneView\(\);\s*runtime\?\.setView\?\.\(view\)/);
-  assert.match(lazyScenesSource,/destination scene's runtime\.setView\(\) is the sole persistent visibility owner/);
 });
 
 test('Realm v3 shares wallet, all inventory buckets, roster and party data', () => {
@@ -198,13 +271,6 @@ test('legacy Ninja profile is normalised before the combat runtime is created', 
   assert.ok(runtimeIndex > normaliseIndex, 'profile normalisation must happen before Ninja runtime creation');
 });
 
-
-test('Realm scene-frame route state cannot steal Ninja strike clicks',()=>{
-  // The frame itself has data-realm-view. Only a button can issue navigation.
-  assert.ok(inputBindingsSource.includes("inputManager.bindPointer('realm-view', 'button[data-realm-view]'"));
-  assert.ok(!inputBindingsSource.includes("inputManager.bindPointer('realm-view', '[data-realm-view]'"));
-  assert.ok(inputBindingsSource.includes("inputManager.bindPointer('ninja-strike', '#ninjaManualStrikeBtn'"));
-});
 
 test('Realm loader and page share a single entry module URL',()=>{
   const html=fs.readFileSync(new URL('../systems/baseline-recreation/baseline-recreation.html',import.meta.url),'utf8');
