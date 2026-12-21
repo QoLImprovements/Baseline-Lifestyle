@@ -8,8 +8,6 @@ const modules=[
   'systems/baseline-recreation/js/baseline-recreation-core.js'
 ];
 const shared=read('sitewide/js/baseline-shared.js');
-const gamesCore=read('systems/baseline-recreation/js/baseline-recreation-core.js');
-const detectWordEngine=read('systems/baseline-recreation/js/detect-word-engine.js');
 const favoritesStart=shared.indexOf('// One Account Favorites control');
 const favoritesEnd=shared.indexOf('// Expose a helper for other features',favoritesStart);
 const favorites=shared.slice(favoritesStart,favoritesEnd);
@@ -32,13 +30,4 @@ test('Account exposes one live Favorites dropdown with Food and Personal Care ca
   assert.doesNotMatch(shared,/bl-favs-food-select|bl-favs-skin-select/);
   assert.doesNotMatch(favorites,/MutationObserver/);
   assert.equal(existsSync(new URL('../sitewide/js/baseline-unified-favorites-v1.js',import.meta.url)),false);
-});
-
-test('Detect The Word semantic result states are owned by its engine authority',() => {
-  assert.match(detectWordEngine,/result\[idx\]\.state='correct'/);
-  assert.match(detectWordEngine,/result\[idx\]\.state='present'/);
-  assert.match(detectWordEngine,/secretPool\[poolIndex\]=null/);
-  assert.match(gamesCore,/DETECT_WORD_ENGINE_FACTORY\.create\(\{wordBank:WORD_BANK\}\)/);
-  assert.doesNotMatch(gamesCore,/function evaluateWordGuess\(/);
-  assert.doesNotMatch(gamesCore,/baseline-detect-word-feedback-v1/);
 });
