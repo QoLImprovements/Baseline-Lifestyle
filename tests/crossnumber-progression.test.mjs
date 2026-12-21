@@ -127,7 +127,6 @@ test('Cross Number keeps desktop equation cells legible and both play panes reac
   assert.match(crossnumber,/refs\.board\.style\.setProperty\('--crossnumber-cell-size',cell\+'px'\)/);
   assert.match(crossnumber,/fullscreenchange[\s\S]*?resetCrossNumberFit\(\)[\s\S]*?requestAnimationFrame\(fitCrossNumberBoard\)/);
   assert.match(crossnumber,/visualViewport\?\.addEventListener\?\.\('resize'[\s\S]*?requestAnimationFrame\(fitCrossNumberBoard\)/);
-  assert.match(css,/Cross Number desktop reachability/);
   assert.match(css,/#crossnumberGamePanel \.crossnumber-board-scroll\{[\s\S]*?overflow:auto/);
   assert.match(css,/#crossnumberGamePanel \.crossnumber-bank\{[\s\S]*?overflow-x:hidden;[\s\S]*?overflow-y:auto/);
   assert.match(css,/#crossnumberGamePanel:fullscreen \.crossnumber-board-scroll\{\s*overflow:auto!important/);

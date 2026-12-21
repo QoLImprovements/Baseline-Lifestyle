@@ -83,8 +83,20 @@ The browser is a working copy, not authenticated truth. No localStorage/sessionS
 
 1. Clone repository and branch from fresh main; read local rules. Inspect existing tests and baseline before changing code.
 2. Use `npm ci` (Node 24). Run `node tests/support/production-static-server.cjs` at loopback port 4173; it serves static content and named API stubs, not PHP or real auth. A test fixture can verify routing, layout and client behaviour, but is not a production server.
-3. Run `npm run assets:check`, `npm test` (all Node tests, including nested Ninja Training), and `npm run audit:authority:strict`. The targeted `test:stability-contracts` script is useful before a full run but repeats Node cases already in the complete suite. Where old source-string tests fail, investigate the real intended requirement, reproduce and replace a stale expectation with a behaviour test; don't suppress it.
-4. Run affected scripts from `package.json` (games, Realm, Fitness, Badminton, etc.). For real backend contracts use PHP CLI, PDO SQLite and isolated temporary fixtures: `npm run test:saved-data-php`. Run `npm run test:games-php-e2e` for authenticated synthetic game saves and server restart. Use `npm run test:browser` for local Playwright specs; it does not select live production specs. Use individual filenames or named scripts for focused checks. Production browser checks run separately in the release workflow. CI requires PHP; local Node tests that need PHP explicitly skip when it is absent. Record unavailable tools separately from test failures.
+3. During development, use individual files or focused scripts from `package.json`. For example, `npm run test:stability-contracts` overlaps asset and Node checks. Follow [the regression test rules](../AGENTS.md#regression-tests) when expectations conflict.
+4. For complete local validation run each group once from the repository root. Install Chromium with `npx playwright install chromium` if needed.
+
+   | Command | Coverage |
+   | --- | --- |
+   | `npm run assets:check` | Generated content and managed asset references |
+   | `npm test` | All Node tests, including nested Ninja Training |
+   | `npm run audit:authority:strict` | Shared ownership checks |
+   | `npm run test:saved-data-php` | Isolated PHP contracts with PDO SQLite |
+   | `npm run test:games-php-e2e` | Synthetic authenticated saves and server restart |
+   | `npm run test:browser` | Local Playwright specs |
+
+   Live browser checks run separately in the release workflow. CI requires PHP. Record missing prerequisites and skips explicitly. Report executed cases per runner separately from file counts. Do not add focused reruns, retries or static declarations to the totals.
+
 5. Test desktop/tablet/mobile, clean-route refresh with external runtime paused, Back/Forward, account state, error handling, and shared component coherence. Recreation: test fullscreen enter/exit, game selection, control input, progression and save/readback. Food: test Home/System/Recipes do not request Diet Log bundles, Diet Log activation and errors, date/feature first paint and history, overlapping save acknowledgements, account changes, recipe methods/refresh. All routed system sections must be opaque and stationary on initial paint; sample computed styles, not visibility alone.
 6. Inspect `git diff --check`, branch diff and CI. A proposed change needs actual tests and an appropriate PR; don't merge if important failures are unexplained. Existing production workflows run after changes to main, but a successful Git merge alone is not deployment evidence.
 7. Hostinger production deploys public code from the repository's main branch per historical release evidence. Verify this remains true in the hosting account; note the actual deployed revision, route status, exact assets and browser checks. Verify account save/readback only with an authorised test account and keep saves private.

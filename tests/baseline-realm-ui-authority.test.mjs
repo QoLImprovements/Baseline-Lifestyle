@@ -28,7 +28,6 @@ test('canonical mobile layout loads last and is the sole mobile viewport geometr
   const ninjaIndex=html.indexOf('ninja-training.css?v=');
   const mobileIndex=html.indexOf('realm-mobile.css?v=');
   assert.ok(shellIndex>=0&&basecampIndex>shellIndex&&ninjaIndex>basecampIndex&&mobileIndex>ninjaIndex);
-  assert.match(mobileCss,/only file allowed to own Realm mobile viewport geometry/);
   assert.match(mobileCss,/html\[data-baseline-realm-mobile-active="true"\]/);
   assert.doesNotMatch(mobileCss,/^\s*html,\s*$/m);
   assert.match(mobileCss,/grid-template-columns:minmax\(0,1fr\) auto minmax\(0,1fr\)!important/);
@@ -53,7 +52,6 @@ test('persistent Realm HUD contains only persistent utilities',()=>{
   assert.doesNotMatch(nav,/realmBasecampBtn|realmMenuBtn/);
   assert.match(html,/class="realm-home-action"[^>]*id="realmBasecampBtn"[^>]* hidden aria-hidden="true"/);
   assert.match(html,/class="realm-context-action"[^>]*id="realmMenuBtn"/);
-  assert.match(shellCss,/Navigation and management actions are contextual, not persistent HUD controls/);
 });
 
 test('runtime UI does not inject a competing stylesheet',()=>{
@@ -110,7 +108,6 @@ test('one runtime authority controls persistent internal Realm surfaces',()=>{
 });
 
 test('persistent HUD is one full-width visual banner',()=>{
-  assert.match(shellCss,/Shared Realm HUD: one continuous full-width banner/);
   assert.match(shellCss,/\.realm-command-banner\{[\s\S]*?background:var\(--realm-parchment-face\)!important/);
   assert.match(shellCss,/grid-template-columns:minmax\(0,1fr\) auto minmax\(0,1fr\)!important/);
 });

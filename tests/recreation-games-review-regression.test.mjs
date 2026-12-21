@@ -59,7 +59,6 @@ test('Recreation idle start states stay centred and cannot inherit active game c
   assert.match(core,/make24Board\.innerHTML = '<div class="empty-box"/);
   assert.match(core,/trackCoinBoard\.innerHTML = '<div class="empty-box trackcoin-idle-card"/);
   assert.match(core,/ruleShiftBoard\.innerHTML = '<div class="empty-box ruleshift-idle-card"/);
-  assert.match(nonRealmCss,/Recreation idle\/start alignment authority/);
   assert.match(nonRealmCss,/#blockGridPanel #blockGridGameCard > \.block-grid-empty[\s\S]*?#colourSortPanel #colourSortGameCard > \.colour-sort-empty/);
   assert.match(nonRealmCss,/> :is\(\.block-grid-empty,\.colour-sort-empty\)\{[\s\S]*?grid-column:1\/-1!important[\s\S]*?grid-row:1\/-1!important[\s\S]*?justify-self:stretch!important[\s\S]*?align-self:stretch!important/);
   assert.match(nonRealmCss,/\.game-window-actions\.game-common-actions\{[\s\S]*?justify-self:center!important[\s\S]*?justify-content:center!important/);
@@ -426,7 +425,6 @@ test('reported Recreation interaction repairs remain wired',()=>{
 
   assert.match(crossnumber,/function resetCrossNumberFit\(\)/);
   assert.match(crossnumber,/rawMaxR>Math\.max\(1,rawMaxC\)\*1\.35/);
-  assert.match(crossnumberCss,/Cross Number coherence repair/);
 });
 
 test('extension-game routes clear stale core selection without surrendering extension panel ownership',()=>{
@@ -538,8 +536,6 @@ test('Cross Number avoids recent layouts, fits the whole board, and keeps all co
   assert.match(crossnumber,/visualViewport\?\.addEventListener\?\.\('resize'/);
   assert.match(crossnumber,/const visibleSpace=Math\.max\(240,viewportHeight-playTop-footerHeight-28\)/);
   assert.match(crossnumber,/panel\.style\.setProperty\('--crossnumber-play-height'/);
-  assert.match(crossnumberCss,/Cross Number desktop reachability/);
-  assert.equal((crossnumberCss.match(/Cross Number desktop reachability/g)||[]).length,1);
   assert.match(crossnumberCss,/#crossnumberGamePanel:fullscreen\{[\s\S]*?height:100dvh!important[\s\S]*?overflow:hidden!important/);
   assert.match(crossnumberCss,/--crossnumber-fs-side:clamp\(230px,20vw,330px\)[\s\S]*?grid-template-columns:minmax\(0,4fr\) var\(--crossnumber-fs-side\)!important/);
   assert.match(crossnumberCss,/#crossnumberGamePanel:fullscreen > \.crossnumber-round-status\{[\s\S]*?display:block!important/);
@@ -547,7 +543,7 @@ test('Cross Number avoids recent layouts, fits the whole board, and keeps all co
   assert.match(crossnumber,/id:'masterwork'[\s\S]*?nodes:17[\s\S]*?fixed:1/);
   assert.match(crossnumberCss,/#crossnumberGamePanel:fullscreen \.crossnumber-bank\{[\s\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
   assert.match(crossnumber,/const mobile=window\.matchMedia\?\.\('\(max-width:820px\), \(hover:none\) and \(pointer:coarse\)'\)\.matches[\s\S]*?if\(mobile\)[\s\S]*?refs\.board\.style\.removeProperty\(prop\)/);
-  assert.match(crossnumberCss,/mobile Cross Number fit authority[\s\S]*?#crossnumberGamePanel:fullscreen \.crossnumber-play-layout\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/);
+  assert.match(crossnumberCss,/#crossnumberGamePanel:fullscreen \.crossnumber-play-layout\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/);
   assert.match(crossnumberCss,/grid-template-columns:repeat\(var\(--crossnumber-cols,13\),minmax\(0,1fr\)\)!important/);
   assert.match(crossnumberCss,/\.crossnumber-board-scroll,[\s\S]*?overflow:hidden!important/);
   assert.doesNotMatch(crossnumberCss,/grid-template-columns:repeat\(var\(--crossnumber-cols,13\),(?:32|34)px\)!important/);
@@ -556,7 +552,6 @@ test('Cross Number avoids recent layouts, fits the whole board, and keeps all co
   assert.match(crossnumber,/function finishTouchDrag\(event,cancelled\)[\s\S]*?placeTile\(dropCell\.dataset\.node,state\.tileId\)/);
   assert.match(crossnumber,/refs\.bank\.addEventListener\('pointerup'[\s\S]*?finishTouchDrag\(event,false\)/);
   assert.match(crossnumber,/touchDragScrollStep[\s\S]*?scroller\.scrollTop\+=touchDragScrollVelocity/);
-  assert.match(crossnumberCss,/One coherent pointer-drag path/);
   assert.match(crossnumberCss,/\.crossnumber-touch-drag-ghost\{[\s\S]*?position:fixed!important[\s\S]*?z-index:2147483000!important/);
   assert.match(crossnumberCss,/\.crossnumber-number-tile\{[\s\S]*?touch-action:none!important/);
   assert.match(html,/crossnumber\.css\?v=[^"\x27\s&]+/);
@@ -645,7 +640,6 @@ test('mobile Recreation uses a game-first single-column authority in windowed an
 
   assert.match(colourCss,/FINAL COLOUR SORT MOBILE AUTHORITY/);
   assert.match(colourCss,/> \.colour-sort-board\{[\s\S]*?order:3!important/);
-  assert.match(crossnumberCss,/FINAL CROSS NUMBER MOBILE AUTHORITY/);
   assert.match(crossnumberCss,/> \.crossnumber-play-layout\{[\s\S]*?order:2!important/);
 });
 

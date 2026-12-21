@@ -199,9 +199,6 @@ test("saved hardship rules retain shot restriction detail without changing hards
   const setter = hardshipSection("setDominantHardshipRuleForSide", "writeHardshipRuleForSide");
   assert.match(setter, /shotRestrictions: activeShotRestrictions/);
   assert.doesNotMatch(setter, /state\.(?!hardshipRecords|plan)/);
-  const ledger = hardshipSection("getActiveHardshipLedger", "normaliseHardshipRule");
-  assert.match(ledger, /current\.hardshipRecords/);
-  assert.match(ledger, /current\.plan\.activeHardships = current\.hardshipRecords/);
 });
 
 

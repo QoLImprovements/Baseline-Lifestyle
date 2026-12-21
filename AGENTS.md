@@ -12,7 +12,6 @@ Read this file, the relevant sections of the [developer handbook](docs/developer
 - Never truncate files or replace working code with placeholders such as `// ... existing code`, `/* rest of styles */`, or unfinished implementation TODOs. Leave complete, functional code; prefer targeted edits that preserve unrelated working logic.
 - Do not inspect or rewrite heavy binary media assets unless explicitly instructed.
 - Before deleting or consolidating code, verify static and dynamic consumers, generated outputs, public contracts and relevant tests. Remove superseded implementations rather than masking them; preserve required compatibility and security boundaries.
-- Treat tests as enforcement of current intended behaviour, not independent architectural authorities. Investigate obsolete, duplicate, conflicting or implementation-specific assertions against the documented contract; consolidate or retire them only with evidence that meaningful coverage is preserved. Never weaken security, data integrity or regression protection merely to reduce test counts or obtain passing checks.
 - The repository is the portable source of truth. Decisions, new conventions, contracts, test instructions and unresolved work belong in Git, not only in a conversation.
 - Keep website code inside the existing owners: `sitewide/` for genuinely shared behaviour and styling, `systems/<system>/` for section-specific implementation, `index.html` for Home. Do not recreate root-level css/js/api/game shadow trees.
 - Preserve clean public routes, stable content/game IDs, aliases, history and exact subview restoration. Physical paths are implementation details. Root `/` is the canonical Home URL.
@@ -24,10 +23,15 @@ Read this file, the relevant sections of the [developer handbook](docs/developer
 - Food and Personal Care share recipe presentation but have distinct content owners. Food recipes and ingredient details are standalone authored source records; the checked static projection in the Food parent is generated (never hand-edit its marked regions). Personal Care recipe bodies are authored in the canonical parent document. Use bullet lists and bold method-step headings; alternative appliances should be separate selectable methods, preserve selection on refresh. Hob first where appropriate. Do not add garlic or black pepper to Peter's authored recipes. Do not remove factual catalogue records merely because they contain these terms.
 - Keep protected pages protected on the server, not just hidden in browser markup. No real private values in Git, docs, tests, output or logs.
 
+## Regression tests
+
+- Test the current documented behaviour. Prefer observable outcomes. Use source checks for contracts such as file ownership, forbidden dependencies and generated boundaries. Avoid requiring comment wording, private helper names or historical version strings unless they are part of a current contract.
+- Investigate conflicts against the owning rules and reproduce the failure. Before merging or removing duplicate cases, compare their inputs, environments and assertions. Identify where each distinct regression is still covered in the pull request. Never weaken security, data integrity or regression protection to reduce counts or obtain passing checks.
+
 ## Before merging
 
 1. Inspect current `main`, existing implementation and local rules. Use a branch, not an unrelated replacement.
-2. Establish and record the baseline. Make a small coherent change. Update tests for the intended behaviour, not merely to silence a failing assertion. Do not revive deleted code solely to satisfy a stale source-string test.
+2. Establish and record the baseline. Make a small coherent change. Do not revive deleted code solely to satisfy a stale source-string test.
 3. Regenerate affected authored projections and managed asset references with `npm run assets:sync`. Follow the handbook’s validation commands; use focused checks while developing, then run each applicable complete suite once. Do not duplicate the same test invocation in a release gate. Verify no new unexplained failures; missing prerequisites are not passes.
 4. Review the whole diff, including content and public route changes. Test affected pages at desktop, tablet/mobile and after refresh, Back/Forward and account save/readback where applicable.
 5. Update the authoritative contract and its tests together. Record validation, unresolved limitations and revision-specific evidence in the relevant audit or pull request, not as new permanent rules in the handbook.

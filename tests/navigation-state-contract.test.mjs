@@ -109,7 +109,6 @@ test('sitewide cross-page navigation is native and has no duplicate custom redir
   assert.doesNotMatch(shared,/function navigateSiteHref\(/);
   assert.doesNotMatch(shared,/function resolvedSiteHref\(/);
   assert.doesNotMatch(shared,/function siteTargetFile\(/);
-  assert.match(shared,/Let the browser perform normal cross-page navigation/);
 });
 
 test('server routes directly refresh canonical nested paths',()=>{
