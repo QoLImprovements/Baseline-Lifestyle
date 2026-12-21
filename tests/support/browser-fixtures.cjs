@@ -39,11 +39,15 @@ async function openFitnessPlanCard(page, view) {
 // the shared static server and preserve current revision/acknowledgement rules.
 async function installFocusedGameProfiles(page) {
   const profiles = {};
-  const revisions = {};
   await page.route(url => url.pathname === '/api/me.php', route => fulfillJson(route, {
     ok:true, authed:true, name:'Focused Test', email:'focused@example.test',
     user:{ name:'Focused Test', email:'focused@example.test' }
   }));
+  return installGameStorage(page, profiles);
+}
+
+async function installGameStorage(page, profiles) {
+  const revisions = Object.fromEntries(Object.keys(profiles).map(app => [app, 1]));
   await page.route(url => url.pathname === '/systems/baseline-recreation/api/games_data.php', async route => {
     const request = route.request();
     const url = new URL(request.url());
@@ -74,4 +78,22 @@ function waitForGameSave(page, app, selectedGame) {
   });
 }
 
-module.exports = { fulfillJson, blockExternalScripts, chooseExercise, openFitnessPlanCard, installFocusedGameProfiles, waitForGameSave };
+async function expectCardGeometry(card) {
+  const positions=await card.evaluate(el=>{
+    const [left,right]=el.querySelectorAll('.system-pictogram');
+    const title=el.querySelector('h2').getBoundingClientRect();
+    const desc=el.querySelector('p').getBoundingClientRect();
+    const shell=el.querySelector('.card-shell').getBoundingClientRect();
+    const l=left.getBoundingClientRect(),r=right.getBoundingClientRect();
+    return {
+      symmetrical:Math.abs((l.left-shell.left)-(shell.right-r.right))<=1,
+      titleCentred:Math.abs((title.left+title.right)/2-(shell.left+shell.right)/2)<=1,
+      descriptionCentred:Math.abs((desc.left+desc.right)/2-(shell.left+shell.right)/2)<=1,
+      stacked:title.bottom<=desc.top+1,
+      reflected:getComputedStyle(right.querySelector('svg')).transform==='matrix(-1, 0, 0, 1, 0, 0)'
+    };
+  });
+  expect(positions).toEqual({symmetrical:true,titleCentred:true,descriptionCentred:true,stacked:true,reflected:true});
+}
+
+module.exports = { expectCardGeometry, fulfillJson, blockExternalScripts, chooseExercise, openFitnessPlanCard, installFocusedGameProfiles, installGameStorage, waitForGameSave };

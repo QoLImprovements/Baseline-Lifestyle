@@ -1,3 +1,4 @@
+const { expectCardGeometry } = require('./support/browser-fixtures.cjs');
 const fs = require('node:fs');
 const { test, expect } = require('@playwright/test');
 
@@ -55,21 +56,7 @@ test('live Hostinger homepage renders six mirrored pictogram pairs with correct 
       expect(actual.stroke, viewport.name+' '+system+' SVG').toBe(colour);
       expect(actual.width).toBeGreaterThan(20);
       expect(actual.height).toBeGreaterThan(20);
-      const positions=await card.evaluate(el=>{
-        const [left,right]=el.querySelectorAll('.system-pictogram');
-        const title=el.querySelector('h2').getBoundingClientRect();
-        const desc=el.querySelector('p').getBoundingClientRect();
-        const shell=el.querySelector('.card-shell').getBoundingClientRect();
-        const l=left.getBoundingClientRect(),r=right.getBoundingClientRect();
-        return {
-          symmetrical:Math.abs((l.left-shell.left)-(shell.right-r.right))<=1,
-          titleCentred:Math.abs((title.left+title.right)/2-(shell.left+shell.right)/2)<=1,
-          descriptionCentred:Math.abs((desc.left+desc.right)/2-(shell.left+shell.right)/2)<=1,
-          stacked:title.bottom<=desc.top+1,
-          reflected:getComputedStyle(right.querySelector('svg')).transform==='matrix(-1, 0, 0, 1, 0, 0)'
-        };
-      });
-      expect(positions).toEqual({symmetrical:true,titleCentred:true,descriptionCentred:true,stacked:true,reflected:true});
+      await expectCardGeometry(card);
     }
     if (viewport.width <= 900) {
       const heights = await page.locator('.system-lane > .card').evaluateAll(cards =>

@@ -1,3 +1,4 @@
+const { installGameStorage } = require('./support/browser-fixtures.cjs');
 const { test, expect } = require('@playwright/test');
 
 const PATH = '/systems/baseline-recreation/baseline-recreation.html';
@@ -18,26 +19,7 @@ function profileFor(app) {
 
 async function mockProfiles(page) {
   const profiles = { ninja:profileFor('ninja') };
-  const revisions = { ninja:1 };
-  await page.route('**/systems/baseline-recreation/api/games_data.php**', async route => {
-    const request = route.request();
-    const url = new URL(request.url());
-    if(request.method() === 'GET'){
-      if(url.searchParams.has('bootstrap')){
-        await route.fulfill({ status:200, contentType:'application/json', body:JSON.stringify({ ok:true, authed:true, accountId:7, profiles, revisions }) });
-        return;
-      }
-      const app=url.searchParams.get('app')||'';
-      await route.fulfill({ status:200, contentType:'application/json', body:JSON.stringify({ ok:true, app, found:Boolean(profiles[app]), profile:profiles[app]||{}, revision:revisions[app]||0 }) });
-      return;
-    }
-    let body={};
-    try{ body=request.postDataJSON(); }catch(_){}
-    const app=String(body.app||'');
-    if(app && body.profile) profiles[app]=body.profile;
-    if(app) revisions[app]=(revisions[app]||0)+1;
-    await route.fulfill({ status:200, contentType:'application/json', body:JSON.stringify({ ok:true, app, profile:profiles[app]||body.profile||{}, revision:revisions[app]||0 }) });
-  });
+  await installGameStorage(page, profiles);
 
 }
 
@@ -186,9 +168,7 @@ test('fullscreen landscape fills the viewport when the CI browser grants fullscr
   const supported = await page.evaluate(() => document.fullscreenEnabled);
   test.skip(!supported, 'The CI browser does not expose the Fullscreen API.');
   await page.locator('#realmFullscreenBtn').click();
-  await page.waitForTimeout(500);
-  const entered = await page.evaluate(() => document.fullscreenElement && document.fullscreenElement.id === 'realmSceneFrame');
-  test.skip(!entered, 'The CI browser declined fullscreen despite a user-gesture click.');
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement?.id)).toBe('realmSceneFrame');
   const box = await page.locator('#realmSceneFrame').boundingBox();
   expect(box).not.toBeNull();
   expect(Math.abs(box.width - 1280)).toBeLessThan(2);

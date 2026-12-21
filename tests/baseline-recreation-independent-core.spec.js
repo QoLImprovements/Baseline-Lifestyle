@@ -1,7 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
 const PATH='/baseline-recreation/system';
-const CACHE_COOKIE='baseline_recreation_epoch=20261022_2';
 
 async function stubProfiles(page) {
   await page.route('**/systems/baseline-recreation/api/games_profile.php**', async (route) => {
@@ -92,13 +91,14 @@ test('a missing core does not install a competing fallback game runtime',async({
   expect(await page.evaluate(()=>Boolean(globalThis.BaselineRealmHost?.__gamesHubGuard))).toBe(false);
 });
 
-test('production cache headers revalidate scripts',async({request})=>{
+test('Recreation fixture upgrades the cache once and revalidates scripts',async({request})=>{
   const firstPage=await request.get(PATH,{headers:{cookie:''}});
   expect(firstPage.ok()).toBeTruthy();
   expect(firstPage.headers()['cache-control']).toContain('no-store');
   expect(firstPage.headers()['clear-site-data']).toBe('"cache"');
-  expect(firstPage.headers()['set-cookie']).toContain(CACHE_COOKIE);
-  const upgradedPage=await request.get(PATH,{headers:{cookie:CACHE_COOKIE}});
+  const cookie = firstPage.headers()['set-cookie'].split(';')[0];
+  expect(cookie).toMatch(/^baseline_recreation_epoch=[\w.-]+$/);
+  const upgradedPage=await request.get(PATH,{headers:{cookie}});
   expect(upgradedPage.ok()).toBeTruthy();
   expect(upgradedPage.headers()['clear-site-data']).toBeUndefined();
   const script=await request.get('/systems/baseline-recreation/js/baseline-recreation.js?v=canonical');

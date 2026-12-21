@@ -12,20 +12,20 @@ const crossCss = at('systems/baseline-recreation/puzzles/crossnumber/css/crossnu
 const crossJs = at('systems/baseline-recreation/puzzles/crossnumber/js/crossnumber.js');
 const html = at('systems/baseline-recreation/baseline-recreation.html');
 
-test('restore only the effective late-October gentle tracks alongside all ten November compositions', () => {
+test('Recreation preserves the newest unique themes and the last effective low-fatigue music without reviving rejected originals',()=>{
+  const ids=['pairs','detectword','make24','trackcoin','ruleshift','block-grid','colour-sort','jigsaw','crossnumber','ninja'];
   const modernMatch=music.match(/var TRACKS = (\{[\s\S]*?\});\s+var RECENT_TRACKS/);
   const recoveredMatch=music.match(/var RECENT_TRACKS = (\{[^\n]*\});/);
-  assert.ok(modernMatch&&recoveredMatch,'Both generations of recent songs should coexist');
+  assert.ok(modernMatch&&recoveredMatch,'Both recent song generations must be present');
   const modern=JSON.parse(modernMatch[1]),recovered=JSON.parse(recoveredMatch[1]);
-  const ids=['pairs','detectword','make24','trackcoin','ruleshift','block-grid','colour-sort','jigsaw','crossnumber','ninja'];
   assert.deepEqual(Object.keys(modern),ids);
   assert.deepEqual(Object.keys(recovered),ids.filter(id=>id!=='ninja'));
-  assert.equal(new Set(Object.values(modern).map(score=>JSON.stringify(score))).size,10);
-  assert.equal(new Set(Object.values(recovered).map(score=>JSON.stringify(score))).size,9);
-  ids.forEach(id=>{
-    assert.equal(modern[id].phrases.length,4,id+' should retain its own new song');
-    if(id!=='ninja')assert.equal(recovered[id].sections.length,5,id+' should use the final October theme, not the older seven-section one');
-  });
+  for(const id of ids){
+    assert.equal(modern[id].phrases.length,4,'Keep the individually authored 3 November song for '+id);
+    if(id==='ninja')continue;
+    assert.equal(recovered[id].bars,40,'Keep the active late October song for '+id);
+    assert.equal(recovered[id].sections.length,5,'Never return to the earlier seven-section rejected composition for '+id);
+  }
   // Previous final October versions included repeated transposed themes.
   // The real playback motifs must now be different even with keys normalized.
   const distinctMatch=music.match(/var DISTINCT_RECOVERED_MELODIES = (\{[^\n]*\});/);
@@ -39,10 +39,17 @@ test('restore only the effective late-October gentle tracks alongside all ten No
     }).join('/')
   );
   assert.equal(new Set(contours).size,9,'Restored songs must differ in melody, not merely tempo, key or bass');
+  const identifiers=ids.flatMap(id=>id==='ninja'?[id+'-nov03-unique']:[id+'-oct24-recovered',id+'-nov03-unique']);
+  assert.equal(new Set(identifiers).size,19,'Every song is assigned once and to its own game');
+  assert.equal(new Set(ids.map(id=>JSON.stringify(modern[id]))).size,10,'November songs may not be tempo-only clones');
+  assert.equal(new Set(Object.values(recovered).map(score=>JSON.stringify(score))).size,9,'Recovered songs are independently authored');
+  assert.match(music,/var MIX_VERSION = 8/);
   assert.match(music,/function scheduleRecovered\(/);
   assert.match(music,/function scheduleModern\(/);
   assert.match(music,/activeSongIndex=\(activeSongIndex\+1\)%songs\.length/);
   assert.match(music,/function catchUpTo\(/);
+  assert.match(music,/function advanceSong\(/);
+  assert.match(music,/node\._baselineEnvelope/);
   assert.doesNotMatch(music,/var ARRANGEMENTS =/);
 });
 

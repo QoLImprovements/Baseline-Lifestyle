@@ -334,7 +334,7 @@ for (const routeCase of topLevelHistoryCases) {
   });
 }
 
-test('Fitness top-level tabs remain canonical from nested My Routine and survive refresh Back and Forward', async ({ page }) => {
+async function installGuestFitness(page) {
   await page.route('**/systems/baseline-fitness/api/**', (route) => fulfillJson(route, { ok:true, hasRoutine:false, profiles:[], achievements:[] }));
   await page.route('**/sitewide/api/**', async (route) => {
     const pathname = new URL(route.request().url()).pathname;
@@ -342,6 +342,10 @@ test('Fitness top-level tabs remain canonical from nested My Routine and survive
     if (pathname.endsWith('/auth_providers.php')) return fulfillJson(route, { ok:true, providers:{ password:true, google:false } });
     return fulfillJson(route, { ok:true });
   });
+}
+
+test('Fitness top-level tabs remain canonical from nested My Routine and survive refresh Back and Forward', async ({ page }) => {
+  await installGuestFitness(page);
 
   await page.goto('/baseline-fitness/my-routine/log', { waitUntil:'domcontentloaded' });
   await page.waitForFunction(() => Boolean(globalThis.BASELINE_FITNESS_DEBUG));
@@ -375,13 +379,7 @@ test('Fitness top-level tabs remain canonical from nested My Routine and survive
 });
 
 test('Fitness My Body exact subview survives refresh Back and Forward', async ({ page }) => {
-  await page.route('**/systems/baseline-fitness/api/**', (route) => fulfillJson(route, { ok:true, hasRoutine:false, profiles:[], achievements:[] }));
-  await page.route('**/sitewide/api/**', async (route) => {
-    const pathname = new URL(route.request().url()).pathname;
-    if (pathname.endsWith('/me.php')) return fulfillJson(route, { ok:true, authed:false });
-    if (pathname.endsWith('/auth_providers.php')) return fulfillJson(route, { ok:true, providers:{ password:true, google:false } });
-    return fulfillJson(route, { ok:true });
-  });
+  await installGuestFitness(page);
 
   await page.goto('/baseline-fitness/my-body', { waitUntil:'domcontentloaded' });
   await page.locator('[data-body-view="profile"]').click();
@@ -416,13 +414,7 @@ test('Fitness My Body exact subview survives refresh Back and Forward', async ({
 });
 
 test('Fitness Routine Log refresh stays on Routine Log after navigating from Plan', async ({ page }) => {
-  await page.route('**/systems/baseline-fitness/api/**', (route) => fulfillJson(route, { ok:true, hasRoutine:false, profiles:[], achievements:[] }));
-  await page.route('**/sitewide/api/**', async (route) => {
-    const pathname = new URL(route.request().url()).pathname;
-    if (pathname.endsWith('/me.php')) return fulfillJson(route, { ok:true, authed:false });
-    if (pathname.endsWith('/auth_providers.php')) return fulfillJson(route, { ok:true, providers:{ password:true, google:false } });
-    return fulfillJson(route, { ok:true });
-  });
+  await installGuestFitness(page);
 
   await page.goto('/baseline-fitness/my-routine/plan', { waitUntil:'domcontentloaded' });
   await page.waitForFunction(() => Boolean(globalThis.BASELINE_fitnessRoutineStructure));

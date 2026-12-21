@@ -93,15 +93,14 @@ test('Detect the Word and Make The Number keep coherent input behavior and activ
   assert.match(core,/Object\.prototype\.hasOwnProperty\.call\(temporary,'activeRound'\)/);
   assert.match(core,/profiles\[app\]\.activeRound=temporary\.activeRound/);
   assert.match(nonRealmCss,/#detectwordPanel \.letter-cell\.absent[\s\S]*?linear-gradient\(180deg,#401522 0%,#250b14 100%\)/);
-  assert.match(nonRealmCss,/Detect The Word fullscreen refinement/);
   assert.match(nonRealmCss,/#wordGameCard:fullscreen #wordBoard[\s\S]*?linear-gradient\(160deg,rgba\(var\(--recreation-rose-rgb\),\.24\)/);
   assert.match(nonRealmCss,/#wordGameCard:fullscreen \.word-entry-stack\{[\s\S]*?margin-top:10px!important/);
-  assert.match(nonRealmCss,/coherent two-sided Recreation control dock[\s\S]*?grid-template-columns:42px 42px minmax\(16px,1fr\) 42px 42px!important[\s\S]*?grid-template-rows:42px 42px!important/);
-  assert.match(nonRealmCss,/Exact root-level authority: older fullscreen\/windowed rules[\s\S]*?#trackCoinGamePanel[\s\S]*?game-window-actions\.game-common-actions[\s\S]*?display:grid!important/);
+  assert.match(nonRealmCss,/grid-template-columns:42px 42px minmax\(16px,1fr\) 42px 42px!important[\s\S]*?grid-template-rows:42px 42px!important/);
+  assert.match(nonRealmCss,/#trackCoinGamePanel[\s\S]*?game-window-actions\.game-common-actions[\s\S]*?display:grid!important/);
   assert.match(nonRealmCss,/> \.start-new-game-toggle\{[\s\S]*?grid-column:1!important[\s\S]*?grid-row:1 \/ 3!important/);
   assert.match(nonRealmCss,/> \.auto-next-toggle\{[\s\S]*?grid-column:2!important[\s\S]*?grid-row:1 \/ 3!important/);
   assert.match(nonRealmCss,/> \.games-settings-trigger\{[\s\S]*?grid-column:4 \/ 6!important[\s\S]*?grid-row:1!important[\s\S]*?justify-self:center!important/);
-  assert.match(nonRealmCss,/Exact child-position authority[\s\S]*?game-window-actions\.game-common-actions > \.games-settings-trigger[\s\S]*?grid-column:4 \/ 6!important[\s\S]*?grid-row:1!important/);
+  assert.match(nonRealmCss,/game-window-actions\.game-common-actions > \.games-settings-trigger[\s\S]*?grid-column:4 \/ 6!important[\s\S]*?grid-row:1!important/);
   assert.match(nonRealmCss,/> \.games-music-quick-toggle\{[\s\S]*?grid-column:4!important[\s\S]*?grid-row:2!important/);
   assert.match(nonRealmCss,/> \.game-fullscreen-toggle\{[\s\S]*?grid-column:5!important[\s\S]*?grid-row:2!important/);
   assert.match(html,/game-specific-actions" aria-label="Detect The Word game controls"[\s\S]*?data-desktop-keypad-toggle="detectword"[\s\S]*?game-window-actions game-common-actions/);
@@ -163,7 +162,8 @@ test('Rule Shift uses a true oval and unmistakably separated categorical colours
   assert.match(nonRealmCss,/ruleshift-colour--white \.ruleshift-shape\{[\s\S]*?background:#f4f7fa!important/i);
   assert.equal((nonRealmCss.match(/ruleshift-colour--red \.ruleshift-shape\{/gi)||[]).length,1);
   assert.equal((nonRealmCss.match(/ruleshift-colour--white \.ruleshift-shape\{background:#f4f7fa!important\}/gi)||[]).length,1);
-  assert.match(nonRealmCss,/Rule Shift: crisp geometry[\s\S]*?box-shadow:none!important[\s\S]*?transform:none!important/);
+  assert.match(nonRealmCss, /#ruleshiftPanel \.ruleshift-shape\s*\{[^}]*box-shadow:\s*none!important/);
+  assert.match(nonRealmCss, /#ruleshiftPanel :is\(\.ruleshift-size--small,\.ruleshift-size--large\) \.ruleshift-shape\s*\{[^}]*transform:\s*none!important/);
   assert.match(nonRealmCss,/ruleshift-shape--oval,[\s\S]*?ruleshift-shape--circle\{[\s\S]*?clip-path:none!important/);
 });
 
@@ -299,7 +299,6 @@ test('all standard games use a single five-control dock and separate Round secti
   assert.match(core,/\['round','Round','crossnumberRoundPanel'\]/);
   assert.match(music,/Each game's individual actions belong to its own toolbar/);
   assert.doesNotMatch(music,/host\.appendChild\(control\)/);
-  assert.match(nonRealmCss,/SINGLE RECREATION DOCK AUTHORITY/);
   assert.match(nonRealmCss,/grid-template-columns:var\(--bl-icon-size,44px\) minmax\(0,1fr\) var\(--bl-icon-size,44px\) var\(--bl-icon-size,44px\)!important/);
   assert.match(nonRealmCss,/justify-self:end!important;[\s\S]*?grid-column:4!important/);
 });
@@ -314,7 +313,6 @@ test('fullscreen right rail mirrors each game windowed tabs and defaults to Game
   assert.match(core,/cloneFullscreenPanelHtml/);
   assert.match(core,/window\.BaselineFullscreenTabs=Object\.freeze/);
   assert.doesNotMatch(core,/data-round-status-tab|roundStatusTabState|resetRoundStatusTab|ROUND_STATUS_TAB_SOURCES/);
-  assert.match(nonRealmCss,/fullscreen window-tab authority/);
   assert.match(nonRealmCss,/\.game-fullscreen-window-tabbar/);
   assert.match(nonRealmCss,/grid-template-columns:repeat\(var\(--fullscreen-tab-count,4\),minmax\(0,1fr\)\)/);
   assert.match(nonRealmCss,/#wordGameCard[\s\S]*?:fullscreen > \.game-fullscreen-window-tabs > \.game-fullscreen-window-tabbar/);
@@ -331,7 +329,7 @@ test('fullscreen right rail mirrors each game windowed tabs and defaults to Game
 });
 
 test('fullscreen controls preserve the two-sided shared dock and local keypad geometry',()=>{
-  assert.match(nonRealmCss,/Fullscreen uses the same positions[\s\S]*?grid-template-columns:44px 44px minmax\(16px,1fr\) 44px 44px!important[\s\S]*?grid-template-rows:44px 44px!important/);
+  assert.match(nonRealmCss,/grid-template-columns:44px 44px minmax\(16px,1fr\) 44px 44px!important[\s\S]*?grid-template-rows:44px 44px!important/);
   assert.match(nonRealmCss,/:fullscreen \.game-specific-actions > \.action\{[\s\S]*?flex:0 0 44px!important[\s\S]*?width:44px!important[\s\S]*?height:44px!important/);
   assert.match(nonRealmCss,/:fullscreen > \.game-play-window > \.game-specific-actions\{[\s\S]*?grid-column:1!important[\s\S]*?grid-row:6!important[\s\S]*?justify-self:end!important/);
   assert.match(nonRealmCss,/:fullscreen > \.game-play-window > \.game-specific-actions > \.action\{[\s\S]*?flex:0 0 44px!important[\s\S]*?width:44px!important[\s\S]*?height:44px!important/);
@@ -357,51 +355,12 @@ test('fullscreen layouts use bounded side panels except the deliberately indepen
   const colourCss=read('systems/baseline-recreation/games/colour-sort/css/colour-sort.css');
   assert.match(colourCss,/--colour-fs-side:clamp\(230px,20vw,330px\)/);
 });
-test('Recreation preserves the newest unique themes and the last effective low-fatigue music without reviving rejected originals',()=>{
-  const ids=['pairs','detectword','make24','trackcoin','ruleshift','block-grid','colour-sort','jigsaw','crossnumber','ninja'];
-  const modernMatch=music.match(/var TRACKS = (\{[\s\S]*?\});\s+var RECENT_TRACKS/);
-  const recoveredMatch=music.match(/var RECENT_TRACKS = (\{[^\n]*\});/);
-  assert.ok(modernMatch&&recoveredMatch,'Both recent song generations must be present');
-  const modern=JSON.parse(modernMatch[1]),recovered=JSON.parse(recoveredMatch[1]);
-  assert.deepEqual(Object.keys(modern),ids);
-  assert.deepEqual(Object.keys(recovered),ids.filter(id=>id!=='ninja'));
-  for(const id of ids){
-    assert.equal(modern[id].phrases.length,4,'Keep the individually authored 3 November song for '+id);
-    if(id==='ninja')continue;
-    assert.equal(recovered[id].bars,40,'Keep the active late October song for '+id);
-    assert.equal(recovered[id].sections.length,5,'Never return to the earlier seven-section rejected composition for '+id);
-  }
-  // Previous final October versions included repeated transposed themes.
-  // The real playback motifs must now be different even with keys normalized.
-  const distinctMatch=music.match(/var DISTINCT_RECOVERED_MELODIES = (\{[^\n]*\});/);
-  assert.ok(distinctMatch,'Distinct written melody lines required for formerly cloned songs');
-  const distinctive=JSON.parse(distinctMatch[1]);
-  assert.deepEqual(Object.keys(distinctive).sort(),['detectword','crossnumber','ruleshift','block-grid','colour-sort'].sort());
-  const contours=Object.entries(recovered).map(([game,score])=>
-    score.sections.map((section,index)=>{
-      const motif=distinctive[game]?.[index]||section.motif;
-      return motif.map(note=>note-motif[0]).join(',');
-    }).join('/')
-  );
-  assert.equal(new Set(contours).size,9,'Restored songs must differ in melody, not merely tempo, key or bass');
-  const identifiers=ids.flatMap(id=>id==='ninja'?[id+'-nov03-unique']:[id+'-oct24-recovered',id+'-nov03-unique']);
-  assert.equal(new Set(identifiers).size,19,'Every song is assigned once and to its own game');
-  assert.equal(new Set(ids.map(id=>JSON.stringify(modern[id]))).size,10,'November songs may not be tempo-only clones');
-  assert.equal(new Set(Object.values(recovered).map(score=>JSON.stringify(score))).size,9,'Recovered songs are independently authored');
-  assert.match(music,/var MIX_VERSION = 8/);
-  assert.match(music,/function scheduleRecovered\(/);
-  assert.match(music,/function scheduleModern\(/);
-  assert.match(music,/function advanceSong\(/);
-  assert.match(music,/node\._baselineEnvelope/);
-  assert.doesNotMatch(music,/var ARRANGEMENTS =/);
-});
 test('reported Recreation interaction repairs remain wired',()=>{
   assert.match(core,/injectMobileGameControls\('make24'\);[\s\S]*?syncDesktopKeypadState\(\)/);
   assert.match(core,/injectMobileGameControls\('detectword'\);[\s\S]*?syncDesktopKeypadState\(\)/);
   assert.match(nonRealmCss,/game-shell-action--keyboard[\s\S]*?place-items:center!important/);
   assert.match(html,/id="ruleShiftGameCard"[\s\S]*?recreation-unified-controls/);
   assert.match(core,/function useRuleShiftHint\(\)[\s\S]*?The surviving target is/);
-  assert.match(nonRealmCss,/Mobile-only dock authority: Block Grid/);
   assert.match(nonRealmCss,/#ruleshiftPanel \.ruleshift-options-grid\{[\s\S]*?display:flex!important[\s\S]*?justify-content:center!important/);
   assert.match(nonRealmCss,/@media\(max-width:820px\)\{[\s\S]*?#ruleshiftPanel \.ruleshift-options-grid\{[\s\S]*?display:flex!important[\s\S]*?flex-wrap:wrap!important[\s\S]*?justify-content:center!important/);
   assert.match(core,/--pairs-rows-desktop/);
@@ -415,11 +374,10 @@ test('reported Recreation interaction repairs remain wired',()=>{
   assert.match(core,/--pairs-rows-phone/);
   assert.match(nonRealmCss,/@media\(max-width:820px\)[\s\S]*?#pairsPanel #pairsBoard:not\(\.is-pairs-idle\)[\s\S]*?grid-template-rows:repeat\(var\(--pairs-rows-mobile,4\)/);
   assert.match(nonRealmCss,/@media\(max-width:520px\)[\s\S]*?#pairsPanel #pairsBoard:not\(\.is-pairs-idle\)[\s\S]*?grid-template-rows:repeat\(var\(--pairs-rows-phone,4\)/);
-  assert.match(nonRealmCss,/tier-complete Pairs fit/);
   assert.match(nonRealmCss,/#pairsPanel #pairsBoard:not\(\.is-pairs-idle\)\{[\s\S]*?height:min\(var\(--pairs-fit-height,520px\),calc\(100dvh - 250px\)\)!important[\s\S]*?grid-template-rows:repeat\(var\(--pairs-rows-desktop,3\)/);
   assert.match(nonRealmCss,/@media\(min-width:900px\) and \(pointer:fine\)[\s\S]*?#pairsPanel #pairsGameCard:not\(:fullscreen\)[\s\S]*?grid-template-columns:minmax\(0,1fr\) minmax\(230px,280px\)!important/);
   assert.match(nonRealmCss,/#pairsPanel #pairsGameCard:not\(:fullscreen\) #pairsBoard\{[\s\S]*?grid-column:1!important[\s\S]*?grid-row:1\/6!important/);
-  assert.match(nonRealmCss,/coherent two-sided Recreation control dock[\s\S]*?game-window-actions\.game-common-actions[\s\S]*?display:grid!important[\s\S]*?overflow:visible!important/);
+  assert.match(nonRealmCss,/game-window-actions\.game-common-actions[\s\S]*?display:grid!important[\s\S]*?overflow:visible!important/);
   assert.match(music,/roots = \['dartsGameCard','badmintonGameCard','pairsGameCard'[\s\S]*?'blockGridGameCard'/);
   assert.match(music,/btn\.className = 'action ghost games-settings-trigger/);
 
@@ -455,7 +413,6 @@ test('Block Grid lands from the exact grabbed piece cell and exposes charged spe
   assert.match(blockGrid,/blockSkillUnlocked\(skill\.id\)/);
   assert.match(blockGrid,/data-block-action="' \+ skill\.id/);
   assert.match(blockGrid,/skill\.icon : '🔒'/);
-  assert.match(blockCss,/canonical Block Grid Recreation layout authority/);
   assert.match(blockCss,/#blockGridGameCard:not\(:fullscreen\)>\.block-grid-play-cluster[\s\S]*?grid-column:1!important[\s\S]*?grid-row:1\/6!important/);
   assert.match(blockCss,/#blockGridGameCard:not\(:fullscreen\)>\.block-grid-score-skills-rail[\s\S]*?grid-column:2!important[\s\S]*?grid-row:1!important/);
   assert.match(blockCss,/#blockGridGameCard:not\(:fullscreen\)>\.game-live-xp[\s\S]*?grid-column:2!important[\s\S]*?grid-row:2!important/);
@@ -477,7 +434,6 @@ test('Block Grid lands from the exact grabbed piece cell and exposes charged spe
   assert.match(blockGrid,/function renderProgress\(\)[\s\S]*?Score-based progression:[\s\S]*?10 score points = 1 XP/);
   assert.doesNotMatch(blockGrid.slice(blockGrid.indexOf('function renderSkills()'),blockGrid.indexOf('function renderProgress()')),/Score-based progression/);
   assert.match(blockGrid,/function renderModes\(\)[\s\S]*?board-tier-list[\s\S]*?tier-btn/);
-  assert.doesNotMatch(blockCss,/Block Grid windowed composition \+ score progression/);
   assert.doesNotMatch(blockCss,/#blockGridGameCard:not\(:fullscreen\)>\.round-status-card[\s\S]{0,180}?grid-column:1\/-1!important/);
   assert.match(nonRealmCss,/#blockGridGameCard,#colourSortGameCard,#crossnumberGamePanel[\s\S]*?:fullscreen > :is\(\.game-specific-actions,\.game-window-actions,\.crossnumber-actions\)[\s\S]*?display:flex!important[\s\S]*?flex-wrap:wrap!important/);
 
@@ -583,7 +539,6 @@ test('Jigsaw uses server-saved 200 percent minimum zoom, coherent music controls
   assert.match(jigsaw,/setAttribute\('data-tooltip',tooltip\.replace/);
   assert.match(html,/data-jigsaw-panel="game"[^>]*>Puzzle<\/button>/);
   assert.doesNotMatch(html,/data-jigsaw-panel="game"[^>]*>Game<\/button>/);
-  assert.match(jigsawCss,/mobile Jigsaw playability repair/);
   assert.match(jigsawCss,/is-mobile-fullscreen-portrait[\s\S]*?grid-template-areas:"toolbar" "stage" "tray"!important/);
   assert.match(jigsawCss,/is-mobile-fullscreen-portrait \.weight-coherence-rotate-notice\{[\s\S]*?display:none!important/);
   assert.match(jigsaw,/if\(refs\.rotateNotice\) refs\.rotateNotice\.hidden=true/);
@@ -609,7 +564,7 @@ test('common Recreation actions use compact icons with hover/focus hotkey toolti
 
 test('Recreation tab rows leave room for selected outlines instead of clipping them',()=>{
   assert.match(nonRealmCss,/\.game-toggle-row[\s\S]*?overflow:visible!important/);
-  assert.match(nonRealmCss,/Recreation tab-outline clipping authority[\s\S]*?:is\(\.tabs,\.game-toggle-row,\.trackcoin-tab-row,\.crossnumber-tab-row,\.weight-coherence-tab-row\)/);
+  assert.match(nonRealmCss,/:is\(\.tabs,\.game-toggle-row,\.trackcoin-tab-row,\.crossnumber-tab-row,\.weight-coherence-tab-row\)/);
 });
 
 test('mobile Recreation roots keep controls in flow and avoid duplicate Make The Number inputs',()=>{
@@ -622,7 +577,6 @@ test('mobile Recreation roots keep controls in flow and avoid duplicate Make The
 
 test('mobile Recreation uses a game-first single-column authority in windowed and fullscreen',()=>{
   const colourCss=read('systems/baseline-recreation/games/colour-sort/css/colour-sort.css');
-  assert.match(nonRealmCss,/FINAL MOBILE RECREATION AUTHORITY/);
   assert.match(nonRealmCss,/#pairsGameCard,#wordGameCard,#make24GameCard,#trackCoinGamePanel,#ruleShiftGameCard[\s\S]*?> \.game-play-window[\s\S]*?display:flex!important[\s\S]*?flex-direction:column!important/);
   assert.match(nonRealmCss,/> \.game-play-window > \.game-play-surface\{[\s\S]*?order:1!important/);
   assert.match(nonRealmCss,/> \.game-play-window > \.game-specific-actions\{[\s\S]*?order:2!important/);
@@ -632,13 +586,11 @@ test('mobile Recreation uses a game-first single-column authority in windowed an
   assert.match(nonRealmCss,/:fullscreen\{[\s\S]*?display:flex!important[\s\S]*?flex-direction:column!important[\s\S]*?overflow-y:auto!important/);
   assert.match(nonRealmCss,/\.game-fullscreen-window-tabbar\{[\s\S]*?width:100%!important/);
 
-  assert.match(blockCss,/FINAL BLOCK GRID MOBILE AUTHORITY/);
   assert.match(blockCss,/\.block-grid-score-skills-rail\{[\s\S]*?order:2!important[\s\S]*?grid-template-columns:minmax\(72px,88px\) minmax\(0,1fr\)!important/);
   assert.match(blockCss,/\.block-grid-play-cluster\{[\s\S]*?order:3!important/);
   assert.match(blockCss,/> \.game-live-xp\{[\s\S]*?order:5!important/);
   assert.match(blockCss,/> \.round-status-card\{[\s\S]*?order:6!important/);
 
-  assert.match(colourCss,/FINAL COLOUR SORT MOBILE AUTHORITY/);
   assert.match(colourCss,/> \.colour-sort-board\{[\s\S]*?order:3!important/);
   assert.match(crossnumberCss,/> \.crossnumber-play-layout\{[\s\S]*?order:2!important/);
 });
