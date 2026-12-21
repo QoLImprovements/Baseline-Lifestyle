@@ -271,6 +271,10 @@ for(const [family,paths] of Object.entries(sections)){
       function sample(){
         for(const node of document.querySelectorAll('h1,h2,h3,p,.tab,summary,[role=status],.inline-note')){
           if(!node.offsetWidth || !node.offsetHeight)continue;
+          // A streamed ingredient paragraph can span several frames. A sibling
+          // (including whitespace) proves its closing tag has been parsed.
+          // Keep sampling completed paragraphs even while scripts are held.
+          if(document.readyState==='loading' && node.matches('#ingredients p') && !node.nextSibling && !node.parentNode.nextSibling)continue;
           const key=node.id||node;
           const value=node.innerText.trim().replace(/\s+/g,' ');
           if(!value)continue;
