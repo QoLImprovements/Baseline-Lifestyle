@@ -121,7 +121,10 @@ test('JavaScript and CSS use the central revalidation policy',()=>{
 });
 
 test('Recreation cache refresh policy remains present',()=>{
-  assert.match(hubHtaccess,/baseline_recreation_epoch=/);
+  const issued = hubHtaccess.match(/Set-Cookie\s+"(baseline_recreation_epoch=[\w.-]+);/i);
+  const recognised = hubHtaccess.match(/RewriteCond\s+%\{HTTP_COOKIE\}\s+!(baseline_recreation_epoch=[\w.-]+)\s/i);
+  assert.ok(issued && recognised, 'Expected both sides of the cache upgrade');
+  assert.equal(recognised[1], issued[1], 'The issued cookie must prevent a second cache purge');
   assert.match(hubHtaccess,/Clear-Site-Data/);
   assert.match(hubHtaccess,/SameSite=Lax/);
 });

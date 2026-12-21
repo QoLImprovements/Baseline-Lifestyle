@@ -168,9 +168,7 @@ test('fullscreen landscape fills the viewport when the CI browser grants fullscr
   const supported = await page.evaluate(() => document.fullscreenEnabled);
   test.skip(!supported, 'The CI browser does not expose the Fullscreen API.');
   await page.locator('#realmFullscreenBtn').click();
-  await page.waitForTimeout(500);
-  const entered = await page.evaluate(() => document.fullscreenElement && document.fullscreenElement.id === 'realmSceneFrame');
-  test.skip(!entered, 'The CI browser declined fullscreen despite a user-gesture click.');
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement?.id)).toBe('realmSceneFrame');
   const box = await page.locator('#realmSceneFrame').boundingBox();
   expect(box).not.toBeNull();
   expect(Math.abs(box.width - 1280)).toBeLessThan(2);
