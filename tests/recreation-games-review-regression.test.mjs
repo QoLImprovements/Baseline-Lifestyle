@@ -73,7 +73,9 @@ test('non-Realm progression uses Player Rank while Tier remains the difficulty l
     assert.match(html,new RegExp('id="'+id+'">Player Rank 1<\\/div>'));
   }
   assert.doesNotMatch(colourSort,/trackcoin-level-title">Level -/);
-  assert.match(colourSort,/trackcoin-level-title">Player Rank \$\{profile\.level\}/);
+  assert.match(colourSort,/playerRankRow\(profile\)/);
+  assert.match(blockGrid,/playerRankRow\(profile\)/);
+  assert.match(extensionSupport,/trackcoin-level-title">Player Rank \$\{profile\.level\}/);
   assert.match(crossnumber,/data-crossnumber-tier-label|tierDefinition/);
 });
 
@@ -142,8 +144,8 @@ test('Auto-next has one registered terminal-state authority across all supported
   assert.match(crossnumber,/autoNextApi\(\)\?\.register\?\.\([\s\S]*?function\(\)\{return autoNextTerminal;\}/);
   assert.ok(html.includes(versionedAssetUrl('/systems/baseline-recreation/js/baseline-recreation-core.js')));
   assert.match(html,/games-profile-rules\.js\?v=RECREATION_COHERENCE_20261114_1/);
-  assert.match(html,/block-grid\.js\?v=RECREATION_REPAIR_20261217_1/);
-  assert.match(html,/colour-sort\.js\?v=RECREATION_REPAIR_20261217_1/);
+  assert.match(html,/block-grid\.js\?v=RECREATION_RANK_20261221_1/);
+  assert.match(html,/colour-sort\.js\?v=RECREATION_RANK_20261221_1/);
 });
 
 test('Rule Shift uses a true oval and unmistakably separated categorical colours',()=>{
@@ -432,8 +434,8 @@ test('extension-game routes clear stale core selection without surrendering exte
   assert.match(extensionSupport,/document\.dispatchEvent\(new CustomEvent\('baseline:game-extension-open'/);
   assert.match(extensionSupport,/detail:\{ id:config\.id, panelId:config\.panelId \}/);
   assert.match(core,/document\.addEventListener\('baseline:game-extension-open'[\s\S]*?selectedGame='';[\s\S]*?renderGamesList\(\)/);
-  assert.match(blockGrid,/game-extension-support\.mjs\?v=RECREATION_AUDIT_20261216_1/);
-  assert.match(colourSort,/game-extension-support\.mjs\?v=RECREATION_AUDIT_20261216_1/);
+  assert.match(blockGrid,/game-extension-support\.mjs\?v=RECREATION_RANK_20261221_1/);
+  assert.match(colourSort,/game-extension-support\.mjs\?v=RECREATION_RANK_20261221_1/);
   assert.match(extensionSupport,/baseline:recreation:core-ready/);
   assert.match(extensionSupport,/BASELINE_RECREATION_CORE_READY === true/);
 });
@@ -517,7 +519,9 @@ test('Colour Sort exposes difficulty tiers while keeping the 60 authored layouts
   assert.match(colourSort,/data-colour-tier/);
   assert.doesNotMatch(colourSort,/data-colour-level/);
   assert.doesNotMatch(colourSort,/Next Level|Level Progress|trackcoin-level-title">Level -/);
-  assert.match(colourSort,/trackcoin-level-title">Player Rank \$\{profile\.level\}/);
+  assert.match(colourSort,/playerRankRow\(profile\)/);
+  assert.match(blockGrid,/playerRankRow\(profile\)/);
+  assert.match(extensionSupport,/trackcoin-level-title">Player Rank \$\{profile\.level\}/);
   assert.match(colourSort,/coverBuried=id>=25/);
   assert.match(colourSort,/const exposedStart=Math\.max\(0,bottle\.length-topRunLength\(bottle\)\)/);
   assert.match(colourSort,/id>=49\?2:\(id>=37\?1:0\)/);

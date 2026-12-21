@@ -344,6 +344,18 @@ export function xpNeededForLevel(level) {
   return 60 + ((value - 1) * 35) + ((value - 1) * (value - 1) * 4);
 }
 
+export function playerRankRow(profile) {
+  const needed = xpNeededForLevel(profile.level);
+  const pct = Math.min(100, profile.xp / needed * 100);
+  return `      <div class="xp-row">
+        <div>
+          <div class="trackcoin-level-title">Player Rank ${profile.level}</div>
+          <div class="xp-bar"><div class="xp-fill" style="width:${pct}%"></div></div>
+          <div class="trackcoin-xp-meta-row"><span class="inline-note">${profile.xp} / ${needed} XP</span></div>
+        </div>
+      </div>`;
+}
+
 export function awardXp(profile, amount) {
   let gain = Math.max(0, Math.floor(Number(amount) || 0));
   profile.level = Math.max(1, Math.floor(Number(profile.level) || 1));

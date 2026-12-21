@@ -21,3 +21,7 @@ All authored starting layouts must pass `validateLevel` and remain solvable unde
 Colour Sort uses the shared Recreation shell, account/temporary storage authority, progression presentation and accessibility conventions. Colours are paired with distinct symbols so the puzzle does not rely on hue alone. Game-specific CSS must remain namespaced to `.colour-sort-panel`.
 
 Profile data may preserve the active puzzle, completed levels, best move counts and XP progression. Undo history is session-local and is cleared after a solved puzzle so persistent rewards cannot be repeatedly reversed and re-awarded.
+
+The overview uses `playerRankRow` from Recreation's game-extension-support.mjs.
+Keep game statistics and mechanics local. Check the rank display with
+`node --test tests/shared-player-rank.test.mjs` and the game browser suite.
