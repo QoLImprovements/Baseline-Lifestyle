@@ -71,10 +71,21 @@ test('Recreation account UI has one burgundy/copper palette authority',async()=>
   const [theme,sitewide,hub] = await Promise.all([
     read(files.theme),read(files.sitewide),read(files.hub)
   ]);
-  assert.doesNotMatch(sitewide,/BASELINE-GAMES-FLYOUT-G01-INDIGO-AUTHORITY/);
-  assert.doesNotMatch(sitewide,/body\[data-app="recreation"\][\s\S]{0,500}?#(?:080D22|1E2759|4656A6|1A244D|526BC2|8CA7FF)/i);
-  assert.match(sitewide,/--bl-surface-card-solid:var\(--recreation-card\)/);
-  assert.match(sitewide,/--bl-surface-active-solid:var\(--recreation-copper-deep\)/);
+  const clean = sitewide.replace(/\/\*[\s\S]*?\*\//g,'');
+  assert.doesNotMatch(clean,/BASELINE-GAMES-FLYOUT-G01-INDIGO-AUTHORITY/);
+  for (const [,body] of clean.matchAll(/body\[data-app="recreation"\][^{}]*\{([^{}]*)\}/g)) {
+    assert.doesNotMatch(body,/#(?:080D22|1E2759|4656A6|1A244D|526BC2|8CA7FF)/i);
+  }
+  const rules = [...clean.matchAll(/body\[data-app="recreation"\]\s*\{([^{}]*)\}/g)]
+    .map(match => match[1]);
+  for (const rule of rules) assert.doesNotMatch(rule,retiredThemeBlue);
+  for (const [surface, token] of [['card','card'], ['active','copper-deep']]) {
+    const property = '--bl-surface-' + surface + '-solid';
+    const declarations = rules.flatMap(rule => rule.split(';'))
+      .map(part => part.split(':').map(value => value.trim()))
+      .filter(([key]) => key === property);
+    assert.deepEqual(declarations, [[property, 'var(--recreation-' + token + ')']]);
+  }
   assert.match(theme,/#bl-auth-flyout select/);
   assert.match(theme,/#bl-auth-flyout #bl-favorites-select \+ \.bl-select-btn/);
   assert.ok(hub.includes(versionedAssetUrl('/sitewide/css/baseline-sitewide.css')));
