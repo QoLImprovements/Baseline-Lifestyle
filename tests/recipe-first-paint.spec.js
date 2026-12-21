@@ -271,6 +271,10 @@ for(const [family,paths] of Object.entries(sections)){
       function sample(){
         for(const node of document.querySelectorAll('h1,h2,h3,p,.tab,summary,[role=status],.inline-note')){
           if(!node.offsetWidth || !node.offsetHeight)continue;
+          // A streamed ingredient paragraph can span several frames. A sibling
+          // (including whitespace) proves its closing tag has been parsed.
+          // Keep sampling completed paragraphs even while scripts are held.
+          if(document.readyState==='loading' && node.matches('#ingredients p') && !node.nextSibling && !node.parentNode.nextSibling)continue;
           const key=node.id||node;
           const value=node.innerText.trim().replace(/\s+/g,' ');
           if(!value)continue;
@@ -369,3 +373,63 @@ test('Diet Log retains the chosen date and view across startup and refresh', asy
     await check();
   }
 });
+
+for (const width of [390,768,1440]) {
+  test('Personal Care editor keeps its palette and geometry at '+width, async ({page})=>{
+    await page.setViewportSize({width,height:800});
+    await page.route(url=>url.pathname.endsWith('.js'),route=>route.fulfill({contentType:'application/javascript',body:''}));
+    await page.goto('/baseline-natural-skincare/my-routine/log');
+    // Build only the editor controls, without writing to an account.
+    // Use the real page's stylesheets in their published order.
+    await page.evaluate(()=>{
+      document.body.innerHTML = '<section id="routine" class="active bl-routine-root" data-routine-bound="1"><div class="card routine-card"><div class="routine-item"><select><option>Choice</option></select><input><textarea></textarea><div class="routine-action-combobox"><div class="routine-action-menu"><div class="routine-action-group-label">Group</div><button class="routine-action-option">Pick</button><div class="routine-action-no-results">No results</div></div></div></div></div></section>';
+    });
+    const option=page.locator('.routine-action-option');
+    await expect(option).toBeVisible();
+    const compare=()=>page.evaluate(()=>{
+      const base=Array.from(document.styleSheets).find(s=>s.href?.includes('/skincare-routine.css?'));
+      const nodes=Array.from(document.querySelectorAll('#routine *'));
+      const snapshot=()=>{
+        document.body.offsetWidth;
+        document.getAnimations().forEach(a=>a.finish());
+        return nodes.map(node=>{
+          const css=getComputedStyle(node);
+          return Object.fromEntries(Array.from(css,k=>[k,css.getPropertyValue(k)]));
+        });
+      };
+      const current=snapshot();
+      // Reapply the retired base values below the active workspace layer.
+      const old=[
+        '#routine .routine-card{overflow:visible}',
+        '#routine select{color:var(--ink)}',
+        '#routine .routine-action-menu{color:var(--ink);box-shadow:var(--shadow)}',
+        '#routine .routine-action-group-label{color:var(--accent-2);font-size:18px}',
+        '#routine .routine-action-option{color:var(--ink);font-size:18px}',
+        '#routine .routine-action-option:hover,#routine .routine-action-option:focus{background:var(--skin-wash)}',
+        '#routine .routine-action-no-results{color:var(--muted);font-size:18px}',
+        '#routine .routine-item{padding:14px}'
+      ];
+      const index=base.cssRules.length;
+      try {
+        for(const rule of old) base.insertRule(rule,base.cssRules.length);
+        const prior=snapshot();
+        return current.flatMap((style,i)=>Object.keys(style).filter(k=>style[k]!==prior[i][k]).map(k=>[i,k,prior[i][k],style[k]]));
+      } finally {
+        while(base.cssRules.length>index) base.deleteRule(index);
+      }
+    });
+    expect(await compare()).toEqual([]);
+    await option.focus();
+    expect(await compare()).toEqual([]);
+    await option.evaluate(el=>{el.blur();el.classList.add('is-keyboard-active');});
+    expect(await compare()).toEqual([]);
+    await option.evaluate(el=>{el.classList.remove('is-keyboard-active');el.setAttribute('aria-selected','true');});
+    expect(await compare()).toEqual([]);
+    await option.evaluate(el=>el.removeAttribute('aria-selected'));
+    await option.hover();
+    expect(await compare()).toEqual([]);
+    await page.locator('.routine-action-menu').evaluate(el=>el.hidden=true);
+    await expect(option).toBeHidden();
+    expect(await compare()).toEqual([]);
+  });
+}

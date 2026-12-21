@@ -13,7 +13,6 @@
 
 #routine .routine-shell{display:grid;gap:16px;width:100%}
 #routine .routine-card,#routine .routine-panel{width:100%;min-width:0}
-#routine .routine-card{overflow:visible}
 #routine .routine-subtabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0;border:0;border-radius:0;background:transparent}
 #routine .routine-subtab{
   appearance:none;
@@ -59,7 +58,6 @@
 #routine textarea{
   font:inherit;
   font-size:18px;
-  color:var(--ink);
   border:1px solid var(--skin-peach);
   border-radius:13px;
   background:var(--skin-cream);
@@ -67,6 +65,7 @@
   outline:none;
   box-sizing:border-box;
 }
+#routine input,#routine textarea{color:var(--ink)}
 #routine :is(select,input,textarea):focus,
 #routine button:focus-visible{
   border-color:var(--skin-deep);
@@ -105,8 +104,6 @@
   border:1px solid var(--skin-peach);
   border-radius:15px;
   background:var(--skin-cream);
-  color:var(--ink);
-  box-shadow:var(--shadow);
   padding:7px;
   opacity:1;
   pointer-events:auto;
@@ -114,15 +111,14 @@
 #routine .routine-action-menu[hidden]{display:none!important}
 #routine .routine-action-group{display:grid;gap:2px}
 #routine .routine-action-group+.routine-action-group{margin-top:6px;padding-top:6px;border-top:1px solid var(--skin-peach)}
-#routine .routine-action-group-label{padding:7px 9px 4px;color:var(--accent-2);font-size:18px;font-weight:900;letter-spacing:.01em}
-#routine .routine-action-option{width:100%;text-align:left;border:0;border-radius:10px;background:transparent;color:var(--ink);padding:9px 10px;font:inherit;font-size:18px;cursor:pointer}
-#routine .routine-action-option:hover,#routine .routine-action-option:focus{background:var(--skin-wash)}
-#routine .routine-action-no-results{padding:14px;color:var(--muted);font-size:18px}
+#routine .routine-action-group-label{padding:7px 9px 4px;font-weight:900;letter-spacing:.01em}
+#routine .routine-action-option{width:100%;text-align:left;border:0;border-radius:10px;background:transparent;padding:9px 10px;font:inherit;cursor:pointer}
+#routine .routine-action-no-results{padding:14px}
 
 /* Editable routine steps. Grouping/reordering of these cards is performed by
    the single active Skincare sitewide adapter. */
 #routine .routine-items{display:grid;gap:12px;margin-top:14px}
-#routine .routine-item{border:1px solid var(--skin-peach);border-radius:18px;background:linear-gradient(180deg,var(--skin-cream),var(--skin-milk));padding:14px;box-shadow:var(--shadow)}
+#routine .routine-item{border:1px solid var(--skin-peach);border-radius:18px;background:linear-gradient(180deg,var(--skin-cream),var(--skin-milk));box-shadow:var(--shadow)}
 #routine .routine-item-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 #routine .routine-item-head>div:first-child{display:flex;align-items:center;gap:10px;min-width:0}
 #routine .routine-item-head strong{font-size:18px;overflow-wrap:anywhere}
