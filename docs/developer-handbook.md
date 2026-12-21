@@ -262,3 +262,16 @@ groups from the previous classification are 37 separate-page matches,
 and one game spacing match. Check media, source order and specificity
 individually. These figures do not cover same-file repeats, runtime
 behaviour or authenticated access.
+
+### Theme aliases and control spacing
+
+Keep the Recreation hub before recreation-theme.css and the non-Realm
+refinements. All three use managed cache keys. The palette owns the game
+colour variables. The hub maps them to general UI variables and supplies
+its remaining structural gradients. The non-Realm sheet owns toggle row
+padding. The Badminton app-scoped palette supplies the lilac surfaces
+for both html and body. Preserve its tab and shadow variables on body.
+
+The legacy top navigation has no authored system markup. Use the static
+Pages dropdown and keep the shared mobile actions visibility rule at
+900px. Compare both sides of that breakpoint when changing banner rules.

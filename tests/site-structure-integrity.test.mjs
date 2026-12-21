@@ -405,7 +405,9 @@ test('mobile header keeps branding visible through one consolidated utility menu
     protectedAccessCss.includes('@media(min-width:901px){\n  html body[data-app="home"] #bl-auth-toggle{\n    display:inline-flex!important;'),
     'Home Account visibility must be desktop-only so mobile uses the consolidated menu'
   );
-  assert.ok(headerCss.includes('.bl-homebar-right > .bl-mini-btn{\n    display:none!important;'), 'system-page utility controls must not remain visibly duplicated on mobile');
+  assert.match(sitewideCss, /@media\s*\(max-width:\s*900px\)\s*\{\s*\.bl-mobile-actions\s*\{[^}]*\}\s*\.bl-homebar-right > \.bl-mini-btn\s*,[^{}]*\{\s*display:\s*none\s*!important;/, 'system-page utility controls must be hidden by the shared mobile rule');
+  assert.doesNotMatch(headerCss, /\.bl-homebar-right > \.bl-mini-btn\s*\{\s*display:\s*none/);
+  assert.doesNotMatch(headerCss, /\.bl-topnav\b/, 'the old link rail must not compete with Pages');
   assert.ok(protectedKeyCss.includes('@media (min-width:521px)'), 'protected key first-paint flex must not override the compact mobile grid');
 });
 

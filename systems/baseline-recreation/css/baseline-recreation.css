@@ -125,53 +125,32 @@ body{background:var(--page-bg)}
    ============================================================================ */
 
 body[data-app="recreation"]{
-  /* Structural aliases only. Recreation hue authority lives in baseline-themes.css. */
-  --games-page-deep:var(--recreation-burgundy);
-  --games-page-mid:var(--recreation-rose);
-  --games-page-soft:var(--recreation-copper);
-  --games-page-light:var(--recreation-copper-light);
-  --games-accent:var(--recreation-copper-light);
-  --games-ink:var(--recreation-ink);
-  --games-muted:var(--recreation-muted);
-  --games-border:rgba(var(--recreation-copper-light-rgb),.38);
-  --games-border-strong:rgba(var(--recreation-copper-light-rgb),.72);
-  --games-shadow:0 22px 48px -30px rgba(var(--recreation-shadow-rgb),.62);
-  --games-page-gradient:var(--recreation-mirror);
-  --games-card:var(--recreation-card);
-  --games-panel:var(--recreation-panel);
+  /* Hub aliases. Shared game colours are supplied by recreation-theme.css. */
+  --games-shadow:0 22px 48px -30px rgba(var(--recreation-shadow-rgb),.58);
   --games-panel-2:var(--recreation-card);
-  --games-control:var(--recreation-mirror);
-  --games-control-active:var(--recreation-copper-deep);
-  --games-play:var(--recreation-copper-deep);
-  --games-play-deep:var(--recreation-burgundy);
-  --games-surface-gradient:var(--recreation-mirror);
-  --games-control-gradient:var(--recreation-mirror);
-  --games-active-gradient:var(--recreation-mirror-active);
-  --games-row-gradient:var(--recreation-mirror);
-  --games-input-gradient:linear-gradient(180deg,var(--recreation-panel),var(--recreation-card));
-  --ink:var(--recreation-ink)!important;
-  --muted:var(--recreation-muted)!important;
-  --accent:var(--recreation-copper-light)!important;
-  --accent-2:var(--recreation-ink)!important;
+  --games-play:linear-gradient(180deg,var(--recreation-copper) 0%,var(--recreation-rose) 100%);
+  --games-surface-gradient:linear-gradient(180deg,var(--recreation-copper-light) 0%,var(--recreation-copper) 100%);
+  --games-control-gradient:var(--games-control);
+  --games-active-gradient:var(--games-control-active);
+  --games-row-gradient:linear-gradient(90deg,var(--recreation-copper-light) 0%,var(--recreation-copper) 56%,var(--recreation-rose) 100%);
+  --games-input-gradient:linear-gradient(180deg,var(--recreation-copper-light) 0%,var(--recreation-copper) 100%);
+  --ink:var(--games-ink)!important;
+  --muted:var(--games-muted)!important;
+  --accent:var(--games-accent)!important;
+  --accent-2:var(--games-ink)!important;
   --border:var(--games-border)!important;
   --border-2:var(--games-border-strong)!important;
   --shadow:var(--games-shadow)!important;
   --shadow-soft:var(--games-shadow)!important;
-  --page-bg:var(--recreation-mirror)!important;
-  --hero-bg:var(--recreation-mirror)!important;
-  --homebar-bg:var(--recreation-mirror)!important;
-  --header-gradient:var(--recreation-mirror)!important;
-  --card-bg:var(--recreation-card)!important;
-  --showall-bg:var(--recreation-mirror)!important;
+  --page-bg:var(--games-page-gradient)!important;
+  --hero-bg:var(--games-page-gradient)!important;
+  --homebar-bg:var(--games-page-gradient)!important;
+  --header-gradient:var(--games-page-gradient)!important;
+  --card-bg:var(--games-card)!important;
+  --showall-bg:var(--games-control)!important;
   --showall-border:var(--games-border)!important;
-}
-
-html[data-app="recreation"],
-body[data-app="recreation"],
-body[data-app="recreation"] .bl-scroll{
-  background:var(--games-page-gradient)!important;
-  background-size:100% 100%!important;
-  color:var(--games-ink)!important;
+  --games-surface:var(--recreation-panel);
+  --games-control-hover:linear-gradient(180deg,var(--recreation-copper-light) 0%,var(--recreation-rose) 100%);
 }
 
 body[data-app="recreation"] *,
@@ -807,73 +786,6 @@ body[data-app="recreation"] .trackcoin-lane{
   body[data-app="recreation"] .trackcoin-lane{height:clamp(240px,48svh,400px)!important;min-height:240px!important;}
 }
 
-
-/* 20260605 dominant games palette/layout fix */
-body[data-app="recreation"]{
-  --games-page-deep:var(--recreation-burgundy);
-  --games-page-mid:var(--recreation-rose);
-  --games-page-soft:var(--recreation-copper);
-  --games-page-light:var(--recreation-copper-light);
-  --games-ink:var(--recreation-ink);
-  --games-muted:var(--recreation-muted);
-  --games-border:rgba(var(--recreation-burgundy-rgb),.32);
-  --games-border-strong:rgba(var(--recreation-burgundy-rgb),.48);
-  --games-shadow:0 22px 48px -30px rgba(var(--recreation-shadow-rgb),.52);
-  --games-page-gradient:linear-gradient(90deg,
-    var(--games-page-deep) 0%,
-    var(--games-page-mid) 18%,
-    var(--games-page-soft) 36%,
-    var(--games-page-light) 50%,
-    var(--games-page-soft) 64%,
-    var(--games-page-mid) 82%,
-    var(--games-page-deep) 100%
-  );
-  --games-surface:var(--games-page-light);
-  --games-surface-soft:var(--recreation-copper);
-  --games-control:var(--games-page-soft);
-  --games-control-active:var(--games-page-mid);
-  --games-play:var(--games-page-soft);
-  --games-play-deep:var(--games-page-mid);
-  --games-accent:var(--games-page-mid);
-  --games-card:var(--games-surface);
-  --games-panel:var(--games-surface);
-  --games-panel-2:var(--games-page-soft);
-  --games-surface-gradient:var(--games-surface);
-  --games-control-gradient:var(--games-control);
-  --games-active-gradient:var(--games-control-active);
-  --games-row-gradient:var(--games-surface);
-  --games-input-gradient:var(--games-surface);
-  --ink:var(--games-ink)!important;
-  --muted:var(--games-muted)!important;
-  --accent:var(--games-page-mid)!important;
-  --accent-2:var(--games-ink)!important;
-  --border:var(--games-border)!important;
-  --border-2:var(--games-border-strong)!important;
-  --shadow:var(--games-shadow)!important;
-  --shadow-soft:var(--games-shadow)!important;
-  --page-bg:var(--games-page-gradient)!important;
-  --hero-bg:var(--games-page-gradient)!important;
-  --homebar-bg:var(--games-page-gradient)!important;
-  --header-gradient:var(--games-page-gradient)!important;
-  --card-bg:var(--games-surface)!important;
-  --showall-bg:var(--games-control)!important;
-  --showall-border:var(--games-border)!important;
-}
-html[data-app="recreation"],
-body[data-app="recreation"],
-body[data-app="recreation"] .bl-scroll{
-  background:var(--games-page-gradient)!important;
-  background-size:100% 100%!important;
-  background-attachment:fixed!important;
-  color:var(--games-ink)!important;
-}
-body[data-app="recreation"] .hero,
-body[data-app="recreation"] .bl-homebar,
-body[data-app="recreation"] .bl-homebar::before,
-body[data-app="recreation"] .bl-pages-menu{
-  background:var(--games-page-gradient)!important;
-  background-size:100% 100%!important;
-}
 body[data-app="recreation"] .hero{
   width:100%!important;
   max-width:100%!important;
@@ -986,54 +898,7 @@ body[data-app="recreation"] .trackcoin-lane{
 /* 20260605 coherent Recreation contract — final dominant layer.
    Purpose: remove tan/brown/near-white control drift, remove legacy mobile action-bar colour overrides,
    keep desktop fullscreen clean, and make the optional desktop keypad explicit. */
-body[data-app="recreation"]{
-  --games-page-deep:var(--recreation-burgundy);
-  --games-page-mid:var(--recreation-rose);
-  --games-page-soft:var(--recreation-copper);
-  --games-page-light:var(--recreation-copper);
-  --games-ink:var(--recreation-ink);
-  --games-muted:var(--recreation-muted);
-  --games-border:rgba(var(--recreation-burgundy-rgb),.34);
-  --games-border-strong:rgba(var(--recreation-burgundy-rgb),.50);
-  --games-shadow:0 22px 48px -30px rgba(var(--recreation-shadow-rgb),.54);
-  --games-page-gradient:linear-gradient(90deg,
-    var(--games-page-deep) 0%,
-    var(--games-page-mid) 18%,
-    var(--games-page-soft) 36%,
-    var(--games-page-light) 50%,
-    var(--games-page-soft) 64%,
-    var(--games-page-mid) 82%,
-    var(--games-page-deep) 100%
-  );
-  --games-surface:var(--recreation-rose);
-  --games-surface-2:var(--recreation-copper);
-  --games-control:linear-gradient(180deg,var(--games-page-soft) 0%,var(--games-page-mid) 100%);
-  --games-control-hover:linear-gradient(180deg,var(--recreation-copper-light) 0%,var(--recreation-rose) 100%);
-  --games-control-active:linear-gradient(180deg,var(--games-page-mid) 0%,var(--games-page-deep) 100%);
-  --games-play:linear-gradient(180deg,var(--games-surface-2) 0%,var(--games-page-soft) 100%);
-  --games-play-deep:var(--games-page-mid);
-  --games-accent:var(--games-page-mid);
-  --games-card:var(--games-surface);
-  --games-panel:var(--games-surface);
-  --games-panel-2:var(--games-surface-2);
-  --games-surface-gradient:linear-gradient(180deg,var(--games-surface-2) 0%,var(--games-surface) 100%);
-  --games-row-gradient:linear-gradient(90deg,var(--games-surface-2) 0%,var(--games-surface) 54%,var(--games-page-soft) 100%);
-  --games-input-gradient:linear-gradient(180deg,var(--games-surface-2) 0%,var(--games-surface) 100%);
-  --card-bg:var(--games-surface)!important;
-  --page-bg:var(--games-page-gradient)!important;
-  --hero-bg:var(--games-page-gradient)!important;
-  --homebar-bg:var(--games-page-gradient)!important;
-  --header-gradient:var(--games-page-gradient)!important;
-  --accent:var(--games-page-mid)!important;
-  --accent-2:var(--games-ink)!important;
-  --border:var(--games-border)!important;
-  --border-2:var(--games-border-strong)!important;
-}
-html[data-app="recreation"],
-body[data-app="recreation"],
-body[data-app="recreation"] .bl-scroll,
-body[data-app="recreation"] .hero,
-body[data-app="recreation"] .bl-homebar,
+
 body[data-app="recreation"] .bl-homebar::before,
 body[data-app="recreation"] .bl-pages-menu{
   background:var(--games-page-gradient)!important;
@@ -2006,49 +1871,7 @@ body[data-app="recreation"] .trackcoin-item-token::before{
    Final dominant Recreation visual + information-density layer.
    Removes near-white/tan drift, compresses the scattered info pills, and keeps
    Back To Games in normal top flow instead of floating. */
-body[data-app="recreation"]{
-  --games-page-deep:var(--recreation-burgundy);
-  --games-page-mid:var(--recreation-rose);
-  --games-page-soft:var(--recreation-rose);
-  --games-page-light:var(--recreation-copper-light);
-  --games-accent:var(--recreation-rose);
-  --games-ink:var(--recreation-ink);
-  --games-muted:var(--recreation-muted);
-  --games-border:rgba(var(--recreation-shadow-rgb),.34);
-  --games-border-strong:rgba(var(--recreation-shadow-rgb),.52);
-  --games-shadow:0 22px 48px -30px rgba(var(--recreation-shadow-rgb),.58);
-  --games-page-gradient:linear-gradient(90deg,
-    var(--games-page-deep) 0%,
-    var(--games-page-mid) 18%,
-    var(--games-page-soft) 36%,
-    var(--games-page-light) 50%,
-    var(--games-page-soft) 64%,
-    var(--games-page-mid) 82%,
-    var(--games-page-deep) 100%
-  );
-  --games-surface:var(--recreation-panel);
-  --games-surface-2:var(--recreation-card);
-  --games-card:var(--recreation-card);
-  --games-panel:var(--recreation-panel);
-  --games-panel-2:var(--recreation-card);
-  --games-control:linear-gradient(180deg,var(--recreation-copper) 0%,var(--recreation-rose) 100%);
-  --games-control-hover:linear-gradient(180deg,var(--recreation-copper-light) 0%,var(--recreation-rose) 100%);
-  --games-control-active:linear-gradient(180deg,var(--recreation-rose) 0%,var(--recreation-burgundy) 100%);
-  --games-play:linear-gradient(180deg,var(--recreation-copper) 0%,var(--recreation-rose) 100%);
-  --games-play-deep:var(--recreation-burgundy);
-  --games-surface-gradient:linear-gradient(180deg,var(--recreation-copper-light) 0%,var(--recreation-copper) 100%);
-  --games-row-gradient:linear-gradient(90deg,var(--recreation-copper-light) 0%,var(--recreation-copper) 56%,var(--recreation-rose) 100%);
-  --games-input-gradient:linear-gradient(180deg,var(--recreation-copper-light) 0%,var(--recreation-copper) 100%);
-  --page-bg:var(--games-page-gradient)!important;
-  --hero-bg:var(--games-page-gradient)!important;
-  --homebar-bg:var(--games-page-gradient)!important;
-  --header-gradient:var(--games-page-gradient)!important;
-  --card-bg:var(--games-card)!important;
-  --accent:var(--games-accent)!important;
-  --accent-2:var(--games-ink)!important;
-  --border:var(--games-border)!important;
-  --border-2:var(--games-border-strong)!important;
-}
+
 
 body[data-app="recreation"] .card,
 body[data-app="recreation"] .game-card,
@@ -3301,7 +3124,6 @@ html[data-route-booting="true"][data-initial-section="concepts"] body[data-app="
 
 /* 2026-10-23 tab highlight breathing room */
 body[data-app="recreation"] .tabs,
-body[data-app="recreation"] .game-toggle-row,
 body[data-app="recreation"] .trackcoin-tab-row{
   box-sizing:border-box;
   padding:4px 5px 7px;
