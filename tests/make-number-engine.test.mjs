@@ -80,7 +80,7 @@ test('Recreation core delegates Make The Number deterministic logic to one pure 
   assert.doesNotMatch(source,/addEventListener|createElement|innerHTML|classList|history\.|Math\.random/);
 
   const profileIndex=html.indexOf('/systems/baseline-recreation/js/games-profile-rules.js');
-  const engineIndex=html.indexOf('/systems/baseline-recreation/js/make-number-engine.js?v=MAKE_NUMBER_ENGINE_AUTHORITY_20261021_1');
+  const engineIndex=html.indexOf('/systems/baseline-recreation/js/make-number-engine.js?v=');
   const coreIndex=html.indexOf('/systems/baseline-recreation/js/baseline-recreation-core.js');
   assert.ok(profileIndex>=0 && engineIndex>profileIndex && coreIndex>engineIndex);
 });

@@ -1,5 +1,7 @@
 # Saved Data architecture and migration plan
 
+> Historical evidence and procedures for the recorded revision/date. Not current authority or an instruction to repeat a completed migration. For current rules see AGENTS.md and the developer handbook. Verify the live environment and obtain separate approval before any private-data operation.
+
 ## Authority rule
 
 At every point, exactly one permanent store owns each resource. SQLite remains authoritative until that resource's cutover flag is enabled after export, validation and shadow comparison. Browser storage is either a signed-out guest store or a recoverable cache; it is never authoritative for a signed-in account.

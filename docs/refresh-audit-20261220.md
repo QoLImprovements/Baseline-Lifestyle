@@ -1,5 +1,7 @@
 # Refresh audit, 20 December 2026
 
+> Historical evidence and procedures for the recorded revision/date. Not current authority or an instruction to repeat a completed migration. For current rules see AGENTS.md and the developer handbook. Verify the live environment and obtain separate approval before any private-data operation.
+
 Based on dff19ae1fdbb5828e8c78165ee4139a7e073655d. Partial source review, pending browser validation.
 
 ## Ownership

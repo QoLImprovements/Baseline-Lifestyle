@@ -1,5 +1,7 @@
 # SQLite copied-data export checkpoint — corrected 2 August 2026
 
+> Historical evidence and procedures for the recorded revision/date. Not current authority or an instruction to repeat a completed migration. For current rules see AGENTS.md and the developer handbook. Verify the live environment and obtain separate approval before any private-data operation.
+
 ## Status
 
 SQLite remains the current live source during migration. The exporter does not change production authority, but its output is the candidate tree for the agreed resource-based Saved Data architecture—not a replacement SQLite design.

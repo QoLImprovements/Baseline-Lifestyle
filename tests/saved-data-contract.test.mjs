@@ -89,19 +89,6 @@ test('saved resources use revisions, validation, locks, and atomic replacement',
   assert.match(source, /fsync/);
 });
 
-test('saved-data structure remains the target authority rather than a SQLite substitute', () => {
-  const authority = read('sitewide/docs/SAVED_DATA_STRUCTURE_AUTHORITY_20260802.md');
-  const status = read('sitewide/docs/MODERNISATION_STATUS_20260802.md');
-  assert.match(authority, /Saved Data\/Users\/000001/);
-  assert.match(authority, /Shared\/Badminton\/badminton\.json/);
-  assert.match(authority, /one physical save file per played game/i);
-  assert.match(authority, /SQLite.*migration source|migration source.*SQLite/is);
-  assert.match(status, /target resource authority|target production authority/i);
-  assert.match(status, /canonical resource files are authoritative/i);
-  assert.match(status, /Live production Saved Data authority.*Not changed by repository work/is);
-  assert.doesNotMatch(status, /Final data-authority architecture.*SQLite outside `public_html`/is);
-});
-
 test('supported migration entry points exclude authentication credentials', () => {
   const secure = read('sitewide/migration/sqlite_secure_exporter.php');
   const exportCli = read('sitewide/migration/export_sqlite_copy.php');

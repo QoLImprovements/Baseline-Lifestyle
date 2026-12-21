@@ -16,17 +16,21 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
+      - uses: actions/checkout@v7
       - name: Verify release asset is deployed before checking routes
         shell: bash
         run: |
           set -euo pipefail
           BASE='https://baselinelifestyle.org'
           HTML_FILE="${RUNNER_TEMP}/recreation-production.html"
-          EXPECTED='recreation-route-first-paint.css?v=RECREATION_ROUTE_CSS_20261116_1'
+          EXPECTED=$(grep -oE 'recreation-route-first-paint\.css\?v=[^" ]+' systems/baseline-recreation/baseline-recreation.html | sort -u)
+          test -n "$EXPECTED"
           observed=0
           for attempt in $(seq 1 24); do
             if curl --fail --silent --show-error --location --max-time 20 --output "$HTML_FILE" "$BASE/baseline-recreation/system?release_check=${GITHUB_SHA}" \
-              && grep --fixed-strings --quiet "$EXPECTED" "$HTML_FILE"; then
+              && grep --fixed-strings --quiet "$EXPECTED" "$HTML_FILE" \
+              && curl --fail --silent --show-error --location --max-time 20 --output "${RUNNER_TEMP}/recreation.css" "$BASE/systems/baseline-recreation/css/$EXPECTED" \
+              && cmp -s systems/baseline-recreation/css/recreation-route-first-paint.css "${RUNNER_TEMP}/recreation.css"; then
               echo "Production contains Recreation release asset: $EXPECTED"
               observed=1
               break
@@ -44,7 +48,7 @@ jobs:
             '/baseline-recreation/games/block-grid?view=tiers' \
             '/baseline-recreation/puzzles' \
             '/baseline-recreation/concepts' \
-            '/systems/baseline-recreation/css/recreation-route-first-paint.css?v=RECREATION_ROUTE_CSS_20261116_1'; do
+            "/systems/baseline-recreation/css/$EXPECTED"; do
             printf '%s: ' "$path"
             curl --fail --silent --show-error --location --max-time 20 --output /dev/null --write-out '%{http_code}\n' "$BASE$path"
           done

@@ -1,3 +1,4 @@
+const fs = require('node:fs');
 const { test, expect } = require('@playwright/test');
 
 test('live Hostinger homepage renders six mirrored pictogram pairs with correct desktop and mobile colours', async ({ page }) => {
@@ -8,12 +9,14 @@ test('live Hostinger homepage renders six mirrored pictogram pairs with correct 
   });
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  const response = await page.goto('https://baselinelifestyle.org/?homepage_release_check=20261215_1', { waitUntil: 'networkidle' });
+  const response = await page.goto('https://baselinelifestyle.org/?homepage_release_check='+encodeURIComponent(process.env.GITHUB_SHA || 'manual'), { waitUntil: 'networkidle' });
   expect(response.status(), 'Hostinger homepage HTTP status').toBe(200);
   await expect(page.locator('.system-lane')).toHaveCount(6);
 
   const stylesheet = await page.locator('link[rel="stylesheet"][href*="baseline-home.css"]').getAttribute('href');
-  expect(stylesheet).toContain('HOME_MIRRORED_CARDS_20261215_1');
+  const expected = fs.readFileSync('index.html','utf8').match(/href="([^"]*baseline-home\.css\?v=[^"]+)"/)?.[1];
+  expect(expected).toBeTruthy();
+  expect(stylesheet).toBe(expected);
 
   for (const viewport of [{name:'desktop',width:1440,height:900},{name:'mobile',width:390,height:844}]) {
     await page.setViewportSize({width:viewport.width,height:viewport.height});

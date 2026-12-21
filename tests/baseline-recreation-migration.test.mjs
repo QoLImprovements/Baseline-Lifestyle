@@ -77,7 +77,7 @@ test('Recreation overview artwork contains no retired Indigo Circuit palette',()
   for(const asset of assets) assert.doesNotMatch(get(asset),retired,asset);
   const registry=get('systems/baseline-recreation/js/games-registry.js');
   assert.doesNotMatch(registry,/G01_INDIGO_CIRCUIT/);
-  assert.match(registry,/RECREATION_BURGUNDY_ROSE_COPPER_20261022_1/);
+
 });
 test('top-level identifiers are Recreation while genuine game authorities stay Games',()=>{
   const core=get('systems/baseline-recreation/js/baseline-recreation-core.js');

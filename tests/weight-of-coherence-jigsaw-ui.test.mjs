@@ -7,7 +7,7 @@ const css = fs.readFileSync('systems/baseline-recreation/puzzles/the-weight-of-c
 const js = fs.readFileSync('systems/baseline-recreation/puzzles/the-weight-of-coherence/js/weight-of-coherence.js', 'utf8');
 
 test('Weight of Coherence keeps a muted board normally and uses white behind the 50% guide', () => {
-  assert.match(js, /the-weight-of-coherence\.png\?v=WEIGHT_OF_COHERENCE_FULL_20261016_2/);
+  assert.match(js, /the-weight-of-coherence\.png\?v=[^"\x27\s&]+/);
   assert.match(js, /const BOARD_BASE = recreationCssValue\('--recreation-panel','#6E2C44'\)/);
   assert.match(js, /const GUIDE_OPACITY = 0\.50/);
   assert.match(js, /ctx\.fillStyle=guideOn\?'#FFFFFF':BOARD_BASE/);
@@ -17,8 +17,8 @@ test('Weight of Coherence keeps a muted board normally and uses white behind the
   assert.match(css, /\.weight-coherence-board-wrap\{[^}]*border:1px solid rgba\(var\(--recreation-copper-light-rgb\),\.28\)[^}]*background:var\(--recreation-panel\)/);
   assert.doesNotMatch(js, /rgba\(130,150,208,\.62\)/);
   assert.doesNotMatch(css, /rgba\(130,150,208,\.62\)/);
-  assert.match(html, /weight-of-coherence\.css\?v=MOBILE_GAME_COHERENCE_20261103_1/);
-  assert.match(html, /weight-of-coherence\.js\?v=RECREATION_STATUS_20261220_1/);
+  assert.match(html, /weight-of-coherence\.css\?v=[^"\x27\s&]+/);
+  assert.match(html, /weight-of-coherence\.js\?v=[^"\x27\s&]+/);
   assert.doesNotMatch(js, /undimmed, full-quality reference view/);
 });
 

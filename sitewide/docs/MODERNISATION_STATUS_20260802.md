@@ -1,5 +1,7 @@
 # Baseline Lifestyle modernisation status — 2 August 2026
 
+> Historical evidence and procedures for the recorded revision/date. Not current authority or an instruction to repeat a completed migration. For current rules see AGENTS.md and the developer handbook. Verify the live environment and obtain separate approval before any private-data operation.
+
 ## Saved Data architecture
 
 The earlier conclusion that an external SQLite file completed Saved Data was withdrawn. The target resource authority is:

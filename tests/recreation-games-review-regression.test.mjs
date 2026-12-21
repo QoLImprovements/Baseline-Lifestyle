@@ -143,9 +143,9 @@ test('Auto-next has one registered terminal-state authority across all supported
   assert.match(crossnumber,/autoNextTerminal=true;[\s\S]*?autoNextApi\(\)\?\.complete\?\.\(APP\)/);
   assert.match(crossnumber,/autoNextApi\(\)\?\.register\?\.\([\s\S]*?function\(\)\{return autoNextTerminal;\}/);
   assert.ok(html.includes(versionedAssetUrl('/systems/baseline-recreation/js/baseline-recreation-core.js')));
-  assert.match(html,/games-profile-rules\.js\?v=RECREATION_COHERENCE_20261114_1/);
-  assert.match(html,/block-grid\.js\?v=RECREATION_RANK_20261221_1/);
-  assert.match(html,/colour-sort\.js\?v=RECREATION_RANK_20261221_1/);
+  assert.match(html,/games-profile-rules\.js\?v=[^"\x27\s&]+/);
+  assert.match(html,/block-grid\.js\?v=[^"\x27\s&]+/);
+  assert.match(html,/colour-sort\.js\?v=[^"\x27\s&]+/);
 });
 
 test('Rule Shift uses a true oval and unmistakably separated categorical colours',()=>{
@@ -434,8 +434,8 @@ test('extension-game routes clear stale core selection without surrendering exte
   assert.match(extensionSupport,/document\.dispatchEvent\(new CustomEvent\('baseline:game-extension-open'/);
   assert.match(extensionSupport,/detail:\{ id:config\.id, panelId:config\.panelId \}/);
   assert.match(core,/document\.addEventListener\('baseline:game-extension-open'[\s\S]*?selectedGame='';[\s\S]*?renderGamesList\(\)/);
-  assert.match(blockGrid,/game-extension-support\.mjs\?v=RECREATION_RANK_20261221_1/);
-  assert.match(colourSort,/game-extension-support\.mjs\?v=RECREATION_RANK_20261221_1/);
+  assert.match(blockGrid,/game-extension-support\.mjs\?v=[^"\x27\s&]+/);
+  assert.match(colourSort,/game-extension-support\.mjs\?v=[^"\x27\s&]+/);
   assert.match(extensionSupport,/baseline:recreation:core-ready/);
   assert.match(extensionSupport,/BASELINE_RECREATION_CORE_READY === true/);
 });
@@ -563,8 +563,8 @@ test('Cross Number avoids recent layouts, fits the whole board, and keeps all co
   assert.match(crossnumberCss,/One coherent pointer-drag path/);
   assert.match(crossnumberCss,/\.crossnumber-touch-drag-ghost\{[\s\S]*?position:fixed!important[\s\S]*?z-index:2147483000!important/);
   assert.match(crossnumberCss,/\.crossnumber-number-tile\{[\s\S]*?touch-action:none!important/);
-  assert.match(html,/crossnumber\.css\?v=RECREATION_UNIFIED_20261104_1/);
-  assert.match(html,/crossnumber\.js\?v=RECREATION_STATUS_20261220_1/);
+  assert.match(html,/crossnumber\.css\?v=[^"\x27\s&]+/);
+  assert.match(html,/crossnumber\.js\?v=[^"\x27\s&]+/);
   assert.doesNotMatch(crossnumber,/setCross NumberPanel|BaselineCross Number|baselineCross Number/);
   assert.match(html,/data-crossnumber-action="restart"[^>]*data-tooltip="Restart · Alt\+R"[^>]*><span aria-hidden="true">R<\/span>/);
   assert.match(html,/data-crossnumber-action="fullscreen"[^>]*data-tooltip="Full screen · Alt\+F"[^>]*aria-label="Full screen"/);

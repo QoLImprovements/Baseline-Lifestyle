@@ -1,3 +1,4 @@
+import { requirePhp } from './support/php-prerequisite.mjs';
 import {execFileSync} from 'node:child_process';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -87,7 +88,8 @@ function render(script, path, accept) {
   });
 }
 
-test('Homepage Markdown, link list and public contact match the page', () => {
+test('Homepage Markdown, link list and public contact match the page', (t) => {
+  if (!requirePhp(t)) return;
   const home = read('index.html');
   const md = render('index/home-markdown.php', '/', 'text/markdown');
   const email = home.match(/href="(mailto:[^"]+)"/)[1];
@@ -101,7 +103,8 @@ test('Homepage Markdown, link list and public contact match the page', () => {
   assert.match(read('.htaccess'), /RewriteCond %\{HTTP_ACCEPT\} \^text\/markdown\$ \[NC\]\s+RewriteRule \^\$ index\/home-markdown\.php/);
 });
 
-test('Food routes retain the complete app body and describe only the requested recipe', () => {
+test('Food routes retain the complete app body and describe only the requested recipe', (t) => {
+  if (!requirePhp(t)) return;
   const source = read('systems/baseline-food-approach/baseline-food-approach.html');
   const script = 'sitewide/recipe-page.php';
   const recipes = urls.filter(url => url.startsWith(food + 'recipes/'));
@@ -131,7 +134,8 @@ test('Food routes retain the complete app body and describe only the requested r
   }
 });
 
-test('Personal Care keeps its full parent, options and guidance without food schema', () => {
+test('Personal Care keeps its full parent, options and guidance without food schema', (t) => {
+  if (!requirePhp(t)) return;
   const source = read('systems/baseline-natural-skincare/baseline-natural-skincare.html');
   const prefix = root + 'baseline-natural-skincare/recipes/';
   const records = [...source.matchAll(/<div class="recipe card [^>]*data-recipe-slug="([^"]+)"[^>]*>[\s\S]*?<h3>([^<]+)<\/h3>/g)];

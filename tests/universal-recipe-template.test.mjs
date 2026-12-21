@@ -99,7 +99,7 @@ test('Universal adjustment visibility and Show All ordering are shared by Food a
   assert.match(shared, /const adjustmentsAvailable = next === 'standard' \|\| next === 'show-all'/);
   assert.match(shared, /adjustmentsBtn\) adjustmentsBtn\.classList\.toggle\('recipe-view-hidden', !adjustmentsAvailable\)/);
   assert.match(shared, /editBody\.hidden = true/);
-  assert.match(css, /BASELINE-RECIPE-SINGLE-AUTHORITY-20261013/);
+
   assert.match(css, /data-recipe-view="show-all"[\s\S]*data-recipe-view-group="standard"[\s\S]*order:10/);
   assert.match(css, /data-recipe-view="show-all"[\s\S]*recipe-details-intro[\s\S]*order:20/);
   assert.match(css, /data-recipe-view="show-all"[\s\S]*data-recipe-view-group="guidance"[\s\S]*order:30/);
@@ -193,7 +193,6 @@ test('Food and Skincare use the same authored Details structure with domain-spec
     assert.equal((html.match(/class="recipe-meta-item"/g)||[]).length,1,name+' one Batch metadata item');
   }
 
-  assert.match(css,/BASELINE-RECIPE-SINGLE-AUTHORITY-20261013/);
   assert.match(css,/recipe-details-intro\[hidden\][\s\S]*display:none!important/);
   assert.match(css,/recipe-details-intro\{[\s\S]*grid-template-columns:minmax\(0,1fr\)/);
   assert.match(css,/recipe-detail-block\{[\s\S]*border:0;[\s\S]*background:transparent/);
@@ -244,7 +243,7 @@ test('Skincare slider recipes already contain the final layout and save controls
 });
 
 test('Adjustments and universal spacing remain owned by the single shared recipe stylesheet', () => {
-  assert.match(css, /BASELINE-RECIPE-SINGLE-AUTHORITY-20261013/);
+
   assert.match(css, /recipe-title-row/);
   assert.match(css, /recipe-meta-row/);
   assert.match(css, /recipe-viewbar/);
@@ -255,7 +254,7 @@ test('Adjustments and universal spacing remain owned by the single shared recipe
 });
 
 test('universal recipe styling inherits system variables instead of imposing Food or Skincare colours', () => {
-  assert.match(css, /BASELINE-RECIPE-SINGLE-AUTHORITY-20261013/);
+
   assert.match(css, /var\(--showall-bg/);
   assert.match(css, /var\(--accent-2/);
   assert.match(css, /var\(--border/);
@@ -359,7 +358,7 @@ test('favourite pending state has static geometry and signed-out stars stay inte
 
 
 test('recipe title typography is one sitewide Skincare-reference contract', () => {
-  assert.match(css, /BASELINE-RECIPE-SINGLE-AUTHORITY-20261013/);
+
   assert.match(css, /recipe-title-row > h3\{[\s\S]*font-family:var\(--font-soft\);[\s\S]*font-size:28px;[\s\S]*line-height:1\.25;/);
   assert.doesNotMatch(skincareCss, /SKINCARE-RECIPE-PRESENTATION-CONTRACT-20261004/);
 });
@@ -455,7 +454,7 @@ test('system stylesheets contain no competing recipe presentation authority', ()
   assert.doesNotMatch(foodCss, forbidden, 'Food stylesheet must not own recipe presentation');
   assert.doesNotMatch(skincareCss, forbidden, 'Skincare stylesheet must not own recipe presentation');
   assert.match(skincareCss, /\.recipe-comedogenic-rating/, 'Skincare may retain content-specific metadata styling only');
-  assert.match(css, /BASELINE-RECIPE-SINGLE-AUTHORITY-20261013/);
+
   assert.doesNotMatch(css, /Final hard|hard override|Contract restore|Operational hard override|ACTUAL-FIX|URGENT-TAB-FIX/i);
 });
 

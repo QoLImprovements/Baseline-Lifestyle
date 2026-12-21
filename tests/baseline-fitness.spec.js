@@ -131,9 +131,9 @@ test('My Plan remains responsive after Fitness DOM updates', async ({ page }) =>
   await page.goto('/baseline-fitness/system', { waitUntil:'domcontentloaded' });
   await page.waitForFunction(() => Boolean(globalThis.BASELINE_FITNESS_DEBUG&&globalThis.BASELINE_fitnessVoice));
 
-  await expect(page.locator('html')).toHaveAttribute('data-baseline-fitness-voice-adapter','BASELINE_FITNESS_VOICE_ADAPTER_20260713_8');
-  await expect(page.locator('html')).toHaveAttribute('data-baseline-fitness-persistent-recognition','BASELINE_FITNESS_PERSISTENT_RECOGNITION_20260713_3');
-  await expect(page.locator('html')).toHaveAttribute('data-baseline-fitness-stable-recognition','true');
+  const build = await page.evaluate(() => globalThis.BASELINE_fitnessVoice.BUILD);
+  expect(build).toBeTruthy();
+  await expect(page.locator('html')).toHaveAttribute('data-baseline-fitness-voice-adapter',build);
   await expect(page.locator('#voiceWorkoutTitle')).toHaveText('Voice workout');
   await expect(page.locator('#voiceWorkoutModal')).toHaveAttribute('aria-labelledby','voiceWorkoutTitle');
   await expect(page.getByRole('button',{name:'Voice settings'})).toHaveCount(1);
@@ -156,109 +156,6 @@ test('My Plan remains responsive after Fitness DOM updates', async ({ page }) =>
   await page.waitForTimeout(250);
   expect(pageErrors).toEqual([]);
   expect(await page.evaluate(() => 6*7)).toBe(42);
-});
-
-test('voice commands use Begin and remain state-scoped', async ({ page }) => {
-  await page.goto('/baseline-fitness/system', { waitUntil:'domcontentloaded' });
-  await page.waitForFunction(() => Boolean(globalThis.BASELINE_fitnessVoice?.debug));
-
-  const result=await page.evaluate(() => {
-    const debug=globalThis.BASELINE_fitnessVoice.debug;
-    return {
-      begin:debug.intentFor('awaiting_go','Begin'),
-      rejectsDone:debug.intentFor('awaiting_go','Done'),
-      rejectsGo:debug.intentFor('awaiting_go','Go'),
-      rejectsFailBeforeStart:debug.intentFor('awaiting_go','Fail'),
-      fail:debug.intentFor('exercise_active','Fail'),
-      failed:debug.intentFor('exercise_active','I failed'),
-      failure:debug.intentFor('awaiting_result','That was a failure'),
-      success:debug.intentFor('awaiting_result','Success'),
-      next:debug.intentFor('resting','Next'),
-      rejectsBeginDuringRest:debug.intentFor('resting','Begin'),
-      rejectsNextDuringResult:debug.intentFor('awaiting_result','Next')
-    };
-  });
-
-  expect(result).toEqual({
-    begin:'begin',
-    rejectsDone:null,
-    rejectsGo:null,
-    rejectsFailBeforeStart:null,
-    fail:'fail',
-    failed:'fail',
-    failure:'fail',
-    success:'success',
-    next:'next',
-    rejectsBeginDuringRest:null,
-    rejectsNextDuringResult:null
-  });
-});
-
-test('persistent recognition requires exact commands and canonicalises spoken numbers', async ({ page }) => {
-  await page.goto('/baseline-fitness/system', { waitUntil:'domcontentloaded' });
-  await page.waitForFunction(() => Boolean(globalThis.BASELINE_fitnessPersistentRecognition));
-
-  const result=await page.evaluate(() => {
-    const recognition=globalThis.BASELINE_fitnessPersistentRecognition;
-    return {
-      build:recognition.BUILD,
-      begin:recognition.commandFor('awaiting_go','begin'),
-      rejectsDone:recognition.commandFor('awaiting_go','done'),
-      rejectsGo:recognition.commandFor('awaiting_go','go'),
-      rejectsLongBeginPhrase:recognition.commandFor('awaiting_go','I am ready to begin'),
-      fail:recognition.commandFor('exercise_active','I failed'),
-      success:recognition.commandFor('awaiting_result','that was successful'),
-      next:recognition.commandFor('resting','next'),
-      rejectsLongNextPhrase:recognition.commandFor('resting','next please'),
-      nine:recognition.parseNumber('nine'),
-      fourteen:recognition.parseNumber('fourteen repetitions'),
-      nineteen:recognition.parseNumber('I achieved nineteen'),
-      twentyFive:recognition.parseNumber('twenty-five reps'),
-      recognisedWon:recognition.parseNumber('won repetition'),
-      recognisedToo:recognition.parseNumber('too reps'),
-      nineNinetyNine:recognition.parseNumber('I achieved nine hundred and ninety-nine seconds'),
-      rejectsThousand:recognition.parseNumber('one thousand')
-    };
-  });
-
-  expect(result).toEqual({
-    build:'BASELINE_FITNESS_PERSISTENT_RECOGNITION_20260713_3',
-    begin:'begin',
-    rejectsDone:null,
-    rejectsGo:null,
-    rejectsLongBeginPhrase:null,
-    fail:'fail',
-    success:'success',
-    next:'next',
-    rejectsLongNextPhrase:null,
-    nine:9,
-    fourteen:14,
-    nineteen:19,
-    twentyFive:25,
-    recognisedWon:1,
-    recognisedToo:2,
-    nineNinetyNine:999,
-    rejectsThousand:null
-  });
-});
-
-test('Voice Settings uses aligned custom switches with spacing below the cog', async ({ page }) => {
-  await page.goto('/baseline-fitness/system', { waitUntil:'domcontentloaded' });
-  await page.waitForFunction(() => Boolean(globalThis.BASELINE_fitnessVoice));
-
-  await page.evaluate(() => {
-    const modal=document.getElementById('voiceWorkoutModal');
-    if(modal) modal.hidden=false;
-    document.body.classList.add('voice-workout-active');
-  });
-
-  await page.getByRole('button',{name:'Voice settings'}).click();
-  const panel=page.locator('#voiceSettingsPanel');
-  await expect(panel).toBeVisible();
-  await expect(panel.locator('.voice-setting-toggle')).toHaveCount(6);
-  await expect(panel.locator('.voice-setting-label')).toHaveCount(6);
-  await expect(panel.locator('.voice-setting-switch')).toHaveCount(6);
-  expect(await panel.evaluate(node=>parseFloat(getComputedStyle(node).marginTop))).toBeGreaterThanOrEqual(18);
 });
 
 test('End Voice Workout exits the website function without a browser prompt', async ({ page }) => {

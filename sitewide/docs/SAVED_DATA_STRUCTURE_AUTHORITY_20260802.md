@@ -1,5 +1,7 @@
 # Baseline Lifestyle Saved Data structure authority — 2 August 2026
 
+> Historical evidence and procedures for the recorded revision/date. Not current authority or an instruction to repeat a completed migration. For current rules see AGENTS.md and the developer handbook. Verify the live environment and obtain separate approval before any private-data operation.
+
 ## Status
 
 This document restores the agreed permanent Saved Data design after PRs #47–#48 incorrectly described an external SQLite file as the finished data-authority architecture.

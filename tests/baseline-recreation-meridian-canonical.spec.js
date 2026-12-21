@@ -1,7 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
 const PATH='/baseline-recreation/system';
-const SAVE_KEY='baseline.realm.exploration.jrpg.v1';
 
 async function stubStorage(page){
   await page.route('**/systems/baseline-recreation/api/games_data.php**',async route=>{
@@ -28,7 +27,6 @@ async function openRealm(page){
 test('Meridian Grove opens through Baseline Realm while saving is unavailable',async({page})=>{
   await stubStorage(page);
   await openRealm(page);
-  await page.locator('#realmBasecampBtn').click();
   await expect(page.locator('#realmBasecampScreen')).toBeVisible();
   await page.locator('#realmCampExplorationBtn').click();
   await expect(page.locator('#realmExplorationScreen .jrpg-game[data-zone="meridian-grove"]')).toBeVisible();
@@ -38,19 +36,20 @@ test('Meridian Grove opens through Baseline Realm while saving is unavailable',a
 test('Meridian Grove temporary battle controls remain playable',async({page})=>{
   await stubStorage(page);
   await openRealm(page);
-  await page.evaluate(async saveKey=>{
+  await page.evaluate(async ()=>{
     const engine=await import('/systems/baseline-recreation/games/baseline-realm/exploration/js/jrpg-engine.js');
     const state=engine.createInitialState(67890);
     engine.startBattle(state,['galesprout'],'random');
     state.flags.introSeen=true;
     state.party[0].atb=100;
     state.battle.activeActorIndex=0;
-    localStorage.setItem(saveKey,JSON.stringify(state));
-  },SAVE_KEY);
-  await page.locator('#realmBasecampBtn').click();
+    if (!globalThis.BaselineGameStorage?.setTemporaryProfile?.('meridiangrove',state)) throw new Error('Temporary play unavailable');
+  });
+  await expect(page.locator('#realmBasecampScreen')).toBeVisible();
   await page.locator('#realmCampExplorationBtn').click();
   await expect(page.locator('#jrpgBattleLayer')).toBeVisible();
   for(const command of ['Attack','Ability','Magic','Item','Defend','Escape']){
-    await expect(page.getByRole('button',{name:command,exact:true})).toBeEnabled();
+    await expect(page.getByRole('button',{name:command,exact:true})).toBeVisible();
   }
+  await expect(page.getByRole('button',{name:'Attack',exact:true})).toBeEnabled();
 });

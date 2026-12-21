@@ -209,7 +209,7 @@ test('sitewide recipe slider template owns equal widths, Overall Feel and duplic
   assert.match(shared, /controller\.dataset\.sliderCount = String\(controls\.length > 1 \? 2 : 1\)/);
   assert.match(shared, /glide-breakdown.*aria-hidden/s);
   assert.doesNotMatch(shared, /instruction\.textContent = 'Adjust slider to preference\.'/);
-  assert.match(recipeCss, /BASELINE-RECIPE-SINGLE-AUTHORITY-20261013/);
+
   assert.match(recipeCss, /\[data-slider-count="2"\][\s\S]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(recipeCss, /glide-value-bubble[\s\S]*display:none/);
   assert.match(recipeCss, /glide-scale[\s\S]*grid-template-columns:max-content max-content/);

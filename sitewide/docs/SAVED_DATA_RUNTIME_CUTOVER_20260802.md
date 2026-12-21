@@ -1,5 +1,7 @@
 # Saved Data runtime cutover — 2 August 2026
 
+> Historical evidence and procedures for the recorded revision/date. Not current authority or an instruction to repeat a completed migration. For current rules see AGENTS.md and the developer handbook. Verify the live environment and obtain separate approval before any private-data operation.
+
 > Historical reference. For the current production sequence use `PHASE_5_SAVED_DATA_CUTOVER_SECOND_HALF_20260918.md`. In particular, do **not** use the original pre-mirror SQLite copy as the final verification or rollback source after mirror observation; take a fresh consistent final snapshot after mirror activity and verify/package against that current snapshot.
 
 ## Authority modes

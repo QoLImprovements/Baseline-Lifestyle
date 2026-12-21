@@ -1,3 +1,4 @@
+import { requirePhp } from './support/php-prerequisite.mjs';
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -259,7 +260,8 @@ test("server can recover a missing hardship ledger from saved match history", ()
 });
 
 
-test("Badminton PHP authority remains syntactically valid after hardship recovery changes", () => {
+test("Badminton PHP authority remains syntactically valid", (t) => {
+  if (!requirePhp(t)) return;
   const endpoint = path.join(root, "systems/baseline-badminton-session/api/badminton_session.php");
   const lint = spawnSync("php", ["-l", endpoint], { encoding:"utf8" });
   assert.equal(lint.status, 0, (lint.stdout || "") + (lint.stderr || ""));
