@@ -451,11 +451,30 @@ test('every visible Food and Skincare ingredient source receives exactly one fir
         candidate(li)
       );
       const pills = Array.from(scope.querySelectorAll('.method-amt[data-method-ingredient-key]'));
-      const pillCounts = new Map();
+      const pillsByKey = new Map();
       pills.forEach(pill => {
         const key = pill.dataset.methodIngredientKey || '';
-        pillCounts.set(key, (pillCounts.get(key) || 0) + 1);
+        if (!pillsByKey.has(key)) pillsByKey.set(key, []);
+        pillsByKey.get(key).push(pill);
       });
+
+      const misplaced = [];
+      for (const source of sources) {
+        const pill = pillsByKey.get(source.dataset.methodTagKey)?.[0];
+        const step = pill?.closest('ol > li');
+        if (!step || !pill.closest('[data-method-amounts="first-use"]')) {
+          misplaced.push(source.dataset.methodTagKey);
+          continue;
+        }
+        const list = step.parentElement;
+        const methodId = list.dataset.recipeMethodPanel;
+        const assigned = (methodId && source.getAttribute('data-method-step-' + methodId)) || source.dataset.methodStep;
+        if (!assigned) continue;
+        const actual = [...list.querySelectorAll(':scope > li')].indexOf(step) + 1;
+        if (!assigned.split(',').map(Number).includes(actual)) {
+          misplaced.push({ key: source.dataset.methodTagKey, assigned, actual });
+        }
+      }
 
       const inactiveTaggedSources = Array.from(card.querySelectorAll('.variant-panel[hidden] [data-method-tag-key]'))
         .map(li => (li.textContent || '').trim());
@@ -463,12 +482,13 @@ test('every visible Food and Skincare ingredient source receives exactly one fir
       return {
         id:card.id,
         title:card.querySelector('h3')?.textContent?.trim() || '',
+        misplaced,
         sourceCount:sources.length,
         pillCount:pills.length,
         missingSourceKeys:sources.filter(li => !li.dataset.methodTagKey).map(li => (li.textContent || '').trim()),
         wrongPillCounts:sources
-          .filter(li => li.dataset.methodTagKey && pillCounts.get(li.dataset.methodTagKey) !== 1)
-          .map(li => ({ text:(li.textContent || '').trim(), count:pillCounts.get(li.dataset.methodTagKey) || 0 })),
+          .filter(li => li.dataset.methodTagKey && pillsByKey.get(li.dataset.methodTagKey)?.length !== 1)
+          .map(li => ({ text:(li.textContent || '').trim(), count:pillsByKey.get(li.dataset.methodTagKey)?.length || 0 })),
         pillsOutsideMethod:pills
           .filter(pill => !pill.closest('ol'))
           .map(pill => (pill.textContent || '').trim()),
@@ -480,6 +500,7 @@ test('every visible Food and Skincare ingredient source receives exactly one fir
       expect(result.error, `${url} ${result.id} ${result.title}`).toBeUndefined();
       expect(result.sourceCount, `${url} ${result.id} should expose visible ingredient sources`).toBeGreaterThan(0);
       expect(result.missingSourceKeys, `${url} ${result.id} missing source tag keys`).toEqual([]);
+      expect(result.misplaced, `${url} ${result.id} first-use placements`).toEqual([]);
       expect(result.wrongPillCounts, `${url} ${result.id} missing/duplicate method tags`).toEqual([]);
       expect(result.pillsOutsideMethod, `${url} ${result.id} method pills outside method list`).toEqual([]);
       expect(result.inactiveTaggedSources, `${url} ${result.id} hidden variants must not own active method tags`).toEqual([]);

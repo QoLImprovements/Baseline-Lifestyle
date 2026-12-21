@@ -1,3 +1,4 @@
+import { ruleBlocks } from './support/css-rules.mjs';
 import catalogue from './support/catalogue-routes.cjs';
 import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 import test from 'node:test';
@@ -54,17 +55,6 @@ test('shared recipe router preserves the selected recipe subview without a stabi
   assert.match(shared, /__baselineSetRecipeVariant/);
   assert.match(shared, /__baselineSetRecipeView/);
   assert.doesNotMatch(shared, /baseline-live-stability-core-v3/);
-});
-
-test('shared method-tag engine maps every ingredient source to one first-use method step', () => {
-  assert.match(shared, /function injectMethodAmounts\(recipeEl\)/);
-  assert.match(shared, /dataset\.methodTagKey=key/);
-  assert.match(shared, /dataset\.methodIngredientKey=entry\.key/);
-  assert.match(shared, /function bestNaturalMatch\(entry\)/);
-  assert.match(shared, /function bestExplicitMatch\(entry\)/);
-  assert.match(shared, /const explicit=bestExplicitMatch\(entry\);[\s\S]*let target=explicit \|\| null/);
-  assert.match(shared, /data-method-amounts='first-use'|dataset\.methodAmounts='first-use'/);
-  assert.doesNotMatch(shared, /const emittedMethodAmounts = new Set\(\)/);
 });
 
 test('Skincare universal recipe chrome is authored once in canonical HTML', () => {
@@ -384,16 +374,22 @@ test('preauthored Food shells receive recipe-specific controls from shared runti
 
 
 test('Food and Skincare primary cards and tabs have one sitewide visual owner', () => {
-  assert.match(sitewideCss, /body:not\(\[data-app="home"\]\) \.card,[\s\S]*background-color:var\(--bl-surface-card-solid\)!important/);
-  assert.match(sitewideCss, /body:not\(\[data-app="home"\]\) \.tab,[\s\S]*background-color:var\(--bl-surface-control-solid\)!important/);
-  assert.match(sitewideCss, /\.tab\[aria-selected="true"\],[\s\S]*background-color:var\(--bl-surface-active-solid\)!important/);
-  assert.doesNotMatch(foodCss, /\.tab(?:\:hover|\[aria-selected="true"\])?\s*\{[^}]*\bbackground(?:-color|-image)?\s*:/);
-  assert.doesNotMatch(skincareCss, /\.tab(?:\:hover|\[aria-selected="true"\])?\s*\{[^}]*\bbackground(?:-color|-image)?\s*:/);
-  assert.doesNotMatch(skincareCss, /data-initial-section="recipes"[^\n]*\.tabs \.tab[^\n]*(?:background|filter)/);
-  assert.doesNotMatch(foodCss, /\.card\s*\{[^}]*\bbackground\s*:/);
-  assert.doesNotMatch(skincareCss, /\.card\s*\{[^}]*\bbackground\s*:/);
-  assert.doesNotMatch(foodCss, /\.card::(?:before|after)\s*\{/);
-  assert.doesNotMatch(skincareCss, /\.card::(?:before|after)\s*\{/);
+  const blocks = ruleBlocks(sitewideCss).filter(rule => !rule.context);
+  for (const [selector, token] of [
+    ['.card', 'card'], ['.tab', 'control'], ['.tab[aria-selected="true"]', 'active']
+  ]) {
+    const target = 'body:not([data-app="home"]) ' + selector;
+    assert.ok(blocks.some(rule =>
+      rule.selector.split(',').some(item => item.trim() === target) &&
+      rule.declarations['background-color']?.value.replace(/\s+/g,'') === 'var(--bl-surface-' + token + '-solid)!important'
+    ), target);
+  }
+  for (const local of [foodCss, skincareCss]) {
+    assert.doesNotMatch(local, /\.tab(?::hover|\[aria-selected="true"\])?\s*\{[^}]*\bbackground(?:-color|-image)?\s*:/);
+    assert.doesNotMatch(local, /data-initial-section="recipes"[^\n]*\.tabs \.tab[^\n]*(?:background|filter)/);
+    assert.doesNotMatch(local, /\.card\s*\{[^}]*\bbackground\s*:/);
+    assert.doesNotMatch(local, /\.card::(?:before|after)\s*\{/);
+  }
 });
 
 test('Food and Skincare single-authority assets use refreshed cache keys', () => {
