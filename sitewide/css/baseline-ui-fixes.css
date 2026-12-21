@@ -26,25 +26,19 @@ html body.voice-workout-active #bl-voice-flyout.bl-flyout:not([hidden]){
   isolation:isolate!important;
 }
 html body.voice-workout-active #bl-voice-flyout .bl-voice-settings-card{
-  width:min(820px,calc(100vw - 48px))!important;
-  max-width:820px!important;
   height:auto!important;
   min-height:0!important;
   max-height:none!important;
   margin:0!important;
-  padding:16px 18px 18px!important;
   overflow:visible!important;
   overscroll-behavior:auto!important;
 }
 html body.voice-workout-active #bl-voice-flyout .bl-voice-settings-head{
   justify-content:space-between!important;
   gap:16px!important;
-  margin:0 0 4px!important;
 }
 html body.voice-workout-active #bl-voice-flyout .bl-voice-settings-head h3{
   margin:0!important;
-  font-size:1.45rem!important;
-  line-height:1.15!important;
 }
 html body.voice-workout-active #bl-voice-flyout #bl-voice-close{
   display:inline-flex!important;
@@ -56,10 +50,7 @@ html body.voice-workout-active #bl-voice-flyout .bl-voice-settings-card>p{
   line-height:1.3!important;
 }
 html body.voice-workout-active #bl-voice-flyout .bl-voice-support{
-  margin:7px 0 9px!important;
   padding:7px 10px!important;
-  font-size:.8rem!important;
-  line-height:1.28!important;
 }
 html body.voice-workout-active #bl-voice-flyout .bl-voice-settings-card>.bl-voice-check{
   display:inline-flex!important;
@@ -89,38 +80,22 @@ html body.voice-workout-active #bl-voice-flyout .bl-voice-check small{
 }
 html body.voice-workout-active #bl-voice-flyout .bl-voice-grid{
   grid-template-columns:repeat(3,minmax(0,1fr))!important;
-  gap:8px 10px!important;
-  margin:2px 0 9px!important;
 }
 html body.voice-workout-active #bl-voice-flyout .bl-voice-grid label{
-  gap:4px!important;
   font-size:.82rem!important;
   line-height:1.2!important;
 }
 html body.voice-workout-active #bl-voice-flyout input:not([type="checkbox"]):not([type="range"]),
 html body.voice-workout-active #bl-voice-flyout select{
-  min-height:36px!important;
-  height:36px!important;
   padding:6px 9px!important;
-  font-size:.86rem!important;
 }
 html body.voice-workout-active #bl-voice-flyout .bl-voice-check-grid{
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  gap:4px 12px!important;
   margin:0!important;
-}
-html body.voice-workout-active #bl-voice-flyout .bl-voice-check-grid .bl-voice-check{
-  min-height:36px!important;
-  padding:5px 2px!important;
 }
 html body.voice-workout-active #bl-voice-flyout .bl-voice-actions{
   flex-wrap:nowrap!important;
   margin-top:8px!important;
   padding-top:9px!important;
-}
-html body.voice-workout-active #bl-voice-flyout .bl-voice-actions .bl-mini-btn{
-  min-height:36px!important;
-  padding:7px 11px!important;
 }
 html body.voice-workout-active #bl-voice-flyout #bl-voice-status{
   min-height:0!important;
@@ -168,8 +143,6 @@ html body.voice-workout-active #bl-voice-flyout #bl-voice-status{
 }
 
 
-/* FITNESS-VOICE-SETTINGS-REFINEMENT-20260803
-   One clear type hierarchy, aligned controls and a compact dismiss action. */
 html body.voice-workout-active #bl-voice-flyout .bl-voice-settings-card{
   position:relative!important;
   width:min(920px,calc(100vw - 48px))!important;
