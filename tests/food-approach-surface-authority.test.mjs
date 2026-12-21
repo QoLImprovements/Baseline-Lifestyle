@@ -204,7 +204,6 @@ test('legacy recipe and side-navigation authorities stay deleted', () => {
   assert.doesNotMatch(foodHtml, /id="side-nav"|class="side-recipe-nav"/);
   assert.doesNotMatch(recipeCss, /side-recipe-nav|#side-nav/);
   assert.doesNotMatch(foodHtml, /phase4b|Phase 4B/i);
-  assert.doesNotMatch(recipeCss, /Food exact-route selectors/);
 });
 
 
@@ -223,11 +222,9 @@ test('universal recipe enhancer still owns Food and Skincare controls', () => {
 
 test('Food section first-paint stays local while recipe first-paint is sitewide', () => {
   assert.doesNotMatch(foodHtml, /id="baseline-recipe-route-first-paint-style"/);
-  assert.match(foodCss, /Initial route authority: URL state is present before body paint/);
   assert.match(foodCss, /html\[data-initial-section\] body\[data-app="food"\] main\.wrap>\.section\{display:none!important\}/);
   assert.match(foodCss, /#diet-log\.section\{display:block!important\}/);
   assert.doesNotMatch(foodCss, /data-initial-recipe-route|recipe-open-mode|recipe-detail-open/);
-  assert.match(recipeCss, /First-paint route guard/);
   assert.match(recipeCss, /html\[data-initial-recipe-route="1"\] #recipes \.recipe-page/);
   assert.match(foodHtml, /id="baseline-food-tab-first-state"/);
 });

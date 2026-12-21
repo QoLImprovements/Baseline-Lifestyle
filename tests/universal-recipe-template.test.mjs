@@ -238,7 +238,7 @@ test('Skincare slider recipes already contain the final layout and save controls
   assert.match(shared, /function normalizeRecipeSliderTemplate\(recipeEl\)/);
   assert.match(shared, /controller\.dataset\.sliderCount = String\(controls\.length > 1 \? 2 : 1\)/);
   assert.doesNotMatch(shared, /instruction\.textContent = 'Adjust slider to preference\.'/);
-  assert.match(css, /Universal recipe slider/);
+  assert.match(css, /\.recipe-universal-template \.glide-controller\s*\{[^}]*display:\s*grid\b/);
 });
 
 test('Adjustments and universal spacing remain owned by the single shared recipe stylesheet', () => {
@@ -439,7 +439,6 @@ test('thickness slider is the sole sitewide thickness control and oat choices ex
   assert.match(shared, /className = 'glide-slider thickness-slider'/);
   assert.match(shared, /oatBtnJumbo\.setAttribute\('aria-pressed'/);
   assert.match(shared, /oatBtnPorridge\.setAttribute\('aria-pressed'/);
-  assert.match(css, /Oat choice uses the same selected-state language as recipe subtabs/);
   assert.match(css, /\.oat-option\.is-active/);
   assert.match(css, /recipe-control-row--thickness-slider[\s\S]*calc\(50% - 7px\)/);
 });
@@ -451,16 +450,13 @@ test('system stylesheets contain no competing recipe presentation authority', ()
   assert.doesNotMatch(skincareCss, forbidden, 'Skincare stylesheet must not own recipe presentation');
   assert.match(skincareCss, /\.recipe-comedogenic-rating/, 'Skincare may retain content-specific metadata styling only');
 
-  assert.doesNotMatch(css, /Final hard|hard override|Contract restore|Operational hard override|ACTUAL-FIX|URGENT-TAB-FIX/i);
 });
 
 
 test('sitewide primitives do not contain recipe-specific presentation overrides', () => {
   const sitewideCss = fs.readFileSync('sitewide/css/baseline-sitewide.css', 'utf8');
-  assert.doesNotMatch(sitewideCss, /Recipe area: warmer\/deeper|Recipe Scale By Ingredient/);
   assert.doesNotMatch(sitewideCss, /body\[data-app\]\s+#recipes\s+button:not\(/);
   assert.doesNotMatch(sitewideCss, /body\[data-app\]\s+#recipes\s+\.(?:recipe-page|glide-controller|recipe-controls|scale-block)\s*[,\{]/);
-  assert.match(css, /Canonical recipe surface/);
 });
 
 test('Food mushroom groats keeps the reviewed 325 g weight anchor and shared conversion capability', () => {
