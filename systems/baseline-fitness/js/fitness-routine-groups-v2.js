@@ -95,14 +95,19 @@
     clearTimeout(state.saveTimer);state.saveTimer=0;
     if(!state.authed || state.saveBlocked) return;
     if(state.saveInFlight){ state.saveQueued=true;return; }
+    const token=state.loadToken;
     state.saveInFlight=true;
     const body={ groups:cleanGroups(state.groups),assignments:cleanAssignments(state.assignments,state.groups),expectedRevision:state.revision };
     const response=await request({ method:'POST',body });
+    if(token!==state.loadToken) return;
     if(!response.ok || !response.data?.ok){
       if(response.status===409 || response.data?.error==='revision_conflict') state.saveBlocked=true;
     }else{
-      state.groups=cleanGroups(response.data.groups);
-      state.assignments=cleanAssignments(response.data.assignments,state.groups);
+      // Acknowledge the revision without rolling back edits made during the request.
+      if(!state.saveTimer && !state.saveQueued){
+        state.groups=cleanGroups(response.data.groups);
+        state.assignments=cleanAssignments(response.data.assignments,state.groups);
+      }
       state.revision=Number(response.data.revision || state.revision || 0);
       state.saveBlocked=false;
       announce();
@@ -122,6 +127,8 @@
   }
   async function loadForAuth(snapshot) {
     const token=++state.loadToken;
+    clearTimeout(state.saveTimer);
+    state.saveTimer=0;state.saveQueued=false;state.saveInFlight=false;
     const authed=Boolean(snapshot?.ready && snapshot?.authed);
     const owner=authed?normaliseOwner(snapshot.name || snapshot.user?.name):'guest';
     state.authed=authed;state.owner=owner;state.loaded=false;state.saveBlocked=false;

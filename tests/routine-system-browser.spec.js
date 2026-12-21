@@ -6,7 +6,7 @@ function todayIso() {
   return new Date().toISOString().slice(0,10);
 }
 
-async function mockAccountApis(page) {
+async function mockAccountApis(page, onFitnessSave) {
   let skincareRevision=7;
   let skincareGroups=[
     { id:'browser-group', title:'Preparation', collapsed:false, applyFrequency:false, applyTime:false, timeOfDay:'anytime' },
@@ -97,7 +97,7 @@ async function mockAccountApis(page) {
     if (pathname.includes('/baseline-fitness/') && pathname.endsWith('/routine_state.php')) {
       return fulfillJson(route, {
         ok:true,
-        revision:11,
+        revision:fitnessRevision,
         visibility:'private',
         activities:[{
           id:'browser-hatha-yoga', activityId:'hatha-yoga', name:'Hatha Yoga', section:'other', timeOfDay:'anytime',
@@ -112,6 +112,7 @@ async function mockAccountApis(page) {
     if (pathname.includes('/baseline-fitness/') && pathname.endsWith('/routine_groups.php')) {
       if (route.request().method() === 'POST') {
         const payload=route.request().postDataJSON();
+        if(onFitnessSave) await onFitnessSave(payload);
         fitnessGroups=Array.isArray(payload.groups)?payload.groups:fitnessGroups;
         fitnessAssignments=payload.assignments && typeof payload.assignments==='object'?payload.assignments:fitnessAssignments;
         fitnessRevision += 1;
@@ -190,7 +191,14 @@ test('Skincare uses stable saved groups, one control set and the shared public v
 });
 
 test('Fitness uses one four-view structure, grouping, compact Log and faithful public views', async ({ page }) => {
-  await mockAccountApis(page);
+  const release=Promise.withResolvers();
+  const writes=[];
+  await mockAccountApis(page,async payload=>{
+    writes.push(payload);
+    if(writes.length===1){
+      await release.promise;
+    }
+  });
   await page.goto('/baseline-fitness/my-routine', { waitUntil:'domcontentloaded' });
   await expect.poll(() => page.evaluate(() => ({ local:localStorage.length, session:sessionStorage.length }))).toEqual({ local:0, session:0 });
   await expect(page.locator('html')).not.toHaveAttribute('data-fitness-routine-booting','true');
@@ -233,7 +241,15 @@ test('Fitness uses one four-view structure, grouping, compact Log and faithful p
   const activityCard = page.locator('[data-activity-card="browser-hatha-yoga"]');
   await expect(activityCard).toBeVisible();
   await expect(activityCard.locator('.bl-v4-number[data-v4-individual-number]:visible')).toHaveText('2');
-  await groupCard.locator('[data-v4-group-activity]').first().selectOption('activity:browser-hatha-yoga');
+  // Hold the group creation response until the user has assigned an activity.
+  try {
+    await expect.poll(()=>writes.length).toBe(1);
+    await groupCard.locator('[data-v4-group-activity]').first().selectOption('activity:browser-hatha-yoga');
+  } finally {
+    release.resolve();
+  }
+  await expect.poll(()=>writes[1]?.assignments?.['activity:browser-hatha-yoga']).toBe(writes[0].groups[0].id);
+  expect(writes[1].expectedRevision).toBe(writes[0].expectedRevision+1);
   await expect(activityCard.locator('.bl-v4-number[data-v4-individual-number]:visible')).toHaveCount(0);
 
   await page.locator('[data-fitness-routine-view="log"]').click();
@@ -243,6 +259,8 @@ test('Fitness uses one four-view structure, grouping, compact Log and faithful p
   await expect(savedGroup.locator('.bl-fitness-log-isolated-number:visible')).toHaveCount(0);
   const ungroupedRun = page.locator('#fitnessRoutineLogItems .bl-fitness-log-individual-item').filter({ hasText:'Easy Run' });
   await expect(ungroupedRun.locator('.bl-fitness-log-isolated-number')).toHaveText('2');
+  await page.reload({ waitUntil:'domcontentloaded' });
+  await expect(savedGroup.locator('[data-fitness-log-complete="browser-hatha-yoga"]')).toBeVisible();
 
   await page.locator('[data-fitness-routine-view="summary"]').click();
   const summaryFilter = page.locator('#fitnessSummaryGroupFilter');
