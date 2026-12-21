@@ -105,6 +105,7 @@ test('Recreation core delegates Detect The Word engine logic to one authority',(
 
   assert.doesNotMatch(core,/function chooseRandomWord\(/);
   assert.doesNotMatch(core,/function evaluateWordGuess\(/);
+  assert.doesNotMatch(core,/baseline-detect-word-feedback-v1/);
   assert.doesNotMatch(core,/function computeWordRewardMultiplier\(/);
   assert.doesNotMatch(core,/const wordRecentByLength/);
 
