@@ -1324,34 +1324,8 @@ body[data-app="skin"] #support .support-library-scroll{
   overscroll-behavior:auto !important;
 }
 
-/* BASELINE-SOLID-SURFACES-V2: sitewide opaque-surface policy for pages that still had translucent/off-white panels.
-   Food, skincare, and badminton keep their page-specific approved surfaces. */
-body[data-app="fitness"] .card,
-body[data-app="fitness"] .ex-row,
-body[data-app="fitness"] .lib-card,
-body[data-app="fitness"] .ill,
-body[data-app="fitness"] .pill,
-body[data-app="fitness"] .block,
-body[data-app="fitness"] .k,
-body[data-app="fitness"] .session-card,
-body[data-app="fitness"] .ach-badge,
-body[data-app="fitness"] .ach-card,
-body[data-app="fitness"] .mini-panel,
-body[data-app="fitness"] .stat,
-body[data-app="fitness"] .stat-card{
-  background:var(--card-bg)!important;
-  background-color:var(--card-bg)!important;
-  border-color:var(--border)!important;
-  backdrop-filter:none!important;
-}
-body[data-app="fitness"] input,
-body[data-app="fitness"] select,
-body[data-app="fitness"] textarea{
-  background:var(--filter-bg)!important;
-  background-color:var(--filter-bg)!important;
-  border-color:var(--border-2)!important;
-  color:var(--ink)!important;
-}
+/* Opaque surfaces for Fitness and Recreation. Keep the control rules after
+   the general panels so mixed-class elements retain their original priority. */
 body[data-app="fitness"] .action.secondary,
 body[data-app="fitness"] .tab,
 body[data-app="fitness"] .ex-remove,
@@ -1367,29 +1341,14 @@ body[data-app="fitness"] .mini-chip{
   border-color:var(--showall-border)!important;
   color:var(--ink)!important;
 }
-
-body[data-app="recreation"] .card,
-body[data-app="recreation"] .summary-box,
-body[data-app="recreation"] .progress-shell,
-body[data-app="recreation"] .skill-item,
-body[data-app="recreation"] .empty-box,
-body[data-app="recreation"] .game-row,
 body[data-app="recreation"] .tier-btn,
-body[data-app="recreation"] .formula-box,
-body[data-app="recreation"] .word-box,
-body[data-app="recreation"] .ninja-box,
 body[data-app="recreation"] .solution-box,
-body[data-app="recreation"] .clue-bar,
-body[data-app="recreation"] .upgrade-item,
-body[data-app="recreation"] .bonus-item,
-body[data-app="recreation"] .game-summary-details,
+body[data-app="recreation"] .clue-bar{
+  backdrop-filter:none!important;
+}
+body[data-app="recreation"] .ninja-box,
 body[data-app="recreation"] .game-summary-body,
 body[data-app="recreation"] .realm-window,
-body[data-app="recreation"] .realm-drawer,
-body[data-app="recreation"] .realm-spirit-card,
-body[data-app="recreation"] .realm-stat-chip,
-body[data-app="recreation"] .trackcoin-stat-card,
-body[data-app="recreation"] .realm-manage-card,
 body[data-app="recreation"] .realm-enemy-status,
 body[data-app="recreation"] .realm-exploration-overlay,
 body[data-app="recreation"] .ninja-scene__overlay{
@@ -1399,28 +1358,11 @@ body[data-app="recreation"] .ninja-scene__overlay{
   color:var(--ink)!important;
   backdrop-filter:none!important;
 }
-body[data-app="recreation"] .action,
-body[data-app="recreation"] .action.secondary,
-body[data-app="recreation"] .action.ghost,
-body[data-app="recreation"] .tab,
-body[data-app="recreation"] .stat-pill,
-body[data-app="recreation"] .trait-chip,
-body[data-app="recreation"] .realm-tab-btn,
-body[data-app="recreation"] .realm-mini-action,
 body[data-app="recreation"] .game-toggle-btn{
   background:var(--showall-bg)!important;
   background-color:var(--showall-bg)!important;
   border-color:var(--showall-border)!important;
   color:var(--accent-2)!important;
-}
-body[data-app="recreation"] .text-input,
-body[data-app="recreation"] input,
-body[data-app="recreation"] select,
-body[data-app="recreation"] textarea{
-  background:var(--filter-bg)!important;
-  background-color:var(--filter-bg)!important;
-  border-color:var(--border-2)!important;
-  color:var(--ink)!important;
 }
 body[data-app="recreation"] .number-chip,
 body[data-app="recreation"] .letter-cell,
@@ -1430,12 +1372,6 @@ body[data-app="recreation"] .game-summary-details summary{
   border-color:var(--border)!important;
   color:var(--accent-2)!important;
 }
-
-
-
-/* BASELINE-OPAQUE-SURFACE-COHERENCE-V3
-   Shared opaque UI surfaces for dark Fitness and warm Games pages.
-   Food, Skincare, and Badminton keep their page-specific surfaces. */
 body[data-app="fitness"] .card,
 body[data-app="fitness"] .ex-row,
 body[data-app="fitness"] .lib-card,

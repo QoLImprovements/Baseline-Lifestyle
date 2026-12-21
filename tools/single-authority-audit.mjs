@@ -121,16 +121,41 @@ const unreferencedStorageFiles=storageFiles.filter(item=>item.referencedBy.lengt
 const orphanAuthority=authorityNamed.filter(x=>x.referencedBy.length===0);
 const loadedAuthority=authorityNamed.filter(x=>x.referencedBy.length>0);
 
+// A selector list may also contain lists inside :is(), :not() and :where().
+// Only split at the outer level, including for values such as quoted data URLs.
+function splitCssList(text,separator){
+  const parts=[];
+  let from=0, depth=0, quote='';
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(ch==='\\'){i++;continue;}
+    if(quote){if(ch===quote) quote='';continue;}
+    if(ch==='"'||ch==="'"){quote=ch;continue;}
+    if(ch==='('||ch==='['){depth++;continue;}
+    if(ch===')'||ch===']'){depth--;continue;}
+    if(ch===separator && depth===0){
+      parts.push(text.slice(from,i).trim());
+      from=i+1;
+    }
+  }
+  parts.push(text.slice(from).trim());
+  return parts.filter(Boolean);
+}
+
 const cssDup=[];
 const declMap=new Map();
 for(const [file,source] of sources){
   if(!file.endsWith('.css')) continue;
-  const clean=source.replace(/\/\*[\s\S]*?\*\//g,'');
+  // Preserve source lines while ignoring commented-out rules.
+  const clean=source.replace(/\/\*[\s\S]*?\*\//g,comment=>comment.replace(/[^\n]/g,' '));
+  let line=1, cursor=0;
   const rx=/([^{}]+)\{([^{}]+)\}/g;
   let m;
   while((m=rx.exec(clean))){
-    const selectors=m[1].split(',').map(s=>s.trim()).filter(Boolean);
-    const declarations=m[2].split(';').map(d=>d.trim()).filter(Boolean);
+    const start=m.index+m[1].search(/\S|$/);
+    while(cursor<start) if(clean[cursor++]==='\n') line++;
+    const selectors=splitCssList(m[1],',');
+    const declarations=splitCssList(m[2],';');
     for(const selector of selectors){
       if(selector.startsWith('@')) continue;
       for(const declaration of declarations){
@@ -141,7 +166,7 @@ for(const [file,source] of sources){
         if(!property||!value) continue;
         const key=selector+'\u0000'+property;
         const list=declMap.get(key)||[];
-        list.push({file,value});
+        list.push({file,line,value});
         declMap.set(key,list);
       }
     }
@@ -153,7 +178,7 @@ for(const [key,list] of declMap){
   if(filesSet.length>1 && values.length>1){
     const [selector,property]=key.split('\u0000');
     if(/card|panel|tab|button|recipe|routine|homebar|flyout|section|body|html|input|select/i.test(selector)){
-      cssDup.push({selector,property,definitions:list.slice(0,12)});
+      cssDup.push({selector,property,definitions:list});
     }
   }
 }
@@ -178,7 +203,7 @@ const report={
   excludedAuthorityNamedCount,
   orphanAuthority,
   loadedAuthority,
-  conflictingCssDeclarations:cssDup.slice(0,500)
+  conflictingCssDeclarations:cssDup
 };
 
 console.log('BASELINE_SINGLE_AUTHORITY_AUDIT='+JSON.stringify(report));
