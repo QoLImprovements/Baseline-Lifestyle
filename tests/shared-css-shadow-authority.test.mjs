@@ -62,31 +62,40 @@ test('final shared header authorities remain present after shadow cleanup',()=>{
 
 test('square interface uses a single layered corner authority and preserves functional geometry',()=>{
   const sitewide=fs.readFileSync(files[1],'utf8');
-  const authority=sitewide.slice(sitewide.indexOf('/* --------------------------------------------------------------------------\n   BASELINE SQUARE INTERFACE GEOMETRY'),sitewide.indexOf('/* --------------------------------------------------------------------------\n   BASELINE STATIONARY CONTROL FEEDBACK'));
-  assert.match(authority, /--bl-ui-radius:4px;/);
-  assert.match(authority, /@layer baseline-interface-geometry\{/);
+  const rules=ruleBlocks(sitewide);
+  const radius=rules.filter(rule=>rule.declarations['--bl-ui-radius']);
+  assert.deepEqual(radius.map(rule=>[rule.context,rule.selector,rule.declarations['--bl-ui-radius'].value]),[['',':root','4px']]);
+  const geometry=rules.filter(rule=>rule.context.split(' > ').includes('@layer baseline-interface-geometry'));
+  const authority=geometry.filter(rule=>rule.declarations['border-radius']?.value==='var(--bl-ui-radius)!important')
+    .map(rule=>rule.selector).join(' ');
   for(const selector of ['.bl-pages-btn','.bl-mini-btn','.recipe-subtab','.recipe-actions .print-btn','.card','.bl-select-menu','.recreation-catalogue-row','.routine-plan-group']){
     assert.ok(authority.includes(selector), selector+' is covered by the common geometry');
   }
   assert.match(authority, /input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\):not\(\[type="range"\]\)/);
   assert.match(authority, /:not\(:where\([\s\S]*?\.ruleshift-shape--circle/);
-  assert.match(authority, /border-radius:var\(--bl-ui-radius\) 0 0 var\(--bl-ui-radius\)!important/);
-  assert.match(authority, /border-radius:0 var\(--bl-ui-radius\) var\(--bl-ui-radius\) 0!important/);
-  assert.doesNotMatch(authority,/\b(?:background(?:-image|-color)?|color|height|min-height|font-size|padding-block):/);
+  const corners=geometry.map(rule=>rule.declarations['border-radius']?.value);
+  assert.ok(corners.includes('var(--bl-ui-radius) 0 0 var(--bl-ui-radius)!important'));
+  assert.ok(corners.includes('0 var(--bl-ui-radius) var(--bl-ui-radius) 0!important'));
+  for(const rule of geometry){
+    for(const property of Object.keys(rule.declarations)){
+      assert.doesNotMatch(property,/^(?:background(?:-image|-color)?|color|height|min-height|font-size|padding-block)$/,rule.selector);
+    }
+  }
 });
 
 test('sitewide tabs share one size and stationary, themed border feedback',()=>{
-  const sitewide=fs.readFileSync(files[1],'utf8');
-  const authority=sitewide.slice(sitewide.indexOf('BASELINE STATIONARY CONTROL FEEDBACK'));
-  assert.match(authority,/--bl-tab-height:38px;/);
-  assert.match(authority,/--bl-tab-font-size:16px;/);
-  assert.match(authority,/--bl-tab-height:44px;/);
-  assert.match(authority,/--bl-tab-font-family:Arial,sans-serif;/);
-  assert.match(authority,/--bl-tab-font-weight:500;/);
-  // Match the actual sizing rule, not hover/selection rules that may mention
-  // controls without applying the shared dimensions or typography.
-  const sizing=ruleBlocks(authority).find(rule=>rule.declarations['min-height']?.value==='var(--bl-tab-height)!important');
-  assert.ok(sizing, 'shared tab sizing rule must exist');
+  const rules=ruleBlocks(fs.readFileSync(files[1],'utf8'));
+  const heights=rules.filter(rule=>rule.declarations['--bl-tab-height']);
+  assert.deepEqual(heights.map(rule=>[rule.context,rule.selector,rule.declarations['--bl-tab-height'].value]),[
+    ['',':root','38px'],['@media (max-width:900px)',':root','44px']
+  ]);
+  const root=heights[0].declarations;
+  assert.equal(root['--bl-tab-font-size'].value,'16px');
+  assert.equal(root['--bl-tab-font-family'].value,'Arial,sans-serif');
+  assert.equal(root['--bl-tab-font-weight'].value,'500');
+  const controls=rules.filter(rule=>rule.context.split(' > ').includes('@layer baseline-control-interaction'));
+  const sizing=controls.find(rule=>rule.declarations['min-height']?.value==='var(--bl-tab-height)!important' && rule.selector.includes('.recipe-subtab'));
+  assert.ok(sizing,'shared tab sizing rule must exist');
   for(const selector of ['.tab','.routine-subtab','.fitness-routine-subtab','.recipe-subtab','.library-tab','.gameplan-subtab','.recipe-method-choice','.oat-option','.recipe-variant-tag','.variant-tab','.recipe-actions .back-btn','.recipe-actions .print-btn','.action','.bl-mini-btn','.planner-btn','.compact-action','.bl-pages-btn','.slider-save-row button','.routine-add-button']){
     assert.ok(sizing.selector.includes(selector),selector+' uses the same tab metrics');
   }
@@ -96,11 +105,15 @@ test('sitewide tabs share one size and stationary, themed border feedback',()=>{
     assert.ok(sizing.selector.includes(selector),selector+' remains a protected specialist control');
   }
   assert.ok(sizing.selector.includes('body[data-app="recreation"] #games'), 'ordinary action sizing must not alter game-play controls');
-  for(const token of ['min-height:var(--bl-tab-height)!important','font-size:var(--bl-tab-font-size)!important','transform:none!important','border-color:var(--bl-control-highlight)!important','border-color:var(--bl-control-selected-highlight)!important','[aria-selected="true"]',':focus-visible','--bl-control-highlight:var(--recreation-copper-light)']){
-    assert.ok(authority.includes(token),token);
+  assert.equal(sizing.declarations['font-size'].value,'var(--bl-tab-font-size)!important');
+  const copper=rules.find(rule=>rule.selector==='body[data-app="recreation"]' && rule.declarations['--bl-control-highlight']);
+  assert.equal(copper.declarations['--bl-control-highlight'].value,'var(--recreation-copper-light)');
+  for(const [property,value] of [['transform','none!important'],['border-color','var(--bl-control-highlight)!important'],['border-color','var(--bl-control-selected-highlight)!important']]){
+    assert.ok(controls.some(rule=>rule.declarations[property]?.value===value),value);
   }
-  assert.match(authority, /\.ruleshift-shape--circle/);
-  assert.match(authority, /\.trackcoin-item-token/);
+  for(const selector of ['[aria-selected="true"]',':focus-visible','.ruleshift-shape--circle','.trackcoin-item-token']){
+    assert.ok(controls.some(rule=>rule.selector.includes(selector)),selector);
+  }
 });
 
 test('shared player geometry and Recreation colours have distinct owners',()=>{
