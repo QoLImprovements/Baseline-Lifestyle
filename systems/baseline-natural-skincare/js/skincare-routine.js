@@ -34,7 +34,7 @@
 
   const ROUTINE_API='/systems/baseline-natural-skincare/api/routine_state.php';
   const ROUTE_BASE='/baseline-natural-skincare/my-routine';
-  const VIEWS=['log','summary','plan','public'];
+  const VIEWS=MODEL.routineViews;
   const state={ routine:[],logs:{},groups:[],assignments:{},visibility:'private',activeView:'log',selectedDate:MODEL.todayIso(),pendingRemoveId:'',saveTimer:0,profileLoading:false,revision:0,saveBlocked:false,saveInFlight:false,saveQueued:false,loaded:false,loadFailed:false,loadedAuthKey:'',loadingAuthKey:'',loadPromise:null };
 
   const $=(selector,root=document)=>root?.querySelector?.(selector)||null;
@@ -58,25 +58,11 @@
   function syncGroupedRender() { try { global.BASELINE_SKINCARE_ROUTINE_GROUPS?.render?.(); } catch (_error) {} }
 
   function locationTargetsRoutine() {
-    const path=String(global.location?.pathname || '').replace(/\/+$/,'');
-    if (/^\/baseline-natural-skincare\/my-routine(?:\/(?:log|summary|plan|public))?$/i.test(path)) return true;
-    try {
-      const url=new URL(global.location.href);
-      if (VIEWS.includes(String(url.searchParams.get('routine-view') || ''))) return true;
-      if (String(url.hash || '').toLowerCase()==='#tab=routine') return true;
-    } catch (_error) {}
-    return document.documentElement.getAttribute('data-initial-skincare-tab')==='routine';
+    return Boolean(MODEL.requestedRoutineView(global.location)) ||
+      document.documentElement.getAttribute('data-initial-skincare-tab')==='routine';
   }
   function routeViewFromLocation() {
-    const path=String(global.location?.pathname || '').replace(/\/+$/,'');
-    const clean=path.match(/^\/baseline-natural-skincare\/my-routine\/(log|summary|plan|public)$/i);
-    if (clean) return String(clean[1]).toLowerCase();
-    try {
-      const url=new URL(global.location.href);
-      const legacy=String(url.searchParams.get('routine-view') || '');
-      if (VIEWS.includes(legacy)) return legacy;
-    } catch (_error) {}
-    return 'log';
+    return MODEL.requestedRoutineView(global.location) || 'log';
   }
   function cleanViewPath(view) {
     return `${ROUTE_BASE}/${VIEWS.includes(view)?view:'log'}`;
