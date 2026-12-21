@@ -186,3 +186,19 @@ test('shared player geometry and Recreation colours have distinct owners',()=>{
   }
   assert.deepEqual(resets,owned);
 });
+
+test('pattern consumers share print resets and the header retains its responsive grid',()=>{
+  const pattern=fs.readFileSync('sitewide/css/baseline-pattern.css','utf8');
+  const sitewide=fs.readFileSync(files[1],'utf8');
+  const header=fs.readFileSync(files[0],'utf8');
+  const resets=ruleBlocks(sitewide).filter(r=>r.context==='@media print' && r.selector.includes('.card::after'));
+  assert.equal(resets.length,1);
+  for(const name of ['content','display']){
+    assert.equal(resets[0].declarations[name].value,'none !important');
+  }
+  assert.ok(!ruleBlocks(pattern).some(r=>r.context==='@media print' && r.selector.includes('.card::after')));
+  const inner=ruleBlocks(header).filter(r=>r.selector==='.bl-homebar-inner' && r.declarations.display);
+  assert.equal(inner.length,1);
+  assert.equal(inner[0].context,'@media (max-width:520px)');
+  assert.equal(inner[0].declarations.display.value,'grid!important');
+});

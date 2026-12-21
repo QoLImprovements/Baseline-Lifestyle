@@ -275,3 +275,30 @@ for both html and body. Preserve its tab and shadow variables on body.
 The legacy top navigation has no authored system markup. Use the static
 Pages dropdown and keep the shared mobile actions visibility rule at
 900px. Compare both sides of that breakpoint when changing banner rules.
+
+### Shared pattern review, 21 December 2026
+
+The shared pattern stylesheet has a managed content key on all seven
+systems and the 50 Food ingredient documents. The shared sheet owns
+print suppression of the decorative card layer. Massage and Psychology
+use the shared page background and gradient alignment. Preserve the Food
+detail fallback because those standalone documents do not load the full
+system header and gradient stack.
+
+The strict scan found 98 cross-file selector/property candidates after
+this pass. Review the actual occurrence list on each new revision.
+The counter includes independent stylesheets, media queries and priority
+differences. The following decisions apply to the reviewed revision.
+
+| Matches | Retained behaviour |
+| --- | --- |
+| 27 theme variables | The shared theme supplies defaults. Badminton binds 13 html/body values to the lilac surfaces. Recreation maps 14 body values to the game palette. Keep the scopes and priority separate. |
+| 19 card properties | Keep print resets, decorative layers, heading hierarchy, narrow padding and section colours. The shared sheet and pattern are loaded with one system at a time. |
+| 16 tab properties | System themes supply the selected and hover states. The shared controls handle feedback. Preserve the separate print navigation rule. |
+| 10 input and select properties | Fitness and Badminton declare these on separate documents. Their borders, focus colours and sizing have different owners. |
+| 8 banner properties | Keep the mobile grid, spacer and action widths, the single-row desktop layout and recipe print suppression. |
+| 18 document properties | Preserve page fallback backgrounds, standalone Food rendering, system typography and recipe print overflow. Gradient alignment controls viewport sizing. |
+
+These decisions do not certify that every same-file rule is unique.
+The scanner does not exercise real accounts. Review plan and session
+revision handling, account isolation and dynamic asset URLs separately.

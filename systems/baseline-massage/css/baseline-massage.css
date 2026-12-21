@@ -69,18 +69,6 @@ body{
   font-size:18px;
   line-height:1.58;
 }
-html[data-app="massage"],
-body[data-app="massage"],
-body[data-app="massage"] .bl-scroll{
-  background:var(--page-bg)!important;
-  background-size:100% 100%!important;
-  background-attachment:fixed!important;
-}
-.bl-scroll{
-  background:var(--page-bg);
-  background-size:100% 100%;
-  background-attachment:fixed;
-}
 body[data-app="massage"] .hero,
 body[data-app="massage"] .bl-homebar,
 body[data-app="massage"] .bl-homebar::before,

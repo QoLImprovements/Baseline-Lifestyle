@@ -402,10 +402,14 @@ body{
 }
 body[data-app="food"],
 body[data-app="skin"],
-body[data-app="psychology"],
 body[data-app="fitness"],
 body[data-app="badminton"],
-body[data-app="massage"]{
+html[data-app="psychology"],
+body[data-app="psychology"],
+body[data-app="psychology"] .bl-scroll,
+html[data-app="massage"],
+body[data-app="massage"],
+body[data-app="massage"] .bl-scroll{
   background: var(--page-bg) !important;
 }
 
@@ -709,10 +713,6 @@ body[data-app="fitness"]{
      gradient tokens only.
    - Replaces prior stacked overrides that were fighting each other.
    -------------------------------------------------------------------------- */
-html:not(.bl-pages-dd-ready) .bl-topnav{
-  display:flex !important;
-}
-
 .bl-homebar,
 .bl-homebar *,
 .bl-pages-dd,
@@ -2611,7 +2611,7 @@ body[data-app="recreation"]{
     button, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
     select, textarea, summary, [role="button"], [role="tab"], [role="option"],
     .action, .btnlike, .tab, .subtab, .bl-mini-btn, .bl-pages-btn,
-    .bl-pages-link, .bl-system-toggle, .bl-system-menu a, .bl-topnav a,
+    .bl-pages-link, .bl-system-toggle, .bl-system-menu a,
     .bl-mobile-actions-item, .bl-protected-key, .bl-protected-access-close,
     .bl-select-btn, .bl-info-button, .bl-step, .bl-pill, .tag, .badge, .pill,
     .recipe-subtab, .recipe-method-choice, .oat-option, .oat-toggle,
@@ -2796,7 +2796,7 @@ body[data-app="recreation"]{--bl-control-highlight:var(--recreation-copper-light
     input:is([type="button"],[type="submit"],[type="reset"]),
     .action, .btnlike, .planner-btn, .compact-action,
     .bl-mini-btn, .bl-pages-btn, .bl-system-toggle, .bl-pages-link,
-    .bl-system-menu a, .bl-topnav a, .bl-mobile-actions-item,
+    .bl-system-menu a, .bl-mobile-actions-item,
     body[data-app="home"] .bl-protected-key,
     .recipe-actions .back-btn, .recipe-actions .print-btn,
     .recipe-info-view-link, .recipe-edit-options button, .slider-save-row button,

@@ -13,13 +13,6 @@ body{
   line-height: 1.6;
 }
 
-body[data-app="food"],
-body[data-app="skin"]{
-  background: var(--page-bg);
-  background-attachment: fixed;
-  background-size: 100% 100%;
-}
-
 body[data-app="skin"]::before,
 body[data-app="skin"]::after{
   content: none !important;
@@ -61,8 +54,4 @@ body[data-app="skin"]::after{
 .print-btn{
   background: var(--showall-bg);
   border: 1px solid var(--showall-border);
-}
-
-@media print{
-  .card::after{content:none;display:none;}
 }
