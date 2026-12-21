@@ -1,16 +1,7 @@
 const { test, expect } = require('@playwright/test');
+const { installFocusedGameProfiles, waitForGameSave } = require('./support/browser-fixtures.cjs');
 
 const PATH='/baseline-recreation/system';
-
-async function stubProfiles(page){
-  await page.route('**/systems/baseline-recreation/api/games_profile.php**',async route=>{
-    const app=new URL(route.request().url()).searchParams.get('app')||'pairs';
-    const profile=app==='ninja'
-      ? {app:'ninja',coins:100,spirit:3,level:2,xp:0,stage:1,enemyHp:100,highestStage:1,upgrades:{},spiritShop:{}}
-      : {app,level:1,xp:0,bank:0,coins:0,skillPoints:0,skills:{}};
-    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,app,profile})});
-  });
-}
 
 async function openBadminton(page){
   await page.waitForFunction(()=>globalThis.BASELINE_RECREATION_CORE_READY===true);
@@ -23,7 +14,7 @@ async function openBadminton(page){
 }
 
 test('Badminton Focused mounts all 15 drills and completes a normal answer flow',async({page})=>{
-  await stubProfiles(page);
+  await installFocusedGameProfiles(page);
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
 
@@ -42,11 +33,14 @@ test('Badminton Focused mounts all 15 drills and completes a normal answer flow'
 });
 
 test('Badminton Focused restores the last selected drill after reload',async({page})=>{
-  await stubProfiles(page);
+  const fixture = await installFocusedGameProfiles(page);
   await page.goto(PATH,{waitUntil:'domcontentloaded'});
   await openBadminton(page);
 
+  const save = waitForGameSave(page, 'badmintonfocused', 'tempo-break');
   await page.locator('[data-badminton-game="tempo-break"]').click();
+  await save;
+  expect(fixture.read('badmintonfocused')?.selectedGame).toBe('tempo-break');
   await expect(page.locator('#badmintonActiveTitle')).toHaveText('Tempo Break');
   await expect(page.locator('[data-badminton-game="tempo-break"]')).toHaveClass(/is-selected/);
 
