@@ -9,7 +9,7 @@ body{background:var(--page-bg)}
 .bl-scroll{background:var(--page-bg);background-size:100% 100%;background-attachment:fixed}
 
 .section{display:none}.section.active{display:block}
-.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:24px}
+.card{box-shadow:var(--shadow)}
 .card h2,.card h3{margin:0 0 12px 0;color:var(--accent-2);font-family:var(--font-soft)}
 
 .note{color:var(--muted);font-size:16px}
@@ -135,15 +135,6 @@ body[data-app="recreation"]{
 body[data-app="recreation"] *,
 body[data-app="recreation"] *::before,
 body[data-app="recreation"] *::after{ box-sizing:border-box; }
-
-body[data-app="recreation"] .card,
-body[data-app="recreation"] .game-card,
-body[data-app="recreation"] .game-panel .card{
-  background:var(--games-card)!important;
-  border:1px solid var(--games-border-strong)!important;
-  color:var(--games-ink)!important;
-  box-shadow:var(--shadow)!important;
-}
 
 body[data-app="recreation"] h1,
 body[data-app="recreation"] h2,
@@ -517,7 +508,6 @@ body[data-app="recreation"] .game-play-root:fullscreen .mobile-game-keypad{displ
     justify-content:flex-end!important;
   }
   body[data-app="recreation"] .game-window-actions .action{min-width:min(46vw,180px)!important;flex:0 1 auto!important;}
-  .mobile-game-keypad{display:grid;gap:7px;margin-top:10px;padding:10px;border-radius:18px;border:1px solid var(--games-border);background:var(--games-play);box-shadow:var(--shadow);}
   .mobile-word-keypad{grid-template-columns:repeat(7,minmax(0,1fr));}
   .mobile-make24-keypad{grid-template-columns:repeat(4,minmax(0,1fr));}
   .mobile-game-key{min-height:44px;border-radius:14px;font-weight:950;font-size:18px;touch-action:manipulation;}
@@ -550,11 +540,6 @@ body[data-app="recreation"] .game-play-root:fullscreen .mobile-game-keypad{displ
 
 
 /* v8 sitewide fit/readability layer: one dominant runtime layer after legacy structural fallback. */
-body[data-app="recreation"] .card,
-body[data-app="recreation"] .game-card,
-body[data-app="recreation"] .game-panel .card{
-  padding:clamp(14px,1.5vw,20px)!important;
-}
 body[data-app="recreation"] .game-shell,
 body[data-app="recreation"] .game-panel-stack,
 body[data-app="recreation"] .game-board-card,
@@ -884,9 +869,6 @@ body[data-app="recreation"] .bl-pages-menu{
   background-size:100% 100%!important;
   color:var(--games-ink)!important;
 }
-body[data-app="recreation"] .card,
-body[data-app="recreation"] .game-card,
-body[data-app="recreation"] .game-panel .card,
 body[data-app="recreation"] .progress-shell,
 body[data-app="recreation"] .summary-box,
 body[data-app="recreation"] .round-status-card,
@@ -1039,15 +1021,6 @@ body[data-app="recreation"] .trackcoin-item-token{
 }
 body[data-app="recreation"] .desktop-keypad-toggle[hidden]{display:none!important;}
 body[data-app="recreation"] .desktop-keypad-toggle{display:inline-flex!important;}
-body[data-app="recreation"] .mobile-game-keypad{
-  display:none!important;
-  gap:7px!important;
-  padding:10px!important;
-  border-radius:18px!important;
-  border:1px solid var(--games-border)!important;
-  background:var(--games-surface-gradient)!important;
-  box-shadow:var(--shadow)!important;
-}
 body[data-app="recreation"] .game-play-root:fullscreen{
   width:100vw!important;
   height:100vh!important;
@@ -1095,10 +1068,6 @@ body[data-app="recreation"] .game-play-root.desktop-keypad-open:fullscreen .mobi
   body[data-app="recreation"] .is-mobile-game-root[data-game-play-root="pairs"] .game-window-actions{
     background:transparent!important;
   }
-  body[data-app="recreation"] .mobile-game-keypad{
-    display:grid!important;
-    background:var(--games-surface-gradient)!important;
-  }
   body[data-app="recreation"] .trackcoin-scene{
     min-height:auto!important;
     grid-template-rows:none!important;
@@ -1134,16 +1103,6 @@ body[data-app="recreation"] .game-play-root.desktop-keypad-open:fullscreen .mobi
 @media (min-width:821px){
   body[data-app="recreation"] .desktop-keypad-toggle{
     display:inline-flex!important;
-  }
-  body[data-app="recreation"] .mobile-game-keypad{
-    display:none!important;
-    gap:8px!important;
-    margin-top:0!important;
-    padding:12px!important;
-    border-radius:18px!important;
-    border:1px solid var(--games-border)!important;
-    background:var(--games-surface-gradient)!important;
-    box-shadow:var(--shadow)!important;
   }
   body[data-app="recreation"] .game-play-root.desktop-keypad-open #wordBoard,
   body[data-app="recreation"] .game-play-root.desktop-keypad-open #make24Board{
@@ -1211,8 +1170,6 @@ body[data-app="recreation"] .mobile-game-keypad{
   padding:clamp(12px,1.4vw,18px)!important;
   border-radius:22px!important;
   border:1px solid var(--games-border-strong)!important;
-  background:var(--games-surface-gradient)!important;
-  box-shadow:var(--shadow)!important;
   align-content:stretch!important;
 }
 body[data-app="recreation"] .game-play-root.desktop-keypad-open .mobile-game-keypad,
@@ -1852,9 +1809,6 @@ body[data-app="recreation"] .trackcoin-item-token::before{
    Back To Games in normal top flow instead of floating. */
 
 
-body[data-app="recreation"] .card,
-body[data-app="recreation"] .game-card,
-body[data-app="recreation"] .game-panel .card,
 body[data-app="recreation"] .progress-shell,
 body[data-app="recreation"] .summary-box,
 body[data-app="recreation"] .round-status-card,
