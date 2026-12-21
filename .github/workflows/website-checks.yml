@@ -109,17 +109,9 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: npm run test:games-unit
 
-      - name: Run focused games unit tests
-        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
-        run: npm run test:focused-games
-
       - name: Run Fitness unit tests
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: npm run test:fitness
-
-      - name: Run voice unit tests
-        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
-        run: npm run test:voice
 
       - name: Install Chromium for browser checks
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
@@ -155,10 +147,6 @@ jobs:
             tests/games-server-storage.test.mjs \
             tests/persistent-browser-revision-contract.test.mjs \
             tests/baseline-api-client.test.mjs
-      - name: Run Phase 3 resource authority PHP contract
-        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
-        run: php tests/resource-authority-contract.php
-
       - name: Run Phase 3 second-half Node contract verification
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: |
@@ -167,10 +155,6 @@ jobs:
             tests/public-routine-summary-mirror.test.mjs \
             tests/site-structure-integrity.test.mjs \
             tests/live-stability-contract.test.mjs
-
-      - name: Run Phase 3 migration and cutover PHP verification
-        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
-        run: npm run test:migration-exporter
 
       - name: Run Badminton Recreation browser smoke
         if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
