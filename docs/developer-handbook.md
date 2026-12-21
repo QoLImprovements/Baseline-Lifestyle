@@ -212,3 +212,5 @@ Monday when there is no settings provider. Fitness keeps Date objects for
 calendar navigation alongside the inclusive date strings used by both logs.
 Run `TZ=Europe/London node --test tests/shared-routine-week.test.mjs` to
 check every weekday, year rollover and both clock changes.
+
+The shared asset tool versions the Fitness Summary and Personal Care routine model alongside the Fitness workspace. Run the asset sync and drift checks after changes to any of the three scripts.
