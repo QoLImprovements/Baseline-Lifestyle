@@ -156,11 +156,14 @@ CSS grammar or resolve load order, media queries, shorthands, specificity,
 theme scope or state. Check the actual cascade and dynamic imports before
 editing. Strict mode does not fail on a candidate alone.
 
-At revision `75bf3d4` the uncapped scan of 60 stylesheets found 678 groups.
-Of those, 601 had at least two matching files linked by the same main document,
-38 appeared only in separate documents and 39 needed dynamic loading review.
-These counts cannot identify the earlier 655 groups one for one. The first
-Fitness and Recreation surface consolidation leaves 665 groups. Preserve the
-backdrop filter setting on tier buttons, solution boxes and clue bars. Their
-colour comes from the control policy later in the same block.
-Run `node --test tests/authority-css-report.test.mjs` to verify report coverage.
+At revision `75bf3d4` the old uncapped scan of 60 stylesheets found 678
+groups. It split selectors at commas inside functions such as `:is()`.
+Keeping each selector intact yields 318 groups on that same revision.
+The first Fitness and Recreation consolidation leaves 305. Of those,
+257 have at least two matching files linked by the same main document,
+37 appear only in separate documents and 11 need dynamic loading review.
+These counts cannot identify the earlier 655 groups one for one.
+The 13 removed groups were explicit Fitness background colours already
+set by a later background shorthand. Preserve the backdrop filter setting
+on Recreation tier buttons, solution boxes and clue bars.
+Run `node --test tests/authority-css-report.test.mjs` to verify coverage.
