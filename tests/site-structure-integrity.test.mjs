@@ -418,7 +418,7 @@ test('shared asset consumers use the current content-derived cache keys', () => 
   for (const asset of managedAssets) assert.ok(result.counts.get(asset) > 0, asset);
 });
 
-test('primary entrypoints retain the remaining shared static asset versions', () => {
+test('primary entrypoints load shared scripts and styles once with managed keys', () => {
   const entries = [
     'index.html',
     'systems/baseline-food-approach/baseline-food-approach.html',
@@ -429,13 +429,22 @@ test('primary entrypoints retain the remaining shared static asset versions', ()
     'systems/baseline-badminton-session/baseline-badminton-session.html',
     'systems/baseline-recreation/baseline-recreation.html'
   ];
-  const expected = new Map([
-    ['/sitewide/js/baseline-api.js','SITEWIDE_API_JS_20261021_1'],
-    ['/sitewide/js/baseline-auth.js','SITEWIDE_AUTH_JS_20261021_1'],
-    ['/sitewide/js/baseline-public-routine-viewonly-v4.js','SITEWIDE_PUBLIC_ROUTINE_VIEWONLY_JS_20261220_1'],
-    ['/sitewide/js/baseline-routine-coherence-v12.js','SITEWIDE_ROUTINE_COHERENCE_JS_20261021_1'],
-  ]);
-
+  const common = [
+    '/sitewide/js/baseline-api.js',
+    '/sitewide/js/baseline-store.js',
+    '/sitewide/js/baseline-auth.js',
+    '/sitewide/css/baseline-protected-access.css',
+    '/sitewide/css/baseline-protected-key-placement.css',
+    '/sitewide/css/baseline-ui-fixes.css',
+    '/sitewide/js/baseline-protected-access.js'
+  ];
+  const routine = [
+    '/sitewide/css/baseline-routine-system.css',
+    '/sitewide/js/baseline-routine-system.js',
+    '/sitewide/js/baseline-public-routine-viewonly-v4.js',
+    '/sitewide/js/baseline-routine-coherence-v12.js'
+  ];
+  const consumers = new Map();
   for (const entry of entries) {
     const source = fs.readFileSync(path.join(root, entry), 'utf8');
     const header = '/sitewide/css/baseline-header-canonical.css';
@@ -445,13 +454,18 @@ test('primary entrypoints retain the remaining shared static asset versions', ()
       assert.ok(source.includes(versionedAssetUrl(header)), entry);
       assert.ok(source.includes(versionedAssetUrl(shared)), entry);
     }
-    for (const asset of ['/sitewide/css/baseline-protected-access.css','/sitewide/css/baseline-protected-key-placement.css','/sitewide/css/baseline-ui-fixes.css','/sitewide/js/baseline-protected-access.js']) {
+    const usesRoutine = /\/baseline-(fitness|natural-skincare)\//.test(entry);
+    for (const asset of [...common, ...(usesRoutine ? routine : [])]) {
       assert.equal(source.split(versionedAssetUrl(asset)).length, 2, entry + ' should load one current ' + asset);
     }
-    for (const [asset, version] of expected) {
-      if (!source.includes(asset)) continue;
-      assert.ok(source.includes(asset + '?v=' + version), entry + ': inconsistent cache key for ' + asset);
+    for (const match of source.matchAll(/\b(?:src|href)=["'](\/[^"'?]+\.(?:css|js))(?:\?[^"']*)?["']/gi)) {
+      const asset = match[1];
+      if (!consumers.has(asset)) consumers.set(asset, new Set());
+      consumers.get(asset).add(entry);
     }
+  }
+  for (const [asset, pages] of consumers) {
+    if (pages.size > 1) assert.ok(managedAssets.includes(asset), 'Register shared asset ' + asset);
   }
 });
 
