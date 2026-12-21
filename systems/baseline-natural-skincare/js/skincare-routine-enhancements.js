@@ -17,26 +17,11 @@
 
   const document=global.document;
   const ROUTE_BASE='/baseline-natural-skincare/my-routine';
-  const VIEWS=['log','summary','plan','public'];
   let recipeObserver=null;
   let started=false;
 
   function requestedRoutineView() {
-    const path=String(global.location?.pathname || '').replace(/\/+$/,'');
-    const clean=path.match(/^\/baseline-natural-skincare\/my-routine\/(log|summary|plan|public)$/i);
-    if (clean) return String(clean[1]).toLowerCase();
-
-    try {
-      const url=new URL(global.location.href);
-      const legacy=String(url.searchParams.get('routine-view') || '');
-      if (VIEWS.includes(legacy)) return legacy;
-    } catch (_error) {}
-
-    /* Bare/legacy My Routine entry points resolve deterministically to Log.
-       No browser-stored view state participates in first paint. */
-    if (/^\/baseline-natural-skincare\/my-routine$/i.test(path)) return 'log';
-    if (String(global.location?.hash || '').toLowerCase()==='#tab=routine') return 'log';
-    return '';
+    return global.BASELINE_SKINCARE_ROUTINE_MODEL.requestedRoutineView(global.location);
   }
   function selectOuterRoutine(view) {
     document.documentElement.setAttribute('data-initial-skincare-tab','routine');

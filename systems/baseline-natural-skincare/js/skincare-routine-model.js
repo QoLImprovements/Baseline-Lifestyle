@@ -305,7 +305,29 @@
     return groups;
   }
 
+  const routineViews = Object.freeze(['log','summary','plan','public']);
+
+  function requestedRoutineView(location) {
+    const path=String(location?.pathname || '').replace(/\/+$/,'');
+    const clean=path.match(/^\/baseline-natural-skincare\/my-routine\/(log|summary|plan|public)$/i);
+    if (clean) return String(clean[1]).toLowerCase();
+
+    try {
+      const url=new URL(location.href);
+      const legacy=String(url.searchParams.get('routine-view') || '');
+      if (routineViews.includes(legacy)) return legacy;
+    } catch (_error) {}
+
+    /* Bare/legacy My Routine entry points resolve deterministically to Log.
+       No browser-stored view state participates in first paint. */
+    if (/^\/baseline-natural-skincare\/my-routine$/i.test(path)) return 'log';
+    if (String(location?.hash || '').toLowerCase()==='#tab=routine') return 'log';
+    return '';
+  }
+
   const API = Object.freeze({
+    routineViews,
+    requestedRoutineView,
     DAYS,
     TIMES,
     FREQUENCIES,
