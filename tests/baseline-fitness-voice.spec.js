@@ -331,7 +331,18 @@ test("voice workout can be started from the Calisthenics Routine Plan disclosure
   expect(geometry.card.scrollHeight).toBeLessThanOrEqual(geometry.card.clientHeight + 1);
   expect(geometry.overlayZ).toBeGreaterThan(geometry.workoutZ);
 
-  await page.locator("#bl-voice-save").click();
+  const settings = page.locator("#bl-voice-flyout");
+  const save = settings.locator("#bl-voice-save");
+  for (const width of [768, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(settings).toBeVisible();
+    await expect.poll(() => settings.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await save.scrollIntoViewIfNeeded();
+    await expect(save).toBeInViewport({ ratio: 1 });
+  }
+
+  await save.click();
+  await page.setViewportSize(geometry.viewport);
   await expect(page.locator("#bl-voice-flyout")).toBeHidden();
   await page.locator("#voiceWorkoutSettingsBtn").click();
   await expect(page.locator("#bl-voice-flyout")).toBeVisible();

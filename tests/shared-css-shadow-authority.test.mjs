@@ -5,7 +5,8 @@ import fs from 'node:fs';
 
 const files=[
   'sitewide/css/baseline-header-canonical.css',
-  'sitewide/css/baseline-sitewide.css'
+  'sitewide/css/baseline-sitewide.css',
+  'sitewide/css/baseline-ui-fixes.css'
 ];
 
 function fullyShadowedBlocks(source){
@@ -44,7 +45,7 @@ function fullyShadowedBlocks(source){
   return shadowed;
 }
 
-test('shared header CSS has no fully shadowed same-scope rule blocks',()=>{
+test('shared header, sitewide and UI CSS have no fully shadowed same-scope rule blocks',()=>{
   for(const file of files){
     const source=fs.readFileSync(file,'utf8');
     assert.deepEqual(fullyShadowedBlocks(source),[],file);
