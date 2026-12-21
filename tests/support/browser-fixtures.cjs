@@ -39,11 +39,15 @@ async function openFitnessPlanCard(page, view) {
 // the shared static server and preserve current revision/acknowledgement rules.
 async function installFocusedGameProfiles(page) {
   const profiles = {};
-  const revisions = {};
   await page.route(url => url.pathname === '/api/me.php', route => fulfillJson(route, {
     ok:true, authed:true, name:'Focused Test', email:'focused@example.test',
     user:{ name:'Focused Test', email:'focused@example.test' }
   }));
+  return installGameStorage(page, profiles);
+}
+
+async function installGameStorage(page, profiles) {
+  const revisions = Object.fromEntries(Object.keys(profiles).map(app => [app, 1]));
   await page.route(url => url.pathname === '/systems/baseline-recreation/api/games_data.php', async route => {
     const request = route.request();
     const url = new URL(request.url());
@@ -74,4 +78,4 @@ function waitForGameSave(page, app, selectedGame) {
   });
 }
 
-module.exports = { fulfillJson, blockExternalScripts, chooseExercise, openFitnessPlanCard, installFocusedGameProfiles, waitForGameSave };
+module.exports = { fulfillJson, blockExternalScripts, chooseExercise, openFitnessPlanCard, installFocusedGameProfiles, installGameStorage, waitForGameSave };
