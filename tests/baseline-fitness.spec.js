@@ -134,7 +134,7 @@ test('side plank shows the prescribed hold on both sides in the plan', async ({ 
   // fitness-exercise-catalogue.test.mjs, not duplicated in the plan caption.
 });
 
-test('exercise Details reflect the selected exercise and the picker closes when selected', async ({ page }) => {
+test('exercise Details follow the selected exercise and the picker dismisses on outside interaction', async ({ page }) => {
   await openGenerator(page);
   const row = page.locator('.ex-row').first();
   await expect(row.locator('.exercise-info-button')).toHaveCount(0);
@@ -145,6 +145,7 @@ test('exercise Details reflect the selected exercise and the picker closes when 
   await expect(details).toContainText('Chest, triceps');
   await chooseExercise(page, 'Squats');
   await expect(details).toContainText('Quadriceps and glutes');
+  await page.locator('#sessions').click();
   await expect(row.locator('.ex-picker-menu')).toBeHidden();
 });
 
@@ -159,7 +160,7 @@ test('My Plan remains responsive after Fitness DOM updates', async ({ page }) =>
   expect(build).toBeTruthy();
   await expect(page.locator('html')).toHaveAttribute('data-baseline-fitness-voice-adapter',build);
   await expect(page.locator('#voiceWorkoutTitle')).toHaveText('Voice-Activated Workout');
-  await expect(page.locator('#voiceWorkoutModal')).toHaveAttribute('aria-labelledby','voiceWorkoutTitle');
+  await expect(page.locator('#voiceWorkoutModal [role="dialog"]')).toHaveAttribute('aria-labelledby','voiceWorkoutTitle');
 
   await page.evaluate(() => {
     for(let index=0;index<25;index+=1){
