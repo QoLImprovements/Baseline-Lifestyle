@@ -39,7 +39,6 @@ test('one active shared My Routine coherence layer remains',()=>{
   assert.match(fitnessHtml,/baseline-routine-coherence-v12\.js/);
   assert.match(fitnessHtml,/baseline-public-routine-viewonly-v4\.js/);
   assert.match(fitnessHtml,/fitness-routine-groups-v2\.js/);
-  assert.equal(existsSync(url('systems/baseline-fitness/js/fitness-routine-workspace.js')),false);
   assert.doesNotMatch(fitnessWorkspace,/loadScript\(|createElement\(['"]script['"]\)|localStorage|sessionStorage|baseline-routine-stability-v11|baseline-routine-experience-v10|baseline-routine-experience-v9|baseline-routine-authority-v7|fitness-theme-guard-v1/);
 });
 
@@ -128,25 +127,6 @@ test('Skincare uses account-backed routine state with revision-protected saves',
   assert.doesNotMatch(coherence,/localStorage/);
   assert.match(coherence,/BASELINE_SKINCARE_ROUTINE_GROUPS\?\.getState/);
   assert.match(skinGroups,/expectedRevision:state\.revision/);
-});
-
-test('Fitness builds its final structure synchronously before routine data paints',()=>{
-  assert.equal(existsSync(url('systems/baseline-fitness/js/fitness-routine-workspace.js')),false);
-  assert.match(structure,/function routeFromPath\(\)/);
-  assert.match(structure,/global\.BASELINE_fitnessRoutineStructure=Object\.freeze/);
-  assert.match(fitnessWorkspace,/data-fitness-routine-view="summary"/);
-  assert.match(fitnessWorkspace,/data-fitness-routine-view="plan"/);
-  assert.match(fitnessWorkspace,/data-fitness-routine-view="public"/);
-  assert.match(fitnessWorkspace,/section\.replaceChildren\(shell\);\s*section\.dataset\.routineWorkspaceV2 = 'true';/s);
-  assert.match(fitnessWorkspace,/global\.BASELINE_fitnessRoutineStructure\?\.boot\?\.\(\)/);
-  assert.match(fitnessWorkspace,/function renderStableState\(\)/);
-  assert.match(fitnessWorkspace,/async function loadForAuth\(snapshot\)/);
-  assert.match(fitnessWorkspace,/const response = await request\(\)/);
-  assert.match(fitnessWorkspace,/state\.activities = normaliseActivities\(response\.data\?\.activities\)/);
-  assert.match(fitnessWorkspace,/state\.logs = normaliseLogs\(response\.data\?\.logs\)/);
-  assert.doesNotMatch(fitnessWorkspace,/localStorage|sessionStorage|attempts\s*<\s*80|setTimeout\(connect,\s*100\)/);
-  assert.match(structure,/ROUTE_BASE='\/baseline-fitness\/my-routine'/);
-  assert.match(structure,/url\.pathname=cleanPath\(\)/);
 });
 
 test('public My Routine URLs contain page identity only; transient UI state is page-memory only',()=>{

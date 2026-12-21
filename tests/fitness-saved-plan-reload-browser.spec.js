@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-const { fulfillJson, chooseExercise, openFitnessPlanCard } = require('./support/browser-fixtures.cjs');
+const { fulfillJson, chooseExercise, saveTwoSessionPlan, openFitnessPlanCard } = require('./support/browser-fixtures.cjs');
 
 function isoOffset(days) {
   const date = new Date();
@@ -88,17 +88,11 @@ test('Fitness saves, summarises, reloads and creates another plan without unstab
   await expect(page.locator('#myPlanGeneratorWrap')).toBeVisible();
 
   await chooseExercise(page, 'Knee Push-Ups');
-  await page.locator('.ex-row').first().locator('.ex-baseline').fill('12');
-  await page.locator('#sessions').fill('2');
-  await page.locator('#genBtn').click();
-  await expect(page.locator('#planOut .session-card')).toHaveCount(2);
-  await page.locator('#savePlanBtn').click();
-  await expect.poll(() => savedPlan && savedPlan.sessions).toBe(2);
-  await expect(page.locator('#myPlanSavedWrap')).toBeVisible();
+  await saveTwoSessionPlan(page, () => savedPlan);
   await diagnosticState(page, 'BEFORE_RELOAD');
 
   await page.reload({ waitUntil:'domcontentloaded' });
-  await page.waitForTimeout(1800);
+  await expect(page.locator('#myPlanSavedWrap .calisthenics-saved-plan-summary')).toContainText('Progress: 0/2');
   const after = await diagnosticState(page, 'AFTER_RELOAD');
 
   expect(after.href).toMatch(/\/baseline-fitness\/my-routine\/plan$/);

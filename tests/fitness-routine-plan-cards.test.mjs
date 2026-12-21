@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync,readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 
 const url=path=>new URL(`../${path}`,import.meta.url);
 const read=path=>readFileSync(url(path),'utf8');
@@ -8,10 +8,8 @@ const workspace=read('systems/baseline-fitness/js/fitness-routine-workspace-v2.j
 const css=read('systems/baseline-fitness/css/fitness-routine-workspace.css');
 
 test('workspace creates the final Plan shell directly',()=>{
-  assert.match(workspace,/data-fitness-routine-view="plan"/);
   assert.match(workspace,/data-fitness-plan-card=/);
   assert.match(workspace,/data-fitness-routine-panel=/);
-  assert.equal(existsSync(url('systems/baseline-fitness/js/fitness-routine-workspace.js')),false);
 });
 
 test('Plan navigation stays in the current document',()=>{

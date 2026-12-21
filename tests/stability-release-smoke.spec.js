@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-const { fulfillJson, blockExternalScripts } = require('./support/browser-fixtures.cjs');
+const { fulfillJson, blockExternalScripts, openFitnessPlanCard, saveTwoSessionPlan } = require('./support/browser-fixtures.cjs');
 
 test('primary production routes load without runtime errors', async ({ page }) => {
   const pageErrors = [];
@@ -602,30 +602,14 @@ test('Fitness saves a generated plan and reloads it through the account API', as
   const routinePlanTab = page.locator('[data-fitness-routine-view="plan"]');
   await expect(routinePlanTab).toBeVisible();
   await routinePlanTab.click();
-  const calisthenicsCard = page.locator('details[data-fitness-plan-card="calisthenics"]');
-  await expect(calisthenicsCard).toBeVisible();
-  if (!(await calisthenicsCard.evaluate((element) => element.open))) {
-    await calisthenicsCard.locator(':scope > summary').click();
-  }
-  await expect(calisthenicsCard).toHaveAttribute('open','');
+  await openFitnessPlanCard(page,'calisthenics');
   await expect(page.locator('#myPlanGeneratorWrap')).toBeVisible();
-  await page.locator('.ex-row').first().locator('.ex-baseline').fill('12');
-  await page.locator('#sessions').fill('2');
-  await page.locator('#genBtn').click();
-  await expect(page.locator('#planOut .session-card')).toHaveCount(2);
-  await page.locator('#savePlanBtn').click();
-  await expect.poll(() => savedPlan && savedPlan.sessions).toBe(2);
-  await expect(page.locator('#myPlanSavedWrap')).toBeVisible();
+  await saveTwoSessionPlan(page, () => savedPlan);
   await expect(page.locator('#myPlanSavedWrap .calisthenics-saved-plan-summary')).toContainText('Progress: 0/2');
 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(page.locator('[data-fitness-routine-view="plan"]')).toHaveAttribute('aria-selected', 'true');
-  const reloadedCalisthenicsCard=page.locator('details[data-fitness-plan-card="calisthenics"]');
-  await expect(reloadedCalisthenicsCard).toBeVisible();
-  if (!(await reloadedCalisthenicsCard.evaluate((element) => element.open))) {
-    await reloadedCalisthenicsCard.locator(':scope > summary').click();
-  }
-  await expect(reloadedCalisthenicsCard).toHaveAttribute('open','');
+  await openFitnessPlanCard(page,'calisthenics');
   await expect(page.locator('#myPlanSavedWrap')).toBeVisible();
   await expect(page.locator('#myPlanSavedWrap .calisthenics-saved-plan-summary')).toContainText('Progress: 0/2');
 });
