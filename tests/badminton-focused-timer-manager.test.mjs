@@ -1,51 +1,10 @@
+import { timerHarness } from './support/focused-game-timers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createBadmintonTimerManager } from '../systems/baseline-recreation/games/badminton-focused/js/badminton-focused-timing.js';
 
-function harness({auto=true}={}){
-  let gameId='wait-contact';
-  let visibility='visible';
-  let wall=0;
-  let perf=0;
-  let nextId=1;
-  const scheduled=new Map();
-  const hiddenDurations=[];
-  let resumeCount=0;
-
-  const manager=createBadmintonTimerManager({
-    getGameId:()=>gameId,
-    shouldAutoNext:()=>auto,
-    onHiddenDuration:ms=>hiddenDurations.push(ms),
-    onVisibleResume:()=>{resumeCount+=1;},
-    getVisibilityState:()=>visibility,
-    wallNow:()=>wall,
-    perfNow:()=>perf,
-    setTimer:(fn,ms)=>{
-      const id=nextId++;
-      scheduled.set(id,{fn,ms});
-      return id;
-    },
-    clearTimer:id=>scheduled.delete(id)
-  });
-
-  return {
-    manager,
-    scheduled,
-    hiddenDurations,
-    get resumeCount(){return resumeCount;},
-    setGame:id=>{gameId=id;},
-    hide:()=>{visibility='hidden';manager.handleVisibilityChange();},
-    show:()=>{visibility='visible';manager.handleVisibilityChange();},
-    advance:(ms)=>{wall+=ms;perf+=ms;},
-    fireFirst:()=>{
-      const first=[...scheduled.entries()][0];
-      assert.ok(first,'expected a scheduled timer');
-      scheduled.delete(first[0]);
-      first[1].fn();
-    }
-  };
-}
+const harness = options => timerHarness(createBadmintonTimerManager, 'wait-contact', options);
 
 test('Badminton timer manager pauses and resumes with remaining usable time',()=>{
   const h=harness();
