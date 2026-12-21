@@ -218,9 +218,13 @@ const server = http.createServer((req, res) => {
     return res.end();
   }
 
+  if (/^\/(?:baseline-|systems\/)?charity-shop(?:\/|$)/i.test(pathname)) {
+    return sendError(res, 410, 'Gone');
+  }
+
   // Protected PHP pages are intentionally not executed by this static fixture.
   // Production performs the real session check.
-  if (/^\/(?:baseline-psychology(?:\/.*)?|baseline-charity-shop(?:\/.*)?|charity-shop(?:\/.*)?|systems\/baseline-psychology\/baseline-psychology\.html)$/i.test(pathname)) {
+  if (/^\/(?:baseline-psychology(?:\/.*)?|systems\/baseline-psychology\/baseline-psychology\.html)$/i.test(pathname)) {
     res.writeHead(302, { Location:'/?protected=locked', 'Cache-Control':'no-store' });
     return res.end();
   }

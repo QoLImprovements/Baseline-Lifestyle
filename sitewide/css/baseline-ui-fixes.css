@@ -1,5 +1,4 @@
-/* Shared UI corrections — shared components only.
-   Charity Shop visual rules are owned by systems/charity-shop/css/. */
+/* Shared UI corrections — shared components only. */
 /* Binaural panel: wider, compact and without an internal scrollbar. */
 html body[data-app] #bl-beats-flyout.bl-flyout{
   width:min(560px,calc(100vw - 24px))!important;

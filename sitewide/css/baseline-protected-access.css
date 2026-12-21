@@ -36,13 +36,6 @@ body[data-app="home"]{
   --protected-key-focus:#ffd26a;
 }
 
-body[data-app="charity-shop"]{
-  --protected-key-bg:linear-gradient(90deg,#941b22 0%,#c9252d 25%,#f28c20 43%,#f5cf24 50%,#f28c20 57%,#c9252d 75%,#941b22 100%);
-  --protected-key-ink:#fff9df;
-  --protected-key-border:#f5cf24;
-  --protected-key-focus:#fff0a0;
-}
-
 body[data-app="home"] .bl-top-header{isolation:isolate}
 
 html body[data-app="home"] .bl-top-header > .bl-protected-key{
@@ -209,16 +202,6 @@ html body[data-app="home"] #bl-auth-flyout .bl-mini-btn{
 }
 html body[data-app="home"] #bl-auth-flyout input::placeholder{color:#d9d4cc!important;-webkit-text-fill-color:#d9d4cc!important}
 
-/* Charity illustrations are owned by the page's normal-flow artwork elements.
-   Do not add pseudo-elements that can overlap the written guidance. */
-html body[data-app="charity-shop"] .charity-artwork-card{display:none!important}
-html body[data-app="charity-shop"] #operations-hanging article.charity-step-card::after,
-html body[data-app="charity-shop"] #operations-cubing article.charity-step-card::after{
-  content:none!important;
-  display:none!important;
-  background:none!important;
-}
-
 @media(max-width:900px){
   .bl-protected-key{left:12px;width:44px;height:42px}
   html body[data-app="home"] .bl-top-header > .bl-homebar-right{
@@ -234,7 +217,7 @@ html body[data-app="charity-shop"] #operations-cubing article.charity-step-card:
 }
 
 /* One visual authority: identical dialog on Home, Food, Massage, Skincare,
-   Fitness, Badminton, Games and Charity Shop. */
+   Fitness, Badminton and Games. */
 html body[data-app] .bl-protected-access-overlay{
   position:fixed!important;
   inset:0!important;

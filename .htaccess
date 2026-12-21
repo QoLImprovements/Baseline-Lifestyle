@@ -34,6 +34,8 @@ FileETag None
 # The epoch cookie prevents Clear-Site-Data from running on every later visit.
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # Retired pages and assets must stay unavailable even if a deployment leaves old files.
+  RewriteRule ^(?:baseline-|systems/)?charity-shop(?:/|$) - [G,L,NC]
   RewriteCond %{REQUEST_URI} ^/(?:baseline-recreation(?:/.*)?|systems/baseline-recreation/baseline-recreation\.html)/?$ [NC]
   RewriteCond %{HTTP_COOKIE} !(^|;\s*)baseline_recreation_epoch=20261022_2(?:;|$) [NC]
   RewriteRule ^ - [E=baseline_recreation_cache_upgrade:1]
@@ -330,10 +332,6 @@ Options -Indexes
   # the shared recipe runtime instead of becoming separate page experiences.
   RewriteRule ^baseline-food-approach/recipes/([^/]+)/?$ sitewide/recipe-page.php [L,QSA]
   RewriteRule ^baseline-natural-skincare/recipes/([^/]+)/?$ sitewide/recipe-page.php [L,QSA]
-
-  # Baseline Charity Shop uses the same virtual clean-route structure as every other system.
-  RewriteRule ^charity-shop/guidance/?$ /baseline-charity-shop/guidance [R=301,L]
-  RewriteRule ^baseline-charity-shop/guidance/?$ systems/charity-shop/charity-shop.php [L,QSA]
 
   # Standard page tab routes.
   RewriteRule ^baseline-food-approach/(system|recipes|ingredient-library|diet-log)/?$ systems/baseline-food-approach/baseline-food-approach.html [L,QSA]

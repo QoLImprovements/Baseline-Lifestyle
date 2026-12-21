@@ -25,16 +25,13 @@ function dropdown(runtime, system) {
     links.splice(position, 0, {href:'/baseline-psychology/system', label:'Baseline Psychology'});
   }
   const current = links.find(link => link.href === '/' + system + '/system');
-  const charity = system === 'charity-shop';
-  if (!current && !charity) throw new Error('Missing menu destination for ' + system);
+  if (!current) throw new Error('Missing menu destination for ' + system);
   const rows = links.map(link =>
     `        <a class="bl-pages-link" role="menuitem" href="${link.href}"${link === current ? ' aria-current="page"' : ''}>${link.label}</a>`
   );
-  const label = charity
-    ? '<span class="bl-protected-site-label">Charity Shop</span><span class="bl-protected-site-key" aria-hidden="true"></span><span class="bl-protected-site-caret" aria-hidden="true">&#9662;</span>'
-    : `<span class="bl-pages-label">${current.label}</span><span class="bl-pages-caret" aria-hidden="true">▾</span>`;
-  return `<div class="bl-pages-dd"${charity ? ' data-protected-current-section="charity-shop"' : ''}>
-      <button class="bl-mini-btn bl-pages-btn" id="bl-pages-toggle" type="button" aria-haspopup="menu" aria-expanded="false"${charity ? ' aria-label="Charity Shop, locked site"' : ''}>${label}</button>
+  const label = `<span class="bl-pages-label">${current.label}</span><span class="bl-pages-caret" aria-hidden="true">▾</span>`;
+  return `<div class="bl-pages-dd">
+      <button class="bl-mini-btn bl-pages-btn" id="bl-pages-toggle" type="button" aria-haspopup="menu" aria-expanded="false">${label}</button>
       <div class="bl-pages-menu" role="menu" hidden>
 ${rows.join('\n')}
       </div>
@@ -63,7 +60,7 @@ function banner(runtime, system) {
   </div>
   ${key}${actions}
 </div>`;
-  return `<div class="bl-homebar" role="navigation" aria-label="${system === 'charity-shop' ? 'Charity shop guidance navigation' : 'BaselineLifestyle'}">
+  return `<div class="bl-homebar" role="navigation" aria-label="BaselineLifestyle">
   <div class="bl-homebar-inner">
     ${dropdown(runtime, system)}
     ${key}<div class="bl-homebar-spacer" aria-hidden="true"></div>${actions}
@@ -75,7 +72,7 @@ export function renderBanner(source, runtime, file) {
   if (!source.includes(begin) && !source.includes(end) && !source.includes('class="bl-homebar-right"')) return source;
   const start = source.indexOf(begin);
   const finish = source.indexOf(end);
-  const system = file === 'systems/charity-shop/charity-shop.php' ? 'charity-shop' : file.match(/^systems\/([^/]+)\/\1\.html$/)?.[1];
+  const system = file.match(/^systems\/([^/]+)\/\1\.html$/)?.[1];
   if ((file !== 'index.html' && !system) || start < 0 || finish <= start ||
       source.lastIndexOf(begin) !== start || source.lastIndexOf(end) !== finish) {
     throw new Error('Missing or ambiguous generated banner boundaries in ' + file);

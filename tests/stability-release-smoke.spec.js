@@ -557,17 +557,17 @@ test('shared login, favourites, Binaural presets and logout complete one account
   await expect(accountToggle.locator('.bl-btn-label')).toHaveText('Account');
 });
 
-test('Charity Shop digital-code gate opens only after an approved API response', async ({ page }) => {
+test('Psychology digital-code gate opens only after an approved API response', async ({ page }) => {
   await page.route('**/sitewide/api/protected_access.php', async (route) => {
     const payload = route.request().postDataJSON();
     expect(payload.action).toBe('unlock');
     expect(payload.code).toBe('000000');
-    return fulfillJson(route, { ok: true, redirect: '/baseline-charity-shop/guidance' });
+    return fulfillJson(route, { ok: true, redirect: '/baseline-psychology/system' });
   });
-  await page.route('**/baseline-charity-shop/guidance', (route) => route.fulfill({
+  await page.route('**/baseline-psychology/system', (route) => route.fulfill({
     status: 200,
     contentType: 'text/html',
-    body: '<!doctype html><html><body data-app="charity-shop"><h1>Charity Shop Guidance</h1></body></html>'
+    body: '<!doctype html><html><body data-app="psychology"><h1>Baseline Psychology</h1></body></html>'
   }));
 
   await page.goto('/home/1', { waitUntil: 'domcontentloaded' });
@@ -575,8 +575,8 @@ test('Charity Shop digital-code gate opens only after an approved API response',
   await expect(page.locator('#blProtectedAccessOverlay')).toBeVisible();
   await page.locator('#blProtectedCode').fill('000000');
   await page.locator('#blProtectedSubmit').click();
-  await expect(page).toHaveURL(/\/baseline-charity-shop\/guidance$/);
-  await expect(page.getByRole('heading', { name: 'Charity Shop Guidance' })).toBeVisible();
+  await expect(page).toHaveURL(/\/baseline-psychology\/system$/);
+  await expect(page.getByRole('heading', { name: 'Baseline Psychology' })).toBeVisible();
 });
 
 test('Fitness saves a generated plan and reloads it through the account API', async ({ page }) => {
@@ -1117,4 +1117,11 @@ test('Badminton loads shared server state into the normal session interface', as
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Players & Pairs', exact: true }).click();
   await expect(page.locator('#playersTableWrap')).toContainText('Release Test Player');
+});
+
+test('retired routes cannot serve pages or assets', async ({request}) => {
+  for(const path of ['/charity-shop/guidance','/baseline-charity-shop/guidance','/systems/charity-shop/charity-shop.php','/systems/charity-shop/artwork.php']){
+    const response=await request.get(path,{maxRedirects:0});
+    expect(response.status(),path).toBe(410);
+  }
 });

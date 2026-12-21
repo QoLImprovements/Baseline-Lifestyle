@@ -41,7 +41,6 @@ System folders below are relative to `systems/`; each has a primary document wit
 | `/baseline-recreation/*` | `baseline-recreation/`; System, Games, Puzzles, Concepts. `games-registry.js` is canonical public/game identity metadata, `baseline-recreation-core.js` shared Core Games behaviour, `baseline-recreation-guard.js` account persistence capability, `baseline-recreation-loader.js` optional modules. Game-specific logic and rules stay in each game folder; puzzle/concept folders are separate. |
 | `/baseline-recreation/games/baseline-realm` | `games/baseline-realm/` inside Recreation. Shared entry/model/scene-router/state/inventory/input/audio/asset/save services beneath `shared/js/`; Basecamp, Workshop, Ninja Training, Exploration, Calorie Escape and Tactical Operations are local scene families. Use the existing scene/module boundary, not a competing runtime. |
 | `/baseline-psychology/*` | `baseline-psychology/`; protected PHP entry verifies an active session before serving the HTML, FACS data/engine/renderer and page runtime. |
-| `/baseline-charity-shop/guidance` | `charity-shop/`; protected `charity-shop.php`, local artwork and float/charity tools. Server access is not replaced by frontend hiding. |
 
 Each system's local `rules/` (or Recreation activity's `rules/`) is its detailed contract. Some historical files describe old structures; compare to current code and public requirements rather than blindly restoring an obsolete file.
 
@@ -104,7 +103,7 @@ When handing off a change, record the branch/commit, what changed and why, tests
 
 ## Shared banner ownership
 
-Edit the banner structure in `sitewide/templates/banner.mjs`. The public destinations and labels come from `publicPageLinks` in `sitewide/js/baseline-shared.js`, which also owns interactive behaviour and the shared control icons. Header geometry remains in the shared CSS. Home has a title and no audio button. Fitness includes voice. The protected Psychology destination belongs only in its own static menu. Charity Shop retains its locked label and public links.
+Edit the banner structure in `sitewide/templates/banner.mjs`. The public destinations and labels come from `publicPageLinks` in `sitewide/js/baseline-shared.js`, which also owns interactive behaviour and the shared control icons. Header geometry remains in the shared CSS. Home has a title and no audio button. Fitness includes voice. The protected Psychology destination belongs only in its own static menu. The entry control opens Psychology only. All eight main documents load the access styles directly. The shared asset tool owns their cache keys.
 
 Do not edit generated banner regions in individual documents. Run `npm run assets:sync`, commit the resulting HTML alongside the source change, and run `npm run assets:check` and `node --test tests/shared-banner.test.mjs`. These static copies let visitors see the correct controls before JavaScript runs. A new public section also needs a Home card, sitemap entry and generated banner boundaries. Check desktop and mobile layouts on load and refresh.
 

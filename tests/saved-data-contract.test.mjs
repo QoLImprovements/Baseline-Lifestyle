@@ -28,7 +28,7 @@ test('private environment fallback is bounded, permission-checked, and allowlist
   assert.match(source, /array_fill_keys/);
   assert.match(source, /BASELINE_SAVED_DATA_PATH/);
   assert.match(source, /BASELINE_RUNTIME_PATH/);
-  assert.match(source, /BL_CHARITY_SHOP_PIN/);
+  assert.doesNotMatch(source, /BL_CHARITY_SHOP_PIN/);
 });
 
 test('saved data paths require private absolute host configuration', () => {
@@ -123,7 +123,7 @@ test('environment example contains names only and no retired access-code fallbac
   const example = read('.env.example');
   assert.match(example, /^BASELINE_SAVED_DATA_PATH=$/m);
   assert.match(example, /^BASELINE_RUNTIME_PATH=$/m);
-  assert.match(example, /^BL_CHARITY_SHOP_PIN=$/m);
+  assert.doesNotMatch(example, /BL_CHARITY_SHOP_PIN/);
   for(const line of example.split(/\r?\n/)){
     if(!line || line.startsWith('#')) continue;
     assert.match(line, /^[A-Z0-9_]+=$/);

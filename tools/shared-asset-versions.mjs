@@ -12,6 +12,10 @@ import { fileURLToPath } from 'node:url';
 export const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 export const managedAssets = Object.freeze([
   '/sitewide/css/baseline-sitewide.css',
+  '/sitewide/css/baseline-protected-access.css',
+  '/sitewide/css/baseline-protected-key-placement.css',
+  '/sitewide/css/baseline-ui-fixes.css',
+  '/sitewide/js/baseline-protected-access.js',
   '/sitewide/css/baseline-themes.css',
   '/sitewide/css/baseline-recipes.css',
   '/sitewide/css/baseline-gradient-alignment.css',

@@ -42,7 +42,4 @@ html body[data-app] .bl-homebar-inner > .bl-protected-key{order:2!important;marg
 html body[data-app] .bl-homebar-inner > .bl-homebar-spacer{order:3!important;flex:1 1 auto!important;min-width:8px!important;}
 html body[data-app] .bl-homebar-inner > .bl-homebar-right{order:4!important;margin-left:auto!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:10px!important;flex:0 0 auto!important;}
 html body[data-app] .bl-protected-key svg{fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important;}
-html body[data-app="charity-shop"] .bl-homebar-right,
-html body[data-app="charity-shop"] #bl-beats-toggle,
-html body[data-app="charity-shop"] #bl-auth-toggle{visibility:visible!important;opacity:1!important;pointer-events:auto!important;}
 

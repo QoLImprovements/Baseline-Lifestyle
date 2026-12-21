@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 /*
- * Serves the existing static main-section files while attaching the shared
- * protected-section key and approved UI corrections. The browser URL remains
+ * Serves the existing static main-section files with their generated banner
+ * and single protected-section script already present. The browser URL remains
  * the original clean section URL because Apache/LiteSpeed reaches this file by
  * an internal rewrite.
  */
@@ -34,16 +34,6 @@ if ($html === false) {
     header('Content-Type: text/plain; charset=utf-8');
     echo 'The page could not be loaded.';
     exit;
-}
-
-$loader = '<script defer src="/sitewide/js/baseline-protected-access.js?v=SAVED_DATA_REVISION_CLIENT_20260823_1"></script>';
-if (stripos($html, '/sitewide/js/baseline-protected-access.js') === false) {
-    $closingBody = strripos($html, '</body>');
-    if ($closingBody !== false) {
-        $html = substr($html, 0, $closingBody) . $loader . "\n" . substr($html, $closingBody);
-    } else {
-        $html .= "\n" . $loader;
-    }
 }
 
 header('Content-Type: text/html; charset=utf-8');

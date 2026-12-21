@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { managedAssets, syncSharedAssets } from '../tools/shared-asset-versions.mjs';
+import { managedAssets, syncSharedAssets, versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 
 const root = process.cwd();
 const systemNames = [
@@ -15,7 +15,6 @@ const systemNames = [
   'baseline-natural-skincare',
   'baseline-psychology'
 ];
-const ownedSystemNames = [...systemNames,'charity-shop'];
 const ignoredWalkDirectories = new Set(['.git','node_modules','playwright-report','test-results']);
 
 function walk(directory, output = []) {
@@ -29,7 +28,7 @@ function walk(directory, output = []) {
 }
 
 test('runtime systems have one canonical owner and no root shadow folders', () => {
-  const forbiddenRootFolders = ['api','games','css','js','rules','scripts', ...ownedSystemNames];
+  const forbiddenRootFolders = ['api','games','css','js','rules','scripts', ...systemNames];
   for (const shadow of forbiddenRootFolders) {
     assert.equal(fs.existsSync(path.join(root, shadow)), false, `obsolete root folder remains: ${shadow}`);
   }
@@ -43,7 +42,7 @@ test('runtime systems have one canonical owner and no root shadow folders', () =
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)
       .sort(),
-    ownedSystemNames.sort()
+    [...systemNames].sort()
   );
 });
 
@@ -255,8 +254,7 @@ test('primary entry pages use one version key per static CSS and JavaScript asse
     'systems/baseline-psychology/baseline-psychology.html',
     'systems/baseline-badminton-session/baseline-badminton-session.html',
     'systems/baseline-fitness/baseline-fitness.html',
-    'systems/baseline-recreation/baseline-recreation.html',
-    'systems/charity-shop/charity-shop.php'
+    'systems/baseline-recreation/baseline-recreation.html'
   ];
 
   for (const relative of entries) {
@@ -427,14 +425,10 @@ test('primary entrypoints retain the remaining shared static asset versions', ()
     'systems/baseline-psychology/baseline-psychology.html',
     'systems/baseline-fitness/baseline-fitness.html',
     'systems/baseline-badminton-session/baseline-badminton-session.html',
-    'systems/baseline-recreation/baseline-recreation.html',
-    'systems/charity-shop/charity-shop.php'
+    'systems/baseline-recreation/baseline-recreation.html'
   ];
   const expected = new Map([
     ['/sitewide/css/baseline-header-canonical.css','SITEWIDE_HEADER_CSS_20261021_1'],
-    ['/sitewide/css/baseline-protected-access.css','PROTECTED_ACCESS_CSS_20261021_1'],
-    ['/sitewide/css/baseline-protected-key-placement.css','PROTECTED_KEY_CSS_20261021_1'],
-    ['/sitewide/css/baseline-ui-fixes.css','SITEWIDE_UI_FIXES_20261021_1'],
     ['/sitewide/js/baseline-api.js','SITEWIDE_API_JS_20261021_1'],
     ['/sitewide/js/baseline-auth.js','SITEWIDE_AUTH_JS_20261021_1'],
     ['/sitewide/js/baseline-public-routine-viewonly-v4.js','SITEWIDE_PUBLIC_ROUTINE_VIEWONLY_JS_20261220_1'],
@@ -443,6 +437,9 @@ test('primary entrypoints retain the remaining shared static asset versions', ()
 
   for (const entry of entries) {
     const source = fs.readFileSync(path.join(root, entry), 'utf8');
+    for (const asset of ['/sitewide/css/baseline-protected-access.css','/sitewide/css/baseline-protected-key-placement.css','/sitewide/css/baseline-ui-fixes.css','/sitewide/js/baseline-protected-access.js']) {
+      assert.equal(source.split(versionedAssetUrl(asset)).length, 2, entry + ' should load one current ' + asset);
+    }
     for (const [asset, version] of expected) {
       if (!source.includes(asset)) continue;
       assert.ok(source.includes(asset + '?v=' + version), entry + ': inconsistent cache key for ' + asset);

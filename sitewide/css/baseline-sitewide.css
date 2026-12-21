@@ -2736,7 +2736,7 @@ body[data-app="recreation"]{
     #ingredients .filter-bar .clear, #ingredients .ingredient-recipe-link a,
     .food-ingredient-actions a, .ingredient-field-label, .library-tab, .planner-btn,
     .psych-subtab, .gameplan-subtab, .my-body-subtab, .routine-subtab,
-    .charity-main-tab, .charity-subtab, .fitness-routine-plan-tab,
+    .fitness-routine-plan-tab,
     .bl-routine-disclosure, .routine-calendar-view, .routine-product-preview-button,
     .bl-routine-preview-chips>span, .bl-routine-day-details>span,
     .routine-days label, .routine-group-days label, .fitness-activity-days label,
@@ -2806,11 +2806,6 @@ body[data-app="recreation"]{
     .fullscreen-window-empty, .games-save-tooltip, .colour-sort-tier-choice,
     .sequence-game-panel, .sequence-stats>div, .sequence-answer,
     .sequence-challenge, .sequence-grid, [data-sequence-board],
-    .charity-main-section, .charity-main-tabs, .charity-subtabs, .charity-rule,
-    .charity-warning, .charity-equation, .charity-table-scroll,
-    .charity-float-table-wrap, .charity-cashup-heading, .charity-cash-totals,
-    .charity-float-maker, .charity-cheque-summary, .charity-principles>div,
-    .charity-cheque-row,
     [class$="-card"], [class*="-card "],
     [class$="-panel"], [class*="-panel "],
     [class$="-dialog"], [class*="-dialog "],
@@ -2851,7 +2846,7 @@ body[data-app="recreation"]{
     body[data-app] :where(
       .hero .tab, .hero .bl-system-toggle,
       .recipe-actions .back-btn, .recipe-actions .print-btn,
-      .recipe-subtab, .recipe-method-choice, .charity-main-tab, .charity-subtab,
+      .recipe-subtab, .recipe-method-choice,
       .bl-pages-btn, #bl-beats-toggle, #bl-contact-toggle, #bl-auth-toggle
     ):not(:where(body[data-app="home"] #bl-auth-toggle)){
       padding-inline:var(--bl-ui-control-inline)!important;
@@ -2888,10 +2883,6 @@ body[data-app="fitness"]{--bl-control-highlight:#f0a1ac;}
 body[data-app="badminton"]{--bl-control-highlight:#6a1fb3;}
 body[data-app="psychology"]{--bl-control-highlight:#8b1722;}
 body[data-app="recreation"]{--bl-control-highlight:var(--recreation-copper-light);}
-body[data-app="charity-shop"]{
-  --bl-control-highlight:#a1282e;
-  --bl-control-selected-highlight:#e6a06f;
-}
 
 @media (max-width:900px){
   :root{
@@ -2912,7 +2903,7 @@ body[data-app="charity-shop"]{
     .recipe-method-choice, .oat-option, .recipe-variant-tag,
     .fitness-routine-subtab, .fitness-routine-plan-tab, .my-plan-subtab,
     .my-body-subtab, .routine-subtab, .bl-routine-tab, .psych-subtab,
-    .gameplan-subtab, .charity-main-tab, .charity-subtab,
+    .gameplan-subtab,
     .routine-calendar-view, .bl-routine-calendar-view-tabs>button,
     .fitness-calendar-view-tabs>button, .routine-calendar-view-tabs>button,
     [role="tab"], [role="tablist"]>button,
@@ -3009,7 +3000,7 @@ body[data-app="charity-shop"]{
     .bl-routine-disclosure, .tab, .subtab, .library-tab, .recipe-subtab,
     .fitness-routine-subtab, .my-plan-subtab, .my-body-subtab,
     .routine-subtab, .bl-routine-tab, .gameplan-subtab, .psych-subtab,
-    .charity-main-tab, .charity-subtab, [role="tab"]
+    [role="tab"]
   ):not(:where(.trackcoin-item-token, .trackcoin-cup, .ruleshift-token,
     .ruleshift-shape--circle, .ruleshift-shape--square, .ruleshift-shape--oval,
     .memory-card, .memory-card-face, .letter-cell, .sequence-cell, .sequence-move,
@@ -3022,7 +3013,7 @@ body[data-app="charity-shop"]{
     .tab,.subtab,.library-tab,.recipe-subtab,.variant-tab,.fitness-routine-subtab,
     .recipe-method-choice,.oat-option,.recipe-variant-tag,
     .fitness-routine-plan-tab,.my-plan-subtab,.my-body-subtab,.routine-subtab,
-    .bl-routine-tab,.psych-subtab,.gameplan-subtab,.charity-main-tab,.charity-subtab,
+    .bl-routine-tab,.psych-subtab,.gameplan-subtab,
     [role="tab"],.action,.btnlike,.planner-btn,.compact-action,.bl-mini-btn,
     .bl-pages-btn,.bl-system-toggle,.bl-protected-key,.bl-info-button,.bl-step,
     .bl-select-btn,.recipe-actions .back-btn,.recipe-actions .print-btn,
@@ -3047,7 +3038,7 @@ body[data-app="charity-shop"]{
     .bl-routine-disclosure, .tab, .subtab, .library-tab, .recipe-subtab,
     .fitness-routine-subtab, .my-plan-subtab, .my-body-subtab,
     .routine-subtab, .bl-routine-tab, .gameplan-subtab, .psych-subtab,
-    .charity-main-tab, .charity-subtab, [role="tab"]
+    [role="tab"]
   ):not(:where(.trackcoin-item-token, .trackcoin-cup, .ruleshift-token,
     .ruleshift-shape--circle, .ruleshift-shape--square, .ruleshift-shape--oval,
     .memory-card, .memory-card-face, .letter-cell, .sequence-cell, .sequence-move,
@@ -3059,13 +3050,13 @@ body[data-app="charity-shop"]{
   }
 
   /* A selected section remains highlighted even when another tab is hovered.
-     Recreation and Charity keep their existing selected gradient/fill. */
+     Recreation keeps its existing selected gradient/fill. */
   body[data-app] :where(
     .tab, .subtab, .library-tab, .recipe-subtab, .variant-tab,
     .recipe-method-choice, .oat-option, .recipe-variant-tag,
     .fitness-routine-subtab, .fitness-routine-plan-tab, .my-plan-subtab,
     .my-body-subtab, .routine-subtab, .bl-routine-tab, .psych-subtab,
-    .gameplan-subtab, .charity-main-tab, .charity-subtab,
+    .gameplan-subtab,
     .routine-calendar-view, .bl-routine-calendar-view-tabs>button,
     .fitness-calendar-view-tabs>button, .routine-calendar-view-tabs>button,
     [role="tab"], [role="tablist"]>button, .game-toggle-btn,.tier-btn,
@@ -3081,12 +3072,12 @@ body[data-app="charity-shop"]{
     .game-save-status, .realm-save-status)){
     border-color:var(--bl-control-selected-highlight)!important;
   }
-  body[data-app]:not([data-app="recreation"]):not([data-app="charity-shop"]) :where(
+  body[data-app]:not([data-app="recreation"]) :where(
     .tab, .subtab, .library-tab, .recipe-subtab, .variant-tab,
     .recipe-method-choice, .oat-option, .recipe-variant-tag,
     .fitness-routine-subtab, .fitness-routine-plan-tab, .my-plan-subtab,
     .my-body-subtab, .routine-subtab, .bl-routine-tab, .psych-subtab,
-    .gameplan-subtab, .charity-main-tab, .charity-subtab,
+    .gameplan-subtab,
     .routine-calendar-view, .bl-routine-calendar-view-tabs>button,
     .fitness-calendar-view-tabs>button, .routine-calendar-view-tabs>button,
     [role="tab"], [role="tablist"]>button
@@ -3103,7 +3094,7 @@ body[data-app="charity-shop"]{
     .recipe-method-choice, .oat-option, .recipe-variant-tag,
     .fitness-routine-subtab, .fitness-routine-plan-tab, .my-plan-subtab,
     .my-body-subtab, .routine-subtab, .bl-routine-tab, .psych-subtab,
-    .gameplan-subtab, .charity-main-tab, .charity-subtab,
+    .gameplan-subtab,
     .routine-calendar-view, .bl-routine-calendar-view-tabs>button,
     .fitness-calendar-view-tabs>button, .routine-calendar-view-tabs>button,
     [role="tab"], [role="tablist"]>button){
