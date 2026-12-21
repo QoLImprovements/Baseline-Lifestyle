@@ -19,8 +19,9 @@ import {
   escapeHtml,
   loadStoredProfile,
   saveStoredProfile,
+  playerRankRow,
   xpNeededForLevel
-} from '../../../js/game-extension-support.mjs?v=RECREATION_AUDIT_20261216_1';
+} from '../../../js/game-extension-support.mjs?v=RECREATION_RANK_20261221_1';
 
 const BUILD = 'COLOUR_SORT_MOBILE_COHERENCE_20261026_1';
 const APP = 'coloursort';
@@ -304,17 +305,9 @@ function statusHtml() {
 function renderGameInfo() {
   const root = document.getElementById('colourSortGameInfo');
   if (!root || !profile) return;
-  const needed = xpNeededForLevel(profile.level);
-  const pct = Math.min(100, profile.xp / needed * 100);
   root.innerHTML = `
     <div class="progress-shell progress-shell--trackcoin">
-      <div class="xp-row">
-        <div>
-          <div class="trackcoin-level-title">Player Rank ${profile.level}</div>
-          <div class="xp-bar"><div class="xp-fill" style="width:${pct}%"></div></div>
-          <div class="trackcoin-xp-meta-row"><span class="inline-note">${profile.xp} / ${needed} XP</span></div>
-        </div>
-      </div>
+${playerRankRow(profile)}
       <div class="stat-pills trackcoin-stat-pills">
         <div class="stat-pill">Difficulty Tier <span>${escapeHtml(tierById(profile.selectedTier).name)}</span></div>
         <div class="stat-pill">Completed Games <span>${profile.gamesPlayed}</span></div>

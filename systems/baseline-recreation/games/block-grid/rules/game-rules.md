@@ -21,3 +21,7 @@ The tray generator may vary pieces, but it must preserve the engine's fairness r
 Block Grid uses the shared Recreation shell, account/temporary storage authority, game overview patterns and accessibility conventions. Game-specific CSS must remain namespaced to `.block-grid-panel` and may not repaint another game.
 
 Profile data may preserve the current board and tray so an authenticated player can continue a run. The public profile may track XP, profile level, best score, games started, lines cleared and pieces placed.
+
+The overview uses `playerRankRow` from Recreation's game-extension-support.mjs.
+Keep game statistics and mechanics local. Check the rank display with
+`node --test tests/shared-player-rank.test.mjs` and the game browser suite.
