@@ -1,8 +1,16 @@
-const { blockExternalScripts } = require('./support/browser-fixtures.cjs');
+const { blockExternalScripts, openStaticRoute } = require('./support/browser-fixtures.cjs');
 const { test, expect } = require('@playwright/test');
 
 test('primary header controls are visible before external JavaScript runs', async ({ page }) => {
   await blockExternalScripts(page);
+
+  async function expectSharedControls() {
+    await expect(page.locator('#blProtectedKey')).toBeVisible();
+    const account = page.locator('#bl-auth-toggle');
+    await expect(account).toBeVisible();
+    await expect(account).toHaveAccessibleName('Account');
+    await expect(account.locator('.bl-btn-label')).toHaveText('Account');
+  }
 
   for (const pathname of [
     '/baseline-food-approach/system',
@@ -12,28 +20,18 @@ test('primary header controls are visible before external JavaScript runs', asyn
     '/baseline-recreation/system',
     '/baseline-massage/system'
   ]) {
-    const response = await page.goto(pathname, { waitUntil:'load' });
-    expect(response).not.toBeNull();
-    expect(response.status()).toBeLessThan(400);
-    await expect(page.locator('#blProtectedKey')).toBeVisible();
+    await openStaticRoute(page, pathname);
+    await expectSharedControls();
     await expect(page.locator('#bl-beats-toggle')).toBeVisible();
     // Voice is a Fitness workout feature, not an exposed sitewide header control.
     await expect(page.locator('#bl-voice-toggle')).toBeHidden();
-    await expect(page.locator('#bl-auth-toggle')).toBeVisible();
-    await expect(page.locator('#bl-auth-toggle .bl-btn-label')).toHaveText('Account');
   }
 
-  const response = await page.goto('/home/1', { waitUntil:'load' });
-  expect(response).not.toBeNull();
-  expect(response.status()).toBeLessThan(400);
-  await expect(page.locator('#blProtectedKey')).toBeVisible();
+  await openStaticRoute(page, '/home/1');
+  await expectSharedControls();
   await expect(page.locator('#bl-voice-toggle')).toHaveCount(0);
-  await expect(page.locator('#bl-auth-toggle')).toBeVisible();
-  await expect(page.locator('#bl-auth-toggle .bl-btn-label')).toHaveText('Account');
 
-  const home2 = await page.goto('/home/2', { waitUntil:'load' });
-  expect(home2).not.toBeNull();
-  expect(home2.status()).toBeLessThan(400);
+  await openStaticRoute(page, '/home/2');
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('#homeScroll')).toBeVisible();
   await expect(page.locator('#badmintonView')).toHaveCount(0);

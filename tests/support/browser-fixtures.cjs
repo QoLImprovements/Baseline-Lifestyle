@@ -14,6 +14,12 @@ function blockExternalScripts(page) {
   });
 }
 
+async function openStaticRoute(page, pathname) {
+  const response = await page.goto(pathname, { waitUntil: 'load' });
+  expect(response, pathname).not.toBeNull();
+  expect(response.ok(), pathname + ' returned ' + response.status()).toBe(true);
+}
+
 async function chooseExercise(page, name, displayedName = name) {
   const row = page.locator('.ex-row').first();
   const input = row.locator('.ex-search-input');
@@ -96,4 +102,4 @@ async function expectCardGeometry(card) {
   expect(positions).toEqual({symmetrical:true,titleCentred:true,descriptionCentred:true,stacked:true,reflected:true});
 }
 
-module.exports = { expectCardGeometry, fulfillJson, blockExternalScripts, chooseExercise, openFitnessPlanCard, installFocusedGameProfiles, installGameStorage, waitForGameSave };
+module.exports = { expectCardGeometry, fulfillJson, blockExternalScripts, openStaticRoute, chooseExercise, openFitnessPlanCard, installFocusedGameProfiles, installGameStorage, waitForGameSave };

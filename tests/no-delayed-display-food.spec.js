@@ -1,12 +1,10 @@
-const { blockExternalScripts } = require('./support/browser-fixtures.cjs');
+const { blockExternalScripts, openStaticRoute } = require('./support/browser-fixtures.cjs');
 const { test, expect } = require('@playwright/test');
 
 test('Diet Log shell is visible before external JavaScript runs', async ({ page }) => {
   await blockExternalScripts(page);
 
-  const response = await page.goto('/baseline-food-approach/diet-log', { waitUntil:'load' });
-  expect(response).not.toBeNull();
-  expect(response.status()).toBeLessThan(400);
+  await openStaticRoute(page, '/baseline-food-approach/diet-log');
 
   await expect(page.locator('#diet-log')).toBeVisible();
   await expect(page.locator('#system')).toBeHidden();

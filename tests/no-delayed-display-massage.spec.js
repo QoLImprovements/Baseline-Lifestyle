@@ -1,12 +1,10 @@
-const { blockExternalScripts } = require('./support/browser-fixtures.cjs');
+const { blockExternalScripts, openStaticRoute } = require('./support/browser-fixtures.cjs');
 const { test, expect } = require('@playwright/test');
 
 test('Massage library and planner shells exist before external JavaScript runs', async ({ page }) => {
   await blockExternalScripts(page);
 
-  let response = await page.goto('/baseline-massage/library', { waitUntil:'load' });
-  expect(response).not.toBeNull();
-  expect(response.status()).toBeLessThan(400);
+  await openStaticRoute(page, '/baseline-massage/library');
   await expect(page.locator('#library')).toBeVisible();
   await expect(page.locator('#system')).toBeHidden();
   await expect(page.locator('#massageLibraryTabs .library-tab')).toHaveCount(4);
@@ -14,9 +12,7 @@ test('Massage library and planner shells exist before external JavaScript runs',
   await expect(page.locator('#massageLibraryGrid .library-card')).toHaveCount(45);
   await expect(page.locator('#massageLibraryGrid .library-card').first()).toBeVisible();
 
-  response = await page.goto('/baseline-massage/planner', { waitUntil:'load' });
-  expect(response).not.toBeNull();
-  expect(response.status()).toBeLessThan(400);
+  await openStaticRoute(page, '/baseline-massage/planner');
   await expect(page.locator('#planner')).toBeVisible();
   await expect(page.locator('[data-planner-panel="provider"]')).toBeVisible();
   await expect(page.locator('#providerSessionLength')).toBeVisible();

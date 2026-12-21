@@ -1,12 +1,10 @@
-const { blockExternalScripts } = require('./support/browser-fixtures.cjs');
+const { blockExternalScripts, openStaticRoute } = require('./support/browser-fixtures.cjs');
 const { test, expect } = require('@playwright/test');
 
 test('Skincare My Routine shell is visible before external JavaScript runs', async ({ page }) => {
   await blockExternalScripts(page);
 
-  let response = await page.goto('/baseline-natural-skincare/my-routine/plan', { waitUntil:'load' });
-  expect(response).not.toBeNull();
-  expect(response.status()).toBeLessThan(400);
+  await openStaticRoute(page, '/baseline-natural-skincare/my-routine/plan');
 
   await expect(page.locator('#routine')).toBeVisible();
   await expect(page.locator('#system')).toBeHidden();
@@ -22,9 +20,7 @@ test('Skincare My Routine shell is visible before external JavaScript runs', asy
   // verifies the rendered account-backed routine and calendar.
   await expect(page.locator('[data-routine-panel="plan"] #routineItems')).toBeAttached();
 
-  response = await page.goto('/baseline-natural-skincare/my-routine/log', { waitUntil:'load' });
-  expect(response).not.toBeNull();
-  expect(response.status()).toBeLessThan(400);
+  await openStaticRoute(page, '/baseline-natural-skincare/my-routine/log');
 
   await expect(page.locator('[data-routine-panel="log"]')).toBeVisible();
   await expect(page.locator('#routineLogDate')).toBeVisible();
