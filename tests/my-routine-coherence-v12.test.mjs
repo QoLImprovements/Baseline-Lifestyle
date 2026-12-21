@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync,readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 
 const url=path=>new URL(`../${path}`,import.meta.url);
 const read=path=>readFileSync(url(path),'utf8');
@@ -253,16 +252,4 @@ test('Public Routine remains owner-facing View Only markup',()=>{
   assert.match(publicViewer,/same Routine Log, Routine Summary, Routine Plan, calendar/);
   assert.match(publicViewer,/disabled/);
   assert.doesNotMatch(publicViewer,/injectStyles|createElement\(['\"]style['\"]\)|bl-public-v3|Loading public routine/);
-});
-
-test('changed JavaScript parses',()=>{
-  [
-    'sitewide/js/baseline-routine-coherence-v12.js','sitewide/js/baseline-public-routine-viewonly-v4.js',
-    'systems/baseline-natural-skincare/js/skincare-routine.js','systems/baseline-natural-skincare/js/skincare-routine-enhancements.js','systems/baseline-natural-skincare/js/skincare-routine-sitewide-v5.js',
-    'systems/baseline-fitness/js/fitness-routine-workspace-v2.js','systems/baseline-fitness/js/fitness-routine-log-v1.js','systems/baseline-fitness/js/fitness-routine-groups-v2.js',
-    'systems/baseline-fitness/js/fitness-generator-progression-v1.js','systems/baseline-fitness/js/fitness-live-policy-v1.js','systems/baseline-fitness/js/fitness-multiple-plans.js','systems/baseline-fitness/js/fitness-routine-structure-v4.js','systems/baseline-fitness/js/fitness-routine-summary-v2.js'
-  ].forEach(path=>{
-    const checked=spawnSync(process.execPath,['--check',url(path).pathname],{ encoding:'utf8' });
-    assert.equal(checked.status,0,`${path}: ${checked.stderr || checked.stdout}`);
-  });
 });

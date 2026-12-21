@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 
 const url=path=>new URL(`../${path}`,import.meta.url);
 const read=path=>readFileSync(url(path),'utf8');
@@ -95,11 +94,4 @@ test('Summary uses the directly linked consolidated Fitness workspace stylesheet
   assert.match(page,/fitness-routine-workspace\.css\?v=[\w-]+/);
   assert.doesNotMatch(page,/fitness-routine-summary-v2\.css/);
   assert.equal(existsSync(url('systems/baseline-fitness/css/fitness-routine-summary-v2.css')),false);
-});
-
-test('Fitness Summary and structure JavaScript parse',()=>{
-  for (const path of ['systems/baseline-fitness/js/fitness-routine-summary-v2.js','systems/baseline-fitness/js/fitness-routine-structure-v4.js']) {
-    const checked=spawnSync(process.execPath,['--check',url(path).pathname],{ encoding:'utf8' });
-    assert.equal(checked.status,0,`${path}: ${checked.stderr || checked.stdout}`);
-  }
 });

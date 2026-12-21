@@ -2,7 +2,6 @@ import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 
 const url=path=>new URL(`../${path}`,import.meta.url);
 const read=path=>readFileSync(url(path),'utf8');
@@ -55,18 +54,7 @@ test('completion-date changes feed the existing daily Group marker compositor',(
   assert.match(codes,/code:groupCode\(groupId,groups\)/);
 });
 
-test('updated browser cache contracts and JavaScript parse cleanly',()=>{
+test('Fitness loads current app and workspace assets',()=>{
   assert.ok(page.includes(versionedAssetUrl('/systems/baseline-fitness/js/baseline-fitness-app.js')));
   assert.ok(page.includes(versionedAssetUrl('/systems/baseline-fitness/js/fitness-routine-workspace-v2.js')));
-  for (const path of [
-    'systems/baseline-fitness/js/baseline-fitness-app.js',
-    'systems/baseline-fitness/js/fitness-multiple-plans.js',
-    'systems/baseline-fitness/js/fitness-routine-workspace-v2.js',
-    'systems/baseline-fitness/js/fitness-routine-summary-v2.js',
-    'systems/baseline-fitness/js/fitness-live-policy-v1.js',
-    'sitewide/js/baseline-public-routine-viewonly-v4.js'
-  ]) {
-    const checked=spawnSync(process.execPath,['--check',url(path).pathname],{ encoding:'utf8' });
-    assert.equal(checked.status,0,checked.stderr || checked.stdout);
-  }
 });

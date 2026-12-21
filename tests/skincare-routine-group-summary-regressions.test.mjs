@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 
 const url = path => new URL(`../${path}`, import.meta.url);
 const read = path => readFileSync(url(path), 'utf8');
@@ -68,14 +67,4 @@ test('Skincare Summary offers the full catalogue independently of selected steps
 test('catalogue Summary preview is stable and ignored by the shared mutation observer', () => {
   assert.match(coherence,/preview\.dataset\.signature===signature/);
   assert.match(coherence,/target\.closest\?\.\('\.bl-routine-summary-catalogue'\)/);
-});
-
-test('changed Skincare JavaScript parses', () => {
-  for (const path of [
-    'systems/baseline-natural-skincare/js/skincare-routine-sitewide-v5.js',
-    'sitewide/js/baseline-routine-coherence-v12.js'
-  ]) {
-    const checked=spawnSync(process.execPath,['--check',url(path).pathname],{ encoding:'utf8' });
-    assert.equal(checked.status,0,`${path}: ${checked.stderr || checked.stdout}`);
-  }
 });

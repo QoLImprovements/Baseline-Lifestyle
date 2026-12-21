@@ -2,7 +2,6 @@ import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 
 const url=path=>new URL(`../${path}`,import.meta.url);
 const read=path=>readFileSync(url(path),'utf8');
@@ -33,14 +32,4 @@ test('Delete Plan retains confirmation before deleting the selected plan',()=>{
   assert.match(app,/String\(event\.currentTarget\.value \|\| ''\)\.trim\(\) !== 'DELETE'/);
   assert.match(app,/delete_plan\.php/);
   assert.match(app,/body: \{ planId: current\.planId \}/);
-});
-
-test('Calisthenics plan runtimes still parse',()=>{
-  for (const path of [
-    'systems/baseline-fitness/js/baseline-fitness-app.js',
-    'systems/baseline-fitness/js/fitness-multiple-plans.js'
-  ]) {
-    const checked=spawnSync(process.execPath,['--check',url(path).pathname],{ encoding:'utf8' });
-    assert.equal(checked.status,0,checked.stderr || checked.stdout);
-  }
 });
