@@ -1,6 +1,6 @@
 # Developer handbook — Baseline Lifestyle
 
-Last reviewed: 19 December 2026. This is the current onboarding and development contract, not a declaration of live deployment state. Read [root AGENTS.md](../AGENTS.md) before changing code.
+This handbook owns technical source maps and development procedures, not independent repository-wide policy or live deployment status. Follow the [documentation authority hierarchy in AGENTS.md](../AGENTS.md#documentation-authority) before changing code. Dated measurements and revision-specific decisions below are historical evidence; recheck them against current main before relying on them.
 
 ## 1. Architecture and ownership
 
