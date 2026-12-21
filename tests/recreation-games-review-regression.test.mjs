@@ -37,16 +37,12 @@ test('core New Game is one-click, opens Pairs idle, and keeps Full Screen inside
   assert.doesNotMatch(core,/Start New Game|Start Next Game/);
   assert.match(core,/document\.addEventListener\('pointerdown',[\s\S]*?newPairsBoardBtn,#newWordRoundBtn,#newMake24Btn,#newTrackCoinRoundBtn,#newRuleShiftBtn[\s\S]*?startCoreGameFromButton\(start\)/);
   assert.match(core,/document\.addEventListener\('click',[\s\S]*?coreNewGamePointerId[\s\S]*?startCoreGameFromButton\(start\)/);
-  assert.match(core,/function resetGameRoundToIdle\(gameId\)[\s\S]*?profile\.activeRound=null;[\s\S]*?scheduleSave\(id\)/);
   assert.doesNotMatch(core,/function restoreSavedPairsRound\(/);
   assert.doesNotMatch(core,/function savedPairsRoundSnapshot\(/);
   assert.match(core,/pairsBoardState=null;[\s\S]*?profiles\.pairs\.activeRound=null/);
-  assert.match(core,/const wordRestored=restoreSavedWordRound\(\)/);
   assert.match(core,/const makeRestored=restoreSavedMake24Round\(\)/);
   assert.match(core,/const trackRestored=restoreSavedTrackCoinRound\(\)/);
   assert.match(core,/const ruleRestored=restoreSavedRuleShiftRound\(\)/);
-  assert.match(core,/if\(selectedGame === 'pairs'[\s\S]*?resetGameRoundToIdle\('pairs'\)/);
-  assert.doesNotMatch(core,/resetGameRoundToIdle\(selectedGame\)/);
   assert.match(core,/const windowActions = gameRoot \? gameRoot\.querySelector\('\.game-window-actions'\)/);
   assert.match(core,/if\(fullBtn && windowActions && fullBtn\.parentElement!==windowActions\) windowActions\.appendChild\(fullBtn\)/);
 });

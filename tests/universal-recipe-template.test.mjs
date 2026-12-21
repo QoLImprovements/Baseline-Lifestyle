@@ -321,24 +321,10 @@ test('recipe favourite star is one sitewide title-aligned rule', () => {
 });
 
 
-test('favourite pending state has static geometry and signed-out stars stay interactive after server response', () => {
+test('Food and Skincare share the favourites bootstrap and omit legacy caption markup', () => {
   assert.match(foodHtml, /favourites\.php\?bootstrap=1&amp;app=food/);
   assert.match(skincareHtml, /favourites\.php\?bootstrap=1&amp;app=skincare/);
   assert.match(shared, /__BASELINE_RECIPE_FAVOURITES_BOOTSTRAP__/);
-  assert.match(shared, /btn\.setAttribute\('data-tip','log in required to favorite this recipe\.'\)/);
-  assert.match(shared, /btn\.classList\.add\('tip-show'\)/);
-  assert.match(shared, /btn\.disabled = !favsReady/);
-  assert.doesNotMatch(shared, /btn\.style\.visibility = favsReady \? '' : 'hidden'/);
-  assert.doesNotMatch(shared, /btn\.disabled = !favsReady \|\| !authState\.authed/);
-  const toggleStart = shared.indexOf('async function toggleFav(recipeId)');
-  const toggleEnd = shared.indexOf('// Inject per-recipe favourite buttons', toggleStart);
-  assert.ok(toggleStart >= 0 && toggleEnd > toggleStart);
-  const toggleSource = shared.slice(toggleStart, toggleEnd);
-  assert.match(toggleSource, /showFavouriteCaption\(recipeId\)/);
-  assert.doesNotMatch(toggleSource, /BASELINE_openAuth/);
-  assert.match(css, /fav-btn\[data-tip\][\s\S]*position:relative/);
-  assert.match(css, /fav-btn\[data-tip\]::after\{[\s\S]*position:absolute|fav-btn\[data-tip\]::after\{/);
-  assert.match(css, /fav-btn\.tip-show\[data-tip\]::after\{[\s\S]*opacity:1/);
   assert.doesNotMatch(shared, /recipe-favourite-caption/);
   assert.doesNotMatch(css, /recipe-favourite-caption/);
 });
@@ -399,9 +385,8 @@ test('Food and Skincare single-authority assets use refreshed cache keys', () =>
   assert.ok(skincareHtml.includes(versionedAssetUrl('/sitewide/js/baseline-shared.js')));
 });
 
-test('recipe subview bootstrap and favourite caption remain route/layout stable', () => {
+test('recipe subview bootstrap honours the initial view', () => {
   assert.match(shared, /const firstPaintView = document\.documentElement[\s\S]*?getAttribute\('data-initial-recipe-view'\)[\s\S]*?normalizeRecipeSubView\(requestedView \|\| firstPaintView\)/);
-  assert.match(css, /\.fav-btn\[data-tip\]::after\{[\s\S]*?content:attr\(data-tip\);[\s\S]*?position:absolute;[\s\S]*?z-index:30;/);
 });
 
 test('recipe back navigation is shared, in-shell and authored consistently', () => {

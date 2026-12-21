@@ -318,30 +318,42 @@ test('Food recipe subtab route state also survives refresh without exposing anot
   expect(new URL(page.url()).searchParams.get('view')).toBeNull();
 });
 
-test('signed-out favourite caption floats without changing recipe layout', async ({ page }) => {
-  await page.goto('/baseline-natural-skincare/recipes/protective-touch-balm', { waitUntil:'domcontentloaded' });
+for(const {url,id} of [
+  {url:'/baseline-natural-skincare/recipes/protective-touch-balm',id:'#r3'},
+  {url:'/baseline-food-approach/recipes/creamy-mushroom-sauce',id:'#r5'}
+]){
+  test('signed-out favourite caption floats without changing recipe layout: '+url, async ({ page }) => {
+    await page.goto(url, { waitUntil:'domcontentloaded' });
+    const card = page.locator(id);
+    const favourite = card.locator('.recipe-title-row > .fav-btn');
+    const batch = card.locator('.recipe-meta-row');
+    await expect(favourite).toBeVisible();
+    await expect(favourite).toBeEnabled();
+    await expect(favourite).toHaveAttribute('aria-busy','false');
+    await expect(batch).toBeVisible();
 
-  const card = page.locator('#r3');
-  const favourite = card.locator('.recipe-title-row > .fav-btn');
-  const batch = card.locator('.recipe-meta-row');
-  await expect(favourite).toBeVisible();
-  await expect(batch).toBeVisible();
-
-  // Measure within the recipe card: asynchronous content above this card can
-  // move the entire card while leaving its own layout unchanged.
-  const withinCard=await batch.evaluate(node=>
-    node.getBoundingClientRect().top - node.closest('.recipe-page').getBoundingClientRect().top
-  );
-  const before = withinCard;
-  await favourite.click();
-  await expect(favourite).toHaveAttribute('data-tip', 'log in required to favorite this recipe.');
-  await expect(favourite).toHaveClass(/tip-show/);
-  const after = await batch.evaluate(node=>
-    node.getBoundingClientRect().top - node.closest('.recipe-page').getBoundingClientRect().top
-  );
-
-  expect(Math.abs(after - before)).toBeLessThan(1);
-});
+    // Measure within the recipe card: asynchronous content above this card can
+    // move the entire card while leaving its own layout unchanged.
+    const offset=()=>batch.evaluate(node=>
+      node.getBoundingClientRect().top - node.closest('.recipe-page').getBoundingClientRect().top
+    );
+    const before=await offset();
+    await favourite.click();
+    await expect(favourite).toHaveAttribute('data-tip', 'log in required to favorite this recipe.');
+    await expect(favourite).toHaveClass(/tip-show/);
+    await expect(page.locator('#bl-auth-flyout')).toBeHidden();
+    await expect(favourite).toHaveCSS('position','relative');
+    await expect.poll(()=>favourite.evaluate(button=>{
+      const style=getComputedStyle(button,'::after');
+      return {content:style.content,position:style.position,opacity:style.opacity,zIndex:style.zIndex};
+    })).toEqual({
+      content:JSON.stringify('log in required to favorite this recipe.'),
+      position:'absolute',opacity:'1',zIndex:'30'
+    });
+    const after=await offset();
+    expect(Math.abs(after - before)).toBeLessThan(1);
+  });
+}
 
 test('A deliberate recipe open always starts on Recipe even after Details was previously active', async ({ page }) => {
   for (const system of [
