@@ -79,7 +79,7 @@ html[data-app="recreation"] body[data-app="recreation"]::after{
 
 /* Reading cards stay one flat colour. No per-card decorative gradients. */
 html[data-app="recreation"] body[data-app="recreation"] :is(
-  .card,.game-card,.game-shell,.game-panel,.game-row,.summary-box,.bank-box,
+  .game-card,.game-shell,.game-panel,.game-row,.summary-box,.bank-box,
   .games-list-group,.game-summary-item,.game-stat-card,.trackcoin-stat-card,
   .progress-shell,.skill-item,.empty-box,.game-info-details,
   .game-summary-details,.game-summary-body,.formula-box,.word-box,.solution-box,
@@ -490,11 +490,9 @@ html[data-app="recreation"] body[data-app="recreation"] .badminton-distractor{
   border-color:var(--recreation-copper-light)!important;
 }
 
-/* The site's cards are flat reading surfaces. Remove the inherited glossy
-   pseudo-layer, offset shadow and hover lift that made Games cards appear to
-   have a second coloured card behind them. */
+/* Game surfaces stay flat. Ordinary reading cards use the shared pattern. */
 html[data-app="recreation"] body[data-app="recreation"] :is(
-  .card,.game-card,.game-row,.game-panel,.summary-box,.round-status-card,
+  .game-card,.game-row,.game-panel,.summary-box,.round-status-card,
   .empty-box,.skill-item,.trackcoin-stat-card,.game-summary-details,
   .game-summary-body,.progress-shell,.darts-game-card,.darts-tier-panel,
   .badminton-game-card,.badminton-tier-panel
@@ -503,13 +501,13 @@ html[data-app="recreation"] body[data-app="recreation"] :is(
   filter:none!important;
 }
 html[data-app="recreation"] body[data-app="recreation"] :is(
-  .card,.game-card,.game-row,.game-panel,.summary-box,.round-status-card,
+  .game-card,.game-row,.game-panel,.summary-box,.round-status-card,
   .empty-box,.skill-item,.trackcoin-stat-card,.game-summary-details,
   .progress-shell,.darts-game-card,.darts-tier-panel,
   .badminton-game-card,.badminton-tier-panel
 )::before,
 html[data-app="recreation"] body[data-app="recreation"] :is(
-  .card,.game-card,.game-row,.game-panel,.summary-box,.round-status-card,
+  .game-card,.game-row,.game-panel,.summary-box,.round-status-card,
   .empty-box,.skill-item,.trackcoin-stat-card,.game-summary-details,
   .progress-shell,.darts-game-card,.darts-tier-panel,
   .badminton-game-card,.badminton-tier-panel
@@ -665,7 +663,7 @@ html[data-app="recreation"] body[data-app="recreation"] ::-webkit-scrollbar-thum
 }
 @media (max-width:520px){
   html[data-app="recreation"] body[data-app="recreation"] :is(
-    .card,.game-card,.game-row,.summary-box
+    .game-card,.game-row,.summary-box
   ){border-radius:16px!important}
   html[data-app="recreation"] body[data-app="recreation"] .game-row{
     min-width:0!important;

@@ -1170,9 +1170,6 @@ body[data-app="recreation"] :is(.game-window-actions,.crossnumber-actions,.game-
   flex-wrap:wrap!important;
   overflow:visible!important;
 }
-body[data-app="recreation"] .game-specific-actions{
-  margin-top:7px;
-}
 body[data-app="recreation"] .game-control-icon,
 body[data-app="recreation"] .auto-next-toggle.game-control-icon{
   display:inline-grid!important;
@@ -1217,11 +1214,6 @@ body[data-app="recreation"] [data-tooltip]:is(:hover,:focus-visible)::after{
 
 /* Rule Shift shapes are intentionally flat-edged and unfiltered. Scaling a
    clipped shape or running it through drop-shadow filtering softens its edge. */
-body[data-app="recreation"] #ruleshiftPanel .ruleshift-shape{
-  filter:none!important;
-  backdrop-filter:none!important;
-  -webkit-filter:none!important;
-}
 body[data-app="recreation"] #ruleshiftPanel .ruleshift-size--small .ruleshift-shape{
   transform:none!important;
   width:clamp(44px,4.6vw,64px)!important;

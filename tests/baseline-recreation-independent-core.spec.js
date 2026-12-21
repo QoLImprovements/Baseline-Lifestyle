@@ -67,6 +67,17 @@ test('public Recreation route keeps games playable while saving is signed out',a
       !value(key) || value(key) !== value('games-' + game)));
   });
   expect(mismatches, 'Recreation must use shared theme values').toEqual([]);
+  const card = page.locator('.recreation-overview');
+  await expect(card).toBeVisible();
+  const expectedShadow = await card.evaluate(el => {
+    const probe = document.createElement('span');
+    probe.style.boxShadow = 'var(--shadow)';
+    el.append(probe);
+    try { return getComputedStyle(probe).boxShadow; }
+    finally { probe.remove(); }
+  });
+  expect(expectedShadow).not.toBe('none');
+  await expect(card).toHaveCSS('box-shadow', expectedShadow);
   const storage=await page.evaluate(()=>({canPlay:BaselineGameStorage.canPlay(),canSave:BaselineGameStorage.canSave(),status:BaselineGameStorage.getStatus()}));
   expect(storage).toEqual({canPlay:true,canSave:false,status:'signed-out'});
   await expect(page.locator('#authStateNote')).toContainText('Temporary play is active.');
