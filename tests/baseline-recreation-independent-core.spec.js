@@ -51,6 +51,22 @@ test('public Recreation route keeps games playable while saving is signed out',a
   await stubSignedOutStorage(page);
   await page.goto(PATH,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>globalThis.BASELINE_RECREATION_CORE_READY===true);
+  const mismatches = await page.evaluate(() => {
+    const style = getComputedStyle(document.body);
+    const value = key => style.getPropertyValue('--' + key).trim();
+    const pairs = {
+      ink:'ink', muted:'muted', accent:'accent', 'accent-2':'ink',
+      border:'border', 'border-2':'border-strong', 'card-bg':'card',
+      'page-bg':'page-gradient', 'header-gradient':'page-gradient',
+      'homebar-bg':'page-gradient', 'showall-bg':'control'
+    };
+    const root = getComputedStyle(document.documentElement);
+    const shared = ['shadow', 'shadow-soft', 'showall-border'].filter(key =>
+      !value(key) || value(key) !== root.getPropertyValue('--' + key).trim());
+    return shared.concat(Object.entries(pairs).filter(([key, game]) =>
+      !value(key) || value(key) !== value('games-' + game)));
+  });
+  expect(mismatches, 'Recreation must use shared theme values').toEqual([]);
   const storage=await page.evaluate(()=>({canPlay:BaselineGameStorage.canPlay(),canSave:BaselineGameStorage.canSave(),status:BaselineGameStorage.getStatus()}));
   expect(storage).toEqual({canPlay:true,canSave:false,status:'signed-out'});
   await expect(page.locator('#authStateNote')).toContainText('Temporary play is active.');
