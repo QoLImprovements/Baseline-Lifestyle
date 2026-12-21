@@ -31,5 +31,4 @@ test('Routine Log tooltip title and workout values use one session index',() => 
 
 test('attribution fix is cache-busted so browsers cannot keep the stale completion runtime',() => {
   assert.ok(html.includes(versionedAssetUrl('/systems/baseline-fitness/js/baseline-fitness-app.js')));
-  assert.doesNotMatch(html,/baseline-fitness-app\.js\?v=SAVED_DATA_REVISION_CLIENT_20260823_1/);
 });

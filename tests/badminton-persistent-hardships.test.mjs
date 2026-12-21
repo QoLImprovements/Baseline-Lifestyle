@@ -214,24 +214,6 @@ test("server canonicalises legacy hardship identities to Player IDs before stora
 });
 
 
-test("legacy matchupMemory hardship is promoted into the authoritative exact-context ledger", () => {
-  const promote = hardshipSection("promoteLegacyMatchupMemoryForCourt", "getActiveHardshipRuleEntryForCourt");
-  assert.match(promote, /memory\.targetPreset/);
-  assert.match(promote, /memory\.hardshipCounts/);
-  assert.match(promote, /getDominantHardshipKeyForSide\(court, sideNumber\)/);
-  assert.match(promote, /Object\.prototype\.hasOwnProperty\.call\(ledger, key\)/);
-  assert.match(promote, /setDominantHardshipRuleForSide\(court, sideNumber/);
-
-  const evaluate = section("evaluateCourtRestrictionsBase", "syncDominantRuleToMemory");
-  assert.match(evaluate, /promoteLegacyMatchupMemoryForCourt\(court,\s*memory\)/);
-  assert.ok(
-    evaluate.search(/promoteLegacyMatchupMemoryForCourt\(court,\s*memory\)/) <
-      evaluate.indexOf("getActiveHardshipRuleEntryForCourt(court)"),
-    "legacy memory must be promoted before the active hardship lookup"
-  );
-});
-
-
 test("submitted match carries a recoverable authoritative hardship snapshot", () => {
   const saveStart = js.indexOf("async function saveCourtResult");
   const saveEnd = js.indexOf("window.__baselineSaveCourtResult", saveStart);

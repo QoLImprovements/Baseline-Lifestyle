@@ -96,10 +96,6 @@ Historical supporting references: [Saved Data architecture review](../sitewide/d
 
 Connect the GitHub repository to the new tool/account with the least necessary permissions. The repository, root instructions, handbook, system rules and audit are the source of project context. Do not share login credentials or copy private data between AI accounts. A separate hosting login is needed only for authorised production operations.
 
-Suggested starting instruction (copy and paste):
-
-> Work on QoLImprovements/Baseline-Lifestyle from current main. Read AGENTS.md, the relevant handbook sections, and the affected system's rules before changing anything. Respect canonical source owners, existing coherent visual design, public routes, game mechanics and server-side account data. Work on a branch; update tests and documentation; report actual verification and any remaining risks. Do not create shadow runtime files or overwrite live account data. Do not claim a merge or deployment until it is verified.
-
 When handing off a change, record the branch/commit, what changed and why, tests passed/failed/unavailable, open risks, and next action. Keep the notes in the repository.
 
 ## Shared banner ownership
@@ -167,6 +163,24 @@ visibility, public fields and revision checks separate. Deploy the helper
 with both endpoints. Run `node --test tests/fitness-routine-normalization.test.mjs`
 with PHP CLI installed and run the public routine tests. Use synthetic
 fixtures for persistence checks.
+
+### Fitness enhanced voice setup
+
+Fitness voice workouts use OpenAI Realtime transcription over WebRTC with a
+short-lived session issued by `sitewide/api/realtime_transcription.php`; the
+permanent API key remains on the PHP server. Hosting needs HTTPS, the PHP cURL
+extension and an OpenAI API project with billing. Supply `OPENAI_API_KEY`
+through the approved private environment configuration, never client code,
+Git or a publicly downloadable file. Optional `BL_VOICE_SAFETY_SALT` creates
+a privacy-preserving per-user safety identifier. The endpoint requires a
+signed-in user and limits new sessions to 12 per five minutes per user.
+
+For an explicitly authorised live voice check, start a voice workout from
+the Fitness Calisthenics Routine Plan and observe the connection/listening
+indicator. Listening means the WebRTC data channel is connected; reconnecting
+means the enhanced session is not yet connected. The local browser contract
+uses synthetic microphone, session and transcription responses instead of
+live credentials. Workout behaviour remains owned by the Fitness page rules.
 
 ### Weekly totals and calendars
 

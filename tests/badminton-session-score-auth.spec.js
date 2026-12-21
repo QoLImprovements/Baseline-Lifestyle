@@ -2,9 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 const PATH = '/baseline-badminton-session/game-plan';
 
-function json(route, payload, status = 200){
-  return route.fulfill({ status, contentType:'application/json', body:JSON.stringify(payload) });
-}
+const { fulfillJson: json } = require('./support/browser-fixtures.cjs');
 
 function initialState(){
   const peter = {
@@ -311,7 +309,15 @@ test('legacy matchup hardship is remembered and promoted when the same matchup r
 
   const debug = await page.evaluate(() => window.__baselineBadmintonHardshipDebug && window.__baselineBadmintonHardshipDebug());
   expect(debug).toBeTruthy();
-  expect(Object.keys(debug.activeHardships || {}).length).toBeGreaterThan(0);
+  const contextKey = 'hardship::singles::restricted::side::id:player-peter::opponent::side::id:player-a';
+  expect(debug.activeHardships).toEqual({
+    [contextKey]: expect.objectContaining({
+      adjustedSideIds: ['id:player-peter'],
+      mode: 'singles',
+      targetPreset: 'm1l1m2l2',
+      shotStage: 0
+    })
+  });
 });
 
 
