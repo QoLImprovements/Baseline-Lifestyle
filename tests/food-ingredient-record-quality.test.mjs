@@ -1,3 +1,4 @@
+import catalogue from './support/catalogue-routes.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,9 +12,14 @@ const parent=fs.readFileSync(path.join(root,'systems/baseline-food-approach/base
 const retiredHydrator=path.join(root,'systems/baseline-food-approach/js/baseline-food-ingredient-library.js');
 
 test('all Food ingredient records use the comprehensive v2 structure',()=>{
-  assert.equal(files.length,50);
+  assert.deepEqual([...files].sort(), catalogue.ingredients.map(slug => slug + '.html').sort());
+  assert.match(parent,/GENERATED FOOD INGREDIENTS START/);
+  assert.doesNotMatch(parent, /<div class="card" id="ing-apple">/);
   for(const name of files){
     const html=fs.readFileSync(path.join(dir,name),'utf8');
+    assert.match(html, /class="card food-ingredient-record"/, name);
+    assert.match(html, /rel="canonical"/, name);
+    assert.doesNotMatch(html, /Food Approach ingredient record\./, name);
     assert.match(html,/data-ingredient-record-version="2"/,name);
     assert.match(html,/class="ingredient-summary"/,name);
     assert.equal((html.match(/class="ingredient-detail-section"/g)||[]).length,4,name);

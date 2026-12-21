@@ -29,7 +29,14 @@ test('Food catalogue makes no network requests until first demand; requests only
   const first = window.BASELINE_DIET_FOOD_LIBRARY_LOAD();
   assert.equal(window.BASELINE_DIET_FOOD_LIBRARY_LOAD(), first);
   assert.equal(window.BASELINE_DIET_FOOD_LIBRARY_READY, first);
-  assert.ok(requests.length > 80);
+  const runtime = path.join(directory, '..', 'Diet Log', 'food-library', 'runtime');
+  const published = fs.readdirSync(runtime, { recursive: true }).filter(name => name.endsWith('.js'));
+  assert.ok(published.length, 'Expected a published food catalogue');
+  const requested = requests.map(({src}) => {
+    const relative = decodeURIComponent(new URL(src).pathname).split('/food-library/runtime/')[1];
+    return path.normalize(relative);
+  });
+  assert.deepEqual(requested.sort(), published.sort(), 'Load every published bundle exactly once');
   const urls = requests.map(script => script.src);
   assert.equal(new Set(urls).size, requests.length);
   for (const script of requests) {
@@ -53,6 +60,20 @@ test('catalogue errors reject instead of treating the partial library as complet
 });
 
 const foodPage=fs.readFileSync(path.join(directory,'..','baseline-food-approach.html'),'utf8');
+test('Diet Log static shell is authored in initial HTML', () => {
+  for (const id of [
+    'dietLogApp','dietLogDate','dietViewBtnFood','dietViewBtnRecipes','dietViewBtnBreakdown','dietViewBtnHealth',
+    'dietLogSearch','dietLogCategory','dietLogFoodGrid','dietLogSelected','dietLogEntries','dietLogTotals',
+    'dietLogNotes','dietHealthWeight','dietHealthSummary'
+  ]) {
+    assert.equal((foodPage.match(new RegExp('id="' + id + '"', 'g')) || []).length, 1, id + ' must exist exactly once in initial HTML');
+  }
+  assert.match(foodPage, /id="dietLogApp"[\s\S]*class="diet-log-app"/);
+  assert.match(foodPage, /<h3>Daily Log<\/h3>/);
+  assert.match(foodPage, /<h3>Food Library<\/h3>/);
+  assert.match(foodPage, /<h3>Health Settings<\/h3>/);
+});
+
 function startupScript(id){
   const source=foodPage.split(`<script id="${id}">`)[1]?.split('</script>')[0];
   assert.ok(source, `Missing Food startup script: ${id}`);

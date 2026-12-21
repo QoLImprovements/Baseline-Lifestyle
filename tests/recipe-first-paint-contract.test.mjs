@@ -1,3 +1,4 @@
+import catalogue from './support/catalogue-routes.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,11 +12,7 @@ const skinPath='systems/baseline-natural-skincare/baseline-natural-skincare.html
 test('Food and Skincare publish every listed recipe with its static layout and route selector',()=>{
   for(const [path,expected] of generatedRecipeContent()) assert.equal(read(path),expected,path+' (run npm run recipes:sync)');
   const food=read(foodPath),skin=read(skinPath),css=read('sitewide/css/baseline-recipes.css');
-  const sitemap = read('sitemap.xml');
-  for (const [system, html] of [['baseline-food-approach', food], ['baseline-natural-skincare', skin]]) {
-    const expected = Array.from(sitemap.matchAll(/<loc>https:\/\/baselinelifestyle\.org\/([^/]+)\/recipes\/([^<]+)<\/loc>/g))
-      .filter(match => match[1] === system).map(match => match[2]);
-    assert.ok(expected.length);
+  for (const [system, html, expected] of [['baseline-food-approach', food, catalogue.food], ['baseline-natural-skincare', skin, catalogue.skincare]]) {
     const blocks = html.split('<div class="recipe card recipe-page recipe-universal-template"').slice(1);
     const slugs = [];
     for (const card of blocks) {
@@ -27,7 +24,7 @@ test('Food and Skincare publish every listed recipe with its static layout and r
       assert.ok(card.includes('class="recipe-ingredient-row"'), card.slice(0, 110));
       assert.ok(card.includes('class="recipe-method-steps"'), card.slice(0, 110));
     }
-    assert.deepEqual(slugs.sort(), expected.sort(), system);
+    assert.deepEqual(slugs.sort(), expected, system);
     for(const slug of slugs) assert.ok(css.includes('html[data-initial-recipe-slug="'+slug+'"] #recipes .recipe-page[data-recipe-slug="'+slug+'"]'),slug);
     const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(match=>match[1]);
     assert.equal(ids.length,new Set(ids).size,'duplicate published element ID');
@@ -39,10 +36,10 @@ test('Food and Skincare publish every listed recipe with its static layout and r
 
 test('Food Ingredient Library starts with all complete cards and filters, rather than a temporary index',()=>{
   const food=read(foodPath);
-  assert.equal((food.match(/class="card food-ingredient-record"/g)||[]).length,50);
-  assert.equal((food.match(/class="ingredient-detail-section"/g)||[]).length,200);
+  assert.equal((food.match(/class="card food-ingredient-record"/g)||[]).length,catalogue.ingredients.length);
+  assert.equal((food.match(/class="ingredient-detail-section"/g)||[]).length,4 * catalogue.ingredients.length);
   assert.doesNotMatch(food,/ingredient-index-card|baseline-food-ingredient-library\.js/);
-  assert.equal((food.match(/data-food-recipe-ids="/g)||[]).length,50);
+  assert.equal((food.match(/data-food-recipe-ids="/g)||[]).length,catalogue.ingredients.length);
   assert.match(food,/data-initial-food-ingredient-filter/);
   const shared=read('sitewide/js/baseline-shared.js');
   assert.doesNotMatch(shared,/hydrateFolderBackedRecipe|ensureGradientAlignmentStylesheet/);

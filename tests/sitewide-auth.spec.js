@@ -53,12 +53,14 @@ for (const [routePath, label] of routes) {
     await page.goto(routePath, { waitUntil:'domcontentloaded' });
     const toggle = page.locator('#bl-auth-toggle');
     await expect(toggle).toBeVisible();
+    const accountLabel = toggle.locator('.bl-btn-label');
+    await expect(accountLabel).toHaveText('Account');
     await toggle.click();
     await submitSharedLogin(page);
-    await expect(toggle.locator('.bl-btn-label')).toHaveText('Account');
     await expect(page.locator('#bl-auth-failsafe-flyout')).toHaveCount(0);
     expect(requestedPaths.filter((path) => path.endsWith('/login.php'))).toEqual(['/api/login.php']);
     await expect.poll(() => page.evaluate(() => window.BASELINE_auth.get().authed)).toBe(true);
+    await expect(accountLabel).toHaveText('Account');
   });
 }
 

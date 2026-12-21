@@ -54,11 +54,3 @@ test('Home exposes the final single-page header and no retired view-switch state
   assert.match(css, /\.card--recreation[\s\S]*?text-shadow:none;/);
   assert.doesNotMatch(css, /data-initial-home-view|#badmintonView|#systemsView|view-arrow/);
 });
-
-
-test('shared header runtime never swaps the Account label based on auth state', () => {
-  const shared = readFileSync('sitewide/js/baseline-shared.js','utf8');
-  assert.match(shared,/function currentAuthButtonLabel\(\)\{\s*return 'Account';\s*\}/);
-  assert.match(shared,/const bannerLabel = 'Account'/);
-  assert.doesNotMatch(shared,/authed \? 'Account' : 'Login'/);
-});
