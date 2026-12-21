@@ -201,3 +201,16 @@ The Food catalogue loader is the sole dynamic script creator detected.
 the priority flag. Priority affects the cascade. None of these counts is
 a deletion target. Remaining review includes Personal Care route defaults,
 game helpers, plan/session revision handling and account isolation.
+
+### Weekly totals and calendars
+
+Fitness and Personal Care use the current Baseline Routine System week
+boundaries for both display and counting. The shared setting defaults to
+Monday and lives in memory. The Personal Care model loads before the calendar,
+so resolve the calendar when calculating each week. Standalone fixtures use
+Monday when there is no settings provider. Fitness keeps Date objects for
+calendar navigation alongside the inclusive date strings used by both logs.
+Run `TZ=Europe/London node --test tests/shared-routine-week.test.mjs` to
+check every weekday, year rollover and both clock changes.
+
+The shared asset tool versions the Fitness Summary and Personal Care routine model alongside the Fitness workspace. Run the asset sync and drift checks after changes to any of the three scripts.

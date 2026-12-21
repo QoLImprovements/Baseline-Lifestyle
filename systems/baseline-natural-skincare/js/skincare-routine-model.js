@@ -251,8 +251,15 @@
   }
 
   function weekBounds(value) {
+    // Resolve at call time. Personal Care loads its model before the shared calendar.
+    if (global.BASELINE_RoutineSystem?.weekBounds) {
+      const { start, end } = global.BASELINE_RoutineSystem.weekBounds(localDate(value));
+      return { start:isoDate(start), end:isoDate(end) };
+    }
+    // Standalone models can run without the site calendar.
     const date = localDate(value);
-    const offset = (date.getDay() + 6) % 7;
+    const startIndex = global.BASELINE_RoutineSystem?.startDayIndex?.() ?? 1;
+    const offset = ((date.getDay() - startIndex) + 7) % 7;
     const start = new Date(date);
     start.setDate(start.getDate() - offset);
     const end = new Date(start);

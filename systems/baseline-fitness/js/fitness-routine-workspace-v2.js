@@ -105,6 +105,12 @@
   }
 
   function weekBounds(value) {
+    // Read the shared calendar at call time so settings changes take effect.
+    if (global.BASELINE_RoutineSystem?.weekBounds) {
+      const { start, end } = global.BASELINE_RoutineSystem.weekBounds(localDate(value));
+      return { start:isoDate(start), end:isoDate(end), startDate:start, endDate:end };
+    }
+    // Standalone models can run without the site calendar.
     const date = localDate(value);
     const startIndex = global.BASELINE_RoutineSystem?.startDayIndex?.() ?? 1;
     const offset = ((date.getDay() - startIndex) + 7) % 7;
