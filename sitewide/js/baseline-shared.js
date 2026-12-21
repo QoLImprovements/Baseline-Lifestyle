@@ -1767,7 +1767,11 @@ function parseViewStateHash(hash){
       // First-paint route markers are bootstrap-only. Once the live tab
       // controller is running, they must never keep a section or tab pinned.
       try{
-        document.documentElement.removeAttribute('data-initial-section');
+        // Recreation owns its route guard until the requested panel is ready.
+        // Removing just its section marker would hide every tab between scripts.
+        if(document.documentElement.getAttribute('data-route-booting') !== 'true'){
+          document.documentElement.removeAttribute('data-initial-section');
+        }
         if(id !== 'ingredients') document.documentElement.removeAttribute('data-initial-food-ingredient-filter');
         if(id !== 'recipes'){
           document.documentElement.removeAttribute('data-initial-recipe-route');

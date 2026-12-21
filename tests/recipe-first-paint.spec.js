@@ -313,3 +313,59 @@ test('Opening the default jigsaw from the catalogue starts and saves a playable 
   await expect(page.locator('#weightCoherencePuzzle')).toBeVisible();
   expect(await page.evaluate(()=>window.BaselineGameStorage.getProfile('weightcoherence').order)).toEqual(board.order);
 });
+
+test('Recreation keeps its overview visible between shared navigation and the core', async ({page})=>{
+  let release, started;
+  const hold=new Promise(resolve=>{ release=resolve; });
+  const requested=new Promise(resolve=>{ started=resolve; });
+  await page.route('**/games_data.php*',route=>route.fulfill({status:401,json:{ok:false,error:'not_logged_in'}}));
+  await page.route('**/baseline-recreation-core.js*',async route=>{
+    started();
+    await hold;
+    await route.continue();
+  });
+  await page.addInitScript(()=>{
+    window.summarySnapshots=[];
+    new MutationObserver(records=>{
+      for(const record of records) if(record.target.id==='gamesSummaryWrap' && record.addedNodes.length){
+        window.summarySnapshots.push([...record.addedNodes].map(node=>node.dataset?.summary));
+      }
+    }).observe(document,{subtree:true,childList:true});
+  });
+  try{
+    await page.goto('/baseline-recreation/system',{waitUntil:'commit'});
+    await requested;
+    await page.waitForFunction(()=>typeof window.BASELINE_selectTab==='function');
+    await expect(page.locator('#system .recreation-overview')).toBeVisible({timeout:2500});
+  }finally{ release(); }
+  await expect(page.locator('#gamesSummaryWrap details').first()).toBeVisible();
+  const first=await page.evaluate(()=>window.summarySnapshots[0]);
+  expect(first).toEqual(expect.arrayContaining(['crossnumber','jigsaws']));
+  await page.locator('.tab[data-target="games"]').click();
+  await expect(page.locator('#games')).toBeVisible();
+});
+
+test('Fitness account shortcut is present before the controller starts', async ({page})=>{
+  const button=page.locator('#fitnessAccountBtn');
+  await withPausedRuntime(page,()=>page.goto('/baseline-fitness/system',{waitUntil:'commit'}),async()=>{
+    await expect(button).toHaveText('Account');
+  });
+  await expect(button).toHaveCount(1);
+  await button.click();
+  await expect(page.locator('#bl-auth-flyout')).toBeVisible();
+});
+
+test('Diet Log retains the chosen date and view across startup and refresh', async ({page})=>{
+  const check=async()=>{
+    await expect(page.locator('#dietLogDate')).toHaveValue('2026-04-09');
+    await expect(page.locator('#dietViewBreakdown')).toBeVisible();
+    await expect(page.locator('#dietViewBtnBreakdown')).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('#dietViewFood')).toBeHidden();
+  };
+  for(const reload of [false,true]){
+    await withPausedRuntime(page,()=>reload?page.reload({waitUntil:'commit'}):
+      page.goto('/baseline-food-approach/diet-log?date=2026-04-09&view=breakdown',{waitUntil:'commit'}),check);
+    await page.waitForFunction(()=>window.__BASELINE_DIET_LOG__===true);
+    await check();
+  }
+});

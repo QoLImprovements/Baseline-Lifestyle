@@ -1816,9 +1816,23 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
     }).join('')+'</div></details>';
   }
   // Only private values and progress depend on the resolved game profiles.
+  // Publish the first summary with account status, after puzzle registration.
+  // Navigation and game startup remain independent. If the UI module fails,
+  // DOMContentLoaded still releases the available summary.
   let lastSummaryMarkup = '';
+  let summarySourcesReady = document.readyState === 'complete';
+  function publishInitialSummary(){
+    document.removeEventListener('baseline:recreation:summary-ready', publishInitialSummary);
+    document.removeEventListener('DOMContentLoaded', publishInitialSummary);
+    summarySourcesReady = true;
+    renderSystemSummary();
+  }
+  if(!summarySourcesReady){
+    document.addEventListener('baseline:recreation:summary-ready', publishInitialSummary);
+    document.addEventListener('DOMContentLoaded', publishInitialSummary);
+  }
   function renderSystemSummary(){
-    if(!refs.gamesSummaryWrap || !refs.bankValue || GAME_APPS.some(app=>!profiles[app])) return;
+    if(!summarySourcesReady || !refs.gamesSummaryWrap || !refs.bankValue || GAME_APPS.some(app=>!profiles[app])) return;
     const coins = formatInt(totalBank());
     if(refs.bankValue.textContent !== coins) refs.bankValue.textContent = coins;
     const summaries={detectword:renderDetectWordSummary,make24:renderMake24Summary,pairs:renderPairsSummary,trackcoin:renderTrackCoinSummary,ruleshift:renderRuleShiftSummary,ninja:renderNinjaSummary};

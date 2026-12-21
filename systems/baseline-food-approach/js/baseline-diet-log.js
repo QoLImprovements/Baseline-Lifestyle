@@ -615,9 +615,6 @@
           viewBtnRecipes: document.getElementById("dietViewBtnRecipes"),
           viewBtnBreakdown: document.getElementById("dietViewBtnBreakdown"),
           viewBtnHealth: document.getElementById("dietViewBtnHealth"),
-          viewFood: document.getElementById("dietViewFood"),
-          viewRecipes: document.getElementById("dietViewRecipes"),
-          viewBreakdown: document.getElementById("dietViewBreakdown"),
           viewHealth: document.getElementById("dietViewHealth"),
           searchInput: document.getElementById("dietLogSearch"),
           categorySelect: document.getElementById("dietLogCategory"),
@@ -682,34 +679,9 @@
       }
     
       function syncFeatureView(){
-        if(!refs) return;
-        const map = {
-          food: refs.viewFood,
-          recipes: refs.viewRecipes,
-          breakdown: refs.viewBreakdown,
-          health: refs.viewHealth
-        };
-        Object.keys(map).forEach(name => {
-          const section = map[name];
-          if(!section) return;
-          const active = state.activeView === name;
-          section.hidden = !active;
-        });
-        const buttonMap = {
-          food: refs.viewBtnFood,
-          recipes: refs.viewBtnRecipes,
-          breakdown: refs.viewBtnBreakdown,
-          health: refs.viewBtnHealth
-        };
-        Object.keys(buttonMap).forEach(name => {
-          const btn = buttonMap[name];
-          if(!btn) return;
-          const active = state.activeView === name;
-          btn.classList.toggle("secondary", !active);
-          btn.setAttribute("aria-pressed", active ? "true" : "false");
-        });
+        if(refs) window.BASELINE_DIET_SYNC_VIEW(state.activeView);
       }
-    
+
       function bindEvents(){
         if(!refs) return;
     

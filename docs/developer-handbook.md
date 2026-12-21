@@ -133,3 +133,12 @@ desktop padding. Keep route selection local and recipe-specific presentation in
 `baseline-recipes.css`. Run `node --test tests/shared-content-cards.test.mjs`
 and compare both recipe libraries at phone and desktop widths on direct visits
 and reloads, with external scripts blocked and enabled.
+
+### Startup handoff
+
+Recreation owns both initial section and route-booting attributes until the
+requested panel is ready. The core remains interactive while the first summary
+waits for puzzle registration and account UI setup, with DOMContentLoaded as
+fallback. Fitness supplies the Account shortcut in HTML. Diet Log startup
+and navigation use the same view synchroniser. Run
+`npx playwright test tests/recipe-first-paint.spec.js` after startup changes.
