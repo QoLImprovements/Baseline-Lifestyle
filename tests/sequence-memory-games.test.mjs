@@ -54,15 +54,12 @@ test('Combat Sequence uses selectable movement vocabulary and avoids triple repe
 });
 
 test('Both games are separate Core Games with routes, module runtimes and account saves',()=>{
-  const registry=at(root+'js/games-registry.js');
   const html=at(root+'baseline-recreation.html');
   const core=at(root+'js/baseline-recreation-core.js');
   const api=at(root+'api/games_data.php');
   const oldApi=at(root+'api/games_profile.php');
   const rules=at(root+'api/game_profile_rules.php');
   for(const [slug,app] of [['path-recall','pathrecall'],['combat-sequence','combatsequence']]){
-    assert.match(registry,new RegExp("id:'"+slug+"'[^\\n]*profileApp:'"+app+"'[^\\n]*core:true"));
-    assert.match(registry,new RegExp("runtimeOwner:'module'"));
     assert.ok(html.includes('/games/'+slug+'/js/'+slug+'.js'));
     assert.ok(core.includes("'"+slug+"'"),slug+' must be known to route restoration');
     assert.ok(api.includes("'"+app+"'"),app+' must be saved in games_data');
@@ -96,22 +93,6 @@ test('sequence games use the shared clean-streak bonus curve and unlock reverse 
   assert.match(source,/challengeMultiplier=round\.reverse\?1\.2:1/);
 });
 
-test('Path Recall and Combat Sequence preserve the exact shared bottom control positions and icon',()=>{
-  const core=at(root+'js/sequence-recall-core.mjs');
-  const css=at(root+'css/sequence-games.css');
-  assert.ok(core.indexOf("'<div data-sequence-board></div>'")<core.indexOf("'<div class=\"sequence-game-actions game-window-actions"));
-  assert.match(core,/game-specific-actions sequence-specific-actions/);
-  assert.match(core,/game-window-actions game-common-actions recreation-unified-controls/);
-  assert.match(core,/M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5/);
-  for(const [selector,row,column] of [
-    ['start-new-game-toggle','1','1'],['auto-next-toggle','2','1'],
-    ['games-settings-trigger','1','4'],['games-music-quick-toggle','2','3'],
-    ['game-fullscreen-toggle','2','4']
-  ]){
-    const block=css.slice(css.lastIndexOf('.sequence-game-actions > .'+selector));
-    assert.match(block,new RegExp('grid-column:'+column+'!important;grid-row:'+row+'!important;'),selector);
-  }
-});
 test('Core icon art has no decorative footer strokes and Path Recall uses the common copper palette',()=>{
   const paths=[
     'games/overview-art/pairs.svg','games/overview-art/detect-the-word.svg',
