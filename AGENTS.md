@@ -4,6 +4,10 @@ Read this file, [README.md](README.md), [docs/developer-handbook.md](docs/develo
 
 ## Non-negotiable architecture
 
+- Never truncate files or replace working code with placeholders such as `// ... existing code`, `/* rest of styles */`, or unfinished implementation TODOs. Leave complete, functional code; prefer targeted edits that preserve unrelated working logic.
+- Do not inspect or rewrite heavy binary media assets unless explicitly instructed.
+- Before deleting or consolidating code, verify static and dynamic consumers, generated outputs, public contracts and relevant tests. Remove superseded implementations rather than masking them; preserve required compatibility and security boundaries.
+- Treat tests as enforcement of current intended behaviour, not independent architectural authorities. Investigate obsolete, duplicate, conflicting or implementation-specific assertions against the documented contract; consolidate or retire them only with evidence that meaningful coverage is preserved. Never weaken security, data integrity or regression protection merely to reduce test counts or obtain passing checks.
 - The repository is the portable source of truth. Decisions, new conventions, contracts, test instructions and unresolved work belong in Git, not only in a conversation.
 - Keep website code inside the existing owners: `sitewide/` for genuinely shared behaviour and styling, `systems/<system>/` for section-specific implementation, `index.html` for Home. Do not recreate root-level css/js/api/game shadow trees.
 - Preserve clean public routes, stable content/game IDs, aliases, history and exact subview restoration. Physical paths are implementation details. Root `/` is the canonical Home URL.
