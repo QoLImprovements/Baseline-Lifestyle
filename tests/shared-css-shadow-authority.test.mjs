@@ -161,3 +161,28 @@ test('sitewide tabs share one size and stationary, themed border feedback',()=>{
   assert.match(authority, /\.ruleshift-shape--circle/);
   assert.match(authority, /\.trackcoin-item-token/);
 });
+
+test('shared player geometry and Recreation colours have distinct owners',()=>{
+  const sitewide=fs.readFileSync(files[1],'utf8');
+  const fixes=fs.readFileSync('sitewide/css/baseline-ui-fixes.css','utf8');
+  const hub=fs.readFileSync('systems/baseline-recreation/baseline-recreation.html','utf8');
+  const shared=ruleBlocks(sitewide);
+  const player='html body[data-app] #bl-beats-flyout.bl-flyout';
+  assert.doesNotMatch(fixes,/#bl-beats-flyout/);
+  for(const selector of [player,player+' .card.bl-player']){
+    assert.equal(shared.filter(rule=>rule.selector===selector && rule.declarations.width).length,1);
+  }
+  const base=hub.indexOf('/sitewide/css/baseline-sitewide.css?');
+  assert.ok(base>=0 && hub.indexOf('/systems/baseline-recreation/css/baseline-recreation.css?')>base);
+  const owned=new Set(['.card','.game-summary-body','.tier-btn','.clue-bar','.solution-box']);
+  const resets=new Set();
+  for(const {selector,declarations} of shared){
+    for(const part of selector.split(/,\s*/)){
+      const suffix=part.replace(/^body\[data-app="recreation"\] /,'');
+      if(part===suffix || !owned.has(suffix))continue;
+      if(declarations['backdrop-filter']?.value.startsWith('none'))resets.add(suffix);
+      for(const key of ['background','border-color','color'])assert.ok(!declarations[key],part+' '+key);
+    }
+  }
+  assert.deepEqual(resets,owned);
+});

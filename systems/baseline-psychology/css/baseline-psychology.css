@@ -177,7 +177,6 @@ html[data-initial-section="paralinguistics"] #paralinguistics.section{display:bl
 }
 .facs-search-field span,
 .facs-category-field span{font-size:14px}
-.facs-search-field input,
 .facs-category-field select{
   width:100%;
   min-height:46px;
@@ -189,9 +188,7 @@ html[data-initial-section="paralinguistics"] #paralinguistics.section{display:bl
   padding:10px 12px;
 }
 .facs-clear-btn,
-.facs-remove-btn,
-.facs-side-buttons button,
-.facs-intensity button{
+.facs-remove-btn{
   appearance:none;
   border:1px solid var(--psych-border);
   border-radius:14px;
@@ -375,38 +372,11 @@ html[data-initial-section="paralinguistics"] #paralinguistics.section{display:bl
   font-weight:750;
   text-align:right;
 }
-.facs-intensity{
-  display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));
-  gap:8px;
-}
-.facs-intensity button{
-  min-height:58px;
-  display:grid;
-  place-items:center;
-  gap:2px;
-  padding:7px 4px;
-}
 .facs-intensity button strong{font-size:18px}
-.facs-intensity button span{font-size:11px;font-weight:750}
-.facs-intensity button[aria-pressed="true"],
-.facs-side-buttons button[aria-pressed="true"]{
-  background:var(--bl-surface-active-solid,var(--psych-control-active));
-  border-color:var(--accent-2);
-}
 .facs-active-chip.is-focused{
   border-color:var(--accent-2);
   box-shadow:0 0 0 3px rgba(139,23,34,.18);
 }
-.facs-intensity button:disabled,
-.facs-side-buttons button:disabled{opacity:.42;cursor:not-allowed}
-
-.facs-side-buttons{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:8px;
-}
-.facs-side-buttons button{min-height:44px;padding:8px}
 .facs-combination{
   font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
   font-weight:900;
@@ -506,7 +476,6 @@ html[data-initial-section="paralinguistics"] #paralinguistics.section{display:bl
   .facs-stage-header{display:grid}
   .facs-meta div{grid-template-columns:1fr;gap:2px}
   .facs-intensity{grid-template-columns:repeat(5,minmax(52px,1fr));overflow-x:auto;padding-bottom:4px}
-  .facs-side-buttons{grid-template-columns:1fr}
   .facs-library-heading{display:grid}
   .facs-result-count{justify-self:start}
   .facs-unit-grid{grid-template-columns:1fr}

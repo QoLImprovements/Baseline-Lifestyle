@@ -428,7 +428,6 @@ test('primary entrypoints retain the remaining shared static asset versions', ()
     'systems/baseline-recreation/baseline-recreation.html'
   ];
   const expected = new Map([
-    ['/sitewide/css/baseline-header-canonical.css','SITEWIDE_HEADER_CSS_20261021_1'],
     ['/sitewide/js/baseline-api.js','SITEWIDE_API_JS_20261021_1'],
     ['/sitewide/js/baseline-auth.js','SITEWIDE_AUTH_JS_20261021_1'],
     ['/sitewide/js/baseline-public-routine-viewonly-v4.js','SITEWIDE_PUBLIC_ROUTINE_VIEWONLY_JS_20261220_1'],
@@ -437,6 +436,13 @@ test('primary entrypoints retain the remaining shared static asset versions', ()
 
   for (const entry of entries) {
     const source = fs.readFileSync(path.join(root, entry), 'utf8');
+    const header = '/sitewide/css/baseline-header-canonical.css';
+    const shared = '/sitewide/css/baseline-sitewide.css';
+    assert.equal(source.split(header).length - 1, entry === 'index.html' ? 0 : 1, entry);
+    if (entry !== 'index.html') {
+      assert.ok(source.includes(versionedAssetUrl(header)), entry);
+      assert.ok(source.includes(versionedAssetUrl(shared)), entry);
+    }
     for (const asset of ['/sitewide/css/baseline-protected-access.css','/sitewide/css/baseline-protected-key-placement.css','/sitewide/css/baseline-ui-fixes.css','/sitewide/js/baseline-protected-access.js']) {
       assert.equal(source.split(versionedAssetUrl(asset)).length, 2, entry + ' should load one current ' + asset);
     }

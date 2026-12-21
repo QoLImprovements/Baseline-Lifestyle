@@ -253,6 +253,57 @@ test('Recreation guest never sees an account-save claim or unavailable warning',
   expect(await page.evaluate(()=>window.accountMessages)).toEqual([expect.stringContaining('Temporary play is active.')]);
 });
 
+function observeVisibleCopy(){
+  const seen=new Map();
+  window.changed=[];
+  function sample(){
+    for(const node of document.querySelectorAll('h1,h2,h3,p,.tab,summary,[role=status],.inline-note')){
+      if(!node.offsetWidth || !node.offsetHeight)continue;
+      // A streamed paragraph can span several frames. A sibling
+      // (including whitespace) proves its closing tag has been parsed.
+      // Keep sampling completed paragraphs even while scripts are held.
+      if(document.readyState==='loading' && node.tagName==='P' && !node.nextSibling && !node.parentNode.nextSibling)continue;
+      const key=node.id||node;
+      const value=node.innerText.trim().replace(/\s+/g,' ');
+      if(!value)continue;
+      if(seen.has(key) && seen.get(key)!==value && window.changed.length<8)window.changed.push([node.id||node.tagName,seen.get(key).slice(0,65),value.slice(0,65)]);
+      seen.set(key,value);
+    }
+    if(performance.now()<5000)requestAnimationFrame(sample);
+  }
+  requestAnimationFrame(sample);
+}
+
+test('refresh observer distinguishes streamed paragraphs from visible rewrites',async({page})=>{
+  await page.addInitScript(observeVisibleCopy);
+  let release;
+  const gate=new Promise(resolve=>{release=resolve;});
+  await page.route('**/hold-parser.js',async route=>{
+    await gate;
+    await route.fulfill({contentType:'application/javascript',body:''});
+  });
+  await page.route('**/streamed-copy',route=>route.fulfill({
+    contentType:'text/html',
+    body:'<p id="complete">Initial</p><p id="stream"><strong>Heading:</strong><script src="/hold-parser.js"></script> body</p><hr>'
+  }));
+  const frames=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+  try{
+    await page.goto('/streamed-copy',{waitUntil:'commit'});
+    await expect(page.locator('#stream')).toHaveText('Heading:');
+    await frames();
+    await page.locator('#complete').evaluate(node=>node.textContent='During load');
+    await frames();
+  }finally{release();}
+  await page.waitForLoadState('load');
+  await frames();
+  await page.locator('#stream').evaluate(node=>node.textContent='Changed');
+  await frames();
+  expect(await page.evaluate(()=>window.changed)).toEqual([
+    ['complete','Initial','During load'],
+    ['stream','Heading: body','Changed']
+  ]);
+});
+
 const sections={
  'home':'/',
  'food-approach':'recipes ingredient-library diet-log',
@@ -265,26 +316,7 @@ const sections={
 for(const [family,paths] of Object.entries(sections)){
   test('Check refresh across '+family,async({page})=>{
     test.setTimeout(150000);
-    await page.addInitScript(()=>{
-      const seen=new Map();
-      window.changed=[];
-      function sample(){
-        for(const node of document.querySelectorAll('h1,h2,h3,p,.tab,summary,[role=status],.inline-note')){
-          if(!node.offsetWidth || !node.offsetHeight)continue;
-          // A streamed ingredient paragraph can span several frames. A sibling
-          // (including whitespace) proves its closing tag has been parsed.
-          // Keep sampling completed paragraphs even while scripts are held.
-          if(document.readyState==='loading' && node.matches('#ingredients p') && !node.nextSibling && !node.parentNode.nextSibling)continue;
-          const key=node.id||node;
-          const value=node.innerText.trim().replace(/\s+/g,' ');
-          if(!value)continue;
-          if(seen.has(key) && seen.get(key)!==value && window.changed.length<8)window.changed.push([node.id||node.tagName,seen.get(key).slice(0,65),value.slice(0,65)]);
-          seen.set(key,value);
-        }
-        if(performance.now()<5000)requestAnimationFrame(sample);
-      }
-      requestAnimationFrame(sample);
-    });
+    await page.addInitScript(observeVisibleCopy);
     for(const slug of paths.split(' ')){
       const url=family==='home'?'/':'/baseline-'+family+'/'+slug;
       for(const reload of [false,true]){

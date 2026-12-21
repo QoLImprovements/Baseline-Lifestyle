@@ -1,42 +1,4 @@
 /* Shared UI corrections — shared components only. */
-/* Binaural panel: wider, compact and without an internal scrollbar. */
-html body[data-app] #bl-beats-flyout.bl-flyout{
-  width:min(560px,calc(100vw - 24px))!important;
-  max-width:min(560px,calc(100vw - 24px))!important;
-  max-height:none!important;
-  overflow:visible!important;
-}
-html body[data-app] #bl-beats-flyout.bl-flyout .card.bl-player{
-  width:100%!important;
-  max-width:none!important;
-  min-width:0!important;
-  height:auto!important;
-  min-height:0!important;
-  max-height:none!important;
-  padding:14px 16px 16px!important;
-  overflow-x:hidden!important;
-  overflow-y:visible!important;
-}
-html body[data-app] #bl-beats-flyout.bl-flyout .card.bl-player>p:first-of-type{
-  margin:0 0 8px!important;
-  font-size:14px!important;
-  line-height:1.35!important;
-}
-html body[data-app] #bl-beats-flyout.bl-flyout .card.bl-player>label{
-  display:block!important;
-  margin:8px 0 3px!important;
-  line-height:1.2!important;
-}
-html body[data-app] #bl-beats-flyout.bl-flyout .card.bl-player>.row{
-  margin-top:4px!important;
-  gap:8px!important;
-}
-html body[data-app] #bl-beats-flyout.bl-flyout #bl-user-presets{margin-top:8px!important;}
-html body[data-app] #bl-beats-flyout.bl-flyout #bl-beats-status{
-  min-height:0!important;
-  margin-top:6px!important;
-}
-
 /* Fitness voice settings: the settings dialog must sit above the active
    workout dialog. The ordinary site banner is deliberately untouched. */
 html body.voice-workout-active #voiceWorkoutModal{

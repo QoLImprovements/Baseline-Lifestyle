@@ -80,14 +80,7 @@ body{
 
   padding: 10px 14px;
 
-  background: var(--homebar-bg, var(--accent));
-  background-image: var(--homebar-bg, var(--accent));
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
   border-bottom: 1px solid var(--homebar-border, rgba(0,0,0,.10));
-
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 
   font-family: var(--bl-font-sans);
   font-size: 16px;
@@ -95,15 +88,8 @@ body{
 }
 
 .bl-homebar-inner{
-  width: min(var(--bl-maxw), calc(100% - var(--bl-gutter)));
   margin-left:auto;
   margin-right:auto;
-
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  flex-wrap: wrap;
-  gap: 12px;
 
   /* JS will keep the center nav visually centered by matching this spacer */
   --homebar-right-width: 0px;
@@ -173,23 +159,10 @@ html.bl-pages-dd-ready .bl-topnav{ display:none !important; }
 .bl-pages-link:hover{ background: rgba(255,255,255,.10); }
 .bl-pages-link[aria-current="page"]{ background: rgba(255,255,255,.08); }
 
-/* In left-aligned mode we don't need the centering spacer */
-.bl-homebar-spacer{ display:none; }
-
-.bl-homebar-right{ order: 1; margin-left:auto; }
+.bl-homebar-right{ order: 1; }
 
 .bl-homebar-spacer{
-  flex: 0 0 auto;
   width: var(--homebar-right-width);
-  height: 1px;
-}
-
-.bl-homebar-right{
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-  gap: 10px;
-  flex: 0 0 auto;
 }
 
 .bl-mini-btn{

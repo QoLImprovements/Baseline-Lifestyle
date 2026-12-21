@@ -225,3 +225,40 @@ selector/property pairs. This comparison does not prove layout on its own.
 Check selected tabs, controls, game cards and XP bars through the Recreation
 browser and theme suites before release. Keep conditional and fullscreen rules
 separate from the general palette.
+
+### Shared header cascade
+
+All seven system documents load both baseline-sitewide.css and
+baseline-header-canonical.css. Home uses the shared sheet alone.
+The shared sheet owns the banner surface, filter reset and default flex
+alignment of the inner row, spacer and action group. The header sheet
+keeps positioning, ordering and viewport-specific geometry. Preserve
+the narrow grid and fullscreen exceptions. Both sheets use managed
+content keys. Run assets:sync and check the seven system pages at
+390, 768 and 1440 pixels before publishing header changes.
+
+### Psychology controls
+
+Load baseline-psychology.css before facs.css. The latter owns the search
+input, side and intensity button sizing, pressed colours and disabled
+states. Preserve the base focus outlines, intensity label emphasis and
+narrow scrolling layout. Both stylesheets use managed keys. The entry
+mechanism and server protection are independent of these controls.
+
+### Recreation and Binaural style ownership
+
+The Recreation hub loads its palette after the shared stylesheet. The
+hub owns backgrounds, borders and text colours for 28 control and card
+selectors. Keep shared backdrop resets and the independent Realm rules.
+The Binaural player is created as a card by baseline-shared.js. Its compact
+panel, preset row and narrow Save button belong in baseline-sitewide.css.
+Do not duplicate them in the Fitness voice settings or Badminton styles.
+Check short windows as well as narrow screens without starting playback.
+
+The Batch 6 scan moved from 254 candidates to 128 after the header (12),
+Psychology (19), Recreation (84) and Binaural (11) reviews. Outstanding
+groups from the previous classification are 37 separate-page matches,
+13 header, 36 layout, 41 theme and page backgrounds including Psychology,
+and one game spacing match. Check media, source order and specificity
+individually. These figures do not cover same-file repeats, runtime
+behaviour or authenticated access.
