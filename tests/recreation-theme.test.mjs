@@ -149,3 +149,12 @@ test('normal text passes WCAG AA at every mirror-gradient stop',()=>{
   assert.ok(contrast(recreation.ink,recreation.panel) >= 4.5);
   assert.ok(contrast(recreation.deep,recreation.copperLight) >= 4.5);
 });
+
+test('Recreation ships the current hub stylesheet ahead of the palette', async () => {
+  const html = await read(files.hub);
+  const current = versionedAssetUrl('/'+files.hubCss);
+  const position = html.indexOf(current);
+  assert.ok(position >= 0);
+  assert.ok(position < html.indexOf('/'+files.theme+'?'));
+  assert.equal(html.split('/'+files.hubCss+'?').length,2);
+});

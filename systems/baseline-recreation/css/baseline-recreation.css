@@ -242,24 +242,11 @@ body[data-app="recreation"] .mobile-game-exit{
   box-shadow:0 10px 22px -20px rgba(var(--recreation-shadow-rgb),.38)!important;
 }
 
-body[data-app="recreation"] .tab[aria-selected="true"],
-body[data-app="recreation"] .game-toggle-btn.is-active,
-body[data-app="recreation"] .tier-btn.active,
-body[data-app="recreation"] .auto-next-toggle[aria-pressed="true"]{
-  background:var(--games-control-active)!important;
-  border-color:rgba(var(--recreation-burgundy-rgb),.56)!important;
-  color:var(--games-ink)!important;
-  -webkit-text-fill-color:var(--games-ink)!important;
-}
 
 body[data-app="recreation"] .xp-bar,
 body[data-app="recreation"] .meter{
   background:var(--recreation-rose)!important;
   border:1px solid rgba(var(--recreation-burgundy-rgb),.36)!important;
-}
-body[data-app="recreation"] .xp-fill,
-body[data-app="recreation"] .meter-fill{
-  background:linear-gradient(90deg,var(--recreation-burgundy) 0%,var(--recreation-rose) 45%,var(--recreation-copper-light) 100%)!important;
 }
 
 body[data-app="recreation"] .game-shell,
@@ -316,17 +303,6 @@ body[data-app="recreation"] .game-window-actions{
 }
 body[data-app="recreation"] .game-window-actions .action{ min-width:154px!important; }
 
-body[data-app="recreation"] .formula-box,
-body[data-app="recreation"] .word-box,
-body[data-app="recreation"] .solution-box,
-body[data-app="recreation"] .clue-bar,
-body[data-app="recreation"] .number-chip,
-body[data-app="recreation"] .letter-cell{
-  background:linear-gradient(180deg,var(--games-panel) 0%,var(--games-card) 100%)!important;
-  border-color:var(--games-border)!important;
-  color:var(--games-ink)!important;
-  -webkit-text-fill-color:var(--games-ink)!important;
-}
 
 body[data-app="recreation"] .memory-card{
   background:var(--recreation-rose)!important;
@@ -627,15 +603,6 @@ body[data-app="recreation"] .game-board-card,
 body[data-app="recreation"] .board-wrap{
   gap:12px!important;
 }
-body[data-app="recreation"] .text-input,
-body[data-app="recreation"] input.text-input,
-body[data-app="recreation"] textarea.text-input{
-  background:linear-gradient(180deg,var(--recreation-copper-light) 0%,var(--recreation-copper) 100%)!important;
-  color:var(--games-ink)!important;
-  -webkit-text-fill-color:var(--games-ink)!important;
-  border-color:var(--games-border-strong)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.20)!important;
-}
 body[data-app="recreation"] .text-input::placeholder{
   color:rgba(var(--recreation-placeholder-rgb),.82)!important;
   -webkit-text-fill-color:rgba(var(--recreation-placeholder-rgb),.82)!important;
@@ -709,61 +676,6 @@ body[data-app="recreation"] .number-chip{
 
 
 /* v10 gradient-fit layer: Food/Skincare-style gradient surfaces without changing the Recreation identity. */
-body[data-app="recreation"] .hero,
-body[data-app="recreation"] .bl-homebar,
-body[data-app="recreation"] .bl-homebar::before,
-body[data-app="recreation"] .bl-pages-menu{
-  background:var(--games-page-gradient)!important;
-}
-body[data-app="recreation"] .card,
-body[data-app="recreation"] .game-card,
-body[data-app="recreation"] .game-panel .card,
-body[data-app="recreation"] .progress-shell,
-body[data-app="recreation"] .summary-box,
-body[data-app="recreation"] .round-status-card,
-body[data-app="recreation"] .skill-item,
-body[data-app="recreation"] .trackcoin-stat-card,
-body[data-app="recreation"] .game-summary-details,
-body[data-app="recreation"] .game-summary-body,
-body[data-app="recreation"] .empty-box,
-body[data-app="recreation"] .formula-box,
-body[data-app="recreation"] .word-box,
-body[data-app="recreation"] .solution-box,
-body[data-app="recreation"] .clue-bar,
-body[data-app="recreation"] .number-chip,
-body[data-app="recreation"] .letter-cell{
-  background:var(--games-surface-gradient)!important;
-  border-color:var(--games-border)!important;
-  color:var(--games-ink)!important;
-  -webkit-text-fill-color:var(--games-ink)!important;
-}
-body[data-app="recreation"] .game-summary-details summary,
-body[data-app="recreation"] .game-row{
-  background:var(--games-row-gradient)!important;
-  color:var(--games-ink)!important;
-  -webkit-text-fill-color:var(--games-ink)!important;
-  border-color:var(--games-border)!important;
-}
-body[data-app="recreation"] .action,
-body[data-app="recreation"] .action.secondary,
-body[data-app="recreation"] .action.ghost,
-body[data-app="recreation"] .tab,
-body[data-app="recreation"] .game-toggle-btn,
-body[data-app="recreation"] .tier-btn,
-body[data-app="recreation"] .stat-pill,
-body[data-app="recreation"] .mobile-game-key,
-body[data-app="recreation"] .mobile-game-exit{
-  background:var(--games-control-gradient)!important;
-  color:var(--games-ink)!important;
-  -webkit-text-fill-color:var(--games-ink)!important;
-  border-color:var(--games-border)!important;
-}
-body[data-app="recreation"] .tab[aria-selected="true"],
-body[data-app="recreation"] .game-toggle-btn.is-active,
-body[data-app="recreation"] .tier-btn.active,
-body[data-app="recreation"] .auto-next-toggle[aria-pressed="true"]{
-  background:var(--games-active-gradient)!important;
-}
 body[data-app="recreation"] .text-input,
 body[data-app="recreation"] input.text-input,
 body[data-app="recreation"] textarea.text-input{
@@ -983,29 +895,6 @@ body[data-app="recreation"] .tabs{
      bottom breathing room as every other page. */
   padding-bottom:12px!important;
 }
-body[data-app="recreation"] .card,
-body[data-app="recreation"] .game-card,
-body[data-app="recreation"] .game-panel .card,
-body[data-app="recreation"] .progress-shell,
-body[data-app="recreation"] .summary-box,
-body[data-app="recreation"] .round-status-card,
-body[data-app="recreation"] .skill-item,
-body[data-app="recreation"] .trackcoin-stat-card,
-body[data-app="recreation"] .game-summary-details,
-body[data-app="recreation"] .game-summary-body,
-body[data-app="recreation"] .empty-box,
-body[data-app="recreation"] .formula-box,
-body[data-app="recreation"] .word-box,
-body[data-app="recreation"] .solution-box,
-body[data-app="recreation"] .clue-bar,
-body[data-app="recreation"] .number-chip,
-body[data-app="recreation"] .letter-cell{
-  background:var(--games-surface)!important;
-  background-image:none!important;
-  border-color:var(--games-border)!important;
-  color:var(--games-ink)!important;
-  -webkit-text-fill-color:var(--games-ink)!important;
-}
 body[data-app="recreation"] .game-row,
 body[data-app="recreation"] .game-summary-details summary{
   background:var(--games-surface)!important;
@@ -1037,35 +926,10 @@ body[data-app="recreation"] .skill-alert{
   border-color:var(--games-border)!important;
   text-shadow:none!important;
 }
-body[data-app="recreation"] .tab[aria-selected="true"],
-body[data-app="recreation"] .game-toggle-btn.is-active,
-body[data-app="recreation"] .tier-btn.active,
-body[data-app="recreation"] .skill-alert.is-ready,
-body[data-app="recreation"] .auto-next-toggle[aria-pressed="true"],
-body[data-app="recreation"] .mobile-game-key--submit{
-  background:var(--games-control-active)!important;
-  background-image:none!important;
-  color:#F7F0E3!important;
-  -webkit-text-fill-color:#F7F0E3!important;
-  border-color:rgba(var(--recreation-burgundy-rgb),.52)!important;
-}
-body[data-app="recreation"] .text-input,
-body[data-app="recreation"] input.text-input,
-body[data-app="recreation"] textarea.text-input{
-  background:var(--games-surface)!important;
-  background-image:none!important;
-  color:var(--games-ink)!important;
-  -webkit-text-fill-color:var(--games-ink)!important;
-  border-color:var(--games-border-strong)!important;
-}
 body[data-app="recreation"] .xp-bar,
 body[data-app="recreation"] .meter{
   background:var(--games-page-mid)!important;
   border-color:var(--games-border)!important;
-}
-body[data-app="recreation"] .xp-fill,
-body[data-app="recreation"] .meter-fill{
-  background:linear-gradient(90deg,var(--games-page-deep) 0%,var(--games-page-mid) 55%,var(--games-page-light) 100%)!important;
 }
 body[data-app="recreation"] .board-grid[data-game-play-surface="pairs"].is-pairs-idle{
   grid-template-columns:1fr!important;
@@ -2351,18 +2215,8 @@ body[data-app="recreation"] .game-window-actions .auto-next-toggle{
    - Mobile action labels are shorter.
    - Track The Coin cups are centred, spaced, and kept in a calmer height.
    - Recreation hero text remains readable on the darker blue header gradient. */
-body[data-app="recreation"] .hero .title{
-  color:#FFFFFF!important;
-  -webkit-text-fill-color:#FFFFFF!important;
-  text-shadow:none!important;
-}
 body[data-app="recreation"] .hero .subtitle{
   color:
-}
-body[data-app="recreation"] .hero .subtitle{
-  color:rgba(255,255,255,.86)!important;
-  -webkit-text-fill-color:rgba(255,255,255,.86)!important;
-  text-shadow:none!important;
 }
 @media (max-width:820px), (hover:none) and (pointer:coarse){
   body[data-app="recreation"] .bl-scroll{
