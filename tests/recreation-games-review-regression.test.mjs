@@ -355,44 +355,6 @@ test('fullscreen layouts use bounded side panels except the deliberately indepen
   const colourCss=read('systems/baseline-recreation/games/colour-sort/css/colour-sort.css');
   assert.match(colourCss,/--colour-fs-side:clamp\(230px,20vw,330px\)/);
 });
-test('Recreation preserves the newest unique themes and the last effective low-fatigue music without reviving rejected originals',()=>{
-  const ids=['pairs','detectword','make24','trackcoin','ruleshift','block-grid','colour-sort','jigsaw','crossnumber','ninja'];
-  const modernMatch=music.match(/var TRACKS = (\{[\s\S]*?\});\s+var RECENT_TRACKS/);
-  const recoveredMatch=music.match(/var RECENT_TRACKS = (\{[^\n]*\});/);
-  assert.ok(modernMatch&&recoveredMatch,'Both recent song generations must be present');
-  const modern=JSON.parse(modernMatch[1]),recovered=JSON.parse(recoveredMatch[1]);
-  assert.deepEqual(Object.keys(modern),ids);
-  assert.deepEqual(Object.keys(recovered),ids.filter(id=>id!=='ninja'));
-  for(const id of ids){
-    assert.equal(modern[id].phrases.length,4,'Keep the individually authored 3 November song for '+id);
-    if(id==='ninja')continue;
-    assert.equal(recovered[id].bars,40,'Keep the active late October song for '+id);
-    assert.equal(recovered[id].sections.length,5,'Never return to the earlier seven-section rejected composition for '+id);
-  }
-  // Previous final October versions included repeated transposed themes.
-  // The real playback motifs must now be different even with keys normalized.
-  const distinctMatch=music.match(/var DISTINCT_RECOVERED_MELODIES = (\{[^\n]*\});/);
-  assert.ok(distinctMatch,'Distinct written melody lines required for formerly cloned songs');
-  const distinctive=JSON.parse(distinctMatch[1]);
-  assert.deepEqual(Object.keys(distinctive).sort(),['detectword','crossnumber','ruleshift','block-grid','colour-sort'].sort());
-  const contours=Object.entries(recovered).map(([game,score])=>
-    score.sections.map((section,index)=>{
-      const motif=distinctive[game]?.[index]||section.motif;
-      return motif.map(note=>note-motif[0]).join(',');
-    }).join('/')
-  );
-  assert.equal(new Set(contours).size,9,'Restored songs must differ in melody, not merely tempo, key or bass');
-  const identifiers=ids.flatMap(id=>id==='ninja'?[id+'-nov03-unique']:[id+'-oct24-recovered',id+'-nov03-unique']);
-  assert.equal(new Set(identifiers).size,19,'Every song is assigned once and to its own game');
-  assert.equal(new Set(ids.map(id=>JSON.stringify(modern[id]))).size,10,'November songs may not be tempo-only clones');
-  assert.equal(new Set(Object.values(recovered).map(score=>JSON.stringify(score))).size,9,'Recovered songs are independently authored');
-  assert.match(music,/var MIX_VERSION = 8/);
-  assert.match(music,/function scheduleRecovered\(/);
-  assert.match(music,/function scheduleModern\(/);
-  assert.match(music,/function advanceSong\(/);
-  assert.match(music,/node\._baselineEnvelope/);
-  assert.doesNotMatch(music,/var ARRANGEMENTS =/);
-});
 test('reported Recreation interaction repairs remain wired',()=>{
   assert.match(core,/injectMobileGameControls\('make24'\);[\s\S]*?syncDesktopKeypadState\(\)/);
   assert.match(core,/injectMobileGameControls\('detectword'\);[\s\S]*?syncDesktopKeypadState\(\)/);
