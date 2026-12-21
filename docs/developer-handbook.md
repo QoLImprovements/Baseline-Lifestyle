@@ -166,3 +166,38 @@ The 13 removed groups were explicit Fitness background colours already
 set by a later background shorthand. Preserve the backdrop filter setting
 on Recreation tier buttons, solution boxes and clue bars.
 Run `node --test tests/authority-css-report.test.mjs` to verify coverage.
+
+### Fitness routine schedules
+
+The public viewer and private routine endpoint both load
+`systems/baseline-fitness/api/routine_normalization.php`. Keep trimming and
+frequency bounds there. The two previous implementations matched exactly
+after function names were aligned at 343728c. Keep activity selection,
+visibility, public fields and revision checks separate. Deploy the helper
+with both endpoints. Run `node --test tests/fitness-routine-normalization.test.mjs`
+with PHP CLI installed and run the public routine tests. Use synthetic
+fixtures for persistence checks.
+
+### Batch 6 review after Charity Shop removal
+
+[The 21 December scan](https://github.com/QoLImprovements/Baseline-Lifestyle/actions/runs/50737414118)
+covered 17,381 files. All 265 selector and property pairs match the
+[previous review](https://github.com/QoLImprovements/Baseline-Lifestyle/pull/596).
+The 40 missing pairs belonged to Charity Shop. No orphaned files matching
+the audit's naming pattern or dynamic style creation were reported.
+The Food catalogue loader is the sole dynamic script creator detected.
+
+| Matches | Decision and checks before changing ownership |
+| --- | --- |
+| 37 on separate pages | Keep page-specific rules unless the same component is intentionally shared. |
+| 25 header and 36 layout | Keep breakpoint and recipe print rules distinct. Compare initial and settled positions at mobile and desktop widths. |
+| 11 routine imports | The Personal Care skin is imported. Preserve menu clipping and selected state until editor comparisons. |
+| 20 Psychology | Compare keyboard focus and selected face controls after entry. |
+| 40 theme variables | Preserve scope and disabled state. Compare resolved colours before moving variables. |
+| 84 game controls and 1 spacing | Preserve game and fullscreen overrides. Check clues, tiers, exit and restored state. |
+| 11 audio player | Keep the base player and the more specific compact card sizing until both short and narrow windows are compared. |
+
+43 of the 265 differ only after accounting for priority or spacing around
+the priority flag. Priority affects the cascade. None of these counts is
+a deletion target. Remaining review includes Personal Care route defaults,
+game helpers, plan/session revision handling and account isolation.

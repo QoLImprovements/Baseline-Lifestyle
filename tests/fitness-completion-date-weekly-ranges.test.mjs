@@ -41,9 +41,11 @@ test('Routine Activities support a minimum and maximum weekly frequency',()=>{
   assert.match(workspace,/Weekly goals met:/);
   assert.match(workspace,/extra completion/);
   for (const source of [routineState,publicRoutine]) {
-    assert.match(source,/timesPerWeekMin/);
-    assert.match(source,/timesPerWeekMax/);
+    assert.match(source,/['"]frequency['"]\s*=>\s*bl_fitness_routine_frequency\(/);
   }
+  const schedule=read('systems/baseline-fitness/api/routine_normalization.php');
+  assert.match(schedule,/timesPerWeekMin/);
+  assert.match(schedule,/timesPerWeekMax/);
 });
 
 test('completion-date changes feed the existing daily Group marker compositor',()=>{
