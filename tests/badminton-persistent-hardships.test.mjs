@@ -1,88 +1,16 @@
 import { requirePhp } from './support/php-prerequisite.mjs';
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import fs from "node:fs";
-import path from "node:path";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
+import { js, css, renderer, courtCards, section, sectionsOf, readSession, sessionPath } from "./support/badminton-session.mjs";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const root = process.env.BASELINE_REPO_ROOT
-  ? path.resolve(process.env.BASELINE_REPO_ROOT)
-  : path.resolve(here, "..");
-
-const js = fs.readFileSync(
-  path.join(root, "systems/baseline-badminton-session/js/baseline-badminton-session.js"),
-  "utf8",
-);
-const css = fs.readFileSync(
-  path.join(root, "systems/baseline-badminton-session/css/baseline-badminton-session.css"),
-  "utf8",
-);
-const renderer = fs.readFileSync(
-  path.join(root, "systems/baseline-badminton-session/js/badminton-session-court-renderer.js"),
-  "utf8",
-);
-const courtCards = fs.readFileSync(
-  path.join(root, "systems/baseline-badminton-session/js/badminton-session-court-cards.js"),
-  "utf8",
-);
-const restrictions = fs.readFileSync(
-  path.join(root, "systems/baseline-badminton-session/js/badminton-session-restrictions.js"),
-  "utf8",
-);
-const hardships = fs.readFileSync(
-  path.join(root, "systems/baseline-badminton-session/js/badminton-session-hardships.js"),
-  "utf8",
-);
-const stateHydration = fs.readFileSync(
-  path.join(root, "systems/baseline-badminton-session/js/badminton-session-state-hydration.js"),
-  "utf8",
-);
-const php = fs.readFileSync(
-  path.join(root, "systems/baseline-badminton-session/api/badminton_session.php"),
-  "utf8",
-);
-
-function section(startName, endName) {
-  const start = js.indexOf("function " + startName);
-  assert.notEqual(start, -1, startName + " must exist");
-  const end = endName ? js.indexOf("function " + endName, start + 1) : js.length;
-  assert.notEqual(end, -1, endName + " must follow " + startName);
-  return js.slice(start, end);
-}
-
-function rendererSection(startName, endName) {
-  const start = renderer.indexOf("function " + startName);
-  assert.notEqual(start, -1, startName + " must exist in court renderer");
-  const end = endName ? renderer.indexOf("function " + endName, start + 1) : renderer.length;
-  assert.notEqual(end, -1, endName + " must follow " + startName + " in court renderer");
-  return renderer.slice(start, end);
-}
-
-function courtCardSection(startName, endName) {
-  const start = courtCards.indexOf("function " + startName);
-  assert.notEqual(start, -1, startName + " must exist in court-card renderer");
-  const end = endName ? courtCards.indexOf("function " + endName, start + 1) : courtCards.length;
-  assert.notEqual(end, -1, endName + " must follow " + startName + " in court-card renderer");
-  return courtCards.slice(start, end);
-}
-
-function restrictionSection(startName, endName) {
-  const start = restrictions.indexOf("function " + startName);
-  assert.notEqual(start, -1, startName + " must exist in restriction model");
-  const end = endName ? restrictions.indexOf("function " + endName, start + 1) : restrictions.length;
-  assert.notEqual(end, -1, endName + " must follow " + startName + " in restriction model");
-  return restrictions.slice(start, end);
-}
-
-function hardshipSection(startName, endName) {
-  const start = hardships.indexOf("function " + startName);
-  assert.notEqual(start, -1, startName + " must exist in hardship ledger");
-  const end = endName ? hardships.indexOf("function " + endName, start + 1) : hardships.length;
-  assert.notEqual(end, -1, endName + " must follow " + startName + " in hardship ledger");
-  return hardships.slice(start, end);
-}
+const stateHydration = readSession("js/badminton-session-state-hydration.js");
+const endpoint = sessionPath("api/badminton_session.php");
+const php = readSession("api/badminton_session.php");
+const rendererSection = sectionsOf(renderer, "court renderer");
+const courtCardSection = sectionsOf(courtCards, "court-card renderer");
+const restrictionSection = sectionsOf(readSession("js/badminton-session-restrictions.js"), "restriction model");
+const hardshipSection = sectionsOf(readSession("js/badminton-session-hardships.js"), "hardship ledger");
 
 test("hardships are owned by persistent top-level state, not today's plan", () => {
   const initial = section("createInitialState", "uid");
@@ -104,8 +32,8 @@ test("legacy server document hardship data migrates into persistent hardshipReco
 test("Badminton persistent hardships are loaded only from authoritative server state", () => {
   const hydrate = section("hydrateSessionFromServer", "normalizeLoginName");
   assert.match(hydrate, /state=hydrateLoadedState\(data\.state/);
-  assert.doesNotMatch(hydrate, /localStorage|sessionStorage|localSnapshot|mergeNewestLocalHardshipsIntoServerState/);
-  assert.doesNotMatch(js, /persistSessionLocalOnly|CONFLICT_BACKUP_KEY/);
+  assert.doesNotMatch(hydrate, /localSnapshot|localStateIsNewerThanServer|mergeNewestLocalHardshipsIntoServerState/);
+  assert.doesNotMatch(js, /localStorage|sessionStorage|persistSessionLocalOnly|CONFLICT_BACKUP_KEY/);
 });
 
 test("server storage preserves and canonicalises persistent hardshipRecords", () => {
@@ -241,7 +169,6 @@ test("server can recover a missing hardship ledger from saved match history", ()
 
 test("Badminton PHP authority remains syntactically valid", (t) => {
   if (!requirePhp(t)) return;
-  const endpoint = path.join(root, "systems/baseline-badminton-session/api/badminton_session.php");
   const lint = spawnSync("php", ["-l", endpoint], { encoding:"utf8" });
   assert.equal(lint.status, 0, (lint.stdout || "") + (lint.stderr || ""));
 });

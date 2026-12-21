@@ -213,11 +213,13 @@ test('Fitness uses one four-view structure, grouping, compact Log and faithful p
   await page.locator('[data-fitness-routine-view="plan"]').click();
   const planCards = page.locator('details[data-fitness-plan-card]');
   await expect(planCards).toHaveCount(4);
+  await expect(page.locator('.fitness-routine-plan-tabs, [data-fitness-plan-view]')).toHaveCount(0);
   expect(await planCards.locator(':scope > summary > span').allTextContents()).toEqual(['Calisthenics','Cardio','Other Fitness Activity','Sports']);
 
   const otherCard=page.locator('details[data-fitness-plan-card="other"]');
   await otherCard.locator(':scope > summary').click();
   await expect(otherCard).toHaveAttribute('open','');
+  await expect.poll(()=>new URL(page.url()).pathname).toBe('/baseline-fitness/my-routine/plan');
   const groupCard = page.locator('details[data-v4-group-card="global"]');
   await expect(groupCard).toBeVisible();
   if (!(await groupCard.evaluate((element) => element.open))) {
