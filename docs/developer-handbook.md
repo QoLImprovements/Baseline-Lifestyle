@@ -142,3 +142,25 @@ waits for puzzle registration and account UI setup, with DOMContentLoaded as
 fallback. Fitness supplies the Account shortcut in HTML. Diet Log startup
 and navigation use the same view synchroniser. Run
 `npx playwright test tests/recipe-first-paint.spec.js` after startup changes.
+
+### Cross-file CSS review
+
+Run `npm run audit:authority:strict` from the repository root. The JSON line
+beginning with `BASELINE_SINGLE_AUTHORITY_AUDIT=` includes every candidate
+found by the existing selector filter in `conflictingCssDeclarations`. Each
+definition points to the file and first line of its rule. The previous limits
+of 500 groups and 12 definitions per group hid part of the review queue.
+
+This scanner compares text across stylesheets. It does not parse the full
+CSS grammar or resolve load order, media queries, shorthands, specificity,
+theme scope or state. Check the actual cascade and dynamic imports before
+editing. Strict mode does not fail on a candidate alone.
+
+At revision `75bf3d4` the uncapped scan of 60 stylesheets found 678 groups.
+Of those, 601 had at least two matching files linked by the same main document,
+38 appeared only in separate documents and 39 needed dynamic loading review.
+These counts cannot identify the earlier 655 groups one for one. The first
+Fitness and Recreation surface consolidation leaves 665 groups. Preserve the
+backdrop filter setting on tier buttons, solution boxes and clue bars. Their
+colour comes from the control policy later in the same block.
+Run `node --test tests/authority-css-report.test.mjs` to verify report coverage.

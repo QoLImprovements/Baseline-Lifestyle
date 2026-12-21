@@ -125,10 +125,14 @@ const cssDup=[];
 const declMap=new Map();
 for(const [file,source] of sources){
   if(!file.endsWith('.css')) continue;
-  const clean=source.replace(/\/\*[\s\S]*?\*\//g,'');
+  // Preserve source lines while ignoring commented-out rules.
+  const clean=source.replace(/\/\*[\s\S]*?\*\//g,comment=>comment.replace(/[^\n]/g,' '));
+  let line=1, cursor=0;
   const rx=/([^{}]+)\{([^{}]+)\}/g;
   let m;
   while((m=rx.exec(clean))){
+    const start=m.index+m[1].search(/\S|$/);
+    while(cursor<start) if(clean[cursor++]==='\n') line++;
     const selectors=m[1].split(',').map(s=>s.trim()).filter(Boolean);
     const declarations=m[2].split(';').map(d=>d.trim()).filter(Boolean);
     for(const selector of selectors){
@@ -141,7 +145,7 @@ for(const [file,source] of sources){
         if(!property||!value) continue;
         const key=selector+'\u0000'+property;
         const list=declMap.get(key)||[];
-        list.push({file,value});
+        list.push({file,line,value});
         declMap.set(key,list);
       }
     }
@@ -153,7 +157,7 @@ for(const [key,list] of declMap){
   if(filesSet.length>1 && values.length>1){
     const [selector,property]=key.split('\u0000');
     if(/card|panel|tab|button|recipe|routine|homebar|flyout|section|body|html|input|select/i.test(selector)){
-      cssDup.push({selector,property,definitions:list.slice(0,12)});
+      cssDup.push({selector,property,definitions:list});
     }
   }
 }
@@ -178,7 +182,7 @@ const report={
   excludedAuthorityNamedCount,
   orphanAuthority,
   loadedAuthority,
-  conflictingCssDeclarations:cssDup.slice(0,500)
+  conflictingCssDeclarations:cssDup
 };
 
 console.log('BASELINE_SINGLE_AUTHORITY_AUDIT='+JSON.stringify(report));
