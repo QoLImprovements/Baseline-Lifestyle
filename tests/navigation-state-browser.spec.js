@@ -229,9 +229,14 @@ test('Block Grid and Colour Sort nested tabs survive refresh',async({page})=>{
   const blockTiers=page.locator('[data-block-tab="tiers"]');
   await expect(blockTiers).toBeVisible();
   await blockTiers.click();
-  await expect(page).toHaveURL(/[?&]view=tiers/);
+  const expectTiers=async()=>{
+    await expect(page.locator('#blockGridModesCard')).toBeVisible();
+    await expect(blockTiers).toHaveAttribute('aria-pressed','true');
+    await expect(page).toHaveURL('/baseline-recreation/games/block-grid?view=tiers');
+  };
+  await expectTiers();
   await page.reload({waitUntil:'domcontentloaded'});
-  await expect(page.locator('#blockGridModesCard')).toBeVisible();
+  await expectTiers();
 
   await page.goto('/baseline-recreation/games/colour-sort',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>Boolean(globalThis.BaselineColourSort) && globalThis.BASELINE_RECREATION_CORE_READY===true);
@@ -242,6 +247,10 @@ test('Block Grid and Colour Sort nested tabs survive refresh',async({page})=>{
   await expect(page).toHaveURL(/[?&]view=tiers/);
   await page.reload({waitUntil:'domcontentloaded'});
   await expect(page.locator('#colourSortLevelsCard')).toBeVisible();
+  await expect(page).toHaveURL('/baseline-recreation/games/colour-sort?view=tiers');
+
+  await page.goto('/baseline-recreation/games/block-grid?view=tiers',{waitUntil:'domcontentloaded'});
+  await expectTiers();
 });
 
 test('shared keyboard synchronisation settles after another game updates',async({page})=>{

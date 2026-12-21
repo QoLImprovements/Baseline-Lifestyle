@@ -8443,7 +8443,8 @@ function setupRecipeFavourites(){
         queueNavScroll(()=> window.BASELINE_scrollToSupportCard(sid), 70);
       }
       try{ const nextState = { kind: 'support', supportId: sid }; setNavState(nextState, { replace:true, url: urlForNavState(nextState) }); }catch(_e){}
-    }else{
+    }else if(routePageFile !== 'baseline-recreation.html'){
+      // Recreation restores its own route. Its initial System tab can be temporary.
       // If we already have an in-page nav state (e.g., after a reload),
       // restore it instead of forcing the default first tab.
       const existing = getNavState();
