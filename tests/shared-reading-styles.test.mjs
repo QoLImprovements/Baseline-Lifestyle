@@ -14,11 +14,15 @@ test('shared type, radius and spacing tokens have one definition each', () => {
 });
 
 for (const name of ['food-approach', 'natural-skincare', 'fitness', 'massage', 'badminton-session']) {
-  const local = css('systems/baseline-' + name + '/css/baseline-' + name + '.css');
-  test(name + ' inherits theme tokens', () => assert.doesNotMatch(local, tokens));
-  if (['massage', 'badminton-session'].includes(name)) continue;
+  const system = 'baseline-' + name;
+  const root = 'systems/' + system;
+  test(system + ' inherits the applicable sitewide CSS defaults', () => {
+    const local = css(root + '/css/' + system + '.css');
+    assert.doesNotMatch(local, tokens, system);
+    if (name === 'massage' || name === 'badminton-session') return;
 
-  test(name + ' leaves base reading styles to the shared stylesheet', () => {
+    const html = readFileSync(root + '/' + system + '.html', 'utf8');
+    assert.ok(html.includes('/sitewide/css/baseline-sitewide.css?'), system);
     const properties = {
       h2: ['margin', 'line-height'], h3: ['margin'], h4: ['margin', 'font-size', 'color'],
       p: ['margin', 'line-height'], ul: ['margin', 'padding'], ol: ['margin', 'padding'], li: ['margin']
@@ -30,6 +34,13 @@ for (const name of ['food-approach', 'natural-skincare', 'fitness', 'massage', '
     // Only bare element selectors. Component-specific styles remain independent.
     for (const [, selectors, declarations] of local.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       for (const selector of selectors.split(',').map(s => s.trim())) {
+        if (['.grid', '.grid-2', '.section', '.section.active'].includes(selector)) {
+          assert.doesNotMatch(declarations, /(?:^|;)\s*(?:display|grid-template-columns|gap)\s*:/i, selector);
+        }
+        if (selector === '.card') {
+          assert.doesNotMatch(declarations, /(?:^|;)\s*(?:border-radius|box-shadow|position|overflow)\s*:/i);
+          if (name !== 'natural-skincare') assert.doesNotMatch(declarations, /(?:^|;)\s*padding\s*:/i);
+        }
         for (const prop of properties[selector] ?? []) {
           assert.doesNotMatch(declarations, new RegExp('(?:^|;)\\s*' + prop + '(?:-[a-z]+)*\\s*:', 'i'),
             selector + ' ' + prop + ' belongs in baseline-sitewide.css');

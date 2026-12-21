@@ -8,14 +8,27 @@ const read = path => fs.readFileSync(new URL('../'+path,import.meta.url),'utf8')
 const foodPath='systems/baseline-food-approach/baseline-food-approach.html';
 const skinPath='systems/baseline-natural-skincare/baseline-natural-skincare.html';
 
-test('all published Food cards and exact recipe route selectors are built deterministically from their canonical records',()=>{
+test('Food and Skincare publish every listed recipe with its static layout and route selector',()=>{
   for(const [path,expected] of generatedRecipeContent()) assert.equal(read(path),expected,path+' (run npm run recipes:sync)');
   const food=read(foodPath),skin=read(skinPath),css=read('sitewide/css/baseline-recipes.css');
-  const cards = html=>[...html.matchAll(/class="recipe card recipe-page recipe-universal-template"[^>]*data-recipe-slug="([^"]+)"[^>]*\bid="(r\d+)"/g)];
-  assert.equal(cards(food).length,15);
-  assert.equal(cards(skin).length,12);
-  for(const html of [food,skin]){
-    for(const [,slug] of cards(html)) assert.ok(css.includes('html[data-initial-recipe-slug="'+slug+'"] #recipes .recipe-page[data-recipe-slug="'+slug+'"]'),slug);
+  const sitemap = read('sitemap.xml');
+  for (const [system, html] of [['baseline-food-approach', food], ['baseline-natural-skincare', skin]]) {
+    const expected = Array.from(sitemap.matchAll(/<loc>https:\/\/baselinelifestyle\.org\/([^/]+)\/recipes\/([^<]+)<\/loc>/g))
+      .filter(match => match[1] === system).map(match => match[2]);
+    assert.ok(expected.length);
+    const blocks = html.split('<div class="recipe card recipe-page recipe-universal-template"').slice(1);
+    const slugs = [];
+    for (const card of blocks) {
+      const opening = card.split('>')[0];
+      const slug = opening.match(/data-recipe-slug="([^"]+)"/)?.[1];
+      assert.ok(slug, system + ' recipe slug missing');
+      assert.match(opening, /\bid="r\d+"/, slug);
+      slugs.push(slug);
+      assert.ok(card.includes('class="recipe-ingredient-row"'), card.slice(0, 110));
+      assert.ok(card.includes('class="recipe-method-steps"'), card.slice(0, 110));
+    }
+    assert.deepEqual(slugs.sort(), expected.sort(), system);
+    for(const slug of slugs) assert.ok(css.includes('html[data-initial-recipe-slug="'+slug+'"] #recipes .recipe-page[data-recipe-slug="'+slug+'"]'),slug);
     const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(match=>match[1]);
     assert.equal(ids.length,new Set(ids).size,'duplicate published element ID');
     assert.ok(html.includes(versionedAssetUrl('/sitewide/css/baseline-recipes.css')));

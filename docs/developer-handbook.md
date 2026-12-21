@@ -138,7 +138,7 @@ for keyboard coverage and check native touch pickers separately.
 Food, Skincare and Fitness inherit base section visibility, grid columns and card
 geometry from `sitewide/css/baseline-sitewide.css`. Skincare retains its larger
 desktop padding. Keep route selection local and recipe-specific presentation in
-`baseline-recipes.css`. Run `node --test tests/shared-content-cards.test.mjs`
+`baseline-recipes.css`. Run `node --test tests/shared-reading-styles.test.mjs tests/recipe-first-paint-contract.test.mjs`
 and compare both recipe libraries at phone and desktop widths on direct visits
 and reloads, with external scripts blocked and enabled.
 
