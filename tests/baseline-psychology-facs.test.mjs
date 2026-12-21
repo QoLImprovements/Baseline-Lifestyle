@@ -138,3 +138,15 @@ test('FACS browsing is region-first while global search remains available',()=>{
   assert.match(engineSource,/unit\.kind==='Action Descriptor'/);
   assert.doesNotMatch(html,/id="facsCategory"/);
 });
+test('FACS controls have a single palette and geometry owner after the Psychology base', async () => {
+  const { versionedAssetUrl } = await import('../tools/shared-asset-versions.mjs');
+  const base = '/systems/baseline-psychology/css/baseline-psychology.css';
+  const controls = '/systems/baseline-psychology/css/facs.css';
+  const start = html.indexOf(versionedAssetUrl(base));
+  assert.ok(start >= 0 && html.indexOf(versionedAssetUrl(controls)) > start);
+  assert.doesNotMatch(read(base.slice(1)), /\.facs-search-field input\s*[,\{]|\.facs-(?:side-buttons|intensity) button(?:\[aria-pressed="true"\])?\s*[,\{]/);
+  for (const group of ['intensity', 'side-buttons']) {
+    assert.ok(css.includes('.facs-' + group + ' button[aria-pressed="true"]'));
+    assert.ok(css.includes('.facs-' + group + ' button:disabled'));
+  }
+});

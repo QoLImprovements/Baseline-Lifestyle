@@ -225,3 +225,22 @@ selector/property pairs. This comparison does not prove layout on its own.
 Check selected tabs, controls, game cards and XP bars through the Recreation
 browser and theme suites before release. Keep conditional and fullscreen rules
 separate from the general palette.
+
+### Shared header cascade
+
+All seven system documents load both baseline-sitewide.css and
+baseline-header-canonical.css. Home uses the shared sheet alone.
+The shared sheet owns the banner surface, filter reset and default flex
+alignment of the inner row, spacer and action group. The header sheet
+keeps positioning, ordering and viewport-specific geometry. Preserve
+the narrow grid and fullscreen exceptions. Both sheets use managed
+content keys. Run assets:sync and check the seven system pages at
+390, 768 and 1440 pixels before publishing header changes.
+
+### Psychology controls
+
+Load baseline-psychology.css before facs.css. The latter owns the search
+input, side and intensity button sizing, pressed colours and disabled
+states. Preserve the base focus outlines, intensity label emphasis and
+narrow scrolling layout. Both stylesheets use managed keys. The entry
+mechanism and server protection are independent of these controls.
