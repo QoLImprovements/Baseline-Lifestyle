@@ -45,3 +45,33 @@ test('Fitness, Personal Care counts and the calendar share all seven week starts
     }
   }
 });
+
+test('Training overview uses the same first day for current and previous weeks', () => {
+  class FixedDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [2027,0,1,12])); }
+  }
+  const source = read('systems/baseline-fitness/js/fitness-routine-summary-v2.js');
+  const overview = source.match(/function weeklyTrainingOverview\(\) \{[\s\S]*?\n  \}/)[0];
+  const context = vm.createContext({
+    Date:FixedDate, document:{addEventListener(){},documentElement:{setAttribute(){}}}
+  });
+  vm.runInContext(shared,context);
+  const ui = context.BASELINE_RoutineSystem;
+  const render = vm.runInContext('(global,routineState,esc)=>(' + overview + ')',context)(
+    context,()=>({}),String
+  );
+  for (const startDay of ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']) {
+    ui.writeSettings({startDay});
+    const {start} = ui.weekBounds(new FixedDate());
+    const before = new FixedDate(start);
+    before.setDate(before.getDate()-1);
+    context.BASELINE_FITNESS_WORKOUT_RECORDS = {getAll:()=>[
+      {status:'done',section:'sports',date:ui.isoDate(start),durationMinutes:25},
+      {status:'done',section:'sports',date:ui.isoDate(before),durationMinutes:40}
+    ]};
+    const html = render();
+    assert.ok(html.includes('1 completed sessions'));
+    assert.ok(html.includes('25 minutes (where entered)'));
+    assert.equal(html.split('<strong>1 sessions</strong>').length-1,2);
+  }
+});
