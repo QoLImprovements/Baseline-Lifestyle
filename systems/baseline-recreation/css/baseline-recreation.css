@@ -421,10 +421,6 @@ body[data-app="recreation"] .trackcoin-cup::before{
   border:1px solid rgba(244,197,108,.22)!important;
   pointer-events:none!important;
 }
-body[data-app="recreation"] .trackcoin-cup::after{
-  content:none!important;
-  display:none!important;
-}
 body[data-app="recreation"] .trackcoin-scene.is-busy .trackcoin-cup{
   transition:none!important;
   will-change:left,top,transform;
@@ -444,15 +440,6 @@ body[data-app="recreation"] .trackcoin-cup.is-wrong.is-picked{ box-shadow:0 0 0 
 .games-list-group{display:flex;align-items:center;gap:10px;margin:8px 0 2px;color:var(--games-ink);font-weight:950;letter-spacing:.08em;text-transform:uppercase;font-size:13px;}
 .games-list-group::after{content:"";height:1px;flex:1;background:rgba(var(--recreation-burgundy-rgb),.24);}
 
-body[data-app="recreation"] .game-play-root:fullscreen{
-  width:100vw!important;
-  height:100vh!important;
-  max-width:none!important;
-  overflow:auto!important;
-  background:var(--games-page-gradient)!important;
-  padding:16px!important;
-  border-radius:0!important;
-}
 body[data-app="recreation"] .game-play-root:fullscreen .mobile-game-keypad{display:grid;}
 
 @media (max-width:820px), (hover:none) and (pointer:coarse){
@@ -838,10 +825,6 @@ body[data-app="recreation"] .trackcoin-lane{
   body[data-app="recreation"] .tabs{
     flex-wrap:nowrap!important;
   }
-  body[data-app="recreation"] .game-header .link-actions{
-    width:100%!important;
-    margin-left:0!important;
-  }
   body[data-app="recreation"] .game-header .link-actions .action{
     width:100%!important;
   }
@@ -1020,7 +1003,6 @@ body[data-app="recreation"] .trackcoin-item-token{
   -webkit-text-fill-color:var(--games-ink)!important;
 }
 body[data-app="recreation"] .desktop-keypad-toggle[hidden]{display:none!important;}
-body[data-app="recreation"] .desktop-keypad-toggle{display:inline-flex!important;}
 body[data-app="recreation"] .game-play-root:fullscreen{
   width:100vw!important;
   height:100vh!important;
@@ -1058,16 +1040,8 @@ body[data-app="recreation"] .game-play-root.desktop-keypad-open:fullscreen .mobi
 body[data-app="recreation"] .game-play-root.desktop-keypad-open:fullscreen .mobile-word-keypad{grid-template-columns:repeat(6,minmax(0,1fr))!important;}
 body[data-app="recreation"] .game-play-root.desktop-keypad-open:fullscreen .mobile-make24-keypad{grid-template-columns:repeat(4,minmax(0,1fr))!important;}
 @media (max-width:820px), (hover:none) and (pointer:coarse){
-  body[data-app="recreation"] .desktop-keypad-toggle{display:none!important;}
   body.bl-mobile-game-mode{background:var(--games-page-gradient)!important;}
   body.bl-mobile-game-mode .bl-scroll{background:var(--games-page-gradient)!important;}
-  body[data-app="recreation"] .is-mobile-game-root .game-window-actions{
-    background:transparent!important;
-    padding:10px 0 0!important;
-  }
-  body[data-app="recreation"] .is-mobile-game-root[data-game-play-root="pairs"] .game-window-actions{
-    background:transparent!important;
-  }
   body[data-app="recreation"] .trackcoin-scene{
     min-height:auto!important;
     grid-template-rows:none!important;
@@ -2360,9 +2334,6 @@ body[data-app="recreation"] .ruleshift-size--small .ruleshift-shape{
   transform:scale(.72)!important;
 }
 
-body[data-app="recreation"] .ruleshift-size--large .ruleshift-shape{
-  transform:scale(1)!important;
-}
 
 body[data-app="recreation"] .ruleshift-shape--circle{ border-radius:999px!important; }
 body[data-app="recreation"] .ruleshift-shape--square{ border-radius:2px!important; }
@@ -2488,9 +2459,6 @@ body[data-app="recreation"] .ruleshift-colour--pink .ruleshift-shape{ background
 }
 
 /* 20260607 Rule Shift visual-only balanced board + mobile fit authority */
-body[data-app="recreation"] .ruleshift-option-label{
-  display:none!important;
-}
 
 body[data-app="recreation"] .ruleshift-options-grid{
   grid-template-columns:repeat(8,minmax(0,1fr))!important;
@@ -2628,19 +2596,6 @@ body[data-app="recreation"] .ruleshift-choice-card{
    - no visible text inside option cards
    - all shapes are centred
    - small shapes are meaningfully smaller */
-body[data-app="recreation"] .ruleshift-option-label{
-  display:none!important;
-  visibility:hidden!important;
-  width:0!important;
-  height:0!important;
-  max-width:0!important;
-  max-height:0!important;
-  overflow:hidden!important;
-  margin:0!important;
-  padding:0!important;
-  font-size:0!important;
-  line-height:0!important;
-}
 
 body[data-app="recreation"] .ruleshift-token{
   display:flex!important;
@@ -2652,21 +2607,6 @@ body[data-app="recreation"] .ruleshift-token{
   padding:clamp(8px,.9vw,14px)!important;
 }
 
-body[data-app="recreation"] .ruleshift-shape{
-  display:block!important;
-  margin:auto!important;
-  align-self:center!important;
-  justify-self:center!important;
-  transform-origin:50% 50%!important;
-}
-
-body[data-app="recreation"] .ruleshift-size--small .ruleshift-shape{
-  transform:scale(.50)!important;
-}
-
-body[data-app="recreation"] .ruleshift-size--large .ruleshift-shape{
-  transform:scale(1)!important;
-}
 
 body[data-app="recreation"] .ruleshift-size--small .ruleshift-shape--oval{
   width:clamp(72px,7.6vw,112px)!important;
@@ -2697,17 +2637,11 @@ body[data-app="recreation"] .ruleshift-size--large .ruleshift-shape--oval{
     transform-origin:50% 50%!important;
   }
 
-  body[data-app="recreation"] .is-mobile-game-root[data-game-play-root="ruleshift"] .ruleshift-size--small .ruleshift-shape{
-    transform:scale(.48)!important;
-  }
 
   body[data-app="recreation"] .is-mobile-game-root[data-game-play-root="ruleshift"] .ruleshift-size--large .ruleshift-shape{
     transform:scale(1)!important;
   }
 
-  body[data-app="recreation"] .is-mobile-game-root[data-game-play-root="ruleshift"] .ruleshift-size--small .ruleshift-shape--oval{
-    transform:scale(.44)!important;
-  }
 
   body[data-app="recreation"] .is-mobile-game-root[data-game-play-root="ruleshift"] .ruleshift-size--large .ruleshift-shape--oval{
     transform:scale(1)!important;
