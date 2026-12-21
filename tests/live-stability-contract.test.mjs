@@ -47,11 +47,20 @@ test('Fitness route generation remains canonical without a fallback tab controll
   assert.equal(existsSync(url('sitewide/js/baseline-tabs.js')),false);
 });
 
-test('protected key and Charity banner geometry are owned by canonical CSS, not a stability patch',()=>{
+test('protected key and Psychology banner geometry are owned by canonical CSS, not a stability patch',()=>{
   const css=read('sitewide/css/baseline-protected-key-placement.css');
-  const charity=read('systems/charity-shop/charity-shop.php');
+  const psychology=read('systems/baseline-psychology/baseline-psychology.html');
   assert.match(css,/> \.bl-protected-key\{order:2/);
-  assert.match(css,/data-app="charity-shop"/);
-  assert.match(charity,/baseline-protected-key-placement\.css/);
-  assert.doesNotMatch(charity,/baseline-live-stability/);
+  assert.match(psychology,/id="blProtectedKey"/);
+  assert.match(psychology,/baseline-protected-key-placement\.css/);
+  assert.doesNotMatch(psychology,/baseline-live-stability/);
+});
+
+test('retired shop pages and code registration are absent',()=>{
+  assert.equal(existsSync(url('systems/charity-shop')),false);
+  for(const file of ['sitewide/api/protected_access.php','sitewide/js/baseline-protected-access.js','sitewide/templates/banner.mjs']){
+    assert.doesNotMatch(read(file),/charity/i);
+  }
+  assert.match(read('sitewide/api/protected_access.php'),/baseline_psychology/);
+  assert.ok(read('.htaccess').includes('RewriteRule ^(?:baseline-|systems/)?charity-shop(?:/|$) - [G,L,NC]'));
 });

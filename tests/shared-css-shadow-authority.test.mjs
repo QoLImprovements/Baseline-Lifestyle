@@ -124,7 +124,7 @@ test('square interface uses a single layered corner authority and preserves func
   const authority=sitewide.slice(sitewide.indexOf('/* --------------------------------------------------------------------------\n   BASELINE SQUARE INTERFACE GEOMETRY'),sitewide.indexOf('/* --------------------------------------------------------------------------\n   BASELINE STATIONARY CONTROL FEEDBACK'));
   assert.match(authority, /--bl-ui-radius:4px;/);
   assert.match(authority, /@layer baseline-interface-geometry\{/);
-  for(const selector of ['.bl-pages-btn','.bl-mini-btn','.recipe-subtab','.recipe-actions .print-btn','.card','.bl-select-menu','.charity-main-tab','.recreation-catalogue-row','.routine-plan-group']){
+  for(const selector of ['.bl-pages-btn','.bl-mini-btn','.recipe-subtab','.recipe-actions .print-btn','.card','.bl-select-menu','.recreation-catalogue-row','.routine-plan-group']){
     assert.ok(authority.includes(selector), selector+' is covered by the common geometry');
   }
   assert.match(authority, /input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\):not\(\[type="range"\]\)/);
@@ -146,7 +146,7 @@ test('sitewide tabs share one size and stationary, themed border feedback',()=>{
   // controls without applying the shared dimensions or typography.
   const sizing=ruleBlocks(authority).find(rule=>rule.declarations['min-height']?.value==='var(--bl-tab-height)!important');
   assert.ok(sizing, 'shared tab sizing rule must exist');
-  for(const selector of ['.tab','.routine-subtab','.fitness-routine-subtab','.recipe-subtab','.library-tab','.gameplan-subtab','.charity-subtab','.recipe-method-choice','.oat-option','.recipe-variant-tag','.variant-tab','.recipe-actions .back-btn','.recipe-actions .print-btn','.action','.bl-mini-btn','.planner-btn','.compact-action','.bl-pages-btn','.slider-save-row button','.routine-add-button']){
+  for(const selector of ['.tab','.routine-subtab','.fitness-routine-subtab','.recipe-subtab','.library-tab','.gameplan-subtab','.recipe-method-choice','.oat-option','.recipe-variant-tag','.variant-tab','.recipe-actions .back-btn','.recipe-actions .print-btn','.action','.bl-mini-btn','.planner-btn','.compact-action','.bl-pages-btn','.slider-save-row button','.routine-add-button']){
     assert.ok(sizing.selector.includes(selector),selector+' uses the same tab metrics');
   }
   assert.equal(sizing.declarations['font-family'].value,'var(--bl-tab-font-family)!important');

@@ -5,10 +5,8 @@
 html[data-app]:not([data-app="home"]),
 html[data-app]:not([data-app="home"]) body[data-app],
 html[data-app]:not([data-app="home"]) body[data-app] .bl-scroll,
-html[data-app]:not([data-app="home"]) body[data-app] .charity-scroll,
 html[data-app]:not([data-app="home"]) body[data-app] .bl-homebar,
-html[data-app]:not([data-app="home"]) body[data-app] .hero,
-html[data-app]:not([data-app="home"]) body[data-app] .charity-hero{
+html[data-app]:not([data-app="home"]) body[data-app] .hero{
   background-size:100vw 100vh!important;
   background-position:left top!important;
   background-repeat:no-repeat!important;
@@ -18,8 +16,7 @@ html[data-app]:not([data-app="home"]) body[data-app] .charity-hero{
 /* Banner and hero are always true edge-to-edge system bands. Internal content
    uses the sitewide container; page themes may not change the outer shape. */
 html[data-app]:not([data-app="home"]) body[data-app] .bl-homebar,
-html[data-app]:not([data-app="home"]) body[data-app] .hero,
-html[data-app]:not([data-app="home"]) body[data-app] .charity-hero{
+html[data-app]:not([data-app="home"]) body[data-app] .hero{
   width:100%!important;
   max-width:none!important;
   margin-left:0!important;

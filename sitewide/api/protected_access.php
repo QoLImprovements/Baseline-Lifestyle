@@ -15,11 +15,6 @@ const BL_PROTECTED_ACCESS_SECONDS = 28800; // 8 hours
  */
 function bl_protected_sections(): array {
   return [
-    'charity_shop_guidance' => [
-      'code' => trim(bl_env('BL_CHARITY_SHOP_PIN')),
-      'session_key' => 'charity_shop_access_until',
-      'redirect' => '/baseline-charity-shop/guidance',
-    ],
     'baseline_psychology' => [
       // Organisational access code, not a secret credential:
       // 06 = AU6 (Cheek Raiser), 12 = AU12 (Lip Corner Puller).

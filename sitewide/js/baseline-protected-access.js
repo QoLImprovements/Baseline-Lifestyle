@@ -1,184 +1,8 @@
 (function(){
   'use strict';
 
-  const BUILD = 'SAVED_DATA_REVISION_CLIENT_20260823_1';
   if(window.__BASELINE_PROTECTED_ACCESS__) return;
-  window.__BASELINE_PROTECTED_ACCESS__ = BUILD;
-
-  function addStylesheet(href, marker, moveToEnd){
-    const existing = document.querySelector('link[' + marker + ']');
-    if(existing){
-      /* Preserve the head-loaded stylesheet in place. Moving or replacing it
-         during first paint caused the protected-key icon to flash white. */
-      return existing;
-    }
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = href;
-    link.setAttribute(marker, 'true');
-    document.head.appendChild(link);
-    return link;
-  }
-
-  function addStylesheets(){
-    addStylesheet('/sitewide/css/baseline-protected-key-placement.css?v=' + BUILD, 'data-protected-key-placement');
-    addStylesheet('/sitewide/css/baseline-ui-fixes.css?v=' + BUILD, 'data-baseline-ui-fixes');
-    addStylesheet('/sitewide/css/baseline-protected-access.css?v=' + BUILD, 'data-protected-access-style', true);
-  }
-
-
-  function ordinarySectionMenu(){
-    return [
-      '<div class="bl-pages-dd" data-protected-current-section="charity-shop">',
-      '  <button class="bl-mini-btn bl-pages-btn" id="bl-pages-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Charity Shop, locked site"><span class="bl-protected-site-label">Charity Shop</span><span class="bl-protected-site-key" aria-hidden="true"></span><span class="bl-protected-site-caret" aria-hidden="true">&#9662;</span></button>',
-      '  <div class="bl-pages-menu" role="menu" hidden>',
-      '    <a class="bl-pages-link" role="menuitem" href="/">Home</a>',
-      '    <a class="bl-pages-link" role="menuitem" href="/baseline-food-approach/system">Baseline Food Approach</a>',
-      '    <a class="bl-pages-link" role="menuitem" href="/baseline-massage/system">Baseline Massage</a>',
-      '    <a class="bl-pages-link" role="menuitem" href="/baseline-natural-skincare/system">Baseline Personal Care</a>',
-      '    <a class="bl-pages-link" role="menuitem" href="/baseline-fitness/system">Baseline Fitness</a>',
-      '    <a class="bl-pages-link" role="menuitem" href="/baseline-badminton-session/system">Baseline Badminton Session</a>',
-      '    <a class="bl-pages-link" role="menuitem" href="/baseline-recreation/system">Baseline Recreation</a>',
-      '  </div>',
-      '</div>'
-    ].join('');
-  }
-
-  function bindSectionDropdown(dropdown){
-    if(!dropdown || dropdown.dataset.protectedDropdownBound === 'true' || dropdown.dataset.blPagesBound === '1') return;
-    const button = dropdown.querySelector('.bl-pages-btn');
-    const menu = dropdown.querySelector('.bl-pages-menu');
-    if(!button || !menu) return;
-    dropdown.dataset.protectedDropdownBound = 'true';
-    /* The shared header controller uses this same ownership marker. Without it,
-       both controllers toggle the Charity Shop menu on one click: one opens it
-       and the second immediately closes it. */
-    dropdown.dataset.blPagesBound = '1';
-    if(!menu.id) menu.id = 'bl-charity-pages-menu';
-    button.setAttribute('aria-controls',menu.id);
-    const items = function(){ return Array.from(menu.querySelectorAll('[role="menuitem"],a[href]')); };
-
-    function focusItem(index){
-      const links = items();
-      if(!links.length) return;
-      const safeIndex = (index + links.length) % links.length;
-      try{ links[safeIndex].focus({preventScroll:true}); }
-      catch(_error){ try{ links[safeIndex].focus(); }catch(__error){} }
-    }
-
-    function setOpen(open){
-      menu.hidden = !open;
-      button.setAttribute('aria-expanded', String(open));
-      dropdown.classList.toggle('is-open', open);
-    }
-    button.addEventListener('click', function(event){
-      event.preventDefault();
-      event.stopPropagation();
-      setOpen(menu.hidden);
-    });
-    button.addEventListener('keydown',function(event){
-      if(event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-      event.preventDefault();
-      setOpen(true);
-      focusItem(event.key === 'ArrowUp' ? -1 : 0);
-    });
-    menu.addEventListener('keydown',function(event){
-      const links = items();
-      if(!links.length) return;
-      const current = links.indexOf(document.activeElement);
-      if(event.key === 'ArrowDown'){
-        event.preventDefault();
-        focusItem(current < 0 ? 0 : current + 1);
-      }else if(event.key === 'ArrowUp'){
-        event.preventDefault();
-        focusItem(current < 0 ? -1 : current - 1);
-      }else if(event.key === 'Home'){
-        event.preventDefault();
-        focusItem(0);
-      }else if(event.key === 'End'){
-        event.preventDefault();
-        focusItem(-1);
-      }else if(event.key === 'Escape'){
-        event.preventDefault();
-        setOpen(false);
-        try{ button.focus({preventScroll:true}); }catch(_error){ try{ button.focus(); }catch(__error){} }
-      }
-    });
-    menu.addEventListener('click', function(event){ if(event.target.closest('a')) setOpen(false); });
-    document.addEventListener('click', function(event){ if(!dropdown.contains(event.target)) setOpen(false); });
-    document.addEventListener('keydown', function(event){
-      if(event.key !== 'Escape' || menu.hidden) return;
-      setOpen(false);
-      try{ button.focus({preventScroll:true}); }catch(_error){ try{ button.focus(); }catch(__error){} }
-    });
-  }
-
-  const CHARITY_ARTWORK = Object.freeze([
-    { panel:'operations-overview', asset:'back-room-consequences', alt:'Back-room choices and shop-floor consequences charity shop poster', caption:'Back-room choices. Shop-floor consequences.' },
-    { panel:'operations-hanging', asset:'hang-it-right', alt:'Hang It Right charity shop clothing-hanger guidance sheet', caption:'Hang It Right - the original A4 guidance sheet.' },
-    { panel:'operations-cubing', asset:'cube-it-right', alt:'Cube It Right charity shop size-cube guidance sheet', caption:'Cube It Right - the original A4 guidance sheet.' },
-    { panel:'sizes-ladies', asset:'ladies-size-guide', alt:'Ladies size guide for the charity shop', caption:"Ladies' Size Guide - the shop conversion artwork." },
-    { panel:'sizes-mens', asset:'mens-size-guide', alt:'Mens size guide for the charity shop', caption:"Men's Size Guide - the shop conversion artwork." },
-    { panel:'sizes-shoes', asset:'shoe-size-guide', alt:'Shoe size guide for the charity shop', caption:'Shoe Size Guide - the shop conversion artwork.' },
-    { panel:'sizes-duvet', asset:'duvet-size-guide', alt:'Duvet bedding size guide for the charity shop', caption:'Duvet Size Guide - the shop sorting artwork.' }
-  ]);
-
-  function installCharityArtwork(){
-    if(!document.body || document.body.dataset.app !== 'charity-shop') return;
-    CHARITY_ARTWORK.forEach(function(item){
-      const panel = document.getElementById(item.panel);
-      if(!panel || panel.querySelector('[data-charity-artwork="' + item.asset + '"]')) return;
-      const grid = panel.querySelector('.charity-grid') || panel;
-      const figure = document.createElement('figure');
-      figure.className = 'card charity-card charity-card--wide charity-artwork-card';
-      figure.dataset.charityArtwork = item.asset;
-      const image = document.createElement('img');
-      image.src = '/systems/charity-shop/artwork.php?asset=' + encodeURIComponent(item.asset) + '&v=20260730_1';
-      image.alt = item.alt;
-      image.loading = item.panel === 'operations-overview' ? 'eager' : 'lazy';
-      image.decoding = 'async';
-      const caption = document.createElement('figcaption');
-      caption.textContent = item.caption;
-      figure.appendChild(image);
-      figure.appendChild(caption);
-      grid.insertBefore(figure, grid.firstChild);
-    });
-  }
-
-  function applyCharityPageStructure(){
-    if(!document.body || document.body.dataset.app !== 'charity-shop') return;
-    const homebarInner = document.querySelector('.bl-homebar .bl-homebar-inner');
-    if(homebarInner){
-      const existingDropdown = homebarInner.querySelector('.bl-pages-dd');
-      const currentButton = existingDropdown && existingDropdown.querySelector('.bl-pages-btn');
-      if(!existingDropdown || !currentButton || !/^Charity Shop\b/.test(currentButton.textContent || '')){
-        const template = document.createElement('div');
-        template.innerHTML = ordinarySectionMenu();
-        const replacementDropdown = template.firstElementChild;
-        if(replacementDropdown){
-          if(existingDropdown){
-            existingDropdown.replaceWith(replacementDropdown);
-          }else{
-            const sharedControls = homebarInner.querySelector('.bl-homebar-spacer, .bl-homebar-right');
-            homebarInner.insertBefore(replacementDropdown, sharedControls || homebarInner.firstChild || null);
-          }
-        }
-      }
-      document.querySelectorAll('.charity-homebar-actions').forEach(function(group){ group.remove(); });
-      bindSectionDropdown(homebarInner.querySelector('.bl-pages-dd'));
-    }
-    const lockButton = document.getElementById('charityLockBtn');
-    if(lockButton) lockButton.remove();
-    document.querySelectorAll('.charity-access-label').forEach(function(label){ label.remove(); });
-    document.querySelectorAll('.charity-subtabs').forEach(function(group){ group.classList.add('subtabs'); });
-    document.querySelectorAll('.charity-subtab').forEach(function(button){
-      button.classList.add('subtab');
-      if(button.dataset.charitySubtarget === 'overview' && /^Overview$/i.test((button.textContent || '').trim())){
-        button.textContent = 'Systems';
-      }
-    });
-    installCharityArtwork();
-  }
+  window.__BASELINE_PROTECTED_ACCESS__ = true;
 
   function isShowAllOption(option){
     if(!option) return false;
@@ -203,15 +27,14 @@
     if(!document.body || document.body.dataset.app !== 'massage') return;
     document.querySelectorAll('select').forEach(pinShowAllInSelect);
   }
-  function applyApprovedUiFixes(){ applyCharityPageStructure(); pinMassageShowAll(); }
 
   function observeApprovedUiFixes(){
-    if(!document.body || window.__BASELINE_APPROVED_UI_OBSERVER__) return;
+    if(document.body?.dataset.app !== 'massage' || window.__BASELINE_APPROVED_UI_OBSERVER__) return;
     window.__BASELINE_APPROVED_UI_OBSERVER__ = true;
     let frame = 0;
     const observer = new MutationObserver(function(){
       if(frame) return;
-      frame = requestAnimationFrame(function(){ frame = 0; applyApprovedUiFixes(); });
+      frame = requestAnimationFrame(function(){ frame = 0; pinMassageShowAll(); });
     });
     observer.observe(document.body,{childList:true,subtree:true});
   }
@@ -255,7 +78,7 @@
       '    <div><p class="bl-protected-access-kicker">Protected sections</p><h2 id="blProtectedAccessTitle">Enter Digital Code</h2></div>',
       '    <button class="bl-protected-access-close" id="blProtectedAccessClose" type="button" aria-label="Close digital-code entry">&times;</button>',
       '  </div>',
-      '  <p class="bl-protected-access-copy" id="blProtectedAccessCopy">Each protected website section has its own digital code. Enter a code to open the section linked to it.</p>',
+      '  <p class="bl-protected-access-copy" id="blProtectedAccessCopy">Enter the digital code to open the protected section.</p>',
       '  <form class="bl-protected-access-form" id="blProtectedAccessForm">',
       '    <label for="blProtectedCode">Digital code</label>',
       '    <div class="bl-protected-code-row">',
@@ -272,8 +95,7 @@
   }
 
   function initialise(){
-    addStylesheets();
-    applyApprovedUiFixes();
+    pinMassageShowAll();
     observeApprovedUiFixes();
     const ui = buildInterface();
     if(!ui) return;
@@ -289,9 +111,8 @@
     function cleanLockedQuery(){
       try{
         const url = new URL(location.href);
-        if(!url.searchParams.has('protected') && !url.searchParams.has('charity')) return;
+        if(!url.searchParams.has('protected')) return;
         url.searchParams.delete('protected');
-        url.searchParams.delete('charity');
         history.replaceState(history.state,'',url.pathname + (url.search || '') + (url.hash || ''));
       }catch(_error){}
     }
@@ -364,7 +185,7 @@
     });
     try{
       const params = new URLSearchParams(location.search || '');
-      if(params.get('protected') === 'locked' || params.get('charity') === 'locked'){
+      if(params.get('protected') === 'locked'){
         openDialog('Enter the digital code to continue.');
         cleanLockedQuery();
       }

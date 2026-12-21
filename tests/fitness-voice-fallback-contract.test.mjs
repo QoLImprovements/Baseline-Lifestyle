@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -35,7 +36,7 @@ test('Voice settings stay fully on-screen above the workout without changing the
   assert.doesNotMatch(voice, /z-index:14050/);
 
   assert.match(html, /baseline-fitness-voice-interface\.css\?v=BASELINE_FITNESS_VOICE_OVERLAY_20260803_2/);
-  assert.match(html, /baseline-ui-fixes\.css\?v=SITEWIDE_UI_FIXES_20261021_1/);
+  assert.ok(html.includes(versionedAssetUrl('/sitewide/css/baseline-ui-fixes.css')));
   assert.match(html, /baseline-fitness-voice\.js\?v=BASELINE_FITNESS_VOICE_COUNTDOWN_20260822_1/);
 
   const interfaceIndex = html.indexOf('baseline-fitness-voice-interface.css');
@@ -45,11 +46,10 @@ test('Voice settings stay fully on-screen above the workout without changing the
 
 test('Fitness voice assets use fresh cache keys', () => {
   const html = read('systems/baseline-fitness/baseline-fitness.html');
-  const protectedAccess = read('sitewide/js/baseline-protected-access.js');
   assert.match(html, /baseline-fitness-voice-interface\.css\?v=BASELINE_FITNESS_VOICE_OVERLAY_20260803_2/);
-  assert.match(html, /baseline-ui-fixes\.css\?v=SITEWIDE_UI_FIXES_20261021_1/);
+  assert.ok(html.includes(versionedAssetUrl('/sitewide/css/baseline-ui-fixes.css')));
   assert.match(html, /baseline-fitness-voice\.js\?v=BASELINE_FITNESS_VOICE_COUNTDOWN_20260822_1/);
-  assert.match(protectedAccess, /SAVED_DATA_REVISION_CLIENT_20260823_1/);
+  assert.ok(html.includes(versionedAssetUrl('/sitewide/js/baseline-protected-access.js')));
 });
 
 test('Voice settings use concise fitness copy, aligned controls and Save and Close behaviour', () => {
@@ -70,6 +70,6 @@ test('Voice settings use concise fitness copy, aligned controls and Save and Clo
   assert.match(fixesCss, /\.bl-voice-primary-grid\{/);
   assert.match(fixesCss, /#bl-voice-close\.bl-voice-close-icon/);
   assert.match(fixesCss, /grid-template-columns:repeat\(3,max-content\)!important/);
-  assert.match(html, /baseline-ui-fixes\.css\?v=SITEWIDE_UI_FIXES_20261021_1/);
+  assert.ok(html.includes(versionedAssetUrl('/sitewide/css/baseline-ui-fixes.css')));
   assert.match(html, /baseline-voice\.js\?v=SAVED_DATA_REVISION_CLIENT_20260823_1/);
 });
