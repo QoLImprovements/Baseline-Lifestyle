@@ -1,5 +1,7 @@
 # Baseline Lifestyle modernisation audit
 
+> Historical evidence and procedures for the recorded revision/date. Not current authority or an instruction to repeat a completed migration. For current rules see AGENTS.md and the developer handbook. Verify the live environment and obtain separate approval before any private-data operation.
+
 Date: 2 August 2026  
 Scope: complete tracked repository at `QoLImprovements/Baseline-Lifestyle`  
 Implementation branch: `agent/baseline-modernisation-audit-20260802`

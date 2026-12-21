@@ -24,7 +24,7 @@ async function installMockAuthApi(page, requestedPaths) {
         ? { ok:true, authed:true, name:'Auth Test', email:'auth@example.test', user:{ name:'Auth Test', email:'auth@example.test' } }
         : { ok:true, authed:false, providers:{ password:true, google:false } }) });
     }
-    if (url.pathname.endsWith('/login.php')) {
+    if (url.pathname === '/api/login.php') {
       expect(request.method()).toBe('POST');
       const body = request.postDataJSON();
       expect(body.identifier).toBe('auth@example.test');
@@ -57,17 +57,17 @@ for (const [routePath, label] of routes) {
     await submitSharedLogin(page);
     await expect(toggle.locator('.bl-btn-label')).toHaveText('Account');
     await expect(page.locator('#bl-auth-failsafe-flyout')).toHaveCount(0);
-    expect(requestedPaths.some((path) => path.endsWith('/login.php'))).toBe(true);
-    expect(requestedPaths).not.toContain('/systems/baseline-fitness/api/login.php');
+    expect(requestedPaths.filter((path) => path.endsWith('/login.php'))).toEqual(['/api/login.php']);
+    await expect.poll(() => page.evaluate(() => window.BASELINE_auth.get().authed)).toBe(true);
   });
 }
 
-test('Fitness falls back to the physical sitewide API when the root rewrite is unavailable', async ({ page }) => {
+test('Fitness reports an unavailable canonical account endpoint without authenticating', async ({ page }) => {
   const requestedPaths = [];
   await installMockAuthApi(page, requestedPaths);
-  await page.route('**/api/login.php', async (route) => {
-    requestedPaths.push('/api/login.php');
-    await route.fulfill({ status:404, contentType:'text/html', body:'not found' });
+  await page.route(url => url.pathname === '/api/login.php', async (route) => {
+    requestedPaths.push(new URL(route.request().url()).pathname);
+    await route.fulfill({ status:404, contentType:'text/html', body:'<!doctype html><html><body>Not found</body></html>' });
   });
   await page.goto('/baseline-fitness/system', { waitUntil:'domcontentloaded' });
   const toggle = page.locator('#bl-auth-toggle');
@@ -75,5 +75,8 @@ test('Fitness falls back to the physical sitewide API when the root rewrite is u
   await toggle.click();
   await submitSharedLogin(page);
   await expect(toggle.locator('.bl-btn-label')).toHaveText('Account');
-  expect(requestedPaths).toContain('/sitewide/api/login.php');
+  await expect(page.locator('#bl-auth-status')).toContainText('Login API response is not valid JSON');
+  await expect(page.locator('#bl-auth-status')).toContainText('/api/login.php');
+  expect(requestedPaths.filter((path) => path.endsWith('/login.php'))).toEqual(['/api/login.php']);
+  await expect.poll(() => page.evaluate(() => window.BASELINE_auth.get().authed)).toBe(false);
 });

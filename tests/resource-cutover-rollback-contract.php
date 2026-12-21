@@ -1,18 +1,10 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/support/php-contract.php';
+
 require_once dirname(__DIR__) . '/sitewide/migration/verify_saved_data_cutover.php';
 require_once dirname(__DIR__) . '/sitewide/migration/build_sqlite_rollback_copy.php';
-
-function bl_roundtrip_assert(bool $condition, string $message): void {
-  if(!$condition) throw new RuntimeException($message);
-}
-
-function bl_roundtrip_read(string $path): array {
-  $raw = file_get_contents($path);
-  if($raw === false) throw new RuntimeException('read_failed:' . $path);
-  return json_decode($raw, true, 64, JSON_THROW_ON_ERROR);
-}
 
 function bl_roundtrip_write(string $path, array $value): void {
   $json = json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
@@ -65,30 +57,30 @@ try{
   $sourceHash = hash_file('sha256', $source);
   $report = bl_secure_export_sqlite_copy($source, $saved);
   bl_migration_export_skincare_from_copy($source, $saved);
-  bl_roundtrip_assert(($report['invalid'] ?? []) === [], 'fixture export invalid');
+  baseline_contract_assert(($report['invalid'] ?? []) === [], 'fixture export invalid');
   $verified = bl_verify_saved_data_cutover($source, $saved);
-  bl_roundtrip_assert($verified['ok'] === true, 'clean Saved Data did not verify: ' . json_encode($verified['errors']));
+  baseline_contract_assert($verified['ok'] === true, 'clean Saved Data did not verify: ' . json_encode($verified['errors']));
 
   $fitnessPath = $saved . '/Users/000007/fitness.json';
-  $fitness = bl_roundtrip_read($fitnessPath);
+  $fitness = baseline_contract_read_json($fitnessPath);
   $fitness['data']['profile'] = ['age'=>'40','sex'=>'male','activity'=>'moderate','height'=>'180','weight'=>'80'];
   $fitness['data']['activeWorkout'] = ['planId'=>3,'sessionIndex'=>1,'stepCount'=>3,'state'=>['completedSteps'=>1,'started'=>true,'results'=>[],'pendingFailureStep'=>null]];
   $fitness['revision'] = 2;
   bl_roundtrip_write($fitnessPath, $fitness);
   $verifiedOptional = bl_verify_saved_data_cutover($source, $saved);
-  bl_roundtrip_assert($verifiedOptional['ok'] === true, 'browser-only Fitness sections blocked cutover');
+  baseline_contract_assert($verifiedOptional['ok'] === true, 'browser-only Fitness sections blocked cutover');
 
   $gamePath = $saved . '/Users/000007/Games/pairs.json';
-  $game = bl_roundtrip_read($gamePath);
+  $game = baseline_contract_read_json($gamePath);
   $game['data']['profile']['level'] = 99;
   bl_roundtrip_write($gamePath, $game);
   $tampered = bl_verify_saved_data_cutover($source, $saved);
-  bl_roundtrip_assert($tampered['ok'] === false, 'tampered game passed cutover verification');
-  bl_roundtrip_assert(in_array('resource_mismatch', array_column($tampered['errors'], 'check'), true), 'tampered game mismatch not reported');
+  baseline_contract_assert($tampered['ok'] === false, 'tampered game passed cutover verification');
+  baseline_contract_assert(in_array('resource_mismatch', array_column($tampered['errors'], 'check'), true), 'tampered game mismatch not reported');
 
   bl_secure_export_sqlite_copy($source, $saved);
   bl_migration_export_skincare_from_copy($source, $saved);
-  $fitness = bl_roundtrip_read($fitnessPath);
+  $fitness = baseline_contract_read_json($fitnessPath);
   $fitness['data']['profile'] = ['age'=>'40','sex'=>'male','activity'=>'moderate','height'=>'180','weight'=>'80'];
   $fitness['data']['activeWorkout'] = ['planId'=>3,'sessionIndex'=>1,'stepCount'=>3,'state'=>['completedSteps'=>1,'started'=>true,'results'=>[],'pendingFailureStep'=>null]];
   $fitness['data']['plans'][0]['sessions'][0]['status'] = 'done';
@@ -96,24 +88,24 @@ try{
   bl_roundtrip_write($fitnessPath, $fitness);
 
   $favouritesPath = $saved . '/Users/000007/favourites.json';
-  $favourites = bl_roundtrip_read($favouritesPath);
+  $favourites = baseline_contract_read_json($favouritesPath);
   $favourites['data']['items'][] = ['app'=>'skincare','recipeId'=>'r-2','createdAt'=>'2026-08-02T18:01:00Z'];
   bl_roundtrip_write($favouritesPath, $favourites);
 
-  $game = bl_roundtrip_read($gamePath);
+  $game = baseline_contract_read_json($gamePath);
   $game['data']['profile']['level'] = 9;
   $game['data']['updatedAt'] = '2026-08-02T18:02:00Z';
   bl_roundtrip_write($gamePath, $game);
 
   $badmintonFocusedPath = $saved . '/Users/000007/Games/badminton-focused.json';
-  bl_roundtrip_assert(is_file($badmintonFocusedPath), 'Badminton Focused did not export to its canonical filename');
-  $badmintonFocused = bl_roundtrip_read($badmintonFocusedPath);
+  baseline_contract_assert(is_file($badmintonFocusedPath), 'Badminton Focused did not export to its canonical filename');
+  $badmintonFocused = baseline_contract_read_json($badmintonFocusedPath);
   $badmintonFocused['data']['profile']['score'] = 12;
   $badmintonFocused['data']['updatedAt'] = '2026-08-02T18:02:30Z';
   bl_roundtrip_write($badmintonFocusedPath, $badmintonFocused);
 
   $badmintonPath = $saved . '/Shared/Badminton/badminton.json';
-  $badminton = bl_roundtrip_read($badmintonPath);
+  $badminton = baseline_contract_read_json($badmintonPath);
   $badminton['data']['version'] = 5;
   $badminton['data']['matches'][] = ['id'=>'m-1'];
   bl_roundtrip_write($badmintonPath, $badminton);
@@ -143,7 +135,7 @@ try{
   ]);
 
   $rollbackResult = bl_build_sqlite_rollback_copy($source, $saved, $rollback);
-  bl_roundtrip_assert($rollbackResult['ok'] === true, 'rollback copy failed');
+  baseline_contract_assert($rollbackResult['ok'] === true, 'rollback copy failed');
   $preserved = $rollbackResult['savedDataResourcesPreservedOutsideSQLite'] ?? [];
   foreach([
     'Account Index/accounts.json',
@@ -153,42 +145,42 @@ try{
     'Users/000007/fitness.json#profile',
     'Users/000007/fitness.json#activeWorkout',
   ] as $expectedPreserved){
-    bl_roundtrip_assert(in_array($expectedPreserved, $preserved, true), 'Saved-Data-only rollback preservation missing: ' . $expectedPreserved);
+    baseline_contract_assert(in_array($expectedPreserved, $preserved, true), 'Saved-Data-only rollback preservation missing: ' . $expectedPreserved);
   }
-  bl_roundtrip_assert(($rollbackResult['counts']['skincareRoutines'] ?? 0) === 1, 'Skincare routine rollback count missing');
-  bl_roundtrip_assert(($rollbackResult['counts']['skincareGroups'] ?? 0) === 1, 'Skincare group rollback count missing');
-  bl_roundtrip_assert(hash_file('sha256', $source) === $sourceHash, 'source database changed');
-  bl_roundtrip_assert(in_array('000007', $rollbackResult['optionalFitnessSectionsNotRepresentedInSQLite'], true), 'optional Fitness warning missing');
+  baseline_contract_assert(($rollbackResult['counts']['skincareRoutines'] ?? 0) === 1, 'Skincare routine rollback count missing');
+  baseline_contract_assert(($rollbackResult['counts']['skincareGroups'] ?? 0) === 1, 'Skincare group rollback count missing');
+  baseline_contract_assert(hash_file('sha256', $source) === $sourceHash, 'source database changed');
+  baseline_contract_assert(in_array('000007', $rollbackResult['optionalFitnessSectionsNotRepresentedInSQLite'], true), 'optional Fitness warning missing');
 
   $restored = new PDO('sqlite:' . $rollback, null, null, [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
   $user = $restored->query('SELECT pass_hash, google_sub FROM users WHERE id=7')->fetch();
-  bl_roundtrip_assert(($user['pass_hash'] ?? '') === 'secret-hash', 'password hash was not preserved');
-  bl_roundtrip_assert(($user['google_sub'] ?? '') === 'google-secret', 'provider subject was not preserved');
-  bl_roundtrip_assert((int)$restored->query('SELECT COUNT(*) FROM favourites WHERE user_id=7')->fetchColumn() === 2, 'favourites rollback failed');
+  baseline_contract_assert(($user['pass_hash'] ?? '') === 'secret-hash', 'password hash was not preserved');
+  baseline_contract_assert(($user['google_sub'] ?? '') === 'google-secret', 'provider subject was not preserved');
+  baseline_contract_assert((int)$restored->query('SELECT COUNT(*) FROM favourites WHERE user_id=7')->fetchColumn() === 2, 'favourites rollback failed');
   $restoredGame = json_decode((string)$restored->query("SELECT profile_json FROM games_profiles WHERE user_id=7 AND app='pairs'")->fetchColumn(), true);
-  bl_roundtrip_assert(($restoredGame['level'] ?? 0) === 9, 'game rollback failed');
+  baseline_contract_assert(($restoredGame['level'] ?? 0) === 9, 'game rollback failed');
   $restoredBadmintonFocused = json_decode((string)$restored->query("SELECT profile_json FROM games_profiles WHERE user_id=7 AND app='badmintonfocused'")->fetchColumn(), true);
-  bl_roundtrip_assert(($restoredBadmintonFocused['score'] ?? 0) === 12, 'Badminton Focused rollback mapping failed');
+  baseline_contract_assert(($restoredBadmintonFocused['score'] ?? 0) === 12, 'Badminton Focused rollback mapping failed');
   $session = $restored->query('SELECT status FROM plan_sessions WHERE user_id=7 AND session_index=1')->fetchColumn();
-  bl_roundtrip_assert($session === 'done', 'Fitness session rollback failed');
+  baseline_contract_assert($session === 'done', 'Fitness session rollback failed');
   $restoredBadminton = json_decode((string)$restored->query("SELECT state_json FROM badminton_state_store WHERE state_key='global'")->fetchColumn(), true);
-  bl_roundtrip_assert(($restoredBadminton['version'] ?? 0) === 5, 'Badminton rollback failed');
+  baseline_contract_assert(($restoredBadminton['version'] ?? 0) === 5, 'Badminton rollback failed');
 
   $restoredSkincare = $restored->query('SELECT visibility,routine_json,logs_json FROM skincare_routines WHERE user_id=7')->fetch();
-  bl_roundtrip_assert(($restoredSkincare['visibility'] ?? '') === 'public', 'Skincare visibility rollback failed');
+  baseline_contract_assert(($restoredSkincare['visibility'] ?? '') === 'public', 'Skincare visibility rollback failed');
   $restoredRoutine = json_decode((string)($restoredSkincare['routine_json'] ?? '[]'), true, 48, JSON_THROW_ON_ERROR);
   $restoredLogs = json_decode((string)($restoredSkincare['logs_json'] ?? '[]'), true, 48, JSON_THROW_ON_ERROR);
-  bl_roundtrip_assert(($restoredRoutine[0]['id'] ?? '') === 'current-routine', 'Skincare routine rollback failed');
-  bl_roundtrip_assert(($restoredLogs[0]['id'] ?? '') === 'current-log', 'Skincare logs rollback failed');
+  baseline_contract_assert(($restoredRoutine[0]['id'] ?? '') === 'current-routine', 'Skincare routine rollback failed');
+  baseline_contract_assert(($restoredLogs[0]['id'] ?? '') === 'current-log', 'Skincare logs rollback failed');
 
   $restoredSkincareGroups = $restored->query('SELECT groups_json,assignments_json FROM skincare_routine_groups WHERE user_id=7')->fetch();
   $restoredGroups = json_decode((string)($restoredSkincareGroups['groups_json'] ?? '[]'), true, 48, JSON_THROW_ON_ERROR);
   $restoredAssignments = json_decode((string)($restoredSkincareGroups['assignments_json'] ?? '[]'), true, 48, JSON_THROW_ON_ERROR);
-  bl_roundtrip_assert(($restoredGroups[0]['id'] ?? '') === 'current-group', 'Skincare groups rollback failed');
-  bl_roundtrip_assert(($restoredAssignments['monday'] ?? '') === 'current-group', 'Skincare assignments rollback failed');
+  baseline_contract_assert(($restoredGroups[0]['id'] ?? '') === 'current-group', 'Skincare groups rollback failed');
+  baseline_contract_assert(($restoredAssignments['monday'] ?? '') === 'current-group', 'Skincare assignments rollback failed');
 
-  bl_roundtrip_assert($restored->query('PRAGMA integrity_check')->fetchColumn() === 'ok', 'rollback integrity failed');
-  bl_roundtrip_assert($restored->query('PRAGMA foreign_key_check')->fetchAll() === [], 'rollback foreign keys failed');
+  baseline_contract_assert($restored->query('PRAGMA integrity_check')->fetchColumn() === 'ok', 'rollback integrity failed');
+  baseline_contract_assert($restored->query('PRAGMA foreign_key_check')->fetchAll() === [], 'rollback foreign keys failed');
   $restored = null;
 
   echo "Saved Data cutover and rollback round-trip contract passed\n";

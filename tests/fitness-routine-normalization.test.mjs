@@ -1,3 +1,4 @@
+import { requirePhp } from './support/php-prerequisite.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -17,6 +18,7 @@ test('both Fitness endpoints use the same routine schedule and text helpers', ()
 });
 
 test('Fitness schedule keeps bounds, legacy defaults and only approved fields', t => {
+  if (!requirePhp(t)) return;
   const result = spawnSync('php', ['-r', `
     function bl_str_len($text) { return strlen($text); }
     require $argv[1];
@@ -26,7 +28,6 @@ test('Fitness schedule keeps bounds, legacy defaults and only approved fields', 
       ['mode'=>'monthly','timesPerWeekMin'=>0,'timesPerWeekMax'=>8,'timesPerMonth'=>0]];
     echo json_encode(array_map('bl_fitness_routine_frequency', $samples));
   `, fileURLToPath(new URL('routine_normalization.php', api))], {encoding:'utf8'});
-  if (result.error?.code === 'ENOENT') return t.skip('Requires PHP CLI');
   assert.equal(result.status, 0, result.stderr);
   const schedule = (mode,days,min,max,month) => ({
     mode,days,timesPerWeek:min,timesPerWeekMin:min,timesPerWeekMax:max,timesPerMonth:month

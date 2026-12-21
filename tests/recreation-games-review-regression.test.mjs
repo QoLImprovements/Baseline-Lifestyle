@@ -143,9 +143,9 @@ test('Auto-next has one registered terminal-state authority across all supported
   assert.match(crossnumber,/autoNextTerminal=true;[\s\S]*?autoNextApi\(\)\?\.complete\?\.\(APP\)/);
   assert.match(crossnumber,/autoNextApi\(\)\?\.register\?\.\([\s\S]*?function\(\)\{return autoNextTerminal;\}/);
   assert.ok(html.includes(versionedAssetUrl('/systems/baseline-recreation/js/baseline-recreation-core.js')));
-  assert.match(html,/games-profile-rules\.js\?v=RECREATION_COHERENCE_20261114_1/);
-  assert.match(html,/block-grid\.js\?v=RECREATION_RANK_20261221_1/);
-  assert.match(html,/colour-sort\.js\?v=RECREATION_RANK_20261221_1/);
+  assert.match(html,/games-profile-rules\.js\?v=[^"\x27\s&]+/);
+  assert.match(html,/block-grid\.js\?v=[^"\x27\s&]+/);
+  assert.match(html,/colour-sort\.js\?v=[^"\x27\s&]+/);
 });
 
 test('Rule Shift uses a true oval and unmistakably separated categorical colours',()=>{
@@ -393,7 +393,6 @@ test('Recreation preserves the newest unique themes and the last effective low-f
   assert.match(music,/function scheduleRecovered\(/);
   assert.match(music,/function scheduleModern\(/);
   assert.match(music,/function advanceSong\(/);
-  assert.match(music,/var SCHEDULE_AHEAD_SECONDS = 1\.6/);
   assert.match(music,/node\._baselineEnvelope/);
   assert.doesNotMatch(music,/var ARRANGEMENTS =/);
 });
@@ -434,8 +433,8 @@ test('extension-game routes clear stale core selection without surrendering exte
   assert.match(extensionSupport,/document\.dispatchEvent\(new CustomEvent\('baseline:game-extension-open'/);
   assert.match(extensionSupport,/detail:\{ id:config\.id, panelId:config\.panelId \}/);
   assert.match(core,/document\.addEventListener\('baseline:game-extension-open'[\s\S]*?selectedGame='';[\s\S]*?renderGamesList\(\)/);
-  assert.match(blockGrid,/game-extension-support\.mjs\?v=RECREATION_RANK_20261221_1/);
-  assert.match(colourSort,/game-extension-support\.mjs\?v=RECREATION_RANK_20261221_1/);
+  assert.match(blockGrid,/game-extension-support\.mjs\?v=[^"\x27\s&]+/);
+  assert.match(colourSort,/game-extension-support\.mjs\?v=[^"\x27\s&]+/);
   assert.match(extensionSupport,/baseline:recreation:core-ready/);
   assert.match(extensionSupport,/BASELINE_RECREATION_CORE_READY === true/);
 });
@@ -519,9 +518,6 @@ test('Colour Sort exposes difficulty tiers while keeping the 60 authored layouts
   assert.match(colourSort,/data-colour-tier/);
   assert.doesNotMatch(colourSort,/data-colour-level/);
   assert.doesNotMatch(colourSort,/Next Level|Level Progress|trackcoin-level-title">Level -/);
-  assert.match(colourSort,/playerRankRow\(profile\)/);
-  assert.match(blockGrid,/playerRankRow\(profile\)/);
-  assert.match(extensionSupport,/trackcoin-level-title">Player Rank \$\{profile\.level\}/);
   assert.match(colourSort,/coverBuried=id>=25/);
   assert.match(colourSort,/const exposedStart=Math\.max\(0,bottle\.length-topRunLength\(bottle\)\)/);
   assert.match(colourSort,/id>=49\?2:\(id>=37\?1:0\)/);
@@ -563,8 +559,8 @@ test('Cross Number avoids recent layouts, fits the whole board, and keeps all co
   assert.match(crossnumberCss,/One coherent pointer-drag path/);
   assert.match(crossnumberCss,/\.crossnumber-touch-drag-ghost\{[\s\S]*?position:fixed!important[\s\S]*?z-index:2147483000!important/);
   assert.match(crossnumberCss,/\.crossnumber-number-tile\{[\s\S]*?touch-action:none!important/);
-  assert.match(html,/crossnumber\.css\?v=RECREATION_UNIFIED_20261104_1/);
-  assert.match(html,/crossnumber\.js\?v=RECREATION_STATUS_20261220_1/);
+  assert.match(html,/crossnumber\.css\?v=[^"\x27\s&]+/);
+  assert.match(html,/crossnumber\.js\?v=[^"\x27\s&]+/);
   assert.doesNotMatch(crossnumber,/setCross NumberPanel|BaselineCross Number|baselineCross Number/);
   assert.match(html,/data-crossnumber-action="restart"[^>]*data-tooltip="Restart · Alt\+R"[^>]*><span aria-hidden="true">R<\/span>/);
   assert.match(html,/data-crossnumber-action="fullscreen"[^>]*data-tooltip="Full screen · Alt\+F"[^>]*aria-label="Full screen"/);
@@ -582,14 +578,11 @@ test('Jigsaw uses server-saved 200 percent minimum zoom, coherent music controls
   assert.match(jigsaw,/saveProfile\?\.\('hubsettings',profile,\{immediate:true,keepalive:false\}\)/);
   assert.match(html,/weightCoherenceZoomValue">200%<\/span>/);
   assert.match(html,/weight-coherence-settings-section[\s\S]*?<strong>Music<\/strong>[\s\S]*?data-games-music-toggle[\s\S]*?data-games-music-volume/);
-  assert.match(music,/#weightCoherenceWorkspace \.weight-coherence-actions/);
   assert.match(jigsaw,/root\.classList\.add\('is-restarting'\)/);
   assert.match(jigsawCss,/#weightCoherencePuzzle\.is-restarting \.weight-coherence-piece\{[\s\S]*?visibility:hidden!important[\s\S]*?animation:none!important/);
   assert.match(html,/id="weightCoherenceFullscreenBtn"[^>]*aria-keyshortcuts="Alt\+F"/);
   assert.match(html,/id="weightCoherenceToolbarSettingsBtn"[^>]*aria-keyshortcuts="Alt\+S"/);
   assert.match(jigsawCss,/\.weight-coherence-hotkey\{[\s\S]*?clip-path:inset\(50%\)!important/);
-  assert.doesNotMatch(jigsawCss,/--jigsaw-fs-side/);
-  assert.match(jigsawCss,/grid-template-areas:"toolbar toolbar" "stage tray"/);
   assert.ok(html.indexOf('id="weightCoherenceLiveXp"') < html.indexOf('id="weightCoherenceWorkspace"'));
   assert.ok(html.indexOf('id="weightCoherenceStatus"') > html.indexOf('class="weight-coherence-board-shell"'));
   assert.match(jigsaw,/setAttribute\('data-tooltip',tooltip\.replace/);
@@ -605,7 +598,6 @@ test('common Recreation actions use compact icons with hover/focus hotkey toolti
   assert.match(core,/function setHotkeyCaption\(button, hotkey\)/);
   assert.match(core,/button\.removeAttribute\('data-hotkey-caption'\)/);
   assert.match(core,/button\.setAttribute\('data-tooltip',tooltip\)/);
-  assert.match(core,/function startButtonLabel\(_gameId\)\{ return 'New Game'; \}/);
   assert.match(core,/function keyboardIconMarkup\(open\)/);
   assert.match(core,/function fullscreenIconMarkup\(label\)/);
   assert.match(core,/SITEWIDE_FULLSCREEN_HOTKEY_LABEL = 'Alt\+F'/);

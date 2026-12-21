@@ -1,5 +1,7 @@
 # Baseline Lifestyle — Current Architecture and Hostinger Status
 
+> Historical evidence and procedures for the recorded revision/date. Not current authority or an instruction to repeat a completed migration. For current rules see AGENTS.md and the developer handbook. Verify the live environment and obtain separate approval before any private-data operation.
+
 Status date: 2026-09-20
 
 This document is the current repository authority. Earlier dated audit, checkpoint and cutover documents are retained as historical evidence and must not be read as descriptions of the current runtime.

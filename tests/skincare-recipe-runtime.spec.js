@@ -1,3 +1,4 @@
+const { blockExternalScripts } = require('./support/browser-fixtures.cjs');
 const { test, expect } = require('@playwright/test');
 
 
@@ -40,11 +41,7 @@ test('Skincare first-paint lock releases on tab interaction before full page loa
 });
 
 test('Skincare Details clean route paints Details before external JavaScript runs', async ({ page }) => {
-  await page.route('**/*', route => {
-    const pathname = new URL(route.request().url()).pathname;
-    if (/\.js$/i.test(pathname)) return route.abort();
-    return route.continue();
-  });
+  await blockExternalScripts(page);
 
   await page.goto('/baseline-natural-skincare/recipes/microcurrent-glide-gel?view=details', { waitUntil:'load' });
 
@@ -77,11 +74,7 @@ test('Skincare Details tab retains authored detail content after the presentatio
 });
 
 test('Oil Cleanser is authored as one two-slider formula before external JavaScript runs', async ({ page }) => {
-  await page.route('**/*', route => {
-    const pathname = new URL(route.request().url()).pathname;
-    if (/\.js$/i.test(pathname)) return route.abort();
-    return route.continue();
-  });
+  await blockExternalScripts(page);
 
   await page.goto('/baseline-natural-skincare/recipes/anhydrous-oil-cleanser', { waitUntil:'load' });
 
@@ -99,11 +92,7 @@ test('Oil Cleanser is authored as one two-slider formula before external JavaScr
 });
 
 test('Oil Cleanser Details has one coherent formula description without duplicate variant controls', async ({ page }) => {
-  await page.route('**/*', route => {
-    const pathname = new URL(route.request().url()).pathname;
-    if (/\.js$/i.test(pathname)) return route.abort();
-    return route.continue();
-  });
+  await blockExternalScripts(page);
 
   await page.goto('/baseline-natural-skincare/recipes/anhydrous-oil-cleanser?view=details', { waitUntil:'load' });
 
@@ -226,11 +215,7 @@ test('Comfort Barrier Balm direct route is complete before external JavaScript r
   const requested = [];
   page.on('request', request => requested.push(new URL(request.url()).pathname));
 
-  await page.route('**/*', route => {
-    const pathname = new URL(route.request().url()).pathname;
-    if (/\.js$/i.test(pathname)) return route.abort();
-    return route.continue();
-  });
+  await blockExternalScripts(page);
 
   await page.goto('/baseline-natural-skincare/recipes/comfort-barrier-balm', { waitUntil:'load' });
 

@@ -1,11 +1,8 @@
+const { blockExternalScripts } = require('./support/browser-fixtures.cjs');
 const { test, expect } = require('@playwright/test');
 
 test('primary header controls are visible before external JavaScript runs', async ({ page }) => {
-  await page.route('**/*', route => {
-    const pathname = new URL(route.request().url()).pathname;
-    if (/\.js$/i.test(pathname)) return route.abort();
-    return route.continue();
-  });
+  await blockExternalScripts(page);
 
   for (const pathname of [
     '/baseline-food-approach/system',
@@ -20,8 +17,8 @@ test('primary header controls are visible before external JavaScript runs', asyn
     expect(response.status()).toBeLessThan(400);
     await expect(page.locator('#blProtectedKey')).toBeVisible();
     await expect(page.locator('#bl-beats-toggle')).toBeVisible();
-    if(pathname === '/baseline-fitness/system') await expect(page.locator('#bl-voice-toggle')).toBeVisible();
-    else await expect(page.locator('#bl-voice-toggle')).toHaveCount(0);
+    // Voice is a Fitness workout feature, not an exposed sitewide header control.
+    await expect(page.locator('#bl-voice-toggle')).toBeHidden();
     await expect(page.locator('#bl-auth-toggle')).toBeVisible();
     await expect(page.locator('#bl-auth-toggle .bl-btn-label')).toHaveText('Account');
   }

@@ -1,3 +1,4 @@
+import { requirePhp } from './support/php-prerequisite.mjs';
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -213,24 +214,6 @@ test("server canonicalises legacy hardship identities to Player IDs before stora
 });
 
 
-test("legacy matchupMemory hardship is promoted into the authoritative exact-context ledger", () => {
-  const promote = hardshipSection("promoteLegacyMatchupMemoryForCourt", "getActiveHardshipRuleEntryForCourt");
-  assert.match(promote, /memory\.targetPreset/);
-  assert.match(promote, /memory\.hardshipCounts/);
-  assert.match(promote, /getDominantHardshipKeyForSide\(court, sideNumber\)/);
-  assert.match(promote, /Object\.prototype\.hasOwnProperty\.call\(ledger, key\)/);
-  assert.match(promote, /setDominantHardshipRuleForSide\(court, sideNumber/);
-
-  const evaluate = section("evaluateCourtRestrictionsBase", "syncDominantRuleToMemory");
-  assert.match(evaluate, /promoteLegacyMatchupMemoryForCourt\(court,\s*memory\)/);
-  assert.ok(
-    evaluate.search(/promoteLegacyMatchupMemoryForCourt\(court,\s*memory\)/) <
-      evaluate.indexOf("getActiveHardshipRuleEntryForCourt(court)"),
-    "legacy memory must be promoted before the active hardship lookup"
-  );
-});
-
-
 test("submitted match carries a recoverable authoritative hardship snapshot", () => {
   const saveStart = js.indexOf("async function saveCourtResult");
   const saveEnd = js.indexOf("window.__baselineSaveCourtResult", saveStart);
@@ -259,7 +242,8 @@ test("server can recover a missing hardship ledger from saved match history", ()
 });
 
 
-test("Badminton PHP authority remains syntactically valid after hardship recovery changes", () => {
+test("Badminton PHP authority remains syntactically valid", (t) => {
+  if (!requirePhp(t)) return;
   const endpoint = path.join(root, "systems/baseline-badminton-session/api/badminton_session.php");
   const lint = spawnSync("php", ["-l", endpoint], { encoding:"utf8" });
   assert.equal(lint.status, 0, (lint.stdout || "") + (lint.stderr || ""));

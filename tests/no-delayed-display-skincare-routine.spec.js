@@ -1,11 +1,8 @@
+const { blockExternalScripts } = require('./support/browser-fixtures.cjs');
 const { test, expect } = require('@playwright/test');
 
 test('Skincare My Routine shell is visible before external JavaScript runs', async ({ page }) => {
-  await page.route('**/*', route => {
-    const pathname = new URL(route.request().url()).pathname;
-    if (/\.js$/i.test(pathname)) return route.abort();
-    return route.continue();
-  });
+  await blockExternalScripts(page);
 
   let response = await page.goto('/baseline-natural-skincare/my-routine/plan', { waitUntil:'load' });
   expect(response).not.toBeNull();
@@ -20,7 +17,10 @@ test('Skincare My Routine shell is visible before external JavaScript runs', asy
   await expect(page.locator('#createRoutineGroup')).toBeVisible();
   await expect(page.locator('#routineActionSearch')).toBeVisible();
   await expect(page.locator('#addRoutineAction')).toBeVisible();
-  await expect(page.locator('#routineItems')).toBeVisible();
+  // Empty data-dependent regions have no box until populated. Verify the
+  // static shell and its mount points here; routine-system-browser.spec.js
+  // verifies the rendered account-backed routine and calendar.
+  await expect(page.locator('[data-routine-panel="plan"] #routineItems')).toBeAttached();
 
   response = await page.goto('/baseline-natural-skincare/my-routine/log', { waitUntil:'load' });
   expect(response).not.toBeNull();
@@ -28,11 +28,11 @@ test('Skincare My Routine shell is visible before external JavaScript runs', asy
 
   await expect(page.locator('[data-routine-panel="log"]')).toBeVisible();
   await expect(page.locator('#routineLogDate')).toBeVisible();
-  await expect(page.locator('#routineLogProgress')).toBeVisible();
-  await expect(page.locator('#routineLogItems')).toBeVisible();
+  await expect(page.locator('[data-routine-panel="log"] #routineLogProgress')).toBeAttached();
+  await expect(page.locator('[data-routine-panel="log"] #routineLogItems')).toBeAttached();
   await expect(page.locator('.routine-calendar-card')).toBeVisible();
   await expect(page.locator('[data-skincare-calendar-view="week"]')).toBeVisible();
   await expect(page.locator('[data-skincare-calendar-view="month"]')).toBeVisible();
   await expect(page.locator('#routineCalendarWeekdays span')).toHaveCount(7);
-  await expect(page.locator('#routineCalendarGrid')).toBeVisible();
+  await expect(page.locator('[data-routine-panel="log"] #routineCalendarGrid')).toBeAttached();
 });

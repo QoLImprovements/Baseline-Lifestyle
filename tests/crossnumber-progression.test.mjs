@@ -91,7 +91,7 @@ test('Cross Number inherits the Recreation palette rather than defining a compet
     assert.ok(css.includes('var('+token+')'),token);
   });
   ['#fff7d2','#eadb9b','#fbf3d0','#f5f2e8'].forEach(retired=>assert.doesNotMatch(css,new RegExp(retired,'i')));
-  assert.match(html,/crossnumber\.css\?v=RECREATION_UNIFIED_20261104_1/);
+  assert.match(html,/crossnumber\.css\?v=[^"\x27\s&]+/);
 });
 
 test('Cross Number follows the Recreation single-panel navigation contract',()=>{

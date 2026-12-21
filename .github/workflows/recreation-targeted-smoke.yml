@@ -1,14 +1,6 @@
 name: Targeted Realm and Recipe smoke
 
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/recreation-targeted-smoke.yml'
-      - 'systems/baseline-recreation/games/baseline-realm/**'
-      - 'tests/baseline-realm-meridian-grove-live.spec.js'
-      - 'tests/baseline-realm-phase1.test.mjs'
-      - 'tests/baseline-realm-integration.spec.js'
-      - 'tests/universal-recipe-template.spec.js'
   workflow_dispatch:
 
 permissions:

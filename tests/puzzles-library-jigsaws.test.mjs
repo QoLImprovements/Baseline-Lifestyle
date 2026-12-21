@@ -57,7 +57,7 @@ test('Jigsaws are grouped into Animals and Symbolic collections with ten artwork
 
   assert.match(registry, /id:'black-panther'/);
   assert.match(registry, /title:'Black Panther'/);
-  assert.match(registry, /black-panther\.webp\?v=BLACK_PANTHER_JIGSAW_20261018_1/);
+  assert.match(registry, /black-panther\.webp\?v=[^"\x27\s&]+/);
   assert.match(registry, /id:'bear'/);
   assert.match(registry, /title:'Bear'/);
   assert.match(registry, /id:'fox'/);
@@ -65,10 +65,10 @@ test('Jigsaws are grouped into Animals and Symbolic collections with ten artwork
   assert.match(registry, /id:'zebras'/);
   assert.match(registry, /title:'Zebras'/);
   assert.match(registry, /app:'zebrajigsaw'/);
-  assert.match(registry, /zebras\.webp\?v=ZEBRAS_JIGSAW_20261120_1/);
-  assert.match(registry, /bear\.webp\?v=BEAR_JIGSAW_20261018_1/);
+  assert.match(registry, /zebras\.webp\?v=[^"\x27\s&]+/);
+  assert.match(registry, /bear\.webp\?v=[^"\x27\s&]+/);
 
-  assert.match(registry, /the-unheard-signal\.png\?v=THE_UNHEARD_SIGNAL_FULL_20261017_1/);
+  assert.match(registry, /the-unheard-signal\.png\?v=[^"\x27\s&]+/);
   assert.doesNotMatch(registry, /meta:'9 jigsaws · completion XP'|meta:'Many generated layouts'/);
 
   const moonArt = fs.readFileSync('systems/baseline-recreation/puzzles/the-moon-bears-witness/art/the-moon-bears-witness.png');
@@ -170,6 +170,6 @@ test('symbolic and animal jigsaws have dedicated server save profiles', () => {
 });
 
 test('Jigsaws type uses a neutral jigsaw icon rather than choosing one puzzle artwork', () => {
-  assert.match(registry, /preview:'\/systems\/baseline-recreation\/puzzles\/shared\/art\/jigsaws\.svg\?v=RECREATION_PUZZLE_ART_20261022_2'/);
+  assert.match(registry, /preview:'\/systems\/baseline-recreation\/puzzles\/shared\/art\/jigsaws\.svg\?v=[^"\x27\s&]+'/);
   assert.doesNotMatch(registry, /id:'jigsaws'[\s\S]{0,300}preview:'\/systems\/baseline-recreation\/puzzles\/the-weight-of-coherence\/art\//);
 });

@@ -11,7 +11,7 @@ test('index has six accessible framed destinations with distinct pictograms', ()
  assert.equal((html.match(/class="system-pictogram system-pictogram--mirror"/g)||[]).length,6);
  assert.doesNotMatch(html,/class="system-separator"/);
  assert.match(html,/class="bl-protected-label"/);
- assert.match(css,/HOME-FRAMED-WAYFINDING-20261202/);
+
  assert.match(css,/#58585e 50%/);
  for(const gradient of ['--food-card-bg','--massage-card-bg','--skin-card-bg','--fitness-card-bg','--badminton-card-bg','--recreation-card-bg']) assert.ok(css.includes(gradient));
 });
@@ -56,8 +56,8 @@ test('homepage icons use six distinct, recognisable SVGs and explicit high-contr
  assert.match(css, /--home-pictogram-ink:#ffffff;/);
  assert.match(css, /border-color:var\(--home-pictogram-ink\)/);
  assert.match(css, /stroke:var\(--home-pictogram-ink\)/);
- assert.match(css, /HOME-PICTOGRAMS-20261202-2/);
- assert.match(html, /baseline-home\.css\?v=HOME_MIRRORED_CARDS_20261215_1/);
+
+ assert.match(html, /baseline-home\.css\?v=[^"\x27\s&]+/);
 });
 
 test('all six home cards mirror their existing artwork around centred copy', () => {

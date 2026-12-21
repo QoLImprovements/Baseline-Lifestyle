@@ -1,5 +1,7 @@
 # Hostinger external SQLite procedure — interim migration safeguard only
 
+> Historical evidence and procedures for the recorded revision/date. Not current authority or an instruction to repeat a completed migration. For current rules see AGENTS.md and the developer handbook. Verify the live environment and obtain separate approval before any private-data operation.
+
 ## Correction
 
 The earlier version of this document described an external SQLite file as the final Saved Data authority. That contradicted the agreed resource-based save-file structure and is withdrawn.

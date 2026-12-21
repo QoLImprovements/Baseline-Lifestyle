@@ -85,6 +85,6 @@ test('desktop board and number bank scroll separately while common controls rema
   assert.match(css,/#crossnumberGamePanel \.crossnumber-bank\{[\s\S]*?overflow-x:hidden;\s*overflow-y:auto;/);
   assert.match(css,/#crossnumberGamePanel:fullscreen \.crossnumber-board-scroll\{\s*overflow:auto!important;/);
   assert.match(css,/#crossnumberGamePanel \.crossnumber-board\{\s*max-height:none!important;/);
-  assert.match(html,/crossnumber\.css\?v=RECREATION_UNIFIED_20261104_1/);
-  assert.match(html,/crossnumber\.js\?v=RECREATION_STATUS_20261220_1/);
+  assert.match(html,/crossnumber\.css\?v=[^"\x27\s&]+/);
+  assert.match(html,/crossnumber\.js\?v=[^"\x27\s&]+/);
 });

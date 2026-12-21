@@ -1,6 +1,6 @@
 # Developer handbook — Baseline Lifestyle
 
-This handbook owns technical source maps and development procedures, not independent repository-wide policy or live deployment status. Follow the [documentation authority hierarchy in AGENTS.md](../AGENTS.md#documentation-authority) before changing code. Dated measurements and revision-specific decisions below are historical evidence; recheck them against current main before relying on them.
+This handbook owns technical source maps and development procedures, not independent repository-wide policy or live deployment status. Follow the [documentation authority hierarchy in AGENTS.md](../AGENTS.md#documentation-authority) before changing code. Consult dated audit records for measurements and previous repair evidence; recheck them against current main before relying on them.
 
 ## 1. Architecture and ownership
 
@@ -42,7 +42,7 @@ System folders below are relative to `systems/`; each has a primary document wit
 | `/baseline-recreation/games/baseline-realm` | `games/baseline-realm/` inside Recreation. Shared entry/model/scene-router/state/inventory/input/audio/asset/save services beneath `shared/js/`; Basecamp, Workshop, Ninja Training, Exploration, Calorie Escape and Tactical Operations are local scene families. Use the existing scene/module boundary, not a competing runtime. |
 | `/baseline-psychology/*` | `baseline-psychology/`; protected PHP entry verifies an active session before serving the HTML, FACS data/engine/renderer and page runtime. |
 
-Each system's local `rules/` (or Recreation activity's `rules/`) is its detailed contract. Some historical files describe old structures; compare to current code and public requirements rather than blindly restoring an obsolete file.
+Each system's local `rules/` (or Recreation activity's `rules/`) is its detailed contract. If local rules conflict with repository-wide architecture, resolve the conflict in the designated owner before editing.
 
 ### Recipes and ingredients
 
@@ -58,7 +58,7 @@ Read `rules/recreation-system-rules.md` and the game-specific rules. Central con
 
 - `/` is Home. The legacy Home URLs redirect to root. Every primary section has a clean route; page changes inside a system use the shared router; exact detail and subview routes must reload correctly. Where a route changes, review the root Apache rules, shared JS mapping, local system rules and static test fixture together.
 - HTML/PHP and account APIs are no-store; private data is never cached as public assets. Production CSS/JS have a one-hour browser cache and must revalidate after expiry. Versioned static assets are independent of server-side saving.
-- Register root-relative CSS and JavaScript references shared by multiple primary documents in `tools/shared-asset-versions.mjs`. The primary documents are Home and the seven system pages. The 21 December check found 20 such shared assets, including API, store and authentication scripts on all eight pages and four Routine assets on Personal Care and Fitness. The registry also covers selected single-system assets. Use `npm run assets:sync` after edits and commit the source and all changed references together. The generated cache keys come from the actual asset bytes. Preserve the existing head order and parser timing. The structure test checks shared consumers and detects new multi-page assets missing from the registry.
+- Register root-relative CSS and JavaScript references shared by multiple primary documents in `tools/shared-asset-versions.mjs`. The primary documents are Home and the seven system pages. The registry also covers selected single-system assets. Use `npm run assets:sync` after edits and commit the source and all changed references together. The generated cache keys come from the actual asset bytes. Preserve the existing head order and parser timing. The structure test checks shared consumers and detects new multi-page assets missing from the registry.
 - Dynamic imports, constructed URLs and files referenced by only one primary document are outside that multi-page test. Review loader-specific version contracts before migrating those paths. Never change API request URLs to apply static asset versioning.
 - Keep initial payloads small. The Diet Log catalogue's generated records and runtime bundles are distinct from hand-authored logic. Do not load all data for unrelated tabs; do not delete generated records to reduce the file count. It is now loaded once upon entering Diet Log; a failed catalogue refuses to become a complete input authority.
 - Baseline Realm is optional until selected. Continue isolating scene assets; do not eagerly download all scene art for simple games. Profile requests and authenticated saving must remain properly isolated.
@@ -83,8 +83,8 @@ The browser is a working copy, not authenticated truth. No localStorage/sessionS
 
 1. Clone repository and branch from fresh main; read local rules. Inspect existing tests and baseline before changing code.
 2. Use `npm ci` (Node 24). Run `node tests/support/production-static-server.cjs` at loopback port 4173; it serves static content and named API stubs, not PHP or real auth. A test fixture can verify routing, layout and client behaviour, but is not a production server.
-3. Run `npm run test:stability-contracts` for asset versions, fixture routes/access and lazy Diet Log. Run `npm run test:unit-all` for all discovered unit tests and `npm run audit:authority:strict`. Where old source-string tests fail, investigate the real intended requirement, reproduce and replace a stale expectation with a behaviour test; don't suppress it.
-4. Run affected scripts from `package.json` (games, Realm, Fitness, Badminton, etc.). For real backend contracts use PHP CLI, PDO SQLite and isolated temporary fixtures: `npm run test:saved-data-php`. Use Playwright Chromium for focused and cross-system browser verification. Record unavailable tools separately from test failures.
+3. Run `npm run assets:check`, `npm test` (all Node tests, including nested Ninja Training), and `npm run audit:authority:strict`. The targeted `test:stability-contracts` script is useful before a full run but repeats Node cases already in the complete suite. Where old source-string tests fail, investigate the real intended requirement, reproduce and replace a stale expectation with a behaviour test; don't suppress it.
+4. Run affected scripts from `package.json` (games, Realm, Fitness, Badminton, etc.). For real backend contracts use PHP CLI, PDO SQLite and isolated temporary fixtures: `npm run test:saved-data-php`. Run `npm run test:games-php-e2e` for authenticated synthetic game saves and server restart. Use `npm run test:browser` for local Playwright specs; it does not select live production specs. Use individual filenames or named scripts for focused checks. Production browser checks run separately in the release workflow. CI requires PHP; local Node tests that need PHP explicitly skip when it is absent. Record unavailable tools separately from test failures.
 5. Test desktop/tablet/mobile, clean-route refresh with external runtime paused, Back/Forward, account state, error handling, and shared component coherence. Recreation: test fullscreen enter/exit, game selection, control input, progression and save/readback. Food: test Home/System/Recipes do not request Diet Log bundles, Diet Log activation and errors, date/feature first paint and history, overlapping save acknowledgements, account changes, recipe methods/refresh. All routed system sections must be opaque and stationary on initial paint; sample computed styles, not visibility alone.
 6. Inspect `git diff --check`, branch diff and CI. A proposed change needs actual tests and an appropriate PR; don't merge if important failures are unexplained. Existing production workflows run after changes to main, but a successful Git merge alone is not deployment evidence.
 7. Hostinger production deploys public code from the repository's main branch per historical release evidence. Verify this remains true in the hosting account; note the actual deployed revision, route status, exact assets and browser checks. Verify account save/readback only with an authorised test account and keep saves private.
@@ -95,10 +95,6 @@ Historical supporting references: [Saved Data architecture review](../sitewide/d
 ## 6. Handover when using another account or developer
 
 Connect the GitHub repository to the new tool/account with the least necessary permissions. The repository, root instructions, handbook, system rules and audit are the source of project context. Do not share login credentials or copy private data between AI accounts. A separate hosting login is needed only for authorised production operations.
-
-Suggested starting instruction (copy and paste):
-
-> Work on QoLImprovements/Baseline-Lifestyle from current main. Read README.md, AGENTS.md, docs/developer-handbook.md, the latest audit, and the affected system's rules before changing anything. Respect canonical source owners, existing coherent visual design, public routes, game mechanics and server-side account data. Work on a branch; update tests and documentation; report actual verification and any remaining risks. Do not create shadow runtime files or overwrite live account data. Do not claim a merge or deployment until it is verified.
 
 When handing off a change, record the branch/commit, what changed and why, tests passed/failed/unavailable, open risks, and next action. Keep the notes in the repository.
 
@@ -156,52 +152,35 @@ CSS grammar or resolve load order, media queries, shorthands, specificity,
 theme scope or state. Check the actual cascade and dynamic imports before
 editing. Strict mode does not fail on a candidate alone.
 
-At revision `75bf3d4` the old uncapped scan of 60 stylesheets found 678
-groups. It split selectors at commas inside functions such as `:is()`.
-Keeping each selector intact yields 318 groups on that same revision.
-The first Fitness and Recreation consolidation leaves 305. Of those,
-257 have at least two matching files linked by the same main document,
-37 appear only in separate documents and 11 need dynamic loading review.
-These counts cannot identify the earlier 655 groups one for one.
-The 13 removed groups were explicit Fitness background colours already
-set by a later background shorthand. Preserve the backdrop filter setting
-on Recreation tier buttons, solution boxes and clue bars.
 Run `node --test tests/authority-css-report.test.mjs` to verify coverage.
 
 ### Fitness routine schedules
 
 The public viewer and private routine endpoint both load
 `systems/baseline-fitness/api/routine_normalization.php`. Keep trimming and
-frequency bounds there. The two previous implementations matched exactly
-after function names were aligned at 343728c. Keep activity selection,
+frequency bounds there. Keep activity selection,
 visibility, public fields and revision checks separate. Deploy the helper
 with both endpoints. Run `node --test tests/fitness-routine-normalization.test.mjs`
 with PHP CLI installed and run the public routine tests. Use synthetic
 fixtures for persistence checks.
 
-### Batch 6 review after Charity Shop removal
+### Fitness enhanced voice setup
 
-[The 21 December scan](https://github.com/QoLImprovements/Baseline-Lifestyle/actions/runs/50737414118)
-covered 17,381 files. All 265 selector and property pairs match the
-[previous review](https://github.com/QoLImprovements/Baseline-Lifestyle/pull/596).
-The 40 missing pairs belonged to Charity Shop. No orphaned files matching
-the audit's naming pattern or dynamic style creation were reported.
-The Food catalogue loader is the sole dynamic script creator detected.
+Fitness voice workouts use OpenAI Realtime transcription over WebRTC with a
+short-lived session issued by `sitewide/api/realtime_transcription.php`; the
+permanent API key remains on the PHP server. Hosting needs HTTPS, the PHP cURL
+extension and an OpenAI API project with billing. Supply `OPENAI_API_KEY`
+through the approved private environment configuration, never client code,
+Git or a publicly downloadable file. Optional `BL_VOICE_SAFETY_SALT` creates
+a privacy-preserving per-user safety identifier. The endpoint requires a
+signed-in user and limits new sessions to 12 per five minutes per user.
 
-| Matches | Decision and checks before changing ownership |
-| --- | --- |
-| 37 on separate pages | Keep page-specific rules unless the same component is intentionally shared. |
-| 25 header and 36 layout | Keep breakpoint and recipe print rules distinct. Compare initial and settled positions at mobile and desktop widths. |
-| 11 routine imports | The Personal Care skin is imported. Preserve menu clipping and selected state until editor comparisons. |
-| 20 Psychology | Compare keyboard focus and selected face controls after entry. |
-| 40 theme variables | Preserve scope and disabled state. Compare resolved colours before moving variables. |
-| 84 game controls and 1 spacing | Preserve game and fullscreen overrides. Check clues, tiers, exit and restored state. |
-| 11 audio player | Keep the base player and the more specific compact card sizing until both short and narrow windows are compared. |
-
-43 of the 265 differ only after accounting for priority or spacing around
-the priority flag. Priority affects the cascade. None of these counts is
-a deletion target. Remaining review includes Personal Care route defaults,
-game helpers, plan/session revision handling and account isolation.
+For an explicitly authorised live voice check, start a voice workout from
+the Fitness Calisthenics Routine Plan and observe the connection/listening
+indicator. Listening means the WebRTC data channel is connected; reconnecting
+means the enhanced session is not yet connected. The local browser contract
+uses synthetic microphone, session and transcription responses instead of
+live credentials. Workout behaviour remains owned by the Fitness page rules.
 
 ### Weekly totals and calendars
 
@@ -219,11 +198,7 @@ The shared asset tool versions the Fitness Summary and Personal Care routine mod
 ### Recreation surface consolidation
 
 The hub stylesheet is managed by the shared asset tool. Keep its position
-before recreation-theme.css. At 01d5fc0, 15 unconditional blocks repeated
-properties set later by the same selectors with the same priority. Removing
-them preserved the final values in a static comparison of 2,163 high-priority
-selector/property pairs. This comparison does not prove layout on its own.
-Check selected tabs, controls, game cards and XP bars through the Recreation
+before recreation-theme.css. Check selected tabs, controls, game cards and XP bars through the Recreation
 browser and theme suites before release. Keep conditional and fullscreen rules
 separate from the general palette.
 
@@ -256,14 +231,6 @@ panel, preset row and narrow Save button belong in baseline-sitewide.css.
 Do not duplicate them in the Fitness voice settings or Badminton styles.
 Check short windows as well as narrow screens without starting playback.
 
-The Batch 6 scan moved from 254 candidates to 128 after the header (12),
-Psychology (19), Recreation (84) and Binaural (11) reviews. Outstanding
-groups from the previous classification are 37 separate-page matches,
-13 header, 36 layout, 41 theme and page backgrounds including Psychology,
-and one game spacing match. Check media, source order and specificity
-individually. These figures do not cover same-file repeats, runtime
-behaviour or authenticated access.
-
 ### Theme aliases and control spacing
 
 Keep the Recreation hub before recreation-theme.css and the non-Realm
@@ -277,7 +244,7 @@ The legacy top navigation has no authored system markup. Use the static
 Pages dropdown and keep the shared mobile actions visibility rule at
 900px. Compare both sides of that breakpoint when changing banner rules.
 
-### Shared pattern review, 21 December 2026
+### Shared pattern ownership
 
 The shared pattern stylesheet has a managed content key on all seven
 systems and the 50 Food ingredient documents. The shared sheet owns
@@ -286,20 +253,4 @@ use the shared page background and gradient alignment. Preserve the Food
 detail fallback because those standalone documents do not load the full
 system header and gradient stack.
 
-The strict scan found 98 cross-file selector/property candidates after
-this pass. Review the actual occurrence list on each new revision.
-The counter includes independent stylesheets, media queries and priority
-differences. The following decisions apply to the reviewed revision.
-
-| Matches | Retained behaviour |
-| --- | --- |
-| 27 theme variables | The shared theme supplies defaults. Badminton binds 13 html/body values to the lilac surfaces. Recreation maps 14 body values to the game palette. Keep the scopes and priority separate. |
-| 19 card properties | Keep print resets, decorative layers, heading hierarchy, narrow padding and section colours. The shared sheet and pattern are loaded with one system at a time. |
-| 16 tab properties | System themes supply the selected and hover states. The shared controls handle feedback. Preserve the separate print navigation rule. |
-| 10 input and select properties | Fitness and Badminton declare these on separate documents. Their borders, focus colours and sizing have different owners. |
-| 8 banner properties | Keep the mobile grid, spacer and action widths, the single-row desktop layout and recipe print suppression. |
-| 18 document properties | Preserve page fallback backgrounds, standalone Food rendering, system typography and recipe print overflow. Gradient alignment controls viewport sizing. |
-
-These decisions do not certify that every same-file rule is unique.
-The scanner does not exercise real accounts. Review plan and session
-revision handling, account isolation and dynamic asset URLs separately.
+The shared theme owns defaults; system palettes own scoped overrides. Preserve print resets, heading hierarchy, independent input focus colours and visibility conditions. Use the strict scanner as a review queue, not proof of actual cascade or runtime behaviour.

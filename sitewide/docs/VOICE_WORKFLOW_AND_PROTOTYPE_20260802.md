@@ -1,5 +1,7 @@
 # Fitness voice workflow: current production reality and replacement gate
 
+> Historical evidence and procedures for the recorded revision/date. Not current authority or an instruction to repeat a completed migration. For current rules see AGENTS.md and the developer handbook. Verify the live environment and obtain separate approval before any private-data operation.
+
 ## Scope and authority
 
 This document records the code that is actually loaded by Baseline Fitness on 2 August 2026. It does not describe an intended future flow as though it already exists.
@@ -13,7 +15,7 @@ The active components are:
 - `sitewide/api/realtime_transcription.php` — authenticated same-origin SDP negotiation with OpenAI Realtime;
 - `systems/baseline-fitness/js/baseline-fitness-app.js` — the authoritative in-browser workout step logic used by both voice and manual controls.
 
-SQLite remains authoritative for saved plans and completed session status. During an active workout, individual step results are stored through the existing guarded Fitness workout-progress store. The normal **Finish workout** action then calls `update_session.php` to mark the session complete.
+At the time of this record SQLite was the application resource authority; the later Saved Data cutover supersedes that authority (see the developer handbook). During an active workout, individual step results are stored through the existing guarded Fitness workout-progress store. The normal **Finish workout** action then calls `update_session.php` to mark the session complete.
 
 ## Recognition transport and server controls
 

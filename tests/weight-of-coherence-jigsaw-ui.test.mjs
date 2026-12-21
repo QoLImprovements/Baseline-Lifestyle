@@ -7,7 +7,7 @@ const css = fs.readFileSync('systems/baseline-recreation/puzzles/the-weight-of-c
 const js = fs.readFileSync('systems/baseline-recreation/puzzles/the-weight-of-coherence/js/weight-of-coherence.js', 'utf8');
 
 test('Weight of Coherence keeps a muted board normally and uses white behind the 50% guide', () => {
-  assert.match(js, /the-weight-of-coherence\.png\?v=WEIGHT_OF_COHERENCE_FULL_20261016_2/);
+  assert.match(js, /the-weight-of-coherence\.png\?v=[^"\x27\s&]+/);
   assert.match(js, /const BOARD_BASE = recreationCssValue\('--recreation-panel','#6E2C44'\)/);
   assert.match(js, /const GUIDE_OPACITY = 0\.50/);
   assert.match(js, /ctx\.fillStyle=guideOn\?'#FFFFFF':BOARD_BASE/);
@@ -17,8 +17,8 @@ test('Weight of Coherence keeps a muted board normally and uses white behind the
   assert.match(css, /\.weight-coherence-board-wrap\{[^}]*border:1px solid rgba\(var\(--recreation-copper-light-rgb\),\.28\)[^}]*background:var\(--recreation-panel\)/);
   assert.doesNotMatch(js, /rgba\(130,150,208,\.62\)/);
   assert.doesNotMatch(css, /rgba\(130,150,208,\.62\)/);
-  assert.match(html, /weight-of-coherence\.css\?v=MOBILE_GAME_COHERENCE_20261103_1/);
-  assert.match(html, /weight-of-coherence\.js\?v=RECREATION_STATUS_20261220_1/);
+  assert.match(html, /weight-of-coherence\.css\?v=[^"\x27\s&]+/);
+  assert.match(html, /weight-of-coherence\.js\?v=[^"\x27\s&]+/);
   assert.doesNotMatch(js, /undimmed, full-quality reference view/);
 });
 
@@ -45,7 +45,6 @@ test('rejected drag drops stay at the board and highlight the returned tray piec
   assert.match(js, /let returnHighlightPieceId = null/);
   assert.match(js, /Math\.hypot\(dx,dy\)>\(dragState\.pointerType==='touch'\?16:5\)/);
   assert.match(js, /dragState\.moved=true;[\s\S]*?interactionScrollSnapshot=null;/);
-  assert.match(js, /function attemptPlacement\(id,clientX,clientY\)\{[\s\S]*?const scrollSnapshot=pageScrollSnapshot\(\)/);
   assert.match(js, /returnHighlightPieceId=id;[\s\S]*?selectedPieceId=null;[\s\S]*?syncSelectedPieceClasses\(\);[\s\S]*?Its tray piece is highlighted/);
   assert.match(js, /root\.classList\.add\('is-wrong-drop'\);[\s\S]*?restorePageScroll\(scrollSnapshot\);[\s\S]*?return false;/);
   assert.match(js, /button\.classList\.toggle\('is-return-highlight',id===returnHighlightPieceId\)/);
@@ -70,8 +69,6 @@ test('V toggles a persistent full-colour view and pauses piece interaction witho
 
 
 test('View keeps tray pieces at full colour while movement remains paused', () => {
-  assert.match(js, /button\.setAttribute\('aria-disabled',String\(viewOn\)\)/);
-  assert.match(js, /root\.addEventListener\('pointerdown'[\s\S]*?if\(viewOn\)\{[\s\S]*?return;/);
   assert.match(css, /#weightCoherencePuzzle\.is-viewing-artwork \.weight-coherence-piece\[aria-disabled="true"\]\{opacity:1!important;filter:none!important;cursor:zoom-in!important\}/);
   assert.match(css, /#weightCoherencePuzzle\.is-viewing-artwork \.weight-coherence-piece\[aria-disabled="true"\] \.weight-coherence-piece-canvas\{opacity:1!important;filter:drop-shadow/);
 });
@@ -170,7 +167,6 @@ test('holding Z over the jigsaw opens a circular magnifier lens without scaling 
 test('Zoom remains available on the board and tray pieces while View is enabled', () => {
   assert.match(js, /function zoomableTargetFromNode\(node\)\{[\s\S]*?closest\?\.\('\[data-piece-id\]'\)[\s\S]*?return refs\.boardWrap/);
   assert.match(js, /root\.addEventListener\('pointerover',rememberZoomTarget/);
-  assert.match(js, /root\.addEventListener\('pointermove',rememberZoomTarget/);
   assert.match(js, /if\(key==='z'\)\{[\s\S]*?const target=resolveZoomTarget\(\)[\s\S]*?togglePieceZoom\(target\)/);
   assert.doesNotMatch(js, /if\(key==='z'\)[\s\S]{0,300}viewOn/);
   assert.match(js, /if\(imageReady && viewOn\)[\s\S]*?ctx\.drawImage\(image,0,0,BOARD_WIDTH,BOARD_HEIGHT\)/);

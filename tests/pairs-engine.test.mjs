@@ -101,7 +101,7 @@ test('Recreation core delegates Pairs pure logic to the engine authority',()=>{
   assert.doesNotMatch(source,/addEventListener|createElement|innerHTML|classList|history\./);
 
   const configIndex=html.indexOf('/systems/baseline-recreation/js/games-core-config.js');
-  const engineIndex=html.indexOf('/systems/baseline-recreation/js/pairs-engine.js?v=PAIRS_MOBILE_GRID_20261029_1');
+  const engineIndex=html.indexOf('/systems/baseline-recreation/js/pairs-engine.js?v=');
   const coreIndex=html.indexOf('/systems/baseline-recreation/js/baseline-recreation-core.js?v=');
   assert.ok(configIndex>=0 && engineIndex>configIndex && coreIndex>engineIndex);
 });

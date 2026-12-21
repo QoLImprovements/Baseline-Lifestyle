@@ -14,7 +14,7 @@ test('the action-specific comprehensive model loads before the routine interface
   assert.ok(baseIndex >= 0);
   assert.ok(comprehensiveIndex > baseIndex);
   assert.ok(enhancementIndex > comprehensiveIndex);
-  assert.match(html, /skincare-routine-comprehensive-benefits\.js\?v=SKINCARE_ROUTINE_COMPREHENSIVE_20260804_1/);
+  assert.match(html, /skincare-routine-comprehensive-benefits\.js\?v=[^"\x27\s&]+/);
 });
 
 test('every catalogue action has a genuinely substantial action-specific comprehensive description', () => {

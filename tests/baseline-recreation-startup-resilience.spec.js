@@ -1,7 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
 const PATH='/baseline-recreation/system';
-const REALM_RUNTIME_BUILD='REALM_CANONICAL_COMPLETE_20261018_1';
 
 async function stubProfiles(page){
   await page.route('**/systems/baseline-recreation/api/games_profile.php**',async route=>{
@@ -24,7 +23,7 @@ async function openRealm(page){
   await page.locator('[data-select-game="ninja"]:visible').first().click();
   await page.waitForFunction(()=>Boolean(globalThis.BaselineRealmHost?.getStateService?.()));
   await expect(page.locator('#ninjaPanel')).toHaveClass(/is-active/);
-  await expect(page.locator('html')).toHaveAttribute('data-baseline-realm-runtime-active',REALM_RUNTIME_BUILD);
+  await expect(page.locator('html')).toHaveAttribute('data-baseline-realm-runtime-active',/\S+/);
   await expect.poll(()=>page.evaluate(()=>globalThis.BaselineRealmHost.sceneRouter.getCurrentSceneId())).toBe('basecamp');
   await expect(page.locator('#realmBasecampScreen')).toBeVisible();
 }

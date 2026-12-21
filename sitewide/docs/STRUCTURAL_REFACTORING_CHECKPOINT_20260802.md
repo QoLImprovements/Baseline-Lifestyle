@@ -1,5 +1,7 @@
 # Structural Refactoring Checkpoint — 2 August 2026
 
+> Historical evidence and procedures for the recorded revision/date. Not current authority or an instruction to repeat a completed migration. For current rules see AGENTS.md and the developer handbook. Verify the live environment and obtain separate approval before any private-data operation.
+
 ## Purpose
 
 Reduce the largest runtime files through small, behaviour-preserving pull requests. This checkpoint does not authorise a redesign, a framework rewrite, or a production persistence cutover.

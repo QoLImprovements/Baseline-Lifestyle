@@ -1,5 +1,7 @@
 # Browser-storage migration map — current cutover mapping
 
+> Historical evidence and procedures for the recorded revision/date. Not current authority or an instruction to repeat a completed migration. For current rules see AGENTS.md and the developer handbook. Verify the live environment and obtain separate approval before any private-data operation.
+
 Originally opened: 2 August 2026  
 Updated: 18 September 2026
 

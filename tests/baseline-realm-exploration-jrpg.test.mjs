@@ -86,8 +86,6 @@ test('progression, equipment, status, drops, and save/resume systems are present
   assert.match(scene, /getInventoryService/);
   assert.match(ui, /commitExpedition\(this\.inventoryService/);
   assert.match(expeditionState, /inventoryService\.transact/);
-  assert.match(integrity, /repairSavedParty/);
-  assert.match(integrity, /state\.battle\.victory = Boolean\(state\.battle\.victory\)/);
   assert.match(integrity, /outcome === 'defeat'/);
   ['iron_ore', 'hide', 'silk_thread', 'healing_herb', 'ember_root', 'map_fragment', 'relic_dust'].forEach((sharedId) => assert.match(data, new RegExp(`sharedId: '${sharedId}'`)));
   ['blacksmithing', 'armour', 'tailoring', 'alchemy', 'cooking', 'quests', 'trading'].forEach((discipline) => assert.match(data, new RegExp(`'${discipline}'`)));
@@ -146,4 +144,40 @@ test('ATB command execution resolves a battle and applies progression rewards', 
   assert.ok(state.party.every((member) => member.xp > 0 || member.level > 1));
   engineModule.finishBattle(state);
   assert.equal(state.battle, null);
+});
+
+test('loading a saved expedition preserves progression and clamps invalid party vitals', async (t) => {
+  const { MeridianGroveStateSafeGame } = await import(pathToFileURL(path.join(realm, 'js/exploration-jrpg-state-integrity.js')).href);
+  const raw = engineModule.createInitialState(12345);
+  raw.party[0].xp = 37;
+  raw.party[0].level = 3;
+  raw.party[0].hp = raw.party[0].maxHp + 20;
+  raw.party[0].mp = -5;
+  raw.party[0].atb = 150;
+  raw.party[0].statuses = null;
+  raw.inventory.coins = 91;
+  engineModule.startBattle(raw, ['galesprout'], 'random');
+  raw.battle.escaped = 0;
+  raw.battle.victory = 1;
+  const previous = globalThis.BaselineGameStorage;
+  t.after(() => {
+    if (previous === undefined) delete globalThis.BaselineGameStorage;
+    else globalThis.BaselineGameStorage = previous;
+  });
+  globalThis.BaselineGameStorage = { getProfile(app) {
+    assert.equal(app, 'meridiangrove');
+    return structuredClone(raw);
+  }};
+  const loaded = MeridianGroveStateSafeGame.prototype.load.call({ inventoryService: null });
+  assert.equal(loaded.routeSeed, raw.routeSeed);
+  assert.equal(loaded.party[0].id, 'rowan');
+  assert.equal(loaded.party[0].level, 3);
+  assert.equal(loaded.party[0].xp, 37);
+  assert.equal(loaded.party[0].hp, loaded.party[0].maxHp);
+  assert.equal(loaded.party[0].mp, 0);
+  assert.equal(loaded.party[0].atb, 100);
+  assert.deepEqual(loaded.party[0].statuses, []);
+  assert.equal(loaded.inventory.coins, 91);
+  assert.equal(loaded.battle.escaped, false);
+  assert.equal(loaded.battle.victory, true);
 });

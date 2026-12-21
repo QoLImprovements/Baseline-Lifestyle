@@ -1,10 +1,10 @@
 # Baseline Lifestyle — instructions for maintainers and AI editors
 
-Read this file, [README.md](README.md), [docs/developer-handbook.md](docs/developer-handbook.md), the current audit, and the affected system's local rules before editing.
+Read this file, the relevant sections of the [developer handbook](docs/developer-handbook.md) and the affected system's local rules before editing. Use [README.md](README.md) for onboarding and dated audit evidence only when relevant.
 
 ## Documentation authority
 
-- AGENTS.md owns binding repository-wide engineering rules. README.md is the onboarding entry point; the developer handbook owns technical source maps and procedures; local system rules own domain behaviour within the repository-wide constraints. Dated audits record evidence and outstanding work, not independent permanent rules. Tests enforce these contracts rather than superseding them.
+- AGENTS.md owns binding repository-wide engineering rules. README.md is the onboarding entry point; the developer handbook owns technical source maps and procedures; local system rules own domain behaviour within the repository-wide constraints. Dated audits, checkpoints and repair records are historical evidence, not permanent development instructions. Keep current rules in their designated owner; retire superseded instructions instead of layering new ones over them. Tests enforce these contracts rather than superseding them.
 - Resolve conflicting instructions against their authoritative owner before changing implementation. Update the owner and affected references together; do not silently discard a domain or security requirement.
 
 ## Non-negotiable architecture
@@ -28,9 +28,9 @@ Read this file, [README.md](README.md), [docs/developer-handbook.md](docs/develo
 
 1. Inspect current `main`, existing implementation and local rules. Use a branch, not an unrelated replacement.
 2. Establish and record the baseline. Make a small coherent change. Update tests for the intended behaviour, not merely to silence a failing assertion. Do not revive deleted code solely to satisfy a stale source-string test.
-3. Run `npm run assets:sync` when editing Food records, recipe identities or managed shared assets (it regenerates the static content and exact route selectors before hashing); `npm run test:stability-contracts`, targeted checks, `npm run test:unit-all`, `npm run audit:authority:strict`, and applicable PHP/browser checks. Verify no new unexplained failures.
+3. Regenerate affected authored projections and managed asset references with `npm run assets:sync`. Follow the handbook’s validation commands; use focused checks while developing, then run each applicable complete suite once. Do not duplicate the same test invocation in a release gate. Verify no new unexplained failures; missing prerequisites are not passes.
 4. Review the whole diff, including content and public route changes. Test affected pages at desktop, tablet/mobile and after refresh, Back/Forward and account save/readback where applicable.
-5. Add/update source-owner notes, tests and any unresolved limitation in the handbook/audit or relevant system rules. Explain trade-offs and validation honestly.
+5. Update the authoritative contract and its tests together. Record validation, unresolved limitations and revision-specific evidence in the relevant audit or pull request, not as new permanent rules in the handbook.
 6. Never merge a known unsafe change or claim production verification from a static fixture. Inspect CI and production deployment; roll back public code separately from private data if required.
 
 A maintainer with another account only needs repository access plus separately authorised hosting access when a live operation is necessary. No dependency on historical chat context is acceptable.

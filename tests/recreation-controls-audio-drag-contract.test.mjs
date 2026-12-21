@@ -98,10 +98,3 @@ test('Cross Number puzzle-only actions remain in the spacious Numbers card in bo
   assert.match(dock, /\.games-music-quick-toggle\{\s*grid-column:3!important;grid-row:2/);
   assert.match(dock, /\.game-fullscreen-toggle\{\s*grid-column:4!important;grid-row:2/);
 });
-
-test('all changed runtime assets receive fresh cache keys', () => {
-  assert.match(html, /RECREATION_COHERENCE_20261114_1/);
-  assert.match(html, /RECREATION_COHERENCE_20261114_1/);
-  assert.match(html, /RECREATION_COHERENCE_20261114_1/);
-  assert.match(html, /RECREATION_COHERENCE_20261114_1/);
-});

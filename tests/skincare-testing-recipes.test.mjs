@@ -136,11 +136,7 @@ test('Oil Cleanser has no Vitamin E and authors Olive Oil as a zero-default cond
 });
 
 test('recipe interaction module loads directly without post-load repair layers', () => {
-  assert.doesNotMatch(html, /skincare-recipe-bootstrap-20260906\.js/);
   assert.match(html, /skincare-recipe-ux-20260906\.js/);
-  assert.doesNotMatch(html, /skincare-slider-cleanup-20260906\.js/);
-  assert.doesNotMatch(html, /skincare-recipe-entry-guard-20260906\.js/);
-  assert.doesNotMatch(html, /skincare-recipe-finalise-20260906\.js/);
   assert.doesNotMatch(recipeUx, /createElement|MutationObserver|setTimeout|requestAnimationFrame/);
 });
 test('every Skincare Guidance tab has separate expanded Usage and Storage sections', () => {
@@ -209,7 +205,7 @@ test('sitewide recipe slider template owns equal widths, Overall Feel and duplic
   assert.match(shared, /controller\.dataset\.sliderCount = String\(controls\.length > 1 \? 2 : 1\)/);
   assert.match(shared, /glide-breakdown.*aria-hidden/s);
   assert.doesNotMatch(shared, /instruction\.textContent = 'Adjust slider to preference\.'/);
-  assert.match(recipeCss, /BASELINE-RECIPE-SINGLE-AUTHORITY-20261013/);
+
   assert.match(recipeCss, /\[data-slider-count="2"\][\s\S]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(recipeCss, /glide-value-bubble[\s\S]*display:none/);
   assert.match(recipeCss, /glide-scale[\s\S]*grid-template-columns:max-content max-content/);

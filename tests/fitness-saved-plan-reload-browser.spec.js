@@ -1,8 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-function fulfillJson(route, payload, status = 200) {
-  return route.fulfill({ status, contentType:'application/json', body:JSON.stringify(payload) });
-}
+const { fulfillJson, chooseExercise, openFitnessPlanCard } = require('./support/browser-fixtures.cjs');
 
 function isoOffset(days) {
   const date = new Date();
@@ -47,27 +45,6 @@ async function diagnosticState(page, phase) {
   });
   console.log(`FITNESS_SAVE_RELOAD_${phase}=${JSON.stringify(state)}`);
   return state;
-}
-
-async function chooseExercise(page, name) {
-  const row = page.locator('.ex-row').first();
-  const input = row.locator('.ex-search-input');
-  await expect(input).toBeVisible();
-  await input.fill(name);
-  const option = row.locator(`.ex-picker-option[data-exercise-name="${name}"]`);
-  await expect(option).toBeVisible();
-  await option.click();
-  await expect(input).toHaveValue(name);
-}
-
-async function openFitnessPlanCard(page, view) {
-  const card=page.locator(`details[data-fitness-plan-card="${view}"]`);
-  await expect(card).toBeVisible();
-  if (!(await card.evaluate((element) => element.open))) {
-    await card.locator(':scope > summary').click();
-  }
-  await expect(card).toHaveAttribute('open','');
-  return card;
 }
 
 test('Fitness saves, summarises, reloads and creates another plan without unstable text', async ({ page }) => {

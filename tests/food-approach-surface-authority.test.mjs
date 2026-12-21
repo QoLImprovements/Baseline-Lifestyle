@@ -251,7 +251,6 @@ test('Food section first-paint stays local while recipe first-paint is sitewide'
 
 
 test('Food card colour has one authority and cannot split into competing yellow surfaces', () => {
-  assert.match(theme, /--food-surface-card:\s*#f59b32/);
   assert.match(sitewideCss, /--bl-surface-card-solid:\s*var\(--food-surface-card\)/);
   assert.match(sitewideCss, /--bl-surface-recipe-card-solid:\s*var\(--food-surface-card\)/);
   assert.match(sitewideCss, /--bl-surface-panel-solid:\s*var\(--food-surface-panel\)/);

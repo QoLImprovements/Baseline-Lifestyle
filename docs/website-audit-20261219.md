@@ -1,5 +1,7 @@
 # Website-wide engineering audit — 19 December 2026
 
+> Historical evidence and procedures for the recorded revision/date. Not current authority or an instruction to repeat a completed migration. For current rules see AGENTS.md and the developer handbook. Verify the live environment and obtain separate approval before any private-data operation.
+
 Repository: QoLImprovements/Baseline-Lifestyle
 Baseline: main at `473c0280` (Fix Pairs clean recall streak on first-time misses); subsequently integrated `94017d2b` (Realm Phase 1) and reran checks.
 Scope: repository inventory, primary page entrypoints, shared/runtime boundaries, static assets, legacy routes, server persistence architecture, automated verification and handover. This is a source-code audit and first corrective batch, not a full live security penetration test or visual/functional sign-off of every screen.
@@ -251,3 +253,81 @@ The shared recipe overview updates document titles, canonical and Open Graph fie
 Previously only part of the right-hand controls and current label were generated. Page markup owned the remaining structure and a legacy runtime scaffold rebuilt a second navigation list. The sitewide template now generates the banner for Home, six public sections and the protected Psychology and Charity Shop documents. The fallback menu uses the same public destinations without first inserting a redundant hidden navigation bar. Protected access rules are unchanged.
 
 The scope is banner markup and menu destinations. Section tabs, CSS ownership outside this component, games, persistence and other application behaviours need their own dependency and regression checks. This is not a certification of sitewide consolidation.
+
+## 15. Batch 6 historical CSS evidence (21 December 2026)
+
+These measurements were moved from the handbook. They describe reviewed revisions, not additional engineering rules.
+
+### CSS scanner correction
+
+At revision `75bf3d4` the old uncapped scan of 60 stylesheets found 678
+groups. It split selectors at commas inside functions such as `:is()`.
+Keeping each selector intact yields 318 groups on that same revision.
+The first Fitness and Recreation consolidation leaves 305. Of those,
+257 have at least two matching files linked by the same main document,
+37 appear only in separate documents and 11 need dynamic loading review.
+These counts cannot identify the earlier 655 groups one for one.
+The 13 removed groups were explicit Fitness background colours already
+set by a later background shorthand. Preserve the backdrop filter setting
+on Recreation tier buttons, solution boxes and clue bars.
+
+### Batch 6 review after Charity Shop removal
+
+[The 21 December scan](https://github.com/QoLImprovements/Baseline-Lifestyle/actions/runs/50737414118)
+covered 17,381 files. All 265 selector and property pairs match the
+[previous review](https://github.com/QoLImprovements/Baseline-Lifestyle/pull/596).
+The 40 missing pairs belonged to Charity Shop. No orphaned files matching
+the audit's naming pattern or dynamic style creation were reported.
+The Food catalogue loader is the sole dynamic script creator detected.
+
+| Matches | Decision and checks before changing ownership |
+| --- | --- |
+| 37 on separate pages | Keep page-specific rules unless the same component is intentionally shared. |
+| 25 header and 36 layout | Keep breakpoint and recipe print rules distinct. Compare initial and settled positions at mobile and desktop widths. |
+| 11 routine imports | The Personal Care skin is imported. Preserve menu clipping and selected state until editor comparisons. |
+| 20 Psychology | Compare keyboard focus and selected face controls after entry. |
+| 40 theme variables | Preserve scope and disabled state. Compare resolved colours before moving variables. |
+| 84 game controls and 1 spacing | Preserve game and fullscreen overrides. Check clues, tiers, exit and restored state. |
+| 11 audio player | Keep the base player and the more specific compact card sizing until both short and narrow windows are compared. |
+
+43 of the 265 differ only after accounting for priority or spacing around
+the priority flag. Priority affects the cascade. None of these counts is
+a deletion target. Remaining review includes Personal Care route defaults,
+game helpers, plan/session revision handling and account isolation.
+
+### Recreation surface consolidation evidence
+
+At 01d5fc0, 15 unconditional blocks repeated
+properties set later by the same selectors with the same priority. Removing
+them preserved the final values in a static comparison of 2,163 high-priority
+selector/property pairs. This comparison does not prove layout on its own.
+
+### Batch 6 scanner follow-up
+
+The Batch 6 scan moved from 254 candidates to 128 after the header (12),
+Psychology (19), Recreation (84) and Binaural (11) reviews. Outstanding
+groups from the previous classification are 37 separate-page matches,
+13 header, 36 layout, 41 theme and page backgrounds including Psychology,
+and one game spacing match. Check media, source order and specificity
+individually. These figures do not cover same-file repeats, runtime
+behaviour or authenticated access.
+
+### Shared pattern review, 21 December 2026
+
+The strict scan found 98 cross-file selector/property candidates after
+this pass. Review the actual occurrence list on each new revision.
+The counter includes independent stylesheets, media queries and priority
+differences. The following decisions apply to the reviewed revision.
+
+| Matches | Retained behaviour |
+| --- | --- |
+| 27 theme variables | The shared theme supplies defaults. Badminton binds 13 html/body values to the lilac surfaces. Recreation maps 14 body values to the game palette. Keep the scopes and priority separate. |
+| 19 card properties | Keep print resets, decorative layers, heading hierarchy, narrow padding and section colours. The shared sheet and pattern are loaded with one system at a time. |
+| 16 tab properties | System themes supply the selected and hover states. The shared controls handle feedback. Preserve the separate print navigation rule. |
+| 10 input and select properties | Fitness and Badminton declare these on separate documents. Their borders, focus colours and sizing have different owners. |
+| 8 banner properties | Keep the mobile grid, spacer and action widths, the single-row desktop layout and recipe print suppression. |
+| 18 document properties | Preserve page fallback backgrounds, standalone Food rendering, system typography and recipe print overflow. Gradient alignment controls viewport sizing. |
+
+These decisions do not certify that every same-file rule is unique.
+The scanner does not exercise real accounts. Review plan and session
+revision handling, account isolation and dynamic asset URLs separately.

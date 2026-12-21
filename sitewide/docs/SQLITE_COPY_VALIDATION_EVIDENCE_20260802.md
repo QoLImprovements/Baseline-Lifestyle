@@ -1,5 +1,7 @@
 # Copied SQLite validation evidence gate — corrected 2 August 2026
 
+> Historical evidence and procedures for the recorded revision/date. Not current authority or an instruction to repeat a completed migration. For current rules see AGENTS.md and the developer handbook. Verify the live environment and obtain separate approval before any private-data operation.
+
 ## Purpose
 
 The fail-closed copied-data command inventories every source table, exports the supplied SQLite copy into the canonical resource-based Saved Data tree, independently regenerates and verifies that tree, and writes privacy-safe evidence.

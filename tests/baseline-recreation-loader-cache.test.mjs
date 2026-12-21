@@ -38,14 +38,14 @@ test('module entry loads non-blocking storage messaging before optional loaders'
   const storageIndex=bootstrap.indexOf('games-server-storage-ui.js');
   const optionalIndex=bootstrap.indexOf('baseline-recreation-loader.js');
   assert.ok(storageIndex>=0&&optionalIndex>storageIndex);
-  assert.match(storageUi,/RECREATION_STATUS_20261220_1/);
+
   assert.match(storageUi,/Temporary play is active/);
   assert.match(storageUi,/does not overwrite account data/);
   assert.doesNotMatch(storageUi,/blockLockedGameHotkeys|BROWSE_HOTKEYS|stopImmediatePropagation/);
 });
 
 test('optional loader keeps normal navigation authoritative and Realm playable',()=>{
-  assert.match(optional,/RECREATION_LEGACY_DARTS_ACCESS_20260706_1/);
+
   assert.match(optional,/DartsFocusedLoader/);
   assert.match(optional,/data-open-darts-focused/);
   assert.doesNotMatch(optional,/requestIdleCallback|showTab\(|showGame\(|function canProgress/);
@@ -57,7 +57,7 @@ test('optional loader keeps normal navigation authoritative and Realm playable',
 });
 
 test('storage authority owns persistence only and never game controls',()=>{
-  assert.match(guard,/RECREATION_MANUAL_SAVE_RECOVERY_20261115_2/);
+
   assert.match(guard,/canBrowse:\(\)=>true/);
   assert.match(guard,/canPlay:\(\)=>true/);
   assert.match(guard,/canSave:\(\)=>state\.canSave/);

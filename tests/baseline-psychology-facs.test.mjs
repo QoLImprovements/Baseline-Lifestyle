@@ -44,10 +44,15 @@ test('Facial Expressions no longer uses the legacy cartoon SVG face',()=>{
   assert.doesNotMatch(html,/facsLeftEyeWhite|facsFaceShape|facsNoseBridge|facsUpperLip/);
   assert.doesNotMatch(rendererSource,/setPath\(|facsLeftEyeWhite|facsFaceShape/);
   assert.match(rendererSource,/facecap\.glb/);
-  assert.match(rendererSource,/@r184/);
+  const version = rendererSource.match(/const THREE_VERSION=['"](0\.\d+\.\d+)['"]/)?.[1];
+  assert.ok(version, 'Three.js must use an explicit release');
+  const imports = JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)?.[1]).imports;
+  assert.equal(new URL(imports.three).pathname.split('/')[2], 'three@' + version);
+  assert.equal(new URL(imports['three/addons/']).pathname.split('/')[2], 'three@' + version);
+  const modelRelease = rendererSource.match(/three\.js@r(\d+)\//)?.[1];
+  assert.equal(modelRelease, version.split('.')[1], 'face model and renderer use a coherent Three.js release');
   assert.match(rendererSource,/morphTargetDictionary/);
   assert.match(html,/type="importmap"/);
-  assert.match(html,/three@0\.184\.0/);
   assert.match(css,/\.facs-face-viewport/);
   assert.match(css,/\.facs-view-controls/);
   assert.doesNotMatch(html,/facs-active-strip"\s+<div class="facs-active-strip"/);

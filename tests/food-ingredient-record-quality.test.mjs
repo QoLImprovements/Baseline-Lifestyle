@@ -30,7 +30,7 @@ test('all Food ingredient records use the comprehensive v2 structure',()=>{
 test('ingredient record layout is two-column on wide screens and one-column on narrow screens',()=>{
   assert.match(css,/\.ingredient-detail-grid\{[\s\S]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(css,/@media \(max-width:760px\)[\s\S]*\.ingredient-detail-grid\{grid-template-columns:1fr;\}/);
-  assert.match(parent,/baseline-food-ingredient-detail\.css\?v=FOOD_INGREDIENT_RECORDS_20261022_2/);
+  assert.match(parent,/baseline-food-ingredient-detail\.css\?v=[^"\x27\s&]+/);
 });
 
 test('Ingredient Library initially contains every comprehensive record, without browser hydration',()=>{

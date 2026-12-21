@@ -1,5 +1,7 @@
 # Phase 6 — Production Completion Evidence
 
+> Historical evidence and procedures for the recorded revision/date. Not current authority or an instruction to repeat a completed migration. For current rules see AGENTS.md and the developer handbook. Verify the live environment and obtain separate approval before any private-data operation.
+
 Status date: 2026-09-20  
 Repository: `QoLImprovements/Baseline-Lifestyle`  
 Reviewed production release: `627a66925d57f9056a6a13bf81bfb47b872fc1ba`

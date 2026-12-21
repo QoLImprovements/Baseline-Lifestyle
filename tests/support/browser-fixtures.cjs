@@ -1,0 +1,77 @@
+const { expect } = require('@playwright/test');
+
+function fulfillJson(route, payload, status = 200) {
+  return route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(payload) });
+}
+
+// Keep the document and styles available, but prevent external JavaScript
+// from replacing the initial server/static rendering during first-paint tests.
+function blockExternalScripts(page) {
+  return page.route('**/*', route => {
+    const pathname = new URL(route.request().url()).pathname;
+    if (/\.js$/i.test(pathname)) return route.abort();
+    return route.continue();
+  });
+}
+
+async function chooseExercise(page, name, displayedName = name) {
+  const row = page.locator('.ex-row').first();
+  const input = row.locator('.ex-search-input');
+  await expect(input).toBeVisible();
+  await input.fill(name);
+  const option = row.locator(`.ex-picker-option[data-exercise-name="${name}"]`);
+  await expect(option).toBeVisible();
+  await option.click();
+  await expect(input).toHaveValue(displayedName);
+}
+
+async function openFitnessPlanCard(page, view) {
+  const card=page.locator(`details[data-fitness-plan-card="${view}"]`);
+  await expect(card).toBeVisible();
+  if (!(await card.evaluate((element) => element.open))) {
+    await card.locator(':scope > summary').click();
+  }
+  await expect(card).toHaveAttribute('open','');
+  return card;
+}
+
+// Test-local synthetic account data. Keep profile requests isolated from
+// the shared static server and preserve current revision/acknowledgement rules.
+async function installFocusedGameProfiles(page) {
+  const profiles = {};
+  const revisions = {};
+  await page.route(url => url.pathname === '/api/me.php', route => fulfillJson(route, {
+    ok:true, authed:true, name:'Focused Test', email:'focused@example.test',
+    user:{ name:'Focused Test', email:'focused@example.test' }
+  }));
+  await page.route(url => url.pathname === '/systems/baseline-recreation/api/games_data.php', async route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (request.method() === 'GET') {
+      if (url.searchParams.has('bootstrap')) {
+        return fulfillJson(route, { ok:true, authed:true, accountId:7, profiles, revisions });
+      }
+      const app = url.searchParams.get('app') || '';
+      return fulfillJson(route, { ok:true, app, found:Boolean(profiles[app]), profile:profiles[app] || {}, revision:revisions[app] || 0 });
+    }
+    const body = request.postDataJSON();
+    const app = String(body.app || '');
+    if (!app || body.action !== 'save' || !body.profile) return fulfillJson(route, {ok:false,error:'invalid_profile'},400);
+    if (body.expectedRevision !== (revisions[app] || 0)) return fulfillJson(route, {ok:false,error:'revision_conflict'},409);
+    profiles[app] = structuredClone(body.profile);
+    revisions[app] = (revisions[app] || 0) + 1;
+    return fulfillJson(route, {ok:true,app,profile:profiles[app],revision:revisions[app]});
+  });
+  return { read:app => structuredClone(profiles[app] || null) };
+}
+
+function waitForGameSave(page, app, selectedGame) {
+  return page.waitForResponse(response => {
+    const request = response.request();
+    if (!response.ok() || request.method() !== 'POST' || !new URL(request.url()).pathname.endsWith('/games_data.php')) return false;
+    const body = request.postDataJSON();
+    return body?.app === app && body.profile?.selectedGame === selectedGame;
+  });
+}
+
+module.exports = { fulfillJson, blockExternalScripts, chooseExercise, openFitnessPlanCard, installFocusedGameProfiles, waitForGameSave };
