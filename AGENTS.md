@@ -2,6 +2,11 @@
 
 Read this file, [README.md](README.md), [docs/developer-handbook.md](docs/developer-handbook.md), the current audit, and the affected system's local rules before editing.
 
+## Documentation authority
+
+- AGENTS.md owns binding repository-wide engineering rules. README.md is the onboarding entry point; the developer handbook owns technical source maps and procedures; local system rules own domain behaviour within the repository-wide constraints. Dated audits record evidence and outstanding work, not independent permanent rules. Tests enforce these contracts rather than superseding them.
+- Resolve conflicting instructions against their authoritative owner before changing implementation. Update the owner and affected references together; do not silently discard a domain or security requirement.
+
 ## Non-negotiable architecture
 
 - Never truncate files or replace working code with placeholders such as `// ... existing code`, `/* rest of styles */`, or unfinished implementation TODOs. Leave complete, functional code; prefer targeted edits that preserve unrelated working logic.
