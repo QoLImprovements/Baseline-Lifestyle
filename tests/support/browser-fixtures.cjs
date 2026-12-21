@@ -31,6 +31,16 @@ async function chooseExercise(page, name, displayedName = name) {
   await expect(input).toHaveValue(displayedName);
 }
 
+async function saveTwoSessionPlan(page, readSavedPlan) {
+  await page.locator('.ex-row').first().locator('.ex-baseline').fill('12');
+  await page.locator('#sessions').fill('2');
+  await page.locator('#genBtn').click();
+  await expect(page.locator('#planOut .session-card')).toHaveCount(2);
+  await page.locator('#savePlanBtn').click();
+  await expect.poll(() => readSavedPlan()?.sessions).toBe(2);
+  await expect(page.locator('#myPlanSavedWrap')).toBeVisible();
+}
+
 async function openFitnessPlanCard(page, view) {
   const card=page.locator(`details[data-fitness-plan-card="${view}"]`);
   await expect(card).toBeVisible();
@@ -102,4 +112,4 @@ async function expectCardGeometry(card) {
   expect(positions).toEqual({symmetrical:true,titleCentred:true,descriptionCentred:true,stacked:true,reflected:true});
 }
 
-module.exports = { expectCardGeometry, fulfillJson, blockExternalScripts, openStaticRoute, chooseExercise, openFitnessPlanCard, installFocusedGameProfiles, installGameStorage, waitForGameSave };
+module.exports = { expectCardGeometry, fulfillJson, blockExternalScripts, openStaticRoute, chooseExercise, saveTwoSessionPlan, openFitnessPlanCard, installFocusedGameProfiles, installGameStorage, waitForGameSave };

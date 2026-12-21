@@ -25,6 +25,7 @@ test('Fitness resolves the exact My Routine route before first paint with one ca
   assert.equal(fs.existsSync(new URL('../systems/baseline-fitness/js/fitness-routine-workspace.js',import.meta.url)),false);
   assert.match(structure,/function routeFromPath\(\)/);
   assert.match(structure,/ROUTE_BASE='\/baseline-fitness\/my-routine'/);
+  assert.match(structure,/url\.pathname=cleanPath\(\)/);
   assert.doesNotMatch(workspace,/loadScript|loadOrdered|createElement\(['"]script['"]\)|Loading My Routine|BootShield|localStorage|sessionStorage/);
 });
 
@@ -87,7 +88,6 @@ test('Remove Entry buttons are preserved across patches instead of being destroy
 test('Routine Log is parser-authored exactly once instead of force-loaded by a compatibility loader',() => {
   assert.equal((html.match(/fitness-routine-log-v1\.js/g)||[]).length,1);
   assert.match(html,/data-fitness-routine-log-v1="true"/);
-  assert.equal(fs.existsSync(new URL('../systems/baseline-fitness/js/fitness-routine-workspace.js',import.meta.url)),false);
 });
 
 test('Fitness activity picker does not expose the brighter border as an isolated white rule',() => {
