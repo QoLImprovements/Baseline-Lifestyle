@@ -32,6 +32,7 @@ export const managedAssets = Object.freeze([
   '/systems/baseline-massage/js/baseline-massage-persistence.js',
   '/systems/baseline-badminton-session/css/baseline-badminton-session.css',
   '/systems/baseline-natural-skincare/css/baseline-natural-skincare.css',
+  '/systems/baseline-natural-skincare/css/skincare-routine.css',
   '/systems/baseline-fitness/css/baseline-fitness.css',
   '/systems/baseline-fitness/css/fitness-routine-workspace.css',
   '/systems/baseline-fitness/js/baseline-fitness-app.js',
