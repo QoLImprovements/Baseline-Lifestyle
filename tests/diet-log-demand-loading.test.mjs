@@ -52,12 +52,23 @@ test('catalogue errors reject instead of treating the partial library as complet
   await assert.rejects(ready, /1 food-library bundle/);
 });
 
-function activationFixture({active=false, firstPaint=false} = {}) {
+const foodPage=fs.readFileSync(path.join(directory,'..','baseline-food-approach.html'),'utf8');
+function startupScript(id){
+  const source=foodPage.split(`<script id="${id}">`)[1]?.split('</script>')[0];
+  assert.ok(source, `Missing Food startup script: ${id}`);
+  return new vm.Script(source,{filename:id});
+}
+const routeScript=startupScript('diet-log-route-bootstrap');
+const viewScript=startupScript('diet-log-initial-view');
+
+function activationFixture({active=false, firstPaint=false, search=''} = {}) {
   let resolve, reject, notify, loads=0, disconnected=false;
   const library=new Promise((yes,no)=>{resolve=yes;reject=no;});
   const attrs=new Map();
   const node=()=>({value:'',innerHTML:'',textContent:'',hidden:false,
-    addEventListener(){},setAttribute(){},classList:{toggle(){}},querySelector(){return null;}});
+    attributes:new Map(),addEventListener(){},
+    setAttribute(key,value){this.attributes.set(key,String(value));},
+    getAttribute(key){return this.attributes.get(key)??null;},classList:{toggle(){}},querySelector(){return null;}});
   const host={inert:true,setAttribute:(key,value)=>attrs.set(key,value),removeAttribute:key=>attrs.delete(key),querySelector:()=>({})};
   const status={textContent:''};
   const nodes=new Map();
@@ -72,18 +83,20 @@ function activationFixture({active=false, firstPaint=false} = {}) {
   }};
   const window={
     BASELINE_DIET_FOOD_LIBRARY_LOAD:()=>{loads++;return library;},
-    BASELINE_DIET_ROUTE:()=>({today:'2026-12-19',date:'2026-12-19',view:'food'}),
     BaselineFoodData:{whenReady:(()=>{const ready=Promise.resolve();return ()=>ready;})(),getStatus:()=> "signed-out"},
     BASELINE_DIET_FOOD_LIBRARY:[],
-    location:{search:''},addEventListener(){},console:{error(){}}
+    location:{search},addEventListener(){},console:{error(){}}
   };
   class MutationObserver {
     constructor(callback){notify=callback;}
     observe(){}
     disconnect(){disconnected=true;}
   }
-  vm.runInNewContext(controller,{window,document,MutationObserver,Promise,URLSearchParams});
-  return {window,host,status,attrs,resolve,reject,
+  const context=vm.createContext({window,document,location:window.location,MutationObserver,Promise,URLSearchParams});
+  routeScript.runInContext(context);
+  viewScript.runInContext(context);
+  vm.runInContext(controller,context);
+  return {window,nodes,host,status,attrs,resolve,reject,
     setActive(value){active=value;firstPaint=false;notify();},
     loads:()=>loads,disconnected:()=>disconnected};
 }
@@ -109,6 +122,26 @@ test('System and Recipes do not activate Diet Log; leaving during load defers in
   assert.equal(fixture.status.textContent,'');
   assert.equal(fixture.disconnected(),true);
   assert.equal(fixture.loads(),1);
+});
+
+test('Diet Log keeps the requested day and selected panel through delayed activation',async()=>{
+  const f=activationFixture({firstPaint:true,search:'?view=breakdown&date=2026-04-09'});
+  function checkSelection(){
+    assert.equal(f.nodes.get('dietLogDate').value,'2026-04-09');
+    for(const name of ['Food','Recipes','Breakdown','Health']){
+      const selected=name==='Breakdown';
+      assert.equal(f.nodes.get('dietView'+name).hidden,!selected);
+      assert.equal(f.nodes.get('dietViewBtn'+name).getAttribute('aria-pressed'),String(selected));
+    }
+  }
+  checkSelection();
+  await settle();
+  assert.equal(f.host.inert,true);
+  f.resolve([]);
+  await settle();
+  assert.equal(f.window.__BASELINE_DIET_LOG__,true);
+  assert.equal(f.host.inert,false);
+  checkSelection();
 });
 
 test('direct Diet Log route activates on first paint and failure leaves incomplete catalogue disabled', async () => {
