@@ -212,6 +212,7 @@ for (const family of ['food-approach','natural-skincare','fitness','massage','ba
     async function inspect(){
       await expect(page.locator('#system')).toBeVisible();
       await expect(page.locator('#system p').first()).toBeVisible();
+      await expectStaticPaint(page.locator('#system'));
       await page.evaluate(()=>{
         const system=document.querySelector('#system');
         const copy=[...system.querySelectorAll('h2,p')].filter(el=>el.offsetWidth && el.textContent.trim());
@@ -241,6 +242,7 @@ for (const family of ['food-approach','natural-skincare','fitness','massage','ba
         await expect(page.locator('#bankValue')).toHaveText(/[0-9]/);
         await expect(page.locator('#gamesSummaryWrap details').first()).toBeVisible();
       }
+      await expectStaticPaint(page.locator('#system'));
       const trace=await page.evaluate(()=>window.readSystemText());
       expect(trace.changes).toEqual([]);
       expect(trace.stable).toBe(true);
@@ -401,6 +403,32 @@ test('Fitness account shortcut is present before the controller starts', async (
   await expect(button).toHaveCount(1);
   await button.click();
   await expect(page.locator('#bl-auth-flyout')).toBeVisible();
+});
+
+test('Account groups Favorites by application and refreshes the same control',async({page})=>{
+  await page.route('**/me.php*',route=>route.fulfill({json:{ok:true,authed:true,name:'Test account'}}));
+  const ids={food:['42'],skincare:['42']};
+  await page.route('**/favourites.php?app=*',route=>{
+    const app=new URL(route.request().url()).searchParams.get('app');
+    return route.fulfill({json:{ok:true,ids:ids[app]}});
+  });
+  await page.goto('/baseline-fitness/system');
+  await page.locator('#fitnessAccountBtn').click();
+  const account=page.locator('#bl-auth-flyout');
+  await expect(account).toBeVisible();
+  const favorites=account.locator('select#bl-favorites-select');
+  await expect(favorites).toHaveCount(1);
+  await expect(account.locator('label[for="bl-favorites-select"]')).toHaveText('Favorites');
+  await expect(favorites).toBeEnabled();
+  await expect(favorites.locator('optgroup')).toHaveCount(2);
+  await expect(favorites.locator('optgroup[label="Food"] option')).toHaveAttribute('value','food:42');
+  await expect(favorites.locator('optgroup[label="Personal Care"] option')).toHaveAttribute('value','skincare:42');
+
+  ids.food=[];
+  ids.skincare=[];
+  await page.evaluate(()=>document.dispatchEvent(new Event('baseline:favs-changed')));
+  await expect(favorites.locator('option')).toHaveText(['No favorites saved']);
+  await expect(favorites).toBeDisabled();
 });
 
 test('Diet Log retains the chosen date and view across startup and refresh', async ({page})=>{
