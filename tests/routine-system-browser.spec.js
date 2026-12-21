@@ -1,8 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-function fulfillJson(route, payload, status = 200) {
-  return route.fulfill({ status, contentType:'application/json', body:JSON.stringify(payload) });
-}
+const { fulfillJson } = require('./support/browser-fixtures.cjs');
 
 function todayIso() {
   return new Date().toISOString().slice(0,10);

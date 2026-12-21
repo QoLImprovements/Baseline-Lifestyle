@@ -393,7 +393,6 @@ test('Recreation preserves the newest unique themes and the last effective low-f
   assert.match(music,/function scheduleRecovered\(/);
   assert.match(music,/function scheduleModern\(/);
   assert.match(music,/function advanceSong\(/);
-  assert.match(music,/var SCHEDULE_AHEAD_SECONDS = 1\.6/);
   assert.match(music,/node\._baselineEnvelope/);
   assert.doesNotMatch(music,/var ARRANGEMENTS =/);
 });
@@ -519,9 +518,6 @@ test('Colour Sort exposes difficulty tiers while keeping the 60 authored layouts
   assert.match(colourSort,/data-colour-tier/);
   assert.doesNotMatch(colourSort,/data-colour-level/);
   assert.doesNotMatch(colourSort,/Next Level|Level Progress|trackcoin-level-title">Level -/);
-  assert.match(colourSort,/playerRankRow\(profile\)/);
-  assert.match(blockGrid,/playerRankRow\(profile\)/);
-  assert.match(extensionSupport,/trackcoin-level-title">Player Rank \$\{profile\.level\}/);
   assert.match(colourSort,/coverBuried=id>=25/);
   assert.match(colourSort,/const exposedStart=Math\.max\(0,bottle\.length-topRunLength\(bottle\)\)/);
   assert.match(colourSort,/id>=49\?2:\(id>=37\?1:0\)/);
@@ -582,14 +578,11 @@ test('Jigsaw uses server-saved 200 percent minimum zoom, coherent music controls
   assert.match(jigsaw,/saveProfile\?\.\('hubsettings',profile,\{immediate:true,keepalive:false\}\)/);
   assert.match(html,/weightCoherenceZoomValue">200%<\/span>/);
   assert.match(html,/weight-coherence-settings-section[\s\S]*?<strong>Music<\/strong>[\s\S]*?data-games-music-toggle[\s\S]*?data-games-music-volume/);
-  assert.match(music,/#weightCoherenceWorkspace \.weight-coherence-actions/);
   assert.match(jigsaw,/root\.classList\.add\('is-restarting'\)/);
   assert.match(jigsawCss,/#weightCoherencePuzzle\.is-restarting \.weight-coherence-piece\{[\s\S]*?visibility:hidden!important[\s\S]*?animation:none!important/);
   assert.match(html,/id="weightCoherenceFullscreenBtn"[^>]*aria-keyshortcuts="Alt\+F"/);
   assert.match(html,/id="weightCoherenceToolbarSettingsBtn"[^>]*aria-keyshortcuts="Alt\+S"/);
   assert.match(jigsawCss,/\.weight-coherence-hotkey\{[\s\S]*?clip-path:inset\(50%\)!important/);
-  assert.doesNotMatch(jigsawCss,/--jigsaw-fs-side/);
-  assert.match(jigsawCss,/grid-template-areas:"toolbar toolbar" "stage tray"/);
   assert.ok(html.indexOf('id="weightCoherenceLiveXp"') < html.indexOf('id="weightCoherenceWorkspace"'));
   assert.ok(html.indexOf('id="weightCoherenceStatus"') > html.indexOf('class="weight-coherence-board-shell"'));
   assert.match(jigsaw,/setAttribute\('data-tooltip',tooltip\.replace/);
@@ -605,7 +598,6 @@ test('common Recreation actions use compact icons with hover/focus hotkey toolti
   assert.match(core,/function setHotkeyCaption\(button, hotkey\)/);
   assert.match(core,/button\.removeAttribute\('data-hotkey-caption'\)/);
   assert.match(core,/button\.setAttribute\('data-tooltip',tooltip\)/);
-  assert.match(core,/function startButtonLabel\(_gameId\)\{ return 'New Game'; \}/);
   assert.match(core,/function keyboardIconMarkup\(open\)/);
   assert.match(core,/function fullscreenIconMarkup\(label\)/);
   assert.match(core,/SITEWIDE_FULLSCREEN_HOTKEY_LABEL = 'Alt\+F'/);

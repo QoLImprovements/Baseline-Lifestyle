@@ -1,12 +1,10 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/support/php-contract.php';
+
 require_once dirname(__DIR__) . '/sitewide/migration/prepare_saved_data_cutover.php';
 require_once dirname(__DIR__) . '/sitewide/migration/verify_saved_data_live_health.php';
-
-function bl_cutover_package_assert(bool $condition, string $message): void {
-  if(!$condition) throw new RuntimeException($message);
-}
 
 function bl_cutover_package_create_fixture(string $path): void {
   $db = new PDO('sqlite:' . $path, null, null, [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
@@ -70,7 +68,7 @@ try{
   @chmod($snapshot, 0600);
 
   $export = bl_secure_export_sqlite_copy($snapshot, $saved);
-  bl_cutover_package_assert(($export['invalid'] ?? []) === [], 'fixture export invalid');
+  baseline_contract_assert(($export['invalid'] ?? []) === [], 'fixture export invalid');
 
   $settings = [
     'database'=>['value'=>$active,'source'=>'process'],
@@ -80,48 +78,48 @@ try{
   ];
 
   $result = bl_prepare_saved_data_cutover($snapshot, $saved, $rollback, $documentRoot, $settings);
-  bl_cutover_package_assert(($result['ok'] ?? false) === true, 'valid mirror cutover package did not pass: ' . json_encode($result));
-  bl_cutover_package_assert(($result['readyForSavedDataMode'] ?? false) === true, 'valid package not marked ready');
-  bl_cutover_package_assert(($result['productionAuthorityChanged'] ?? true) === false, 'package claimed authority change');
-  bl_cutover_package_assert(($result['gates']['authorityIsMirror'] ?? false) === true, 'mirror authority gate failed');
-  bl_cutover_package_assert(($result['gates']['snapshotMatchesLiveDatabase'] ?? false) === true, 'fresh snapshot mismatch');
-  bl_cutover_package_assert(($result['gates']['semanticSavedDataVerification'] ?? false) === true, 'semantic verification failed');
-  bl_cutover_package_assert(($result['gates']['rollbackCopyHealthy'] ?? false) === true, 'rollback health gate failed');
-  bl_cutover_package_assert(($result['gates']['liveDatabaseStableDuringPreparation'] ?? false) === true, 'live database stability gate failed');
-  bl_cutover_package_assert(($result['gates']['savedDataStableDuringPreparation'] ?? false) === true, 'Saved Data stability gate failed');
-  bl_cutover_package_assert(is_file($rollback), 'rollback copy was not created');
+  baseline_contract_assert(($result['ok'] ?? false) === true, 'valid mirror cutover package did not pass: ' . json_encode($result));
+  baseline_contract_assert(($result['readyForSavedDataMode'] ?? false) === true, 'valid package not marked ready');
+  baseline_contract_assert(($result['productionAuthorityChanged'] ?? true) === false, 'package claimed authority change');
+  baseline_contract_assert(($result['gates']['authorityIsMirror'] ?? false) === true, 'mirror authority gate failed');
+  baseline_contract_assert(($result['gates']['snapshotMatchesLiveDatabase'] ?? false) === true, 'fresh snapshot mismatch');
+  baseline_contract_assert(($result['gates']['semanticSavedDataVerification'] ?? false) === true, 'semantic verification failed');
+  baseline_contract_assert(($result['gates']['rollbackCopyHealthy'] ?? false) === true, 'rollback health gate failed');
+  baseline_contract_assert(($result['gates']['liveDatabaseStableDuringPreparation'] ?? false) === true, 'live database stability gate failed');
+  baseline_contract_assert(($result['gates']['savedDataStableDuringPreparation'] ?? false) === true, 'Saved Data stability gate failed');
+  baseline_contract_assert(is_file($rollback), 'rollback copy was not created');
 
   $liveSettings = $settings;
   $liveSettings['authority']['value'] = 'saved-data';
   $liveHealth = bl_verify_saved_data_live_health($documentRoot, $liveSettings);
-  bl_cutover_package_assert(($liveHealth['ok'] ?? false) === true, 'valid Saved Data live health did not pass: ' . json_encode($liveHealth));
-  bl_cutover_package_assert(($liveHealth['healthySavedDataMode'] ?? false) === true, 'live health not marked healthy');
-  bl_cutover_package_assert(($liveHealth['productionAuthorityChanged'] ?? true) === false, 'live health claimed authority change');
-  bl_cutover_package_assert(($liveHealth['gates']['authorityIsSavedData'] ?? false) === true, 'saved-data authority gate failed');
-  bl_cutover_package_assert(($liveHealth['gates']['savedDataTreeHealthy'] ?? false) === true, 'healthy Saved Data tree failed scan');
+  baseline_contract_assert(($liveHealth['ok'] ?? false) === true, 'valid Saved Data live health did not pass: ' . json_encode($liveHealth));
+  baseline_contract_assert(($liveHealth['healthySavedDataMode'] ?? false) === true, 'live health not marked healthy');
+  baseline_contract_assert(($liveHealth['productionAuthorityChanged'] ?? true) === false, 'live health claimed authority change');
+  baseline_contract_assert(($liveHealth['gates']['authorityIsSavedData'] ?? false) === true, 'saved-data authority gate failed');
+  baseline_contract_assert(($liveHealth['gates']['savedDataTreeHealthy'] ?? false) === true, 'healthy Saved Data tree failed scan');
 
   $unexpectedPath = $saved . '/unexpected.txt';
   file_put_contents($unexpectedPath, 'unexpected');
   @chmod($unexpectedPath, 0600);
   $unexpectedHealth = bl_verify_saved_data_live_health($documentRoot, $liveSettings);
-  bl_cutover_package_assert(($unexpectedHealth['ok'] ?? true) === false, 'unexpected Saved Data file incorrectly passed live health');
-  bl_cutover_package_assert(($unexpectedHealth['gates']['savedDataTreeHealthy'] ?? true) === false, 'unexpected file did not fail tree health');
+  baseline_contract_assert(($unexpectedHealth['ok'] ?? true) === false, 'unexpected Saved Data file incorrectly passed live health');
+  baseline_contract_assert(($unexpectedHealth['gates']['savedDataTreeHealthy'] ?? true) === false, 'unexpected file did not fail tree health');
   @unlink($unexpectedPath);
 
   $savedDataAuthority = $settings;
   $savedDataAuthority['authority']['value'] = 'saved-data';
   $blockedAuthorityOutput = $evidence . '/blocked-authority.sqlite';
   $authorityResult = bl_prepare_saved_data_cutover($snapshot, $saved, $blockedAuthorityOutput, $documentRoot, $savedDataAuthority);
-  bl_cutover_package_assert(($authorityResult['ok'] ?? true) === false, 'saved-data authority incorrectly passed package preparation');
-  bl_cutover_package_assert(($authorityResult['gates']['authorityIsMirror'] ?? true) === false, 'saved-data authority gate not blocked');
-  bl_cutover_package_assert(!is_file($blockedAuthorityOutput), 'blocked authority created rollback output');
+  baseline_contract_assert(($authorityResult['ok'] ?? true) === false, 'saved-data authority incorrectly passed package preparation');
+  baseline_contract_assert(($authorityResult['gates']['authorityIsMirror'] ?? true) === false, 'saved-data authority gate not blocked');
+  baseline_contract_assert(!is_file($blockedAuthorityOutput), 'blocked authority created rollback output');
 
   $mismatchSettings = $settings;
   $mismatchSettings['savedData']['value'] = $privateRoot . '/Other Saved Data';
   $mismatchOutput = $evidence . '/blocked-path.sqlite';
   $mismatchResult = bl_prepare_saved_data_cutover($snapshot, $saved, $mismatchOutput, $documentRoot, $mismatchSettings);
-  bl_cutover_package_assert(($mismatchResult['ok'] ?? true) === false, 'configured Saved Data mismatch incorrectly passed');
-  bl_cutover_package_assert(($mismatchResult['gates']['configuredSavedDataMatchesArgument'] ?? true) === false, 'configured Saved Data mismatch gate not blocked');
+  baseline_contract_assert(($mismatchResult['ok'] ?? true) === false, 'configured Saved Data mismatch incorrectly passed');
+  baseline_contract_assert(($mismatchResult['gates']['configuredSavedDataMatchesArgument'] ?? true) === false, 'configured Saved Data mismatch gate not blocked');
 
   $db = new PDO('sqlite:' . $active, null, null, [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
   $db->exec("UPDATE users SET pass_hash='new-secret-hash' WHERE id=7");
@@ -130,13 +128,13 @@ try{
 
   $staleOutput = $evidence . '/blocked-stale.sqlite';
   $staleResult = bl_prepare_saved_data_cutover($snapshot, $saved, $staleOutput, $documentRoot, $settings);
-  bl_cutover_package_assert(($staleResult['ok'] ?? true) === false, 'stale auth snapshot incorrectly passed');
-  bl_cutover_package_assert(($staleResult['gates']['snapshotMatchesLiveDatabase'] ?? true) === false, 'auth-only snapshot drift was not detected');
-  bl_cutover_package_assert(
+  baseline_contract_assert(($staleResult['ok'] ?? true) === false, 'stale auth snapshot incorrectly passed');
+  baseline_contract_assert(($staleResult['gates']['snapshotMatchesLiveDatabase'] ?? true) === false, 'auth-only snapshot drift was not detected');
+  baseline_contract_assert(
     ($staleResult['databaseFingerprints']['activeSha256'] ?? '') !== ($staleResult['databaseFingerprints']['snapshotSha256'] ?? ''),
     'stale auth snapshot fingerprints did not diverge'
   );
-  bl_cutover_package_assert(!is_file($staleOutput), 'stale snapshot created rollback output');
+  baseline_contract_assert(!is_file($staleOutput), 'stale snapshot created rollback output');
 
   echo "Saved Data cutover package contract passed\n";
 }finally{

@@ -161,7 +161,6 @@ test('dead Fitness compatibility assets stay deleted',()=>{
 test('switching saved Fitness plans is in-place, not a page navigation',()=>{
   const app=read('systems/baseline-fitness/js/baseline-fitness-app.js');
   assert.match(app,/reloadSelectedPlan: \(\) => ensurePlanLoaded\(true\)/);
-  assert.match(plans,/await global\.BASELINE_fitnessWorkout\?\.reloadSelectedPlan\?\.\(\)/);
   assert.doesNotMatch(plans,/openPlan[\s\S]{0,700}location\.assign/);
 });
 

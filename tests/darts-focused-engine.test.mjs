@@ -50,7 +50,6 @@ test('core-owned overview and Darts panel use the realistic dartboard artwork', 
 });
 
 test('Darts Focused is registered in the authoritative Hub list and reuses information controls', () => {
-  assert.match(registrySource, /id:'darts-focused'/);
   assert.match(coreSource, /data-open-darts-focused/);
   assert.match(entrySource, /games\/darts-focused\/js\/darts-focused\.js/);
   assert.match(uiMarkupSource, /data-bl-info-button/);

@@ -1,17 +1,9 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/support/php-contract.php';
+
 require_once dirname(__DIR__) . '/sitewide/migration/sqlite_copy_validation.php';
-
-function bl_export_test_assert(bool $condition, string $message): void {
-  if(!$condition) throw new RuntimeException($message);
-}
-
-function bl_export_test_read(string $path): array {
-  $raw = file_get_contents($path);
-  if($raw === false) throw new RuntimeException('read_failed:' . $path);
-  return json_decode($raw, true, 64, JSON_THROW_ON_ERROR);
-}
 
 $base = sys_get_temp_dir() . '/baseline-sqlite-export-' . bin2hex(random_bytes(8));
 $source = $base . '/copied.sqlite';
@@ -46,11 +38,11 @@ try{
 
   $beforeHash = hash_file('sha256', $source);
   $first = bl_secure_export_sqlite_copy($source, $output);
-  bl_export_test_assert(hash_file('sha256', $source) === $beforeHash, 'source database changed');
-  bl_export_test_assert(($first['counts']['accounts'] ?? 0) === 1, 'account count failed');
-  bl_export_test_assert(($first['counts']['gameFiles'] ?? 0) === 3, 'game file count failed');
-  bl_export_test_assert(($first['intentionallyNotExportedFields']['users'] ?? []) === ['google_sub','pass_hash'], 'credential exclusion report failed');
-  bl_export_test_assert(!is_dir($output . '/Migration Report'), 'migration metadata entered Saved Data');
+  baseline_contract_assert(hash_file('sha256', $source) === $beforeHash, 'source database changed');
+  baseline_contract_assert(($first['counts']['accounts'] ?? 0) === 1, 'account count failed');
+  baseline_contract_assert(($first['counts']['gameFiles'] ?? 0) === 3, 'game file count failed');
+  baseline_contract_assert(($first['intentionallyNotExportedFields']['users'] ?? []) === ['google_sub','pass_hash'], 'credential exclusion report failed');
+  baseline_contract_assert(!is_dir($output . '/Migration Report'), 'migration metadata entered Saved Data');
 
   foreach([
     '/Account Index/accounts.json',
@@ -64,7 +56,7 @@ try{
     '/Users/000007/Games/baseline-realm.json',
     '/Shared/Badminton/badminton.json',
   ] as $relative){
-    bl_export_test_assert(is_file($output . $relative), 'canonical file missing: ' . $relative);
+    baseline_contract_assert(is_file($output . $relative), 'canonical file missing: ' . $relative);
   }
 
   foreach([
@@ -72,63 +64,63 @@ try{
     '/Users/000007/Games/ninja.json',
     '/Shared/badminton-session.json',
   ] as $obsolete){
-    bl_export_test_assert(!file_exists($output . $obsolete), 'non-canonical path was written: ' . $obsolete);
+    baseline_contract_assert(!file_exists($output . $obsolete), 'non-canonical path was written: ' . $obsolete);
   }
 
   $accountPath = $output . '/Users/000007/account.json';
-  $account = bl_export_test_read($accountPath);
-  bl_export_test_assert(($account['data']['userId'] ?? 0) === 7, 'account user ID failed');
+  $account = baseline_contract_read_json($accountPath);
+  baseline_contract_assert(($account['data']['userId'] ?? 0) === 7, 'account user ID failed');
   $accountRaw = file_get_contents($accountPath);
-  bl_export_test_assert(is_string($accountRaw), 'account read failed');
+  baseline_contract_assert(is_string($accountRaw), 'account read failed');
   foreach(['hash-value','google-7','passwordHash','pass_hash','google_sub'] as $secret){
-    bl_export_test_assert(!str_contains($accountRaw, $secret), 'account projection exposed credential data: ' . $secret);
+    baseline_contract_assert(!str_contains($accountRaw, $secret), 'account projection exposed credential data: ' . $secret);
   }
 
-  $game = bl_export_test_read($output . '/Users/000007/Games/detect-word.json');
-  bl_export_test_assert(($game['data']['game'] ?? '') === 'detectword', 'game identity failed');
-  bl_export_test_assert(($game['data']['profile']['level'] ?? 0) === 3, 'game profile failed');
+  $game = baseline_contract_read_json($output . '/Users/000007/Games/detect-word.json');
+  baseline_contract_assert(($game['data']['game'] ?? '') === 'detectword', 'game identity failed');
+  baseline_contract_assert(($game['data']['profile']['level'] ?? 0) === 3, 'game profile failed');
 
-  $badminton = bl_export_test_read($output . '/Shared/Badminton/badminton.json');
-  bl_export_test_assert(($badminton['data']['version'] ?? 0) === 4, 'badminton version failed');
-  bl_export_test_assert(!array_key_exists('states', $badminton['data']), 'obsolete Badminton wrapper remains');
+  $badminton = baseline_contract_read_json($output . '/Shared/Badminton/badminton.json');
+  baseline_contract_assert(($badminton['data']['version'] ?? 0) === 4, 'badminton version failed');
+  baseline_contract_assert(!array_key_exists('states', $badminton['data']), 'obsolete Badminton wrapper remains');
 
   $fieldMap = bl_secure_export_field_map();
-  bl_export_test_assert(
+  baseline_contract_assert(
     ($fieldMap['badminton_state_store']['target'] ?? '') === 'Shared/Badminton/badminton.json',
     'Badminton field-map target failed'
   );
-  bl_export_test_assert(
+  baseline_contract_assert(
     ($fieldMap['games_profiles']['canonicalFiles']['detectword'] ?? '') === 'detect-word.json',
     'canonical game field map failed'
   );
 
   $verified = bl_verify_sqlite_export($source, $output);
-  bl_export_test_assert($verified['ok'] === true, 'valid export did not verify: ' . json_encode($verified['errors']));
-  bl_export_test_assert(($verified['representativeRecords']['games'][0] ?? '') === '000007:baseline-realm', 'representative game failed');
+  baseline_contract_assert($verified['ok'] === true, 'valid export did not verify: ' . json_encode($verified['errors']));
+  baseline_contract_assert(($verified['representativeRecords']['games'][0] ?? '') === '000007:baseline-realm', 'representative game failed');
 
   $validated = bl_validate_sqlite_copy($source, $output, $evidence);
-  bl_export_test_assert($validated['ok'] === true, 'combined validation did not pass');
-  bl_export_test_assert($validated['readyForProductionCutover'] === false, 'validation incorrectly enabled cutover');
-  bl_export_test_assert(($validated['gates']['verificationCompleted'] ?? false) === true, 'verification gate missing');
-  bl_export_test_assert(($validated['gates']['authenticationCredentialsExcluded'] ?? false) === true, 'credential exclusion gate missing');
-  bl_export_test_assert(!str_starts_with($evidence, $output . '/'), 'evidence path entered Saved Data');
+  baseline_contract_assert($validated['ok'] === true, 'combined validation did not pass');
+  baseline_contract_assert($validated['readyForProductionCutover'] === false, 'validation incorrectly enabled cutover');
+  baseline_contract_assert(($validated['gates']['verificationCompleted'] ?? false) === true, 'verification gate missing');
+  baseline_contract_assert(($validated['gates']['authenticationCredentialsExcluded'] ?? false) === true, 'credential exclusion gate missing');
+  baseline_contract_assert(!str_starts_with($evidence, $output . '/'), 'evidence path entered Saved Data');
 
   $evidenceRaw = file_get_contents($evidence);
-  bl_export_test_assert(is_string($evidenceRaw), 'evidence read failed');
+  baseline_contract_assert(is_string($evidenceRaw), 'evidence read failed');
   foreach(['Peter','peter@example.test','hash-value','google-7'] as $secret){
-    bl_export_test_assert(!str_contains($evidenceRaw, $secret), 'evidence exposed source value: ' . $secret);
+    baseline_contract_assert(!str_contains($evidenceRaw, $secret), 'evidence exposed source value: ' . $secret);
   }
 
   $gamePath = $output . '/Users/000007/Games/pairs.json';
-  $tampered = bl_export_test_read($gamePath);
+  $tampered = baseline_contract_read_json($gamePath);
   $tampered['data']['profile']['level'] = 99;
   file_put_contents($gamePath, json_encode($tampered, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n");
   chmod($gamePath, 0600);
   $rejected = bl_verify_sqlite_export($source, $output);
-  bl_export_test_assert($rejected['ok'] === false, 'tampered export was accepted');
+  baseline_contract_assert($rejected['ok'] === false, 'tampered export was accepted');
 
   bl_secure_export_sqlite_copy($source, $output);
-  bl_export_test_assert(bl_verify_sqlite_export($source, $output)['ok'] === true, 'clean rerun did not restore validity');
+  baseline_contract_assert(bl_verify_sqlite_export($source, $output)['ok'] === true, 'clean rerun did not restore validity');
 
   $db = new PDO('sqlite:' . $source, null, null, [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
   $db->exec("UPDATE games_profiles SET profile_json='not-json' WHERE id=6");
@@ -140,10 +132,10 @@ try{
   }catch(BaselineSqliteCopyValidationException $error){
     $failedClosed = $error->getMessage() === 'copied_data_validation_failed';
   }
-  bl_export_test_assert($failedClosed, 'invalid copied data did not fail closed');
-  $failure = bl_export_test_read($failedEvidence);
-  bl_export_test_assert(($failure['export']['invalidCount'] ?? 0) === 1, 'invalid source count missing');
-  bl_export_test_assert(($failure['decision']['productionCutover'] ?? '') === 'blocked', 'failure evidence did not block cutover');
+  baseline_contract_assert($failedClosed, 'invalid copied data did not fail closed');
+  $failure = baseline_contract_read_json($failedEvidence);
+  baseline_contract_assert(($failure['export']['invalidCount'] ?? 0) === 1, 'invalid source count missing');
+  baseline_contract_assert(($failure['decision']['productionCutover'] ?? '') === 'blocked', 'failure evidence did not block cutover');
 
   echo "canonical resource-only Saved Data exporter, verifier and evidence contract passed\n";
 }finally{

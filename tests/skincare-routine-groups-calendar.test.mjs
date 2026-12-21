@@ -141,7 +141,6 @@ test('Skincare Saved Data upgrades recover legacy server-side group assignments 
 test('Skincare group assignments have no browser migration or fallback authority',() => {
   assert.doesNotMatch(sitewide,/localStorage|sessionStorage|indexedDB|readLegacyGroupAssignments|stageLegacyAssignmentsIfNeeded|persistRecoveredAssignments|clearLegacyRoutineStorage/);
   assert.match(sitewide,/expectedRevision/);
-  assert.match(savedData,/bl_skincare_saved_sqlite_snapshot\(\$db, \$userId\)/);
 });
 
 

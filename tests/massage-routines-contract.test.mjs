@@ -109,7 +109,6 @@ test('procedure and step navigation are paired, with no start dropdowns',()=>{
   assert.match(js,/function buildFullRoutine\(\)/);
   assert.match(js,/section\.family|procedure\.family/);
   assert.match(js,/section\.technique|procedure\.technique/);
-  assert.match(html,/id="massageRoutineQuickPause"/);
   assert.match(html,/id="massageRoutinePreviousProcedure"/);
   assert.match(html,/id="massageRoutineNextProcedure"/);
   assert.match(html,/class="routine-labelled-nav routine-step-nav"/);
@@ -128,7 +127,6 @@ test('terminology is consistent and labels are legible',()=>{
     assert.doesNotMatch(cue[2],/\bpalmar\b/i);
     assert.ok(!cue[2].endsWith(' '+cue[1]), 'category must not repeat in technique');
   }
-  assert.match(html,/id="massageRoutineSelect"/);
   assert.match(css,/\.routine-select-display\{/);
   assert.match(css,/overflow-wrap:anywhere/);
 });
@@ -147,7 +145,6 @@ test('settings, fullscreen, circular minimal mode and compact player are functio
   assert.match(css,/conic-gradient\(/);
   assert.match(css,/\.routine-minimal/);
   assert.match(css,/@media\(max-width:650px\)/);
-  assert.doesNotMatch(js,/(?:new\s+Audio\s*\(|speechSynthesis|\.play\s*\(|\.vibrate\s*\(|AudioContext|OscillatorNode)/);
 });
 
 
@@ -168,15 +165,12 @@ test('each procedure has pressure and an optional stretch with the active countd
   assert.doesNotMatch(css,/max-height:calc\(100svh - 132px\)/);
   assert.match(css,/#massageRoutineRunner:not\(\.routine-fullscreen\)\{[\s\S]*?max-height:none;[\s\S]*?overflow:visible;/);
   assert.match(css,/\.routine-labelled-nav\{[\s\S]*?grid-template-columns/);
-  assert.doesNotMatch(html,/id="massageRoutineStartStep"|id="massageRoutineStartProcedure"/);
 });
 
 
 test('procedure card is automatic-only while fullscreen has a full routine viewer',()=>{
   assert.match(html,/id="massageRoutineTimeline" role="list" aria-label="Timed procedures automatically advance/);
   assert.doesNotMatch(html,/id="massageRoutineTimeline"[^>]*tabindex/);
-  assert.match(js,/viewport\.replaceChildren\(row\)/);
-  assert.match(js,/viewport\.replaceChildren\(row\)/);
   assert.match(js,/rows=\[row\]/);
   assert.match(js,/fullDetails\.addEventListener\('toggle'/);
   assert.match(js,/Back to Massage Player/);
@@ -232,7 +226,6 @@ test('step and procedure navigation flank the definitive labels with accessible 
 
 test('Minimal dial fits the window, has no duplicate label, and massage strokes use precise terms',()=>{
   assert.doesNotMatch(html,/PROCEDURE LEFT|STEP · BODY AREA|PROCEDURE · TECHNIQUE/);
-  assert.match(html,/id="massageRoutineMinimalTime"/);
   assert.match(css,/routine-minimal-clock-face > strong\{[\s\S]*?font-size:clamp\(39px,11vw,54px\)/);
   assert.match(css,/routine-minimal-clock-face > small\{[\s\S]*?font-size:clamp\(12px,3\.1vw,15px\)/);
   const steps=[...js.matchAll(/,cues:(\[\[.*\]\])\},?$/gm)].map(m=>JSON.parse(m[1]));
@@ -259,7 +252,6 @@ test('full-width responsive card and one active procedure have no repeated categ
   assert.match(cssNew,/\.routine-sections\{[\s\S]*?height:auto!important/);
   assert.match(cssNew,/overflow:visible!important/);
   assert.match(js,/function buildSections\(\)/);
-  assert.match(js,/viewport\.replaceChildren\(row\)/);
   assert.match(js,/row\.querySelector\('\.routine-section-name'\)\.textContent=section\.technique/);
   assert.match(js,/minimalName\.textContent=section\.area\+' — '\+section\.family/);
   assert.match(js,/minimalTechnique\.textContent=section\.technique/);

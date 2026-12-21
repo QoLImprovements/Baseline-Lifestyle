@@ -1,17 +1,9 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/support/php-contract.php';
+
 require_once dirname(__DIR__) . '/sitewide/migration/sqlite_secure_exporter.php';
-
-function bl_voice_export_test_assert(bool $condition, string $message): void {
-  if(!$condition) throw new RuntimeException($message);
-}
-
-function bl_voice_export_test_read(string $path): array {
-  $raw = file_get_contents($path);
-  if($raw === false) throw new RuntimeException('read_failed:' . $path);
-  return json_decode($raw, true, 64, JSON_THROW_ON_ERROR);
-}
 
 $base = sys_get_temp_dir() . '/baseline-voice-export-' . bin2hex(random_bytes(8));
 $source = $base . '/copied.sqlite';
@@ -44,20 +36,20 @@ try{
 
   $report = bl_secure_export_sqlite_copy($source, $output);
   $path = $output . '/Users/000007/voice.json';
-  bl_voice_export_test_assert(is_file($path), 'voice file missing');
-  bl_voice_export_test_assert(!is_dir($output . '/Migration Report'), 'migration metadata entered Saved Data');
-  bl_voice_export_test_assert(($report['counts']['voiceSettings'] ?? 0) === 1, 'voice row count failed');
-  bl_voice_export_test_assert(($report['counts']['voiceFiles'] ?? 0) === 1, 'voice file count failed');
-  $resource = bl_voice_export_test_read($path);
-  bl_voice_export_test_assert(($resource['data']['enabled'] ?? false) === true, 'direct enabled setting missing');
-  bl_voice_export_test_assert(($resource['data']['maximumRestSeconds'] ?? 0) === 180, 'direct rest limit missing');
-  bl_voice_export_test_assert(($resource['data']['voiceURI'] ?? '') === 'fixture-voice', 'voice URI missing');
-  bl_voice_export_test_assert(!array_key_exists('settings', $resource['data']), 'obsolete settings wrapper remains');
-  bl_voice_export_test_assert(count($resource['data']) === 12, 'voice settings allowlist drifted');
+  baseline_contract_assert(is_file($path), 'voice file missing');
+  baseline_contract_assert(!is_dir($output . '/Migration Report'), 'migration metadata entered Saved Data');
+  baseline_contract_assert(($report['counts']['voiceSettings'] ?? 0) === 1, 'voice row count failed');
+  baseline_contract_assert(($report['counts']['voiceFiles'] ?? 0) === 1, 'voice file count failed');
+  $resource = baseline_contract_read_json($path);
+  baseline_contract_assert(($resource['data']['enabled'] ?? false) === true, 'direct enabled setting missing');
+  baseline_contract_assert(($resource['data']['maximumRestSeconds'] ?? 0) === 180, 'direct rest limit missing');
+  baseline_contract_assert(($resource['data']['voiceURI'] ?? '') === 'fixture-voice', 'voice URI missing');
+  baseline_contract_assert(!array_key_exists('settings', $resource['data']), 'obsolete settings wrapper remains');
+  baseline_contract_assert(count($resource['data']) === 12, 'voice settings allowlist drifted');
 
   $fieldMap = bl_secure_export_field_map();
-  bl_voice_export_test_assert(($fieldMap['voice_settings']['target'] ?? '') === 'Users/{padded-id}/voice.json', 'voice target drifted');
-  bl_voice_export_test_assert(count($fieldMap['voice_settings']['allowedSettings'] ?? []) === 12, 'voice field map allowlist drifted');
+  baseline_contract_assert(($fieldMap['voice_settings']['target'] ?? '') === 'Users/{padded-id}/voice.json', 'voice target drifted');
+  baseline_contract_assert(count($fieldMap['voice_settings']['allowedSettings'] ?? []) === 12, 'voice field map allowlist drifted');
 
   $db = new PDO('sqlite:' . $source, null, null, [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
   $settings = json_encode([
@@ -74,18 +66,18 @@ try{
   $db = null;
 
   $review = bl_secure_export_sqlite_copy($source, $output);
-  $normalised = bl_voice_export_test_read($path);
-  bl_voice_export_test_assert(($normalised['data']['enabled'] ?? false) === true, 'boolean normalisation failed');
-  bl_voice_export_test_assert(($normalised['data']['language'] ?? '') === 'en-GB', 'language default failed');
-  bl_voice_export_test_assert((float)($normalised['data']['rate'] ?? 0) === 2.0, 'rate clamp failed');
-  bl_voice_export_test_assert((float)($normalised['data']['pitch'] ?? 0) === 0.5, 'pitch clamp failed');
-  bl_voice_export_test_assert((float)($normalised['data']['volume'] ?? -1) === 0.0, 'volume clamp failed');
-  bl_voice_export_test_assert(($normalised['data']['maximumRestSeconds'] ?? 0) === 600, 'rest limit clamp failed');
-  bl_voice_export_test_assert(
+  $normalised = baseline_contract_read_json($path);
+  baseline_contract_assert(($normalised['data']['enabled'] ?? false) === true, 'boolean normalisation failed');
+  baseline_contract_assert(($normalised['data']['language'] ?? '') === 'en-GB', 'language default failed');
+  baseline_contract_assert((float)($normalised['data']['rate'] ?? 0) === 2.0, 'rate clamp failed');
+  baseline_contract_assert((float)($normalised['data']['pitch'] ?? 0) === 0.5, 'pitch clamp failed');
+  baseline_contract_assert((float)($normalised['data']['volume'] ?? -1) === 0.0, 'volume clamp failed');
+  baseline_contract_assert(($normalised['data']['maximumRestSeconds'] ?? 0) === 600, 'rest limit clamp failed');
+  baseline_contract_assert(
     ($review['unmappedFields']['voice_settings.settings_json'] ?? []) === ['legacyWakeWord'],
     'unknown voice setting was not reported'
   );
-  bl_voice_export_test_assert(!array_key_exists('legacyWakeWord', $normalised['data']), 'unknown voice setting entered resource');
+  baseline_contract_assert(!array_key_exists('legacyWakeWord', $normalised['data']), 'unknown voice setting entered resource');
 
   echo "voice direct export schema contract passed\n";
 }finally{

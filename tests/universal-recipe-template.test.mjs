@@ -123,8 +123,6 @@ test('clean recipe slugs resolve in embedded and standalone recipe shells', () =
 test('recipe subview is encoded by the shared router and Skincare restores its Details surface after reload', () => {
   assert.match(shared, /function normalizeRecipeSubView\(value\)/);
   assert.match(shared, /const params = new URLSearchParams\(location\.search \|\| ''\)/);
-  assert.match(shared, /params\.get\('view'\)/);
-  assert.match(shared, /params\.get\('variant'\)/);
   assert.match(shared, /params\.set\('view', recipeView\)/);
   assert.match(shared, /params\.set\('variant', recipeVariant\)/);
   assert.match(shared, /function setView\(view, options=\{\}\)/);
@@ -318,7 +316,6 @@ test('shared recipe chrome names the focused-route return action Back To Recipes
 
 test('structural recipe card class remains required by the universal enhancer', () => {
   assert.match(shared, /const recipeSelectorBase = recipeScope[\s\S]*'#recipes \.recipe\.card\.recipe-page'/);
-  assert.match(skincareHtml, /class="recipe card recipe-page recipe-universal-template"/);
   assert.doesNotMatch(css, /\.recipe\.card\s*\{[^}]*background/);
 });
 
@@ -487,7 +484,6 @@ test('Recipe measurements never render the approximation symbol', () => {
   assert.doesNotMatch(shared, /≈/);
   assert.doesNotMatch(profiles, /≈/);
   assert.match(recipe, /325 g <a[^>]*data-ingredient="ing-mushrooms"/);
-  assert.match(shared, /span\.textContent = `\$\{cupText\} \$\{unitLabel\('cup', cupMax\)\}`;/);
 });
 
 

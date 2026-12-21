@@ -1,11 +1,9 @@
 <?php
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/sitewide/migration/sqlite_external_authority.php';
+require_once __DIR__ . '/support/php-contract.php';
 
-function bl_external_test_assert(bool $condition, string $message): void {
-  if(!$condition) throw new RuntimeException($message);
-}
+require_once dirname(__DIR__) . '/sitewide/migration/sqlite_external_authority.php';
 
 function bl_external_test_remove_tree(string $directory): void {
   if(!is_dir($directory)) return;
@@ -45,25 +43,25 @@ $evidencePath = $base . '/Saved Data/Evidence/verification.json';
 try{
   bl_external_test_database($privateDatabase);
   $private = bl_external_sqlite_inspect($privateDatabase, $documentRoot);
-  bl_external_test_assert(($private['ok'] ?? false) === true, 'healthy external database did not pass');
-  bl_external_test_assert(($private['gates']['outsideDocumentRoot'] ?? false) === true, 'external location gate did not pass');
-  bl_external_test_assert(($private['counts']['users'] ?? 0) === 1, 'safe account count missing');
-  bl_external_test_assert(($private['decision']['authorityChangedByThisCommand'] ?? true) === false, 'inspection changed authority');
+  baseline_contract_assert(($private['ok'] ?? false) === true, 'healthy external database did not pass');
+  baseline_contract_assert(($private['gates']['outsideDocumentRoot'] ?? false) === true, 'external location gate did not pass');
+  baseline_contract_assert(($private['counts']['users'] ?? 0) === 1, 'safe account count missing');
+  baseline_contract_assert(($private['decision']['authorityChangedByThisCommand'] ?? true) === false, 'inspection changed authority');
 
   bl_external_sqlite_write_evidence($evidencePath, $private);
-  bl_external_test_assert(is_file($evidencePath), 'evidence was not written');
+  baseline_contract_assert(is_file($evidencePath), 'evidence was not written');
   $raw = file_get_contents($evidencePath);
-  bl_external_test_assert(is_string($raw), 'evidence could not be read');
-  bl_external_test_assert(!str_contains($raw, 'Peter'), 'evidence exposed an account name');
-  bl_external_test_assert(!str_contains($raw, '@'), 'evidence exposed an email-like value');
+  baseline_contract_assert(is_string($raw), 'evidence could not be read');
+  baseline_contract_assert(!str_contains($raw, 'Peter'), 'evidence exposed an account name');
+  baseline_contract_assert(!str_contains($raw, '@'), 'evidence exposed an email-like value');
   if(DIRECTORY_SEPARATOR === '/'){
-    bl_external_test_assert(((int)fileperms($evidencePath) & 0777) === 0600, 'evidence permissions are not private');
+    baseline_contract_assert(((int)fileperms($evidencePath) & 0777) === 0600, 'evidence permissions are not private');
   }
 
   bl_external_test_database($publicDatabase);
   $public = bl_external_sqlite_inspect($publicDatabase, $documentRoot);
-  bl_external_test_assert(($public['ok'] ?? true) === false, 'database inside document root was accepted');
-  bl_external_test_assert(($public['gates']['outsideDocumentRoot'] ?? true) === false, 'document-root gate did not fail');
+  baseline_contract_assert(($public['ok'] ?? true) === false, 'database inside document root was accepted');
+  baseline_contract_assert(($public['gates']['outsideDocumentRoot'] ?? true) === false, 'document-root gate did not fail');
 
   if(DIRECTORY_SEPARATOR === '/' && function_exists('symlink')){
     $link = $base . '/Saved Data/Database/linked.sqlite';
@@ -74,7 +72,7 @@ try{
       }catch(BaselineExternalSqliteException $error){
         $rejected = $error->getMessage() === 'database_is_symlink';
       }
-      bl_external_test_assert($rejected, 'database symlink was accepted');
+      baseline_contract_assert($rejected, 'database symlink was accepted');
     }
   }
 

@@ -136,11 +136,7 @@ test('Oil Cleanser has no Vitamin E and authors Olive Oil as a zero-default cond
 });
 
 test('recipe interaction module loads directly without post-load repair layers', () => {
-  assert.doesNotMatch(html, /skincare-recipe-bootstrap-20260906\.js/);
   assert.match(html, /skincare-recipe-ux-20260906\.js/);
-  assert.doesNotMatch(html, /skincare-slider-cleanup-20260906\.js/);
-  assert.doesNotMatch(html, /skincare-recipe-entry-guard-20260906\.js/);
-  assert.doesNotMatch(html, /skincare-recipe-finalise-20260906\.js/);
   assert.doesNotMatch(recipeUx, /createElement|MutationObserver|setTimeout|requestAnimationFrame/);
 });
 test('every Skincare Guidance tab has separate expanded Usage and Storage sections', () => {

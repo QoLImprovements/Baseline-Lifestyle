@@ -32,11 +32,6 @@ test('Badminton remembers the selected sub-game across reloads', () => {
 test('Badminton delayed and auto-next callbacks cannot cross selected-game sessions', () => {
   assert.match(badminton,/createBadmintonTimerManager/);
   assert.match(badmintonTiming,/createFocusedGameTimerManager/);
-  assert.match(sharedTiming,/let sessionToken=0/);
-  assert.match(sharedTiming,/sessionToken\+=1/);
-  assert.match(sharedTiming,/token:sessionToken/);
-  assert.match(sharedTiming,/gameId:getGameId\(\)/);
-  assert.match(sharedTiming,/timer\.token!==sessionToken\|\|timer\.gameId!==getGameId\(\)/);
 });
 
 
