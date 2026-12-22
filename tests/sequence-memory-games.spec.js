@@ -82,7 +82,17 @@ test('Core Games overview has one canonical row and order for every game',async(
   await openHub(page);
   const list=page.locator('#gamesList');
   const actions=['data-open-game-extension','data-open-darts-focused','data-open-badminton-focused','data-select-game'];
-  await expectCatalogue(list,actions.map(name=>'['+name+']').join(','),'.game-row');
+  await expectCatalogue(list,actions.map(name=>'['+name+']').join(','),'.game-row',false);
+  const progress = {
+    'path-recall': /^Player Rank \d+ · \d+ cleared$/,
+    'combat-sequence': /^Player Rank \d+ · \d+ cleared$/,
+    'block-grid': /^Starter Tier · Best \d+$/,
+    'colour-sort': /^Starter Tier · \d+ games$/
+  };
+  for(const card of await list.locator('[data-game-card]').all()){
+    const id=await card.getAttribute('data-game-card');
+    await expect(card.locator('.recreation-catalogue-rank')).toHaveText(progress[id] ?? /^Player Rank \d+$/);
+  }
   for(const action of actions) await expect(list.locator('button['+action+']').first()).toBeVisible();
   const cards=list.locator('[data-game-card]');
   const count=await cards.count();
