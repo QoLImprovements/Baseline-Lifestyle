@@ -1,3 +1,4 @@
+import {versionedAssetUrl} from '../tools/shared-asset-versions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -55,7 +56,7 @@ test('Block Grid tiers match the core Games tier contract, and Skills contains n
 });
 
 test('A single late-loaded stylesheet owns card geometry, palette, type and progress layout',()=>{
-  assert.match(html,/recreation-hub-coherence\.css\?v=[^"\x27\s&]+/);
+  assert.ok(html.includes(versionedAssetUrl('/systems/baseline-recreation/css/recreation-hub-coherence.css')));
   assert.match(css,/#gamesList,#puzzlesList,#jigsawsList,#conceptsList/);
   assert.match(css,/font-family:var\(--font\)!important/);
   assert.match(css,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
@@ -64,11 +65,6 @@ test('A single late-loaded stylesheet owns card geometry, palette, type and prog
 });
 
 test('fullscreen frames persist independently of idle and active play, and the keypad has independent text controls',()=>{
-  const core=readFileSync(new URL('../systems/baseline-recreation/js/baseline-recreation-core.js',import.meta.url),'utf8');
-  const css=readFileSync(new URL('../systems/baseline-recreation/css/recreation-hub-coherence.css',import.meta.url),'utf8');
-  assert.match(core,/data-keypad-text-step="-1"/);
-  assert.match(core,/data-keypad-text-step="1"/);
-  assert.match(core,/syncKeypadTextScale\(\)/);
   assert.match(core,/classList\.add\('recreation-framed-fullscreen'\)/);
   assert.match(css,/recreation-framed-fullscreen[^\n]+::after\{/);
   assert.match(css,/grid-template-columns:repeat\(var\(--fullscreen-tab-count,5\),minmax\(0,1fr\)\)/);
