@@ -307,12 +307,26 @@ test('Core fullscreen idle frames and adjustable word keyboard remain usable',as
       const keypad=root.locator('.mobile-game-keypad');
       await expect(keypad).toBeVisible();
       const key=keypad.locator('.mobile-game-key').first();
-      const size=await key.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
-      await keypad.locator('[data-keypad-text-step="1"]').click();
+      const increase=keypad.locator('[data-keypad-text-step="1"]');
+      const decrease=keypad.locator('[data-keypad-text-step="-1"]');
+      const fontSize=()=>key.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+      const medium=await fontSize();
+      await increase.click();
       await expect(keypad).toHaveAttribute('data-keypad-text-size','2');
-      expect(await key.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(size);
-      await keypad.locator('[data-keypad-text-step="-1"]').click();
+      const large=await fontSize();
+      expect(large).toBeGreaterThan(medium);
+      await increase.click();
+      await expect(increase).toBeDisabled();
+      expect(await fontSize()).toBeGreaterThan(large);
+      for(const step of ['2','1','0']){
+        await decrease.click();
+        await expect(keypad).toHaveAttribute('data-keypad-text-size',step);
+      }
+      await expect(decrease).toBeDisabled();
+      expect(await fontSize()).toBeLessThan(medium);
+      await increase.click();
       await expect(keypad).toHaveAttribute('data-keypad-text-size','1');
+      expect(await fontSize()).toBe(medium);
     }
     await tabbar.getByRole('tab',{name:'Tiers',exact:true}).click();
     await expect(root.locator('.game-fullscreen-window-pane')).toBeVisible();

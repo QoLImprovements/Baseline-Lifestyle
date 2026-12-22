@@ -51,6 +51,7 @@ export const managedAssets = Object.freeze([
   '/systems/baseline-fitness/js/fitness-routine-groups-v2.js',
   '/systems/baseline-recreation/css/baseline-recreation.css',
   '/systems/baseline-recreation/css/recreation-theme.css',
+  '/systems/baseline-recreation/css/recreation-hub-coherence.css',
   '/systems/baseline-recreation/css/non-realm-game-refinement.css',
   '/systems/baseline-recreation/js/baseline-recreation-core.js',
   '/systems/baseline-recreation/js/baseline-recreation.js',
