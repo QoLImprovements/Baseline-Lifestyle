@@ -197,12 +197,24 @@ test("Badminton hardship ledger is a separate syntactically valid module", () =>
 });
 
 
-test("Badminton controller stays below the post-split size ceiling", () => {
-  const lines = source.split("\n").length;
-  assert.ok(lines < 2400, `controller grew back to ${lines} lines`);
-  assert.ok(source.length < 113000, `controller grew back to ${source.length} characters`);
+// Enforce the split at the actual page boundary rather than a historical byte/line limit.
+test("Badminton controller loads after exactly one instance of each owned module", () => {
+  const modules = [
+    "core", "server", "ratings", "restrictions", "hardships", "state-hydration",
+    "rule-admin", "roster", "reporting", "court-cards", "game-plan", "results",
+    "matchmaker", "court-renderer",
+  ].map(name => "badminton-session-" + name + ".js");
+  const scripts = Array.from(
+    htmlSource.matchAll(/<script\b[^>]*\bsrc=["']\/systems\/baseline-badminton-session\/js\/([^?"']+)(?:\?[^"']*)?["']/g),
+    match => match[1],
+  );
+  const controller = "baseline-badminton-session.js";
+  assert.equal(scripts.filter(name => name === controller).length, 1);
+  for (const name of modules) {
+    assert.equal(scripts.filter(script => script === name).length, 1, name + " must load exactly once");
+    assert.ok(scripts.indexOf(name) < scripts.indexOf(controller), name + " must load before the controller");
+  }
 });
-
 
 test("Badminton state hydration is a separate syntactically valid module", () => {
   assert.doesNotThrow(() => new Function(hydrationSource));

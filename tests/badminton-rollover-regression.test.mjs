@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { loadSessionModule } from "./support/badminton-session.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = process.env.BASELINE_REPO_ROOT
@@ -48,10 +49,21 @@ test("old DOM scores cannot bleed into a newly generated set", () => {
 });
 
 test("three attendees on Singles Day imply one singles court and one sit-out", () => {
-  const playerCount = 3;
-  const courtLimit = 4;
-  const singlesCount = Math.min(courtLimit, Math.floor(playerCount / 2));
-  const usedCount = singlesCount * 2;
-  assert.equal(singlesCount, 1);
-  assert.equal(playerCount - usedCount, 1);
+  const players = [{ id: "a" }, { id: "b" }, { id: "c" }];
+  const state = { plan: { generationIndex: 0, lastSitOutPlayerIds: ["a"] } };
+  const matchmaker = loadSessionModule("badminton-session-matchmaker.js", "BASELINE_BADMINTON_MATCHMAKER").create({
+    getState: () => state,
+    getSessionPlayCount: id => ({ a: 0, b: 2, c: 1 })[id],
+    getSitOutCount: () => 0,
+    makeCourt: (kind, group) => ({ kind, side1: { players: [group[0]] }, side2: { players: [group[1]] } }),
+  });
+  const { courts, sitOutPlayers } = matchmaker.buildSinglesDayCourtSet(players, 4);
+  assert.equal(courts.length, 1);
+  assert.equal(courts[0].kind, "singles");
+  assert.equal(sitOutPlayers.length, 1);
+  assert.equal(sitOutPlayers[0].id, "b", "protect last sit-out and bench the player with more games");
+  assert.deepEqual(
+    [courts[0].side1.players[0].id, courts[0].side2.players[0].id].sort(),
+    ["a", "c"],
+  );
 });

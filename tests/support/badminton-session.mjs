@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const root = process.env.BASELINE_REPO_ROOT || fileURLToPath(new URL("../../", import.meta.url));
@@ -22,3 +23,11 @@ export function sectionsOf(source, label) {
 }
 
 export const section = sectionsOf(js, "session controller");
+
+// Exercise the production module's public API in an isolated browser-like realm.
+export function loadSessionModule(name, globalName) {
+  const context = vm.createContext({});
+  vm.runInContext(readSession("js/" + name), context, { filename: name });
+  assert.ok(context[globalName], globalName + " must be registered");
+  return context[globalName];
+}
