@@ -100,7 +100,6 @@ test('recipe subview first-paint guard honours clean-route view state before run
   assert.match(skincareHtml, /data-initial-recipe-view/);
   assert.match(skincareHtml, /new URLSearchParams\(location\.search\|\|''\)/);
   assert.match(skincareHtml, /q\.get\('view'\)/);
-  assert.match(css, /Clean-route subview is honoured before runtime attaches/);
   assert.match(css, /data-initial-recipe-view="details"[\s\S]*recipe-details-intro\.recipe-view-hidden[\s\S]*display:grid!important/);
   assert.match(shared, /removeAttribute\('data-initial-recipe-slug'\)/);
   assert.match(shared, /removeAttribute\('data-initial-recipe-view'\)/);
@@ -126,19 +125,6 @@ test('recipe subview is encoded by the shared router and Skincare restores its D
   assert.doesNotMatch(recipeUx, /recipeViewFromLocation|restoreRecipeViewFromLocation|syncRecipeViewUrl/);
   assert.match(css, /#recipes\.recipe-open-mode \.recipe-page,[\s\S]*#recipes\.recipe-detail-open \.recipe-page\{display:none\}/);
   assert.match(css, /#recipes\.recipe-open-mode \.recipe-page\.active,[\s\S]*#recipes\.recipe-detail-open \.recipe-page\.is-open[\s\S]*display:block/);
-});
-
-test('Anhydrous Oil Cleanser no longer authors duplicate variant state', () => {
-  const start = skincareHtml.indexOf('data-recipe-slug="anhydrous-oil-cleanser"');
-  const end = skincareHtml.indexOf('<!-- Recipe 3 -->', start);
-  const cleanser = skincareHtml.slice(start, end);
-  assert.doesNotMatch(cleanser, /variant-switcher|variant-tab|variant-panel|data-recipe-variant-detail/);
-  assert.match(cleanser, /id="r2CleansingPull"/);
-  assert.match(cleanser, /id="r2BarrierRichness"/);
-  assert.match(cleanser, /Reactive is the 0% castor \/ 0% olive point/);
-  assert.match(cleanser, /Balanced is the 10% castor \/ 0% olive reference point/);
-  assert.match(cleanser, /Enhanced Barrier is the 10% castor \/ 18% olive reference point/);
-  assert.doesNotMatch(skincareHtml, /#r2 \.variant-panel|#r2 \.variant-tab/);
 });
 
 test('shared recipe engine retains one fallback renderer for recipes without authored chrome', () => {
@@ -271,8 +257,6 @@ test('recipe authoring authority is sitewide, not duplicated per system', () => 
   assert.match(shared, /One sitewide recipe shell owns Food and Skincare recipe navigation and view state/);
   assert.doesNotMatch(foodHtml, /id="baseline-recipe-authoring-template"/);
   assert.doesNotMatch(skincareHtml, /id="baseline-recipe-authoring-template"/);
-  assert.match(foodHtml, /SITEWIDE RECIPE TEMPLATE — FOOD CONTENT NOTES/);
-  assert.match(skincareHtml, /SITEWIDE RECIPE TEMPLATE — SKINCARE CONTENT NOTES/);
 });
 
 

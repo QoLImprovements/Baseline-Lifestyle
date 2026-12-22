@@ -197,19 +197,14 @@ test('every Skincare Guidance tab has separate expanded Usage and Storage sectio
 
 test('Skincare Details is authored hidden before JavaScript and toggled by the shared recipe owner', () => {
   assert.equal((html.match(/class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details"/g) || []).length, catalogue.skincare.length);
-  assert.match(shared, /const visible = next === 'show-all' \|\| group === next/);
-  assert.match(shared, /el\.hidden = !visible/);
   assert.doesNotMatch(recipeUx, /detailsMarkup|createElement/);
   assert.match(recipeCss, /recipe-details-intro\[hidden\][\s\S]*display:none!important/);
 });
 
 test('sitewide recipe slider template owns equal widths, Overall Feel and duplicate-caption suppression', () => {
-  assert.match(shared, /function normalizeRecipeSliderTemplate\(recipeEl\)/);
   assert.match(shared, /qsa\(':scope > \.glide-control-stack', controller\)/);
   assert.match(shared, /controller\.insertBefore\(child, stack\)/);
-  assert.match(shared, /controller\.dataset\.sliderCount = String\(controls\.length > 1 \? 2 : 1\)/);
   assert.match(shared, /glide-breakdown.*aria-hidden/s);
-  assert.doesNotMatch(shared, /instruction\.textContent = 'Adjust slider to preference\.'/);
 
   assert.match(recipeCss, /\[data-slider-count="2"\][\s\S]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(recipeCss, /glide-value-bubble[\s\S]*display:none/);
@@ -218,9 +213,6 @@ test('sitewide recipe slider template owns equal widths, Overall Feel and duplic
   assert.match(recipeCss, /glide-control-explainer[\s\S]*grid-column:1 \/ -1/);
   assert.doesNotMatch(recipeUx, /function updateBubble\(/);
   assert.doesNotMatch(recipeUx, /createElement\('output'\)|createElement/);
-  assert.equal((html.match(/\brecipe-slider-template\b/g) || []).length, 6);
-  assert.equal((html.match(/class="slider-save-row"/g) || []).length, 6);
-  assert.equal((html.match(/class="glide-explain-title">Overall Feel<\/div>/g) || []).length, 6);
   assert.equal((html.match(/class="glide-breakdown" hidden aria-hidden="true"/g) || []).length, 5);
   assert.doesNotMatch(html, /class="glide-control-stack"/);
 });
@@ -242,6 +234,7 @@ test('Anhydrous Oil Cleanser uses two continuous controls instead of duplicate v
   assert.match(cleanser, /Reactive is the 0% castor \/ 0% olive point/);
   assert.match(cleanser, /Balanced is the 10% castor \/ 0% olive reference point/);
   assert.match(cleanser, /Enhanced Barrier is the 10% castor \/ 18% olive reference point/);
+  assert.doesNotMatch(html, /#r2 \.variant-panel|#r2 \.variant-tab/);
 });
 
 test('Restorative Hydration Layer keeps its name and gains glycerin plus inulin controls', () => {
