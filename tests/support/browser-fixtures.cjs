@@ -112,4 +112,21 @@ async function expectCardGeometry(card) {
   expect(positions).toEqual({symmetrical:true,titleCentred:true,descriptionCentred:true,stacked:true,reflected:true});
 }
 
-module.exports = { expectCardGeometry, fulfillJson, blockExternalScripts, openStaticRoute, chooseExercise, saveTwoSessionPlan, openFitnessPlanCard, installFocusedGameProfiles, installGameStorage, waitForGameSave };
+async function expectCatalogue(list, action, cardSelector, ranked = true) {
+  const rows = list.locator(cardSelector);
+  await expect(rows.first()).toBeVisible();
+  for (const row of await rows.all()) {
+    await expect(row).toBeVisible();
+    await expect(row).toHaveClass(/\brecreation-catalogue-row\b/);
+    expect(await row.evaluate(el => el.closest('button,a,[role="button"],[role="link"]') === null)).toBe(true);
+    const open = row.locator('button.recreation-catalogue-open');
+    await expect(open).toHaveCount(1);
+    await expect(open).toHaveAccessibleName(/^Open .+/);
+    await expect(open).toBeEnabled();
+    await expect(open).toBeVisible();
+    expect(await open.evaluate((el, selector) => el.matches(selector), action)).toBe(true);
+    if (ranked) await expect(row.locator('.recreation-catalogue-rank')).toHaveText(/^Player Rank \d+$/);
+  }
+}
+
+module.exports = { expectCatalogue, expectCardGeometry, fulfillJson, blockExternalScripts, openStaticRoute, chooseExercise, saveTwoSessionPlan, openFitnessPlanCard, installFocusedGameProfiles, installGameStorage, waitForGameSave };
