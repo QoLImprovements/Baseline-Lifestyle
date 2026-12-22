@@ -124,6 +124,12 @@ async function mockAccountApis(page, onFitnessSave) {
   });
 }
 
+async function expectPublicCompletionReadOnly(result) {
+  const checks = result.locator('.bl-public-readonly-check input[type="checkbox"]');
+  await expect(checks.first()).toBeDisabled();
+  await expect(result.locator('.bl-public-readonly-check input:enabled')).toHaveCount(0);
+}
+
 async function expectFullWidthWeekRows(page, selector) {
   const rows = page.locator(selector);
   await expect(rows).toHaveCount(7);
@@ -178,6 +184,7 @@ test('Skincare uses stable saved groups, one control set and the shared public v
   await expect(page.locator('#publicRoutineName')).toHaveCount(1);
   await page.locator('#publicRoutineName').selectOption('Public Peter');
   await expect(page.locator('#publicRoutineResult .bl-public-routine-viewonly-nav [data-public-view]')).toHaveCount(3);
+  await expectPublicCompletionReadOnly(page.locator('#publicRoutineResult'));
   await expect(page.locator('#publicRoutineResult .routine-calendar-card')).toBeVisible();
   await page.locator('#publicRoutineResult [data-public-view="summary"]').click();
   await expect(page.locator('#publicRoutineResult')).toContainText('Benefits and practical role');
@@ -275,6 +282,7 @@ test('Fitness uses one four-view structure, grouping, compact Log and faithful p
   await page.locator('#fitnessPublicRoutineName').selectOption('Public Peter');
   await page.locator('#fitnessViewPublicRoutine').click();
   await expect(page.locator('#fitnessPublicRoutineResult .bl-public-routine-viewonly-nav [data-public-view]')).toHaveCount(3);
+  await expectPublicCompletionReadOnly(page.locator('#fitnessPublicRoutineResult'));
   await expect(page.locator('#fitnessPublicRoutineResult .fitness-calendar-card')).toBeVisible();
   await expect(page.locator('#fitnessPublicRoutineResult')).toContainText('Recovery and Mobility');
   await expect(page.locator('#fitnessPublicRoutineResult')).toContainText('Training');
