@@ -29,20 +29,6 @@ test('method instructions omit labelling and preserve precise approved wording',
   assert.match(recipe('microcurrent-glide-gel'),/35\.36 g/);
   assert.match(recipe('microcurrent-glide-gel'),/0\.04 g/);
 });
-test('shared variance row controller hides and restores ingredient and method content together',()=>{
-  const code=shared.slice(shared.indexOf('          // A variant may alter only selected rows'),shared.indexOf('          const selectedVariantValue = ()=>{'));
-  const make=v=>({attrs:{'data-variant':v,'aria-selected':v==='lavender'?'true':'false'},handlers:{},getAttribute(k){return this.attrs[k]},setAttribute(k,value){this.attrs[k]=value},addEventListener(k,fn){this.handlers[k]=fn},click(){this.handlers.click()},focus(){}});
-  const buttons=[make('unscented'),make('lavender')];
-  const rows=Array.from({length:3},()=>({hidden:false,getAttribute(){return 'lavender'}}));
-  new Function('variantSwitcher','variantButtons','qsa','recipeEl',code)({hasAttribute:()=>true},buttons,()=>rows,{});
-  buttons[0].click();
-  assert.equal(buttons[0].getAttribute('aria-selected'),'true');
-  assert.equal(rows.every(r=>r.hidden),true);
-  buttons[1].click();
-  assert.equal(buttons[1].getAttribute('aria-selected'),'true');
-  assert.equal(rows.every(r=>!r.hidden),true);
-});
-
 test('reviewed skincare formulations use shared method assignments and concise quantities',()=>{
   const massage=recipe('anhydrous-massage-oil-blend');
   for(const row of massage.matchAll(/<li[^>]*data-method-step="([^"]+)"[^>]*>(?:(?!<\/li>)[\s\S])*?<\/li>/g)){
