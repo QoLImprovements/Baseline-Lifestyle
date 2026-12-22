@@ -316,7 +316,6 @@
 
 :is(#blockGridPanel,#colourSortPanel) .game-info-details{display:none!important}
 
-
 /* ==========================================================================
    2026-10-18 coherence correction authority
    These rules intentionally override older Recreation component experiments.
@@ -684,7 +683,6 @@ body[data-app="recreation"] #ruleshiftPanel .ruleshift-token{
   .game-live-xp>span:last-child{grid-column:1/-1!important}
 }
 
-
 /* Independent non-Realm modules share the same compact live XP language. */
 :is(#blockGridGameCard,#colourSortGameCard,#crossnumberGamePanel) .game-live-xp{
   display:grid!important;
@@ -718,7 +716,6 @@ body[data-app="recreation"] #ruleshiftPanel .ruleshift-token{
     grid-column:1/-1!important;
   }
 }
-
 
 /* 2026-10-23 game-first usability and fullscreen pass */
 body[data-app="recreation"] :is(#detectwordPanel,#make24Panel){
@@ -841,17 +838,13 @@ body[data-app="recreation"] :is(#pairsGameCard,#wordGameCard,#make24GameCard,#tr
   margin-top:4px!important;
 }
 
-
 body[data-app="recreation"] #ruleshiftPanel .ruleshift-token-caption{display:none!important}
 body[data-app="recreation"] #ruleshiftPanel .ruleshift-token{
   min-height:124px!important;
   background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(var(--recreation-burgundy-rgb),.44))!important;
 }
-body[data-app="recreation"] #ruleshiftPanel .ruleshift-shape{
-  filter:drop-shadow(0 10px 14px rgba(0,0,0,.28)) saturate(1.12)!important;
-}
-body[data-app="recreation"] #ruleshiftPanel .ruleshift-shape--square{border-radius:2px!important}
 
+body[data-app="recreation"] #ruleshiftPanel .ruleshift-shape--square{border-radius:2px!important}
 
 /* 2026-10-23 visual polish and fullscreen banners */
 body[data-app="recreation"] :is(#pairsGameCard,#wordGameCard,#make24GameCard,#trackCoinGamePanel,#ruleShiftGameCard):fullscreen::before{
@@ -930,7 +923,6 @@ body[data-app="recreation"] #pairsPanel .memory-card-front>img{
   filter:drop-shadow(0 8px 9px rgba(0,0,0,.30)) saturate(1.08) contrast(1.04)!important;
 }
 
-
 /* 2026-10-23 coherence corrections */
 body[data-app="recreation"] #ruleshiftPanel .ruleshift-shape--oval{
   width:clamp(64px,6.4vw,88px)!important;
@@ -946,15 +938,10 @@ body[data-app="recreation"] #detectwordPanel .word-feedback-dot--absent{
   -webkit-text-fill-color:rgba(var(--recreation-ink-rgb),.70)!important;
 }
 
-body[data-app="recreation"] #trackcoinPanel .trackcoin-scene.is-phase-pick .trackcoin-cup.is-selectable{
-  pointer-events:auto!important;
-  z-index:12!important;
-}
 body[data-app="recreation"] #trackcoinPanel .trackcoin-scene.is-phase-pick .trackcoin-pick-prompt{
   pointer-events:none!important;
   z-index:6!important;
 }
-
 
 /* 2026-10-23 shared Recreation control/tier coherence */
 body[data-app="recreation"] .game-toggle-row{
@@ -1023,7 +1010,6 @@ body[data-app="recreation"] #colourSortLevelsCard .colour-sort-tier-choice.is-ac
   box-shadow:0 0 0 3px rgba(var(--recreation-copper-light-rgb),.12);
 }
 
-
 /* 2026-10-23 Recreation tab-outline clipping authority */
 body[data-app="recreation"] :is(.tabs,.game-toggle-row,.trackcoin-tab-row,.crossnumber-tab-row,.weight-coherence-tab-row){
   overflow:visible!important;
@@ -1035,7 +1021,6 @@ body[data-app="recreation"] :is(.tabs,.game-toggle-row,.trackcoin-tab-row,.cross
   margin-top:2px!important;
   margin-bottom:2px!important;
 }
-
 
 /* 2026-10-24 compact common-control + tooltip authority.
    Hotkeys are discoverable on hover/focus, never permanently printed below controls. */
@@ -1159,8 +1144,6 @@ body[data-app="recreation"] :is(
   }
 }
 
-
-
 /* 2026-10-24 Recreation control-system authority. */
 body[data-app="recreation"] :is(.game-window-actions,.crossnumber-actions,.game-specific-actions){
   display:flex!important;
@@ -1219,14 +1202,10 @@ body[data-app="recreation"] #ruleshiftPanel .ruleshift-size--small .ruleshift-sh
   width:clamp(44px,4.6vw,64px)!important;
   height:clamp(44px,4.6vw,64px)!important;
 }
-body[data-app="recreation"] #ruleshiftPanel .ruleshift-size--small .ruleshift-shape--oval{
-  width:clamp(52px,5.2vw,70px)!important;
-  height:clamp(38px,3.9vw,52px)!important;
-}
+
 body[data-app="recreation"] #ruleshiftPanel .ruleshift-size--large .ruleshift-shape{
   transform:none!important;
 }
-
 
 /* 2026-10-24 final Recreation control-zone contract.
    Common controls are icon-only; game-specific actions stay local to the
@@ -1303,7 +1282,6 @@ body[data-app="recreation"] :is(
 ) .game-play-window > .game-window-actions{
   align-self:end;
 }
-
 
 /* 2026-10-24 fullscreen coherence contract.
    Desktop fullscreen is always a bounded play area (~80%) plus a real
@@ -1524,7 +1502,6 @@ body[data-app="recreation"] #ruleshiftPanel .ruleshift-size--small .ruleshift-sh
   height:clamp(30px,3vw,40px)!important;
 }
 
-
 body[data-app="recreation"] #ruleshiftPanel .ruleshift-shape--oval,
 body[data-app="recreation"] #ruleshiftPanel .ruleshift-shape--circle{
   clip-path:none!important;
@@ -1532,7 +1509,6 @@ body[data-app="recreation"] #ruleshiftPanel .ruleshift-shape--circle{
 }
 body[data-app="recreation"] #ruleshiftPanel .ruleshift-shape--oval{border-radius:50%!important}
 body[data-app="recreation"] #ruleshiftPanel .ruleshift-shape--circle{border-radius:999px!important}
-
 
 /* 2026-10-24 Recreation coherence repair: status, keypad, play-fill and Pairs fit. */
 body[data-app="recreation"] .round-status-card .round-status-heading{
@@ -1668,7 +1644,6 @@ body[data-app="recreation"] .game-shell-action--keyboard .game-shell-action__svg
   }
 }
 
-
 /* 2026-10-24 mobile playability authority.
    Phone layouts keep status text contained, common controls on-screen, and
    Track the Coin's choice surface clear of its prompt. */
@@ -1783,8 +1758,6 @@ body[data-app="recreation"] .game-shell-action--keyboard .game-shell-action__svg
   }
 }
 
-
-
 /* 2026-10-24 Recreation idle/start alignment authority.
    Idle content must not inherit the multi-column geometry used by an active
    game. Every standard Recreation start state is centred as one deliberate
@@ -1857,7 +1830,6 @@ body[data-app="recreation"] :is(
     min-height:280px!important;
   }
 }
-
 
 /* 2026-10-24 zoom-safe common controls + tier-complete Pairs fit.
    Browser zoom may shrink the CSS viewport, but it must not delete or clip
@@ -1989,7 +1961,6 @@ body[data-app="recreation"] #pairsPanel #pairsBoard:not(.is-pairs-idle) .memory-
   }
 }
 
-
 @media(max-width:820px){
   body[data-app="recreation"] #pairsPanel #pairsBoard:not(.is-pairs-idle){
     grid-template-columns:repeat(var(--pairs-cols-mobile,4),minmax(0,1fr))!important;
@@ -2002,7 +1973,6 @@ body[data-app="recreation"] #pairsPanel #pairsBoard:not(.is-pairs-idle) .memory-
     grid-template-rows:repeat(var(--pairs-rows-phone,4),minmax(0,1fr))!important;
   }
 }
-
 
 /* 2026-10-24 round-result clarity + Detect The Word fullscreen refinement. */
 body[data-app="recreation"] .round-status-card .round-status-previous,
@@ -2124,7 +2094,6 @@ body[data-app="recreation"] .round-status-previous-grid strong{
     -webkit-text-fill-color:rgba(var(--recreation-ink-rgb),.76)!important;
   }
 }
-
 
 /* 2026-10-24 final non-Realm coherence authority.
    This replaces the retired fixed-position control dock instead of layering
@@ -2304,7 +2273,6 @@ body[data-app="recreation"] #trackcoinPanel .trackcoin-scene.is-phase-pick .trac
   user-select:none!important;
 }
 
-
 /* 2026-10-25 fullscreen window-tab authority.
    Fullscreen mirrors the same windowed sections instead of inventing a second
    navigation model. Game is the default; Skills, Tiers and Progress occupy the
@@ -2439,8 +2407,6 @@ body[data-app="recreation"] .fullscreen-window-empty{
     transform:translate(-50%,-50%)!important;
   }
 }
-
-
 
 /* 2026-10-25 coherent two-sided Recreation control dock.
    Shared controls keep one conceptual position in windowed and fullscreen:
@@ -2671,7 +2637,6 @@ body[data-app="recreation"] :is(
   }
 }
 
-
 /* Exact root-level authority: older fullscreen/windowed rules use ID-scoped
    !important flex declarations, so the final coherent dock must match that
    specificity rather than relying on source order alone. */
@@ -2718,7 +2683,6 @@ body[data-app="recreation"] :is(
     place-items:center!important;
   }
 }
-
 
 /* Exact child-position authority. Legacy fullscreen compact-control rules set
    grid-row/grid-column:auto!important on every action; these selectors are
@@ -2778,7 +2742,6 @@ body[data-app="recreation"] :is(
   align-self:center!important;
   justify-self:end!important;
 }
-
 
 /* 2026-10-26 FINAL MOBILE RECREATION AUTHORITY
    Mobile is not a compressed desktop rail. Windowed and fullscreen use one
@@ -3156,7 +3119,6 @@ html body[data-app="recreation"] :is(
  }
 }
 
-
 /* Shared mobile immersive view for all five core non-Realm games. */
 body[data-app="recreation"].recreation-mobile-pseudo-fullscreen-active{overflow:hidden!important}
 html body[data-app="recreation"] .game-play-root.recreation-mobile-pseudo-fullscreen{
@@ -3194,7 +3156,6 @@ html body[data-app="recreation"] .recreation-mobile-pseudo-fullscreen > .game-pl
   position:relative!important;inset:auto!important;display:block;
   width:100%!important;min-height:0!important;margin:0!important;
 }
-
 
 /* Mobile-only dock authority: Block Grid's five-column, two-row layout
    applies to every non-Realm game/puzzle. Desktop CSS remains unchanged. */
@@ -3265,7 +3226,6 @@ html body[data-app="recreation"] .recreation-mobile-pseudo-fullscreen > .game-pl
     visibility:hidden!important;
   }
 }
-
 
 /* 2026-11-03 desktop Recreation control contract.
    Every game has one shared two-row dock, including pen/touch desktop.
@@ -3955,7 +3915,6 @@ html body[data-app="recreation"] :is(#wordGameCard,#make24GameCard):not(.desktop
 /* Rule Shift has six distinct Game/Round/Skills/Tiers/Game Type/Progress sections. */
 @media(max-width:820px){html body[data-app="recreation"] #ruleshiftPanel .game-toggle-row{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:3px!important;}html body[data-app="recreation"] #ruleshiftPanel .game-toggle-row .game-toggle-btn{font-size:clamp(9px,2.45vw,11px)!important;padding:8px 1px!important;}}
 html body[data-app="recreation"] #ruleShiftGameTypeList .tier-btn[disabled]{opacity:.55;cursor:not-allowed;}
-
 
 /* Detect The Word: readable letter labels without oversized captions or clipped Submit. */
 html body[data-app="recreation"] #detectwordPanel .mobile-word-keypad{
