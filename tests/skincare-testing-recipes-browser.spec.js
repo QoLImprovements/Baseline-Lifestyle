@@ -45,12 +45,38 @@ async function expectCanonicalRecipeView(page, recipe) {
   expect(url.hash).not.toContain('-html');
 }
 
+async function expectScentVariance(page) {
+  const card = page.locator('#r1');
+  const lavender = card.getByRole('tab', { name:'Lavender', exact:true });
+  const unscented = card.getByRole('tab', { name:'Unscented', exact:true });
+  const rows = card.locator('[data-recipe-variant-only="lavender"]');
+  await expect(rows).toHaveCount(3);
+  await expect(lavender).toHaveAttribute('aria-selected','true');
+  await expect(card.locator('[data-recipe-variant-only="lavender"]:visible')).toHaveCount(3);
+  await unscented.click();
+  await expect(unscented).toHaveAttribute('aria-selected','true');
+  await expect(lavender).toHaveAttribute('aria-selected','false');
+  await expect.poll(() => new URL(page.url()).searchParams.get('variant')).toBe('unscented');
+  await expect(card.locator('[data-recipe-variant-only="lavender"]:visible')).toHaveCount(0);
+  for (const row of await rows.all()) await expect(row).toHaveAttribute('hidden','');
+  await expect(card.locator('a[data-ingredient="ing-shea"]')).toBeVisible();
+  await unscented.press('ArrowRight');
+  await expect(lavender).toHaveAttribute('aria-selected','true');
+  await expect(unscented).toHaveAttribute('aria-selected','false');
+  await expect(lavender).toBeFocused();
+  await expect.poll(() => new URL(page.url()).searchParams.get('variant')).toBe('lavender');
+  await expect(card.locator('[data-recipe-variant-only="lavender"]:visible')).toHaveCount(3);
+  for (const row of await rows.all()) await expect(row).not.toHaveAttribute('hidden','');
+}
+
 for (const recipe of [...ordinary, ...promoted, ...testing]) {
   test(`Skincare recipe opens and survives refresh: ${recipe.slug}`, async ({ page }) => {
     await page.goto(`/baseline-natural-skincare/recipes/${recipe.slug}`);
     await expectCanonicalRecipeView(page, recipe);
+    if (recipe.slug === 'nurturing-glow-butter') await expectScentVariance(page);
     await page.reload();
     await expectCanonicalRecipeView(page, recipe);
+    if (recipe.slug === 'nurturing-glow-butter') await expectScentVariance(page);
   });
 }
 
