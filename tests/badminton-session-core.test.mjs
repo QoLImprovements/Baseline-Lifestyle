@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import vm from "node:vm";
+import { loadSessionModule } from "./support/badminton-session.mjs";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -10,10 +10,6 @@ const root = process.env.BASELINE_REPO_ROOT
   ? path.resolve(process.env.BASELINE_REPO_ROOT)
   : path.resolve(here, "..");
 
-const coreSource = fs.readFileSync(
-  path.join(root, "systems/baseline-badminton-session/js/badminton-session-core.js"),
-  "utf8",
-);
 const runtimeSource = fs.readFileSync(
   path.join(root, "systems/baseline-badminton-session/js/baseline-badminton-session.js"),
   "utf8",
@@ -23,11 +19,8 @@ const hardshipSource = fs.readFileSync(
   "utf8",
 );
 
-function loadCore(){
-  const context = {};
-  vm.createContext(context);
-  vm.runInContext(coreSource, context);
-  return context.BASELINE_BADMINTON_SESSION_CORE;
+function loadCore() {
+  return loadSessionModule("badminton-session-core.js", "BASELINE_BADMINTON_SESSION_CORE");
 }
 
 test("stable side identity is Player-ID and Pair-ID based, not player order based", () => {
@@ -43,11 +36,12 @@ test("stable side identity is Player-ID and Pair-ID based, not player order base
   );
 });
 
-test("hardship context survives court-side and pair ordering changes for the same identities", () => {
+test("hardship context distinguishes opponent and restricted side but ignores pair member ordering", () => {
   const core = loadCore();
   const singlesA = core.getHardshipContextKey("singles", ["p1"], ["p2"]);
-  const singlesB = core.getHardshipContextKey("singles", ["p1"], ["p2"]);
-  assert.equal(singlesA, singlesB);
+  assert.notEqual(singlesA, core.getHardshipContextKey("singles", ["p1"], ["p3"]));
+  assert.notEqual(singlesA, core.getHardshipContextKey("singles", ["p2"], ["p1"]));
+  assert.notEqual(singlesA, core.getHardshipContextKey("2v1", ["p1"], ["p2", "p3"]));
 
   const doublesA = core.getHardshipContextKey(
     "doubles",
