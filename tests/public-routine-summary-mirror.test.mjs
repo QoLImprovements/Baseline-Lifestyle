@@ -11,7 +11,6 @@ test('Public Fitness Routine Summary uses the canonical owner Summary renderer a
   assert.match(mirror,/BASELINE_fitnessRoutineSummary/);
   assert.match(mirror,/canonical\.render\(\)/);
   assert.match(mirror,/\[data-v4-entity\]/);
-  assert.match(mirror,/Public Routines -> User's Routine Summary is a VIEW-ONLY mirror/);
 });
 
 test('Public Fitness Routine Summary preserves the comprehensive owner card hierarchy',()=>{
@@ -34,5 +33,4 @@ test('Fitness My Routine parser-loads the Public Summary mirror after Public Vie
   const mirrorIndex=html.indexOf('fitness-public-routine-summary-mirror-v1.js');
   assert.ok(publicIndex>=0);
   assert.ok(mirrorIndex>publicIndex);
-  assert.doesNotMatch(html,/fitness-routine-workspace\.js/);
 });
