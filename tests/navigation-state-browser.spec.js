@@ -231,6 +231,16 @@ test('Block Grid and Colour Sort nested tabs survive refresh',async({page})=>{
   await page.goto('/baseline-recreation/games/block-grid',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>Boolean(globalThis.BaselineBlockGrid) && globalThis.BASELINE_RECREATION_CORE_READY===true);
   await expect(page.locator('#blockGridPanel')).toHaveClass(/is-active/);
+  const gameCard=page.locator('#blockGridGameCard');
+  const roundCard=page.locator('#blockGridRoundCard');
+  await expect(gameCard.locator('.recreation-extension-idle')).toBeVisible();
+  await page.locator('[data-block-tab="round"]').click();
+  await expect(roundCard).toBeVisible();
+  await expect(gameCard).toHaveCount(1);
+  await expect(gameCard).toBeHidden();
+  await page.locator('[data-block-tab="game"]').click();
+  await expect(gameCard.locator('.recreation-extension-idle')).toBeVisible();
+  await expect(roundCard).toBeHidden();
   const blockTiers=page.locator('[data-block-tab="tiers"]');
   await expect(blockTiers).toBeVisible();
   await blockTiers.click();

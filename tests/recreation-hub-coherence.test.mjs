@@ -36,12 +36,3 @@ test('fullscreen frames persist independently of idle and active play, and the k
     assert.match(src,/BaselineFullscreenTabs\?\.sync\?\.\(APP\)/);
   }
 });
-
-
-test('extension idle geometry never overrides a hidden Game card after Round navigation',()=>{
-  const selector = css.match(/([^{}]+\.recreation-idle-root[^{}]*?)\{\s*display:flex!important;flex-direction:column!important;/);
-  assert.ok(selector, 'the existing idle layout rule remains the owner');
-  assert.match(selector[1], /#blockGridGameCard/);
-  assert.match(selector[1], /#colourSortGameCard/);
-  assert.match(selector[1], /\.recreation-idle-root:not\(\[hidden\]\)/);
-});
