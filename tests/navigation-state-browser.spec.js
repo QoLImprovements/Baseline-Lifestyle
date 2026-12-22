@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-const { fulfillJson } = require('./support/browser-fixtures.cjs');
+const { fulfillJson, expectCatalogue } = require('./support/browser-fixtures.cjs');
 
 async function stubGames(page){
   const profiles={};
@@ -67,8 +67,10 @@ test('Puzzles exact non-default jigsaw survives Back and Forward',async({page})=
   await stubGames(page);
   await page.goto('/baseline-recreation/puzzles',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>Boolean(globalThis.BaselinePuzzlesLibrary));
+  await expectCatalogue(page.locator('#puzzlesList'),'[data-puzzle-type]','.puzzle-library-row');
   await page.locator('[data-puzzle-type="jigsaws"]').click();
   await expect(page).toHaveURL(/\/baseline-recreation\/puzzles\/jigsaws$/);
+  await expectCatalogue(page.locator('#jigsawsList'),'[data-jigsaw-id]','.puzzle-library-row');
   const id='tears-without-witness';
   await page.locator('#jigsawsList button[data-jigsaw-id="'+id+'"]').click();
   expect(new URL(page.url()).pathname).toBe('/baseline-recreation/puzzles/jigsaws/'+id);
@@ -219,6 +221,9 @@ test('Concept detail route survives refresh without Puzzles taking URL ownership
   await expect(page).toHaveURL(/\/baseline-recreation\/concepts$/);
   await expect(page.locator('#conceptsOverviewCard')).toBeVisible();
   await expect(page.locator('#conceptStroopEffect')).toBeHidden();
+  await expectCatalogue(page.locator('#conceptsList'),'[data-open-concept]','.concept-card',false);
+  await page.locator('#conceptsList button[data-open-concept="stroop-effect"]').click();
+  await expect(page.locator('#conceptStroopEffect')).toBeVisible();
 });
 
 test('Block Grid and Colour Sort nested tabs survive refresh',async({page})=>{
@@ -226,6 +231,16 @@ test('Block Grid and Colour Sort nested tabs survive refresh',async({page})=>{
   await page.goto('/baseline-recreation/games/block-grid',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>Boolean(globalThis.BaselineBlockGrid) && globalThis.BASELINE_RECREATION_CORE_READY===true);
   await expect(page.locator('#blockGridPanel')).toHaveClass(/is-active/);
+  const gameCard=page.locator('#blockGridGameCard');
+  const roundCard=page.locator('#blockGridRoundCard');
+  await expect(gameCard.locator('.recreation-extension-idle')).toBeVisible();
+  await page.locator('[data-block-tab="round"]').click();
+  await expect(roundCard).toBeVisible();
+  await expect(gameCard).toHaveCount(1);
+  await expect(gameCard).toBeHidden();
+  await page.locator('[data-block-tab="game"]').click();
+  await expect(gameCard.locator('.recreation-extension-idle')).toBeVisible();
+  await expect(roundCard).toBeHidden();
   const blockTiers=page.locator('[data-block-tab="tiers"]');
   await expect(blockTiers).toBeVisible();
   await blockTiers.click();
@@ -251,6 +266,15 @@ test('Block Grid and Colour Sort nested tabs survive refresh',async({page})=>{
 
   await page.goto('/baseline-recreation/games/block-grid?view=tiers',{waitUntil:'domcontentloaded'});
   await expectTiers();
+  const modes=page.locator('#blockGridModesCard');
+  await expect(modes.locator('.board-tier-list button.tier-btn[data-block-mode][aria-pressed="true"]')).toBeVisible();
+  await expect(modes.locator('.block-grid-mode-list')).toHaveCount(0);
+  await page.locator('[data-block-tab="skills"]').click();
+  await expect(page.locator('#blockGridSkillsCard')).toBeVisible();
+  await expect(page.locator('#blockGridSkillsCard')).not.toContainText('Score-based progression');
+  await page.locator('[data-block-tab="progress"]').click();
+  await expect(page.locator('#blockGridProgressCard')).toBeVisible();
+  await expect(page.locator('#blockGridProgressCard')).toContainText('Score-based progression: 10 score points = 1 XP');
 });
 
 test('shared keyboard synchronisation settles after another game updates',async({page})=>{

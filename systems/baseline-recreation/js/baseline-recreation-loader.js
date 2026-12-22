@@ -4,7 +4,7 @@ const LEGACY_BUILD='RECREATION_LEGACY_DARTS_ACCESS_20260706_1';
 // query version creates a second module instance and can race the scene renderer.
 const REALM_BUILD='REALM_STATUS_20261220_1';
 const REALM='/systems/baseline-recreation/games/baseline-realm/shared/js/realm-entry.js?v='+REALM_BUILD;
-const DARTS='/systems/baseline-recreation/games/darts-focused/js/darts-focused.js?v=RECREATION_STATUS_20261220_1';
+const DARTS='/systems/baseline-recreation/games/darts-focused/js/darts-focused.js?v=sha256-2252b24572c454f1';
 const DARTS_CSS='/systems/baseline-recreation/games/darts-focused/css/darts-focused.css?v=DARTS_REBUILD_20260707_4';
 const BADMINTON='/systems/baseline-recreation/games/badminton-focused/js/badminton-focused.js?v=RECREATION_AUDIT_20261216_1';
 const BADMINTON_CSS='/systems/baseline-recreation/games/badminton-focused/css/badminton-focused.css?v=BADMINTON_FOCUSED_REFINED_20260707_2';

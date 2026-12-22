@@ -1573,15 +1573,21 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
     return profiles[app] || defaultProfileForApp(app);
   }
   // Hub listings show only Player Rank. Full statistics belong in each game's Progress tab.
+  function rankLabel(level){
+    return 'Player Rank ' + Math.max(1,Number(level)||1);
+  }
   function overviewProgress(game){
-    const id=String(game && game.runtimeId || '');
-    if(id==='darts-focused') return 'Player Rank ' + Math.max(1,Number(dartsFocusedProfile()?.level)||1);
-    if(id==='badminton-focused') return 'Player Rank ' + Math.max(1,Number(badmintonFocusedProfile()?.level)||1);
-    if(game?.runtimeOwner==='module'){
-      const stored=serverStorageAuthority()?.getProfile?.(game.profileApp) || {};
-      return 'Player Rank ' + Math.max(1,Number(stored.level)||1);
-    }
-    return 'Player Rank ' + Math.max(1,Number(profileOrDefault(game && game.profileApp || id)?.level)||1);
+    const id=game.runtimeId;
+    const profile=id==='darts-focused' ? dartsFocusedProfile()
+      : id==='badminton-focused' ? badmintonFocusedProfile()
+      : game.runtimeOwner==='module' ? serverStorageAuthority()?.getProfile?.(game.profileApp)
+      : profileOrDefault(game.profileApp || id);
+    return rankLabel(profile?.level);
+  }
+  function updateGameRank(id,level){
+    const label=refs.gamesList?.querySelector('[data-game-card="'+id+'"] .recreation-catalogue-rank strong');
+    const next=rankLabel(level);
+    if(label && label.textContent!==next) label.textContent=next;
   }
   function gameMeta(){
     return REGISTERED_OVERVIEW_GAMES.map(function(game){
@@ -1618,14 +1624,12 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
             : 'data-select-game="'+escapeHtml(meta.id)+'"';
       const extensionAttribute=meta.externalModule==='extension'
         ? ' data-game-extension-overview-row="'+escapeHtml(meta.route)+'"' : '';
-      const progressAttribute=meta.externalModule==='extension'
-        ? ' data-game-extension-progress="'+escapeHtml(meta.route)+'"' : '';
       return heading+
         '<div class="game-row-wrap'+(featured?' game-row-wrap--featured':'')+(selectedGame===meta.id?' is-selected':'')+'" data-game-card="'+escapeHtml(meta.externalModule==='extension'?meta.route:meta.id)+'"'+extensionAttribute+'>'+
           '<div class="game-row recreation-catalogue-row">'+
             '<img class="game-card-art recreation-catalogue-art" src="'+escapeHtml(meta.art||'')+'" alt="">'+
             '<div class="game-row-copy recreation-catalogue-copy"><h3>'+escapeHtml(meta.name)+'</h3><p>'+escapeHtml(meta.note)+'</p></div>'+
-            '<div class="game-row-meta recreation-catalogue-rank"><strong'+progressAttribute+'>'+escapeHtml(meta.progress())+'</strong></div>'+
+            '<div class="game-row-meta recreation-catalogue-rank"><strong>'+escapeHtml(meta.progress())+'</strong></div>'+
             '<button class="action ghost recreation-catalogue-open" type="button" '+openAttribute+' aria-label="Open '+escapeHtml(meta.name)+'">Open</button>'+
             '<button class="game-row-info-button bl-info-button" data-bl-info-button data-bl-info-title="What this develops" data-bl-info-text="'+escapeHtml(meta.brainBenefit||'')+'" type="button" aria-label="What '+escapeHtml(meta.name)+' develops" aria-expanded="false"><span aria-hidden="true">i</span></button>'+
           '</div>'+
@@ -4697,7 +4701,7 @@ function toggleGameFullscreen(gameId){
     const coreDependencies = {
       profiles:profiles, refs:refs, q:q, qsa:qsa, clamp:clamp, sum:sum, formatInt:formatInt, formatCompact:formatCompact,
       escapeHtml:escapeHtml, hotkeyActionLabel:hotkeyActionLabel, cleanWinBonusPct:cleanWinBonusPct, xpNeededForLevel:xpNeededForLevel, applyLevelCurve:applyLevelCurve,
-      scheduleSave:scheduleSave, renderAll:renderAll, renderSystemSummary:renderSystemSummary, renderGamesList:renderGamesList,
+      scheduleSave:scheduleSave, renderAll:renderAll, renderSystemSummary:renderSystemSummary, renderGamesList:renderGamesList, updateGameRank:updateGameRank,
       syncHashState:syncHashState, isMobileGameViewport:isMobileGameViewport, profileOrDefault:profileOrDefault
     };
     window.BASELINE_RECREATION_CORE_DEPENDENCIES = coreDependencies;

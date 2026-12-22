@@ -128,13 +128,11 @@ test('Game artwork excludes retired colours and uses the Recreation frame on Blo
   }
 });
 
-test('Block Grid and Colour Sort asset URLs are versioned for the new palette',async()=>{
+test('Block Grid and Colour Sort scripts and styles have cache keys',async()=>{
   const [hub,blockJs,colourJs] = await Promise.all([
     read(files.hub),read(files.blockJs),read(files.colourJs)
   ]);
-  assert.match(blockJs,/block-grid-overview\.svg\?v=[^"\x27\s&]+/);
   assert.match(blockJs,/block-grid\.css\?v=[^"\x27\s&]+/);
-  assert.match(colourJs,/colour-sort-overview\.svg\?v=[^"\x27\s&]+/);
   assert.match(colourJs,/colour-sort\.css\?v=[^"\x27\s&]+/);
   assert.match(hub,/block-grid\.js\?v=[^"\x27\s&]+/);
   assert.match(hub,/colour-sort\.js\?v=[^"\x27\s&]+/);

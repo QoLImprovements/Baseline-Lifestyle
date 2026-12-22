@@ -128,7 +128,7 @@ test('Darts controller delegates game-specific presentation to renderer authorit
 
 
 test('Darts controller delegates progress presentation authority',()=>{
-  assert.match(runtime,/from '\.\/darts-focused-progress\.js'/);
+  assert.match(runtime,/from '\.\/darts-focused-progress\.js\?v=sha256-[a-f0-9]{16}'/);
   assert.doesNotMatch(runtime,/darts-xp-block/);
   assert.doesNotMatch(runtime,/darts-tier-button/);
 });

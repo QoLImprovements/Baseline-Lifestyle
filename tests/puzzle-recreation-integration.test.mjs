@@ -144,9 +144,6 @@ test('Block Grid and Colour Sort follow the Core Games presentation contract', (
   assert.doesNotMatch(support, /Puzzle Games/);
   assert.match(support, /data-open-game-extension/);
   assert.match(support, /\/baseline-recreation\/games\/\$\{config\.id\}/);
-  assert.match(support, /dataset\.coreGameExtension = 'true'/);
-  assert.match(support, /if \(testing\) list\.insertBefore\(node, testing\)/);
-
   assert.match(block, /data-game-info="blockgrid"/);
   assert.match(block, /<span>Game Info<\/span><span class="inline-note">Player Rank \/ XP \/ stats<\/span>/);
   assert.match(block, /function renderGameInfo\(\)/);

@@ -1,5 +1,7 @@
 const {test,expect}=require('@playwright/test');
 
+const { expectCatalogue } = require('./support/browser-fixtures.cjs');
+
 async function openHub(page){
   await page.route('**/systems/baseline-recreation/api/games_data.php**',route=>
     route.fulfill({status:401,contentType:'application/json',body:JSON.stringify({ok:false,error:'not_logged_in'})})
@@ -78,6 +80,22 @@ for(const [name,id,app] of [['Path Recall','pathRecall','pathrecall'],['Combat S
 }
 test('Core Games overview has one canonical row and order for every game',async({page})=>{
   await openHub(page);
+  const list=page.locator('#gamesList');
+  const actions=['data-open-game-extension','data-open-darts-focused','data-open-badminton-focused','data-select-game'];
+  await expectCatalogue(list,actions.map(name=>'['+name+']').join(','),'.game-row');
+  for(const action of actions) await expect(list.locator('button['+action+']').first()).toBeVisible();
+  const cards=list.locator('[data-game-card]');
+  const count=await cards.count();
+  await expect(cards.locator('.game-row.recreation-catalogue-row')).toHaveCount(count);
+  await expect(cards.locator('.game-row-info-button.bl-info-button')).toHaveCount(count);
+  const ids=()=>cards.evaluateAll(nodes=>nodes.map(card=>card.dataset.gameCard));
+  const order=['detectword','make24','pairs','ruleshift','trackcoin','path-recall','combat-sequence','block-grid','colour-sort','darts-focused','badminton-focused','ninja'];
+  expect(await ids()).toEqual(order);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>globalThis.BASELINE_RECREATION_CORE_READY && globalThis.BaselineBlockGrid && globalThis.BaselineColourSort && globalThis.DartsFocusedGames);
+  await expect(cards).toHaveCount(order.length);
+  expect(await ids()).toEqual(order);
+  await expect(cards.locator('.recreation-catalogue-rank')).toHaveText(order.map(()=>/^Player Rank \d+$/));
   const names=await page.locator('#gamesList [data-game-card]').evaluateAll(nodes=>
     nodes.filter(node=>node.closest('.games-list')).map(node=>node.querySelector('.game-row h3')?.textContent?.trim()).filter(Boolean)
   );
