@@ -1099,3 +1099,34 @@ for (const [system, section, slug, name] of [
     await check(true);
   });
 }
+
+for (const width of [390, 768, 1280]) {
+  test(`manual batch changes and reset clear ingredient scaling feedback at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width, height: 850});
+    await page.goto('/baseline-food-approach/recipes/banana-buckwheat-and-peanut-butter-biscuits');
+    const card = page.locator('#r15');
+    await card.locator('.recipe-adjustments-toggle').click();
+    await card.locator('.scale-toggle').click();
+    const ingredients = card.locator('select.scale-ingredient-select');
+    const gum = await ingredients.locator('option').filter({hasText:/Guar Gum/i}).getAttribute('value');
+    await ingredients.selectOption(gum, {force:true});
+    await card.locator('input.scale-amount-input').fill('1');
+    const message = card.locator('.scale-msg');
+    const summary = card.locator('.print-summary');
+    for (const action of ['apply', 'reset']) {
+      await card.locator('.scale-apply').click();
+      await expect(message).toContainText('Scaled to batch 1.666');
+      await expect(summary).toContainText('Guar Gum');
+      if (action === 'apply') {
+        await card.locator('input.batch-input').fill('1');
+        if (width <= 900) await card.locator('.batch-apply').click();
+      } else {
+        await card.locator('.reset').click();
+      }
+      await expect(card.locator('.recipe-batch-meta-value')).toHaveText('1×');
+      await expect(message).toBeEmpty();
+      await expect(summary).not.toContainText('Scaled to batch');
+      await expect(summary).toContainText('Batch quantity: 1 •');
+    }
+  });
+}
