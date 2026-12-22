@@ -1,7 +1,5 @@
-import {mountSequenceGame} from '../../../js/sequence-recall-core.mjs?v=RECREATION_AUDIT_20261216_1';
+import {mountSequenceGame} from '../../../js/sequence-recall-core.mjs?v=sha256-eb2870951b949fe3';
 mountSequenceGame({
-  id:'path-recall',app:'pathrecall',kind:'path',name:'Path Recall',order:6,
-  art:'/systems/baseline-recreation/games/overview-art/path-recall.svg?v=RECREATION_ICON_CLEANUP_20261114_1',
+  id:'path-recall',app:'pathrecall',kind:'path',name:'Path Recall',
   note:'Watch an illuminated route across the grid, then reproduce every step from memory.',
-  benefit:'Spatial working memory, route encoding, sequence retention and sustained attention.'
 });

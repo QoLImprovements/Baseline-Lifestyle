@@ -1,7 +1,7 @@
 import {
   awardXp, clone, createGameExtensionShell, escapeHtml,
   loadStoredProfile, saveStoredProfile, xpNeededForLevel
-} from './game-extension-support.mjs?v=RECREATION_AUDIT_20261216_1';
+} from './game-extension-support.mjs?v=sha256-f41d792734c72905';
 
 export const SEQUENCE_TIERS = Object.freeze([
   {id:'starter',name:'Starter',unlockLevel:1,length:3,grid:4,moveCount:4,pace:950,xp:24,bank:9},
@@ -79,7 +79,7 @@ const tierById=(id)=>SEQUENCE_TIERS.find(t=>t.id===id)||SEQUENCE_TIERS[0];
 export const cleanBonusPct=(streak)=>Math.min(100,Math.max(0,Math.floor(Number(streak)||0))*5);
 
 export function mountSequenceGame(config){
-  const {id,app,name,kind,note,benefit}=config;
+  const {id,app,name,kind,note}=config;
   const panelId=id.replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase())+'Panel';
   const defaultProfile={
     app,level:1,xp:0,bank:0,skillPoints:1,selectedTier:'starter',
@@ -119,7 +119,6 @@ export function mountSequenceGame(config){
     const needed=xpNeededForLevel(profile.level);
     return 'Rank '+profile.level+' · '+profile.xp+'/'+needed+' XP';
   }
-  function progressText(){return 'Player Rank '+profile.level+' · '+profile.roundsWon+' cleared';}
   function currentSequence(settings){
     const t=tier();
     return kind==='path'?makePath(t.grid,settings.length):makeCombat(COMBAT_MOVES.slice(0,t.moveCount).map(move=>move.id),t.length);
@@ -403,9 +402,9 @@ export function mountSequenceGame(config){
       '<section class="card game-card" id="'+panelId.replace(/Panel$/,'')+'ProgressCard" data-sequence-view="progress" hidden><div data-sequence-progress></div></section></div></div></section>';
   }
   const shell=createGameExtensionShell({
-    id,panelId,name,order:config.order,art:config.art,note,benefit,
+    id,panelId,
     styleUrl:'/systems/baseline-recreation/css/sequence-games.css?v=RECREATION_AUDIT_20261216_1',
-    progressText,panelHtml,
+    getLevel:()=>profile.level,panelHtml,
     onOpen:()=>{globalThis.BaselineGamesMusic?.selectGame?.(id);render();},
     onClose:()=>{try{globalThis.BaselineGamesAutoNext?.clear?.(app);}catch(_){}exitPseudoFullscreen();cancelPreview();if(round&&round.phase==='preview'){round=null;message='Start a new round when ready.';}globalThis.BaselineGamesMusic?.selectGame?.('');}
   });

@@ -14,12 +14,6 @@ export function refreshDartsSelectors({selectedId,progressLabel,root=document}){
   });
 }
 
-export function syncDartsOverviewProgress({level,gameCount,root=document}){
-  root.querySelectorAll('[data-game-card="darts-focused"] .game-row-meta strong, .darts-focused-overview-row .game-row-meta strong').forEach((node)=>{
-    node.textContent=`Level ${level} · ${gameCount} games`;
-  });
-}
-
 export function dartsProgressSummaryHtml(profile,gameIds){
   const attempted=gameIds.filter((id)=>profile.stats[id].attempts>0).length;
   const totalCorrect=gameIds.reduce((sum,id)=>sum+profile.stats[id].correct,0);

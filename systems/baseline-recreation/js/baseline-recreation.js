@@ -1,5 +1,5 @@
 import './games-server-storage-ui.js?v=RECREATION_STATUS_20261220_1';
-import './baseline-recreation-loader.js?v=RECREATION_STATUS_20261220_2';
+import './baseline-recreation-loader.js?v=sha256-4759791a7b8a2c3a';
 
 // Independently preloaded by baseline-recreation.html so a failure in either
 // optional game cannot prevent the Hub bootstrap from running:

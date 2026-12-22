@@ -18,7 +18,7 @@ import {
   saveStoredProfile,
   playerRankRow,
   xpNeededForLevel
-} from '../../../js/game-extension-support.mjs?v=RECREATION_RANK_20261221_1';
+} from '../../../js/game-extension-support.mjs?v=sha256-f41d792734c72905';
 
 const BUILD = 'BLOCK_GRID_TIER_COHERENCE_20261114_1';
 const APP = 'blockgrid';
@@ -1076,13 +1076,8 @@ function panelHtml() {
 const shell = createGameExtensionShell({
   id:'block-grid',
   panelId:'blockGridPanel',
-  name:'Block Grid',
-  order:10,
-  art:'/systems/baseline-recreation/games/block-grid/art/block-grid-overview.svg?v=RECREATION_ICON_CLEANUP_20261114_1',
   styleUrl:'/systems/baseline-recreation/games/block-grid/css/block-grid.css?v=RECREATION_COHERENCE_20261114_1',
-  note:'Place geometric pieces on an 8 × 8 board, clear complete lines, and manage the space left for each new tray.',
-  benefit:'Spatial planning, visual organisation, prospective reasoning and flexible space management.',
-  progressText:() => profile ? `${currentMode().name} Tier · Best ${profile.bestScore}` : 'Ready',
+  getLevel:() => profile?.level,
   panelHtml,
   onOpen:() => { globalThis.BaselineGamesMusic?.selectGame?.('block-grid'); render(); setTab(blockTabFromLocation(), 'none'); },
   onClose:() => { globalThis.BaselineGamesMusic?.selectGame?.(''); destroyDragGhost(); destroySpecialDrag(); previewAnchor = null; dragState = null; }

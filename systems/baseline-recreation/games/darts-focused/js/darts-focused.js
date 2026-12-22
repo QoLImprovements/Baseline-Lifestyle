@@ -36,11 +36,10 @@ import {
 import { createDartsRenderers } from './darts-focused-renderers.js';
 import {
   refreshDartsSelectors,
-  syncDartsOverviewProgress,
   dartsProgressSummaryHtml,
   renderDartsTierControls,
   syncDartsActiveControls
-} from './darts-focused-progress.js';
+} from './darts-focused-progress.js?v=sha256-ce943e3533b76c7d';
 import { createDartsDrillActions } from './darts-focused-actions.js';
 import { createDartsDecisionActions } from './darts-focused-decision-actions.js';
 import { createDartsStateFactory } from './darts-focused-state.js';
@@ -169,13 +168,10 @@ const {
 function refreshSelectors() {
   refreshDartsSelectors({selectedId:ui.selected,progressLabel});
 }
-function syncOverviewProgress() {
-  syncDartsOverviewProgress({level:profile.level,gameCount:GAME_IDS.length});
-}
 function renderProgressSummary() {
   const root=byId('dartsProgressSummary');
   if(root)root.innerHTML=dartsProgressSummaryHtml(profile,GAME_IDS);
-  syncOverviewProgress();
+  globalThis.BASELINE_RECREATION_CORE_DEPENDENCIES?.updateGameRank?.('darts-focused',profile.level);
   refreshSelectors();
 }
 function renderTierControls() {

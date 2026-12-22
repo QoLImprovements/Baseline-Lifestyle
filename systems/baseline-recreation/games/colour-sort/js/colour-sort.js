@@ -21,7 +21,7 @@ import {
   saveStoredProfile,
   playerRankRow,
   xpNeededForLevel
-} from '../../../js/game-extension-support.mjs?v=RECREATION_RANK_20261221_1';
+} from '../../../js/game-extension-support.mjs?v=sha256-f41d792734c72905';
 
 const BUILD = 'COLOUR_SORT_MOBILE_COHERENCE_20261026_1';
 const APP = 'coloursort';
@@ -1074,13 +1074,8 @@ function panelHtml() {
 const shell = createGameExtensionShell({
   id:'colour-sort',
   panelId:'colourSortPanel',
-  name:'Colour Sort',
-  order:20,
-  art:'/systems/baseline-recreation/games/colour-sort/art/colour-sort-overview.svg?v=RECREATION_ICON_CLEANUP_20261114_1',
   styleUrl:'/systems/baseline-recreation/games/colour-sort/css/colour-sort.css?v=RECREATION_UNIFIED_20261104_1',
-  note:'Pour matching exposed colours between bottles until every filled bottle contains a single colour.',
-  benefit:'Sequencing, planning, state tracking, inhibition and multi-step problem solving.',
-  progressText:() => profile ? `${tierById(profile.selectedTier).name} Tier · ${profile.gamesPlayed} games` : 'Ready',
+  getLevel:() => profile?.level,
   panelHtml,
   onOpen:() => { globalThis.BaselineGamesMusic?.selectGame?.('colour-sort'); render(); setTab(colourTabFromLocation(), 'none'); },
   onClose:() => { globalThis.BaselineGamesMusic?.selectGame?.(''); cleanupBottleDrag(); selectedBottle = -1; hint = null; }

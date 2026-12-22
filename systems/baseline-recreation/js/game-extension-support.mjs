@@ -37,52 +37,6 @@ export function saveStoredProfile(app, profile) {
   return true;
 }
 
-function testingGroup(list) {
-  return [...(list?.querySelectorAll('.games-list-group') || [])]
-    .find(node => node.textContent.trim() === 'Testing') || null;
-}
-
-function insertGameExtensionRow(list, row, order) {
-  const testing = testingGroup(list);
-  const existingRows = [...list.querySelectorAll('[data-game-extension-overview-row]')]
-    .filter(node => node !== row)
-    .sort((a, b) => Number(a.dataset.gameExtensionOrder || 0) - Number(b.dataset.gameExtensionOrder || 0));
-
-  const allRows = [...existingRows, row]
-    .sort((a, b) => Number(a.dataset.gameExtensionOrder || 0) - Number(b.dataset.gameExtensionOrder || 0));
-
-  allRows.forEach(node => {
-    node.dataset.gameExtensionOrder = String(node === row ? order : node.dataset.gameExtensionOrder || 0);
-    node.dataset.coreGameExtension = 'true';
-    if (testing) list.insertBefore(node, testing);
-    else list.appendChild(node);
-  });
-}
-
-function overviewRow(config, progressText) {
-  const wrapper = document.createElement('div');
-  wrapper.className = 'game-row-wrap game-extension-overview-row';
-  wrapper.dataset.gameCard = config.id;
-  wrapper.dataset.gameExtensionOverviewRow = config.id;
-  wrapper.dataset.gameExtensionOrder = String(config.order || 0);
-  wrapper.innerHTML = `
-    <button class="game-row" data-open-game-extension="${escapeHtml(config.id)}" type="button">
-      <img class="game-card-art" src="${escapeHtml(config.art)}" alt="">
-      <div class="game-row-copy">
-        <h3>${escapeHtml(config.name)}</h3>
-        <p>${escapeHtml(config.note)}</p>
-      </div>
-      <div class="game-row-meta">
-        <strong data-game-extension-progress="${escapeHtml(config.id)}">${escapeHtml(progressText)}</strong>
-        <span class="inline-note">Open game</span>
-      </div>
-    </button>
-    <button class="game-row-info-button bl-info-button" data-bl-info-button
-      data-bl-info-title="What this develops" data-bl-info-text="${escapeHtml(config.benefit)}"
-      type="button" aria-label="What ${escapeHtml(config.name)} develops" aria-expanded="false"><span aria-hidden="true">i</span></button>`;
-  return wrapper;
-}
-
 function showGamesSection() {
   document.querySelectorAll('.section').forEach(section => {
     const active = section.id === 'games';
@@ -95,19 +49,6 @@ function showGamesSection() {
 }
 
 export function createGameExtensionShell(config) {
-  // The shared registry owns public identity, grouping, art, benefit and order.
-  // Module configurations only supply runtime behaviour and fallbacks.
-  const canonical = globalThis.BASELINE_GAMES_REGISTRY?.resolve?.(config.id);
-  const overview = canonical?.overview;
-  if (overview) config = {
-    ...config,
-    name:canonical.name || config.name,
-    order:overview.order,
-    art:overview.art,
-    note:overview.note,
-    benefit:overview.brainBenefit
-  };
-  let observer = null;
   let fullscreenObserver = null;
 
   function mobileGameViewport(){
@@ -151,24 +92,6 @@ export function createGameExtensionShell(config) {
     decorateMobileBack(back);
   }
 
-
-  function progressText() {
-    try { return String(config.progressText?.() || 'Ready'); }
-    catch (_) { return 'Ready'; }
-  }
-
-  function ensureOverviewEntry() {
-    const list = document.getElementById('gamesList');
-    if (!list) return null;
-    let row = list.querySelector(`[data-game-extension-overview-row="${config.id}"]`);
-    if (!row) {
-      row = overviewRow(config, progressText());
-      insertGameExtensionRow(list, row, config.order || 0);
-    }
-    const progress = row.querySelector(`[data-game-extension-progress="${config.id}"]`);
-    if (progress) progress.textContent = progressText();
-    return row;
-  }
 
   function ensurePanel() {
     let panel = document.getElementById(config.panelId);
@@ -248,7 +171,7 @@ export function createGameExtensionShell(config) {
   }
 
   function refreshOverview() {
-    ensureOverviewEntry();
+    globalThis.BASELINE_RECREATION_CORE_DEPENDENCIES?.updateGameRank?.(config.id,config.getLevel());
   }
 
   function handleClick(event) {
@@ -285,13 +208,6 @@ export function createGameExtensionShell(config) {
     }
   }
 
-  function installObserver() {
-    const list = document.getElementById('gamesList');
-    if (!list || observer) return;
-    observer = new MutationObserver(() => requestAnimationFrame(ensureOverviewEntry));
-    observer.observe(list, { childList:true });
-  }
-
   function routeMatches() {
     const path = String(location.pathname || '').toLowerCase().replace(/\/+$/, '');
     if (path.endsWith('/baseline-recreation/games/' + config.id)) return true;
@@ -315,8 +231,6 @@ export function createGameExtensionShell(config) {
   function init() {
     ensureStylesheet(config.styleUrl, config.id);
     ensurePanel();
-    ensureOverviewEntry();
-    installObserver();
     document.addEventListener('fullscreenchange',syncMobileFullscreenBack);
     const extensionPanel=document.getElementById(config.panelId);
     if(extensionPanel && !fullscreenObserver){
@@ -333,7 +247,7 @@ export function createGameExtensionShell(config) {
     }
   }
 
-  return Object.freeze({ init, open, close, ensurePanel, ensureOverviewEntry, refreshOverview });
+  return Object.freeze({ init, open, close, ensurePanel, refreshOverview });
 }
 
 export function xpNeededForLevel(level) {
