@@ -4067,6 +4067,7 @@ function buildControls(recipeEl){
       const preauthored = !!controls;
       if(!preauthored && q('.recipe-controls', recipeEl)) return;
 
+      let appliedMultiplier = 1;
       let multInput = null;
       let measSelect = null;
       let applyBtn = null;
@@ -4464,8 +4465,13 @@ function buildControls(recipeEl){
         });
       }
 
+      function clearScaleFeedback(){
+        delete recipeEl.dataset.scaleSummary;
+        const message = q('.scale-msg', recipeEl);
+        if(message) message.textContent = '';
+      }
+
       function apply(){
-        updatePrintSummary();
         wrapAmounts(recipeEl);
         let raw = NaN;
         try{ raw = parseFloat((multInput.value || '').trim()); }catch(_e){ raw = NaN; }
@@ -4475,6 +4481,10 @@ function buildControls(recipeEl){
         }
         const multiplier = clamp(raw, 0.01, Infinity);
         try{ if(raw !== multiplier) multInput.value = String(multiplier); }catch(_e){}
+        // Measurement and slider changes can reapply the same ingredient scale.
+        if(multiplier !== appliedMultiplier) clearScaleFeedback();
+        appliedMultiplier = multiplier;
+        updatePrintSummary();
         const mode = measSelect.value || 'standard';
         if(typeof recipeEl.__baselineSyncUniversalRecipeMeta === 'function') recipeEl.__baselineSyncUniversalRecipeMeta();
 
@@ -4562,7 +4572,8 @@ function buildControls(recipeEl){
       try{ recipeEl.__baselineApplyScaling = apply; }catch(_e){}
 
       function reset(){
-        try{ if(recipeEl && recipeEl.dataset) delete recipeEl.dataset.scaleSummary; }catch(_e){}
+        clearScaleFeedback();
+        appliedMultiplier = 1;
         multInput.value = '1';
         if(typeof recipeEl.__baselineSyncUniversalRecipeMeta === 'function') recipeEl.__baselineSyncUniversalRecipeMeta();
         measSelect.value = 'standard';
