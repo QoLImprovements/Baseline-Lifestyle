@@ -65,7 +65,6 @@ test('non-Calisthenics activity completion remains reversible and Remove Entry c
 
 test('completed Calisthenics Remove Entry bypasses stale root-capture conflicts and remains reversible',() => {
   assert.match(routineLog,/__BASELINE_FITNESS_ROUTINE_LOG_V3__/);
-  assert.match(routineLog,/IMPORTANT COMPATIBILITY RULE/);
   assert.match(routineLog,/document\.addEventListener\('pointerdown',interceptRemovePointer,true\)/);
   assert.match(routineLog,/document\.addEventListener\('click',interceptRemoveClick,true\)/);
   assert.match(routineLog,/event\.stopImmediatePropagation\(\)/);
@@ -98,15 +97,10 @@ test('Fitness activity picker does not expose the brighter border as an isolated
   assert.doesNotMatch(routineLog,/createElement\(['"]style['"]\)/);
 });
 
-test('Fitness Summary uses one shell/filter and one comprehensive content owner',() => {
+test('Fitness Summary retains its filter and comprehensive content',() => {
   assert.match(structure,/fitnessSummaryGroupFilter/);
-  assert.match(structure,/function ensureSingleSummaryFilter\(panel\)/);
-  assert.match(summary,/single Fitness owner/);
-  assert.match(summary,/function ensureSingleFilter\(\)/);
   assert.match(summary,/Benefits and practical role/);
   assert.match(summary,/bl-routine-summary-grid/);
-  assert.doesNotMatch(structure,/function renderSummary\s*\(/);
-  assert.doesNotMatch(shared,/function fitnessSummaryFilter\s*\(/);
 });
 
 test('Number Of Days range stays valid and compact',() => {

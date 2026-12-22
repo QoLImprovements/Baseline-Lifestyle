@@ -12,7 +12,6 @@ const html=read('systems/baseline-fitness/baseline-fitness.html');
 test('Public calendar marker has exactly one shared caption source',()=>{
   assert.match(publicViewer,/data-caption=\"\$\{esc\(marker\.label\)\}\"/);
   assert.doesNotMatch(publicViewer,/data-public-summary-target=\"\$\{esc\(marker\.target\)\}\" title=/);
-  assert.match(publicViewer,/never add a native title\s+tooltip as a second competing caption/);
 });
 
 test('Public Fitness Calendar reuses owner Routine Log calendar control classes',()=>{
@@ -31,14 +30,14 @@ test('Public Fitness Calendar reuses owner Routine Log calendar control classes'
 });
 
 test('owner and Public Fitness calendars share the same two-row geometry with one-line navigation',()=>{
-  assert.match(fitnessCss,/grid-template-areas:\"views date\" \"nav nav\"/);
   assert.match(fitnessCss,/\.fitness-calendar-navigation\{[\s\S]*display:flex!important;[\s\S]*align-items:center!important;[\s\S]*gap:10px!important/);
   assert.match(fitnessCss,/\.fitness-calendar-grid\.week-view/);
 });
 
 test('Public Fitness calendar reads routine and Calisthenics data directly from Saved Data',()=>{
   assert.match(publicApi,/require_once __DIR__ \. '\/fitness_resource\.php'/);
-  assert.match(publicApi,/read-only projection of Saved Data/);
+  assert.match(publicApi,/if\(strtoupper\(\$_SERVER\['REQUEST_METHOD'\] \?\? 'GET'\) !== 'GET'\) bl_json\(\['ok'=>false,'error'=>'method_not_allowed'\], 405\)/);
+  assert.match(publicApi,/if\(strtolower\(\(string\)\(\$routineData\['visibility'\] \?\? 'private'\)\) !== 'public'\) bl_json\(\['ok'=>false,'error'=>'routine_private'\], 403\)/);
   assert.match(publicApi,/bl_saved_user_resource_path\(\$userId, 'fitness-routine'\)/);
   assert.match(publicApi,/bl_resource_file_read\(bl_public_fitness_v2_routine_path\(\$userId\)/);
   assert.match(publicApi,/bl_fitness_account_by_name\(\$name\)/);

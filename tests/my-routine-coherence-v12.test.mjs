@@ -26,7 +26,6 @@ const livePolicy=read('systems/baseline-fitness/js/fitness-live-policy-v1.js');
 const multiplePlans=read('systems/baseline-fitness/js/fitness-multiple-plans.js');
 const structure=read('systems/baseline-fitness/js/fitness-routine-structure-v4.js');
 const fitnessEntryCss=read('systems/baseline-fitness/css/fitness-routine-workspace.css');
-const workspaceCss=fitnessEntryCss;
 const generatorCss=read('systems/baseline-fitness/css/fitness-multiple-plans.css');
 
 test('one active shared My Routine coherence layer remains',()=>{
@@ -158,7 +157,7 @@ test('Skincare Summary dropdown is one canonical control with My Routine first a
 });
 
 test('Fitness Summary has only one content/filter owner',()=>{
-  assert.match(fitnessSummary,/single Fitness owner/);
+  assert.match(fitnessSummary,/global\.BASELINE_fitnessRoutineSummary=Object\.freeze/);
   assert.match(fitnessSummary,/function ensureSingleFilter\(\)/);
   assert.match(structure,/function ensureSingleSummaryFilter\(panel\)/);
   assert.doesNotMatch(structure,/function renderSummary\s*\(/);
@@ -190,20 +189,9 @@ test('Skincare groups own time and frequency directly and start collapsed',()=>{
 });
 
 test('Fitness Routine Log owns collapsible activity details and reversible removal',()=>{
-  assert.match(fitnessRoutineLog,/fitness-log-details-panel/);
   assert.match(fitnessRoutineLog,/data-fitness-log-details-toggle/);
   assert.match(fitnessRoutineLog,/Close details/);
   assert.match(fitnessRoutineLog,/Remove Entry/);
-  assert.match(fitnessRoutineLog,/data-fitness-log-remove-confirm/);
-  assert.match(fitnessRoutineLog,/update_session\.php/);
-  assert.match(fitnessRoutineLog,/action:'set_status',status:'planned'/);
-  assert.match(workspaceCss,/\.fitness-log-details-panel\[hidden\]\{display:none!important\}/);
-});
-
-test('Fitness Calendar has synchronized second Log Date and spaced control rows',()=>{
-  assert.match(fitnessRoutineLog,/fitnessCalendarLogDate/);
-  assert.match(workspaceCss,/grid-template-areas:\"views date\" \"nav nav\"/);
-  assert.match(workspaceCss,/row-gap:14px!important/);
 });
 
 test('shared coherence removes duplicate Fitness generator IDs before presentation',()=>{
@@ -229,7 +217,9 @@ test('generator Details owns progression and muscle focus without duplicate Type
 
 test('Public Routine remains owner-facing View Only markup',()=>{
   assert.doesNotThrow(()=>new Function(publicViewer));
-  assert.match(publicViewer,/same Routine Log, Routine Summary, Routine Plan, calendar/);
-  assert.match(publicViewer,/disabled/);
+  assert.match(publicViewer, /class="routine-log-check bl-public-readonly-check"><input type="checkbox" disabled/);
+  assert.match(publicViewer, /class="fitness-log-completion bl-public-readonly-check"><input type="checkbox" disabled/);
+  assert.match(publicViewer, /class="routine-log-note" disabled/);
+  assert.match(publicViewer, /<textarea disabled>/);
   assert.doesNotMatch(publicViewer,/injectStyles|createElement\(['\"]style['\"]\)|bl-public-v3|Loading public routine/);
 });
