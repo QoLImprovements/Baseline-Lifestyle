@@ -73,6 +73,10 @@ test('Recreation registry exposes canonical identities with legacy compatibility
     assert.ok(game.overview.note.length > 20);
     assert.ok(game.overview.brainBenefit.length > 20);
   }
+  for (const id of ['block-grid','colour-sort']) {
+    const art = new URL(registry.resolve(id).overview.art,'https://baseline.invalid');
+    assert.equal(art.pathname, `/systems/baseline-recreation/games/${id}/art/${id}-overview.svg`);
+  }
   assert.equal(registry.resolve('darts-focused').overview.group, 'Testing');
   assert.equal(registry.resolve('baseline-realm').overview.featured, true);
 });
