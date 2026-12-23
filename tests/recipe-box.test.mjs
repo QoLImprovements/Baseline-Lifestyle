@@ -18,7 +18,7 @@ test('search handles names, ingredients, no matches and reset', () => {
   const input = {value:'', addEventListener(_,fn){this.filter=fn}};
   const empty = {};
   const entry = {style:{},querySelector:()=>({textContent:'Chloe O’s',dataset:{}}), dataset:{ingredients:'cocoa vanilla'}};
-  const landing = {querySelector:selector=>selector.includes('input')?input:empty,
+  const landing = {querySelector:selector=>selector.includes('input')?input:selector.includes('status')?empty:null,
     querySelectorAll:selector=>selector==='.recipe-overview-row'?[entry]:[],children:[]};
   landing.parentElement=landing;
   const document = {body:{dataset:{app:'recipe-box'}}, head:{querySelector:()=>null},

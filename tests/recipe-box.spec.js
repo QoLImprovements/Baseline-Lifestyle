@@ -391,3 +391,29 @@ for(const [section,name,ingredient] of [
     }
   });
 }
+
+for (const app of ['baseline-food-approach','baseline-natural-skincare']) {
+  test(app+' recipe controls keep type and method positions aligned', async ({page})=>{
+    await page.setViewportSize({width:320,height:760});
+    await page.goto('/'+app+'/recipes');
+    const rows=page.locator('#recipes-landing .recipe-overview-row:visible');
+    await expect(rows.first()).toBeVisible();
+    const total=await rows.count();
+    await expect.poll(()=>rows.first().locator('.recipe-kind use').evaluate(el=>el.getBBox().width)).toBeGreaterThan(0);
+    const positions=await rows.evaluateAll(items=>items.map(item=>{
+      const type=item.querySelector('.recipe-kind').getBoundingClientRect();
+      const methods=item.querySelector('.recipe-overview-methods').getBoundingClientRect();
+      return [type.right, methods.left,methods.right,item.getBoundingClientRect().right];
+    }));
+    for(const [right,start,end,edge] of positions){
+      expect(right).toBeLessThan(start);
+      expect(start).toBeCloseTo(positions[0][1],0);
+      expect(end).toBeLessThanOrEqual(edge);
+    }
+    const filter=page.locator('.recipe-filter');
+    await filter.selectOption(app==='baseline-food-approach'?'method:Soup maker':'type:Balm');
+    await expect(rows).toHaveCount(app==='baseline-food-approach'?4:2);
+    await page.locator('.recipe-clear').click();
+    await expect(rows).toHaveCount(total);
+  });
+}
