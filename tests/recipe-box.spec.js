@@ -73,6 +73,37 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await expect(card).toHaveCSS('background-image','none');
       await expect(card).toHaveCSS('background-color','rgb(245, 194, 115)');
     }
+    // A recipe without variants must reuse the same static disclosure.
+    await page.setViewportSize({width:320,height:640});
+    await page.goto(home+'/chocolate-peanut-butter-fudge');
+    const toggle = page.locator('.recipe-adjustments-toggle');
+    await expect(toggle).toHaveCount(1);
+    await toggle.click();
+    const apply = page.locator('button.batch-apply');
+    const row = page.locator('.recipe-control-row--batch');
+    for (const width of [320,360,390,768]) {
+      await page.setViewportSize({width,height:640});
+      await expect(apply).toBeVisible();
+      const bounds = await row.boundingBox();
+      const button = await apply.boundingBox();
+      expect(button.x).toBeGreaterThanOrEqual(Math.max(0,bounds.x)-1);
+      expect(button.x+button.width).toBeLessThanOrEqual(Math.min(width,bounds.x+bounds.width)+1);
+      if (width <= 720) {
+        const number = await row.locator('.bl-number').boundingBox();
+        expect(button.y).toBeGreaterThanOrEqual(number.y+number.height);
+        expect(Math.abs(button.width-bounds.width)).toBeLessThan(1);
+      }
+    }
+    await page.setViewportSize({width:320,height:640});
+    await row.locator('input').fill('2');
+    await apply.click();
+    const peanut = page.locator('li[data-ingredient="peanut"] .amt');
+    await expect(peanut).toHaveText('2 cups');
+    await page.locator('button.reset').click();
+    await expect(peanut).toHaveText('1 cup');
+    await toggle.click();
+    await expect(page.locator('.recipe-adjustments-panel')).toBeHidden();
+
     for (const width of [375,768,1366]) {
       await page.setViewportSize({width,height:800});
       await page.goto(home);
