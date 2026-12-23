@@ -669,7 +669,7 @@ test('Recipe overview provides shared method icons for every Food recipe', () =>
   assert.match(recipeCss,/border-bottom:2px solid/);
   assert.doesNotMatch(overview,/function makeHeader/);
   assert.doesNotMatch(overview,/function equipmentIcon|dialog\.showModal\(\)|recipe-overview-equipment-trigger/);
-  assert.match(recipeCss,/--recipe-overview-grid:minmax\(0,1fr\) minmax\(0,30%\);/);
+  assert.match(recipeCss,/--recipe-overview-grid:minmax\(0,1fr\) var\(--icon-size\) calc\(2 \* var\(--icon-size\) \+ 24px\) 1em;/);
   assert.deepEqual(metadata.food.r7.methods,[]);
 });
 
@@ -720,8 +720,12 @@ test('Both recipe indexes paint their complete method-icon layout before JavaScr
       const id=row.match(/data-recipe-id="([^"]+)"/)[1]; ids.push(id);
       assert.match(row,/class="recipe-overview-methods"/);
       const expected=metadata[app][id].methods.filter(key=>key!=='or'&&key!=='+').map(item=>{const [key,label]=Array.isArray(item)?item:[item];return (label||icons[key][0]).replaceAll('&','&amp;');});
-      assert.deepEqual([...row.matchAll(/data-tooltip="([^"]+)"/g)].map(m=>m[1]),expected,id+' static tooltips must match the shared methods');
-      assert.equal([...row.matchAll(/<svg\b/g)].length,expected.length,id+' icons must be present before scripts run');
+      const symbol=row.match(/class="recipe-kind recipe-overview-tooltip"[^>]+>.*?<use href="\/sitewide\/recipe-types\.svg#([a-z-]+)"/);
+      assert.ok(symbol,id+' has a recipe type');
+      assert.ok(read('sitewide/recipe-types.svg').includes('id="'+symbol[1]+'"'));
+      const methods=row.slice(row.indexOf('class="recipe-overview-methods"'));
+      assert.deepEqual([...methods.matchAll(/data-tooltip="([^"]+)"/g)].map(m=>m[1]),expected,id+' static tooltips must match the shared methods');
+      assert.equal([...row.matchAll(/<svg\b/g)].length,expected.length+1,id+' icons must be present before scripts run');
       if(!expected.length) assert.match(row,/<span class="recipe-overview-methods" aria-hidden="true"><\/span>/,id+' has an empty method column');
     }
     assert.deepEqual(ids.sort(),Object.keys(metadata[app]).sort());

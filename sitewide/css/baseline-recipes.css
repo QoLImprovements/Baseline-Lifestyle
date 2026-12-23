@@ -1467,12 +1467,13 @@ html[data-initial-recipe-view="show-all"] body[data-app] #recipes .recipe-univer
 
 /* Icon-only recipe index: shared across Food and Personal Care. */
 .recipe-overview-columns{
-  --recipe-overview-grid:minmax(0,1fr) minmax(0,30%);
+  --icon-size:34px;
+  --recipe-overview-grid:minmax(0,1fr) var(--icon-size) calc(2 * var(--icon-size) + 24px) 1em;
 }
 .recipe-overview-columns .recipe-overview-list > .recipe-overview-row{
   display:grid;
   grid-template-columns:var(--recipe-overview-grid);
-  gap:16px;
+  gap:10px;
   align-items:center;
   list-style:none;
   margin:0;
@@ -1486,8 +1487,24 @@ html[data-initial-recipe-view="show-all"] body[data-app] #recipes .recipe-univer
   background-image:none; /* The row divider is the only persistent line. */
 }
 #recipes-landing .recipe-overview-row > a.recipe-open:hover{text-decoration:underline}
+.recipe-tools{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:8px;margin-top:10px;
+}
+.recipe-tools > .bl-select{min-width:0;width:100%}
+.recipe-tools :is(select,.recipe-clear){
+  min-width:0;width:100%;min-height:44px;padding:8px;font:inherit;font-size:16px;
+  color:var(--ink);background:var(--bl-surface-input-solid);border:1px solid var(--border);border-radius:var(--radius);
+}
+.recipe-tools :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:480px){
+  .recipe-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .recipe-tools .recipe-clear{grid-column:1/-1}
+}
+.recipe-kind{position:relative;display:flex;align-items:center;color:var(--ink)}
+.recipe-kind svg{width:var(--icon-size);height:var(--icon-size)}
+.recipe-overview-row > [data-tooltip="To try"]{grid-column:4;justify-self:end}
 .recipe-overview-methods{
-  display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;min-width:0;
+  display:flex;flex-wrap:nowrap;align-items:center;gap:5px 6px;min-width:0;
 }
 .recipe-overview-icon{
   display:inline-flex;align-items:center;justify-content:center;
@@ -1510,11 +1527,11 @@ html[data-initial-recipe-view="show-all"] body[data-app] #recipes .recipe-univer
 .recipe-overview-separator{font-size:1.05em;color:var(--ink);font-weight:500}
 .recipe-overview-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:720px){
-  .recipe-overview-columns{--recipe-overview-grid:minmax(0,1fr) minmax(78px,32%)}
-  .recipe-overview-columns .recipe-overview-list > .recipe-overview-row{gap:8px;padding:10px 0}
-  .recipe-overview-icon svg{width:28px;height:28px;flex-basis:28px}
+  .recipe-overview-columns{--icon-size:clamp(21px,6vw,28px)}
+  .recipe-overview-columns .recipe-overview-list > .recipe-overview-row{gap:4px;padding:10px 0}
+  .recipe-overview-icon svg{width:var(--icon-size);height:var(--icon-size);flex-basis:var(--icon-size)}
   .recipe-overview-methods{gap:3px 5px}
-  .recipe-overview-methods .recipe-overview-tooltip::after{inset-inline-start:auto;inset-inline-end:0;transform:none}
+  .recipe-overview-row .recipe-overview-tooltip::after{inset-inline-start:auto;inset-inline-end:0;transform:none}
 }
 
 /* Shared search on the recipe overview and ingredient library. */
