@@ -39,7 +39,7 @@ $records += [
   'mincemeat' => ['mincemeat', 'Fruit mincemeat', 'Preserve', 'Spiced fruit filling with fat and sugar.', 'Spiced fruit filling with fat and sugar.', 'Choose a vegan variety for dairy-free muffins.', 'Used in Merry Muffins.', 'Choose the form specified in the ingredients and follow the storage instructions on the pack.'],
   'soya-yoghurt' => ['soya-yoghurt', 'Soya yoghurt', 'Plant alternative', 'Cultured soya with a mild tang.', 'Cultured soya with a mild tang.', 'Use a thick plain version for puddings.', 'Used in Merry Muffins, Buried Treasure.', 'Follow the label for refrigeration and use after opening.'],
   'dates' => ['dates', 'Dates', 'Fruit', 'Sweet dried fruit.', 'Sweet dried fruit.', 'Check for stones and simmer to soften.', 'Used in Make a Date Loaf.', 'Choose the form specified in the ingredients and follow the storage instructions on the pack.'],
-  'wholemeal' => ['wholemeal', 'Wholemeal flour', 'Flour', 'Ground wheat including the bran.', 'Ground wheat including the bran.', 'Rub with cold fat for a textured crumble.', 'Used in Healthy Apricot Slices, A Different Crumble.', 'Choose the form specified in the ingredients and follow the storage instructions on the pack.'],
+  'wholemeal' => ['wholemeal', 'Wholemeal flour', 'Flour', 'Ground wheat including the bran.', 'Ground wheat including the bran.', 'Rub with cold fat for a textured crumble.', 'Used in Healthy Apricot Slices, A Different Grumble.', 'Choose the form specified in the ingredients and follow the storage instructions on the pack.'],
   'apricots' => ['apricots', 'Dried apricots', 'Fruit', 'Soft dried stone fruit.', 'Soft dried stone fruit.', 'Chop before layering in oat slices.', 'Used in Healthy Apricot Slices.', 'Choose the form specified in the ingredients and follow the storage instructions on the pack.'],
   'cherries' => ['cherries', 'Glacé cherries', 'Fruit', 'Cherries preserved in sugar syrup.', 'Cherries preserved in sugar syrup.', 'Dry well before chopping.', 'Used in Give-and-Take Biscuit Bake, Em’s Coconut Treats.', 'Choose the form specified in the ingredients and follow the storage instructions on the pack.'],
   'almond-essence' => ['almond-essence', 'Almond essence', 'Flavouring', 'Concentrated almond flavour.', 'Concentrated almond flavour.', 'Add a drop at a time.', 'Used in Give-and-Take Biscuit Bake.', 'Choose the form specified in the ingredients and follow the storage instructions on the pack.'],
@@ -1181,9 +1181,9 @@ $susanRecipes = [
       ],
     ],
   ],
-  'a-different-crumble' => [
+  'a-different-grumble' => [
     'type' => 'Cobbler',
-    'title' => 'A Different Crumble',
+    'title' => 'A Different Grumble',
     'pages' => '6',
     'yield' => 'Serves 4',
     'xanthan' => 0,
@@ -1249,7 +1249,7 @@ $susanRecipes = [
   'buried-treasure' => [
     'type' => 'Custard',
     'title' => 'Buried Treasure',
-    'pages' => '14',
+    'pages' => '16',
     'yield' => 'Serves 6',
     'xanthan' => 0,
     'note' => '',
