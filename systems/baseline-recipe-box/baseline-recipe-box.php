@@ -66,7 +66,7 @@ body[data-app="recipe-box"] {margin:0; font-family:var(--font); background:var(-
 <script defer src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script>
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
-<script defer src="/sitewide/js/baseline-shared.js?v=sha256-695d2c9f449991e5"></script>
+<script defer src="/sitewide/js/baseline-shared.js?v=sha256-571b3bfdfa6da342"></script>
 </head>
 <body data-app="recipe-box">
 <!-- BEGIN GENERATED SITE BANNER -->
