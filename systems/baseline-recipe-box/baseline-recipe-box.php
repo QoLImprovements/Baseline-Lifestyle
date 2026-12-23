@@ -1546,6 +1546,7 @@ $recipes += $susanRecipes;
 ksort($recipes);
 $recipePath = '/baseline-recipe-box/recipes';
 $recipeId = strpos($path, $recipePath . '/') === 0 ? substr($path, strlen($recipePath)+1) : '';
+if ($recipeId==='a-different-crumble') $recipeId='a-different-grumble';
 $detail = $recipeId !== '';
 if ($detail && !isset($recipes[$recipeId])) {
   http_response_code(404);
@@ -1554,12 +1555,26 @@ if ($detail && !isset($recipes[$recipeId])) {
 $recipe = $recipes[$recipeId] ?? null;
 $isPie = in_array($recipeId, ['single-piecrust','gluten-free-piecrust'], true);
 $isSusan = isset($susanRecipes[$recipeId]);
-$vegan = $isSusan && ($_GET['version'] ?? '') === 'vegan';
-if ($vegan) {
-  $defaultFat = $recipe['fat'] === 'C' ? 'oil' : 'butter';
-  $fat = in_array($_GET['fat'] ?? '', ['oil','butter'], true) ? $_GET['fat'] : $defaultFat;
-  $recipe = array_replace($recipe, $recipe['options'][$recipe['fat'] ? $fat : 'vegan']);
+// Keep all complete methods in the shared recipe shell. Only the selected
+// panel participates in scaling, method tags and printing.
+$panels = ['original' => $recipe];
+$selected = 'original';
+$defaultFat = $fat = '';
+if ($isSusan) {
+  if ($recipe['fat']) {
+    $defaultFat = $recipe['fat']==='C' ? 'oil' : 'butter';
+    $fat = in_array($_GET['fat'] ?? '', ['oil','butter'], true) ? $_GET['fat'] : $defaultFat;
+  }
+  foreach ($recipe['options'] as $key=>$values) {
+    $panels[$key] = array_replace($recipe, $values);
+  }
+  if (($_GET['version'] ?? '')==='vegan') $selected = 'vegan';
+} elseif ($isPie) {
+  $panels = ['original'=>$recipes['single-piecrust'], 'gluten-free'=>$recipes['gluten-free-piecrust']];
+  if ($recipeId==='gluten-free-piecrust') $selected = 'gluten-free';
 }
+$fullVariants = $isSusan || $isPie;
+$choices = $isPie ? ['original'=>'Original','gluten-free'=>'Gluten-free option'] : ['original'=>'Original','vegan'=>'Vegan option'];
 $chloeSource = "Chloe Coscarelli\nChloe’s Vegan Desserts";
 $susanSource = "Susan Over\nCakes, Bakes, Puddings and Prayers";
 $aliases += ['filo'=>'phyllo dough', 'agave'=>'agave nectar', 'colour'=>'food coloring', 'cider'=>'apple-cider vinegar', 'cornflour'=>'cornstarch', 'chips'=>'dairy-free semisweet chocolate chips',
@@ -1590,6 +1605,7 @@ foreach ($recipes as $rid=>$item) {
     }
   }
 }
+$search['a-different-grumble'][] = 'A Different Crumble';
 $search['single-piecrust'][] = 'gluten-free piecrust '.implode(' ', $search['gluten-free-piecrust']);
 // Only link recipes actually used as ingredients, never unrelated title matches.
 $components = [];
@@ -1679,16 +1695,31 @@ body[data-app="recipe-box"] {
 @media print {html,body,.bl-scroll {position:static;height:auto;overflow:visible} .hero,.box-sheet nav,.bl-homebar {display:none}}
 
 #recipes-landing .recipe-overview-row {position:relative}
-#recipes-landing .recipe-overview-row > a.recipe-open {padding-inline-start:39px;min-height:34px;display:flex;align-items:center}
-.book-author,.milk-info {border:0;border-radius:50%;font:700 13px system-ui;cursor:pointer;padding:0}
-#recipes-landing .book-author {position:absolute;left:0;top:50%;transform:translateY(-50%);width:34px;height:34px;background:#b61455;color:white;z-index:1}
-#recipes-landing .book-author.susan {background:#904306}
-.book-options {display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-block:8px;font-size:.9rem}
-.recipe-universal-template .book-options a {padding:8px 10px;border:1px solid currentColor;border-radius:8px;text-decoration:none;color:inherit}
-.recipe-universal-template .book-options a[aria-current=page] {background:#502b20;color:white}
-.recipe-universal-template .book-options a::after {display:none}
-.milk-info {width:32px;height:32px;font-size:18px;background:transparent;color:inherit}
-#book-tip {position:fixed;max-width:min(300px,92vw);padding:10px 14px;border-radius:10px;background:#36251e;color:white;z-index:99999;pointer-events:none;font:14px/1.5 system-ui;white-space:pre-line}
+#recipes-landing .recipe-overview-row > a.recipe-open {padding-inline-start:46px;min-height:40px;display:flex;align-items:center}
+#recipes-landing .recipe-overview-row > button.book-author {
+  position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:1;
+  width:42px;height:44px;min-width:0;padding:0;display:grid;place-items:center;
+  appearance:none;background:transparent!important;border:0!important;box-shadow:none!important;
+  cursor:pointer;color:#921144;touch-action:manipulation;
+}
+#recipes-landing .recipe-overview-row > button.book-author.susan {color:#713312}
+.book-author svg {width:36px;height:38px;overflow:visible}
+.book-author .cover {fill:var(--bl-surface-card-solid)}
+.book-author:is(:hover,:focus-visible) .cover {fill:var(--bl-surface-control-solid)}
+.book-author text {font:850 12px var(--font-soft);fill:currentColor;stroke:none}
+.recipe-universal-template .cupboard-fat[hidden] {display:none!important}
+.recipe-universal-template .cupboard-fat {gap:6px;width:100%;font-size:.92em}
+.recipe-universal-template .cupboard-fat span {font-weight:700}
+.recipe-universal-template .cupboard-fat [aria-pressed="true"] {
+  background:var(--bl-surface-active-solid);border-color:var(--bl-surface-active-solid);
+  color:var(--bl-surface-active-ink);font-weight:850;
+}
+.recipe-universal-template :is([data-book-versions],.cupboard-fat) button {touch-action:manipulation}
+@media(max-width:440px){
+  .recipe-universal-template .cupboard-fat span {width:100%}
+}
+.milk-info {width:32px;height:32px;font-size:18px;background:transparent;color:inherit;border:0;padding:0;cursor:pointer}
+#book-tip {position:fixed;max-width:min(300px,92vw);padding:10px 14px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border);color:var(--ink);z-index:99999;pointer-events:none;font:14px/1.5 var(--font);white-space:pre-line;box-shadow:var(--shadow)}
 </style>
 <script defer src="/sitewide/js/baseline-protected-access.js?v=sha256-c2ab2e44b56e8de2"></script>
 <script defer src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script>
@@ -1793,7 +1824,14 @@ body[data-app="recipe-box"] {
   $method = $item['method'] ?? ['vanilla-frosting'=>'Whisk','fudge-frosting'=>'Hob','vanilla-ice-cream'=>'Blend','creme-anglaise'=>'Blend','vanilla-pastry-creme'=>'Hob','coconut-whipped-cream'=>'Whisk','raspberry-sauce'=>'Hob','peanut-butter-chocolate-chip-milkshake'=>'Blend','chocolate-raspberry-shake'=>'Blend','chocolate-peanut-butter-fudge'=>'Hob','cookie-icing'=>'Whisk','single-piecrust'=>'Whisk','double-piecrust'=>'Whisk'][$rid] ?? 'Oven';
 ?>
 <li class="recipe-overview-row" data-ingredients="<?= $escape(implode(' ', $search[$rid])) ?>">
-<button type="button" class="book-author<?= $over?' susan':'' ?>" aria-label="<?= $escape($over?$susanSource:$chloeSource) ?>"><?= $over?'SO':'CC' ?></button>
+<button type="button" class="book-author<?= $over?' susan':'' ?>" aria-label="<?= $escape($over?$susanSource:$chloeSource) ?>">
+<svg viewBox="0 0 36 38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+<path class="cover" d="M8 3h23v31H8a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Z"/>
+<path d="M4 30a4 4 0 0 1 4-4h23M9 4v22M9 30h9"/>
+<path d="M22 26v10l3-2 3 2V26Z" fill="currentColor"/>
+<text x="20" y="19" text-anchor="middle"><?= $over?'SO':'CC' ?></text>
+</svg>
+</button>
 <a class="recipe-open" href="<?= $recipePath ?>/<?= $rid ?>"><?= $escape($item['title']) ?></a>
 <span class="recipe-kind recipe-overview-tooltip" tabindex="0" role="img" aria-label="<?= $escape($item['type']) ?>" data-tooltip="<?= $escape($item['type']) ?>"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="/sitewide/recipe-types.svg#<?= strtolower(str_replace(' ', '-', $item['type'])) ?>"></use></svg></span>
 <span class="recipe-overview-methods" aria-label="Method options"><span class="recipe-overview-icon recipe-overview-tooltip" tabindex="0" role="img" aria-label="<?= $method ?>" data-tooltip="<?= $method ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><?= $method === 'Blend' ? '<path d="M5 3h14l-2 12H7L5 3M8 15l-2 6h12l-2-6M9 7h3M9 10h2M18 5h4v6h-4"/>' : ($method === 'Whisk' ? '<path d="M4 20l8-8m-2-2 4-5c2-3 6 1 3 3l-5 4m0 0 4-7m-4 7 7-4M4 20l2 2M3 4h6M6 1v6"/>' : ($method === 'Hob' ? '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/><circle cx="16" cy="16" r="2.5"/>' : '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M7 5.5h.1m4 0h.1m4 0h.1"/><rect x="6" y="11" width="12" height="7" rx="1"/><path d="M8 13h8"/>')) ?></svg></span></span>
@@ -1807,28 +1845,7 @@ body[data-app="recipe-box"] {
 <?php else: ?>
 <article data-static-recipe-shell="1" id="<?= $recipeId ?>" class="recipe card recipe-page recipe-universal-template">
 <div class="recipe-title-row"><h1><?= $escape($recipe['title']) ?></h1></div>
-<?php if ($isPie || $isSusan): ?>
-<nav class="book-options print-hide" aria-label="Recipe options">
-<?php if ($isPie): ?>
-<a href="<?= $recipePath ?>/single-piecrust" aria-current="<?= $recipeId==='single-piecrust'?'page':'false' ?>">Original</a>
-<a href="<?= $recipePath ?>/gluten-free-piecrust" aria-current="<?= $recipeId==='gluten-free-piecrust'?'page':'false' ?>">Gluten-free option</a>
-<?php else: ?>
-<a href="<?= $recipePath ?>/<?= $recipeId ?>" aria-current="<?= !$vegan?'page':'false' ?>">Original</a>
-<a href="<?= $recipePath ?>/<?= $recipeId ?>?version=vegan" aria-current="<?= $vegan?'page':'false' ?>">Vegan option</a>
-<?php endif; ?>
-</nav>
-<?php if ($vegan): ?>
-<?php if ($recipe['fat']): ?>
-<nav class="book-options print-hide" aria-label="Baking fat">
-<span><?= $recipeId==='raspberry-butterflies'?'Sponge fat':($recipeId==='sunday-sundaes'?'Sauce fat':'Baking fat') ?></span>
-<?php foreach (array_unique([$defaultFat,'oil','butter']) as $choice): ?>
-<a href="<?= $recipePath ?>/<?= $recipeId ?>?version=vegan&amp;fat=<?= $choice ?>" aria-current="<?= $choice===$fat?'page':'false' ?>"><?= $choice==='oil'?'Coconut oil':'Vegan butter' ?></a>
-<?php endforeach; ?>
-</nav>
-<?php endif; ?>
-<p><small>Vegan adaptation · Untested<?= $recipe['fat'] ? ' · '.($fat==='oil'?'Coconut oil':'Vegan butter') : '' ?></small></p>
-<?php endif; ?>
-<?php endif; ?>
+
 <div class="recipe-meta-row" data-static-recipe-shell="1"><div class="recipe-meta-summary">
 <span class="recipe-meta-item"><span class="recipe-meta-key">Batch:</span> <span class="recipe-meta-value recipe-batch-meta-value">1×</span></span>
 </div></div>
@@ -1842,15 +1859,44 @@ body[data-app="recipe-box"] {
 <div class="print-summary">Batch quantity: 1 • Measurement: Standard Variance</div>
 </div>
 
-<div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard"><?php if ($recipe['xanthan'] || isset($components['gluten-free-piecrust'])): ?>
+<div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard"><?php if ($fullVariants): ?>
+<div class="variant-switcher" data-recipe-variant-rows="1" data-book-versions role="tablist" aria-label="Recipe variance">
+<?php foreach ($choices as $key=>$label): ?>
+<button type="button" class="variant-tab" role="tab" data-variant="<?= $key ?>" aria-selected="<?= $selected===$key?'true':'false' ?>" tabindex="<?= $selected===$key?0:-1 ?>"><?= $label ?></button>
+<?php endforeach; ?>
+</div>
+<?php if ($fat): ?>
+<div class="recipe-details-variant-switcher cupboard-fat" role="group" aria-label="Baking fat" data-recipe-variant-only="vegan"<?= $selected==='vegan'?'':' hidden' ?>>
+<span><?= $recipeId==='raspberry-butterflies'?'Sponge fat':($recipeId==='sunday-sundaes'?'Sauce fat':'Baking fat') ?></span>
+<?php foreach (array_unique([$defaultFat,'oil','butter']) as $choice): ?>
+<button type="button" class="recipe-variant-tag" data-fat="<?= $choice ?>" aria-pressed="<?= $fat===$choice?'true':'false' ?>"><?= $choice==='oil'?'Coconut oil':'Vegan butter' ?></button>
+<?php endforeach; ?>
+</div>
+<?php endif; ?>
+<noscript>
+<?php if ($isPie): ?><a href="<?= $recipePath ?>/single-piecrust">Original</a> · <a href="<?= $recipePath ?>/gluten-free-piecrust">Gluten-free option</a>
+<?php else: ?><a href="<?= $recipePath ?>/<?= $recipeId ?>">Original</a> · <a href="?version=vegan">Vegan option</a>
+<?php if ($fat): ?> · <a href="?version=vegan&amp;fat=oil">Coconut oil</a> · <a href="?version=vegan&amp;fat=butter">Vegan butter</a><?php endif; ?>
+<?php endif; ?>
+</noscript>
+<?php elseif ($recipe['xanthan'] || isset($components['gluten-free-piecrust'])): ?>
 <div class="variant-switcher" data-recipe-variant-rows="1" role="tablist" aria-label="Recipe variance"><button type="button" class="variant-tab" role="tab" data-variant="original" aria-selected="true" tabindex="0">Original</button><button type="button" class="variant-tab" role="tab" data-variant="gluten-free" aria-selected="false" tabindex="-1">Gluten-free</button></div>
 <?php endif; ?></div>
 <div class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details">
 <p>Standard Variance uses the book’s measures. Conversions are estimates based on 1 cup = 240 ml, 1 tbsp = 15 ml and 1 tsp = 5 ml.</p>
 </div>
+<?php foreach ($panels as $panelKey=>$recipe):
+  $panelId = $isPie ? ($panelKey==='original'?'single-piecrust':'gluten-free-piecrust') : $recipeId;
+  $version = $fat && $panelKey!=='original' ? ($panelKey===$fat?'vegan':'inactive') : $panelKey;
+  $visible = $version===$selected;
+  $suffix = $visible ? '' : '-'.$panelKey;
+  if ($fullVariants): ?>
+<div class="variant-panel" data-variant-panel="<?= $panelKey ?>" data-recipe-variant-only="<?= $version ?>" data-title="<?= $escape($recipe['title']) ?>" data-path="<?= $recipePath ?>/<?= $panelId ?>"<?= $visible?'':' hidden' ?>>
+<?php endif; ?>
 <div data-recipe-view-group="standard">
-<h4 class="recipe-ingredients-heading" id="ingredients">Ingredients <a class="info-link recipe-info-view-link print-hide" data-scroll-to-ingredients="" href="/baseline-recipe-box/ingredient-library?filter=<?= $recipeId ?>" aria-label="View recipe ingredient information">(View)</a></h4>
+<h4 class="recipe-ingredients-heading" data-section="ingredients" id="ingredients<?= $suffix ?>">Ingredients <a class="info-link recipe-info-view-link print-hide" data-scroll-to-ingredients="" href="/baseline-recipe-box/ingredient-library?filter=<?= $panelId ?>" aria-label="View recipe ingredient information">(View)</a></h4>
 <p><strong>Per batch</strong> <?= $escape($recipe['yield']) ?></p>
+<?php if ($isSusan && $panelKey!=='original'): ?><p class="note"><small>Vegan adaptation · Untested</small></p><?php endif; ?>
 <?php if ($recipe['xanthan'] || isset($components['gluten-free-piecrust'])): ?>
 <?php if (isset($components['gluten-free-piecrust'])): ?>
 <p data-recipe-variant-only="gluten-free" hidden><?= $recipeText('Use Gluten-Free Piecrust instead of steps 1–3. Cool before filling.') ?></p>
@@ -1886,7 +1932,7 @@ body[data-app="recipe-box"] {
 <?php endforeach; endforeach; ?>
 </ul>
 <?php endforeach; ?>
-<h4 id="method">Method</h4>
+<h4 data-section="method" id="method<?= $suffix ?>">Method</h4>
 <ol class="recipe-method-steps" role="list">
 <?php foreach ($recipe['steps'] as [$action,$instruction]): ?>
 <li><strong class="recipe-method-action"><?= $escape($action) ?>.</strong> <?= $recipeText($instruction) ?>
@@ -1903,14 +1949,81 @@ body[data-app="recipe-box"] {
 
 </div>
 <div class="recipe-view-hidden" data-recipe-view-group="guidance">
-<h4 id="guidance">Guidance</h4>
+<h4 data-section="guidance" id="guidance<?= $suffix ?>">Guidance</h4>
 <?php foreach ($recipe['tips'] ?? [] as [, $label, $advice]): ?>
 <p><strong><?= $escape($label) ?>.</strong> <?= $recipeText($advice) ?></p>
 <?php endforeach; ?>
 <?php if ($recipe['note']): ?><p><?= $recipeText($recipe['note']) ?></p><?php endif; ?>
 <small>Adapted from <?= $isSusan ? 'Susan Over, <cite>Cakes, Bakes, Puddings and Prayers</cite>' : 'Chloe Coscarelli, <cite>Chloe’s Vegan Desserts</cite>' ?>, “<?= $escape($recipe['title']) ?>”<?php if ($recipe['pages']): ?>, <?= strpos($recipe['pages'],'–')===false?'p.':'pp.' ?> <?= $recipe['pages'] ?><?php endif; ?>.</small>
 </div>
+<?php if ($fullVariants): ?></div><?php endif; ?>
+<?php endforeach; ?>
 </article>
+<?php if ($fullVariants): ?>
+<script>
+(() => {
+  const tabs = document.querySelector('[data-book-versions]');
+  const card = tabs.closest('article');
+  const panels = Array.from(card.querySelectorAll('.variant-panel'));
+  const fats = Array.from(card.querySelectorAll('[data-fat]'));
+  const title = card.querySelector('h1');
+  const pie = tabs.querySelector('[data-variant="gluten-free"]');
+
+  function update(version, fat) {
+    // The shared engine owns variant selection, adjustments and method tags.
+    // Choose the vegan subpanel before its row handler reads the attributes.
+    const selected = version === 'vegan' && fat ? fat : version;
+    const active = panels.find(panel => panel.dataset.variantPanel === selected);
+    if (!active) return;
+    for (const panel of panels) {
+      const key = panel.dataset.variantPanel;
+      if (key === 'oil' || key === 'butter') {
+        panel.dataset.recipeVariantOnly = key === fat ? 'vegan' : 'inactive';
+      }
+      panel.hidden = panel !== active;
+      for (const name of ['ingredients','method','guidance']) {
+        const heading = panel.querySelector('[data-section="'+name+'"]');
+        heading.id = panel === active ? name : name+'-'+key;
+      }
+    }
+    for (const btn of fats) btn.setAttribute('aria-pressed',String(btn.dataset.fat===fat));
+    if (fats.length) fats[0].parentElement.hidden = version !== 'vegan';
+    if (pie) {
+      document.title = document.title.replace(title.textContent,active.dataset.title);
+      title.textContent = active.dataset.title;
+    }
+    const url = new URL(location.href);
+    url.pathname = active.dataset.path;
+    url.searchParams.delete('variant');
+    if (version==='vegan') url.searchParams.set('version','vegan');
+    else url.searchParams.delete('version');
+    if (version==='vegan' && fat) url.searchParams.set('fat',fat);
+    else url.searchParams.delete('fat');
+    if (url.href!==location.href) history.replaceState(history.state,'',url);
+  }
+
+  tabs.addEventListener('click', event => {
+    const tab = event.target.closest('[data-variant]');
+    if (!tab) return;
+    update(tab.dataset.variant, fats.find(btn=>btn.getAttribute('aria-pressed')==='true')?.dataset.fat);
+    // A first tap can arrive before the deferred shared scripts initialise.
+    if (!card.__baselineSetRecipeVariant) {
+      for (const button of tabs.querySelectorAll('[data-variant]')) {
+        button.setAttribute('aria-selected', String(button===tab));
+        button.tabIndex = button===tab ? 0 : -1;
+      }
+    }
+  }, true);
+  for (const button of fats) button.addEventListener('click', () => {
+    if (button.getAttribute('aria-pressed')==='true') return;
+    update('vegan',button.dataset.fat);
+    card.__baselineRefreshScaleIngredients?.();
+    card.__baselineRefreshMethodAmounts?.();
+    card.__baselineUpdatePrintSummary?.();
+  });
+})();
+</script>
+<?php endif; ?>
 <script>
 // Use the shared recipe engine with this book’s kitchen measures and estimated densities.
 window.BASELINE_MEASURE_CONSTANTS = {ml_per_cup:240, ml_per_tbsp:15, ml_per_tsp:5, ml_per_drop:0.05};
