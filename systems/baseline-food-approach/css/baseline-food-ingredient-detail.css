@@ -1,16 +1,16 @@
-/* Comprehensive Food ingredient record pages and hydrated library cards. */
-body[data-app="food"] .food-ingredient-shell{
+/* Food and Recipe Cupboard ingredient record pages and hydrated library cards. */
+body:is([data-app="food"],[data-app="recipe-box"]) .food-ingredient-shell{
   width:min(1120px, calc(100% - 48px));
   margin:0 auto;
   padding:32px 0 56px;
 }
-body[data-app="food"] .food-ingredient-actions{
+body:is([data-app="food"],[data-app="recipe-box"]) .food-ingredient-actions{
   display:flex;
   flex-wrap:wrap;
   gap:10px;
   margin:0 0 16px;
 }
-body[data-app="food"] .food-ingredient-actions a{
+body:is([data-app="food"],[data-app="recipe-box"]) .food-ingredient-actions a{
   display:inline-flex;
   align-items:center;
   justify-content:center;
@@ -23,20 +23,20 @@ body[data-app="food"] .food-ingredient-actions a{
   font-weight:850;
   text-decoration:none;
 }
-body[data-app="food"] .food-ingredient-actions a:hover{background:var(--food-tab-hover);}
-body[data-app="food"] .food-ingredient-record h1{
+body:is([data-app="food"],[data-app="recipe-box"]) .food-ingredient-actions a:hover{background:var(--food-tab-hover);}
+body:is([data-app="food"],[data-app="recipe-box"]) .food-ingredient-record h1{
   margin:0 0 10px;
   font-family:var(--font-soft);
   font-size:clamp(32px,4vw,48px);
   line-height:1.08;
 }
-body[data-app="food"] #ingredients .food-ingredient-record>h3{
+body:is([data-app="food"],[data-app="recipe-box"]) #ingredients .food-ingredient-record>h3{
   margin:0 0 10px;
   font-family:var(--font-soft);
   font-size:clamp(25px,2.5vw,34px);
   line-height:1.12;
 }
-body[data-app="food"] .ingredient-type-line{
+body:is([data-app="food"],[data-app="recipe-box"]) .ingredient-type-line{
   display:flex;
   flex-wrap:wrap;
   align-items:baseline;
@@ -44,7 +44,7 @@ body[data-app="food"] .ingredient-type-line{
   margin:0 0 14px;
   color:var(--muted);
 }
-body[data-app="food"] .ingredient-field-label{
+body:is([data-app="food"],[data-app="recipe-box"]) .ingredient-field-label{
   display:inline-flex;
   align-items:center;
   min-height:28px;
@@ -55,19 +55,19 @@ body[data-app="food"] .ingredient-field-label{
   color:var(--ink);
   font-weight:850;
 }
-body[data-app="food"] .ingredient-summary{
+body:is([data-app="food"],[data-app="recipe-box"]) .ingredient-summary{
   max-width:78ch;
   margin:0;
   font-size:1.06em;
   line-height:1.58;
 }
-body[data-app="food"] .ingredient-detail-grid{
+body:is([data-app="food"],[data-app="recipe-box"]) .ingredient-detail-grid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:14px;
   margin-top:22px;
 }
-body[data-app="food"] .ingredient-detail-section{
+body:is([data-app="food"],[data-app="recipe-box"]) .ingredient-detail-section{
   min-width:0;
   padding:16px 18px;
   border:1px solid rgba(200,100,50,.20);
@@ -75,25 +75,25 @@ body[data-app="food"] .ingredient-detail-section{
   background:var(--food-surface-subtle);
   box-shadow:0 14px 28px -28px rgba(35,23,19,.34);
 }
-body[data-app="food"] .ingredient-detail-section h2{
+body:is([data-app="food"],[data-app="recipe-box"]) .ingredient-detail-section h2{
   margin:0 0 10px;
   font-family:var(--font-soft);
   font-size:20px;
   line-height:1.2;
 }
-body[data-app="food"] .ingredient-detail-section ul{
+body:is([data-app="food"],[data-app="recipe-box"]) .ingredient-detail-section ul{
   margin:0 0 0 20px;
   padding:0;
 }
-body[data-app="food"] .ingredient-detail-section li{
+body:is([data-app="food"],[data-app="recipe-box"]) .ingredient-detail-section li{
   margin:7px 0;
   line-height:1.48;
 }
 @media (max-width:760px){
-  body[data-app="food"] .food-ingredient-shell{
+  body:is([data-app="food"],[data-app="recipe-box"]) .food-ingredient-shell{
     width:min(100% - 28px,1120px);
     padding:22px 0 42px;
   }
-  body[data-app="food"] .ingredient-detail-grid{grid-template-columns:1fr;}
-  body[data-app="food"] .ingredient-detail-section{padding:14px 15px;}
+  body:is([data-app="food"],[data-app="recipe-box"]) .ingredient-detail-grid{grid-template-columns:1fr;}
+  body:is([data-app="food"],[data-app="recipe-box"]) .ingredient-detail-section{padding:14px 15px;}
 }

@@ -23,7 +23,16 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     const home = '/baseline-recipe-box/recipes';
     const detail = '/baseline-recipe-box/recipes/chloe-os';
     const library = '/baseline-recipe-box/ingredient-library';
-    for (const route of [home,library,detail]) {
+    const records = [...render(library,300).matchAll(/<h3><a href="([^"]+)">([^<]+)<\/a><\/h3>/g)];
+    expect(records).toHaveLength(14);
+    for (const [,path,name] of records) {
+      const record = render(path,300);
+      expect(record).toContain('<h1>'+name+'</h1>');
+      expect(record.match(/class="ingredient-detail-section"/g)).toHaveLength(4);
+      expect(record).toContain(detail+'#ingredients');
+    }
+    expect(render(library+'/unknown',300)).toBe('');
+    for (const route of [home,library,detail,...records.map(record=>record[1])]) {
       expect(render(route,-1)).toBe('');
       const body = render(route,300);
       await page.route('**'+route, request => request.fulfill({contentType:'text/html', body}));
@@ -33,15 +42,33 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await page.goto(home);
       await page.locator('.box-tabs a').last().click();
       await expect(page).toHaveURL(new RegExp(library+'$'));
+      await expect(page.locator('.food-ingredient-record')).toHaveCount(14);
+      await page.selectOption('#cupboardFilter','chloe-os',{force:true});
+      await expect(page.locator('#viewRecipe')).toBeVisible();
       await page.locator('#find').fill('xanthan');
-      await page.locator('.box-entry:visible').click();
+      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(1);
+      await page.locator('#showAll').click();
+      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(14);
+      await page.locator('#xanthan h3 a').click();
+      await page.reload();
+      await expect(page.locator('main h1')).toHaveText('Xanthan gum');
+      await expect(page.locator('.ingredient-detail-section')).toHaveCount(4);
+      expect(await page.locator('.bl-scroll').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      await page.locator('.food-ingredient-record a').click();
       await expect(page.locator('#ingredients')).toBeVisible();
       await page.locator('.box-tabs a').first().click();
       await page.locator('#find').fill('vanilla');
-      await page.locator('.box-entry').click();
+      await expect(page.getByRole('img',{name:'Oven'})).toBeVisible();
+      await page.locator('.recipe-open').click();
       await expect(page.locator('main h1')).toHaveText('Chloe O’s');
       await page.reload();
       await expect(page.locator('.recipe-method-steps')).toBeVisible();
+      const steps = page.locator('.recipe-method-steps > li');
+      const flourTag = steps.first().locator('.method-amt').filter({hasText:'plain flour'});
+      await expect(flourTag).toBeVisible();
+      await expect(flourTag).toContainText('1¼ cups');
+      await expect(steps.nth(3).locator('.method-amt')).toHaveCount(4);
+      await expect(steps.nth(3).locator('.method-amt-inject')).toContainText('icing sugar');
       const flour = page.locator('li[data-ingredient="flour"] .amt');
       await expect(flour).toHaveText('1¼ cups');
       await page.locator('.recipe-adjustments-toggle').click();
@@ -53,9 +80,11 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await measurement.selectOption('weight', {force:true});
       await batch.press('Enter');
       await expect(flour).toHaveText('300 g');
+      await expect(flourTag).toContainText('300 g');
       await measurement.selectOption('volume', {force:true});
       await batch.press('Enter');
       await expect(flour).toHaveText('600 ml');
+      await expect(flourTag).toContainText('600 ml');
       await page.locator('button.reset').click();
       await expect(flour).toHaveText('1¼ cups');
       await page.locator('.scale-toggle').click();
@@ -69,6 +98,8 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await expect(page.locator('#find')).toBeVisible();
       await page.goForward();
       await expect(page.locator('main h1')).toBeVisible();
+      await page.locator('li[data-ingredient="flour"] a').click();
+      await expect(page.locator('main h1')).toHaveText('Plain flour');
     }
   } finally {
     fs.rmSync(root,{recursive:true,force:true});
