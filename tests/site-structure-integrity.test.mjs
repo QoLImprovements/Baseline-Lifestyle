@@ -6,7 +6,7 @@ import test from 'node:test';
 import { managedAssets, syncSharedAssets, versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 
 const root = process.cwd();
-const systemNames = [
+const staticSystemNames = [
   'baseline-badminton-session',
   'baseline-fitness',
   'baseline-food-approach',
@@ -15,6 +15,7 @@ const systemNames = [
   'baseline-natural-skincare',
   'baseline-psychology'
 ];
+const systemNames = [...staticSystemNames, 'baseline-recipe-box'];
 const ignoredWalkDirectories = new Set(['.git','node_modules','playwright-report','test-results']);
 
 function walk(directory, output = []) {
@@ -49,9 +50,9 @@ test('runtime systems have one canonical owner and no root shadow folders', () =
 test('each primary system page lives inside its owning system folder', () => {
   for (const system of systemNames) {
     assert.equal(
-      fs.existsSync(path.join(root, 'systems', system, `${system}.html`)),
+      fs.existsSync(path.join(root, 'systems', system, `${system}.${system === "baseline-recipe-box" ? "php" : "html"}`)),
       true,
-      `${system} is missing its canonical HTML entry`
+      `${system} is missing its canonical page entry`
     );
   }
 });
@@ -178,7 +179,7 @@ test('security and performance repairs stay in place', () => {
 test('primary pages expose canonical discovery metadata and a level-one heading', () => {
   const pages = [
     ['index.html', 'https://baselinelifestyle.org/'],
-    ...systemNames.map((system) => [
+    ...staticSystemNames.map((system) => [
       path.join('systems', system, `${system}.html`),
       `https://baselinelifestyle.org/${system}/system`
     ])
