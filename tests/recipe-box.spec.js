@@ -93,7 +93,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       checkSpoonLabels(html);
       expect(html).toContain('<h1>'+title+'</h1>');
       expect(html).toContain('ingredient-library?filter='+url.split('/').pop());
-      expect(html.includes('data-variant="gluten-free"')).toBe(/^(Single Piecrust|Gluten-Free Piecrust|Lemon Poppy Seed Muffins|Maple-Glazed Carrot Cupcakes|Chocolate Orange Cupcakes with Candied Orange Peel|Yoga Cupcakes|Hot-Fudge-on-the-Bottom Cake|Classic Coconut Layer Cake|Coconut Cream Pie|Animal Cookies|Chocolate Chip Cookies|Peanut Butter Cookies|Sugar Cookies|Chloe.*|New York.*|Agave-Sweetened Chocolate Cake)$/.test(title));
+      expect(/<button\b[^>]*data-variant="gluten-free"/.test(html),title).toBe(/^(Single Piecrust|Gluten-Free Piecrust|Lemon Poppy Seed Muffins|Maple-Glazed Carrot Cupcakes|Chocolate Orange Cupcakes with Candied Orange Peel|Yoga Cupcakes|Hot-Fudge-on-the-Bottom Cake|Classic Coconut Layer Cake|Coconut Cream Pie|Animal Cookies|Chocolate Chip Cookies|Peanut Butter Cookies|Sugar Cookies|Chloe.*|New York.*|Agave-Sweetened Chocolate Cake)$/.test(title));
       expect(html.includes('class="recipe-method-steps"')).toBe(true);
       for(const [,href] of html.matchAll(/href="(\/baseline-recipe-box\/ingredient-library\/[a-z-]+)"/g)){
         expect(records.some(record=>record[1]===href)).toBe(true);
