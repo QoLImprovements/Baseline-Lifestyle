@@ -46,6 +46,14 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     for (const width of [375,768,1366]) {
       await page.setViewportSize({width,height:800});
       await page.goto(home);
+      const gradient = await page.locator('body').evaluate(el => getComputedStyle(el).backgroundImage);
+      expect(gradient.match(/rgb\([^)]+\)/g)).toEqual([
+        'rgb(201, 113, 73)', 'rgb(237, 153, 92)', 'rgb(245, 194, 115)',
+        'rgb(237, 153, 92)', 'rgb(201, 113, 73)'
+      ]);
+      for (const selector of ['.bl-homebar', '.hero', '#bl-pages-toggle']) {
+        await expect(page.locator(selector)).toHaveCSS('background-image', gradient);
+      }
       await checkCard('main > .card');
       await page.locator('.hero .tabs .tab').last().click();
       await expect(page).toHaveURL(new RegExp(library+'$'));
