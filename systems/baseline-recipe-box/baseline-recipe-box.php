@@ -666,7 +666,7 @@ $amountText = static function(float $n): string {
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link rel="stylesheet" href="/sitewide/css/baseline-header-canonical.css?v=sha256-13f05dafda1cf0b4">
 <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-4de30aaec2f14401">
-<link rel="stylesheet" href="/sitewide/css/baseline-recipes.css?v=sha256-e1f2128043c699bd">
+<link rel="stylesheet" href="/sitewide/css/baseline-recipes.css?v=sha256-37f818353b6a2453">
 <link rel="stylesheet" href="/systems/baseline-food-approach/css/baseline-food-ingredient-detail.css?v=CUPBOARD_RECORDS_1">
 <style>
 html[data-app="recipe-box"] {
@@ -830,9 +830,9 @@ body[data-app="recipe-box"] {
 <div class="print-summary">Batch quantity: 1 • Measurement: Standard Variance</div>
 </div>
 
-<?php if ($recipe['xanthan']): ?>
-<div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard"><div class="variant-switcher" data-recipe-variant-rows="1" role="tablist" aria-label="Recipe variance"><button type="button" class="variant-tab" role="tab" data-variant="original" aria-selected="true" tabindex="0">Original</button><button type="button" class="variant-tab" role="tab" data-variant="gluten-free" aria-selected="false" tabindex="-1">Gluten-free</button></div></div>
-<?php endif; ?>
+<div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard"><?php if ($recipe['xanthan']): ?>
+<div class="variant-switcher" data-recipe-variant-rows="1" role="tablist" aria-label="Recipe variance"><button type="button" class="variant-tab" role="tab" data-variant="original" aria-selected="true" tabindex="0">Original</button><button type="button" class="variant-tab" role="tab" data-variant="gluten-free" aria-selected="false" tabindex="-1">Gluten-free</button></div>
+<?php endif; ?></div>
 <div class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details">
 <p>Standard Variance uses the book’s measures. Conversions are estimates based on 1 cup = 240 ml, 1 tbsp = 15 ml and 1 tsp = 5 ml.</p>
 </div>
