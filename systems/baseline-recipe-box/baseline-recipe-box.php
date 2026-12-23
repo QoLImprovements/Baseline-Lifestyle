@@ -37,20 +37,22 @@ $detail = $path === '/baseline-recipe-box/recipes/chloe-os';
 html[data-app="recipe-box"] {
   --ink:#412538; --muted:#694459; --border:#b88498; --card:#fff8ef; --card-bg:var(--card);
   --accent:#743451; --accent-soft:#f4dae0;
-  --page-bg:linear-gradient(90deg,#69364f,#ac6a80 50%,#69364f);
-  --banner-pill-bg:linear-gradient(90deg,#502039,#843e60 50%,#502039);
+  --page-bg:linear-gradient(90deg,#290d24,#853952 22%,#ffd6bc 50%,#853952 78%,#290d24);
+  --banner-pill-bg:linear-gradient(90deg,#23091c,#a23e62 50%,#23091c);
   --banner-pill-solid:#692f49; --banner-pill-ink:#fff8ef; --banner-pill-border:#edbdca;
   --homebar-bg:var(--banner-pill-bg); --homebar-border:var(--banner-pill-border);
   --auth-flyout-bg:var(--banner-pill-bg);
 }
 body[data-app="recipe-box"] {margin:0; font-family:var(--font); background:var(--page-bg); color:var(--ink)}
 .box-wrap {max-width:940px; margin:auto; padding:24px 4% 48px}
-.box-sheet {background:var(--card); border-radius:var(--radius-lg); padding:clamp(18px,4vw,42px); line-height:1.6}
+.box-sheet {background:linear-gradient(90deg,#e9afbc,#fff8ef 42%,#fff8ef 58%,#e9afbc); border-radius:var(--radius-lg); padding:clamp(18px,4vw,42px); line-height:1.6}
 .box-sheet h1 {font:700 clamp(2rem,5vw,3rem)/1.15 var(--font-soft); margin:12px 0}
 .box-sheet a {color:var(--accent); font-weight:700}
-.box-tabs, .box-views {display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px}
-.box-tabs a, .box-views a {border-radius:var(--radius); padding:8px 12px; background:var(--accent-soft); text-decoration:none}
-.box-tabs a[aria-current], .box-views a:hover, .box-views a:focus-visible {background:var(--accent);color:var(--card)}
+.box-sheet > .recipe-page {display:block; padding:0; border:0; background:transparent; box-shadow:none}
+.box-sheet {--bl-surface-active-solid:#702042; --bl-surface-active-ink:#fffaf2; --bl-surface-control-solid:#fff8ef; --bl-surface-ink:#381329}
+.box-tabs {display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px}
+.box-tabs a {border-radius:var(--radius); padding:8px 12px; background:var(--accent-soft); text-decoration:none}
+.box-tabs a[aria-current], .box-tabs a:hover, .box-tabs a:focus-visible {background:var(--accent);color:var(--card)}
 .box-sheet [id] {scroll-margin-top:16px}
 .box-entry + .box-entry {border-top:0}
 .box-kicker {font-size:.8rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); font-weight:700}
@@ -102,20 +104,20 @@ body[data-app="recipe-box"] {margin:0; font-family:var(--font); background:var(-
 <label for="find"><?= $library ? 'Search ingredients' : 'Search recipes by name or ingredient' ?></label>
 <input id="find" type="search" placeholder="Try cocoa or vanilla" style="width:100%;padding:12px;margin:8px 0 20px;border:1px solid var(--border);border-radius:var(--radius);font:inherit">
 <?php if ($library): ?>
-<a class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Almond milk</strong><small>Biscuit dough · milk choice · Chloe O’s</small></span></a>
-<a class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Bicarbonate of soda</strong><small>Biscuits · baking soda · Chloe O’s</small></span></a>
-<a class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Cocoa powder</strong><small>Biscuits · unsweetened · Chloe O’s</small></span></a>
-<a class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Gluten-free plain flour blend</strong><small>Optional replacement for plain flour · Chloe O’s</small></span></a>
-<a class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Icing sugar</strong><small>Vanilla filling · Chloe O’s</small></span></a>
-<a class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Plain flour</strong><small>Biscuits · Chloe O’s</small></span></a>
-<a class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Rice milk</strong><small>Biscuit dough · milk choice · Chloe O’s</small></span></a>
-<a class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Salt</strong><small>Biscuits · fine · Chloe O’s</small></span></a>
-<a class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Soya milk</strong><small>Biscuit dough · milk choice · Chloe O’s</small></span></a>
-<a class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Sugar</strong><small>Biscuits · Chloe O’s</small></span></a>
-<a class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Vanilla extract</strong><small>Biscuits and filling · Chloe O’s</small></span></a>
-<a class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Vegan margarine</strong><small>Biscuits and filling · Chloe O’s</small></span></a>
-<a class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Vegetable shortening</strong><small>Vanilla filling · non-hydrogenated · Chloe O’s</small></span></a>
-<a class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Xanthan gum</strong><small>Gluten-free option · Chloe O’s</small></span></a>
+<a id="almond" class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Almond milk</strong><small>Biscuit dough · milk choice · Chloe O’s</small></span></a>
+<a id="soda" class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Bicarbonate of soda</strong><small>Biscuits · baking soda · Chloe O’s</small></span></a>
+<a id="cocoa" class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Cocoa powder</strong><small>Biscuits · unsweetened · Chloe O’s</small></span></a>
+<a id="blend" class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Gluten-free plain flour blend</strong><small>Optional replacement for plain flour · Chloe O’s</small></span></a>
+<a id="icing" class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Icing sugar</strong><small>Vanilla filling · Chloe O’s</small></span></a>
+<a id="flour" class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Plain flour</strong><small>Biscuits · Chloe O’s</small></span></a>
+<a id="rice" class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Rice milk</strong><small>Biscuit dough · milk choice · Chloe O’s</small></span></a>
+<a id="salt" class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Salt</strong><small>Biscuits · fine · Chloe O’s</small></span></a>
+<a id="milk" class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Soya milk</strong><small>Biscuit dough · milk choice · Chloe O’s</small></span></a>
+<a id="sugar" class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Sugar</strong><small>Biscuits · Chloe O’s</small></span></a>
+<a id="vanilla" class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Vanilla extract</strong><small>Biscuits and filling · Chloe O’s</small></span></a>
+<a id="margarine" class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Vegan margarine</strong><small>Biscuits and filling · Chloe O’s</small></span></a>
+<a id="shortening" class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Vegetable shortening</strong><small>Vanilla filling · non-hydrogenated · Chloe O’s</small></span></a>
+<a id="xanthan" class="box-entry" href="/baseline-recipe-box/recipes/chloe-os#ingredients"><span><strong>Xanthan gum</strong><small>Gluten-free option · Chloe O’s</small></span></a>
 <?php else: ?>
 <a class="box-entry" href="/baseline-recipe-box/recipes/chloe-os" data-ingredients="plain flour sugar cocoa powder salt bicarbonate of soda baking soda vegan margarine soya almond rice milk vanilla extract vegetable shortening icing sugar xanthan gum gluten-free">
 <svg viewBox="0 0 90 80" aria-hidden="true">
@@ -147,41 +149,100 @@ searchBox.addEventListener('input', filterRecipes);
 window.addEventListener('pageshow', filterRecipes);
 </script>
 <?php else: ?>
-<article id="chloe-os" class="recipe card recipe-universal-template">
+<article id="chloe-os" class="recipe card recipe-page recipe-universal-template">
 <h1>Chloe O’s</h1>
-<nav class="box-views print-hide" aria-label="Recipe sections">
-<a href="#details">Details</a><a href="#ingredients">Ingredients</a><a href="#method">Method</a><a href="#guidance">Guidance</a>
-</nav>
-<h2 id="details">Details</h2>
-<p>Vegan chocolate biscuits with a whipped vanilla filling.</p>
-<p><strong>About 23 sandwiches</strong> · Chill 1 hour · Bake 12 minutes</p>
+<div class="recipe-details-intro" data-recipe-view-group="details">
+<p>Vegan chocolate sandwich biscuits with vanilla filling.</p>
+<p>One batch makes about 18 sandwiches. Chill for 1 hour and bake for 12–14 minutes.</p>
+</div>
 <h2 id="ingredients">Ingredients</h2>
-<p>Gram weights are estimates. Open the original measures below to check them.</p>
-<h3>Biscuits</h3>
-<ul>
-<li>150 g plain flour</li><li>200 g sugar</li><li>42 g unsweetened cocoa powder</li>
-<li>1.5 g fine salt</li><li>1.2 g bicarbonate of soda</li><li>113 g vegan margarine</li>
-<li>45 g soya, almond or rice milk</li><li>4 g pure vanilla extract</li>
+<p>Standard Variance uses the book’s measures. Conversions are estimates using a 240 ml cup, 15 ml tablespoon and 5 ml teaspoon.</p>
+<p class="ing-subhead"><strong>Biscuits</strong></p>
+<ul data-ingredients-list>
+<li data-ingredient="flour"><span class="amt" data-base-min="1.25" data-base-max="1.25" data-base-unit="cup">1¼ cups</span> <a class="ing-link" data-ingredient="flour" href="/baseline-recipe-box/ingredient-library#flour">plain flour</a></li>
+<li data-ingredient="sugar"><span class="amt" data-base-min="1" data-base-max="1" data-base-unit="cup">1 cup</span> <a class="ing-link" data-ingredient="sugar" href="/baseline-recipe-box/ingredient-library#sugar">sugar</a></li>
+<li data-ingredient="cocoa"><span class="amt" data-base-min="0.5" data-base-max="0.5" data-base-unit="cup">½ cup</span> <a class="ing-link" data-ingredient="cocoa" href="/baseline-recipe-box/ingredient-library#cocoa">unsweetened cocoa powder</a></li>
+<li data-ingredient="salt"><span class="amt" data-base-min="0.25" data-base-max="0.25" data-base-unit="tsp">¼ teaspoon</span> <a class="ing-link" data-ingredient="salt" href="/baseline-recipe-box/ingredient-library#salt">fine salt</a></li>
+<li data-ingredient="soda"><span class="amt" data-base-min="0.25" data-base-max="0.25" data-base-unit="tsp">¼ teaspoon</span> <a class="ing-link" data-ingredient="soda" href="/baseline-recipe-box/ingredient-library#soda">bicarbonate of soda</a></li>
+<li data-ingredient="margarine"><span class="amt" data-base-min="0.5" data-base-max="0.5" data-base-unit="cup">½ cup</span> <a class="ing-link" data-ingredient="margarine" href="/baseline-recipe-box/ingredient-library#margarine">vegan margarine</a></li>
+<li data-ingredient="milk"><span class="amt" data-base-min="3" data-base-max="3" data-base-unit="tbsp">3 tablespoons</span> <a class="ing-link" data-ingredient="milk" href="/baseline-recipe-box/ingredient-library#milk">soya, almond or rice milk</a></li>
+<li data-ingredient="vanilla"><span class="amt" data-base-min="1" data-base-max="1" data-base-unit="tsp">1 teaspoon</span> <a class="ing-link" data-ingredient="vanilla" href="/baseline-recipe-box/ingredient-library#vanilla">pure vanilla extract</a></li>
 </ul>
-<h3>Vanilla filling</h3>
-<ul><li>48 g non-hydrogenated vegetable shortening</li><li>57 g vegan margarine</li>
-<li>240 g icing sugar</li><li>4 g pure vanilla extract</li></ul>
-<details><summary>Original US measures</summary>
-<p><strong>Biscuits</strong> — 1¼ cups plain flour, 1 cup sugar, ½ cup cocoa, ¼ teaspoon each of salt and bicarbonate of soda, ½ cup margarine, 3 tablespoons plant milk and 1 teaspoon vanilla.</p>
-<p><strong>Filling</strong> — ¼ cup each of shortening and margarine, 2 cups icing sugar and 1 teaspoon vanilla.</p></details>
-<p><strong>Gluten-free option</strong> — Replace the plain flour with a gluten-free plain flour blend and add 0.75 g xanthan gum (¼ teaspoon).</p>
+<p class="ing-subhead"><strong>Vanilla filling</strong></p>
+<ul data-ingredients-list>
+<li data-ingredient="shortening"><span class="amt" data-base-min="0.25" data-base-max="0.25" data-base-unit="cup">¼ cup</span> <a class="ing-link" data-ingredient="shortening" href="/baseline-recipe-box/ingredient-library#shortening">non-hydrogenated vegetable shortening</a></li>
+<li data-ingredient="margarine"><span class="amt" data-base-min="0.25" data-base-max="0.25" data-base-unit="cup">¼ cup</span> <a class="ing-link" data-ingredient="margarine" href="/baseline-recipe-box/ingredient-library#margarine">vegan margarine</a></li>
+<li data-ingredient="icing"><span class="amt" data-base-min="2" data-base-max="2" data-base-unit="cup">2 cups</span> <a class="ing-link" data-ingredient="icing" href="/baseline-recipe-box/ingredient-library#icing">icing sugar</a></li>
+<li data-ingredient="vanilla"><span class="amt" data-base-min="1" data-base-max="1" data-base-unit="tsp">1 teaspoon</span> <a class="ing-link" data-ingredient="vanilla" href="/baseline-recipe-box/ingredient-library#vanilla">pure vanilla extract</a></li>
+</ul>
+<p class="ing-subhead"><strong>Gluten-free option</strong></p>
+<p>Use the same volume of gluten-free plain flour blend instead of plain flour and add the following.</p>
+<ul data-ingredients-list>
+<li data-ingredient="xanthan"><span class="amt" data-base-min="0.25" data-base-max="0.25" data-base-unit="tsp">¼ teaspoon</span> <a class="ing-link" data-ingredient="xanthan" href="/baseline-recipe-box/ingredient-library#xanthan">xanthan gum</a></li>
+</ul>
 <h2 id="method">Method</h2>
 <ul class="recipe-method-steps">
-<li><strong>Mix and chill.</strong> Pulse the dry biscuit ingredients in a food processor. Add the margarine, milk and vanilla. Process until a dough forms, then cover and refrigerate for 1 hour.</li>
+<li><strong>Mix and chill.</strong> Pulse the dry biscuit ingredients in a food processor. Add the margarine, milk and vanilla. Process briefly, then knead until the flour is incorporated. Cover and refrigerate for 1 hour.</li>
 <li><strong>Shape.</strong> Heat the oven to 175°C conventional (350°F). Line two large trays with baking parchment. Roll heaped teaspoons of dough into balls, space them 7.5 cm apart and press each to 6 mm thick.</li>
-<li><strong>Bake.</strong> Bake for about 12 minutes and leave the biscuits on the trays until completely cool.</li>
+<li><strong>Bake.</strong> Bake for 12–14 minutes and leave the biscuits on the trays until completely cool.</li>
 <li><strong>Whip the filling.</strong> Beat the shortening and margarine together until fluffy. Mix in the icing sugar and vanilla on low speed, then beat on high for 2 minutes.</li>
 <li><strong>Assemble.</strong> Spread filling on the flat side of one biscuit and gently press a second biscuit against it, flat side in. Repeat with the rest.</li>
 </ul>
-<h2 id="guidance">Guidance</h2>
+<h2 id="guidance">Storage</h2>
 <p><strong>Make ahead.</strong> The book suggests refrigerating the covered dough for up to a week or freezing it for up to a month.</p>
 <small>Adapted from <cite>Chloe’s Vegan Desserts</cite>, “Chloe O’s”, pp. 65–67.</small>
 </article>
+<script>
+// Use the shared recipe engine with this book’s kitchen measures and estimated densities.
+window.BASELINE_MEASURE_CONSTANTS = {ml_per_cup:240, ml_per_tbsp:15, ml_per_tsp:5, ml_per_drop:0.05};
+window.BASELINE_INGREDIENT_PROFILES = {'recipe-box': {
+  "flour": {
+    "g_per_cup": 120,
+    "g_per_ml": 0.5
+  },
+  "sugar": {
+    "g_per_cup": 200,
+    "g_per_ml": 0.8333333333333334
+  },
+  "cocoa": {
+    "g_per_cup": 84,
+    "g_per_ml": 0.35
+  },
+  "salt": {
+    "g_per_tsp": 6,
+    "g_per_ml": 1.2
+  },
+  "soda": {
+    "g_per_tsp": 4.8,
+    "g_per_ml": 0.96
+  },
+  "margarine": {
+    "g_per_cup": 226,
+    "g_per_ml": 0.9416666666666667
+  },
+  "milk": {
+    "g_per_tbsp": 15,
+    "g_per_ml": 1
+  },
+  "vanilla": {
+    "g_per_tsp": 4,
+    "g_per_ml": 0.8
+  },
+  "shortening": {
+    "g_per_cup": 192,
+    "g_per_ml": 0.8
+  },
+  "icing": {
+    "g_per_cup": 120,
+    "g_per_ml": 0.5
+  },
+  "xanthan": {
+    "g_per_tsp": 3,
+    "g_per_ml": 0.6
+  }
+}};
+document.addEventListener('DOMContentLoaded', () => window.BASELINE_ensureContentUi(), {once:true});
+</script>
 <?php endif; ?>
 </div>
 </main>
