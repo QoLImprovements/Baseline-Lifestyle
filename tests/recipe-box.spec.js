@@ -67,8 +67,19 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       const flourTag = steps.first().locator('.method-amt').filter({hasText:'plain flour'});
       await expect(flourTag).toBeVisible();
       await expect(flourTag).toContainText('1¼ cups');
-      await expect(steps.nth(3).locator('.method-amt')).toHaveCount(4);
-      await expect(steps.nth(3).locator('.method-amt-inject')).toContainText('icing sugar');
+      await expect(steps).toHaveCount(9);
+      const checkTags = async counts => {
+        for (const [i,count] of counts.entries()) {
+          await expect(steps.nth(i).locator('.method-amt')).toHaveCount(count);
+        }
+      };
+      await checkTags([2,3,3,0,0,0,2,2,0]);
+      await expect(steps.nth(6).locator('.method-amt-inject')).toContainText('shortening');
+      await expect(steps.nth(7).locator('.method-amt-inject')).toContainText('icing sugar');
+      const original = page.locator('.variant-tab[data-variant="original"]');
+      const glutenFree = page.locator('.variant-tab[data-variant="gluten-free"]');
+      await expect(original).toHaveAttribute('aria-selected','true');
+      await expect(page.locator('li[data-ingredient="xanthan"]')).toBeHidden();
       const flour = page.locator('li[data-ingredient="flour"] .amt');
       await expect(flour).toHaveText('1¼ cups');
       await page.locator('.recipe-adjustments-toggle').click();
@@ -93,7 +104,21 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await page.locator('input.scale-amount-input').fill('300');
       await page.locator('.scale-apply').click();
       await expect(flour).toHaveText(/2(?:½| ½|\.5) cups/);
+      await glutenFree.click();
+      await expect(glutenFree).toHaveAttribute('aria-selected','true');
+      await expect(flour).toBeHidden();
+      await expect(page.locator('li[data-ingredient="blend"] .amt')).toHaveText(/2½ cups/);
+      await checkTags([3,3,3,0,0,0,2,2,0]);
+      await expect(steps.first()).toContainText('xanthan gum');
+      await expect(steps.first().locator('.method-amt-inject')).toContainText('gluten-free plain flour blend');
+      const options = page.locator('select.scale-ingredient-select option');
+      expect(await options.allTextContents()).toContain('xanthan gum');
+      expect(await options.allTextContents()).not.toContain('plain flour');
       expect(await page.locator('.bl-scroll').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      await original.click();
+      await checkTags([2,3,3,0,0,0,2,2,0]);
+      await expect(flourTag).toContainText('2½ cups');
+      expect(await options.allTextContents()).not.toContain('xanthan gum');
       await page.goBack();
       await expect(page.locator('#find')).toBeVisible();
       await page.goForward();
