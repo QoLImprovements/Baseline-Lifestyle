@@ -177,8 +177,21 @@ test('recipe box checks expiry before rendering and supports responsive navigati
         const mark = await marker.boundingBox();
         const oven = await item.getByRole('img',{name:'Oven'}).boundingBox();
         expect(mark.x).toBeGreaterThanOrEqual(title.x+title.width-1);
-        expect(oven.x).toBeGreaterThan(mark.x+mark.width);
+        const kind = await item.locator('.recipe-kind').boundingBox();
+        expect(oven.x).toBeGreaterThan(kind.x+kind.width);
+        expect(mark.x).toBeGreaterThan(oven.x+oven.width);
+        const row = await item.boundingBox();
+        expect(Math.abs(mark.x+mark.width-row.x-row.width)).toBeLessThan(2);
       }
+      await page.locator('.recipe-filter').selectOption('trial');
+      await expect(page.locator('.recipe-open:visible')).toHaveCount(2);
+      await page.locator('.recipe-sort').selectOption('za');
+      await expect(page.locator('.recipe-open:visible').first()).toHaveText('Lemon Thyme Tea Cookies');
+      await search.fill('chocolate');
+      await expect(page.locator('.recipe-open:visible')).toHaveText('Agave-Sweetened Chocolate Cake');
+      await page.locator('.recipe-clear').click();
+      await page.locator('.recipe-sort').selectOption('');
+      await expect(search).toHaveValue('');
       await search.fill('thyme');
       await expect(page.locator('.recipe-open:visible')).toHaveText('Lemon Thyme Tea Cookies');
       await search.fill('peas');

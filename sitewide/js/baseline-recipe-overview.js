@@ -314,18 +314,67 @@
     return [link?.textContent, names, row.dataset.ingredients].join(' ');
   }
 
+  // Keep authored groups (including dog recipes) separate during sorting.
+  function recipeTools(root,input,filter){
+    const tools=root.querySelector('.recipe-tools');
+    if(!tools)return;
+    const sort=tools.querySelector('.recipe-sort');
+    const select=tools.querySelector('.recipe-filter');
+    const title=row=>row.querySelector('.recipe-open').textContent.trim();
+    const type=row=>row.querySelector('.recipe-kind')?.dataset.tooltip || '';
+    const methods=row=>Array.from(row.querySelectorAll('.recipe-overview-methods [data-tooltip]'),el=>el.dataset.tooltip);
+    const trial=row=>!!row.querySelector('[data-tooltip="To try"]');
+    const rows=Array.from(root.querySelectorAll('.recipe-overview-row'));
+    const compare=new Intl.Collator('en',{sensitivity:'base',numeric:true}).compare;
+    function options(label,prefix,values){
+      const group=document.createElement('optgroup');
+      group.label=label;
+      for(const value of [...new Set(values.filter(Boolean))].sort(compare)){
+        group.append(new Option(value,prefix+value));
+      }
+      if(group.childElementCount)select.append(group);
+    }
+    options('Recipe type','type:',rows.map(type));
+    options('Preparation','method:',rows.flatMap(methods));
+    if(rows.some(trial))select.add(new Option('To try','trial'));
+    function order(){
+      const mode=sort.value;
+      const key=row=>mode==='type'?type(row):mode==='method'?methods(row)[0]||'':title(row);
+      for(const list of root.querySelectorAll('.recipe-overview-list')){
+        const items=Array.from(list.children);
+        items.sort((a,b)=>mode ? (compare(key(a),key(b))||compare(title(a),title(b)))*(mode==='za'?-1:1)
+          : rows.indexOf(a)-rows.indexOf(b));
+        if(items.some((item,i)=>list.children[i]!==item))list.append(...items);
+      }
+    }
+    sort.addEventListener('change',order);
+    select.addEventListener('change',filter);
+    tools.querySelector('.recipe-clear').addEventListener('click',()=>{
+      input.value='';
+      select.value='';
+      filter();
+    });
+    window.addEventListener('pageshow',order);
+    return row=>{
+      const value=select.value;
+      return !value || (value==='trial' && trial(row)) || value==='type:'+type(row) ||
+        methods(row).some(method=>value==='method:'+method);
+    };
+  }
+
   function bindSearch(root, recipes){
     if(!root)return;
     const input=root.querySelector('.catalogue-search input');
     if(!input)return;
     const status=root.querySelector('.catalogue-search [role="status"]');
+    const matches=recipes && recipeTools(root,input,filter);
     function filter(){
       const words=searchWords(input.value).split(' ').filter(Boolean);
       let count=0;
       for(const row of root.querySelectorAll(recipes ? '.recipe-overview-row' : '.lib > .card')){
         const label=recipes ? recipeText(row) : row.dataset.search || row.querySelector('h3')?.textContent || '';
         const text=searchWords(label);
-        row.hidden=!words.every(word=>text.includes(word));
+        row.hidden=(matches && !matches(row)) || !words.every(word=>text.includes(word));
         if(!row.hidden && row.style.display!=='none')count++;
       }
       if(recipes){
@@ -335,7 +384,7 @@
           if(heading?.matches('h4'))heading.hidden=list.hidden;
         }
       }
-      status.hidden=!words.length || count>0;
+      status.hidden=count>0 || (!recipes && !words.length);
     }
     input.addEventListener('input',filter);
     window.addEventListener('pageshow',filter);
