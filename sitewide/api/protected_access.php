@@ -18,7 +18,7 @@ function bl_protected_sections(): array {
     'recipe_box' => [
       'code_hash' => '$2y$11$4bef87ba87e8922936084O9cDnYAXBsj9mpVt/fFh9riFeXKIb8Gi',
       'session_key' => 'recipe_box_access_until',
-      'redirect' => '/baseline-recipe-box/system',
+      'redirect' => '/baseline-recipe-box/recipes',
     ],
     'baseline_psychology' => [
       // Organisational access code, not a secret credential:

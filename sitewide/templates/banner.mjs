@@ -25,9 +25,9 @@ function dropdown(runtime, system) {
     links.splice(position, 0, {href:'/baseline-psychology/system', label:'Baseline Psychology'});
   }
   if (system === 'baseline-recipe-box') {
-    links.push({href:'/baseline-recipe-box/system', label:'Mum’s Recipe Box'});
+    links.push({href:'/baseline-recipe-box/recipes', label:'The Recipe Cupboard'});
   }
-  const current = links.find(link => link.href === '/' + system + '/system');
+  const current = links.find(link => link.href === '/' + system + (system === 'baseline-recipe-box' ? '/recipes' : '/system'));
   if (!current) throw new Error('Missing menu destination for ' + system);
   const rows = links.map(link =>
     `        <a class="bl-pages-link" role="menuitem" href="${link.href}"${link === current ? ' aria-current="page"' : ''}>${link.label}</a>`
