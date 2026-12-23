@@ -2245,7 +2245,9 @@ function parseViewStateHash(hash){
 
     if(!select) return;
 
-    const ingredientCards = qsa('#ingredients .lib .card[id^="ing-"]');
+    // Standalone libraries carry recipe membership on each protected record.
+    const standalone = select.hasAttribute('data-record-filter');
+    const ingredientCards = qsa('#ingredients .lib .card:is([id^="ing-"],[data-recipes])');
     const ingredientById = new Map(ingredientCards.map(c => [c.id, c]));
 
     // Expose for history router
@@ -2262,6 +2264,12 @@ function parseViewStateHash(hash){
     // hashes. This keeps one public URL responsible for one visible record and
     // lets browser Back/Forward restore the originating recipe naturally.
     const recipeToIngredients = new Map();
+    for(const card of ingredientCards){
+      for(const id of (card.dataset.recipes || '').split(/\s+/).filter(Boolean)){
+        if(!recipeToIngredients.has(id)) recipeToIngredients.set(id,new Set());
+        recipeToIngredients.get(id).add(card.id);
+      }
+    }
     if(isFood && Array.isArray(window.BASELINE_FOOD_RECIPE_INDEX)){
       window.BASELINE_FOOD_RECIPE_INDEX.forEach(recipe=>{
         if(!recipe || !recipe.id) return;
@@ -2307,6 +2315,11 @@ function parseViewStateHash(hash){
           const a = document.createElement('a');
           a.className = 'action';
           a.textContent = selected ? `View recipe: ${selected.textContent}` : 'View recipe';
+          if(standalone && selected?.dataset.recipeUrl){
+            a.href = selected.dataset.recipeUrl;
+            linkWrap.appendChild(a);
+            return;
+          }
           a.href = `#${recipeId}`;
           a.addEventListener('click', (e)=>{
             e.preventDefault();
@@ -2324,6 +2337,35 @@ function parseViewStateHash(hash){
           linkWrap.appendChild(a);
         }
       }
+    }
+
+    // A document route owns its own URL. Reuse the same filter and select
+    // enhancement without creating tab hashes or opening an embedded card.
+    if(standalone){
+      const restore = ()=>{
+        const id = new URLSearchParams(location.search).get('filter');
+        select.value = recipeToIngredients.has(id) ? id : 'all';
+        applyFilter(select.value);
+        refreshEnhancedSelect(select);
+      };
+      const change = ()=>{
+        const url = new URL(location.href);
+        url.hash = '';
+        if(select.value === 'all') url.searchParams.delete('filter');
+        else url.searchParams.set('filter', select.value);
+        if(url.href !== location.href) history.pushState(null, '', url);
+        applyFilter(select.value);
+        refreshEnhancedSelect(select);
+      };
+      select.addEventListener('change', change);
+      clearBtn?.addEventListener('click', ()=>{
+        select.value = 'all';
+        change();
+      });
+      window.addEventListener('popstate', restore);
+      window.addEventListener('pageshow', restore);
+      restore();
+      return;
     }
 
     // Expose so ingredient links can set the filter
@@ -8226,7 +8268,7 @@ function setupRecipeFavourites(){
     const cleanContentRoute = cleanRouteStateFromPath();
     const routePageFile = routePageFileFromPath(location.pathname || '');
     const isSkincarePage = routePageFile === 'baseline-natural-skincare.html';
-    const needsImmediateContentUi = /^(#recipe=|#r\d+$|#tab=recipes|#tab=ingredients|#ingredients$|#recipes$|#support$|#support=|#support-|#ing-)/i.test(contentViewHash)
+    const needsImmediateContentUi = !!q('#ingredientFilter[data-record-filter]') || /^(#recipe=|#r\d+$|#tab=recipes|#tab=ingredients|#ingredients$|#recipes$|#support$|#support=|#support-|#ing-)/i.test(contentViewHash)
       || !!recipePathStateFromLocation()
       || !!(cleanContentRoute && cleanContentRoute.kind === 'ingredient')
       || !!(cleanContentRoute && cleanContentRoute.kind === 'tab' && ['recipes','ingredients','support'].includes(cleanContentRoute.tabId))

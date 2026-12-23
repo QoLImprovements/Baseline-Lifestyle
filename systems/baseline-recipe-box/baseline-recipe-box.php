@@ -164,7 +164,7 @@ $detail = $path === '/baseline-recipe-box/recipes/chloe-os';
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $slug ? $escape($records[$slug][1]) . ' · ' : '' ?><?= $detail ? 'Chloe O’s · ' : ($library ? 'Ingredient Library · ' : 'Recipes · ') ?>The Recipe Cupboard · Baseline Lifestyle</title>
 <link href="/sitewide/css/baseline-themes.css?v=sha256-8c5f16de6e3950ba" rel="stylesheet"/>
-<link href="/sitewide/css/baseline-sitewide.css?v=sha256-9644105d071a6be9" rel="stylesheet"/>
+<link href="/sitewide/css/baseline-sitewide.css?v=sha256-c4e7a37188d21f73" rel="stylesheet"/>
 <link href="/sitewide/css/baseline-protected-access.css?v=sha256-f0872cec143e266f" rel="stylesheet" data-protected-access-style="true"/>
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
@@ -183,15 +183,14 @@ html[data-app="recipe-box"] {
   --auth-flyout-bg:var(--banner-pill-bg);
 }
 body[data-app="recipe-box"] {margin:0; font-family:var(--font); background:var(--page-bg); color:var(--ink)}
-.box-wrap {max-width:940px; margin:auto; padding:24px 4% 48px}
 .box-sheet {background:linear-gradient(90deg,#e9afbc,#fff8ef 42%,#fff8ef 58%,#e9afbc); border-radius:var(--radius-lg); padding:clamp(18px,4vw,42px); line-height:1.6}
 .box-sheet h1 {font:700 clamp(2rem,5vw,3rem)/1.15 var(--font-soft); margin:12px 0}
 .box-sheet a {color:var(--accent); font-weight:700}
 .box-sheet > .recipe-page {display:block; padding:0; border:0; background:transparent; box-shadow:none}
-.box-sheet {--bl-surface-active-solid:#702042; --bl-surface-active-ink:#fffaf2; --bl-surface-control-solid:#fff8ef; --bl-surface-ink:#381329}
-.box-tabs {display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px}
-.box-tabs a {border-radius:var(--radius); padding:8px 12px; background:var(--accent-soft); text-decoration:none}
-.box-tabs a[aria-current], .box-tabs a:hover, .box-tabs a:focus-visible {background:var(--accent);color:var(--card)}
+body[data-app="recipe-box"] {--bl-control-highlight:var(--accent); --bl-surface-input-solid:var(--card); --bl-surface-active-solid:#702042; --bl-surface-active-ink:#fffaf2; --bl-surface-control-solid:#fff8ef; --bl-surface-ink:#381329}
+.hero .title {color:var(--card)}
+.hero {--header-gradient:var(--banner-pill-bg)}
+.hero .tab {padding:10px 14px; border:1px solid var(--border); font-size:16px; font-weight:760; text-decoration:none}
 .box-sheet [id] {scroll-margin-top:16px}
 .box-sheet {--food-tab-border:var(--border); --food-tab-bg:var(--card); --food-tab-hover:var(--accent-soft); --food-surface-control:var(--accent-soft); --food-surface-subtle:#fffcf7}
 .box-sheet .lib {display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
@@ -199,16 +198,14 @@ body[data-app="recipe-box"] {margin:0; font-family:var(--font); background:var(-
 .box-sheet .filter-bar {display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:20px}
 .box-sheet .filter-bar :is(select,button) {font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:9px;max-width:100%}
 .box-sheet .box-entry[hidden] {display:none!important}
-.box-sheet .recipe-method-steps li {margin-block:12px}
-.box-sheet .recipe-method-steps .method-amt {background:var(--accent-soft);color:var(--ink)}
 
-@media print {html,body,.bl-scroll {position:static;height:auto;overflow:visible} .box-wrap {padding:0} .box-sheet nav,.bl-homebar {display:none}}
+@media print {html,body,.bl-scroll {position:static;height:auto;overflow:visible} .hero,.box-sheet nav,.bl-homebar {display:none}}
 </style>
 <script defer src="/sitewide/js/baseline-protected-access.js?v=sha256-dc2ee2efa14b9879"></script>
 <script defer src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script>
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
-<script defer src="/sitewide/js/baseline-shared.js?v=sha256-571b3bfdfa6da342"></script>
+<script defer src="/sitewide/js/baseline-shared.js?v=sha256-ab3a76d0bcfebb58"></script>
 </head>
 <body data-app="recipe-box">
 <!-- BEGIN GENERATED SITE BANNER -->
@@ -232,12 +229,15 @@ body[data-app="recipe-box"] {margin:0; font-family:var(--font); background:var(-
 </div>
 <!-- END GENERATED SITE BANNER -->
 <div class="bl-scroll">
-<main class="box-wrap">
-<div class="box-sheet">
-<nav class="box-tabs" aria-label="The Recipe Cupboard">
-<a href="/baseline-recipe-box/recipes"<?= !$library ? ' aria-current="page"' : '' ?>>Recipes</a>
-<a href="/baseline-recipe-box/ingredient-library"<?= $library ? ' aria-current="page"' : '' ?>>Ingredient Library</a>
+<header class="hero" id="top">
+<div class="hero-inner"><div><h1 class="title">The Recipe Cupboard</h1></div></div>
+<nav class="tabs" aria-label="Primary navigation tabs">
+<a class="tab<?= !$library ? ' active' : '' ?>" href="/baseline-recipe-box/recipes"<?= !$library ? ' aria-current="page"' : '' ?>>Recipes</a>
+<a class="tab<?= $library ? ' active' : '' ?>" href="/baseline-recipe-box/ingredient-library"<?= $library ? ' aria-current="page"' : '' ?>>Ingredient Library</a>
 </nav>
+</header>
+<main class="wrap">
+<div class="card box-sheet">
 <?php if (!$detail): ?>
 <?php if (!$slug): ?>
 <h1><?= $library ? 'Ingredient Library' : 'Recipes' ?></h1>
@@ -248,10 +248,10 @@ body[data-app="recipe-box"] {margin:0; font-family:var(--font); background:var(-
 <section id="ingredients">
 <?php if (!$slug): ?>
 <div class="filter-bar" aria-label="Ingredient filters">
-<label for="cupboardFilter"><strong>Filter ingredients by recipe</strong></label>
-<select id="cupboardFilter"><option value="all">All ingredients</option><option value="chloe-os">Chloe O’s</option></select>
-<button type="button" class="clear" id="showAll">Show all</button>
-<a id="viewRecipe" hidden href="/baseline-recipe-box/recipes/chloe-os">View recipe · Chloe O’s</a>
+<label for="ingredientFilter"><strong>Filter ingredients by recipe</strong></label>
+<select id="ingredientFilter" data-record-filter><option value="all">All ingredients</option><option value="chloe-os" data-recipe-url="/baseline-recipe-box/recipes/chloe-os">Chloe O’s</option></select>
+<button type="button" class="clear" id="clearIngredientFilter" aria-label="Clear ingredient filter">Show all</button>
+<span id="ingredientRecipeLink" style="display:none"></span>
 </div>
 <?php else: ?>
 <nav class="food-ingredient-actions"><a href="<?= $libraryPath ?>#<?= $records[$slug][0] ?>">Back to Ingredient Library</a></nav>
@@ -299,26 +299,15 @@ function filterRecipes(){
   let found = false;
   document.querySelectorAll('.box-entry').forEach(entry => {
     const words = (entry.dataset.search || entry.textContent + ' ' + (entry.dataset.ingredients || '')).toLowerCase().replace(/[’']/g,'');
-    const recipe = document.getElementById('cupboardFilter')?.value || 'all';
-    entry.hidden = (recipe !== 'all' && !(entry.dataset.recipes || '').split(' ').includes(recipe)) || !query.split(/\s+/).every(word => words.includes(word));
+    entry.hidden = !query.split(/\s+/).every(word => words.includes(word));
     if (!entry.hidden) found = true;
   });
   document.getElementById('empty').hidden = found;
 }
-const filter = document.getElementById('cupboardFilter');
-if (filter) {
-  const update = () => {
-    document.getElementById('viewRecipe').hidden = filter.value === 'all';
-    filterRecipes();
-  };
-  filter.addEventListener('change', update);
-  document.getElementById('showAll').addEventListener('click', () => {
-    searchBox.value = '';
-    filter.value = 'all';
-    filter.dispatchEvent(new Event('change', {bubbles:true}));
-  });
-  window.addEventListener('pageshow', update);
-}
+document.getElementById('clearIngredientFilter')?.addEventListener('click', () => {
+  searchBox.value = '';
+  filterRecipes();
+});
 searchBox.addEventListener('input', filterRecipes);
 window.addEventListener('pageshow', filterRecipes);
 </script>
@@ -340,13 +329,13 @@ window.addEventListener('pageshow', filterRecipes);
 </div>
 
 <div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard"><div class="variant-switcher" data-recipe-variant-rows="1" role="tablist" aria-label="Recipe variance"><button type="button" class="variant-tab" role="tab" data-variant="original" aria-selected="true" tabindex="0">Original</button><button type="button" class="variant-tab" role="tab" data-variant="gluten-free" aria-selected="false" tabindex="-1">Gluten-free</button></div></div>
-<div class="recipe-details-intro" data-recipe-view-group="details">
+<div class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details">
+<p>Standard Variance uses the book’s measures. Conversions are estimates using a 240 ml cup, 15 ml tablespoon and 5 ml teaspoon.</p>
 <p>Vegan chocolate sandwich biscuits with vanilla filling.</p>
 <p>One batch makes about 18 sandwiches. Chill for 1 hour and bake for 12–14 minutes.</p>
 </div>
 <div data-recipe-view-group="standard">
-<h2 id="ingredients">Ingredients</h2>
-<p>Standard Variance uses the book’s measures. Conversions are estimates using a 240 ml cup, 15 ml tablespoon and 5 ml teaspoon.</p>
+<h4 class="recipe-ingredients-heading" id="ingredients">Ingredients <a class="info-link recipe-info-view-link print-hide" data-scroll-to-ingredients="" href="/baseline-recipe-box/ingredient-library?filter=chloe-os" aria-label="View recipe ingredient information">(View)</a></h4>
 <p data-recipe-variant-only="gluten-free" hidden>Measure the flour blend by volume. Its weight varies by brand, so Weight mode keeps this measure in cups.</p>
 <p class="ing-subhead"><strong>Biscuits</strong></p>
 <ul data-ingredients-list>
@@ -368,7 +357,7 @@ window.addEventListener('pageshow', filterRecipes);
 <li data-method-step="8" data-ingredient="icing"><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-base-min="2" data-base-max="2" data-base-unit="cup">2 cups</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-ingredient="icing" href="/baseline-recipe-box/ingredient-library/icing-sugar">icing sugar</a></span></span></li>
 <li data-method-step="8" data-ingredient="vanilla"><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-base-min="1" data-base-max="1" data-base-unit="tsp">1 teaspoon</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-ingredient="vanilla" href="/baseline-recipe-box/ingredient-library/vanilla-extract">pure vanilla extract</a></span></span></li>
 </ul>
-<h2 id="method">Method</h2>
+<h4 id="method">Method</h4>
 <ol class="recipe-method-steps" role="list">
 <li><strong class="recipe-method-action">Start the dry mix.</strong> Add the flour and cocoa to the food processor.<span data-recipe-variant-only="gluten-free" hidden> Add the xanthan gum and pulse briefly to distribute it through the blend.</span></li>
 <li><strong class="recipe-method-action">Combine the dry ingredients.</strong> Add the sugar, salt and bicarbonate of soda. Pulse until the mixture is evenly coloured.</li>
@@ -382,7 +371,7 @@ window.addEventListener('pageshow', filterRecipes);
 </ol>
 </div>
 <div class="recipe-view-hidden" data-recipe-view-group="guidance">
-<h2 id="guidance">Storage</h2>
+<h4 id="guidance">Storage</h4>
 <p><strong>Make ahead.</strong> The book suggests refrigerating the covered dough for up to a week or freezing it for up to a month.</p>
 <small>Adapted from <cite>Chloe’s Vegan Desserts</cite>, “Chloe O’s”, pp. 65–67.</small>
 </div>
