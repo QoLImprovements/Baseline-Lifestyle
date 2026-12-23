@@ -46,6 +46,8 @@ Each system's local `rules/` (or Recreation activity's `rules/`) is its detailed
 
 ### Recipes and ingredients
 
+The shared digital code dialog uses numeric text entry with autocomplete disabled and password-manager ignore hints. Keep it separate from account login fields. The key comes from Home or the generated banner. Each system owns the order of its own filter options.
+
 The Recipe Cupboard is an optional collection. Its digital code keeps recipes of narrower interest out of general browsing for now. Keep the current menu placement, server-side expiry checks and indexing restrictions unless the owner changes that decision. Anyone can read the public repository, so editors must keep private information out of recipe files. Give all three collections the same shared features and test them together. The Cupboard opens on Recipes and has no System page.
 
 All recipe catalogues use `baseline-recipe-overview.js` for recipe name and ingredient search and for library search. Index the authored ingredient names, including alternative rows. Protected recipes on separate pages supply their search terms on the overview row. The Recipe Cupboard shares one mirrored terracotta, apricot and wheat gradient across the page, hero and site banner. Use those stops for surfaces and neutral ink for contrast. Keep the edges terracotta.

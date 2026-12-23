@@ -6,17 +6,6 @@ body[data-app]{
   --protected-key-ink:var(--banner-pill-ink,var(--ink,#fff));
   --protected-key-border:var(--banner-pill-border,var(--border,rgba(255,255,255,.34)));
   --protected-key-focus:var(--ring,var(--accent,rgba(255,255,255,.72)));
-  --protected-overlay-bg:#55575a;
-  --protected-dialog-bg:linear-gradient(180deg,#1f1e1c 0%,#2b2a27 55%,#353431 100%);
-  --protected-dialog-ink:#fffaf2;
-  --protected-dialog-muted:#f4efe7;
-  --protected-dialog-border:#d4d0c9;
-  --protected-dialog-shadow:0 34px 90px rgba(0,0,0,.56);
-  --protected-accent:#ffd26a;
-  --protected-input-bg:linear-gradient(180deg,#5d5c63 0%,#3d3c41 100%);
-  --protected-input-ink:#fffaf2;
-  --protected-button-bg:linear-gradient(180deg,#4d4c52 0%,#29282c 100%);
-  --protected-button-ink:#fffaf2;
 }
 
 body[data-app="food"],
@@ -75,61 +64,6 @@ html body[data-app="home"] .bl-top-header > .bl-protected-key{
 .bl-protected-key:focus-visible{outline:3px solid var(--protected-key-focus);outline-offset:3px}
 .bl-protected-key svg{width:25px;height:25px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
-.bl-protected-access-overlay{
-  position:fixed;
-  inset:0;
-  z-index:30000;
-  display:grid;
-  place-items:center;
-  padding:18px;
-  background:var(--protected-overlay-bg);
-  -webkit-backdrop-filter:blur(7px);
-  backdrop-filter:blur(7px);
-}
-.bl-protected-access-overlay[hidden]{display:none}
-
-.bl-protected-access-dialog{
-  position:relative;
-  width:min(680px,100%);
-  padding:clamp(24px,4vw,40px);
-  border:4px solid var(--protected-dialog-border);
-  border-radius:30px;
-  background:var(--protected-dialog-bg);
-  background-image:var(--protected-dialog-bg);
-  background-repeat:no-repeat;
-  background-size:100% 100%;
-  color:var(--protected-dialog-ink);
-  opacity:1;
-  box-shadow:var(--protected-dialog-shadow);
-  overflow:hidden;
-  isolation:isolate;
-}
-.bl-protected-access-dialog::before{content:none;display:none}
-.bl-protected-access-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
-.bl-protected-access-kicker{margin:0 0 7px;color:var(--protected-accent);font-size:13px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
-.bl-protected-access-dialog h2{margin:0;color:var(--protected-dialog-ink);font-size:clamp(30px,6vw,50px);line-height:1.06;text-shadow:0 1px 0 rgba(255,255,255,.28)}
-.bl-protected-access-close{
-  width:46px;height:46px;flex:0 0 auto;border:2px solid var(--protected-dialog-border);border-radius:50%;
-  display:inline-flex;align-items:center;justify-content:center;background:var(--protected-input-bg);background-image:var(--protected-input-bg);
-  color:var(--protected-dialog-ink);cursor:pointer;font-size:24px;font-weight:900;line-height:1;
-}
-.bl-protected-access-copy{margin:18px 0 22px;color:var(--protected-dialog-muted);font-size:clamp(16px,2.3vw,20px);line-height:1.5;font-weight:650}
-.bl-protected-access-form label{display:block;margin-bottom:9px;color:var(--protected-dialog-ink);font-size:18px;font-weight:900}
-.bl-protected-code-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
-.bl-protected-code-row input{
-  min-width:0;height:60px;padding:0 16px;border:3px solid var(--protected-dialog-border);border-radius:17px;
-  background:var(--protected-input-bg);background-image:var(--protected-input-bg);color:var(--protected-input-ink);-webkit-text-fill-color:currentColor;
-  font:800 23px/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.18em;text-align:center;box-shadow:inset 0 2px 8px rgba(0,0,0,.08);
-}
-.bl-protected-code-row input:focus{outline:4px solid color-mix(in srgb,var(--protected-accent) 28%,transparent);border-color:var(--protected-accent)}
-.bl-protected-code-row button{
-  min-height:60px;padding:0 30px;border:3px solid var(--protected-dialog-border);border-radius:17px;
-  background:var(--protected-button-bg);background-image:var(--protected-button-bg);color:var(--protected-button-ink);-webkit-text-fill-color:currentColor;
-  cursor:pointer;font-size:17px;font-weight:900;box-shadow:0 10px 24px rgba(0,0,0,.18);
-}
-.bl-protected-code-row button:hover{filter:brightness(1.07)}
-.bl-protected-code-row button:disabled{opacity:.62;cursor:wait}
-.bl-protected-access-status{min-height:24px;margin:12px 0 0;color:var(--protected-accent);font-size:14px;font-weight:850;line-height:1.4}
 body.bl-protected-dialog-open{overflow:hidden!important}
 
 /* Home utility controls occupy their own right-hand grid zone. */
@@ -210,14 +144,14 @@ html body[data-app="home"] #bl-auth-flyout input::placeholder{color:#d9d4cc!impo
 }
 
 @media(max-width:620px){
-  .bl-protected-access-dialog{padding:22px 18px;border-radius:20px}
-  .bl-protected-code-row{grid-template-columns:1fr}
   html body[data-app="home"] #bl-auth-toggle .bl-btn-label{display:none!important}
   html body[data-app="home"] #bl-auth-toggle{width:44px!important;padding:0!important;border-radius:50%!important}
 }
 
-/* One visual authority: identical dialog on Home, Food, Massage, Skincare,
-   Fitness, Badminton and Games. */
+/* One digital code dialog across all sections. */
+.bl-protected-access-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.bl-protected-access-close,.bl-protected-code-row button{cursor:pointer}
+.bl-protected-code-row button:hover{filter:brightness(1.07)}
 html body[data-app] .bl-protected-access-overlay{
   position:fixed!important;
   inset:0!important;
@@ -319,6 +253,7 @@ html body[data-app] .bl-protected-code-row{
   gap:12px!important;
 }
 html body[data-app] .bl-protected-code-row input{
+  -webkit-text-security:disc;
   min-width:0!important;
   height:60px!important;
   padding:0 16px!important;

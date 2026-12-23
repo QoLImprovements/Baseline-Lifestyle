@@ -167,7 +167,7 @@ $detail = $path === '/baseline-recipe-box/recipes/chloe-os';
 <title><?= $slug ? $escape($records[$slug][1]) . ' · ' : '' ?><?= $detail ? 'Chloe O’s · ' : ($library ? 'Ingredient Library · ' : 'Recipes · ') ?>The Recipe Cupboard · Baseline Lifestyle</title>
 <link href="/sitewide/css/baseline-themes.css?v=sha256-8c5f16de6e3950ba" rel="stylesheet"/>
 <link href="/sitewide/css/baseline-sitewide.css?v=sha256-c4e7a37188d21f73" rel="stylesheet"/>
-<link href="/sitewide/css/baseline-protected-access.css?v=sha256-f0872cec143e266f" rel="stylesheet" data-protected-access-style="true"/>
+<link href="/sitewide/css/baseline-protected-access.css?v=sha256-eb97779ff5e7eb4c" rel="stylesheet" data-protected-access-style="true"/>
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link rel="stylesheet" href="/sitewide/css/baseline-header-canonical.css?v=sha256-13f05dafda1cf0b4">
@@ -216,7 +216,7 @@ body[data-app="recipe-box"] {
 
 @media print {html,body,.bl-scroll {position:static;height:auto;overflow:visible} .hero,.box-sheet nav,.bl-homebar {display:none}}
 </style>
-<script defer src="/sitewide/js/baseline-protected-access.js?v=sha256-dc2ee2efa14b9879"></script>
+<script defer src="/sitewide/js/baseline-protected-access.js?v=sha256-c2ab2e44b56e8de2"></script>
 <script defer src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script>
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
