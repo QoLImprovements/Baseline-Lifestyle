@@ -20,9 +20,10 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     const render = (route, ttl) => execFileSync('php',[file],{
       cwd:root, encoding:'utf8', env:{...process.env,TTL:String(ttl),ROUTE:route}
     });
-    const home = '/baseline-recipe-box/system';
+    const home = '/baseline-recipe-box/recipes';
     const detail = '/baseline-recipe-box/recipes/chloe-os';
-    for (const route of [home,detail]) {
+    const library = '/baseline-recipe-box/ingredient-library';
+    for (const route of [home,library,detail]) {
       expect(render(route,-1)).toBe('');
       const body = render(route,300);
       await page.route('**'+route, request => request.fulfill({contentType:'text/html', body}));
@@ -30,6 +31,12 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     for (const width of [375,768,1366]) {
       await page.setViewportSize({width,height:800});
       await page.goto(home);
+      await page.locator('.box-tabs a').last().click();
+      await expect(page).toHaveURL(new RegExp(library+'$'));
+      await page.locator('#find').fill('xanthan');
+      await page.locator('.box-entry:visible').click();
+      await expect(page.locator('#ingredients')).toBeVisible();
+      await page.locator('.box-tabs a').first().click();
       await page.locator('#find').fill('vanilla');
       await page.locator('.box-entry').click();
       await expect(page.locator('main h1')).toHaveText('Chloe O’s');

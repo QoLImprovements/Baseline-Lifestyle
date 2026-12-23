@@ -28,3 +28,11 @@ test('search handles names, ingredients, no matches and reset', () => {
     assert.equal(empty.hidden, !hidden);
   }
 });
+
+test('Cupboard opens on recipes and ingredient links retain protected detail routes', () => {
+  assert.doesNotMatch(source, /baseline-recipe-box\/system|mum[’']s/i);
+  assert.match(source, /The Recipe Cupboard/);
+  assert.match(source, /href="\/baseline-recipe-box\/ingredient-library"/);
+  assert.match(source, /recipes\/chloe-os#ingredients"><span><strong>Xanthan gum/);
+  assert.match(source, /id="ingredients"/);
+});

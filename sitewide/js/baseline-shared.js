@@ -8344,6 +8344,10 @@ function setupRecipeFavourites(){
       runAfterFirstPaint(initSecondaryUi);
     }
 
+    // The Cupboard serves complete documents. Leave their paths and section
+    // anchors to the browser instead of creating a synthetic System tab.
+    if(document.documentElement.dataset.app === 'recipe-box') return;
+
     // Seed the first history entry so the browser Back button returns to the prior in-page view (not the index).
 
     const initialHash = location.hash || '';
