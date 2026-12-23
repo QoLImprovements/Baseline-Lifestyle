@@ -56,6 +56,15 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       }
     }
     for (const [,path,name] of records) {
+      // A prepared component links straight to its recipe. Verify the
+      // matching library record independently and check both parent links.
+      if (!recordPages.has(path)) {
+        const component = home+'/'+path.split('/').pop();
+        expect(links.some(([,url])=>url===component)).toBe(true);
+        const detailPage = render(path,300);
+        expect(detailPage).toContain('href="'+component+'"');
+        recordPages.set(path,detailPage);
+      }
       const record = recordPages.get(path);
       expect(record).toContain('<h1>'+name+'</h1>');
       expect(record.match(/class="ingredient-detail-section"/g)).toHaveLength(4);
@@ -255,6 +264,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     const icingPath = home+'/cookie-icing';
     for (const parent of ['animal-cookies','sugar-cookies']) {
       const url = home+'/'+parent;
+      expect(recordPages.get(library+'/cookie-icing')).toContain(url+'#ingredients');
       await page.goto(url);
       const ingredient = page.locator('li[data-ingredient="cookie-icing"] a');
       const instruction = page.locator('.recipe-method-steps a[href="'+icingPath+'"]');
