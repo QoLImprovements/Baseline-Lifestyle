@@ -17,7 +17,7 @@ test('recipe box uses the shared banner and guards the entire response', () => {
 test('search handles names, ingredients, no matches and reset', () => {
   const input = {value:'', addEventListener(_,fn){this.filter=fn}};
   const empty = {};
-  const entry = {style:{},querySelector:()=>({textContent:'Chloe O’s',dataset:{}}), dataset:{ingredients:source.match(/data-ingredients="([^"]+)"/)[1]}};
+  const entry = {style:{},querySelector:()=>({textContent:'Chloe O’s',dataset:{}}), dataset:{ingredients:'cocoa vanilla'}};
   const landing = {querySelector:selector=>selector.includes('input')?input:empty,
     querySelectorAll:selector=>selector==='.recipe-overview-row'?[entry]:[],children:[]};
   landing.parentElement=landing;
@@ -37,8 +37,8 @@ test('Cupboard opens on recipes and ingredient links retain protected detail rou
   assert.doesNotMatch(source, /baseline-recipe-box\/system|mum[’']s/i);
   assert.match(source, /The Recipe Cupboard/);
   assert.match(source, /href="\/baseline-recipe-box\/ingredient-library"/);
-  assert.match(source, /recipes\/chloe-os#ingredients">Chloe O’s/);
-  assert.match(source, /ingredient-library\/xanthan-gum/);
+  assert.match(source, /'chloe-os' =>/);
+  assert.match(source, /#ingredients/);
   assert.match(source, /'xanthan-gum' =>/);
   assert.match(source, /<ol class="recipe-method-steps"/);
   assert.match(source, /id="ingredients"/);

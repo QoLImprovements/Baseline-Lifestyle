@@ -149,6 +149,24 @@ $records = [
     'Mix evenly with the gluten-free flour blend before adding the liquids. Omit for plain wheat flour.',
     'Use a level measuring spoon and keep the powder dry.'
   ],
+  'water' => ['water', 'Water', 'Liquid', 'Hydrates cookie dough.', 'Adds moisture without fat.', 'Helps dry crumbs come together.', 'Add gradually when a range is given.', 'Use fresh drinking water.'],
+  'cookie-icing' => ['cookie-icing', 'Cookie icing', 'Decoration', 'Coats cooled cookies.', 'A sugar-based finish.', 'Sets over the surface.', 'Spread on a rack and let excess drip off.', 'See page 238 for the book’s recipe.'],
+  'sprinkles' => ['sprinkles', 'Sprinkles', 'Decoration', 'Finish iced animal cookies.', 'Small decorative pieces.', 'Add colour and crunch.', 'Apply before the icing sets.', 'Choose a suitable vegan variety.'],
+  'brown-sugar' => ['brown', 'Brown sugar', 'Sugar', 'Sweetens cookies, bars and babka.', 'Sugar with molasses.', 'Adds moisture and caramel flavour.', 'Break up lumps before mixing.', 'Seal tightly to prevent drying.'],
+  'chocolate-chips' => ['chips', 'Chocolate chips', 'Chocolate', 'Dairy-free semisweet chocolate pieces.', 'Contain cocoa solids and sugar.', 'Melt into fudge or remain in pockets in cookies.', 'Stir gently when melting.', 'Choose dairy-free semisweet chips.'],
+  'peanut-butter' => ['peanut', 'Peanut butter', 'Nut butter', 'Binds the fudge layer and flavours cookies.', 'Ground peanuts.', 'Creamy varieties give smooth fudge.', 'Use creamy or crunchy for cookies.', 'Stir separated oil back in before measuring.'],
+  'peanuts' => ['peanuts', 'Peanuts', 'Legume', 'Add crunch to cookies and fudge.', 'Peanut kernels contain oil and protein.', 'Roasting deepens the flavour.', 'Chop roasted peanuts for the fudge.', 'Store airtight.'],
+  'walnuts' => ['walnuts', 'Walnuts', 'Nut', 'Add texture to bars and brownies.', 'Oil-rich kernels.', 'Their slight bitterness balances sweet fillings.', 'Chop before measuring.', 'Keep cool and sealed.'],
+  'pecans' => ['pecans', 'Pecans', 'Nut', 'Optional addition to chocolate chip cookies.', 'Oil-rich kernels.', 'Give a buttery crunch.', 'Chop before measuring.', 'Keep cool and sealed.'],
+  'cornflour' => ['cornflour', 'Cornflour', 'Starch', 'Softens chocolate chip cookies.', 'Maize starch, called cornstarch in the book.', 'Lightens the crumb.', 'Whisk through the flour.', 'Choose fine white starch.'],
+  'arrowroot' => ['arrowroot', 'Arrowroot', 'Starch', 'Alternative to cornflour.', 'Fine root starch.', 'Disperses through the flour.', 'Use the stated amount instead of cornflour.', 'Store dry and sealed.'],
+  'canned-coconut-milk' => ['coconut', 'Canned coconut milk', 'Plant milk', 'Forms the fudge bar filling.', 'Coconut extract and water.', 'Can separate into cream and liquid.', 'Mix thoroughly before measuring.', 'Use canned coconut milk.'],
+  'baking-powder' => ['powder', 'Baking powder', 'Raising agent', 'Raises blondies and brownies.', 'Contains a base and an acid.', 'Produces bubbles in batter.', 'Whisk evenly through the flour.', 'Keep dry and check freshness.'],
+  'ground-cinnamon' => ['cinnamon', 'Ground cinnamon', 'Spice', 'Flavours blondies and babka.', 'Ground aromatic bark.', 'Adds a warm fragrance.', 'Measure separately for filling and topping.', 'Keep sealed away from heat.'],
+  'dark-rum' => ['rum', 'Dark rum', 'Spirit', 'Optional flavouring for blondies.', 'Distilled from sugar cane products.', 'Adds caramel notes.', 'Beat in with the vanilla.', 'Use rum or bourbon, or omit both.'],
+  'bourbon' => ['bourbon', 'Bourbon', 'Spirit', 'Alternative to dark rum in blondies.', 'A grain whiskey.', 'Adds oak and vanilla notes.', 'Use in place of rum.', 'Optional in blondies.'],
+  'active-dry-yeast' => ['yeast', 'Active dry yeast', 'Raising agent', 'Leavens babka dough.', 'Dried yeast granules.', 'Produces gas as the dough rises.', 'One packet in the book equals 2¼ teaspoons.', 'Check the packet size and date.'],
+  'canola-oil' => ['oil', 'Canola oil', 'Plant oil', 'Greases the babka tin.', 'Rapeseed oil.', 'A thin coating helps release the loaf.', 'Use just enough to coat the tin.', 'Choose a neutral oil.'],
 ];
 if ($slug !== '' && !isset($records[$slug])) {
   http_response_code(404);
@@ -157,14 +175,371 @@ if ($slug !== '' && !isset($records[$slug])) {
 $aliases = ['soda'=>'baking soda', 'icing'=>'powdered sugar', 'flour'=>'all-purpose flour', 'milk'=>'soy milk', 'blend'=>'gluten free flour', 'xanthan'=>'gluten free binder'];
 $headings = ['Nutrition & composition', 'Culinary characteristics', 'Uses & preparation', 'Selection, storage & considerations'];
 $escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
-$detail = $path === '/baseline-recipe-box/recipes/chloe-os';
+// Each ingredient row gives its library key, first method step, amount, unit,
+// optional qualifier and optional upper amount. An empty unit means unmeasured.
+$recipes = [
+  'animal-cookies' => [
+    'title' => 'Animal Cookies', 'pages' => '75',
+    'yield' => 'About 60 one-inch cookies. Bake for 8–10 minutes.',
+    'xanthan' => 0.25,
+    'groups' => [
+      'Cookies' => [
+        ['flour', 2, 1.25, 'cup'],
+        ['sugar', 2, 0.5, 'cup'],
+        ['soda', 2, 0.25, 'tsp'],
+        ['margarine', 3, 0.5, 'cup'],
+        ['water', 3, 1, 'tbsp', '', 2],
+        ['vanilla', 3, 0.5, 'tsp'],
+      ],
+      'Decoration' => [
+        ['cookie-icing', 7, 0, ''],
+        ['sprinkles', 8, 0, ''],
+      ],
+    ],
+    'steps' => [
+      ['Prepare the trays', 'Heat the oven to 350°F (about 175°C). Line two or three large trays with baking parchment or silicone mats.'],
+      ['Mix the dry ingredients', 'Combine flour, sugar and bicarbonate of soda in a food processor.'],
+      ['Pulse the dough', 'Add margarine, vanilla and the smaller amount of water. Pulse until soft, adding the rest of the water only if needed.'],
+      ['Roll in two batches', 'Sandwich half the dough between two floured sheets of parchment. Roll to ¼ inch thick and peel away the top sheet.'],
+      ['Cut the animals', 'Use a 1-inch cutter. Roll the scraps again and repeat with the remaining dough.'],
+      ['Bake and cool', 'Space the cookies ½ inch apart. Bake for 8–10 minutes until the edges are pale gold. Cool on the trays.'],
+      ['Ice on a rack', 'Spread cookie icing over each cookie with a small offset spatula. Let surplus icing drip down the sides.'],
+      ['Decorate', 'Add sprinkles straight away, then leave the icing to set.'],
+    ],
+    'note' => 'The book refers to Cookie Icing on page 238.',
+  ],
+  'blondies' => [
+    'title' => 'Blondies', 'pages' => '51',
+    'yield' => '16 two-inch squares. Bake for 25 minutes.',
+    'xanthan' => 0,
+    'groups' => [
+      'Blondies' => [
+        ['flour', 2, 1, 'cup'],
+        ['powder', 2, 0.75, 'tsp'],
+        ['cinnamon', 2, 0.5, 'tsp'],
+        ['salt', 3, 0.25, 'tsp'],
+        ['margarine', 4, 6, 'tbsp'],
+        ['brown', 4, 0.75, 'cup'],
+        ['vanilla', 5, 1, 'tbsp'],
+        ['rum', 5, 1, 'tbsp', ', optional'],
+        ['chips', 6, 0.3333333333333333, 'cup'],
+        ['walnuts', 6, 0.3333333333333333, 'cup'],
+      ],
+    ],
+    'steps' => [
+      ['Line the tin', 'Heat the oven to 350°F (about 175°C). Lightly grease an 8-inch square tin. Line with baking parchment, leaving enough to lift the slab out.'],
+      ['Whisk the flour', 'Combine flour, baking powder and cinnamon in a medium bowl.'],
+      ['Season', 'Whisk the salt through the dry ingredients.'],
+      ['Beat the margarine', 'With a hand or stand mixer, combine the margarine and brown sugar.'],
+      ['Flavour the batter', 'Mix in the vanilla and, if using, rum or bourbon. Gradually beat in the dry mix.'],
+      ['Add the pieces', 'Mix in the chocolate chips and chopped walnuts. Pat the thick batter evenly into the tin.'],
+      ['Bake', 'Bake for 25 minutes, until the edges are lightly browned.'],
+      ['Slice', 'Cool in the tin. Lift out using the paper and cut into 2-inch squares with a sharp knife.'],
+    ],
+    'note' => 'The batter is thick enough to pat into place.',
+  ],
+  'brownies' => [
+    'title' => 'Brownies', 'pages' => '52',
+    'yield' => '24 brownies or 10 oversized bars. Bake for 45 minutes.',
+    'xanthan' => 0,
+    'groups' => [
+      'Brownies' => [
+        ['margarine', 2, 0.75, 'cup'],
+        ['chips', 2, 1.5, 'cup'],
+        ['sugar', 3, 2, 'cup'],
+        ['flour', 3, 1.5, 'cup'],
+        ['cocoa', 3, 0.5, 'cup'],
+        ['powder', 4, 1.5, 'tsp'],
+        ['salt', 4, 0.5, 'tsp'],
+        ['milk', 6, 0.5, 'cup'],
+        ['vanilla', 6, 1, 'tbsp'],
+        ['walnuts', 7, 0.5, 'cup', ', optional'],
+      ],
+    ],
+    'steps' => [
+      ['Prepare the tin', 'Heat the oven to 350°F (about 175°C). Grease a 9 × 13-inch tin lightly and line with parchment, leaving an overhang.'],
+      ['Melt the chocolate', 'Melt margarine and chocolate chips together in a double boiler or microwave. Whisk smooth and set aside.'],
+      ['Combine the dry ingredients', 'Put sugar, flour and cocoa in the bowl of a stand mixer.'],
+      ['Mix on low', 'Add baking powder and salt. Mix until evenly distributed.'],
+      ['Make the crumb', 'Mix in the melted chocolate mixture until crumbly.'],
+      ['Beat until smooth', 'Add the plant milk and vanilla. Beat on medium-high for 30 seconds, pausing once to scrape the bowl.'],
+      ['Fill the tin', 'Spread the mixture evenly. Scatter over chopped walnuts if using.'],
+      ['Bake', 'Bake for 45 minutes. The book describes a slightly moist, soft centre at this stage.'],
+      ['Cool and cut', 'Cool completely. Lift out by the parchment, trim off hard edges and cut into 24 brownies or 10 large bars.'],
+    ],
+    'note' => 'Refrigerate until serving.',
+  ],
+  'chloe-os' => [
+    'title' => 'Chloe O’s', 'pages' => '65–67',
+    'yield' => 'About 18 chocolate sandwich biscuits with vanilla filling. Chill for 1 hour and bake for 12–14 minutes.',
+    'xanthan' => 0.25,
+    'groups' => [
+      'Biscuits' => [
+        ['flour', 1, 1.25, 'cup'],
+        ['sugar', 2, 1, 'cup'],
+        ['cocoa', 1, 0.5, 'cup'],
+        ['salt', 2, 0.25, 'tsp'],
+        ['soda', 2, 0.25, 'tsp'],
+        ['margarine', 3, 0.5, 'cup'],
+        ['milk', 3, 3, 'tbsp'],
+        ['vanilla', 3, 1, 'tsp'],
+      ],
+      'Vanilla filling' => [
+        ['shortening', 7, 0.25, 'cup'],
+        ['margarine', 7, 0.25, 'cup'],
+        ['icing', 8, 2, 'cup'],
+        ['vanilla', 8, 1, 'tsp'],
+      ],
+    ],
+    'steps' => [
+      ['Start the dry mix', 'Add the flour and cocoa to the food processor.'],
+      ['Combine the dry ingredients', 'Add the sugar, salt and bicarbonate of soda. Pulse until the mixture is evenly coloured.'],
+      ['Bring the dough together', 'Add the biscuit portion of margarine, your chosen milk and the vanilla. Pulse just until the dough starts to clump.'],
+      ['Knead and chill', 'Tip the dough into a bowl and knead briefly to work in any dry patches. Cover and refrigerate for 1 hour.'],
+      ['Shape the biscuits', 'Heat the oven to 175°C conventional (350°F). Line two large trays with baking parchment. Roll heaped teaspoons of dough into balls, space them 7.5 cm apart and flatten to 6 mm thick.'],
+      ['Bake and cool', 'Bake for 12–14 minutes. Leave the biscuits on the trays until completely cool.'],
+      ['Start the filling', 'Beat the shortening and the remaining margarine together until fluffy.'],
+      ['Whip the filling', 'Mix in the icing sugar and vanilla on low speed. Increase to high and beat for 2 minutes.'],
+      ['Assemble', 'Spread filling on the flat side of one biscuit. Press a second biscuit gently on top, flat side in. Repeat with the remaining biscuits.'],
+    ],
+    'note' => '',
+  ],
+  'chocolate-babka' => [
+    'title' => 'Chocolate Babka', 'pages' => '21',
+    'yield' => 'Serves 6–8. Ingredients and make-ahead note only. The method is on a separate page.',
+    'xanthan' => 0,
+    'groups' => [
+      'Filling' => [
+        ['brown', 0, 0.6666666666666666, 'cup'],
+        ['flour', 0, 0.25, 'cup'],
+        ['cocoa', 0, 2, 'tbsp'],
+        ['cinnamon', 0, 2, 'tsp'],
+        ['margarine', 0, 4, 'tbsp', ', at room temperature'],
+        ['salt', 0, 0.125, 'tsp'],
+      ],
+      'Streusel topping (optional)' => [
+        ['sugar', 0, 0.25, 'cup'],
+        ['flour', 0, 3, 'tbsp'],
+        ['cinnamon', 0, 0.5, 'tsp'],
+        ['salt', 0, 0.25, 'tsp'],
+        ['margarine', 0, 2, 'tbsp', ', at room temperature'],
+      ],
+      'Dough' => [
+        ['flour', 0, 2, 'cup', ', plus extra for rolling'],
+        ['sugar', 0, 0.25, 'cup'],
+        ['yeast', 0, 2.25, 'tsp'],
+        ['salt', 0, 0.5, 'tsp'],
+        ['milk', 0, 0.75, 'cup', ', plus extra for brushing'],
+        ['margarine', 0, 0.5, 'cup'],
+        ['vanilla', 0, 2, 'tsp'],
+        ['oil', 0, 0, '', ', for greasing'],
+      ],
+      'To serve' => [
+        ['icing', 0, 0, ''],
+      ],
+    ],
+    'steps' => [
+
+    ],
+    'note' => 'To prepare ahead, let the assembled babka rise in its tin. Cover with cling film and refrigerate overnight. Remove the film before baking the following day.',
+  ],
+  'chocolate-chip-cookies' => [
+    'title' => 'Chocolate Chip Cookies', 'pages' => '63–64',
+    'yield' => 'About 60 cookies, 2½ inches across. Bake for 10–12 minutes.',
+    'xanthan' => 0.5,
+    'groups' => [
+      'Cookies' => [
+        ['flour', 2, 2.25, 'cup'],
+        ['cornflour', 2, 1, 'tbsp'],
+        ['soda', 3, 1, 'tsp'],
+        ['salt', 3, 0.75, 'tsp'],
+        ['margarine', 4, 1, 'cup'],
+        ['brown', 4, 0.75, 'cup'],
+        ['sugar', 4, 0.75, 'cup'],
+        ['water', 5, 0.25, 'cup'],
+        ['vanilla', 5, 1, 'tbsp'],
+        ['chips', 6, 1.5, 'cup'],
+        ['pecans', 6, 1, 'cup', ', optional'],
+      ],
+    ],
+    'steps' => [
+      ['Prepare the trays', 'Heat the oven to 350°F (about 175°C). Line two or three large trays with baking parchment or silicone mats.'],
+      ['Whisk the flours', 'In a medium bowl, whisk the flour with cornflour or arrowroot.'],
+      ['Finish the dry mix', 'Whisk in the bicarbonate of soda and salt. Set aside.'],
+      ['Beat the sugars', 'Use a hand or stand mixer to beat the margarine with both sugars.'],
+      ['Add the liquids', 'Beat in water and vanilla until fluffy. Gradually beat in the dry mixture.'],
+      ['Fold in the chips', 'Add the chocolate chips and optional chopped pecans once the flour is incorporated.'],
+      ['Scoop', 'Portion the dough in rounded tablespoonfuls, about 2 inches apart.'],
+      ['Bake and cool', 'Bake for 10–12 minutes until the edges turn golden. Let the cookies cool on their trays.'],
+    ],
+    'note' => 'Cookies in a Jar — Layer the dry ingredients in a jar and attach the recipe as a gift. Keep the margarine, water and vanilla separate for baking. You can also freeze the dough in individual scoops.',
+  ],
+  'chocolate-peanut-butter-fudge' => [
+    'title' => 'Chocolate Peanut Butter Fudge', 'pages' => '57',
+    'yield' => '16 two-inch squares. Chill for 8 hours or overnight.',
+    'xanthan' => 0,
+    'groups' => [
+      'Peanut butter layer' => [
+        ['peanut', 2, 1, 'cup', ', creamy'],
+        ['margarine', 2, 1, 'cup'],
+        ['vanilla', 3, 1, 'tsp'],
+        ['icing', 3, 3, 'cup'],
+      ],
+      'Chocolate layer' => [
+        ['milk', 4, 0.5, 'cup'],
+        ['chips', 4, 1.5, 'cup'],
+        ['icing', 5, 1.5, 'cup'],
+        ['cocoa', 5, 2, 'tbsp'],
+        ['peanuts', 6, 0.5, 'cup', ', roasted and chopped'],
+      ],
+    ],
+    'steps' => [
+      ['Line the tin', 'Cover the base and sides of an 8-inch square tin with foil. Leave plenty hanging over the edges.'],
+      ['Melt the peanut butter', 'Whisk creamy peanut butter and margarine in a medium saucepan over low heat until smooth.'],
+      ['Press in the first layer', 'Off the heat, whisk in vanilla. Transfer to a stand mixer, beat in the icing sugar and press into the tin.'],
+      ['Melt the chocolate', 'Whisk plant milk and chocolate chips together over low heat in a medium saucepan until smooth.'],
+      ['Beat the fudge', 'Mix the remaining icing sugar with cocoa in the stand mixer. Beat in the melted chocolate mixture until smooth.'],
+      ['Finish the layers', 'Spread over the peanut butter layer. Sprinkle with chopped roasted peanuts and press gently.'],
+      ['Chill', 'Cover tightly with foil. Refrigerate for 8 hours or overnight.'],
+      ['Serve', 'Bring to room temperature and cut into 2-inch squares.'],
+    ],
+    'note' => 'Allow time for the fudge to set before slicing.',
+  ],
+  'double-crust-fudge-bars' => [
+    'title' => 'Double-Crust Fudge Bars', 'pages' => '61',
+    'yield' => '16 two-inch bars. Bake for 35 minutes, then chill for 8 hours or overnight.',
+    'xanthan' => 0,
+    'groups' => [
+      'Shortbread crust' => [
+        ['flour', 2, 2, 'cup'],
+        ['margarine', 3, 1, 'cup'],
+        ['sugar', 2, 0.5, 'cup'],
+        ['salt', 2, 0.5, 'tsp'],
+      ],
+      'Filling' => [
+        ['coconut', 4, 0.75, 'cup', ', mixed well before measuring'],
+        ['chips', 4, 2, 'cup'],
+        ['sugar', 4, 0.25, 'cup'],
+        ['walnuts', 5, 0.5, 'cup', ', optional'],
+      ],
+    ],
+    'steps' => [
+      ['Prepare the tin', 'Heat the oven to 350°F (about 175°C). Lightly grease an 8-inch square tin and line with parchment, leaving an overhang.'],
+      ['Start the crust', 'Put the flour, sugar and salt in a food processor.'],
+      ['Make the shortbread', 'Add the margarine and pulse to crumbs. For one batch, reserve 1 cup for the topping. Press the rest into the tin.'],
+      ['Melt the filling', 'Stir coconut milk, chocolate chips and the filling sugar in a medium saucepan over low heat until the chocolate melts.'],
+      ['Add the nuts', 'Take off the heat and stir in the chopped walnuts if using.'],
+      ['Top the bars', 'Pour the filling onto the unbaked crust. Scatter the reserved crumbs over it, leaving some larger clusters.'],
+      ['Bake and chill', 'Bake for 35 minutes. Cool, then refrigerate for 8 hours or overnight.'],
+      ['Cut', 'Use the parchment to lift out the set slab. Cut into 2-inch squares with a sharp knife.'],
+    ],
+    'note' => 'Mix the contents of the coconut milk tin thoroughly before measuring.',
+  ],
+  'peanut-butter-cookies' => [
+    'title' => 'Peanut Butter Cookies', 'pages' => '73',
+    'yield' => 'About 22 three-inch cookies. Bake for 12–14 minutes.',
+    'xanthan' => 0.25,
+    'groups' => [
+      'Cookies' => [
+        ['flour', 2, 1.25, 'cup'],
+        ['soda', 2, 0.75, 'tsp'],
+        ['salt', 2, 0.5, 'tsp'],
+        ['peanut', 3, 0.75, 'cup', ', creamy or crunchy'],
+        ['margarine', 3, 0.5, 'cup'],
+        ['brown', 3, 1, 'cup'],
+        ['vanilla', 4, 2, 'tsp'],
+        ['water', 4, 1, 'tbsp'],
+      ],
+      'Optional additions' => [
+        ['chips', 5, 0, ''],
+        ['peanuts', 5, 0, '', ', chopped'],
+      ],
+    ],
+    'steps' => [
+      ['Prepare the trays', 'Heat the oven to 350°F (about 175°C). Line two or three large trays with parchment or silicone mats.'],
+      ['Whisk the dry mix', 'Combine the flour, bicarbonate of soda and salt in a medium bowl.'],
+      ['Beat the peanut butter', 'Use a hand or stand mixer to combine peanut butter, margarine and brown sugar.'],
+      ['Mix the dough', 'Beat in vanilla and water until fluffy. Slowly work in the dry mix. If needed, add extra water a tablespoon at a time.'],
+      ['Choose any extras', 'For extra texture, fold in chocolate chips or chopped peanuts if you like.'],
+      ['Portion', 'Scoop about 2 tablespoons of dough per cookie, leaving 4 inches between scoops.'],
+      ['Score a grid', 'Roll the back of a fork gently across each scoop. Turn the fork a quarter turn and repeat across the first marks.'],
+      ['Bake and cool', 'Bake for 12–14 minutes until the edges brown lightly. Cool on the trays.'],
+    ],
+    'note' => 'The optional additions are suggestions in the introduction. No amounts are specified.',
+  ],
+  'sugar-cookies' => [
+    'title' => 'Sugar Cookies', 'pages' => '89',
+    'yield' => 'About 24 three-inch cookies. Bake for 10–12 minutes.',
+    'xanthan' => 0.5,
+    'groups' => [
+      'Cookies' => [
+        ['flour', 2, 2.5, 'cup'],
+        ['sugar', 2, 1, 'cup', ', plus extra for sprinkling'],
+        ['soda', 2, 0.5, 'tsp'],
+        ['margarine', 3, 1, 'cup'],
+        ['water', 3, 3, 'tbsp', '', 4],
+        ['vanilla', 3, 1, 'tsp'],
+      ],
+      'Decoration' => [
+        ['cookie-icing', 8, 0, '', ', optional'],
+      ],
+    ],
+    'steps' => [
+      ['Prepare the trays', 'Heat the oven to 350°F (about 175°C). Line two or three large trays with parchment or silicone mats.'],
+      ['Start the dough', 'Combine the flour, sugar and bicarbonate of soda in a food processor.'],
+      ['Pulse until soft', 'Add margarine, vanilla and the smaller amount of water. Pulse to a soft dough, adding the remaining water only if needed.'],
+      ['Roll', 'Work with half the dough at a time. Lightly flour the surface and roll to ¼ inch thick.'],
+      ['Cut shapes', 'Use a 3-inch cutter. Roll the scraps again and repeat. If the dough softens too much, chill for 10–15 minutes.'],
+      ['Arrange', 'Place the shapes ½ inch apart and sprinkle with extra sugar.'],
+      ['Bake', 'Bake for 10–12 minutes, until the edges are lightly golden. Cool on the trays.'],
+      ['Decorate', 'Once completely cool, decorate with cookie icing if desired.'],
+    ],
+    'note' => 'Thaw frozen dough before rolling or scooping. The optional Cookie Icing is on page 238.',
+  ],
+];
+$recipePath = '/baseline-recipe-box/recipes';
+$recipeId = strpos($path, $recipePath . '/') === 0 ? substr($path, strlen($recipePath)+1) : '';
+$detail = $recipeId !== '';
+if ($detail && !isset($recipes[$recipeId])) {
+  http_response_code(404);
+  exit;
+}
+$recipe = $recipes[$recipeId] ?? null;
+$aliases += ['cornflour'=>'cornstarch', 'chips'=>'dairy-free semisweet chocolate chips',
+             'cocoa'=>'unsweetened cocoa powder', 'oil'=>'rapeseed oil', 'peanuts'=>'roasted peanuts'];
+$alternatives = ['milk'=>['almond','rice'], 'cornflour'=>['arrowroot'], 'rum'=>['bourbon']];
+$labels = ['chips'=>'dairy-free semisweet chocolate chips', 'vanilla'=>'pure vanilla extract',
+           'shortening'=>'non-hydrogenated vegetable shortening', 'cocoa'=>'unsweetened cocoa powder',
+           'pecans'=>'chopped pecans', 'walnuts'=>'chopped walnuts'];
+ksort($records);
+foreach ($records as $id=>$record) $recordIds[$record[0]] = $id;
+foreach ($recipes as $rid=>$item) {
+  $search[$rid] = [];
+  foreach ($item['groups'] as $rows) {
+    foreach ($rows as $row) {
+      $key = $row[0];
+      $keys = array_merge([$key], $alternatives[$key] ?? []);
+      if ($key === 'flour' && $item['xanthan']) $keys = array_merge($keys,['blend','xanthan']);
+      foreach ($keys as $k) {
+        $usedBy[$k][$rid] = $item['title'];
+        $search[$rid][$k] = $records[$recordIds[$k]][1].' '.($aliases[$k] ?? '').' '.($labels[$k] ?? '');
+      }
+    }
+  }
+}
+$amountText = static function(float $n): string {
+  $whole = (int)$n;
+  $parts = [0=>'',125=>'⅛',250=>'¼',333=>'⅓',500=>'½',667=>'⅔',750=>'¾'];
+  return ($whole ? (string)$whole : '') . $parts[(int)round(($n-$whole)*1000)];
+};
+$units = ['cup'=>'cup','tsp'=>'teaspoon','tbsp'=>'tablespoon'];
 ?>
 <!doctype html>
 <html lang="en-GB" data-app="recipe-box">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= $slug ? $escape($records[$slug][1]) . ' · ' : '' ?><?= $detail ? 'Chloe O’s · ' : ($library ? 'Ingredient Library · ' : 'Recipes · ') ?>The Recipe Cupboard · Baseline Lifestyle</title>
+<title><?= $slug ? $escape($records[$slug][1]) . ' · ' : '' ?><?= $detail ? $escape($recipe['title']).' · ' : ($library ? 'Ingredient Library · ' : 'Recipes · ') ?>The Recipe Cupboard · Baseline Lifestyle</title>
 <link href="/sitewide/css/baseline-themes.css?v=sha256-8c5f16de6e3950ba" rel="stylesheet"/>
 <link href="/sitewide/css/baseline-sitewide.css?v=sha256-c4e7a37188d21f73" rel="stylesheet"/>
 <link href="/sitewide/css/baseline-protected-access.css?v=sha256-eb97779ff5e7eb4c" rel="stylesheet" data-protected-access-style="true"/>
@@ -268,7 +643,7 @@ body[data-app="recipe-box"] {
 </div>
 <div class="filter-bar" aria-label="Ingredient filters">
 <label for="ingredientFilter"><strong>Filter ingredients by recipe</strong></label>
-<select id="ingredientFilter" data-record-filter><option value="all">All ingredients</option><option value="chloe-os" data-recipe-url="/baseline-recipe-box/recipes/chloe-os">Chloe O’s</option></select>
+<select id="ingredientFilter" data-record-filter><option value="all">All ingredients</option><?php foreach ($recipes as $rid=>$item): ?><option value="<?= $rid ?>" data-recipe-url="<?= $recipePath ?>/<?= $rid ?>"><?= $escape($item['title']) ?></option><?php endforeach; ?></select>
 <button type="button" class="clear" id="clearIngredientFilter" aria-label="Clear ingredient filter">Show all</button>
 <span id="ingredientRecipeLink" style="display:none"></span>
 </div>
@@ -280,7 +655,7 @@ body[data-app="recipe-box"] {
   if ($slug && $slug !== $id) continue;
   [$key, $name, $type, $summary] = $record;
 ?>
-<article id="<?= $key ?>" class="card food-ingredient-record" data-recipes="chloe-os" data-search="<?= $escape($name . ' ' . $type . ' ' . ($aliases[$key] ?? '')) ?>">
+<article id="<?= $key ?>" class="card food-ingredient-record" data-recipes="<?= implode(' ',array_keys($usedBy[$key])) ?>" data-search="<?= $escape($name . ' ' . $type . ' ' . ($aliases[$key] ?? '')) ?>">
 <?php if ($slug): ?>
 <h1><?= $escape($name) ?></h1>
 <?php else: ?>
@@ -293,7 +668,7 @@ body[data-app="recipe-box"] {
 <section class="ingredient-detail-section"><h2><?= $escape($heading) ?></h2><ul><li><?= $escape($record[$i+4]) ?></li></ul></section>
 <?php endforeach; ?>
 </div>
-<p>Used in <a href="/baseline-recipe-box/recipes/chloe-os#ingredients">Chloe O’s</a></p>
+<p>Used in <?php foreach ($usedBy[$key] as $rid=>$title): ?><?= $rid === array_key_first($usedBy[$key]) ? '' : ', ' ?><a href="<?= $recipePath ?>/<?= $rid ?>#ingredients"><?= $escape($title) ?></a><?php endforeach; ?></p>
 </article>
 <?php endforeach; ?>
 </div>
@@ -307,17 +682,19 @@ body[data-app="recipe-box"] {
 </div>
 <div class="recipe-landing recipe-overview-columns" id="recipes-landing">
 <ul class="recipe-overview-list" role="list">
-<li class="recipe-overview-row" data-ingredients="plain flour sugar cocoa powder salt bicarbonate of soda baking soda vegan margarine soya almond rice milk vanilla extract vegetable shortening icing sugar xanthan gum gluten-free">
-<a class="recipe-open" href="/baseline-recipe-box/recipes/chloe-os">Chloe O’s</a>
-<span class="recipe-overview-methods" aria-label="Method options"><span class="recipe-overview-icon recipe-overview-tooltip" tabindex="0" role="img" aria-label="Oven" data-tooltip="Oven"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M7 5.5h.1m4 0h.1m4 0h.1"/><rect x="6" y="11" width="12" height="7" rx="1"/><path d="M8 13h8"/></svg></span></span>
+<?php foreach ($recipes as $rid=>$item): $hob = $rid==='chocolate-peanut-butter-fudge'; ?>
+<li class="recipe-overview-row" data-ingredients="<?= $escape(implode(' ', $search[$rid])) ?>">
+<a class="recipe-open" href="<?= $recipePath ?>/<?= $rid ?>"><?= $escape($item['title']) ?></a>
+<span class="recipe-overview-methods" aria-label="Method options"><span class="recipe-overview-icon recipe-overview-tooltip" tabindex="0" role="img" aria-label="<?= $hob ? 'Hob' : 'Oven' ?>" data-tooltip="<?= $hob ? 'Hob' : 'Oven' ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><?= $hob ? '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/><circle cx="16" cy="16" r="2.5"/>' : '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M7 5.5h.1m4 0h.1m4 0h.1"/><rect x="6" y="11" width="12" height="7" rx="1"/><path d="M8 13h8"/>' ?></svg></span></span>
 </li>
+<?php endforeach; ?>
 </ul>
 </div></div></div>
 <?php endif; ?>
 
 <?php else: ?>
-<article data-static-recipe-shell="1" id="chloe-os" class="recipe card recipe-page recipe-universal-template">
-<div class="recipe-title-row"><h1>Chloe O’s</h1></div>
+<article data-static-recipe-shell="1" id="<?= $recipeId ?>" class="recipe card recipe-page recipe-universal-template">
+<div class="recipe-title-row"><h1><?= $escape($recipe['title']) ?></h1></div>
 <div class="recipe-meta-row" data-static-recipe-shell="1"><div class="recipe-meta-summary">
 <span class="recipe-meta-item"><span class="recipe-meta-key">Batch:</span> <span class="recipe-meta-value recipe-batch-meta-value">1×</span></span>
 </div></div>
@@ -331,58 +708,77 @@ body[data-app="recipe-box"] {
 <div class="print-summary">Batch quantity: 1 • Measurement: Standard Variance</div>
 </div>
 
+<?php if ($recipe['xanthan']): ?>
 <div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard"><div class="variant-switcher" data-recipe-variant-rows="1" role="tablist" aria-label="Recipe variance"><button type="button" class="variant-tab" role="tab" data-variant="original" aria-selected="true" tabindex="0">Original</button><button type="button" class="variant-tab" role="tab" data-variant="gluten-free" aria-selected="false" tabindex="-1">Gluten-free</button></div></div>
+<?php endif; ?>
 <div class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details">
 <p>Standard Variance uses the book’s measures. Conversions are estimates using a 240 ml cup, 15 ml tablespoon and 5 ml teaspoon.</p>
-<p>Vegan chocolate sandwich biscuits with vanilla filling.</p>
-<p>One batch makes about 18 sandwiches. Chill for 1 hour and bake for 12–14 minutes.</p>
 </div>
 <div data-recipe-view-group="standard">
-<h4 class="recipe-ingredients-heading" id="ingredients">Ingredients <a class="info-link recipe-info-view-link print-hide" data-scroll-to-ingredients="" href="/baseline-recipe-box/ingredient-library?filter=chloe-os" aria-label="View recipe ingredient information">(View)</a></h4>
-<p data-recipe-variant-only="gluten-free" hidden>Measure the flour blend by volume. Its weight varies by brand, so Weight mode keeps this measure in cups.</p>
-<p class="ing-subhead"><strong>Biscuits</strong></p>
+<h4 class="recipe-ingredients-heading" id="ingredients">Ingredients <a class="info-link recipe-info-view-link print-hide" data-scroll-to-ingredients="" href="/baseline-recipe-box/ingredient-library?filter=<?= $recipeId ?>" aria-label="View recipe ingredient information">(View)</a></h4>
+<p><?= $escape($recipe['yield']) ?></p>
+<?php if ($recipe['xanthan']): ?>
+<p data-recipe-variant-only="gluten-free" hidden>Use gluten-free plain flour blend and mix in the xanthan gum with the flour. The blend stays in cups because its weight varies by brand.</p>
+<?php endif; ?>
+<?php foreach ($recipe['groups'] as $section=>$rows): ?>
+<p class="ing-subhead"><strong><?= $escape($section) ?></strong></p>
 <ul data-ingredients-list>
-<li data-recipe-variant-only="original" data-method-step="1" data-ingredient="flour"><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-base-min="1.25" data-base-max="1.25" data-base-unit="cup">1¼ cups</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-ingredient="flour" href="/baseline-recipe-box/ingredient-library/plain-flour">plain flour</a></span></span></li>
-<li data-recipe-variant-only="gluten-free" hidden data-method-step="1" data-ingredient="blend"><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-base-min="1.25" data-base-max="1.25" data-base-unit="cup">1¼ cups</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-ingredient="blend" href="/baseline-recipe-box/ingredient-library/gluten-free-plain-flour-blend">gluten-free plain flour blend</a></span></span></li>
-<li data-recipe-variant-only="gluten-free" hidden data-method-step="1" data-ingredient="xanthan"><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-base-min="0.25" data-base-max="0.25" data-base-unit="tsp">¼ teaspoon</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-ingredient="xanthan" href="/baseline-recipe-box/ingredient-library/xanthan-gum">xanthan gum</a></span></span></li>
-<li data-method-step="2" data-ingredient="sugar"><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-base-min="1" data-base-max="1" data-base-unit="cup">1 cup</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-ingredient="sugar" href="/baseline-recipe-box/ingredient-library/sugar">sugar</a></span></span></li>
-<li data-method-step="1" data-ingredient="cocoa"><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-base-min="0.5" data-base-max="0.5" data-base-unit="cup">½ cup</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-ingredient="cocoa" href="/baseline-recipe-box/ingredient-library/cocoa-powder">unsweetened cocoa powder</a></span></span></li>
-<li data-method-step="2" data-ingredient="salt"><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-base-min="0.25" data-base-max="0.25" data-base-unit="tsp">¼ teaspoon</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-ingredient="salt" href="/baseline-recipe-box/ingredient-library/salt">fine salt</a></span></span></li>
-<li data-method-step="2" data-ingredient="soda"><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-base-min="0.25" data-base-max="0.25" data-base-unit="tsp">¼ teaspoon</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-ingredient="soda" href="/baseline-recipe-box/ingredient-library/bicarbonate-of-soda">bicarbonate of soda</a></span></span></li>
-<li data-method-step="3" data-ingredient="margarine"><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-base-min="0.5" data-base-max="0.5" data-base-unit="cup">½ cup</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-ingredient="margarine" href="/baseline-recipe-box/ingredient-library/vegan-margarine">vegan margarine</a></span></span></li>
-<li data-method-step="3" data-ingredient="milk"><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-base-min="3" data-base-max="3" data-base-unit="tbsp">3 tablespoons</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-ingredient="milk" href="/baseline-recipe-box/ingredient-library/soya-milk">soya milk</a>, <a href="/baseline-recipe-box/ingredient-library/almond-milk">almond milk</a> or <a href="/baseline-recipe-box/ingredient-library/rice-milk">rice milk</a></span></span></li>
-<li data-method-step="3" data-ingredient="vanilla"><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-base-min="1" data-base-max="1" data-base-unit="tsp">1 teaspoon</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-ingredient="vanilla" href="/baseline-recipe-box/ingredient-library/vanilla-extract">pure vanilla extract</a></span></span></li>
+<?php foreach ($rows as $row):
+  [$key,$step,$min,$unit] = $row;
+  $max = $row[5] ?? $min;
+  $variants = [''=>[$key,$min,$max,$unit]];
+  if ($key === 'flour' && $recipe['xanthan']) {
+    $variants = ['original'=>[$key,$min,$max,$unit], 'blend'=>['blend',$min,$max,$unit],
+                 'gum'=>['xanthan',$recipe['xanthan'],$recipe['xanthan'],'tsp']];
+  }
+  foreach ($variants as $variant=>[$ingredient,$low,$high,$measure]):
+    $only = $variant === '' ? '' : ($variant === 'original' ? 'original' : 'gluten-free');
+    $names = array_merge([$ingredient], $alternatives[$ingredient] ?? []);
+?>
+<li<?php if ($only): ?> data-recipe-variant-only="<?= $only ?>"<?= $only==='gluten-free'?' hidden':'' ?><?php endif; ?><?= $step ? ' data-method-step="'.$step.'"' : '' ?> data-ingredient="<?= $ingredient ?>">
+<span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><?php if ($measure): ?><span class="amt" data-base-min="<?= $low ?>" data-base-max="<?= $high ?>" data-base-unit="<?= $measure ?>"><?= $amountText($low) . ($low != $high ? '–'.$amountText($high) : '') . ' ' . $units[$measure] . ($high>1?'s':'') ?></span><?php endif; ?></span>
+<span class="recipe-ingredient-name"><?php foreach ($names as $pos=>$k): ?><?= $pos ? ($pos===count($names)-1?' or ':', ') : '' ?><a<?= !$pos ? ' class="ing-link" data-ingredient="'.$k.'"' : '' ?> href="<?= $libraryPath ?>/<?= $recordIds[$k] ?>"><?= $escape($labels[$k] ?? strtolower($records[$recordIds[$k]][1])) ?></a><?php endforeach; ?><?= $escape($row[4] ?? '') ?></span></span>
+</li>
+<?php endforeach; endforeach; ?>
 </ul>
-<p class="ing-subhead"><strong>Vanilla filling</strong></p>
-<ul data-ingredients-list>
-<li data-method-step="7" data-ingredient="shortening"><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-base-min="0.25" data-base-max="0.25" data-base-unit="cup">¼ cup</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-ingredient="shortening" href="/baseline-recipe-box/ingredient-library/vegetable-shortening">non-hydrogenated vegetable shortening</a></span></span></li>
-<li data-method-step="7" data-ingredient="margarine"><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-base-min="0.25" data-base-max="0.25" data-base-unit="cup">¼ cup</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-ingredient="margarine" href="/baseline-recipe-box/ingredient-library/vegan-margarine">vegan margarine</a></span></span></li>
-<li data-method-step="8" data-ingredient="icing"><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-base-min="2" data-base-max="2" data-base-unit="cup">2 cups</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-ingredient="icing" href="/baseline-recipe-box/ingredient-library/icing-sugar">icing sugar</a></span></span></li>
-<li data-method-step="8" data-ingredient="vanilla"><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" data-base-min="1" data-base-max="1" data-base-unit="tsp">1 teaspoon</span></span><span class="recipe-ingredient-name"> <a class="ing-link" data-ingredient="vanilla" href="/baseline-recipe-box/ingredient-library/vanilla-extract">pure vanilla extract</a></span></span></li>
-</ul>
+<?php endforeach; ?>
 <h4 id="method">Method</h4>
+<?php if ($recipe['steps']): ?>
 <ol class="recipe-method-steps" role="list">
-<li><strong class="recipe-method-action">Start the dry mix.</strong> Add the flour and cocoa to the food processor.<span data-recipe-variant-only="gluten-free" hidden> Add the xanthan gum and pulse briefly to distribute it through the blend.</span></li>
-<li><strong class="recipe-method-action">Combine the dry ingredients.</strong> Add the sugar, salt and bicarbonate of soda. Pulse until the mixture is evenly coloured.</li>
-<li><strong class="recipe-method-action">Bring the dough together.</strong> Add the biscuit portion of margarine, your chosen milk and the vanilla. Pulse just until the dough starts to clump.</li>
-<li><strong class="recipe-method-action">Knead and chill.</strong> Tip the dough into a bowl and knead briefly to work in any dry patches. Cover and refrigerate for 1 hour.</li>
-<li><strong class="recipe-method-action">Shape the biscuits.</strong> Heat the oven to 175°C conventional (350°F). Line two large trays with baking parchment. Roll heaped teaspoons of dough into balls, space them 7.5 cm apart and flatten to 6 mm thick.</li>
-<li><strong class="recipe-method-action">Bake and cool.</strong> Bake for 12–14 minutes. Leave the biscuits on the trays until completely cool.</li>
-<li><strong class="recipe-method-action">Start the filling.</strong> Beat the shortening and the remaining margarine together until fluffy.</li>
-<li><strong class="recipe-method-action">Whip the filling.</strong> Mix in the icing sugar and vanilla on low speed. Increase to high and beat for 2 minutes.</li>
-<li><strong class="recipe-method-action">Assemble.</strong> Spread filling on the flat side of one biscuit. Press a second biscuit gently on top, flat side in. Repeat with the remaining biscuits.</li>
+<?php foreach ($recipe['steps'] as [$action,$instruction]): ?>
+<li><strong class="recipe-method-action"><?= $escape($action) ?>.</strong> <?= $escape($instruction) ?></li>
+<?php endforeach; ?>
 </ol>
+<?php else: ?>
+<p>The method continues on the next page of the book. Mixing, proving and baking instructions are still to come.</p>
+<?php endif; ?>
 </div>
 <div class="recipe-view-hidden" data-recipe-view-group="guidance">
-<h4 id="guidance">Storage</h4>
-<p><strong>Make ahead.</strong> The book suggests refrigerating the covered dough for up to a week or freezing it for up to a month.</p>
-<small>Adapted from <cite>Chloe’s Vegan Desserts</cite>, “Chloe O’s”, pp. 65–67.</small>
+<h4 id="guidance">Guidance</h4>
+<?php if ($recipe['xanthan']): ?>
+<p><strong>Make ahead.</strong> The book gives up to one week in the fridge or one month in the freezer for the dough.</p>
+<?php endif; ?>
+<?php if ($recipe['note']): ?><p><?= $escape($recipe['note']) ?></p><?php endif; ?>
+<small>Adapted from <cite>Chloe’s Vegan Desserts</cite>, “<?= $escape($recipe['title']) ?>”, <?= strpos($recipe['pages'],'–')===false?'p.':'pp.' ?> <?= $recipe['pages'] ?>.</small>
 </div>
 </article>
 <script>
 // Use the shared recipe engine with this book’s kitchen measures and estimated densities.
 window.BASELINE_MEASURE_CONSTANTS = {ml_per_cup:240, ml_per_tbsp:15, ml_per_tsp:5, ml_per_drop:0.05};
 window.BASELINE_INGREDIENT_PROFILES = {'recipe-box': {
+  "brown": {"g_per_cup":213, "g_per_ml":0.8875},
+  "chips": {"g_per_cup":170, "g_per_ml":0.7083333333333334},
+  "peanut": {"g_per_cup":270, "g_per_ml":1.125},
+  "peanuts": {"g_per_cup":146, "g_per_ml":0.6083333333333333},
+  "walnuts": {"g_per_cup":117, "g_per_ml":0.4875},
+  "pecans": {"g_per_cup":109, "g_per_ml":0.45416666666666666},
+  "water": {"g_per_cup":240, "g_per_ml":1},
+  "coconut": {"g_per_cup":240, "g_per_ml":1},
+  "cinnamon": {"g_per_cup":124.8, "g_per_ml":0.52},
+  "powder": {"g_per_cup":192, "g_per_ml":0.8},
+  "yeast": {"g_per_cup":148.8, "g_per_ml":0.62},
+  "rum": {"g_per_cup":228, "g_per_ml":0.95},
+  "cornflour": {"g_per_cup":128, "g_per_ml":0.5333333333333333},
   "flour": {
     "g_per_cup": 120,
     "g_per_ml": 0.5
