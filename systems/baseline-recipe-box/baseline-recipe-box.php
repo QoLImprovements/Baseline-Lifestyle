@@ -176,20 +176,19 @@ $detail = $path === '/baseline-recipe-box/recipes/chloe-os';
 <link rel="stylesheet" href="/systems/baseline-food-approach/css/baseline-food-ingredient-detail.css?v=CUPBOARD_RECORDS_1">
 <style>
 html[data-app="recipe-box"] {
-  --cinnamon:#381907;
-  --toast:#61300f;
   --terracotta:#c97149;
   --apricot:#ed995c;
   --wheat:#f5c273;
-  --ink:var(--cinnamon); --muted:var(--toast); --border:var(--toast);
+  --ink:#111; --muted:var(--ink); --border:color-mix(in srgb,var(--ink) 45%,transparent);
   --card:var(--wheat); --card-bg:var(--card);
-  --accent:var(--toast); --accent-soft:var(--apricot);
-  --page-bg:linear-gradient(90deg,var(--cinnamon),var(--toast) 2%,var(--terracotta) 8%,var(--apricot) 26%,var(--wheat) 50%,var(--apricot) 74%,var(--terracotta) 92%,var(--toast) 98%,var(--cinnamon));
-  --banner-pill-bg:linear-gradient(90deg,var(--cinnamon),var(--toast) 50%,var(--cinnamon));
-  --banner-pill-solid:var(--toast); --banner-pill-ink:var(--wheat); --banner-pill-border:var(--wheat);
-  --homebar-bg:var(--banner-pill-bg); --homebar-border:var(--banner-pill-border);
+  --accent:var(--ink); --accent-soft:var(--apricot);
+  --page-bg:linear-gradient(90deg,var(--terracotta),var(--apricot) 26%,var(--wheat) 50%,var(--apricot) 74%,var(--terracotta));
+  --header-gradient:var(--page-bg);
+  --homebar-bg:var(--page-bg); --homebar-border:var(--border);
+  --banner-pill-bg:var(--page-bg);
+  --banner-pill-solid:var(--wheat); --banner-pill-ink:var(--ink); --banner-pill-border:var(--border);
   --auth-flyout-bg:var(--banner-pill-bg);
-  --shadow:0 4px 12px color-mix(in srgb,var(--cinnamon) 22%,transparent);
+  --shadow:0 4px 12px color-mix(in srgb,var(--ink) 12%,transparent);
 }
 body[data-app="recipe-box"] {margin:0; font-family:var(--font); background:var(--page-bg); color:var(--ink)}
 .box-sheet {border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow); padding:20px; line-height:1.6}
@@ -200,13 +199,12 @@ body[data-app="recipe-box"] {
   --bl-surface-card-solid:var(--card);
   --bl-surface-recipe-card-solid:var(--card);
   --bl-surface-panel-solid:var(--accent-soft);
-  --bl-control-highlight:var(--toast); --bl-surface-input-solid:var(--apricot);
-  --bl-surface-active-solid:var(--cinnamon); --bl-surface-active-ink:var(--wheat);
+  --bl-control-highlight:var(--ink); --bl-surface-input-solid:var(--apricot);
+  --bl-surface-active-solid:var(--terracotta); --bl-surface-active-ink:var(--ink);
   --bl-surface-control-solid:var(--apricot); --bl-surface-ink:var(--ink);
-  --bl-slider-track-solid:var(--toast); --bl-slider-thumb-solid:var(--wheat); --bl-slider-border-solid:var(--cinnamon);
+  --bl-slider-track-solid:var(--ink); --bl-slider-thumb-solid:var(--wheat); --bl-slider-border-solid:var(--ink);
 }
 .hero .title {color:var(--ink)}
-.hero {--header-gradient:linear-gradient(90deg,var(--terracotta),var(--apricot) 26%,var(--wheat) 50%,var(--apricot) 74%,var(--terracotta))}
 .hero .tab {padding:10px 14px; border:1px solid var(--border); font-size:16px; font-weight:760; text-decoration:none}
 .box-sheet [id] {scroll-margin-top:16px}
 .box-sheet {--food-tab-border:var(--border); --food-tab-bg:var(--card); --food-tab-hover:var(--accent-soft); --food-surface-control:var(--accent-soft); --food-surface-subtle:var(--apricot)}
