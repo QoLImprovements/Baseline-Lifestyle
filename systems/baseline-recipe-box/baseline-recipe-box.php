@@ -183,11 +183,15 @@ html[data-app="recipe-box"] {
   --auth-flyout-bg:var(--banner-pill-bg);
 }
 body[data-app="recipe-box"] {margin:0; font-family:var(--font); background:var(--page-bg); color:var(--ink)}
-.box-sheet {background:linear-gradient(90deg,#e9afbc,#fff8ef 42%,#fff8ef 58%,#e9afbc); border-radius:var(--radius-lg); padding:clamp(18px,4vw,42px); line-height:1.6}
+.box-sheet {border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow); padding:20px; line-height:1.6}
 .box-sheet h1 {font:700 clamp(2rem,5vw,3rem)/1.15 var(--font-soft); margin:12px 0}
 .box-sheet a {color:var(--accent); font-weight:700}
-.box-sheet > .recipe-page {display:block; padding:0; border:0; background:transparent; box-shadow:none}
-body[data-app="recipe-box"] {--bl-control-highlight:var(--accent); --bl-surface-input-solid:var(--card); --bl-surface-active-solid:#702042; --bl-surface-active-ink:#fffaf2; --bl-surface-control-solid:#fff8ef; --bl-surface-ink:#381329}
+.box-sheet > .recipe-page {display:block; padding:0; border:0; box-shadow:none}
+body[data-app="recipe-box"] {
+  --bl-surface-card-solid:var(--card);
+  --bl-surface-recipe-card-solid:var(--card);
+  --bl-surface-panel-solid:var(--accent-soft);
+  --bl-control-highlight:var(--accent); --bl-surface-input-solid:var(--card); --bl-surface-active-solid:#702042; --bl-surface-active-ink:#fffaf2; --bl-surface-control-solid:#fff8ef; --bl-surface-ink:#381329}
 .hero .title {color:var(--card)}
 .hero {--header-gradient:var(--banner-pill-bg)}
 .hero .tab {padding:10px 14px; border:1px solid var(--border); font-size:16px; font-weight:760; text-decoration:none}
