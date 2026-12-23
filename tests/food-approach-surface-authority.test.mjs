@@ -14,6 +14,7 @@ const dietCss = read('systems/baseline-food-approach/css/baseline-diet-log.css')
 const recipeCss = read('sitewide/css/baseline-recipes.css');
 const sitewideCss = read('sitewide/css/baseline-sitewide.css');
 const shared = read('sitewide/js/baseline-shared.js');
+const skin = read('systems/baseline-natural-skincare/baseline-natural-skincare.html');
 const foodHtml = read('systems/baseline-food-approach/baseline-food-approach.html');
 const recipeIndex = read('systems/baseline-food-approach/js/baseline-food-recipe-index.js');
 const dietJs = read('systems/baseline-food-approach/js/baseline-diet-log.js');
@@ -546,7 +547,7 @@ test('reviewed mushroom oat groats preserve standard volumes and weights and com
 
 test('shared recipe presentation aligns ingredient quantities without changing method tags',()=>{
   assert.doesNotMatch(shared,/layoutRecipeIngredientRows/);
-  for(const html of [foodHtml,read('systems/baseline-natural-skincare/baseline-natural-skincare.html')]){
+  for(const html of [foodHtml,skin]){
     const lists=[...html.matchAll(/<h4\b[^>]*>Ingredients\b[^\n]*?<\/h4>\s*<ul\b[^>]*>([\s\S]*?)<\/ul>/g)];
     assert.equal(lists.length,html===foodHtml?15:12);
     for(const [,list] of lists){
@@ -633,7 +634,7 @@ test('Hearty oat porridge keeps the compote separate and uses ml for both oat va
 
 test('Shared recipe method layout removes redundant labels while retaining ordered steps and tag grids', () => {
   assert.doesNotMatch(shared,/layoutRecipeMethodSteps|label\.textContent='Amounts:'/);
-  for(const html of [foodHtml,read('systems/baseline-natural-skincare/baseline-natural-skincare.html')]){
+  for(const html of [foodHtml,skin]){
     const methods=[...html.matchAll(/<ol\b[^>]*data-recipe-view-group="standard"[^>]*>/g)];
     assert.ok(methods.length>0);
     for(const [tag] of methods) assert.match(tag,/class="recipe-method-steps" role="list"/);
@@ -650,13 +651,20 @@ test('Method body and tags sit one indentation level inside the step heading', (
 });
 
 
+const overview=read('sitewide/js/baseline-recipe-overview.js');
+function overviewData(name){
+  const declaration=new RegExp(String.raw`^\s*const\s+${name}\s*=\s*(\{[\s\S]*?\})\s*;`, 'm').exec(overview);
+  assert.ok(declaration, 'Missing recipe overview data for '+name);
+  return JSON.parse(declaration[1]);
+}
+const metadata=overviewData('RECIPES');
+const icons=overviewData('ICONS');
+
 test('Recipe overview provides shared method icons for every Food recipe', () => {
-  const overview=read('sitewide/js/baseline-recipe-overview.js');
-  const metadata=JSON.parse(overview.slice(overview.indexOf('const RECIPES=')+'const RECIPES='.length,overview.indexOf(';\n  const NS=')));
   const ids=Array.from(recipeIndex.matchAll(/"id":\s*"(r\d+)"/g),m=>m[1]);
   assert.deepEqual(Object.keys(metadata.food).sort(),ids.sort());
   assert.match(foodHtml,/baseline-recipe-overview\.js\?v=/);
-  assert.match(read('systems/baseline-natural-skincare/baseline-natural-skincare.html'),/baseline-recipe-overview\.js\?v=/);
+  assert.match(skin,/baseline-recipe-overview\.js\?v=/);
   assert.match(recipeCss,/\.recipe-overview-list > \.recipe-overview-row\{[\s\S]*?grid-template-columns:var\(--recipe-overview-grid\)/);
   assert.match(recipeCss,/border-bottom:2px solid/);
   assert.doesNotMatch(overview,/function makeHeader/);
@@ -666,8 +674,6 @@ test('Recipe overview provides shared method icons for every Food recipe', () =>
 });
 
 test('Cooking icons describe appliances only',()=>{
-  const overview=read('sitewide/js/baseline-recipe-overview.js');
-  const metadata=JSON.parse(overview.slice(overview.indexOf('const RECIPES=')+'const RECIPES='.length,overview.indexOf(';\n  const NS=')));
   assert.deepEqual(metadata.food.r6.methods,['hob','or','pressure']);
   assert.deepEqual(metadata.food.r8.methods,['hob','or','soup']);
   assert.doesNotMatch(overview,/Alternative method/);
@@ -704,10 +710,7 @@ test('Recipe overview links have no persistent second underline beneath the row 
 
 
 test('Both recipe indexes paint their complete method-icon layout before JavaScript',()=>{
-  const source=read('sitewide/js/baseline-recipe-overview.js');
-  const icons=JSON.parse(source.slice(source.indexOf('const ICONS=')+'const ICONS='.length,source.indexOf(';\n  const RECIPES=')));
-  const metadata=JSON.parse(source.slice(source.indexOf('const RECIPES=')+'const RECIPES='.length,source.indexOf(';\n  const NS=')));
-  for(const [app,html] of [['food',foodHtml],['skin',read('systems/baseline-natural-skincare/baseline-natural-skincare.html')]]){
+  for(const [app,html] of [['food',foodHtml],['skin',skin]]){
     const landing=html.match(/<div class="recipe-landing recipe-overview-columns" id="recipes-landing">([\s\S]*?)<\/div>/);
     assert.ok(landing,app+' must render its final list layout in HTML');
     const rows=[...landing[1].matchAll(/<li class="recipe-overview-row" data-overview-methods-ready="1">([\s\S]*?)<\/li>/g)];
@@ -727,10 +730,7 @@ test('Both recipe indexes paint their complete method-icon layout before JavaScr
 
 
 test('Double Boil uses matching stacked-vessel icons in the skincare HTML and shared fallback',()=>{
-  const overview=read('sitewide/js/baseline-recipe-overview.js');
-  const icons=JSON.parse(overview.slice(overview.indexOf('const ICONS=')+'const ICONS='.length,overview.indexOf(';\n  const RECIPES=')));
   assert.equal(icons.bath[0],'Double Boil');
-  const skin=read('systems/baseline-natural-skincare/baseline-natural-skincare.html');
   assert.doesNotMatch(skin,/water bath/i);
   assert.equal([...skin.matchAll(/data-tooltip="Double Boil"/g)].length,2);
   assert.equal(skin.split(icons.bath[1]).length-1,2);
