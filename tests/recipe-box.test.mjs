@@ -15,15 +15,18 @@ test('recipe box uses the shared banner and guards the entire response', () => {
 });
 
 test('search handles names, ingredients, no matches and reset', () => {
-  const input = {addEventListener(){}};
+  const input = {value:'', addEventListener(_,fn){this.filter=fn}};
   const empty = {};
-  const entry = {textContent:'Chloe O’s', dataset:{ingredients:source.match(/data-ingredients="([^"]+)"/)[1]}};
-  const document = {getElementById:id => id === 'find' ? input : id === 'empty' ? empty : null, querySelectorAll:() => [entry]};
-  const context = vm.createContext({document, window:{addEventListener(){}}});
-  vm.runInContext(source.match(/<script>([\s\S]+?)<\/script>/)[1], context);
+  const entry = {style:{},querySelector:()=>({textContent:'Chloe O’s',dataset:{}}), dataset:{ingredients:source.match(/data-ingredients="([^"]+)"/)[1]}};
+  const landing = {querySelector:selector=>selector.includes('input')?input:empty,
+    querySelectorAll:selector=>selector==='.recipe-overview-row'?[entry]:[],children:[]};
+  const document = {body:{dataset:{app:'recipe-box'}}, head:{querySelector:()=>null},
+    getElementById:id=>id==='recipes-landing'?landing:null};
+  const context = vm.createContext({document,window:{addEventListener(){}},MutationObserver:class{observe(){}}});
+  vm.runInContext(fs.readFileSync('sitewide/js/baseline-recipe-overview.js','utf8'), context);
   for (const [query, hidden] of [["Chloe O's",false],['COCOA vanilla',false],['peas',true],['',false]]) {
     input.value = query;
-    context.filterRecipes();
+    input.filter();
     assert.equal(entry.hidden, hidden);
     assert.equal(empty.hidden, !hidden);
   }

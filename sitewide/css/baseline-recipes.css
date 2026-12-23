@@ -1494,3 +1494,14 @@ html[data-initial-recipe-view="show-all"] body[data-app] #recipes .recipe-univer
   .recipe-overview-methods{gap:3px 5px}
   .recipe-overview-methods .recipe-overview-tooltip::after{inset-inline-start:auto;inset-inline-end:0;transform:none}
 }
+
+/* Shared search on the recipe overview and ingredient library. */
+.catalogue-search {margin:0 0 18px;min-width:0}
+.catalogue-search label {display:block;font-weight:700;margin-bottom:7px}
+.catalogue-search input[type="search"] {
+  display:block;width:100%;min-width:0;min-height:44px;padding:10px 12px;
+  font:inherit;font-size:16px;color:var(--ink);background:var(--bl-surface-input-solid);
+  border:1px solid var(--border);border-radius:var(--radius);
+}
+.catalogue-search input:focus-visible {outline:2px solid var(--ink);outline-offset:2px}
+#recipes-landing [hidden], #ingredients .lib > .card[hidden], .catalogue-search [hidden] {display:none!important}

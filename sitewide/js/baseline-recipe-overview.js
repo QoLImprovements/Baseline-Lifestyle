@@ -301,13 +301,68 @@
     sync();
   }
 
+  function searchWords(value){
+    return value.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase()
+      .replace(/[’']/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  }
+
+  function recipeText(row){
+    const link=row.querySelector('a.recipe-open');
+    const card=link?.dataset.recipeId && document.getElementById(link.dataset.recipeId);
+    const names=card ? Array.from(card.querySelectorAll('.recipe-ingredient-name, ul[data-ingredients-list] .ing-link'),
+      el=>el.textContent).join(' ') : '';
+    return [link?.textContent, names, row.dataset.ingredients].join(' ');
+  }
+
+  function bindSearch(root, recipes){
+    if(!root)return;
+    const input=root.querySelector('.catalogue-search input');
+    if(!input)return;
+    const status=root.querySelector('.catalogue-search [role="status"]');
+    function filter(){
+      const words=searchWords(input.value).split(' ').filter(Boolean);
+      let count=0;
+      for(const row of root.querySelectorAll(recipes ? '.recipe-overview-row' : '.lib > .card')){
+        const label=recipes ? recipeText(row) : row.dataset.search || row.querySelector('h3')?.textContent || '';
+        const text=searchWords(label);
+        row.hidden=!words.every(word=>text.includes(word));
+        if(!row.hidden && row.style.display!=='none')count++;
+      }
+      if(recipes){
+        for(const list of root.querySelectorAll('.recipe-overview-list')){
+          list.hidden=!list.querySelector('.recipe-overview-row:not([hidden])');
+          const heading=list.previousElementSibling;
+          if(heading?.matches('h4'))heading.hidden=list.hidden;
+        }
+      }
+      status.hidden=!words.length || count>0;
+    }
+    input.addEventListener('input',filter);
+    window.addEventListener('pageshow',filter);
+    if(!recipes){
+      root.querySelector('#ingredientFilter')?.addEventListener('change',()=>queueMicrotask(filter));
+      root.querySelector('#clearIngredientFilter, #ingredientClearBtn')?.addEventListener('click',()=>{
+        input.value='';
+        filter();
+      });
+      // A direct recipe or ingredient link must not land on a hidden record.
+      window.addEventListener('baseline:navigation-state',()=>{
+        if(input.value){input.value='';filter();}
+      });
+    }
+    filter();
+    return filter;
+  }
+
   function init(){
     const landing=document.getElementById('recipes-landing');
+    bindSearch(document.getElementById('ingredients'),false);
     if(!landing)return;
     enhance();
+    const filter=bindSearch(landing,true);
     bindRecipeMetadata();
     // Skincare's catalogue and lazy recipe setup can rebuild the overview.
-    const observer=new MutationObserver(()=>enhance());
+    const observer=new MutationObserver(()=>{enhance();filter?.();});
     observer.observe(landing,{childList:true,subtree:true});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});

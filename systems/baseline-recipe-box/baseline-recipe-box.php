@@ -6,6 +6,8 @@ require __DIR__ . '/../../sitewide/api/config.php';
 bl_session_start();
 bl_no_cache_headers();
 
+// Code entry keeps this optional collection out of general browsing.
+// Source is public. Preserve the session check and use the shared recipe UI.
 $accessUntil = (int)($_SESSION['recipe_box_access_until'] ?? 0);
 if($accessUntil <= time()){
   unset($_SESSION['recipe_box_access_until']);
@@ -170,17 +172,24 @@ $detail = $path === '/baseline-recipe-box/recipes/chloe-os';
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link rel="stylesheet" href="/sitewide/css/baseline-header-canonical.css?v=sha256-13f05dafda1cf0b4">
 <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-4de30aaec2f14401">
-<link rel="stylesheet" href="/sitewide/css/baseline-recipes.css?v=sha256-32cbd9e2423e84e1">
+<link rel="stylesheet" href="/sitewide/css/baseline-recipes.css?v=sha256-122af1a93cb60051">
 <link rel="stylesheet" href="/systems/baseline-food-approach/css/baseline-food-ingredient-detail.css?v=CUPBOARD_RECORDS_1">
 <style>
 html[data-app="recipe-box"] {
-  --ink:#412538; --muted:#694459; --border:#b88498; --card:#fff8ef; --card-bg:var(--card);
-  --accent:#743451; --accent-soft:#f4dae0;
-  --page-bg:linear-gradient(90deg,#290d24,#853952 22%,#ffd6bc 50%,#853952 78%,#290d24);
-  --banner-pill-bg:linear-gradient(90deg,#23091c,#a23e62 50%,#23091c);
-  --banner-pill-solid:#692f49; --banner-pill-ink:#fff8ef; --banner-pill-border:#edbdca;
+  --cinnamon:#381907;
+  --toast:#61300f;
+  --terracotta:#c97149;
+  --apricot:#ed995c;
+  --wheat:#f5c273;
+  --ink:var(--cinnamon); --muted:var(--toast); --border:var(--toast);
+  --card:var(--wheat); --card-bg:var(--card);
+  --accent:var(--toast); --accent-soft:var(--apricot);
+  --page-bg:linear-gradient(90deg,var(--cinnamon),var(--toast) 2%,var(--terracotta) 8%,var(--apricot) 26%,var(--wheat) 50%,var(--apricot) 74%,var(--terracotta) 92%,var(--toast) 98%,var(--cinnamon));
+  --banner-pill-bg:linear-gradient(90deg,var(--cinnamon),var(--toast) 50%,var(--cinnamon));
+  --banner-pill-solid:var(--toast); --banner-pill-ink:var(--wheat); --banner-pill-border:var(--wheat);
   --homebar-bg:var(--banner-pill-bg); --homebar-border:var(--banner-pill-border);
   --auth-flyout-bg:var(--banner-pill-bg);
+  --shadow:0 4px 12px color-mix(in srgb,var(--cinnamon) 22%,transparent);
 }
 body[data-app="recipe-box"] {margin:0; font-family:var(--font); background:var(--page-bg); color:var(--ink)}
 .box-sheet {border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow); padding:20px; line-height:1.6}
@@ -191,17 +200,21 @@ body[data-app="recipe-box"] {
   --bl-surface-card-solid:var(--card);
   --bl-surface-recipe-card-solid:var(--card);
   --bl-surface-panel-solid:var(--accent-soft);
-  --bl-control-highlight:var(--accent); --bl-surface-input-solid:var(--card); --bl-surface-active-solid:#702042; --bl-surface-active-ink:#fffaf2; --bl-surface-control-solid:#fff8ef; --bl-surface-ink:#381329}
-.hero .title {color:var(--card)}
-.hero {--header-gradient:var(--banner-pill-bg)}
+  --bl-control-highlight:var(--toast); --bl-surface-input-solid:var(--apricot);
+  --bl-surface-active-solid:var(--cinnamon); --bl-surface-active-ink:var(--wheat);
+  --bl-surface-control-solid:var(--apricot); --bl-surface-ink:var(--ink);
+  --bl-slider-track-solid:var(--toast); --bl-slider-thumb-solid:var(--wheat); --bl-slider-border-solid:var(--cinnamon);
+}
+.hero .title {color:var(--ink)}
+.hero {--header-gradient:linear-gradient(90deg,var(--terracotta),var(--apricot) 26%,var(--wheat) 50%,var(--apricot) 74%,var(--terracotta))}
 .hero .tab {padding:10px 14px; border:1px solid var(--border); font-size:16px; font-weight:760; text-decoration:none}
 .box-sheet [id] {scroll-margin-top:16px}
-.box-sheet {--food-tab-border:var(--border); --food-tab-bg:var(--card); --food-tab-hover:var(--accent-soft); --food-surface-control:var(--accent-soft); --food-surface-subtle:#fffcf7}
+.box-sheet {--food-tab-border:var(--border); --food-tab-bg:var(--card); --food-tab-hover:var(--accent-soft); --food-surface-control:var(--accent-soft); --food-surface-subtle:var(--apricot)}
 .box-sheet .lib {display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
 .box-sheet .food-ingredient-record {background:var(--card);padding:clamp(12px,2vw,24px);border:1px solid var(--border);border-radius:var(--radius-lg)}
 .box-sheet .filter-bar {display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:20px}
 .box-sheet .filter-bar :is(select,button) {font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:9px;max-width:100%}
-.box-sheet .box-entry[hidden] {display:none!important}
+
 
 @media print {html,body,.bl-scroll {position:static;height:auto;overflow:visible} .hero,.box-sheet nav,.bl-homebar {display:none}}
 </style>
@@ -209,6 +222,7 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script>
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
+<script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-6456925eaa94209c"></script>
 <script defer src="/sitewide/js/baseline-shared.js?v=sha256-ab3a76d0bcfebb58"></script>
 </head>
 <body data-app="recipe-box">
@@ -245,12 +259,15 @@ body[data-app="recipe-box"] {
 <?php if (!$detail): ?>
 <?php if (!$slug): ?>
 <h1><?= $library ? 'Ingredient Library' : 'Recipes' ?></h1>
-<label for="find"><?= $library ? 'Search ingredients' : 'Search recipes by name or ingredient' ?></label>
-<input id="find" type="search" placeholder="Try cocoa or vanilla" style="width:100%;padding:12px;margin:8px 0 20px;border:1px solid var(--border);border-radius:var(--radius);font:inherit">
 <?php endif; ?>
 <?php if ($library): ?>
 <section id="ingredients">
 <?php if (!$slug): ?>
+<div class="catalogue-search">
+<label for="ingredientSearch">Search ingredients</label>
+<input id="ingredientSearch" type="search" autocomplete="off" spellcheck="false">
+<p role="status" hidden>No matches. Try another search.</p>
+</div>
 <div class="filter-bar" aria-label="Ingredient filters">
 <label for="ingredientFilter"><strong>Filter ingredients by recipe</strong></label>
 <select id="ingredientFilter" data-record-filter><option value="all">All ingredients</option><option value="chloe-os" data-recipe-url="/baseline-recipe-box/recipes/chloe-os">Chloe O’s</option></select>
@@ -265,7 +282,7 @@ body[data-app="recipe-box"] {
   if ($slug && $slug !== $id) continue;
   [$key, $name, $type, $summary] = $record;
 ?>
-<article id="<?= $key ?>" class="card food-ingredient-record box-entry" data-recipes="chloe-os" data-search="<?= $escape($name . ' ' . $type . ' ' . ($aliases[$key] ?? '')) ?>">
+<article id="<?= $key ?>" class="card food-ingredient-record" data-recipes="chloe-os" data-search="<?= $escape($name . ' ' . $type . ' ' . ($aliases[$key] ?? '')) ?>">
 <?php if ($slug): ?>
 <h1><?= $escape($name) ?></h1>
 <?php else: ?>
@@ -286,36 +303,20 @@ body[data-app="recipe-box"] {
 <?php else: ?>
 <div class="recipe-layout"><div class="recipe-main">
 <div class="recipe-landing recipe-overview-columns" id="recipes-landing">
+<div class="catalogue-search">
+<label for="recipeSearch">Search recipes by name or ingredient</label>
+<input id="recipeSearch" type="search" autocomplete="off" spellcheck="false">
+<p role="status" hidden>No matches. Try another search.</p>
+</div>
 <ul class="recipe-overview-list" role="list">
-<li class="recipe-overview-row box-entry" data-ingredients="plain flour sugar cocoa powder salt bicarbonate of soda baking soda vegan margarine soya almond rice milk vanilla extract vegetable shortening icing sugar xanthan gum gluten-free">
+<li class="recipe-overview-row" data-ingredients="plain flour sugar cocoa powder salt bicarbonate of soda baking soda vegan margarine soya almond rice milk vanilla extract vegetable shortening icing sugar xanthan gum gluten-free">
 <a class="recipe-open" href="/baseline-recipe-box/recipes/chloe-os">Chloe O’s</a>
 <span class="recipe-overview-methods" aria-label="Method options"><span class="recipe-overview-icon recipe-overview-tooltip" tabindex="0" role="img" aria-label="Oven" data-tooltip="Oven"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M7 5.5h.1m4 0h.1m4 0h.1"/><rect x="6" y="11" width="12" height="7" rx="1"/><path d="M8 13h8"/></svg></span></span>
 </li>
 </ul>
 </div></div></div>
 <?php endif; ?>
-<?php if (!$slug): ?>
-<p id="empty" role="status" hidden>No matches. Try another search.</p>
-<script>
-const searchBox = document.getElementById('find');
-function filterRecipes(){
-  const query = searchBox.value.trim().toLowerCase().replace(/[’']/g,'');
-  let found = false;
-  document.querySelectorAll('.box-entry').forEach(entry => {
-    const words = (entry.dataset.search || entry.textContent + ' ' + (entry.dataset.ingredients || '')).toLowerCase().replace(/[’']/g,'');
-    entry.hidden = !query.split(/\s+/).every(word => words.includes(word));
-    if (!entry.hidden) found = true;
-  });
-  document.getElementById('empty').hidden = found;
-}
-document.getElementById('clearIngredientFilter')?.addEventListener('click', () => {
-  searchBox.value = '';
-  filterRecipes();
-});
-searchBox.addEventListener('input', filterRecipes);
-window.addEventListener('pageshow', filterRecipes);
-</script>
-<?php endif; ?>
+
 <?php else: ?>
 <article data-static-recipe-shell="1" id="chloe-os" class="recipe card recipe-page recipe-universal-template">
 <div class="recipe-title-row"><h1>Chloe O’s</h1></div>
