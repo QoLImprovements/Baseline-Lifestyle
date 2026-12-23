@@ -23,6 +23,16 @@ $slug = strpos($path, $libraryPath . '/') === 0 ? substr($path, strlen($libraryP
 $library = $path === $libraryPath || $slug !== '';
 // Keep records behind the same session check as the recipe.
 $records = [
+  'lemon-extract' => ['extract', 'Lemon extract', 'Flavouring', 'Flavours the muffin batter.', 'Concentrated lemon flavouring.', 'Adds aroma without much liquid.', 'Whisk into the wet ingredients.', 'Keep tightly capped away from heat.'],
+  'poppy-seeds' => ['poppy', 'Poppy seeds', 'Seed', 'Give lemon muffins a fine crunch.', 'Small oil-rich seeds.', 'Stay speckled throughout the crumb.', 'Fold in just before baking.', 'Store airtight in a cool place.'],
+  'filo-pastry' => ['filo', 'Filo pastry', 'Pastry', 'Forms the crisp layers of baklava.', 'Thin sheets of wheat dough.', 'Dries quickly when exposed.', 'Thaw as directed and trim to the tin.', 'Cover unused sheets while assembling.'],
+  'pistachios' => ['pistachios', 'Pistachios', 'Nut', 'Add colour and crunch to baklava.', 'Oil-rich green kernels.', 'Firm with a mild sweetness.', 'Shell before measuring and chop coarsely.', 'Keep cool and airtight.'],
+  'rolled-oats' => ['oats', 'Rolled oats', 'Grain', 'Give a pressed piecrust texture.', 'Flattened oat grains.', 'Grind into a coarse meal.', 'Process with almonds until fine.', 'Choose certified gluten-free oats for a gluten-free crust.'],
+  'almonds' => ['almonds', 'Almonds', 'Nut', 'Enrich the oat crust.', 'Kernels containing oil and protein.', 'Become a meal when finely ground.', 'Pulse with oats to avoid making nut butter.', 'Store cool and sealed.'],
+  'oat-flour' => ['oatmeal', 'Oat flour', 'Flour', 'Binds the oat and almond crust.', 'Finely milled oats.', 'Absorbs moisture from the syrup.', 'Combine with the dry ingredients before adding oil.', 'Choose certified gluten-free oat flour for a gluten-free crust.'],
+  'maple-syrup' => ['maple', 'Maple syrup', 'Sweetener', 'Sweetens the pressed crust.', 'Concentrated maple sap.', 'Sticky and pourable.', 'Pulse with oil into the dry mixture.', 'Refrigerate after opening.'],
+  'shredded-coconut' => ['shredded', 'Shredded coconut', 'Fruit', 'Makes a toasted topping.', 'Fine strands of coconut flesh.', 'Browns quickly at the edges.', 'Spread evenly and turn often.', 'Freeze extra toasted coconut once cool.'],
+  'nuts' => ['nuts', 'Nuts', 'Nut', 'A choice of nuts for toasting.', 'Oil-rich kernels of varying sizes.', 'Develop a stronger aroma when toasted.', 'Toast similar sizes together in a single layer.', 'Remove from the hot tray promptly to limit further cooking.'],
   'agave-syrup' => ['agave', 'Agave syrup', 'Sweetener', 'Sweetens chocolate cake and adds moisture.', 'A liquid sweetener made from the agave plant.', 'Blends readily into the wet ingredients.', 'Measure in a cup and whisk with the plant milk and oil.', 'Choose plain agave syrup, also sold as agave nectar.'],
   'thyme-leaves' => ['thyme', 'Thyme leaves', 'Herb', 'Adds a herbal note to lemon tea cookies.', 'The leaves contain aromatic oils.', 'Fresh thyme balances the sweetness of the icing sugar.', 'Strip the leaves from the stems and chop before measuring.', 'Choose fresh sprigs and discard woody stems.'],
   'almond-milk' => [
@@ -676,7 +686,186 @@ $recipes = [
     ],
     'note' => 'Thaw frozen dough before rolling or scooping. The optional Cookie Icing is on page 238.',
   ],
+  'baklava' => [
+    'title' => 'Baklava', 'pages' => '80',
+    'yield' => 'About 28 pieces. Bake for about 45 minutes.',
+    'xanthan' => 0,
+    'groups' => [
+      'Syrup' => [
+        ['sugar', 1, 1, 'cup'],
+        ['water', 1, 1, 'cup'],
+        ['agave', 1, 2, 'tbsp'],
+        ['vanilla', 2, 1, 'tsp'],
+      ],
+      'Filling' => [
+        ['walnuts', 3, 0.5, 'cup'],
+        ['pistachios', 3, 0.5, 'cup', ', shelled'],
+        ['brown', 4, 0.5, 'cup'],
+        ['cinnamon', 4, 1, 'tsp'],
+      ],
+      'Pastry' => [
+        ['margarine', 5, 0.5, 'cup', ', melted'],
+        ['filo', 6, 454, 'g', ', thawed'],
+      ],
+    ],
+    'steps' => [
+      ['Boil the syrup', 'Bring sugar, water and agave to a boil in a saucepan. Cook for 20 minutes over medium-high heat.'],
+      ['Cool', 'Take off the heat, stir in vanilla and leave to cool.'],
+      ['Prepare the nuts', 'Place the walnuts and pistachios in a food processor.'],
+      ['Pulse', 'Add brown sugar and cinnamon. Pulse to a coarse chop.'],
+      ['Prepare the tin', 'Heat the oven to 350°F (about 180°C). Brush a 9 × 13-inch rimmed tray with melted margarine.'],
+      ['Layer the base', 'Trim the filo to fit. Lay down six sheets, brushing every pair with melted margarine.'],
+      ['Build the filling', 'Alternate about ½ cup of filling with two sheets of filo brushed with margarine until the filling is used up.'],
+      ['Finish the top', 'Aim for six to eight sheets on top, brushing every pair.'],
+      ['Cut and bake', 'Cut diamonds or squares with a sharp knife or pizza cutter. Bake for about 45 minutes until golden.'],
+      ['Soak', 'Pour the cooled syrup evenly over the hot pastry. Cool completely uncovered before serving.'],
+    ],
+    'note' => 'The book uses 1 lb of filo per batch, approximately 454 g. Thaw according to the packet.',
+  ],
+  'lemon-poppy-seed-muffins' => [
+    'title' => 'Lemon Poppy Seed Muffins', 'pages' => '35',
+    'yield' => '14 muffins. Bake for about 15 minutes.',
+    'xanthan' => 1,
+    'groups' => [
+      'Muffins' => [
+        ['flour', 2, 2, 'cup'],
+        ['sugar', 2, 0.75, 'cup'],
+        ['powder', 3, 1, 'tsp'],
+        ['soda', 3, 0.5, 'tsp'],
+        ['salt', 3, 0.5, 'tsp'],
+        ['coconut', 4, 1, 'cup'],
+        ['oil', 4, 0.5, 'cup'],
+        ['juice', 5, 0.25, 'cup'],
+        ['zest', 5, 2, 'tbsp'],
+        ['extract', 5, 1, 'tbsp'],
+        ['poppy', 7, 1, 'tbsp'],
+      ],
+      'Icing' => [
+        ['icing', 10, 1, 'cup'],
+        ['juice', 10, 3, 'tsp', '', 4],
+        ['water', 10, 1, 'tbsp'],
+        ['zest', 11, 1, 'tsp'],
+      ],
+    ],
+    'steps' => [
+      ['Prepare', 'Heat the oven to 400°F (about 200°C). Line a 12-hole muffin tin and allow for a second batch.'],
+      ['Start the dry mix', 'Whisk flour and sugar in a large bowl.'],
+      ['Add raising agents', 'Whisk in baking powder, bicarbonate of soda and salt.'],
+      ['Mix the liquids', 'Whisk coconut milk and oil in a separate bowl.'],
+      ['Add lemon', 'Whisk in lemon juice, zest and extract.'],
+      ['Combine', 'Pour the liquids into the dry ingredients and whisk just until combined.'],
+      ['Fold', 'Gently fold in the poppy seeds without overmixing.'],
+      ['Bake', 'Fill each case two-thirds full. Bake for about 15 minutes until a skewer comes out dry with a few crumbs.'],
+      ['Cool', 'Let the muffins cool completely.'],
+      ['Mix the icing', 'Stir the icing sugar with water and enough lemon juice for a smooth icing.'],
+      ['Finish', 'Stir in the zest and ice the cooled muffins.'],
+    ],
+    'note' => 'The icing method is inferred from the ingredients on page 35. Freeze uniced muffins for up to a month. Thaw before icing.',
+  ],
+  'single-piecrust' => [
+    'title' => 'Single Piecrust', 'pages' => '241',
+    'yield' => 'One 9-inch piecrust.',
+    'xanthan' => 0,
+    'groups' => [
+      'Dough' => [
+        ['flour', 1, 1.25, 'cup', ', plus extra for rolling'],
+        ['sugar', 1, 1.5, 'tsp'],
+        ['salt', 1, 0.5, 'tsp', ', omit with margarine'],
+        ['shortening', 2, 0.5, 'cup', ' or vegan margarine'],
+        ['water', 3, 5, 'tbsp', ', ice-cold, as needed'],
+      ],
+    ],
+    'steps' => [
+      ['Mix', 'Whisk flour and sugar by hand or pulse in a food processor. Include salt only if using shortening.'],
+      ['Cut in the fat', 'Use a pastry cutter or short pulses to work the fat into the flour until crumbly.'],
+      ['Add water', 'Mix with a spoon or pulse, adding ice water 1 tbsp at a time. Stop as soon as the dough holds together, even if water remains.'],
+      ['Chill', 'Shape into a disc and wrap it in cling film. Refrigerate until needed.'],
+      ['Roll', 'If too firm to roll, leave briefly at room temperature to soften.'],
+    ],
+    'note' => 'For a wholemeal variation, replace half the plain flour with wholemeal pastry flour. Avoid overworking the dough.',
+  ],
+  'double-piecrust' => [
+    'title' => 'Double Piecrust', 'pages' => '242',
+    'yield' => 'Two 9-inch piecrusts.',
+    'xanthan' => 0,
+    'groups' => [
+      'Dough' => [
+        ['flour', 1, 2.5, 'cup', ', plus extra for rolling'],
+        ['sugar', 1, 1, 'tbsp'],
+        ['salt', 1, 1, 'tsp', ', omit with margarine'],
+        ['shortening', 2, 1, 'cup', ' or vegan margarine'],
+        ['water', 3, 10, 'tbsp', ', ice-cold, as needed'],
+      ],
+    ],
+    'steps' => [
+      ['Mix', 'Whisk flour and sugar by hand or pulse in a food processor. Include salt only if using shortening.'],
+      ['Cut in the fat', 'Use a pastry cutter or short pulses to work the fat into the flour until crumbly.'],
+      ['Add water', 'Mix with a spoon or pulse, adding ice water 1 tbsp at a time. Stop as soon as the dough holds together, even if water remains.'],
+      ['Chill', 'Shape into two discs and wrap each in cling film. Refrigerate until needed.'],
+      ['Roll', 'If too firm to roll, leave briefly at room temperature to soften.'],
+    ],
+    'note' => 'For a wholemeal variation, replace half the plain flour with wholemeal pastry flour. Avoid overworking the dough.',
+  ],
+  'gluten-free-piecrust' => [
+    'title' => 'Gluten-Free Piecrust', 'pages' => '243',
+    'yield' => 'One 9-inch piecrust. Bake for 15–20 minutes.',
+    'xanthan' => 0,
+    'groups' => [
+      'Crust' => [
+        ['oats', 2, 0.5, 'cup'],
+        ['almonds', 2, 0.5, 'cup'],
+        ['oatmeal', 2, 0.75, 'cup'],
+        ['cinnamon', 3, 0.25, 'tsp'],
+        ['salt', 3, 0.125, 'tsp'],
+        ['maple', 4, 0.25, 'cup'],
+        ['oil', 4, 0.25, 'cup'],
+      ],
+    ],
+    'steps' => [
+      ['Prepare', 'Heat the oven to 350°F (about 180°C). Lightly grease a 9-inch pie tin.'],
+      ['Combine', 'Put rolled oats, almonds and oat flour into a food processor.'],
+      ['Grind', 'Add cinnamon and salt. Process to a fine meal.'],
+      ['Bind', 'Add syrup and oil. Pulse until the wet mixture comes together.'],
+      ['Press', 'Press firmly across the base and evenly up the sides with your fingertips.'],
+      ['Bake', 'Bake for 15–20 minutes until set in the centre and lightly browned at the edges.'],
+    ],
+    'note' => 'Use certified gluten-free oats and oat flour. This crust needs no rolling.',
+  ],
+  'toasted-coconut' => [
+    'title' => 'Toasted Coconut', 'pages' => '244',
+    'yield' => 'As needed. Toast for 5–10 minutes.',
+    'xanthan' => 0,
+    'groups' => [
+      'Topping' => [
+        ['shredded', 2, 0, ''],
+      ],
+    ],
+    'steps' => [
+      ['Preheat', 'Heat the oven to 350°F (about 180°C).'],
+      ['Spread', 'Distribute shredded coconut evenly across a rimmed baking tray.'],
+      ['Toast', 'Bake for 5–10 minutes, turning frequently with a spatula until evenly golden.'],
+    ],
+    'note' => 'Extra toasted coconut can be frozen for several months.',
+  ],
+  'toasted-nuts' => [
+    'title' => 'Toasted Nuts', 'pages' => '245',
+    'yield' => 'As needed. Toast for 8–12 minutes.',
+    'xanthan' => 0,
+    'groups' => [
+      'Nuts' => [
+        ['nuts', 2, 0, ''],
+      ],
+    ],
+    'steps' => [
+      ['Preheat', 'Heat the oven to 350°F (about 180°C).'],
+      ['Spread', 'Arrange the nuts in a single layer on a rimmed tray.'],
+      ['Toast', 'Bake for 8–12 minutes until fragrant and lightly browned.'],
+      ['Cool', 'Transfer straight to a bowl. The nuts will continue cooking briefly.'],
+    ],
+    'note' => 'Set a timer to help prevent burning.',
+  ],
 ];
+ksort($recipes);
 $recipePath = '/baseline-recipe-box/recipes';
 $recipeId = strpos($path, $recipePath . '/') === 0 ? substr($path, strlen($recipePath)+1) : '';
 $detail = $recipeId !== '';
@@ -685,9 +874,9 @@ if ($detail && !isset($recipes[$recipeId])) {
   exit;
 }
 $recipe = $recipes[$recipeId] ?? null;
-$aliases += ['agave'=>'agave nectar', 'colour'=>'food coloring', 'cider'=>'apple-cider vinegar', 'cornflour'=>'cornstarch', 'chips'=>'dairy-free semisweet chocolate chips',
+$aliases += ['filo'=>'phyllo dough', 'agave'=>'agave nectar', 'colour'=>'food coloring', 'cider'=>'apple-cider vinegar', 'cornflour'=>'cornstarch', 'chips'=>'dairy-free semisweet chocolate chips',
              'cocoa'=>'unsweetened cocoa powder', 'oil'=>'rapeseed oil', 'peanuts'=>'roasted peanuts'];
-$alternatives = ['vinegar'=>['cider'], 'milk'=>['almond','rice'], 'cornflour'=>['arrowroot'], 'rum'=>['bourbon']];
+$alternatives = ['maple'=>['agave'], 'vinegar'=>['cider'], 'milk'=>['almond','rice'], 'cornflour'=>['arrowroot'], 'rum'=>['bourbon']];
 $labels = ['chips'=>'dairy-free semisweet chocolate chips', 'vanilla'=>'pure vanilla extract',
            'shortening'=>'non-hydrogenated vegetable shortening', 'cocoa'=>'unsweetened cocoa powder',
            'pecans'=>'chopped pecans', 'walnuts'=>'chopped walnuts'];
@@ -887,7 +1076,7 @@ body[data-app="recipe-box"] {
 <div class="recipe-landing recipe-overview-columns" id="recipes-landing">
 <ul class="recipe-overview-list" role="list">
 <?php foreach ($recipes as $rid=>$item):
-  $method = ['chocolate-peanut-butter-fudge'=>'Hob','cookie-icing'=>'Whisk'][$rid] ?? 'Oven';
+  $method = ['chocolate-peanut-butter-fudge'=>'Hob','cookie-icing'=>'Whisk','single-piecrust'=>'Whisk','double-piecrust'=>'Whisk'][$rid] ?? 'Oven';
 ?>
 <li class="recipe-overview-row" data-ingredients="<?= $escape(implode(' ', $search[$rid])) ?>">
 <a class="recipe-open" href="<?= $recipePath ?>/<?= $rid ?>"><?= $escape($item['title']) ?></a>
@@ -971,6 +1160,13 @@ body[data-app="recipe-box"] {
 // Use the shared recipe engine with this book’s kitchen measures and estimated densities.
 window.BASELINE_MEASURE_CONSTANTS = {ml_per_cup:240, ml_per_tbsp:15, ml_per_tsp:5, ml_per_drop:0.05};
 window.BASELINE_INGREDIENT_PROFILES = {'recipe-box': {
+  "extract": {"g_per_ml":0.9},
+  "poppy": {"g_per_ml":0.6},
+  "pistachios": {"g_per_ml":0.51},
+  "oats": {"g_per_ml":0.34},
+  "almonds": {"g_per_ml":0.6},
+  "oatmeal": {"g_per_ml":0.38},
+  "maple": {"g_per_ml":1.33},
   "agave": {"g_per_ml":1.4},
   "thyme": {"g_per_ml":0.16},
   "juice": {"g_per_ml":1.02},
