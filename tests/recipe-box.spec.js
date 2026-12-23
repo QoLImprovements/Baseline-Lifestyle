@@ -1,0 +1,47 @@
+const {test, expect} = require('@playwright/test');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const {execFileSync} = require('node:child_process');
+
+test('recipe box checks expiry before rendering and supports responsive navigation', async ({page}) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'recipe-box-'));
+  try {
+    const file = 'systems/baseline-recipe-box/baseline-recipe-box.php';
+    fs.mkdirSync(path.join(root, path.dirname(file)), {recursive:true});
+    fs.copyFileSync(file, path.join(root,file));
+    fs.mkdirSync(path.join(root,'sitewide/api'), {recursive:true});
+    fs.writeFileSync(path.join(root,'sitewide/api/config.php'), `<?php
+      function bl_no_cache_headers(){}
+      function bl_session_start(){
+        $_SESSION = ['psychology_access_until'=>time()+300,'recipe_box_access_until'=>time()+(int)getenv('TTL')];
+        $_SERVER['REQUEST_URI'] = getenv('ROUTE');
+      }`);
+    const render = (route, ttl) => execFileSync('php',[file],{
+      cwd:root, encoding:'utf8', env:{...process.env,TTL:String(ttl),ROUTE:route}
+    });
+    const home = '/baseline-recipe-box/system';
+    const detail = '/baseline-recipe-box/recipes/chloe-os';
+    for (const route of [home,detail]) {
+      expect(render(route,-1)).toBe('');
+      const body = render(route,300);
+      await page.route('**'+route, request => request.fulfill({contentType:'text/html', body}));
+    }
+    for (const width of [375,768,1366]) {
+      await page.setViewportSize({width,height:800});
+      await page.goto(home);
+      await page.locator('#find').fill('vanilla');
+      await page.locator('.box-entry').click();
+      await expect(page.locator('main h1')).toHaveText('Chloe O’s');
+      await page.reload();
+      await expect(page.locator('.recipe-method-steps')).toBeVisible();
+      expect(await page.locator('.bl-scroll').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      await page.goBack();
+      await expect(page.locator('#find')).toBeVisible();
+      await page.goForward();
+      await expect(page.locator('main h1')).toBeVisible();
+    }
+  } finally {
+    fs.rmSync(root,{recursive:true,force:true});
+  }
+});

@@ -15,6 +15,11 @@ const BL_PROTECTED_ACCESS_SECONDS = 28800; // 8 hours
  */
 function bl_protected_sections(): array {
   return [
+    'recipe_box' => [
+      'code_hash' => '$2y$11$b21e7114583146d452f39unRi9uVGl5YtnAYT9hEV.v/cmKMYHO82',
+      'session_key' => 'recipe_box_access_until',
+      'redirect' => '/baseline-recipe-box/system',
+    ],
     'baseline_psychology' => [
       // Organisational access code, not a secret credential:
       // 06 = AU6 (Cheek Raiser), 12 = AU12 (Lip Corner Puller).
@@ -82,7 +87,7 @@ $remoteAddress = trim((string)($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
 bl_require_rate_limit('protected_section_code', $remoteAddress, 8, 900);
 
 $configuredSections = array_filter($sections, static function(array $section): bool {
-  return trim((string)($section['code'] ?? '')) !== '';
+  return trim((string)($section['code_hash'] ?? $section['code'] ?? '')) !== '';
 });
 if(!$configuredSections){
   bl_json(['ok' => false, 'error' => 'protected_access_not_configured'], 503);
@@ -92,8 +97,10 @@ foreach($configuredSections as $sectionId => $section){
   $expectedCode = (string)($section['code'] ?? '');
   $sessionKey = (string)($section['session_key'] ?? '');
   $redirect = (string)($section['redirect'] ?? '');
-  if($expectedCode === '' || $sessionKey === '' || $redirect === '') continue;
-  if(!hash_equals($expectedCode, $code)) continue;
+  $codeHash = (string)($section['code_hash'] ?? '');
+  if($sessionKey === '' || $redirect === '') continue;
+  $matches = $codeHash !== '' ? password_verify($code, $codeHash) : hash_equals($expectedCode, $code);
+  if(!$matches) continue;
 
   @session_regenerate_id(true);
   $_SESSION[$sessionKey] = time() + BL_PROTECTED_ACCESS_SECONDS;

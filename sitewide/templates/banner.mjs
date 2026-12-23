@@ -24,6 +24,9 @@ function dropdown(runtime, system) {
     const position = links.findIndex(link => link.href === '/baseline-fitness/system');
     links.splice(position, 0, {href:'/baseline-psychology/system', label:'Baseline Psychology'});
   }
+  if (system === 'baseline-recipe-box') {
+    links.push({href:'/baseline-recipe-box/system', label:'Mum’s Recipe Box'});
+  }
   const current = links.find(link => link.href === '/' + system + '/system');
   if (!current) throw new Error('Missing menu destination for ' + system);
   const rows = links.map(link =>
@@ -72,7 +75,8 @@ export function renderBanner(source, runtime, file) {
   if (!source.includes(begin) && !source.includes(end) && !source.includes('class="bl-homebar-right"')) return source;
   const start = source.indexOf(begin);
   const finish = source.indexOf(end);
-  const system = file.match(/^systems\/([^/]+)\/\1\.html$/)?.[1];
+  const system = file === 'systems/baseline-recipe-box/baseline-recipe-box.php'
+    ? 'baseline-recipe-box' : file.match(/^systems\/([^/]+)\/\1\.html$/)?.[1];
   if ((file !== 'index.html' && !system) || start < 0 || finish <= start ||
       source.lastIndexOf(begin) !== start || source.lastIndexOf(end) !== finish) {
     throw new Error('Missing or ambiguous generated banner boundaries in ' + file);
