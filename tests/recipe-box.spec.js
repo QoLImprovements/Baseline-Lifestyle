@@ -23,18 +23,35 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     const home = '/baseline-recipe-box/recipes';
     const detail = '/baseline-recipe-box/recipes/chloe-os';
     const library = '/baseline-recipe-box/ingredient-library';
+    const recordPages = new Map();
     const records = [...render(library,300).matchAll(/<h3><a href="([^"]+)">([^<]+)<\/a><\/h3>/g)];
-    expect(records).toHaveLength(14);
+    expect(records).toHaveLength(32);
+    const catalogue=render(home,300);
+    const links=[...catalogue.matchAll(/class="recipe-open" href="([^"]+)">([^<]+)</g)];
+    expect(links).toHaveLength(10);
+    expect(render(home+'/unknown',300)).toBe('');
+    for(const [,url,title] of links){
+      const html=render(url,300);
+      expect(html).toContain('<h1>'+title+'</h1>');
+      expect(html).toContain('ingredient-library?filter='+url.split('/').pop());
+      expect(html.includes('data-variant="gluten-free"')).toBe(/Cookies|Chloe/.test(title));
+      expect(html.includes('class="recipe-method-steps"')).toBe(title!=='Chocolate Babka');
+      for(const [,href] of html.matchAll(/href="(\/baseline-recipe-box\/ingredient-library\/[a-z-]+)"/g)){
+        expect(records.some(record=>record[1]===href)).toBe(true);
+        if (!recordPages.has(href)) recordPages.set(href,render(href,300));
+        expect(recordPages.get(href)).toContain(url+'#ingredients');
+      }
+    }
     for (const [,path,name] of records) {
-      const record = render(path,300);
+      const record = recordPages.get(path);
       expect(record).toContain('<h1>'+name+'</h1>');
       expect(record.match(/class="ingredient-detail-section"/g)).toHaveLength(4);
-      expect(record).toContain(detail+'#ingredients');
+      expect(links.some(([,url])=>record.includes(url+'#ingredients'))).toBe(true);
     }
     expect(render(library+'/unknown',300)).toBe('');
-    for (const route of [home,library,library+'?filter=chloe-os',detail,...records.map(record=>record[1])]) {
+    for (const route of [home,library,library+'?filter=chloe-os',...links.map(link=>link[1]),library+'?filter=sugar-cookies',...records.map(record=>record[1])]) {
       expect(render(route,-1)).toBe('');
-      const body = render(route,300);
+      const body = recordPages.get(route) || render(route,300);
       await page.route('**'+route, request => request.fulfill({contentType:'text/html', body}));
     }
     async function checkCard(selector) {
@@ -57,21 +74,22 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await checkCard('main > .card');
       await page.locator('.hero .tabs .tab').last().click();
       await expect(page).toHaveURL(new RegExp(library+'$'));
-      await expect(page.locator('.food-ingredient-record')).toHaveCount(14);
+      await expect(page.locator('.food-ingredient-record')).toHaveCount(32);
       await checkCard('.food-ingredient-record');
       await page.selectOption('#ingredientFilter','chloe-os',{force:true});
       await expect(page.locator('#ingredientRecipeLink a')).toBeVisible();
+      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(14);
       await page.locator('#ingredientSearch').fill('xanthan');
       await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(1);
       await page.locator('#clearIngredientFilter').click();
-      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(14);
+      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(32);
       await page.locator('#xanthan h3 a').click();
       await page.reload();
       await expect(page.locator('main h1')).toHaveText('Xanthan gum');
       await checkCard('.food-ingredient-record');
       await expect(page.locator('.ingredient-detail-section')).toHaveCount(4);
       expect(await page.locator('.bl-scroll').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-      await page.locator('.food-ingredient-record a').click();
+      await page.locator('.food-ingredient-record a').filter({hasText:'Chloe'}).click();
       await expect(page.locator('#ingredients')).toBeVisible();
       await expect(page.locator('.hero .tabs .tab')).toHaveText(['Recipes','Ingredient Library']);
       await page.locator('.recipe-info-view-link').click();
@@ -86,14 +104,14 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await page.locator('.hero .tabs .tab').first().click();
       const search = page.locator('#recipeSearch');
       await search.fill('peas');
-      await expect(page.locator('.recipe-overview-row')).toBeHidden();
+      await expect(page.locator('.recipe-overview-row:visible')).toHaveCount(0);
       await search.fill("Chloe O's");
-      await expect(page.locator('.recipe-overview-row')).toBeVisible();
+      await expect(page.locator('.recipe-overview-row:visible')).toHaveCount(1);
       await search.fill('');
-      await expect(page.locator('.recipe-overview-row')).toBeVisible();
+      await expect(page.locator('.recipe-overview-row:visible')).toHaveCount(10);
       await search.fill('COCOA vanilla');
-      await expect(page.getByRole('img',{name:'Oven'})).toBeVisible();
-      await page.locator('.recipe-open').click();
+      await expect(page.locator('.recipe-overview-row:visible').filter({hasText:'Chloe'}).getByRole('img',{name:'Oven'})).toBeVisible();
+      await page.locator('.recipe-open').filter({hasText:'Chloe'}).click();
       await expect(page.locator('main h1')).toHaveText('Chloe O’s');
       await page.reload();
       await expect(page.locator('.recipe-method-steps')).toBeVisible();
@@ -162,6 +180,17 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await page.locator('li[data-ingredient="flour"] a').click();
       await expect(page.locator('main h1')).toHaveText('Plain flour');
     }
+    await page.goto(home);
+    await page.locator('#recipeSearch').fill('sprinkles');
+    await expect(page.locator('.recipe-open:visible')).toHaveText('Animal Cookies');
+    await page.goto(home+'/sugar-cookies');
+    await expect(page.locator('li[data-ingredient="water"] .amt')).toContainText(/3.*4/);
+    await page.locator('.variant-tab[data-variant="gluten-free"]').click();
+    await expect(page.locator('li[data-ingredient="xanthan"] .amt')).toContainText('½');
+    await page.locator('.recipe-info-view-link').click();
+    await expect(page.locator('#ingredientFilter')).toHaveValue('sugar-cookies');
+    await expect(page.locator('#shortening')).toBeHidden();
+    await expect(page.locator('#water')).toBeVisible();
   } finally {
     fs.rmSync(root,{recursive:true,force:true});
   }

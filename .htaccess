@@ -278,7 +278,7 @@ Options -Indexes
   RewriteRule ^baseline-massage/?$ /baseline-massage/system [R=302,L]
   RewriteRule ^baseline-natural-skincare/?$ /baseline-natural-skincare/system [R=302,L]
   RewriteRule ^baseline-recipe-box(?:/system)?/?$ /baseline-recipe-box/recipes [R=302,L]
-  RewriteRule ^baseline-recipe-box/(recipes|ingredient-library(?:/[a-z0-9-]+)?|recipes/chloe-os)/?$ systems/baseline-recipe-box/baseline-recipe-box.php [L,QSA]
+  RewriteRule ^baseline-recipe-box/(recipes|ingredient-library(?:/[a-z0-9-]+)?|recipes/[a-z0-9-]+)/?$ systems/baseline-recipe-box/baseline-recipe-box.php [L,QSA]
   RewriteRule ^baseline-psychology/?$ /baseline-psychology/system [R=302,L]
   RewriteRule ^baseline-badminton-session/?$ /baseline-badminton-session/system [R=302,L]
   RewriteRule ^baseline-fitness/?$ /baseline-fitness/system [R=302,L]
