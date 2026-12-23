@@ -4,6 +4,18 @@ const os = require('node:os');
 const path = require('node:path');
 const {execFileSync} = require('node:child_process');
 
+// Use the same short unit codes as the shared measurement controls, including
+// before JavaScript runs and after Reset restores the original quantities.
+function checkSpoonLabels(html) {
+  for (const unit of ['tsp','tbsp']) {
+    expect(html).toContain('<option value="'+unit+'">'+unit+'</option>');
+  }
+  expect(html).not.toMatch(/(?:\d|[¼½¾⅛⅓⅔]|one|two)\s+(?:tea|table)spoons?\b/i);
+  for(const [,unit,label] of html.matchAll(/data-base-unit="(tsp|tbsp)"[^>]*>([^<]*)</g)){
+    expect(label.trim().endsWith(' '+unit)).toBe(true);
+  }
+}
+
 test('recipe box checks expiry before rendering and supports responsive navigation', async ({page}) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'recipe-box-'));
   try {
@@ -32,6 +44,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     expect(render(home+'/unknown',300)).toBe('');
     for(const [,url,title] of links){
       const html=render(url,300);
+      checkSpoonLabels(html);
       expect(html).toContain('<h1>'+title+'</h1>');
       expect(html).toContain('ingredient-library?filter='+url.split('/').pop());
       expect(html.includes('data-variant="gluten-free"')).toBe(/Cookies|Chloe|Crumb Cake/.test(title));
@@ -134,6 +147,16 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       const glutenFree = page.locator('.variant-tab[data-variant="gluten-free"]');
       await expect(original).toHaveAttribute('aria-selected','true');
       await expect(page.locator('li[data-ingredient="xanthan"]')).toBeHidden();
+      const checkSpoons = async () => {
+        for (const unit of ['tsp','tbsp']) {
+          const quantities = page.locator('li:visible .amt[data-base-unit="'+unit+'"]');
+          const labels = await quantities.allTextContents();
+          expect(labels.length).toBeGreaterThan(0);
+          for(const label of labels) expect(label.trim().endsWith(' '+unit)).toBe(true);
+          await expect(steps.locator('.method-amt').filter({hasText:new RegExp('\\b'+unit+'\\b')}).first()).toBeVisible();
+        }
+      };
+      await checkSpoons();
       const flour = page.locator('li[data-ingredient="flour"] .amt');
       await expect(flour).toHaveText('1¼ cups');
       await page.locator('.recipe-adjustments-toggle').click();
@@ -141,6 +164,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await batch.fill('2');
       await batch.press('Enter');
       await expect(flour).toHaveText(/2(?:½| ½|\.5) cups/);
+      await checkSpoons();
       const measurement = page.locator('select.measure-select');
       await measurement.selectOption('weight', {force:true});
       await batch.press('Enter');
@@ -151,6 +175,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await expect(flour).toHaveText('600 ml');
       await expect(flourTag).toContainText('600 ml');
       await page.locator('button.reset').click();
+      await checkSpoons();
       await expect(flour).toHaveText('1¼ cups');
       await page.locator('.scale-toggle').click();
       await page.locator('select.scale-ingredient-select').selectOption({label:'plain flour'}, {force:true});
@@ -217,7 +242,8 @@ for(const [section,name,ingredient] of [
   test(section+' searches recipe names and ingredients', async ({page})=>{
     for(const width of [375,1366]){
       await page.setViewportSize({width,height:800});
-      await page.goto('/'+section+'/recipes');
+      const response=await page.goto('/'+section+'/recipes');
+      checkSpoonLabels(await response.text());
       const search=page.locator('#recipeSearch');
       const rows=page.locator('.recipe-overview-row:visible');
       await expect(search).toBeVisible();
