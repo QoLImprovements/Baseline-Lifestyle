@@ -16,7 +16,7 @@ const BL_PROTECTED_ACCESS_SECONDS = 28800; // 8 hours
 function bl_protected_sections(): array {
   return [
     'recipe_box' => [
-      'code_hash' => '$2y$11$b21e7114583146d452f39unRi9uVGl5YtnAYT9hEV.v/cmKMYHO82',
+      'code_hash' => '$2y$11$4bef87ba87e8922936084O9cDnYAXBsj9mpVt/fFh9riFeXKIb8Gi',
       'session_key' => 'recipe_box_access_until',
       'redirect' => '/baseline-recipe-box/system',
     ],
