@@ -92,7 +92,7 @@ $records = [
     'Balances sweetness in dough, batter and pastry.',
     'Table salt consists mainly of sodium chloride.',
     'Fine grains disperse evenly in a small batch.',
-    'Level the teaspoon measure and mix with the flour and cocoa.',
+    'Level the spoon and mix with the flour and cocoa.',
     'Use fine salt for the recorded spoon measure. Coarse flakes pack differently.'
   ],
   'soya-milk' => [
@@ -170,7 +170,7 @@ $records = [
   'ground-cinnamon' => ['cinnamon', 'Ground cinnamon', 'Spice', 'Flavours blondies and babka.', 'Ground aromatic bark.', 'Adds a warm fragrance.', 'Measure separately for filling and topping.', 'Keep sealed away from heat.'],
   'dark-rum' => ['rum', 'Dark rum', 'Spirit', 'Optional flavouring for blondies.', 'Distilled from sugar cane products.', 'Adds caramel notes.', 'Beat in with the vanilla.', 'Use rum or bourbon, or omit both.'],
   'bourbon' => ['bourbon', 'Bourbon', 'Spirit', 'Alternative to dark rum in blondies.', 'A grain whiskey.', 'Adds oak and vanilla notes.', 'Use in place of rum.', 'Optional in blondies.'],
-  'active-dry-yeast' => ['yeast', 'Active dry yeast', 'Raising agent', 'Leavens babka dough.', 'Dried yeast granules.', 'Produces gas as the dough rises.', 'One packet in the book equals 2¼ teaspoons.', 'Check the packet size and date.'],
+  'active-dry-yeast' => ['yeast', 'Active dry yeast', 'Raising agent', 'Leavens babka dough.', 'Dried yeast granules.', 'Produces gas as the dough rises.', 'One packet in the book equals 2¼ tsp.', 'Check the packet size and date.'],
   'canola-oil' => ['oil', 'Canola oil', 'Plant oil', 'Greases the babka tin and adds moisture to crumb cake.', 'Rapeseed oil.', 'A thin coating helps release the loaf.', 'Measure for the cake batter or brush over a tin for greasing.', 'Choose a neutral oil.'],
 ];
 if ($slug !== '' && !isset($records[$slug])) {
@@ -301,7 +301,7 @@ $recipes = [
       ['Combine the dry ingredients', 'Add the sugar, salt and bicarbonate of soda. Pulse until the mixture is evenly coloured.'],
       ['Bring the dough together', 'Add the biscuit portion of margarine, your chosen milk and the vanilla. Pulse just until the dough starts to clump.'],
       ['Knead and chill', 'Tip the dough into a bowl and knead briefly to work in any dry patches. Cover and refrigerate for 1 hour.'],
-      ['Shape the biscuits', 'Heat the oven to 175°C conventional (350°F). Line two large trays with baking parchment. Roll heaped teaspoons of dough into balls, space them 7.5 cm apart and flatten to 6 mm thick.'],
+      ['Shape the biscuits', 'Heat the oven to 175°C conventional (350°F). Line two large trays with baking parchment. Roll the dough into balls using 1 heaped tsp each. Space them 7.5 cm apart and flatten to 6 mm thick.'],
       ['Bake and cool', 'Bake for 12–14 minutes. Leave the biscuits on the trays until completely cool.'],
       ['Start the filling', 'Beat the shortening and the remaining margarine together until fluffy.'],
       ['Whip the filling', 'Mix in the icing sugar and vanilla on low speed. Increase to high and beat for 2 minutes.'],
@@ -391,7 +391,7 @@ $recipes = [
       ['Beat the sugars', 'Use a hand or stand mixer to beat the margarine with both sugars.'],
       ['Add the liquids', 'Beat in water and vanilla until fluffy. Gradually beat in the dry mixture.'],
       ['Fold in the chips', 'Add the chocolate chips and optional chopped pecans once the flour is incorporated.'],
-      ['Scoop', 'Portion the dough in rounded tablespoonfuls, about 2 inches apart.'],
+      ['Scoop', 'Scoop 1 rounded tbsp of dough per cookie, spacing them about 2 inches apart.'],
       ['Bake and cool', 'Bake for 10–12 minutes until the edges turn golden. Let the cookies cool on their trays.'],
     ],
     'note' => 'Cookies in a Jar — Layer the dry ingredients in a jar and attach the recipe as a gift. Keep the margarine, water and vanilla separate for baking. You can also freeze the dough in individual scoops.',
@@ -441,7 +441,7 @@ $recipes = [
     ],
     'steps' => [
       ['Mix the base', 'Whisk the melted margarine and icing sugar together in a medium bowl.'],
-      ['Adjust the consistency', 'Whisk in the water one tablespoon at a time, stopping when the icing is smooth and spreadable.'],
+      ['Adjust the consistency', 'Whisk in the water 1 tbsp at a time, stopping when the icing is smooth and spreadable.'],
       ['Tint if desired', 'Whisk in a few drops of natural food colouring.'],
     ],
     'note' => 'Spread over cooled cookies and add edible decorations before the icing sets.',
@@ -579,9 +579,9 @@ $recipes = [
       ['Prepare the trays', 'Heat the oven to 350°F (about 175°C). Line two or three large trays with parchment or silicone mats.'],
       ['Whisk the dry mix', 'Combine the flour, bicarbonate of soda and salt in a medium bowl.'],
       ['Beat the peanut butter', 'Use a hand or stand mixer to combine peanut butter, margarine and brown sugar.'],
-      ['Mix the dough', 'Beat in vanilla and water until fluffy. Slowly work in the dry mix. If needed, add extra water a tablespoon at a time.'],
+      ['Mix the dough', 'Beat in vanilla and water until fluffy. Slowly work in the dry mix. If needed, add extra water 1 tbsp at a time.'],
       ['Choose any extras', 'For extra texture, fold in chocolate chips or chopped peanuts if you like.'],
-      ['Portion', 'Scoop about 2 tablespoons of dough per cookie, leaving 4 inches between scoops.'],
+      ['Portion', 'Scoop about 2 tbsp of dough per cookie, leaving 4 inches between scoops.'],
       ['Score a grid', 'Roll the back of a fork gently across each scoop. Turn the fork a quarter turn and repeat across the first marks.'],
       ['Bake and cool', 'Bake for 12–14 minutes until the edges brown lightly. Cool on the trays.'],
     ],
@@ -652,7 +652,6 @@ $amountText = static function(float $n): string {
   $parts = [0=>'',125=>'⅛',250=>'¼',333=>'⅓',500=>'½',667=>'⅔',750=>'¾'];
   return ($whole ? (string)$whole : '') . $parts[(int)round(($n-$whole)*1000)];
 };
-$units = ['cup'=>'cup','tsp'=>'teaspoon','tbsp'=>'tablespoon'];
 ?>
 <!doctype html>
 <html lang="en-GB" data-app="recipe-box">
@@ -835,7 +834,7 @@ body[data-app="recipe-box"] {
 <div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard"><div class="variant-switcher" data-recipe-variant-rows="1" role="tablist" aria-label="Recipe variance"><button type="button" class="variant-tab" role="tab" data-variant="original" aria-selected="true" tabindex="0">Original</button><button type="button" class="variant-tab" role="tab" data-variant="gluten-free" aria-selected="false" tabindex="-1">Gluten-free</button></div></div>
 <?php endif; ?>
 <div class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details">
-<p>Standard Variance uses the book’s measures. Conversions are estimates using a 240 ml cup, 15 ml tablespoon and 5 ml teaspoon.</p>
+<p>Standard Variance uses the book’s measures. Conversions are estimates based on 1 cup = 240 ml, 1 tbsp = 15 ml and 1 tsp = 5 ml.</p>
 </div>
 <div data-recipe-view-group="standard">
 <h4 class="recipe-ingredients-heading" id="ingredients">Ingredients <a class="info-link recipe-info-view-link print-hide" data-scroll-to-ingredients="" href="/baseline-recipe-box/ingredient-library?filter=<?= $recipeId ?>" aria-label="View recipe ingredient information">(View)</a></h4>
@@ -861,7 +860,7 @@ body[data-app="recipe-box"] {
     $names = array_merge([$ingredient], $alternatives[$ingredient] ?? []);
 ?>
 <li<?php if ($only): ?> data-recipe-variant-only="<?= $only ?>"<?= $only==='gluten-free'?' hidden':'' ?><?php endif; ?><?= $step ? ' data-method-step="'.$step.'"' : '' ?> data-ingredient="<?= $ingredient ?>">
-<span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><?php if ($measure): ?><span class="amt" data-base-min="<?= $low ?>" data-base-max="<?= $high ?>" data-base-unit="<?= $measure ?>"><?= $amountText($low) . ($low != $high ? '–'.$amountText($high) : '') . ' ' . $units[$measure] . ($high>1?'s':'') ?></span><?php endif; ?></span>
+<span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><?php if ($measure): ?><span class="amt" data-base-min="<?= $low ?>" data-base-max="<?= $high ?>" data-base-unit="<?= $measure ?>"><?= $amountText($low) . ($low != $high ? '–'.$amountText($high) : '') . ' ' . $measure . ($measure === 'cup' && $high > 1 ? 's' : '') ?></span><?php endif; ?></span>
 <span class="recipe-ingredient-name"><?php foreach ($names as $pos=>$k): ?><?= $pos ? ($pos===count($names)-1?' or ':', ') : '' ?><a<?= !$pos ? ' class="ing-link" data-ingredient="'.$k.'"' : '' ?> href="<?= $libraryPath ?>/<?= $recordIds[$k] ?>"><?= $escape($labels[$k] ?? strtolower($records[$recordIds[$k]][1])) ?></a><?php endforeach; ?><?= $escape($row[4] ?? '') ?></span></span>
 </li>
 <?php endforeach; endforeach; ?>
