@@ -143,13 +143,18 @@ $records = [
   'xanthan-gum' => [
     'xanthan', 'Xanthan gum',
     'Binder',
-    'Used only in the gluten-free version of the biscuit dough.',
+    'Binds gluten-free cookie dough and crumb cake batter.',
     'A carbohydrate produced by fermentation that thickens liquids.',
     'A small amount helps the gluten-free dough hold together.',
     'Mix evenly with the gluten-free flour blend before adding the liquids. Omit for plain wheat flour.',
     'Use a level measuring spoon and keep the powder dry.'
   ],
-  'water' => ['water', 'Water', 'Liquid', 'Hydrates cookie dough.', 'Adds moisture without fat.', 'Helps dry crumbs come together.', 'Add gradually when a range is given.', 'Use fresh drinking water.'],
+  'lemon-juice' => ['juice', 'Lemon juice', 'Fruit juice', 'Gives the lemon filling its tang.', 'Contains water and citric acid.', 'Balances the sweetness of the filling.', 'Strain out pips before measuring.', 'Zest fresh lemons before squeezing them.'],
+  'lemon-zest' => ['zest', 'Lemon zest', 'Fruit peel', 'Flavours the cooked filling.', 'The yellow peel contains aromatic oils.', 'Gives a fresh citrus aroma.', 'Grate the yellow part only and stir in off the heat.', 'Wash and dry the lemons before zesting.'],
+  'natural-food-colouring' => ['colour', 'Natural food colouring', 'Decoration', 'Optional colour for icing and lemon bars.', 'Pigments and carriers vary by product.', 'A few drops can tint a whole batch.', 'Add gradually. Use yellow for lemon bars.', 'Choose a suitable vegan colouring.'],
+  'white-vinegar' => ['vinegar', 'White vinegar', 'Vinegar', 'Adds acidity to crumb cake batter.', 'A dilute solution of acetic acid.', 'Reacts with bicarbonate of soda.', 'Whisk into the wet ingredients.', 'Use food-grade white vinegar or apple cider vinegar.'],
+  'apple-cider-vinegar' => ['cider', 'Apple cider vinegar', 'Vinegar', 'An alternative to white vinegar in crumb cake.', 'Made from fermented apple juice.', 'Provides acidity for the raising agents.', 'Measure once in place of white vinegar.', 'Keep tightly closed.'],
+  'water' => ['water', 'Water', 'Liquid', 'Hydrates cookie dough and thins icing.', 'Adds moisture without fat.', 'Helps dry crumbs come together.', 'Add gradually when a range is given.', 'Use fresh drinking water.'],
   'cookie-icing' => ['cookie-icing', 'Cookie icing', 'Decoration', 'Coats cooled cookies.', 'A sugar-based finish.', 'Sets over the surface.', 'Spread on a rack and let excess drip off.', 'See page 238 for the book’s recipe.'],
   'sprinkles' => ['sprinkles', 'Sprinkles', 'Decoration', 'Finish iced animal cookies.', 'Small decorative pieces.', 'Add colour and crunch.', 'Apply before the icing sets.', 'Choose a suitable vegan variety.'],
   'brown-sugar' => ['brown', 'Brown sugar', 'Sugar', 'Sweetens cookies, bars and babka.', 'Sugar with molasses.', 'Adds moisture and caramel flavour.', 'Break up lumps before mixing.', 'Seal tightly to prevent drying.'],
@@ -158,7 +163,7 @@ $records = [
   'peanuts' => ['peanuts', 'Peanuts', 'Legume', 'Add crunch to cookies and fudge.', 'Peanut kernels contain oil and protein.', 'Roasting deepens the flavour.', 'Chop roasted peanuts for the fudge.', 'Store airtight.'],
   'walnuts' => ['walnuts', 'Walnuts', 'Nut', 'Add texture to bars and brownies.', 'Oil-rich kernels.', 'Their slight bitterness balances sweet fillings.', 'Chop before measuring.', 'Keep cool and sealed.'],
   'pecans' => ['pecans', 'Pecans', 'Nut', 'Optional addition to chocolate chip cookies.', 'Oil-rich kernels.', 'Give a buttery crunch.', 'Chop before measuring.', 'Keep cool and sealed.'],
-  'cornflour' => ['cornflour', 'Cornflour', 'Starch', 'Softens chocolate chip cookies.', 'Maize starch, called cornstarch in the book.', 'Lightens the crumb.', 'Whisk through the flour.', 'Choose fine white starch.'],
+  'cornflour' => ['cornflour', 'Cornflour', 'Starch', 'Softens cookies and thickens lemon filling.', 'Maize starch, called cornstarch in the book.', 'Lightens the crumb.', 'Whisk through the flour.', 'Choose fine white starch.'],
   'arrowroot' => ['arrowroot', 'Arrowroot', 'Starch', 'Alternative to cornflour.', 'Fine root starch.', 'Disperses through the flour.', 'Use the stated amount instead of cornflour.', 'Store dry and sealed.'],
   'canned-coconut-milk' => ['coconut', 'Canned coconut milk', 'Plant milk', 'Forms the fudge bar filling.', 'Coconut extract and water.', 'Can separate into cream and liquid.', 'Mix thoroughly before measuring.', 'Use canned coconut milk.'],
   'baking-powder' => ['powder', 'Baking powder', 'Raising agent', 'Raises blondies and brownies.', 'Contains a base and an acid.', 'Produces bubbles in batter.', 'Whisk evenly through the flour.', 'Keep dry and check freshness.'],
@@ -166,7 +171,7 @@ $records = [
   'dark-rum' => ['rum', 'Dark rum', 'Spirit', 'Optional flavouring for blondies.', 'Distilled from sugar cane products.', 'Adds caramel notes.', 'Beat in with the vanilla.', 'Use rum or bourbon, or omit both.'],
   'bourbon' => ['bourbon', 'Bourbon', 'Spirit', 'Alternative to dark rum in blondies.', 'A grain whiskey.', 'Adds oak and vanilla notes.', 'Use in place of rum.', 'Optional in blondies.'],
   'active-dry-yeast' => ['yeast', 'Active dry yeast', 'Raising agent', 'Leavens babka dough.', 'Dried yeast granules.', 'Produces gas as the dough rises.', 'One packet in the book equals 2¼ teaspoons.', 'Check the packet size and date.'],
-  'canola-oil' => ['oil', 'Canola oil', 'Plant oil', 'Greases the babka tin.', 'Rapeseed oil.', 'A thin coating helps release the loaf.', 'Use just enough to coat the tin.', 'Choose a neutral oil.'],
+  'canola-oil' => ['oil', 'Canola oil', 'Plant oil', 'Greases the babka tin and adds moisture to crumb cake.', 'Rapeseed oil.', 'A thin coating helps release the loaf.', 'Measure for the cake batter or brush over a tin for greasing.', 'Choose a neutral oil.'],
 ];
 if ($slug !== '' && !isset($records[$slug])) {
   http_response_code(404);
@@ -181,7 +186,7 @@ $recipes = [
   'animal-cookies' => [
     'title' => 'Animal Cookies', 'pages' => '75',
     'yield' => 'About 60 one-inch cookies. Bake for 8–10 minutes.',
-    'xanthan' => 0.25,
+    'xanthan' => 0.25, 'doughStorage' => true,
     'groups' => [
       'Cookies' => [
         ['flour', 2, 1.25, 'cup'],
@@ -272,7 +277,7 @@ $recipes = [
   'chloe-os' => [
     'title' => 'Chloe O’s', 'pages' => '65–67',
     'yield' => 'About 18 chocolate sandwich biscuits with vanilla filling. Chill for 1 hour and bake for 12–14 minutes.',
-    'xanthan' => 0.25,
+    'xanthan' => 0.25, 'doughStorage' => true,
     'groups' => [
       'Biscuits' => [
         ['flour', 1, 1.25, 'cup'],
@@ -305,48 +310,65 @@ $recipes = [
     'note' => '',
   ],
   'chocolate-babka' => [
-    'title' => 'Chocolate Babka', 'pages' => '21',
-    'yield' => 'Serves 6–8. Ingredients and make-ahead note only.',
+    'title' => 'Chocolate Babka', 'pages' => '21–23',
+    'yield' => 'Serves 6–8. Allow two rises of about 1½ hours each. Bake for 40–45 minutes.',
     'xanthan' => 0,
     'groups' => [
       'Filling' => [
-        ['brown', 0, 0.6666666666666666, 'cup'],
-        ['flour', 0, 0.25, 'cup'],
-        ['cocoa', 0, 2, 'tbsp'],
-        ['cinnamon', 0, 2, 'tsp'],
-        ['margarine', 0, 4, 'tbsp', ', at room temperature'],
-        ['salt', 0, 0.125, 'tsp'],
+        ['brown', 1, 0.6666666666666666, 'cup'],
+        ['flour', 1, 0.25, 'cup'],
+        ['cocoa', 1, 2, 'tbsp'],
+        ['cinnamon', 2, 2, 'tsp'],
+        ['margarine', 2, 4, 'tbsp', ', at room temperature'],
+        ['salt', 2, 0.125, 'tsp'],
       ],
       'Streusel topping (optional)' => [
-        ['sugar', 0, 0.25, 'cup'],
-        ['flour', 0, 3, 'tbsp'],
-        ['cinnamon', 0, 0.5, 'tsp'],
-        ['salt', 0, 0.25, 'tsp'],
-        ['margarine', 0, 2, 'tbsp', ', at room temperature'],
+        ['sugar', 3, 0.25, 'cup'],
+        ['flour', 3, 3, 'tbsp'],
+        ['cinnamon', 4, 0.5, 'tsp'],
+        ['salt', 4, 0.25, 'tsp'],
+        ['margarine', 5, 2, 'tbsp', ', at room temperature'],
       ],
       'Dough' => [
-        ['flour', 0, 2, 'cup', ', plus extra for rolling'],
-        ['sugar', 0, 0.25, 'cup'],
-        ['yeast', 0, 2.25, 'tsp', ' (1 packet per batch)'],
-        ['salt', 0, 0.5, 'tsp'],
-        ['milk', 0, 0.75, 'cup', ', plus extra for brushing'],
-        ['margarine', 0, 0.5, 'cup'],
-        ['vanilla', 0, 2, 'tsp'],
-        ['oil', 0, 0, '', ', for greasing'],
+        ['flour', 6, 2, 'cup', ', plus extra for rolling'],
+        ['sugar', 6, 0.25, 'cup'],
+        ['yeast', 7, 2.25, 'tsp', ' (1 packet per batch)'],
+        ['salt', 7, 0.5, 'tsp'],
+        ['milk', 8, 0.75, 'cup', ', plus extra for brushing'],
+        ['margarine', 8, 0.5, 'cup'],
+        ['vanilla', 9, 2, 'tsp'],
+        ['oil', 11, 0, '', ', for greasing'],
       ],
       'To serve' => [
-        ['icing', 0, 0, ''],
+        ['icing', 18, 0, ''],
       ],
     ],
     'steps' => [
-
+      ['Start the filling', 'Combine brown sugar, flour and cocoa in a medium bowl.'],
+      ['Finish the filling', 'Mix in cinnamon, softened margarine and salt. Set aside.'],
+      ['Start the optional streusel', 'In a separate bowl, combine the topping sugar and flour.'],
+      ['Season the streusel', 'Mix in cinnamon and salt.'],
+      ['Form the crumbs', 'Toss in the softened margarine with two forks until the crumbs are the size of small peas.'],
+      ['Start the dough', 'Put the dough flour and sugar in a stand mixer fitted with a whisk or paddle.'],
+      ['Add the yeast', 'Mix the yeast and salt through the flour.'],
+      ['Warm the milk', 'Heat the plant milk with the margarine in a medium saucepan to 110°F (about 43°C).'],
+      ['Mix the dough', 'Take the pan off the heat and stir in vanilla. With the mixer on low, gradually add the warm mixture to the dry ingredients.'],
+      ['Beat and knead', 'Beat on medium for 10–12 minutes. The dough will be damp and sticky. Knead by hand on a lightly floured surface for 1–2 minutes, adding just enough flour to prevent sticking.'],
+      ['First rise', 'Oil a large bowl and turn the dough in it to coat all sides. Cover with a dry tea towel and leave somewhere warm until doubled, about 1½ hours.'],
+      ['Prepare the tin', 'Lightly grease an 8½ × 4-inch loaf tin. Line with parchment overhanging both long sides.'],
+      ['Roll and fill', 'On a lightly floured surface, roll out a 20 × 12-inch rectangle. Crumble the filling over it, leaving a ½-inch margin. Starting at the short edge nearest you, roll up evenly.'],
+      ['Add the first topping', 'Brush with extra plant milk. If using streusel, sprinkle half on top and press gently to help it stick.'],
+      ['Twist the loaf', 'Fold the roll in half, twist it once or twice and place it in the tin. Brush with more milk and add any remaining streusel.'],
+      ['Second rise', 'Cover with a dry tea towel. Leave somewhere warm for about 1½ hours, until doubled.'],
+      ['Bake', 'Remove the cover. Heat the oven to 325°F (about 165°C) and bake uncovered for 40–45 minutes until golden.'],
+      ['Serve', 'Cool completely. Lift out using the parchment, dust with icing sugar and slice. Toast leftover slices the next day.'],
     ],
-    'note' => 'To prepare ahead, let the assembled babka rise in its tin. Cover with cling film and refrigerate overnight. Remove the film before baking the following day.',
+    'note' => 'In a cold kitchen, the book suggests warming the oven to 200°F (about 95°C), then switching it off. Let it cool to gently warm before placing the covered bowl inside to rise. To prepare ahead, let the assembled babka rise in its tin. Cover with cling film and refrigerate overnight. Remove the film before baking the following day.',
   ],
   'chocolate-chip-cookies' => [
     'title' => 'Chocolate Chip Cookies', 'pages' => '63–64',
     'yield' => 'About 60 cookies, 2½ inches across. Bake for 10–12 minutes.',
-    'xanthan' => 0.5,
+    'xanthan' => 0.5, 'doughStorage' => true,
     'groups' => [
       'Cookies' => [
         ['flour', 2, 2.25, 'cup'],
@@ -405,6 +427,25 @@ $recipes = [
     ],
     'note' => 'Allow time for the fudge to set before slicing.',
   ],
+  'cookie-icing' => [
+    'title' => 'Cookie Icing', 'pages' => '238',
+    'yield' => 'About 1 cup.',
+    'xanthan' => 0,
+    'groups' => [
+      'Icing' => [
+        ['margarine', 1, 1/3, 'cup', ', melted'],
+        ['icing', 1, 3, 'cup'],
+        ['water', 2, 4, 'tbsp', '', 5],
+        ['colour', 3, 0, '', ', optional'],
+      ],
+    ],
+    'steps' => [
+      ['Mix the base', 'Whisk the melted margarine and icing sugar together in a medium bowl.'],
+      ['Adjust the consistency', 'Whisk in the water one tablespoon at a time, stopping when the icing is smooth and spreadable.'],
+      ['Tint if desired', 'Whisk in a few drops of natural food colouring.'],
+    ],
+    'note' => 'Spread over cooled cookies and add edible decorations before the icing sets.',
+  ],
   'double-crust-fudge-bars' => [
     'title' => 'Double-Crust Fudge Bars', 'pages' => '61',
     'yield' => '16 two-inch bars. Bake for 35 minutes, then chill for 8 hours or overnight.',
@@ -435,10 +476,89 @@ $recipes = [
     ],
     'note' => 'Mix the contents of the coconut milk tin thoroughly before measuring.',
   ],
+  'lemon-bars' => [
+    'title' => 'Lemon Bars', 'pages' => '49–50',
+    'yield' => '16 two-inch bars. Bake the crust for 18 minutes and the filled bars for 15 minutes. Chill for 8 hours or overnight.',
+    'xanthan' => 0,
+    'groups' => [
+      'Shortbread crust' => [
+        ['margarine', 3, 0.5, 'cup'],
+        ['flour', 2, 1.5, 'cup'],
+        ['sugar', 2, 1/3, 'cup'],
+        ['salt', 2, 0.25, 'tsp'],
+      ],
+      'Filling' => [
+        ['milk', 5, 1, 'cup', ', divided equally'],
+        ['cornflour', 5, 6, 'tbsp'],
+        ['flour', 5, 0.25, 'cup'],
+        ['sugar', 6, 2, 'cup'],
+        ['juice', 6, 2/3, 'cup'],
+        ['zest', 8, 2, 'tbsp', ' (about 2 lemons per batch)'],
+        ['colour', 8, 0, '', ', yellow, optional'],
+      ],
+      'To serve' => [['icing', 11, 0, '']],
+    ],
+    'steps' => [
+      ['Prepare the tin', 'Heat the oven to 350°F (about 175°C). Lightly grease an 8-inch square tin. Line it with parchment, leaving an overhang, and lightly grease the paper.'],
+      ['Start the shortbread', 'Put the crust flour, sugar and salt in a food processor.'],
+      ['Make the base', 'Add the margarine and pulse until crumbly. Press the mixture into the tin.'],
+      ['Bake the crust', 'Bake for 18 minutes, then take the tin out and let the crust cool.'],
+      ['Mix the thickener', 'In a small bowl, whisk half the plant milk with the cornflour or arrowroot and the filling flour until smooth. Set aside.'],
+      ['Heat the lemon mixture', 'Bring the remaining milk, filling sugar and lemon juice to the boil in a medium saucepan.'],
+      ['Thicken', 'Turn the heat down to medium. Gradually whisk in the starch mixture. Keep whisking for about 5 minutes until as thick as pudding.'],
+      ['Add the zest', 'Take the pan off the heat. Stir in the zest and optional yellow colouring.'],
+      ['Bake the bars', 'Pour the filling over the cooled shortbread and bake for 15 minutes.'],
+      ['Cool and chill', 'Let the bars cool, then refrigerate for 8 hours or overnight.'],
+      ['Cut and dust', 'Once set, use the paper to lift the slab out. Cut into 2-inch squares with a sharp knife and sift icing sugar over them.'],
+    ],
+    'note' => 'For one batch, use ½ cup of milk in the starch mixture and the other ½ cup in the saucepan.',
+  ],
+  'new-york-style-crumb-cake' => [
+    'title' => 'New York–Style Crumb Cake', 'pages' => '15–16',
+    'yield' => 'One 8-inch square cake. Bake for about 40 minutes.',
+    'xanthan' => 0.5, 'gumGroup' => 'Cake',
+    'groups' => [
+      'Crumb topping' => [
+        ['flour', 1, 1.25, 'cup'],
+        ['sugar', 1, 1/3, 'cup'],
+        ['brown', 1, 1/3, 'cup'],
+        ['cinnamon', 2, 2, 'tsp'],
+        ['salt', 2, 0.25, 'tsp'],
+        ['margarine', 3, 0.5, 'cup', ', melted'],
+      ],
+      'Cake' => [
+        ['flour', 5, 1.25, 'cup'],
+        ['sugar', 5, 0.5, 'cup'],
+        ['soda', 6, 1, 'tsp'],
+        ['powder', 6, 0.5, 'tsp'],
+        ['salt', 6, 0.25, 'tsp'],
+        ['milk', 7, 0.5, 'cup'],
+        ['oil', 7, 0.5, 'cup'],
+        ['vinegar', 8, 1, 'tsp'],
+        ['vanilla', 8, 1, 'tsp'],
+      ],
+      'To serve' => [['icing', 12, 0, '']],
+    ],
+    'steps' => [
+      ['Start the topping', 'In a medium bowl, mix the topping flour with both sugars.'],
+      ['Season the crumbs', 'Stir in the cinnamon and salt.'],
+      ['Toss with two forks', 'Add melted margarine and toss lightly to form crumbs the size of small peas.'],
+      ['Prepare the tin', 'Heat the oven to 325°F (about 165°C). Lightly grease an 8-inch square tin.'],
+      ['Start the cake', 'Whisk the cake flour and sugar together in a large bowl.'],
+      ['Add the raising agents', 'Whisk in bicarbonate of soda, baking powder and salt.'],
+      ['Combine the liquids', 'Whisk the plant milk and oil in a separate bowl.'],
+      ['Flavour the mixture', 'Whisk in the vinegar and vanilla.'],
+      ['Make the batter', 'Pour the wet mixture into the dry ingredients. Whisk only until combined.'],
+      ['Top the cake', 'Pour the batter into the tin and scatter the crumbs evenly over it.'],
+      ['Bake', 'Allow about 40 minutes. A cocktail stick inserted in the centre should come out dry with just a few crumbs attached.'],
+      ['Finish', 'Cool the cake before dusting with icing sugar.'],
+    ],
+    'note' => 'To make ahead, assemble the batter and topping in the tin. Cover with cling film and refrigerate overnight. Remove the film and bake the next morning.',
+  ],
   'peanut-butter-cookies' => [
     'title' => 'Peanut Butter Cookies', 'pages' => '73',
     'yield' => 'About 22 three-inch cookies. Bake for 12–14 minutes.',
-    'xanthan' => 0.25,
+    'xanthan' => 0.25, 'doughStorage' => true,
     'groups' => [
       'Cookies' => [
         ['flour', 2, 1.25, 'cup'],
@@ -470,7 +590,7 @@ $recipes = [
   'sugar-cookies' => [
     'title' => 'Sugar Cookies', 'pages' => '89',
     'yield' => 'About 24 three-inch cookies. Bake for 10–12 minutes.',
-    'xanthan' => 0.5,
+    'xanthan' => 0.5, 'doughStorage' => true,
     'groups' => [
       'Cookies' => [
         ['flour', 2, 2.5, 'cup'],
@@ -505,9 +625,9 @@ if ($detail && !isset($recipes[$recipeId])) {
   exit;
 }
 $recipe = $recipes[$recipeId] ?? null;
-$aliases += ['cornflour'=>'cornstarch', 'chips'=>'dairy-free semisweet chocolate chips',
+$aliases += ['colour'=>'food coloring', 'cider'=>'apple-cider vinegar', 'cornflour'=>'cornstarch', 'chips'=>'dairy-free semisweet chocolate chips',
              'cocoa'=>'unsweetened cocoa powder', 'oil'=>'rapeseed oil', 'peanuts'=>'roasted peanuts'];
-$alternatives = ['milk'=>['almond','rice'], 'cornflour'=>['arrowroot'], 'rum'=>['bourbon']];
+$alternatives = ['vinegar'=>['cider'], 'milk'=>['almond','rice'], 'cornflour'=>['arrowroot'], 'rum'=>['bourbon']];
 $labels = ['chips'=>'dairy-free semisweet chocolate chips', 'vanilla'=>'pure vanilla extract',
            'shortening'=>'non-hydrogenated vegetable shortening', 'cocoa'=>'unsweetened cocoa powder',
            'pecans'=>'chopped pecans', 'walnuts'=>'chopped walnuts'];
@@ -668,6 +788,7 @@ body[data-app="recipe-box"] {
 <section class="ingredient-detail-section"><h2><?= $escape($heading) ?></h2><ul><li><?= $escape($record[$i+4]) ?></li></ul></section>
 <?php endforeach; ?>
 </div>
+<?php if ($key === 'cookie-icing'): ?><p><a href="<?= $recipePath ?>/cookie-icing">Make Cookie Icing</a></p><?php endif; ?>
 <p>Used in <?php foreach ($usedBy[$key] as $rid=>$title): ?><?= $rid === array_key_first($usedBy[$key]) ? '' : ', ' ?><a href="<?= $recipePath ?>/<?= $rid ?>#ingredients"><?= $escape($title) ?></a><?php endforeach; ?></p>
 </article>
 <?php endforeach; ?>
@@ -682,10 +803,12 @@ body[data-app="recipe-box"] {
 </div>
 <div class="recipe-landing recipe-overview-columns" id="recipes-landing">
 <ul class="recipe-overview-list" role="list">
-<?php foreach ($recipes as $rid=>$item): $hob = $rid==='chocolate-peanut-butter-fudge'; ?>
+<?php foreach ($recipes as $rid=>$item):
+  $method = ['chocolate-peanut-butter-fudge'=>'Hob','cookie-icing'=>'Whisk'][$rid] ?? 'Oven';
+?>
 <li class="recipe-overview-row" data-ingredients="<?= $escape(implode(' ', $search[$rid])) ?>">
 <a class="recipe-open" href="<?= $recipePath ?>/<?= $rid ?>"><?= $escape($item['title']) ?></a>
-<span class="recipe-overview-methods" aria-label="Method options"><span class="recipe-overview-icon recipe-overview-tooltip" tabindex="0" role="img" aria-label="<?= $hob ? 'Hob' : 'Oven' ?>" data-tooltip="<?= $hob ? 'Hob' : 'Oven' ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><?= $hob ? '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/><circle cx="16" cy="16" r="2.5"/>' : '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M7 5.5h.1m4 0h.1m4 0h.1"/><rect x="6" y="11" width="12" height="7" rx="1"/><path d="M8 13h8"/>' ?></svg></span></span>
+<span class="recipe-overview-methods" aria-label="Method options"><span class="recipe-overview-icon recipe-overview-tooltip" tabindex="0" role="img" aria-label="<?= $method ?>" data-tooltip="<?= $method ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><?= $method === 'Whisk' ? '<path d="M4 20l8-8m-2-2 4-5c2-3 6 1 3 3l-5 4m0 0 4-7m-4 7 7-4M4 20l2 2M3 4h6M6 1v6"/>' : ($method === 'Hob' ? '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/><circle cx="16" cy="16" r="2.5"/>' : '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M7 5.5h.1m4 0h.1m4 0h.1"/><rect x="6" y="11" width="12" height="7" rx="1"/><path d="M8 13h8"/>') ?></svg></span></span>
 </li>
 <?php endforeach; ?>
 </ul>
@@ -718,7 +841,7 @@ body[data-app="recipe-box"] {
 <h4 class="recipe-ingredients-heading" id="ingredients">Ingredients <a class="info-link recipe-info-view-link print-hide" data-scroll-to-ingredients="" href="/baseline-recipe-box/ingredient-library?filter=<?= $recipeId ?>" aria-label="View recipe ingredient information">(View)</a></h4>
 <p><strong>Per batch</strong> <?= $escape($recipe['yield']) ?></p>
 <?php if ($recipe['xanthan']): ?>
-<p data-recipe-variant-only="gluten-free" hidden>Use gluten-free plain flour blend and mix in the xanthan gum with the flour. The blend stays in cups because its weight varies by brand.</p>
+<p data-recipe-variant-only="gluten-free" hidden><?= isset($recipe['gumGroup']) ? 'Use gluten-free flour for both the topping and batter. Add xanthan gum only to the cake batter.' : 'Use gluten-free plain flour blend and mix in the xanthan gum with the flour.' ?> The blend stays in cups because its weight varies by brand.</p>
 <?php endif; ?>
 <?php foreach ($recipe['groups'] as $section=>$rows): ?>
 <p class="ing-subhead"><strong><?= $escape($section) ?></strong></p>
@@ -728,8 +851,10 @@ body[data-app="recipe-box"] {
   $max = $row[5] ?? $min;
   $variants = [''=>[$key,$min,$max,$unit]];
   if ($key === 'flour' && $recipe['xanthan']) {
-    $variants = ['original'=>[$key,$min,$max,$unit], 'blend'=>['blend',$min,$max,$unit],
-                 'gum'=>['xanthan',$recipe['xanthan'],$recipe['xanthan'],'tsp']];
+    $variants = ['original'=>[$key,$min,$max,$unit], 'blend'=>['blend',$min,$max,$unit]];
+    if (!isset($recipe['gumGroup']) || $recipe['gumGroup'] === $section) {
+      $variants['gum'] = ['xanthan',$recipe['xanthan'],$recipe['xanthan'],'tsp'];
+    }
   }
   foreach ($variants as $variant=>[$ingredient,$low,$high,$measure]):
     $only = $variant === '' ? '' : ($variant === 'original' ? 'original' : 'gluten-free');
@@ -743,21 +868,19 @@ body[data-app="recipe-box"] {
 </ul>
 <?php endforeach; ?>
 <h4 id="method">Method</h4>
-<?php if ($recipe['steps']): ?>
 <ol class="recipe-method-steps" role="list">
 <?php foreach ($recipe['steps'] as [$action,$instruction]): ?>
 <li><strong class="recipe-method-action"><?= $escape($action) ?>.</strong> <?= $escape($instruction) ?></li>
 <?php endforeach; ?>
 </ol>
-<?php else: ?>
-<p>Mixing, proving and baking instructions are still to come.</p>
-<?php endif; ?>
+
 </div>
 <div class="recipe-view-hidden" data-recipe-view-group="guidance">
 <h4 id="guidance">Guidance</h4>
-<?php if ($recipe['xanthan']): ?>
+<?php if (isset($recipe['doughStorage'])): ?>
 <p><strong>Make ahead.</strong> The book gives up to one week in the fridge or one month in the freezer for the dough.</p>
 <?php endif; ?>
+<?php if (isset($usedBy['cookie-icing'][$recipeId])): ?><p><a href="<?= $recipePath ?>/cookie-icing">Cookie Icing recipe</a></p><?php endif; ?>
 <?php if ($recipe['note']): ?><p><?= $escape($recipe['note']) ?></p><?php endif; ?>
 <small>Adapted from <cite>Chloe’s Vegan Desserts</cite>, “<?= $escape($recipe['title']) ?>”, <?= strpos($recipe['pages'],'–')===false?'p.':'pp.' ?> <?= $recipe['pages'] ?>.</small>
 </div>
@@ -766,6 +889,10 @@ body[data-app="recipe-box"] {
 // Use the shared recipe engine with this book’s kitchen measures and estimated densities.
 window.BASELINE_MEASURE_CONSTANTS = {ml_per_cup:240, ml_per_tbsp:15, ml_per_tsp:5, ml_per_drop:0.05};
 window.BASELINE_INGREDIENT_PROFILES = {'recipe-box': {
+  "juice": {"g_per_ml":1.02},
+  "zest": {"g_per_ml":0.4},
+  "oil": {"g_per_ml":0.92},
+  "vinegar": {"g_per_ml":1},
   "brown": {"g_per_cup":213, "g_per_ml":0.8875},
   "chips": {"g_per_cup":170, "g_per_ml":0.7083333333333334},
   "peanut": {"g_per_cup":270, "g_per_ml":1.125},
