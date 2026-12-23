@@ -566,7 +566,6 @@ test('Recreation tab rows leave room for selected outlines instead of clipping t
 test('mobile Recreation roots keep controls in flow and avoid duplicate Make The Number inputs',()=>{
   assert.match(core,/if\(gameId === 'make24' && isMobileGameViewport\(\)\)\{[\s\S]*?duplicateKeypad[\s\S]*?\.remove\(\);[\s\S]*?return;/);
   assert.match(recreationCss,/\.is-mobile-game-root\{[\s\S]*?box-sizing:border-box!important[\s\S]*?height:100dvh!important[\s\S]*?overflow-y:auto!important[\s\S]*?overflow-x:hidden!important/);
-  assert.match(recreationCss,/\.is-mobile-game-root \.game-window-actions\{[\s\S]*?position:static!important[\s\S]*?background:transparent!important/);
   assert.match(recreationCss,/\.trackcoin-scene\{[\s\S]*?grid-template-rows:none!important[\s\S]*?grid-auto-rows:max-content!important/);
   assert.match(nonRealmCss,/#trackcoinPanel \.trackcoin-scene\{[\s\S]*?grid-template-rows:none!important[\s\S]*?align-content:start!important/);
 });

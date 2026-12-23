@@ -6,7 +6,9 @@ import fs from 'node:fs';
 const files=[
   'sitewide/css/baseline-header-canonical.css',
   'sitewide/css/baseline-sitewide.css',
-  'sitewide/css/baseline-ui-fixes.css'
+  'sitewide/css/baseline-ui-fixes.css',
+  'systems/baseline-recreation/css/baseline-recreation.css',
+  'systems/baseline-recreation/css/non-realm-game-refinement.css'
 ];
 
 function fullyShadowedBlocks(source){
@@ -45,7 +47,7 @@ function fullyShadowedBlocks(source){
   return shadowed;
 }
 
-test('shared header, sitewide and UI CSS have no fully shadowed same-scope rule blocks',()=>{
+test('shared header, sitewide, UI and core Recreation CSS have no fully shadowed same-scope rule blocks',()=>{
   for(const file of files){
     const source=fs.readFileSync(file,'utf8');
     assert.deepEqual(fullyShadowedBlocks(source),[],file);
@@ -119,7 +121,7 @@ test('sitewide tabs share one size and stationary, themed border feedback',()=>{
 
 test('shared player geometry and Recreation colours have distinct owners',()=>{
   const sitewide=fs.readFileSync(files[1],'utf8');
-  const fixes=fs.readFileSync('sitewide/css/baseline-ui-fixes.css','utf8');
+  const fixes=fs.readFileSync(files[2],'utf8');
   const hub=fs.readFileSync('systems/baseline-recreation/baseline-recreation.html','utf8');
   const shared=ruleBlocks(sitewide);
   const player='html body[data-app] #bl-beats-flyout.bl-flyout';

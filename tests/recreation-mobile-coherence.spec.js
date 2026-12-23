@@ -96,6 +96,11 @@ test('mobile Pairs displays complete rows rather than an isolated last card', as
   await page.getByRole('button',{name:'Games',exact:true}).first().click();
   await page.locator('[data-select-game="pairs"]:visible').first().click();
   await page.locator('#newPairsBoardBtn').click();
+  const controls=page.locator('#pairsGameCard .game-window-actions');
+  await expect(controls).toBeVisible();
+  await expect(controls).toHaveCSS('position',/^(static|relative)$/);
+  await expect(controls).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await expect(controls).toHaveCSS('background-image','none');
   const layout=await page.locator('#pairsBoard').evaluate(board=>{
     const count=board.querySelectorAll('.memory-card').length;
     const columns=getComputedStyle(board).gridTemplateColumns.split(' ').filter(Boolean).length;
