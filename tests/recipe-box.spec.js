@@ -51,6 +51,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     expect(links.some(([,url])=>url===gf)).toBe(false);
     expect(render(home+'/single-piecrust',300)).toContain('Gluten-free option');
     expect(render(gf,300)).toContain('href="'+home+'/single-piecrust"');
+    const detailLinks = [...links,[null,gf,'Gluten-Free Piecrust']];
     const versions = [gf];
     for(const [,url] of links){
       const original=render(url,300);
@@ -84,7 +85,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       expect(render(home+'/'+parent,300)).toContain('href="'+home+'/'+component+'"');
     }
     expect(render(home+'/unknown',300)).toBe('');
-    for(const [,url,title] of [...links,[null,gf,'Gluten-Free Piecrust']]){
+    for(const [,url,title] of detailLinks){
       const html=render(url,300);
       checkSpoonLabels(html);
       expect(html).toContain('<h1>'+title+'</h1>');
@@ -111,7 +112,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       // matching library record independently and check both parent links.
       if (!recordPages.has(path)) {
         const component = home+'/'+path.split('/').pop();
-        expect(links.some(([,url])=>url===component)).toBe(true);
+        expect(detailLinks.some(([,url])=>url===component),component).toBe(true);
         const detailPage = render(path,300);
         expect(detailPage).toContain('href="'+component+'"');
         recordPages.set(path,detailPage);
@@ -119,7 +120,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       const record = recordPages.get(path);
       expect(record).toContain('<h1>'+name+'</h1>');
       expect(record.match(/class="ingredient-detail-section"/g)).toHaveLength(4);
-      expect(links.some(([,url])=>record.includes(url+'#ingredients'))).toBe(true);
+      expect(detailLinks.some(([,url])=>record.includes(url+'#ingredients'))).toBe(true);
     }
     expect(render(library+'/unknown',300)).toBe('');
     for (const route of [home,library,library+'?filter=chloe-os',...versions,...links.map(link=>link[1]),library+'?filter=sugar-cookies',...records.map(record=>record[1])]) {
@@ -133,6 +134,20 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await expect(card).toHaveCSS('background-image','none');
       await expect(card).toHaveCSS('background-color','rgb(245, 194, 115)');
     }
+    await page.setViewportSize({width:375,height:760});
+    await page.goto(home+'/single-piecrust');
+    await page.locator('.book-options a[href$="/gluten-free-piecrust"]').click();
+    await expect(page.locator('article.recipe h1')).toHaveText('Gluten-Free Piecrust');
+    await page.goto(home+'/merry-muffins');
+    await page.locator('.book-options a[href$="version=vegan"]').click();
+    await expect(page.locator('li[data-ingredient="coconut-oil"]')).toBeVisible();
+    await page.locator('.milk-info').click();
+    await expect(page.locator('#book-tip')).toContainText('Oat milk');
+    await page.locator('.book-options a[href$="fat=butter"]').click();
+    await expect(page.locator('li[data-ingredient="vegan-butter"]')).toBeVisible();
+    await expect(page.locator('li[data-ingredient="coconut-oil"]')).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator('.recipe-method-steps')).toContainText('melted vegan butter');
     // A recipe without variants must reuse the same static disclosure.
     await page.setViewportSize({width:320,height:640});
     await page.goto(home+'/chocolate-peanut-butter-fudge');
