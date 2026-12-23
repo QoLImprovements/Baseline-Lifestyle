@@ -224,6 +224,9 @@ $escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES,
 // Recipe components (for editors and ChatGPT): use the component recipe slug
 // as the ingredient key in $records and in each parent group. Write the full
 // component title in steps and notes. Links are automatic. See the handbook.
+// Keep each tip in one place. Use [['Action', 'Other action'], 'Short label', 'Advice']
+// in tips. Match step headings exactly. Use note for general guidance without a step.
+$doughStorage = 'The book gives up to one week in the fridge or one month in the freezer for the dough.';
 $recipes = [
   'agave-sweetened-chocolate-cake' => [
     'title' => 'Agave-Sweetened Chocolate Cake', 'pages' => '186', 'toTry' => true,
@@ -253,12 +256,16 @@ $recipes = [
       ['Bake', 'Bake for 30–35 minutes, rotating the tin halfway through. A skewer inserted in the centre should come out dry with a few crumbs.'],
       ['Cool', 'Leave the cake to cool completely before turning it out.'],
     ],
-    'note' => 'For about 17 cupcakes per batch, bake for 16–18 minutes. Serve the cake with your favourite frosting or Crème Anglaise and fresh berries.',
+    'tips' => [
+      [['Prepare the tin'], 'Cupcake timings', 'For about 17 cupcakes per batch, bake for 16–18 minutes.'],
+      [['Cool'], 'Serving ideas', 'Serve the cake with your favourite frosting or Crème Anglaise and fresh berries.'],
+    ],
+    'note' => '',
   ],
   'animal-cookies' => [
     'title' => 'Animal Cookies', 'pages' => '75',
     'yield' => 'About 60 one-inch cookies. Bake for 8–10 minutes.',
-    'xanthan' => 0.25, 'doughStorage' => true,
+    'xanthan' => 0.25,
     'groups' => [
       'Cookies' => [
         ['flour', 2, 1.25, 'cup'],
@@ -282,6 +289,9 @@ $recipes = [
       ['Bake and cool', 'Space the cookies ½ inch apart. Bake for 8–10 minutes until the edges are pale gold. Cool on the trays.'],
       ['Ice on a rack', 'Spread Cookie Icing over each cookie with a small offset spatula. Let surplus icing drip down the sides.'],
       ['Decorate', 'Add sprinkles straight away, then leave the icing to set.'],
+    ],
+    'tips' => [
+      [['Pulse the dough'], 'Making dough ahead', $doughStorage],
     ],
     'note' => 'The book refers to Cookie Icing on page 238.',
   ],
@@ -313,7 +323,10 @@ $recipes = [
       ['Bake', 'Bake for 25 minutes, until the edges are lightly browned.'],
       ['Slice', 'Cool in the tin. Lift out using the paper and cut into 2-inch squares with a sharp knife.'],
     ],
-    'note' => 'The batter is thick enough to pat into place.',
+    'tips' => [
+      [['Bake'], 'Spreading the batter', 'The batter is thick enough to pat into place.'],
+    ],
+    'note' => '',
   ],
   'brownies' => [
     'title' => 'Brownies', 'pages' => '52',
@@ -344,12 +357,15 @@ $recipes = [
       ['Bake', 'Bake for 45 minutes. The book describes a slightly moist, soft centre at this stage.'],
       ['Cool and cut', 'Cool completely. Lift out by the parchment, trim off hard edges and cut into 24 brownies or 10 large bars.'],
     ],
-    'note' => 'Refrigerate until serving.',
+    'tips' => [
+      [['Cool and cut'], 'Storing brownies', 'Refrigerate until serving.'],
+    ],
+    'note' => '',
   ],
   'chloe-os' => [
     'title' => 'Chloe O’s', 'pages' => '65–67',
     'yield' => 'About 18 chocolate sandwich biscuits with vanilla filling. Chill for 1 hour and bake for 12–14 minutes.',
-    'xanthan' => 0.25, 'doughStorage' => true,
+    'xanthan' => 0.25,
     'groups' => [
       'Biscuits' => [
         ['flour', 1, 1.25, 'cup'],
@@ -378,6 +394,9 @@ $recipes = [
       ['Start the filling', 'Beat the shortening and the remaining margarine together until fluffy.'],
       ['Whip the filling', 'Mix in the icing sugar and vanilla on low speed. Increase to high and beat for 2 minutes.'],
       ['Assemble', 'Spread filling on the flat side of one biscuit. Press a second biscuit gently on top, flat side in. Repeat with the remaining biscuits.'],
+    ],
+    'tips' => [
+      [['Knead and chill'], 'Making dough ahead', $doughStorage],
     ],
     'note' => '',
   ],
@@ -435,12 +454,16 @@ $recipes = [
       ['Bake', 'Remove the cover. Heat the oven to 325°F (about 165°C) and bake uncovered for 40–45 minutes until golden.'],
       ['Serve', 'Cool completely. Lift out using the parchment, dust with icing sugar and slice. Toast leftover slices the next day.'],
     ],
-    'note' => 'In a cold kitchen, the book suggests warming the oven to 200°F (about 95°C), then switching it off. Let it cool to gently warm before placing the covered bowl inside to rise. To prepare ahead, let the assembled babka rise in its tin. Cover with cling film and refrigerate overnight. Remove the film before baking the following day.',
+    'tips' => [
+      [['First rise', 'Second rise'], 'Rising dough', 'In a cold kitchen, the book suggests warming the oven to 200°F (about 95°C), then switching it off. Let it cool to gently warm before placing the covered bowl inside to rise.'],
+      [['Second rise'], 'Overnight preparation', 'To prepare ahead, let the assembled babka rise in its tin. Cover with cling film and refrigerate overnight. Remove the film before baking the following day.'],
+    ],
+    'note' => '',
   ],
   'chocolate-chip-cookies' => [
     'title' => 'Chocolate Chip Cookies', 'pages' => '63–64',
     'yield' => 'About 60 cookies, 2½ inches across. Bake for 10–12 minutes.',
-    'xanthan' => 0.5, 'doughStorage' => true,
+    'xanthan' => 0.5,
     'groups' => [
       'Cookies' => [
         ['flour', 2, 2.25, 'cup'],
@@ -466,7 +489,12 @@ $recipes = [
       ['Scoop', 'Scoop 1 rounded tbsp of dough per cookie, spacing them about 2 inches apart.'],
       ['Bake and cool', 'Bake for 10–12 minutes until the edges turn golden. Let the cookies cool on their trays.'],
     ],
-    'note' => 'Cookies in a Jar — Layer the dry ingredients in a jar and attach the recipe as a gift. Keep the margarine, water and vanilla separate for baking. You can also freeze the dough in individual scoops.',
+    'tips' => [
+      [['Scoop'], 'Making dough ahead', $doughStorage],
+      [['Combine the flour and starch'], 'Cookies in a jar', 'Layer the dry ingredients in a jar and attach the recipe as a gift. Keep the margarine, water and vanilla separate for baking.'],
+      [['Scoop'], 'Freezing scoops', 'You can also freeze the dough in individual scoops.'],
+    ],
+    'note' => '',
   ],
   'chocolate-peanut-butter-fudge' => [
     'title' => 'Chocolate Peanut Butter Fudge', 'pages' => '57',
@@ -497,7 +525,10 @@ $recipes = [
       ['Chill', 'Cover tightly with foil. Refrigerate for 8 hours or overnight.'],
       ['Serve', 'Bring to room temperature and cut into 2-inch squares.'],
     ],
-    'note' => 'Allow time for the fudge to set before slicing.',
+    'tips' => [
+      [['Chill'], 'Setting the fudge', 'Allow time for the fudge to set before slicing.'],
+    ],
+    'note' => '',
   ],
   'cookie-icing' => [
     'title' => 'Cookie Icing', 'pages' => '238',
@@ -516,7 +547,10 @@ $recipes = [
       ['Adjust the consistency', 'Whisk in the water 1 tbsp at a time, stopping when the icing is smooth and spreadable.'],
       ['Tint if desired', 'Whisk in a few drops of natural food colouring.'],
     ],
-    'note' => 'Spread over cooled cookies and add edible decorations before the icing sets.',
+    'tips' => [
+      [['Tint if desired'], 'Decorating cookies', 'Spread over cooled cookies and add edible decorations before the icing sets.'],
+    ],
+    'note' => '',
   ],
   'double-crust-fudge-bars' => [
     'title' => 'Double-Crust Fudge Bars', 'pages' => '61',
@@ -546,7 +580,10 @@ $recipes = [
       ['Bake and chill', 'Bake for 35 minutes. Cool, then refrigerate for 8 hours or overnight.'],
       ['Cut', 'Use the parchment to lift out the set slab. Cut into 2-inch squares with a sharp knife.'],
     ],
-    'note' => 'Mix the contents of the coconut milk tin thoroughly before measuring.',
+    'tips' => [
+      [['Melt the filling'], 'Measuring coconut milk', 'Mix the contents of the coconut milk tin thoroughly before measuring.'],
+    ],
+    'note' => '',
   ],
   'lemon-bars' => [
     'title' => 'Lemon Bars', 'pages' => '49–50',
@@ -583,7 +620,10 @@ $recipes = [
       ['Cool and chill', 'Let the bars cool, then refrigerate for 8 hours or overnight.'],
       ['Cut and dust', 'Once set, use the paper to lift the slab out. Cut into 2-inch squares with a sharp knife and sift icing sugar over them.'],
     ],
-    'note' => 'For one batch, use ½ cup of milk in the starch mixture and the other ½ cup in the saucepan.',
+    'tips' => [
+      [['Mix the thickener', 'Heat the lemon mixture'], 'Dividing the milk', 'For one batch, use ½ cup of milk in the starch mixture and the other ½ cup in the saucepan.'],
+    ],
+    'note' => '',
   ],
   'lemon-thyme-tea-cookies' => [
     'title' => 'Lemon Thyme Tea Cookies', 'pages' => '79', 'toTry' => true,
@@ -608,7 +648,10 @@ $recipes = [
       ['Bake', 'Bake for 20 minutes until the edges are just beginning to brown.'],
       ['Cool and cut', 'Cool in the tin. Lift out using the parchment and cut into 25 squares with a sharp knife.'],
     ],
-    'note' => 'Hold the tip of each thyme sprig and run your thumb and forefinger against the direction of growth to strip the leaves onto a chopping board.',
+    'tips' => [
+      [['Add the aromatics'], 'Removing thyme leaves', 'Hold the tip of each thyme sprig and run your thumb and forefinger against the direction of growth to strip the leaves onto a chopping board.'],
+    ],
+    'note' => '',
   ],
   'new-york-style-crumb-cake' => [
     'title' => 'New York–Style Crumb Cake', 'pages' => '15–16',
@@ -650,12 +693,15 @@ $recipes = [
       ['Bake', 'Allow about 40 minutes. A cocktail stick inserted in the centre should come out dry with just a few crumbs attached.'],
       ['Finish', 'Cool the cake before dusting with icing sugar.'],
     ],
-    'note' => 'To make ahead, assemble the batter and topping in the tin. Cover with cling film and refrigerate overnight. Remove the film and bake the next morning.',
+    'tips' => [
+      [['Top the cake'], 'Preparing overnight', 'To make ahead, assemble the batter and topping in the tin. Cover with cling film and refrigerate overnight. Remove the film and bake the next morning.'],
+    ],
+    'note' => '',
   ],
   'peanut-butter-cookies' => [
     'title' => 'Peanut Butter Cookies', 'pages' => '73',
     'yield' => 'About 22 three-inch cookies. Bake for 12–14 minutes.',
-    'xanthan' => 0.25, 'doughStorage' => true,
+    'xanthan' => 0.25,
     'groups' => [
       'Cookies' => [
         ['flour', 2, 1.25, 'cup'],
@@ -682,12 +728,16 @@ $recipes = [
       ['Score a grid', 'Roll the back of a fork gently across each scoop. Turn the fork a quarter turn and repeat across the first marks.'],
       ['Bake and cool', 'Bake for 12–14 minutes until the edges brown lightly. Cool on the trays.'],
     ],
-    'note' => 'The optional additions are suggestions in the introduction. No amounts are specified.',
+    'tips' => [
+      [['Mix the dough'], 'Making dough ahead', $doughStorage],
+      [['Choose any extras'], 'Optional extras', 'The optional additions are suggestions in the introduction. No amounts are specified.'],
+    ],
+    'note' => '',
   ],
   'sugar-cookies' => [
     'title' => 'Sugar Cookies', 'pages' => '89',
     'yield' => 'About 24 three-inch cookies. Bake for 10–12 minutes.',
-    'xanthan' => 0.5, 'doughStorage' => true,
+    'xanthan' => 0.5,
     'groups' => [
       'Cookies' => [
         ['flour', 2, 2.5, 'cup'],
@@ -711,7 +761,11 @@ $recipes = [
       ['Bake', 'Bake for 10–12 minutes, until the edges are lightly golden. Cool on the trays.'],
       ['Decorate', 'Once completely cool, decorate with Cookie Icing if desired.'],
     ],
-    'note' => 'Thaw frozen dough before rolling or scooping. The optional Cookie Icing is on page 238.',
+    'tips' => [
+      [['Pulse until soft'], 'Making dough ahead', $doughStorage],
+      [['Roll'], 'Thawing dough', 'Thaw frozen dough before rolling or scooping.'],
+    ],
+    'note' => 'The optional Cookie Icing is on page 238.',
   ],
   'baklava' => [
     'title' => 'Baklava', 'pages' => '80',
@@ -747,7 +801,10 @@ $recipes = [
       ['Cut and bake', 'Cut diamonds or squares with a sharp knife or pizza cutter. Bake for about 45 minutes until golden.'],
       ['Soak', 'Pour the cooled syrup evenly over the hot pastry. Cool completely uncovered before serving.'],
     ],
-    'note' => 'The book uses 1 lb of filo per batch, approximately 454 g. Thaw according to the packet.',
+    'tips' => [
+      [['Layer the base'], 'Preparing filo', 'The book uses 1 lb of filo per batch, approximately 454 g. Thaw according to the packet.'],
+    ],
+    'note' => '',
   ],
   'lemon-poppy-seed-muffins' => [
     'title' => 'Lemon Poppy Seed Muffins', 'pages' => '35',
@@ -787,7 +844,11 @@ $recipes = [
       ['Mix the icing', 'Stir the icing sugar with water and enough lemon juice for a smooth icing.'],
       ['Finish', 'Stir in the zest and ice the cooled muffins.'],
     ],
-    'note' => 'The icing method is inferred from the ingredients on page 35. Freeze uniced muffins for up to a month. Thaw before icing.',
+    'tips' => [
+      [['Mix the icing'], 'Icing instructions', 'The icing method is inferred from the ingredients on page 35.'],
+      [['Cool'], 'Freezing muffins', 'Freeze uniced muffins for up to a month. Thaw before icing.'],
+    ],
+    'note' => '',
   ],
   'single-piecrust' => [
     'title' => 'Single Piecrust', 'pages' => '241',
@@ -809,7 +870,10 @@ $recipes = [
       ['Chill', 'Shape into a disc and wrap it in cling film. Refrigerate until needed.'],
       ['Roll', 'If too firm to roll, leave briefly at room temperature to soften.'],
     ],
-    'note' => 'For a wholemeal variation, replace half the plain flour with wholemeal pastry flour. Avoid overworking the dough.',
+    'tips' => [
+      [['Mix'], 'Wholemeal variation', 'For a wholemeal variation, replace half the plain flour with wholemeal pastry flour. Avoid overworking the dough.'],
+    ],
+    'note' => '',
   ],
   'double-piecrust' => [
     'title' => 'Double Piecrust', 'pages' => '242',
@@ -831,7 +895,10 @@ $recipes = [
       ['Chill', 'Shape into two discs and wrap each in cling film. Refrigerate until needed.'],
       ['Roll', 'If too firm to roll, leave briefly at room temperature to soften.'],
     ],
-    'note' => 'For a wholemeal variation, replace half the plain flour with wholemeal pastry flour. Avoid overworking the dough.',
+    'tips' => [
+      [['Mix'], 'Wholemeal variation', 'For a wholemeal variation, replace half the plain flour with wholemeal pastry flour. Avoid overworking the dough.'],
+    ],
+    'note' => '',
   ],
   'gluten-free-piecrust' => [
     'title' => 'Gluten-Free Piecrust', 'pages' => '243',
@@ -856,7 +923,10 @@ $recipes = [
       ['Press', 'Press firmly across the base and evenly up the sides with your fingertips.'],
       ['Bake', 'Bake for 15–20 minutes until set in the centre and lightly browned at the edges.'],
     ],
-    'note' => 'Use certified gluten-free oats and oat flour. This crust needs no rolling.',
+    'tips' => [
+      [['Combine'], 'Choosing the oats', 'Use certified gluten-free oats and oat flour. This crust needs no rolling.'],
+    ],
+    'note' => '',
   ],
   'toasted-coconut' => [
     'title' => 'Toasted Coconut', 'pages' => '244',
@@ -872,7 +942,10 @@ $recipes = [
       ['Spread', 'Distribute shredded coconut evenly across a rimmed baking tray.'],
       ['Toast', 'Bake for 5–10 minutes, turning frequently with a spatula until evenly golden.'],
     ],
-    'note' => 'Extra toasted coconut can be frozen for several months.',
+    'tips' => [
+      [['Toast'], 'Freezing coconut', 'Extra toasted coconut can be frozen for several months.'],
+    ],
+    'note' => '',
   ],
   'toasted-nuts' => [
     'title' => 'Toasted Nuts', 'pages' => '245',
@@ -889,7 +962,10 @@ $recipes = [
       ['Toast', 'Bake for 8–12 minutes until fragrant and lightly browned.'],
       ['Cool', 'Transfer straight to a bowl. The nuts will continue cooking briefly.'],
     ],
-    'note' => 'Set a timer to help prevent burning.',
+    'tips' => [
+      [['Toast'], 'Setting a timer', 'Set a timer to help prevent burning.'],
+    ],
+    'note' => '',
   ],
   'vanilla-frosting' => [
     'title' => 'Vanilla Frosting', 'pages' => '239',
@@ -908,7 +984,11 @@ $recipes = [
       ['Adjust', 'Add plant milk 1 tbsp at a time until spreadable.'],
       ['Whip', 'Beat on high for another 2 minutes until fluffy.'],
     ],
-    'note' => 'Refined coconut oil can replace shortening. Refrigerate for up to two weeks. Soften and beat again before use.',
+    'tips' => [
+      [['Beat'], 'Shortening substitute', 'Refined coconut oil can replace shortening.'],
+      [['Whip'], 'Storing frosting', 'Refrigerate for up to two weeks. Soften and beat again before use.'],
+    ],
+    'note' => '',
   ],
   'fudge-frosting' => [
     'title' => 'Fudge Frosting', 'pages' => '240',
@@ -928,7 +1008,10 @@ $recipes = [
       ['Adjust', 'Beat in the milk until spreadable. Add a little extra if needed.'],
       ['Spread', 'Frost the cake or cupcakes immediately before the mixture sets.'],
     ],
-    'note' => 'Refined coconut oil can replace the margarine.',
+    'tips' => [
+      [['Melt'], 'Margarine substitute', 'Refined coconut oil can replace the margarine.'],
+    ],
+    'note' => '',
   ],
   'vanilla-ice-cream' => [
     'title' => 'Vanilla Ice Cream', 'pages' => '237',
@@ -972,7 +1055,10 @@ $recipes = [
       ['Blend', 'Add vanilla and salt and blend until smooth.'],
       ['Finish', 'Blend in the oil. Refrigerate for 3 hours or overnight.'],
     ],
-    'note' => 'Serve with cake or fresh fruit.',
+    'tips' => [
+      [['Finish'], 'Serving ideas', 'Serve with cake or fresh fruit.'],
+    ],
+    'note' => '',
   ],
   'vanilla-pastry-creme' => [
     'title' => 'Vanilla Pastry Crème', 'pages' => '235',
@@ -994,7 +1080,10 @@ $recipes = [
       ['Flavour', 'Remove from the heat and whisk in vanilla.'],
       ['Chill', 'Transfer to a bowl and press food wrap against the surface. Cool, then refrigerate for 3 hours or overnight.'],
     ],
-    'note' => 'If too firm, process in small batches until smooth.',
+    'tips' => [
+      [['Chill'], 'Softening firm crème', 'If too firm, process in small batches until smooth.'],
+    ],
+    'note' => '',
   ],
   'coconut-whipped-cream' => [
     'title' => 'Coconut Whipped Cream', 'pages' => '234',
@@ -1011,7 +1100,10 @@ $recipes = [
       ['Whip', 'Beat with icing sugar for a few minutes until the cream starts to stiffen.'],
       ['Set', 'Cover and refrigerate for 3 hours or overnight.'],
     ],
-    'note' => 'Work quickly to keep the equipment and cream cold.',
+    'tips' => [
+      [['Chill'], 'Keeping the cream cold', 'Work quickly to keep the equipment and cream cold.'],
+    ],
+    'note' => '',
   ],
   'raspberry-sauce' => [
     'title' => 'Raspberry Sauce', 'pages' => '233',
@@ -1031,7 +1123,11 @@ $recipes = [
       ['Finish', 'Remove from heat and stir in lemon juice.'],
       ['Blend', 'Blend until smooth, sieve if desired, then cool and refrigerate.'],
     ],
-    'note' => 'A 12 oz bag of frozen raspberries can replace the fresh fruit per batch. Refrigerate for up to five days.',
+    'tips' => [
+      [['Combine'], 'Frozen berries', 'A 12 oz bag of frozen raspberries can replace the fresh fruit per batch.'],
+      [['Blend'], 'Storing sauce', 'Refrigerate for up to five days.'],
+    ],
+    'note' => '',
   ],
   'peanut-butter-chocolate-chip-milkshake' => [
     'title' => 'Peanut Butter Chocolate Chip Milkshake', 'pages' => '227',
@@ -1050,7 +1146,10 @@ $recipes = [
       ['Chill', 'Blend in ice until smooth.'],
       ['Finish', 'Add chocolate chips and blend until finely chopped. Serve immediately.'],
     ],
-    'note' => 'One US pint of dairy-free ice cream equals 2 cups.',
+    'tips' => [
+      [['Blend'], 'Measuring ice cream', 'One US pint of dairy-free ice cream equals 2 cups.'],
+    ],
+    'note' => '',
   ],
   'chocolate-raspberry-shake' => [
     'title' => 'Chocolate Raspberry Shake', 'pages' => '221',
@@ -1067,7 +1166,10 @@ $recipes = [
       ['Blend', 'Add the chocolate ice cream and blend until smooth.'],
       ['Serve', 'Thin with extra milk if needed and serve immediately.'],
     ],
-    'note' => 'One US pint of ice cream equals 2 cups.',
+    'tips' => [
+      [['Blend'], 'Measuring ice cream', 'One US pint of ice cream equals 2 cups.'],
+    ],
+    'note' => '',
   ],
   'pupcakes' => [
     'title' => 'PUPcakes', 'pages' => '',
@@ -1090,9 +1192,14 @@ $recipes = [
       ['Combine', 'Whisk in water and vinegar. Stir into the flour just until combined.'],
       ['Bake', 'Fill each well two-thirds full. Bake for 10–12 minutes until a skewer comes out dry.'],
       ['Cool', 'Leave to cool completely and loosen the edges with a knife before removing.'],
-      ['Decorate', 'Melt the carob over a double boiler or microwave at medium power, checking every 10 seconds. Whisk smooth, spread thinly and allow to set.'],
+      ['Decorate', 'Gently melt the carob chips. Whisk smooth, spread thinly and allow to set.'],
     ],
-    'note' => 'These are dog treats. Use dog-friendly carob chips and xylitol-free ingredients. Never substitute chocolate. Freeze for up to two months and thaw before serving.',
+    'tips' => [
+      [['Prepare'], 'Choosing ingredients', 'These are dog treats. Use dog-friendly carob chips and xylitol-free ingredients. Never substitute chocolate.'],
+      [['Decorate'], 'Freezing treats', 'Freeze for up to two months and thaw before serving.'],
+      [['Decorate'], 'Melting carob', 'Carob melts quickly. Use medium microwave power and check every 10 seconds, or use a double boiler over medium-low heat. For a glossy finish, the book suggests adding 1 tsp of canola oil before melting.'],
+    ],
+    'note' => '',
   ],
   'maple-glazed-carrot-cupcakes' => [
     'title' => 'Maple-Glazed Carrot Cupcakes', 'pages' => '163–165',
@@ -1130,7 +1237,10 @@ $recipes = [
       ['Glaze', 'Whisk icing sugar with maple syrup.'],
       ['Finish', 'Add water 1 tbsp at a time until smooth. Drizzle over the cakes and let set.'],
     ],
-    'note' => 'The yield says 18 but the directions specify 16 liners. Have extra cases ready. Freeze unglazed cakes for up to a month.',
+    'tips' => [
+      [['Prepare'], 'How many cases', 'The yield says 18 but the directions specify 16 liners. Have extra cases ready. Freeze unglazed cakes for up to a month.'],
+    ],
+    'note' => '',
   ],
   'chocolate-orange-cupcakes-with-candied-orange-peel' => [
     'title' => 'Chocolate Orange Cupcakes with Candied Orange Peel', 'pages' => '156–159',
@@ -1183,7 +1293,10 @@ $recipes = [
       ['Glaze', 'Whisk in oil and optional extract until smooth.'],
       ['Fill', 'Use a small round piping tip to inject 2–3 tsp of buttercream into each centre. Spread with ganache and decorate with peel.'],
     ],
-    'note' => 'At 1× use ½ cup of water per blanch, then ¼ cup each of water and sugar for the syrup. Freeze unfrosted cakes for one month or candied peel for three months.',
+    'tips' => [
+      [['Blanch', 'Candy'], 'Dividing water and sugar', 'At 1× use ½ cup of water per blanch, then ¼ cup each of water and sugar for the syrup. Freeze unfrosted cakes for one month or candied peel for three months.'],
+    ],
+    'note' => '',
   ],
   'yoga-cupcakes' => [
     'title' => 'Yoga Cupcakes', 'pages' => '151–152',
@@ -1216,7 +1329,10 @@ $recipes = [
       ['Melt', 'Heat chocolate chips with plant milk over a double boiler or in the microwave. Whisk smooth.'],
       ['Decorate', 'Spread a thin layer of frosting on each cake and top with a raspberry.'],
     ],
-    'note' => 'Freeze unfrosted cakes for up to a month and thaw before decorating.',
+    'tips' => [
+      [['Bake'], 'Freezing cupcakes', 'Freeze unfrosted cakes for up to a month and thaw before decorating.'],
+    ],
+    'note' => '',
   ],
   'hot-fudge-on-the-bottom-cake' => [
     'title' => 'Hot-Fudge-on-the-Bottom Cake', 'pages' => '143',
@@ -1249,7 +1365,10 @@ $recipes = [
       ['Pour', 'Slowly pour boiling water evenly over the surface without stirring.'],
       ['Bake', 'Bake for 45 minutes. Rest for 25 minutes before serving.'],
     ],
-    'note' => 'Serve straight from the tin.',
+    'tips' => [
+      [['Bake'], 'Serving the cake', 'Serve straight from the tin.'],
+    ],
+    'note' => '',
   ],
   'classic-coconut-layer-cake' => [
     'title' => 'Classic Coconut Layer Cake', 'pages' => '123',
@@ -1282,7 +1401,10 @@ $recipes = [
       ['Cool', 'Cool completely, loosen the edges with a knife, turn out and remove the parchment.'],
       ['Suggested finish', 'Sandwich and cover the layers with Vanilla Frosting and press shredded coconut onto the frosting.'],
     ],
-    'note' => 'The end of the assembly instructions is missing from page 123. The finish is suggested from the listed toppings. Freeze unfrosted layers for up to a month.',
+    'tips' => [
+      [['Suggested finish'], 'Assembly and storage', 'The end of the assembly instructions is missing from page 123. The finish is suggested from the listed toppings. Freeze unfrosted layers for up to a month.'],
+    ],
+    'note' => '',
   ],
   'coconut-cream-pie' => [
     'title' => 'Coconut Cream Pie', 'pages' => '117–118',
@@ -1316,7 +1438,10 @@ $recipes = [
       ['Chill', 'Pour into the crust. Cool completely then refrigerate for 8 hours or overnight.'],
       ['Finish', 'Top with Coconut Whipped Cream and garnish with Toasted Coconut.'],
     ],
-    'note' => 'For the gluten-free option follow the Gluten-Free Piecrust recipe instead of the first three steps.',
+    'tips' => [
+      [['Prepare'], 'Gluten-free base', 'For the gluten-free option follow the Gluten-Free Piecrust recipe instead of the first three steps.'],
+    ],
+    'note' => '',
   ],
   'banana-bread-cobbler' => [
     'title' => 'Banana Bread Cobbler', 'pages' => '103',
@@ -1381,7 +1506,10 @@ $recipes = [
       ['Top', 'Spoon lumps of dough over the fruit. Brush with plant milk and sprinkle with sugar.'],
       ['Bake', 'Rotate after 20 minutes. Bake for 45 minutes in total until cooked through and lightly browned.'],
     ],
-    'note' => 'About 16 oz of frozen peaches can replace the fresh fruit per batch.',
+    'tips' => [
+      [['Toss'], 'Frozen peaches', 'About 16 oz of frozen peaches can replace the fresh fruit per batch.'],
+    ],
+    'note' => '',
   ],
   'easy-apple-pie' => [
     'title' => 'Easy Apple Pie', 'pages' => '95',
@@ -1407,7 +1535,10 @@ $recipes = [
       ['Finish', 'Brush the lid and edges with plant milk and sprinkle with sugar.'],
       ['Bake', 'Bake for 50–55 minutes until well browned.'],
     ],
-    'note' => 'Two ready-made crusts can replace the Double Piecrust.',
+    'tips' => [
+      [['Line'], 'Ready-made crusts', 'Two ready-made crusts can replace the Double Piecrust.'],
+    ],
+    'note' => '',
   ],
 ];
 ksort($recipes);
@@ -1695,16 +1826,24 @@ body[data-app="recipe-box"] {
 <h4 id="method">Method</h4>
 <ol class="recipe-method-steps" role="list">
 <?php foreach ($recipe['steps'] as [$action,$instruction]): ?>
-<li><strong class="recipe-method-action"><?= $escape($action) ?>.</strong> <?= $recipeText($instruction) ?></li>
+<li><strong class="recipe-method-action"><?= $escape($action) ?>.</strong> <?= $recipeText($instruction) ?>
+<?php foreach ($recipe['tips'] ?? [] as [$actions, $label, $advice]):
+  if (!in_array($action, $actions, true)) continue; ?>
+<details class="recipe-step-tip">
+<summary><strong>Tip · <?= $escape($label) ?></strong></summary>
+<p><?= $recipeText($advice) ?></p>
+</details>
+<?php endforeach; ?>
+</li>
 <?php endforeach; ?>
 </ol>
 
 </div>
 <div class="recipe-view-hidden" data-recipe-view-group="guidance">
 <h4 id="guidance">Guidance</h4>
-<?php if (isset($recipe['doughStorage'])): ?>
-<p><strong>Make ahead.</strong> The book gives up to one week in the fridge or one month in the freezer for the dough.</p>
-<?php endif; ?>
+<?php foreach ($recipe['tips'] ?? [] as [, $label, $advice]): ?>
+<p><strong><?= $escape($label) ?>.</strong> <?= $recipeText($advice) ?></p>
+<?php endforeach; ?>
 <?php if ($recipe['note']): ?><p><?= $recipeText($recipe['note']) ?></p><?php endif; ?>
 <small>Adapted from <cite>Chloe’s Vegan Desserts</cite>, “<?= $escape($recipe['title']) ?>”<?php if ($recipe['pages']): ?>, <?= strpos($recipe['pages'],'–')===false?'p.':'pp.' ?> <?= $recipe['pages'] ?><?php endif; ?>.</small>
 </div>
