@@ -270,6 +270,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       const instruction = page.locator('.recipe-method-steps a[href="'+icingPath+'"]');
       await expect(ingredient).toHaveAttribute('href',icingPath);
       await expect(instruction).toHaveText('Cookie Icing');
+      await page.locator('[data-recipe-subtab="show-all"]').click();
       for (const link of [ingredient, instruction, page.locator('[data-recipe-view-group="guidance"] a[href="'+icingPath+'"]')]) {
         await expect(link).toHaveCSS('font-weight','700');
         await expect(link).toHaveCSS('text-decoration-line','underline');
