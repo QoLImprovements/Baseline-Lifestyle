@@ -24,7 +24,7 @@ These Markdown rules are a human reference point, not live runtime config.
 <link href="/sitewide/css/baseline-pattern.css?v=sha256-9f58d519dbd8dcc6" rel="stylesheet"/>
 <link href="/sitewide/css/baseline-header-canonical.css?v=sha256-13f05dafda1cf0b4" rel="stylesheet"/>
 <link href="/systems/baseline-massage/css/baseline-massage.css?v=sha256-f4abcfbec05745b7" rel="stylesheet"/>
-<link href="/sitewide/css/baseline-protected-access.css?v=sha256-f0872cec143e266f" rel="stylesheet" data-protected-access-style="true"/>
+<link href="/sitewide/css/baseline-protected-access.css?v=sha256-eb97779ff5e7eb4c" rel="stylesheet" data-protected-access-style="true"/>
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-4de30aaec2f14401" data-baseline-gradient-alignment="true">
@@ -858,7 +858,7 @@ These Markdown rules are a human reference point, not live runtime config.
 </main>
 
 </div>
-<script src="/sitewide/js/baseline-protected-access.js?v=sha256-dc2ee2efa14b9879"></script>
+<script src="/sitewide/js/baseline-protected-access.js?v=sha256-c2ab2e44b56e8de2"></script>
 <script src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script><script src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script><script src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script><script src="/sitewide/js/baseline-shared.js?v=sha256-ab3a76d0bcfebb58"></script>
 <script>
 
@@ -1310,6 +1310,8 @@ These Markdown rules are a human reference point, not live runtime config.
     const allNumeric = numericValues.every(value => value !== null && Number.isFinite(value));
 
     options.sort((a, b) => {
+      // Keep the filter reset first when sorting the actual options.
+      if((a.value === 'all') !== (b.value === 'all')) return a.value === 'all' ? -1 : 1;
       if(allNumeric){
         const difference = numericOptionValue(a.textContent) - numericOptionValue(b.textContent);
         if(difference) return difference;
