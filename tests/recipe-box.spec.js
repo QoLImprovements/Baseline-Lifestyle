@@ -32,23 +32,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await page.setViewportSize({width,height:800});
       await page.goto(home);
       await page.locator('.box-tabs a').last().click();
-      await expect(page).toHaveURL(new RegExp(library+'
-      await page.locator('#find').fill('vanilla');
-      await page.locator('.box-entry').click();
-      await expect(page.locator('main h1')).toHaveText('Chloe O’s');
-      await page.reload();
-      await expect(page.locator('.recipe-method-steps')).toBeVisible();
-      expect(await page.locator('.bl-scroll').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-      await page.goBack();
-      await expect(page.locator('#find')).toBeVisible();
-      await page.goForward();
-      await expect(page.locator('main h1')).toBeVisible();
-    }
-  } finally {
-    fs.rmSync(root,{recursive:true,force:true});
-  }
-});
-));
+      await expect(page).toHaveURL(new RegExp(library+'$'));
       await page.locator('#find').fill('xanthan');
       await page.locator('.box-entry:visible').click();
       await expect(page.locator('#ingredients')).toBeVisible();
