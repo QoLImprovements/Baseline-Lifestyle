@@ -37,12 +37,20 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       const body = render(route,300);
       await page.route('**'+route, request => request.fulfill({contentType:'text/html', body}));
     }
+    async function checkCard(selector) {
+      const card = page.locator(selector).first();
+      await expect(card).toBeVisible();
+      await expect(card).toHaveCSS('background-image','none');
+      await expect(card).toHaveCSS('background-color','rgb(255, 248, 239)');
+    }
     for (const width of [375,768,1366]) {
       await page.setViewportSize({width,height:800});
       await page.goto(home);
+      await checkCard('main > .card');
       await page.locator('.hero .tabs .tab').last().click();
       await expect(page).toHaveURL(new RegExp(library+'$'));
       await expect(page.locator('.food-ingredient-record')).toHaveCount(14);
+      await checkCard('.food-ingredient-record');
       await page.selectOption('#ingredientFilter','chloe-os',{force:true});
       await expect(page.locator('#ingredientRecipeLink a')).toBeVisible();
       await page.locator('#find').fill('xanthan');
@@ -52,6 +60,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await page.locator('#xanthan h3 a').click();
       await page.reload();
       await expect(page.locator('main h1')).toHaveText('Xanthan gum');
+      await checkCard('.food-ingredient-record');
       await expect(page.locator('.ingredient-detail-section')).toHaveCount(4);
       expect(await page.locator('.bl-scroll').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
       await page.locator('.food-ingredient-record a').click();
@@ -73,6 +82,8 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await expect(page.locator('main h1')).toHaveText('Chloe O’s');
       await page.reload();
       await expect(page.locator('.recipe-method-steps')).toBeVisible();
+      await checkCard('main > .card');
+      await checkCard('.recipe-page');
       const steps = page.locator('.recipe-method-steps > li');
       const flourTag = steps.first().locator('.method-amt').filter({hasText:'plain flour'});
       await expect(flourTag).toBeVisible();
