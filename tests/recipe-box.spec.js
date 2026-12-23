@@ -17,17 +17,21 @@ function checkSpoonLabels(html) {
 }
 
 test('recipe box checks expiry before rendering and supports responsive navigation', async ({page}) => {
+  test.setTimeout(180000);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'recipe-box-'));
   try {
     const file = 'systems/baseline-recipe-box/baseline-recipe-box.php';
     fs.mkdirSync(path.join(root, path.dirname(file)), {recursive:true});
     fs.copyFileSync(file, path.join(root,file));
+    const book = path.join(path.dirname(file),'susan-over.php');
+    fs.copyFileSync(book,path.join(root,book));
     fs.mkdirSync(path.join(root,'sitewide/api'), {recursive:true});
     fs.writeFileSync(path.join(root,'sitewide/api/config.php'), `<?php
       function bl_no_cache_headers(){}
       function bl_session_start(){
         $_SESSION = ['psychology_access_until'=>time()+300,'recipe_box_access_until'=>time()+(int)getenv('TTL')];
         $_SERVER['REQUEST_URI'] = getenv('ROUTE');
+        parse_str(parse_url(getenv('ROUTE'),PHP_URL_QUERY) ?? '', $_GET);
       }`);
     const render = (route, ttl) => execFileSync('php',[file],{
       cwd:root, encoding:'utf8', env:{...process.env,TTL:String(ttl),ROUTE:route}
@@ -37,10 +41,36 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     const library = '/baseline-recipe-box/ingredient-library';
     const recordPages = new Map();
     const records = [...render(library,300).matchAll(/<h3><a href="([^"]+)">([^<]+)<\/a><\/h3>/g)];
-    expect(records).toHaveLength(75);
+    expect(records).toHaveLength(122);
     const catalogue=render(home,300);
     const links=[...catalogue.matchAll(/class="recipe-open" href="([^"]+)">([^<]+)</g)];
-    expect(links).toHaveLength(41);
+    expect(links).toHaveLength(58);
+    expect(catalogue.match(/class="book-author susan"/g)).toHaveLength(18);
+    expect(catalogue).toContain('Chloe Coscarelli');
+    const gf = home+'/gluten-free-piecrust';
+    expect(links.some(([,url])=>url===gf)).toBe(false);
+    expect(render(home+'/single-piecrust',300)).toContain('Gluten-free option');
+    expect(render(gf,300)).toContain('href="'+home+'/single-piecrust"');
+    const versions = [gf];
+    for(const [,url] of links){
+      const original=render(url,300);
+      if(!original.includes('Vegan option')) continue;
+      const vegan=url+'?version=vegan';
+      versions.push(vegan);
+      const html=render(vegan,300);
+      expect(html).toContain('Vegan adaptation');
+      expect(html).not.toMatch(/pumpkin purée|egg replacer/i);
+      if(html.includes('aria-label="Baking fat"')){
+        for(const fat of ['oil','butter']){
+          const choice=vegan+'&fat='+fat;
+          versions.push(choice);
+          expect(render(choice,300)).toContain('fat='+fat+'" aria-current="page"');
+        }
+      }
+    }
+    expect(versions).toHaveLength(51);
+    expect(render(home+'/merry-muffins?version=vegan',300)).toContain('Oat milk');
+    expect(render(home+'/scones-of-splendour?version=vegan',300)).toContain('fat=butter" aria-current="page"');
     for (const [parent,component] of [
       ['coconut-cream-pie','single-piecrust'],
       ['coconut-cream-pie','gluten-free-piecrust'],
@@ -54,7 +84,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       expect(render(home+'/'+parent,300)).toContain('href="'+home+'/'+component+'"');
     }
     expect(render(home+'/unknown',300)).toBe('');
-    for(const [,url,title] of links){
+    for(const [,url,title] of [...links,[null,gf,'Gluten-Free Piecrust']]){
       const html=render(url,300);
       checkSpoonLabels(html);
       expect(html).toContain('<h1>'+title+'</h1>');
@@ -65,6 +95,15 @@ test('recipe box checks expiry before rendering and supports responsive navigati
         expect(records.some(record=>record[1]===href)).toBe(true);
         if (!recordPages.has(href)) recordPages.set(href,render(href,300));
         expect(recordPages.get(href)).toContain(url+'#ingredients');
+      }
+    }
+    for(const url of versions.slice(1)){
+      const html=render(url,300);
+      checkSpoonLabels(html);
+      for(const [,href] of html.matchAll(/href="(\/baseline-recipe-box\/ingredient-library\/[a-z-]+)"/g)){
+        expect(records.some(record=>record[1]===href)).toBe(true);
+        if (!recordPages.has(href)) recordPages.set(href,render(href,300));
+        expect(recordPages.get(href)).toContain(url.split('?')[0]+'#ingredients');
       }
     }
     for (const [,path,name] of records) {
@@ -83,7 +122,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       expect(links.some(([,url])=>record.includes(url+'#ingredients'))).toBe(true);
     }
     expect(render(library+'/unknown',300)).toBe('');
-    for (const route of [home,library,library+'?filter=chloe-os',...links.map(link=>link[1]),library+'?filter=sugar-cookies',...records.map(record=>record[1])]) {
+    for (const route of [home,library,library+'?filter=chloe-os',...versions,...links.map(link=>link[1]),library+'?filter=sugar-cookies',...records.map(record=>record[1])]) {
       expect(render(route,-1)).toBe('');
       const body = recordPages.get(route) || render(route,300);
       await page.route('**'+route, request => request.fulfill({contentType:'text/html', body}));
@@ -139,7 +178,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await checkCard('main > .card');
       await page.locator('.hero .tabs .tab').last().click();
       await expect(page).toHaveURL(new RegExp(library+'$'));
-      await expect(page.locator('.food-ingredient-record')).toHaveCount(75);
+      await expect(page.locator('.food-ingredient-record')).toHaveCount(122);
       await checkCard('.food-ingredient-record');
       await page.selectOption('#ingredientFilter','chloe-os',{force:true});
       await expect(page.locator('#ingredientRecipeLink a')).toBeVisible();
@@ -147,7 +186,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await page.locator('#ingredientSearch').fill('xanthan');
       await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(1);
       await page.locator('#clearIngredientFilter').click();
-      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(75);
+      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(122);
       await page.locator('#xanthan h3 a').click();
       await page.waitForURL('**/ingredient-library/xanthan-gum');
       await page.reload();
@@ -200,7 +239,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await search.fill("Chloe O's");
       await expect(page.locator('.recipe-overview-row:visible')).toHaveCount(1);
       await search.fill('');
-      await expect(page.locator('.recipe-overview-row:visible')).toHaveCount(41);
+      await expect(page.locator('.recipe-overview-row:visible')).toHaveCount(58);
       await search.fill('COCOA vanilla');
       await expect(page.locator('.recipe-overview-row:visible').filter({hasText:'Chloe'}).getByRole('img',{name:'Oven'})).toBeVisible();
       await page.locator('.recipe-open').filter({hasText:'Chloe'}).click();
