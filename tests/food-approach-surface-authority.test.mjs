@@ -300,10 +300,9 @@ test('Mung Bean & Peanut Vegetable Hotpot preserves its original formulation and
   assert.deepEqual(Array.from(recipe.matchAll(/<li class="ing-subhead"><strong>([^<]+)<\/strong><\/li>/g),m=>m[1]),[
     'Mung Beans','Vegetables','Seasoning','Thickening Slurry','Finishing Ingredients'
   ]);
-  // The original serving instruction is one teaspoon per portion, not one
-  // teaspoon for the full batch. Scaling the total preserves that ratio.
+  // Scale the 8 tsp total while preserving 1 tsp per original-size portion.
   assert.match(recipe, /base batch makes 8 portions/);
-  assert.match(recipe, /one teaspoon per original-size portion/);
+  assert.match(recipe, /1 tsp per original-size portion/);
   assert.match(recipe, /<strong>LOW for 8 hours<\/strong>/);
   assert.match(recipe, /<strong>5–10 minutes<\/strong>/);
   const method = recipe.match(/<ol id="r12-method-slow-cooker" data-recipe-method-panel="slow-cooker"[^>]*>([\s\S]*?)<\/ol>/);
