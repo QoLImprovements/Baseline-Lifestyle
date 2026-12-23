@@ -37,17 +37,29 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     const library = '/baseline-recipe-box/ingredient-library';
     const recordPages = new Map();
     const records = [...render(library,300).matchAll(/<h3><a href="([^"]+)">([^<]+)<\/a><\/h3>/g)];
-    expect(records).toHaveLength(49);
+    expect(records).toHaveLength(75);
     const catalogue=render(home,300);
     const links=[...catalogue.matchAll(/class="recipe-open" href="([^"]+)">([^<]+)</g)];
-    expect(links).toHaveLength(22);
+    expect(links).toHaveLength(41);
+    for (const [parent,component] of [
+      ['coconut-cream-pie','single-piecrust'],
+      ['coconut-cream-pie','gluten-free-piecrust'],
+      ['coconut-cream-pie','coconut-whipped-cream'],
+      ['coconut-cream-pie','toasted-coconut'],
+      ['easy-apple-pie','double-piecrust'],
+      ['classic-coconut-layer-cake','vanilla-frosting'],
+      ['banana-bread-cobbler','vanilla-ice-cream'],
+      ['agave-sweetened-chocolate-cake','creme-anglaise']
+    ]) {
+      expect(render(home+'/'+parent,300)).toContain('href="'+home+'/'+component+'"');
+    }
     expect(render(home+'/unknown',300)).toBe('');
     for(const [,url,title] of links){
       const html=render(url,300);
       checkSpoonLabels(html);
       expect(html).toContain('<h1>'+title+'</h1>');
       expect(html).toContain('ingredient-library?filter='+url.split('/').pop());
-      expect(html.includes('data-variant="gluten-free"')).toBe(/^(Lemon Poppy Seed Muffins|Animal Cookies|Chocolate Chip Cookies|Peanut Butter Cookies|Sugar Cookies|Chloe.*|New York.*|Agave-Sweetened Chocolate Cake)$/.test(title));
+      expect(html.includes('data-variant="gluten-free"')).toBe(/^(Lemon Poppy Seed Muffins|Maple-Glazed Carrot Cupcakes|Chocolate Orange Cupcakes with Candied Orange Peel|Yoga Cupcakes|Hot-Fudge-on-the-Bottom Cake|Classic Coconut Layer Cake|Coconut Cream Pie|Animal Cookies|Chocolate Chip Cookies|Peanut Butter Cookies|Sugar Cookies|Chloe.*|New York.*|Agave-Sweetened Chocolate Cake)$/.test(title));
       expect(html.includes('class="recipe-method-steps"')).toBe(true);
       for(const [,href] of html.matchAll(/href="(\/baseline-recipe-box\/ingredient-library\/[a-z-]+)"/g)){
         expect(records.some(record=>record[1]===href)).toBe(true);
@@ -127,7 +139,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await checkCard('main > .card');
       await page.locator('.hero .tabs .tab').last().click();
       await expect(page).toHaveURL(new RegExp(library+'$'));
-      await expect(page.locator('.food-ingredient-record')).toHaveCount(49);
+      await expect(page.locator('.food-ingredient-record')).toHaveCount(75);
       await checkCard('.food-ingredient-record');
       await page.selectOption('#ingredientFilter','chloe-os',{force:true});
       await expect(page.locator('#ingredientRecipeLink a')).toBeVisible();
@@ -135,7 +147,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await page.locator('#ingredientSearch').fill('xanthan');
       await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(1);
       await page.locator('#clearIngredientFilter').click();
-      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(49);
+      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(75);
       await page.locator('#xanthan h3 a').click();
       await page.reload();
       await expect(page.locator('main h1')).toHaveText('Xanthan gum');
@@ -174,7 +186,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await search.fill("Chloe O's");
       await expect(page.locator('.recipe-overview-row:visible')).toHaveCount(1);
       await search.fill('');
-      await expect(page.locator('.recipe-overview-row:visible')).toHaveCount(22);
+      await expect(page.locator('.recipe-overview-row:visible')).toHaveCount(41);
       await search.fill('COCOA vanilla');
       await expect(page.locator('.recipe-overview-row:visible').filter({hasText:'Chloe'}).getByRole('img',{name:'Oven'})).toBeVisible();
       await page.locator('.recipe-open').filter({hasText:'Chloe'}).click();
