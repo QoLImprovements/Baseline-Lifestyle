@@ -23,6 +23,8 @@ $slug = strpos($path, $libraryPath . '/') === 0 ? substr($path, strlen($libraryP
 $library = $path === $libraryPath || $slug !== '';
 // Keep records behind the same session check as the recipe.
 $records = [
+  'agave-syrup' => ['agave', 'Agave syrup', 'Sweetener', 'Sweetens chocolate cake and adds moisture.', 'A liquid sweetener made from the agave plant.', 'Blends readily into the wet ingredients.', 'Measure in a cup and whisk with the plant milk and oil.', 'Choose plain agave syrup, also sold as agave nectar.'],
+  'thyme-leaves' => ['thyme', 'Thyme leaves', 'Herb', 'Adds a herbal note to lemon tea cookies.', 'The leaves contain aromatic oils.', 'Fresh thyme balances the sweetness of the icing sugar.', 'Strip the leaves from the stems and chop before measuring.', 'Choose fresh sprigs and discard woody stems.'],
   'almond-milk' => [
     'almond', 'Almond milk',
     'Plant milk',
@@ -150,10 +152,10 @@ $records = [
     'Use a level measuring spoon and keep the powder dry.'
   ],
   'lemon-juice' => ['juice', 'Lemon juice', 'Fruit juice', 'Gives the lemon filling its tang.', 'Contains water and citric acid.', 'Balances the sweetness of the filling.', 'Strain out pips before measuring.', 'Zest fresh lemons before squeezing them.'],
-  'lemon-zest' => ['zest', 'Lemon zest', 'Fruit peel', 'Flavours the cooked filling.', 'The yellow peel contains aromatic oils.', 'Gives a fresh citrus aroma.', 'Grate the yellow part only and stir in off the heat.', 'Wash and dry the lemons before zesting.'],
+  'lemon-zest' => ['zest', 'Lemon zest', 'Fruit peel', 'Flavours lemon bars and tea cookies.', 'The yellow peel contains aromatic oils.', 'Gives a fresh citrus aroma.', 'Grate the yellow part only and stir in off the heat.', 'Wash and dry the lemons before zesting.'],
   'natural-food-colouring' => ['colour', 'Natural food colouring', 'Decoration', 'Optional colour for icing and lemon bars.', 'Pigments and carriers vary by product.', 'A few drops can tint a whole batch.', 'Add gradually. Use yellow for lemon bars.', 'Choose a suitable vegan colouring.'],
-  'white-vinegar' => ['vinegar', 'White vinegar', 'Vinegar', 'Adds acidity to crumb cake batter.', 'A dilute solution of acetic acid.', 'Reacts with bicarbonate of soda.', 'Whisk into the wet ingredients.', 'Use food-grade white vinegar or apple cider vinegar.'],
-  'apple-cider-vinegar' => ['cider', 'Apple cider vinegar', 'Vinegar', 'An alternative to white vinegar in crumb cake.', 'Made from fermented apple juice.', 'Provides acidity for the raising agents.', 'Measure once in place of white vinegar.', 'Keep tightly closed.'],
+  'white-vinegar' => ['vinegar', 'White vinegar', 'Vinegar', 'Adds acidity to cake batter.', 'A dilute solution of acetic acid.', 'Reacts with bicarbonate of soda.', 'Whisk into the wet ingredients.', 'Use food-grade white vinegar or apple cider vinegar.'],
+  'apple-cider-vinegar' => ['cider', 'Apple cider vinegar', 'Vinegar', 'An alternative to white vinegar in cake batter.', 'Made from fermented apple juice.', 'Provides acidity for the raising agents.', 'Measure once in place of white vinegar.', 'Keep tightly closed.'],
   'water' => ['water', 'Water', 'Liquid', 'Hydrates cookie dough and thins icing.', 'Adds moisture without fat.', 'Helps dry crumbs come together.', 'Add gradually when a range is given.', 'Use fresh drinking water.'],
   'cookie-icing' => ['cookie-icing', 'Cookie icing', 'Decoration', 'Coats cooled cookies.', 'A sugar-based finish.', 'Sets over the surface.', 'Spread on a rack and let excess drip off.', 'See page 238 for the book’s recipe.'],
   'sprinkles' => ['sprinkles', 'Sprinkles', 'Decoration', 'Finish iced animal cookies.', 'Small decorative pieces.', 'Add colour and crunch.', 'Apply before the icing sets.', 'Choose a suitable vegan variety.'],
@@ -171,7 +173,7 @@ $records = [
   'dark-rum' => ['rum', 'Dark rum', 'Spirit', 'Optional flavouring for blondies.', 'Distilled from sugar cane products.', 'Adds caramel notes.', 'Beat in with the vanilla.', 'Use rum or bourbon, or omit both.'],
   'bourbon' => ['bourbon', 'Bourbon', 'Spirit', 'Alternative to dark rum in blondies.', 'A grain whiskey.', 'Adds oak and vanilla notes.', 'Use in place of rum.', 'Optional in blondies.'],
   'active-dry-yeast' => ['yeast', 'Active dry yeast', 'Raising agent', 'Leavens babka dough.', 'Dried yeast granules.', 'Produces gas as the dough rises.', 'One packet in the book equals 2¼ tsp.', 'Check the packet size and date.'],
-  'canola-oil' => ['oil', 'Canola oil', 'Plant oil', 'Greases the babka tin and adds moisture to crumb cake.', 'Rapeseed oil.', 'A thin coating helps release the loaf.', 'Measure for the cake batter or brush over a tin for greasing.', 'Choose a neutral oil.'],
+  'canola-oil' => ['oil', 'Canola oil', 'Plant oil', 'Greases the babka tin and adds moisture to cakes.', 'Rapeseed oil.', 'A thin coating helps release the loaf.', 'Measure for the cake batter or brush over a tin for greasing.', 'Choose a neutral oil.'],
 ];
 if ($slug !== '' && !isset($records[$slug])) {
   http_response_code(404);
@@ -182,7 +184,37 @@ $headings = ['Nutrition & composition', 'Culinary characteristics', 'Uses & prep
 $escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
 // Each ingredient row gives its library key, first method step, amount, unit,
 // optional qualifier and optional upper amount. An empty unit means unmeasured.
+// Set toTry on untested recipes. Remove it after trying the recipe.
 $recipes = [
+  'agave-sweetened-chocolate-cake' => [
+    'title' => 'Agave-Sweetened Chocolate Cake', 'pages' => '186', 'toTry' => true,
+    'yield' => 'One 9-inch round layer. Bake for 30–35 minutes. Double the batch for two layers.',
+    'xanthan' => 0.75,
+    'groups' => [
+      'Cake' => [
+        ['flour', 2, 1.5, 'cup'],
+        ['cocoa', 2, 1/3, 'cup'],
+        ['soda', 3, 1, 'tsp'],
+        ['salt', 3, 0.5, 'tsp'],
+        ['agave', 4, 1, 'cup'],
+        ['milk', 4, 0.75, 'cup'],
+        ['oil', 4, 0.5, 'cup'],
+        ['vinegar', 5, 2, 'tbsp'],
+        ['vanilla', 5, 2, 'tsp'],
+      ],
+    ],
+    'steps' => [
+      ['Prepare the tin', 'Heat the oven to 350°F (about 180°C). Lightly grease a 9-inch round cake tin and line its base with baking parchment.'],
+      ['Mix the dry ingredients', 'Whisk the flour and cocoa together in a large bowl.'],
+      ['Add the raising agent', 'Whisk in the bicarbonate of soda and salt.'],
+      ['Mix the wet ingredients', 'In a separate bowl, whisk the agave syrup with the plant milk and oil.'],
+      ['Add the flavourings', 'Whisk in the vinegar and vanilla.'],
+      ['Combine', 'Pour the wet mixture into the dry ingredients. Whisk just until combined, then spread the batter evenly in the tin.'],
+      ['Bake', 'Bake for 30–35 minutes, rotating the tin halfway through. A skewer inserted in the centre should come out dry with a few crumbs.'],
+      ['Cool', 'Leave the cake to cool completely before turning it out.'],
+    ],
+    'note' => 'For about 17 cupcakes per batch, bake for 16–18 minutes. Serve the cake with your favourite frosting or crème anglaise and fresh berries.',
+  ],
   'animal-cookies' => [
     'title' => 'Animal Cookies', 'pages' => '75',
     'yield' => 'About 60 one-inch cookies. Bake for 8–10 minutes.',
@@ -513,6 +545,31 @@ $recipes = [
     ],
     'note' => 'For one batch, use ½ cup of milk in the starch mixture and the other ½ cup in the saucepan.',
   ],
+  'lemon-thyme-tea-cookies' => [
+    'title' => 'Lemon Thyme Tea Cookies', 'pages' => '79', 'toTry' => true,
+    'yield' => '25 small squares. Bake for 20 minutes.',
+    'xanthan' => 0,
+    'groups' => [
+      'Cookies' => [
+        ['flour', 2, 1.75, 'cup'],
+        ['icing', 2, 0.5, 'cup'],
+        ['salt', 2, 0.25, 'tsp'],
+        ['thyme', 3, 2, 'tsp', ', chopped'],
+        ['zest', 3, 4, 'tbsp', ' (about 4 lemons per batch)'],
+        ['margarine', 4, 0.75, 'cup'],
+      ],
+    ],
+    'steps' => [
+      ['Prepare the tin', 'Heat the oven to 350°F (about 180°C). Lightly grease an 8-inch square tin and line it with baking parchment, leaving enough overhang to lift the cookies out.'],
+      ['Mix the base', 'Put the flour, icing sugar and salt in a food processor.'],
+      ['Add the aromatics', 'Add the chopped thyme and lemon zest. Pulse to distribute them evenly.'],
+      ['Make the dough', 'Pulse in the margarine until the mixture is evenly crumbly.'],
+      ['Press into the tin', 'Press the dough firmly into the tin and smooth the surface.'],
+      ['Bake', 'Bake for 20 minutes until the edges are just beginning to brown.'],
+      ['Cool and cut', 'Cool in the tin. Lift out using the parchment and cut into 25 squares with a sharp knife.'],
+    ],
+    'note' => 'Hold the tip of each thyme sprig and run your thumb and forefinger against the direction of growth to strip the leaves onto a chopping board.',
+  ],
   'new-york-style-crumb-cake' => [
     'title' => 'New York–Style Crumb Cake', 'pages' => '15–16',
     'yield' => 'One 8-inch square cake. Bake for about 40 minutes.',
@@ -625,7 +682,7 @@ if ($detail && !isset($recipes[$recipeId])) {
   exit;
 }
 $recipe = $recipes[$recipeId] ?? null;
-$aliases += ['colour'=>'food coloring', 'cider'=>'apple-cider vinegar', 'cornflour'=>'cornstarch', 'chips'=>'dairy-free semisweet chocolate chips',
+$aliases += ['agave'=>'agave nectar', 'colour'=>'food coloring', 'cider'=>'apple-cider vinegar', 'cornflour'=>'cornstarch', 'chips'=>'dairy-free semisweet chocolate chips',
              'cocoa'=>'unsweetened cocoa powder', 'oil'=>'rapeseed oil', 'peanuts'=>'roasted peanuts'];
 $alternatives = ['vinegar'=>['cider'], 'milk'=>['almond','rice'], 'cornflour'=>['arrowroot'], 'rum'=>['bourbon']];
 $labels = ['chips'=>'dairy-free semisweet chocolate chips', 'vanilla'=>'pure vanilla extract',
@@ -807,7 +864,7 @@ body[data-app="recipe-box"] {
 ?>
 <li class="recipe-overview-row" data-ingredients="<?= $escape(implode(' ', $search[$rid])) ?>">
 <a class="recipe-open" href="<?= $recipePath ?>/<?= $rid ?>"><?= $escape($item['title']) ?></a>
-<span class="recipe-overview-methods" aria-label="Method options"><span class="recipe-overview-icon recipe-overview-tooltip" tabindex="0" role="img" aria-label="<?= $method ?>" data-tooltip="<?= $method ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><?= $method === 'Whisk' ? '<path d="M4 20l8-8m-2-2 4-5c2-3 6 1 3 3l-5 4m0 0 4-7m-4 7 7-4M4 20l2 2M3 4h6M6 1v6"/>' : ($method === 'Hob' ? '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/><circle cx="16" cy="16" r="2.5"/>' : '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M7 5.5h.1m4 0h.1m4 0h.1"/><rect x="6" y="11" width="12" height="7" rx="1"/><path d="M8 13h8"/>') ?></svg></span></span>
+<span class="recipe-overview-methods" aria-label="Method options"><?php if (!empty($item['toTry'])): ?><strong class="recipe-overview-icon recipe-overview-tooltip" tabindex="0" role="img" aria-label="To try" data-tooltip="To try">?</strong><?php endif; ?><span class="recipe-overview-icon recipe-overview-tooltip" tabindex="0" role="img" aria-label="<?= $method ?>" data-tooltip="<?= $method ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><?= $method === 'Whisk' ? '<path d="M4 20l8-8m-2-2 4-5c2-3 6 1 3 3l-5 4m0 0 4-7m-4 7 7-4M4 20l2 2M3 4h6M6 1v6"/>' : ($method === 'Hob' ? '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/><circle cx="16" cy="16" r="2.5"/>' : '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M7 5.5h.1m4 0h.1m4 0h.1"/><rect x="6" y="11" width="12" height="7" rx="1"/><path d="M8 13h8"/>') ?></svg></span></span>
 </li>
 <?php endforeach; ?>
 </ul>
@@ -888,6 +945,8 @@ body[data-app="recipe-box"] {
 // Use the shared recipe engine with this book’s kitchen measures and estimated densities.
 window.BASELINE_MEASURE_CONSTANTS = {ml_per_cup:240, ml_per_tbsp:15, ml_per_tsp:5, ml_per_drop:0.05};
 window.BASELINE_INGREDIENT_PROFILES = {'recipe-box': {
+  "agave": {"g_per_ml":1.4},
+  "thyme": {"g_per_ml":0.16},
   "juice": {"g_per_ml":1.02},
   "zest": {"g_per_ml":0.4},
   "oil": {"g_per_ml":0.92},
