@@ -185,6 +185,9 @@ $escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES,
 // Each ingredient row gives its library key, first method step, amount, unit,
 // optional qualifier and optional upper amount. An empty unit means unmeasured.
 // Set toTry on untested recipes. Remove it after trying the recipe.
+// Recipe components (for editors and ChatGPT): use the component recipe slug
+// as the ingredient key in $records and in each parent group. Write the full
+// component title in steps and notes. Links are automatic. See the handbook.
 $recipes = [
   'agave-sweetened-chocolate-cake' => [
     'title' => 'Agave-Sweetened Chocolate Cake', 'pages' => '186', 'toTry' => true,
@@ -704,6 +707,30 @@ foreach ($recipes as $rid=>$item) {
     }
   }
 }
+// Only link recipes actually used as ingredients, never unrelated title matches.
+$components = [];
+foreach ($usedBy as $key => $parents) {
+  if (isset($recipes[$key]) && $key !== $recipeId && isset($parents[$recipeId])) {
+    $components[$key] = $recipes[$key]['title'];
+  }
+}
+$recipeText = static function(string $text) use ($components, $escape, $recipePath): string {
+  if (!$components) return $escape($text);
+  $patterns = [];
+  $urls = [];
+  foreach ($components as $key => $title) {
+    $group = 'recipe'.count($patterns);
+    $patterns[] = '(?<'.$group.'>'.preg_quote($escape($title), '~').')';
+    $urls[$group] = $recipePath.'/'.$escape($key);
+  }
+  return preg_replace_callback('~\b(?:'.implode('|', $patterns).')\b~iu',
+    static function($match) use ($urls) {
+      foreach ($urls as $group => $url) {
+        if (!empty($match[$group])) return '<a href="'.$url.'">'.$match[0].'</a>';
+      }
+      return $match[0];
+    }, $escape($text));
+};
 $amountText = static function(float $n): string {
   $whole = (int)$n;
   $parts = [0=>'',125=>'⅛',250=>'¼',333=>'⅓',500=>'½',667=>'⅔',750=>'¾'];
@@ -844,7 +871,7 @@ body[data-app="recipe-box"] {
 <section class="ingredient-detail-section"><h2><?= $escape($heading) ?></h2><ul><li><?= $escape($record[$i+4]) ?></li></ul></section>
 <?php endforeach; ?>
 </div>
-<?php if ($key === 'cookie-icing'): ?><p><a href="<?= $recipePath ?>/cookie-icing">Make Cookie Icing</a></p><?php endif; ?>
+<?php if (isset($recipes[$key])): ?><p><a href="<?= $recipePath ?>/<?= $escape($key) ?>">Make <?= $escape($recipes[$key]['title']) ?></a></p><?php endif; ?>
 <p>Used in <?php foreach ($usedBy[$key] as $rid=>$title): ?><?= $rid === array_key_first($usedBy[$key]) ? '' : ', ' ?><a href="<?= $recipePath ?>/<?= $rid ?>#ingredients"><?= $escape($title) ?></a><?php endforeach; ?></p>
 </article>
 <?php endforeach; ?>
@@ -918,7 +945,7 @@ body[data-app="recipe-box"] {
 ?>
 <li<?php if ($only): ?> data-recipe-variant-only="<?= $only ?>"<?= $only==='gluten-free'?' hidden':'' ?><?php endif; ?><?= $step ? ' data-method-step="'.$step.'"' : '' ?> data-ingredient="<?= $ingredient ?>">
 <span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><?php if ($measure): ?><span class="amt" data-base-min="<?= $low ?>" data-base-max="<?= $high ?>" data-base-unit="<?= $measure ?>"><?= $amountText($low) . ($low != $high ? '–'.$amountText($high) : '') . ' ' . $measure . ($measure === 'cup' && $high > 1 ? 's' : '') ?></span><?php endif; ?></span>
-<span class="recipe-ingredient-name"><?php foreach ($names as $pos=>$k): ?><?= $pos ? ($pos===count($names)-1?' or ':', ') : '' ?><a<?= !$pos ? ' class="ing-link" data-ingredient="'.$k.'"' : '' ?> href="<?= $libraryPath ?>/<?= $recordIds[$k] ?>"><?= $escape($labels[$k] ?? strtolower($records[$recordIds[$k]][1])) ?></a><?php endforeach; ?><?= $escape($row[4] ?? '') ?></span></span>
+<span class="recipe-ingredient-name"><?php foreach ($names as $pos=>$k): ?><?= $pos ? ($pos===count($names)-1?' or ':', ') : '' ?><a<?= !$pos ? ' class="ing-link" data-ingredient="'.$k.'"' : '' ?> href="<?= isset($components[$k]) ? $recipePath.'/'.$escape($k) : $libraryPath.'/'.$recordIds[$k] ?>"><?= $escape($labels[$k] ?? strtolower($records[$recordIds[$k]][1])) ?></a><?php endforeach; ?><?= $escape($row[4] ?? '') ?></span></span>
 </li>
 <?php endforeach; endforeach; ?>
 </ul>
@@ -926,7 +953,7 @@ body[data-app="recipe-box"] {
 <h4 id="method">Method</h4>
 <ol class="recipe-method-steps" role="list">
 <?php foreach ($recipe['steps'] as [$action,$instruction]): ?>
-<li><strong class="recipe-method-action"><?= $escape($action) ?>.</strong> <?= $escape($instruction) ?></li>
+<li><strong class="recipe-method-action"><?= $escape($action) ?>.</strong> <?= $recipeText($instruction) ?></li>
 <?php endforeach; ?>
 </ol>
 
@@ -936,8 +963,7 @@ body[data-app="recipe-box"] {
 <?php if (isset($recipe['doughStorage'])): ?>
 <p><strong>Make ahead.</strong> The book gives up to one week in the fridge or one month in the freezer for the dough.</p>
 <?php endif; ?>
-<?php if (isset($usedBy['cookie-icing'][$recipeId])): ?><p><a href="<?= $recipePath ?>/cookie-icing">Cookie Icing recipe</a></p><?php endif; ?>
-<?php if ($recipe['note']): ?><p><?= $escape($recipe['note']) ?></p><?php endif; ?>
+<?php if ($recipe['note']): ?><p><?= $recipeText($recipe['note']) ?></p><?php endif; ?>
 <small>Adapted from <cite>Chloe’s Vegan Desserts</cite>, “<?= $escape($recipe['title']) ?>”, <?= strpos($recipe['pages'],'–')===false?'p.':'pp.' ?> <?= $recipe['pages'] ?>.</small>
 </div>
 </article>
