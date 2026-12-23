@@ -174,7 +174,7 @@ for(const [section,name,ingredient] of [
       expect(count).toBeGreaterThan(1);
       await search.fill('zzznosuchrecipe');
       await expect(rows).toHaveCount(0);
-      await expect(page.locator('#recipes-landing [role="status"]')).toBeVisible();
+      await expect(page.locator('.recipe-main .catalogue-search [role="status"]')).toBeVisible();
       await search.fill(ingredient);
       await expect(rows.filter({hasText:name})).toBeVisible();
       await search.fill(name+' '+ingredient);

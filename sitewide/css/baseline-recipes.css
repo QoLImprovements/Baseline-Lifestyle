@@ -1505,3 +1505,8 @@ html[data-initial-recipe-view="show-all"] body[data-app] #recipes .recipe-univer
 }
 .catalogue-search input:focus-visible {outline:2px solid var(--ink);outline-offset:2px}
 #recipes-landing [hidden], #ingredients .lib > .card[hidden], .catalogue-search [hidden] {display:none!important}
+
+#recipes.recipe-open-mode .recipe-main > .catalogue-search,
+#recipes.recipe-detail-open .recipe-main > .catalogue-search,
+html[data-initial-recipe-route="1"] #recipes .recipe-main > .catalogue-search {display:none!important}
+@media print { .catalogue-search {display:none!important} }

@@ -359,7 +359,7 @@
     bindSearch(document.getElementById('ingredients'),false);
     if(!landing)return;
     enhance();
-    const filter=bindSearch(landing,true);
+    const filter=bindSearch(landing.parentElement,true);
     bindRecipeMetadata();
     // Skincare's catalogue and lazy recipe setup can rebuild the overview.
     const observer=new MutationObserver(()=>{enhance();filter?.();});

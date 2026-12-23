@@ -172,7 +172,7 @@ $detail = $path === '/baseline-recipe-box/recipes/chloe-os';
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link rel="stylesheet" href="/sitewide/css/baseline-header-canonical.css?v=sha256-13f05dafda1cf0b4">
 <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-4de30aaec2f14401">
-<link rel="stylesheet" href="/sitewide/css/baseline-recipes.css?v=sha256-122af1a93cb60051">
+<link rel="stylesheet" href="/sitewide/css/baseline-recipes.css?v=sha256-e1f2128043c699bd">
 <link rel="stylesheet" href="/systems/baseline-food-approach/css/baseline-food-ingredient-detail.css?v=CUPBOARD_RECORDS_1">
 <style>
 html[data-app="recipe-box"] {
@@ -222,7 +222,7 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script>
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
-<script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-6456925eaa94209c"></script>
+<script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-7b6db9513c83f8e2"></script>
 <script defer src="/sitewide/js/baseline-shared.js?v=sha256-ab3a76d0bcfebb58"></script>
 </head>
 <body data-app="recipe-box">
@@ -302,12 +302,12 @@ body[data-app="recipe-box"] {
 </section>
 <?php else: ?>
 <div class="recipe-layout"><div class="recipe-main">
-<div class="recipe-landing recipe-overview-columns" id="recipes-landing">
 <div class="catalogue-search">
 <label for="recipeSearch">Search recipes by name or ingredient</label>
 <input id="recipeSearch" type="search" autocomplete="off" spellcheck="false">
 <p role="status" hidden>No matches. Try another search.</p>
 </div>
+<div class="recipe-landing recipe-overview-columns" id="recipes-landing">
 <ul class="recipe-overview-list" role="list">
 <li class="recipe-overview-row" data-ingredients="plain flour sugar cocoa powder salt bicarbonate of soda baking soda vegan margarine soya almond rice milk vanilla extract vegetable shortening icing sugar xanthan gum gluten-free">
 <a class="recipe-open" href="/baseline-recipe-box/recipes/chloe-os">Chloe O’s</a>
