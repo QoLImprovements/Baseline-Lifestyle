@@ -211,6 +211,7 @@ $records = [
   'active-dry-yeast' => ['yeast', 'Active dry yeast', 'Raising agent', 'Leavens babka dough.', 'Dried yeast granules.', 'Produces gas as the dough rises.', 'One packet in the book equals 2¼ tsp.', 'Check the packet size and date.'],
   'canola-oil' => ['oil', 'Canola oil', 'Plant oil', 'Greases the babka tin and adds moisture to cakes.', 'Rapeseed oil.', 'A thin coating helps release the loaf.', 'Measure for the cake batter or brush over a tin for greasing.', 'Choose a neutral oil.'],
 ];
+require __DIR__ . '/susan-over.php';
 if ($slug !== '' && !isset($records[$slug])) {
   http_response_code(404);
   exit;
@@ -1541,6 +1542,7 @@ $recipes = [
     'note' => '',
   ],
 ];
+$recipes += $susanRecipes;
 ksort($recipes);
 $recipePath = '/baseline-recipe-box/recipes';
 $recipeId = strpos($path, $recipePath . '/') === 0 ? substr($path, strlen($recipePath)+1) : '';
@@ -1550,6 +1552,16 @@ if ($detail && !isset($recipes[$recipeId])) {
   exit;
 }
 $recipe = $recipes[$recipeId] ?? null;
+$isPie = in_array($recipeId, ['single-piecrust','gluten-free-piecrust'], true);
+$isSusan = isset($susanRecipes[$recipeId]);
+$vegan = $isSusan && ($_GET['version'] ?? '') === 'vegan';
+if ($vegan) {
+  $defaultFat = $recipe['fat'] === 'C' ? 'oil' : 'butter';
+  $fat = in_array($_GET['fat'] ?? '', ['oil','butter'], true) ? $_GET['fat'] : $defaultFat;
+  $recipe = array_replace($recipe, $recipe['options'][$recipe['fat'] ? $fat : 'vegan']);
+}
+$chloeSource = "Chloe Coscarelli\nChloe’s Vegan Desserts";
+$susanSource = "Susan Over\nCakes, Bakes, Puddings and Prayers";
 $aliases += ['filo'=>'phyllo dough', 'agave'=>'agave nectar', 'colour'=>'food coloring', 'cider'=>'apple-cider vinegar', 'cornflour'=>'cornstarch', 'chips'=>'dairy-free semisweet chocolate chips',
              'cocoa'=>'unsweetened cocoa powder', 'oil'=>'rapeseed oil', 'peanuts'=>'roasted peanuts'];
 $alternatives = ['maple'=>['agave'], 'vinegar'=>['cider'], 'milk'=>['almond','rice'], 'cornflour'=>['arrowroot'], 'rum'=>['bourbon']];
@@ -1560,19 +1572,25 @@ ksort($records);
 foreach ($records as $id=>$record) $recordIds[$record[0]] = $id;
 foreach ($recipes as $rid=>$item) {
   $search[$rid] = [];
-  foreach ($item['groups'] as $rows) {
+  // Search all versions, but render only one complete set of quantities and steps.
+  $groups = array_values($item['groups']);
+  foreach ($item['options'] ?? [] as $option) {
+    foreach ($option['groups'] as $rows) $groups[] = $rows;
+  }
+  foreach ($groups as $rows) {
     foreach ($rows as $row) {
       $key = $row[0];
-      $keys = array_merge([$key], $alternatives[$key] ?? []);
+      $keys = isset($row[6]) ? [$key] : array_merge([$key], $alternatives[$key] ?? []);
       if ($key === 'single-piecrust') $keys[] = 'gluten-free-piecrust';
       if ($key === 'flour' && $item['xanthan']) $keys = array_merge($keys,['blend','xanthan']);
       foreach ($keys as $k) {
         $usedBy[$k][$rid] = $item['title'];
-        $search[$rid][$k] = $records[$recordIds[$k]][1].' '.($aliases[$k] ?? '').' '.($labels[$k] ?? '');
+        $search[$rid][$k] = ($row[6] ?? '').' '.$records[$recordIds[$k]][1].' '.($aliases[$k] ?? '').' '.($labels[$k] ?? '');
       }
     }
   }
 }
+$search['single-piecrust'][] = 'gluten-free piecrust '.implode(' ', $search['gluten-free-piecrust']);
 // Only link recipes actually used as ingredients, never unrelated title matches.
 $components = [];
 foreach ($usedBy as $key => $parents) {
@@ -1659,6 +1677,18 @@ body[data-app="recipe-box"] {
 
 
 @media print {html,body,.bl-scroll {position:static;height:auto;overflow:visible} .hero,.box-sheet nav,.bl-homebar {display:none}}
+
+#recipes-landing .recipe-overview-row {position:relative}
+#recipes-landing .recipe-overview-row > a.recipe-open {padding-inline-start:39px;min-height:34px;display:flex;align-items:center}
+.book-author,.milk-info {border:0;border-radius:50%;font:700 13px system-ui;cursor:pointer;padding:0}
+#recipes-landing .book-author {position:absolute;left:0;top:50%;transform:translateY(-50%);width:34px;height:34px;background:#b61455;color:white;z-index:1}
+#recipes-landing .book-author.susan {background:#904306}
+.book-options {display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-block:8px;font-size:.9rem}
+.recipe-universal-template .book-options a {padding:8px 10px;border:1px solid currentColor;border-radius:8px;text-decoration:none;color:inherit}
+.recipe-universal-template .book-options a[aria-current=page] {background:#502b20;color:white}
+.recipe-universal-template .book-options a::after {display:none}
+.milk-info {width:32px;height:32px;font-size:18px;background:transparent;color:inherit}
+#book-tip {position:fixed;max-width:min(300px,92vw);padding:10px 14px;border-radius:10px;background:#36251e;color:white;z-index:99999;pointer-events:none;font:14px/1.5 system-ui;white-space:pre-line}
 </style>
 <script defer src="/sitewide/js/baseline-protected-access.js?v=sha256-c2ab2e44b56e8de2"></script>
 <script defer src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script>
@@ -1758,9 +1788,12 @@ body[data-app="recipe-box"] {
 <div class="recipe-landing recipe-overview-columns" id="recipes-landing">
 <ul class="recipe-overview-list" role="list">
 <?php foreach ($recipes as $rid=>$item):
-  $method = ['vanilla-frosting'=>'Whisk','fudge-frosting'=>'Hob','vanilla-ice-cream'=>'Blend','creme-anglaise'=>'Blend','vanilla-pastry-creme'=>'Hob','coconut-whipped-cream'=>'Whisk','raspberry-sauce'=>'Hob','peanut-butter-chocolate-chip-milkshake'=>'Blend','chocolate-raspberry-shake'=>'Blend','chocolate-peanut-butter-fudge'=>'Hob','cookie-icing'=>'Whisk','single-piecrust'=>'Whisk','double-piecrust'=>'Whisk'][$rid] ?? 'Oven';
+  if ($rid==='gluten-free-piecrust') continue;
+  $over = isset($susanRecipes[$rid]);
+  $method = $item['method'] ?? ['vanilla-frosting'=>'Whisk','fudge-frosting'=>'Hob','vanilla-ice-cream'=>'Blend','creme-anglaise'=>'Blend','vanilla-pastry-creme'=>'Hob','coconut-whipped-cream'=>'Whisk','raspberry-sauce'=>'Hob','peanut-butter-chocolate-chip-milkshake'=>'Blend','chocolate-raspberry-shake'=>'Blend','chocolate-peanut-butter-fudge'=>'Hob','cookie-icing'=>'Whisk','single-piecrust'=>'Whisk','double-piecrust'=>'Whisk'][$rid] ?? 'Oven';
 ?>
 <li class="recipe-overview-row" data-ingredients="<?= $escape(implode(' ', $search[$rid])) ?>">
+<button type="button" class="book-author<?= $over?' susan':'' ?>" aria-label="<?= $escape($over?$susanSource:$chloeSource) ?>"><?= $over?'SO':'CC' ?></button>
 <a class="recipe-open" href="<?= $recipePath ?>/<?= $rid ?>"><?= $escape($item['title']) ?></a>
 <span class="recipe-kind recipe-overview-tooltip" tabindex="0" role="img" aria-label="<?= $escape($item['type']) ?>" data-tooltip="<?= $escape($item['type']) ?>"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="/sitewide/recipe-types.svg#<?= strtolower(str_replace(' ', '-', $item['type'])) ?>"></use></svg></span>
 <span class="recipe-overview-methods" aria-label="Method options"><span class="recipe-overview-icon recipe-overview-tooltip" tabindex="0" role="img" aria-label="<?= $method ?>" data-tooltip="<?= $method ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><?= $method === 'Blend' ? '<path d="M5 3h14l-2 12H7L5 3M8 15l-2 6h12l-2-6M9 7h3M9 10h2M18 5h4v6h-4"/>' : ($method === 'Whisk' ? '<path d="M4 20l8-8m-2-2 4-5c2-3 6 1 3 3l-5 4m0 0 4-7m-4 7 7-4M4 20l2 2M3 4h6M6 1v6"/>' : ($method === 'Hob' ? '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/><circle cx="16" cy="16" r="2.5"/>' : '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M7 5.5h.1m4 0h.1m4 0h.1"/><rect x="6" y="11" width="12" height="7" rx="1"/><path d="M8 13h8"/>')) ?></svg></span></span>
@@ -1774,6 +1807,28 @@ body[data-app="recipe-box"] {
 <?php else: ?>
 <article data-static-recipe-shell="1" id="<?= $recipeId ?>" class="recipe card recipe-page recipe-universal-template">
 <div class="recipe-title-row"><h1><?= $escape($recipe['title']) ?></h1></div>
+<?php if ($isPie || $isSusan): ?>
+<nav class="book-options print-hide" aria-label="Recipe options">
+<?php if ($isPie): ?>
+<a href="<?= $recipePath ?>/single-piecrust" aria-current="<?= $recipeId==='single-piecrust'?'page':'false' ?>">Original</a>
+<a href="<?= $recipePath ?>/gluten-free-piecrust" aria-current="<?= $recipeId==='gluten-free-piecrust'?'page':'false' ?>">Gluten-free option</a>
+<?php else: ?>
+<a href="<?= $recipePath ?>/<?= $recipeId ?>" aria-current="<?= !$vegan?'page':'false' ?>">Original</a>
+<a href="<?= $recipePath ?>/<?= $recipeId ?>?version=vegan" aria-current="<?= $vegan?'page':'false' ?>">Vegan option</a>
+<?php endif; ?>
+</nav>
+<?php if ($vegan): ?>
+<?php if ($recipe['fat']): ?>
+<nav class="book-options print-hide" aria-label="Baking fat">
+<span><?= $recipeId==='raspberry-butterflies'?'Sponge fat':($recipeId==='sunday-sundaes'?'Sauce fat':'Baking fat') ?></span>
+<?php foreach (array_unique([$defaultFat,'oil','butter']) as $choice): ?>
+<a href="<?= $recipePath ?>/<?= $recipeId ?>?version=vegan&amp;fat=<?= $choice ?>" aria-current="<?= $choice===$fat?'page':'false' ?>"><?= $choice==='oil'?'Coconut oil':'Vegan butter' ?></a>
+<?php endforeach; ?>
+</nav>
+<?php endif; ?>
+<p><small>Vegan adaptation · Untested<?= $recipe['fat'] ? ' · '.($fat==='oil'?'Coconut oil':'Vegan butter') : '' ?></small></p>
+<?php endif; ?>
+<?php endif; ?>
 <div class="recipe-meta-row" data-static-recipe-shell="1"><div class="recipe-meta-summary">
 <span class="recipe-meta-item"><span class="recipe-meta-key">Batch:</span> <span class="recipe-meta-value recipe-batch-meta-value">1×</span></span>
 </div></div>
@@ -1821,11 +1876,12 @@ body[data-app="recipe-box"] {
   }
   foreach ($variants as $variant=>[$ingredient,$low,$high,$measure]):
     $only = $variant === '' ? '' : ($variant === 'original' ? 'original' : 'gluten-free');
-    $names = array_merge([$ingredient], $alternatives[$ingredient] ?? []);
+    $names = isset($row[6]) ? [$ingredient] : array_merge([$ingredient], $alternatives[$ingredient] ?? []);
 ?>
 <li<?php if ($only): ?> data-recipe-variant-only="<?= $only ?>"<?= $only==='gluten-free'?' hidden':'' ?><?php endif; ?><?= $step ? ' data-method-step="'.$step.'"' : '' ?> data-ingredient="<?= $ingredient ?>">
 <span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><?php if ($measure): ?><span class="amt" data-base-min="<?= $low ?>" data-base-max="<?= $high ?>" data-base-unit="<?= $measure ?>"><?= $amountText($low) . ($low != $high ? '–'.$amountText($high) : '') . ($measure === 'count' ? '' : ' '.$measure) . ($measure === 'cup' && $high > 1 ? 's' : '') ?></span><?php endif; ?></span>
-<span class="recipe-ingredient-name"><?php foreach ($names as $pos=>$k): ?><?= $pos ? ($pos===count($names)-1?' or ':', ') : '' ?><a<?= !$pos ? ' class="ing-link" data-ingredient="'.$k.'"' : '' ?> href="<?= isset($components[$k]) ? $recipePath.'/'.$escape($k) : $libraryPath.'/'.$recordIds[$k] ?>"><?= $escape($components[$k] ?? $labels[$k] ?? strtolower($records[$recordIds[$k]][1])) ?></a><?php endforeach; ?><?= $escape($row[4] ?? '') ?></span></span>
+<span class="recipe-ingredient-name"><?php foreach ($names as $pos=>$k): ?><?= $pos ? ($pos===count($names)-1?' or ':', ') : '' ?><a<?= !$pos ? ' class="ing-link" data-ingredient="'.$k.'"' : '' ?> href="<?= isset($components[$k]) ? $recipePath.'/'.$escape($k) : $libraryPath.'/'.$recordIds[$k] ?>"><?= $escape($row[6] ?? $components[$k] ?? $labels[$k] ?? strtolower($records[$recordIds[$k]][1])) ?></a><?php endforeach; ?><?= $escape($row[4] ?? '') ?><?php if ($ingredient === 'plant-milk' || ($ingredient === 'milk' && $recipeId === 'agave-sweetened-chocolate-cake')): ?>
+<button type="button" class="milk-info print-hide" aria-label="<?= $escape('Soya milk is the everyday default. '.($recipe['milkTip'] ?? 'Soya adds body to the egg-free chocolate crumb.')) ?>">ⓘ</button><?php endif; ?></span></span>
 </li>
 <?php endforeach; endforeach; ?>
 </ul>
@@ -1852,7 +1908,7 @@ body[data-app="recipe-box"] {
 <p><strong><?= $escape($label) ?>.</strong> <?= $recipeText($advice) ?></p>
 <?php endforeach; ?>
 <?php if ($recipe['note']): ?><p><?= $recipeText($recipe['note']) ?></p><?php endif; ?>
-<small>Adapted from <cite>Chloe’s Vegan Desserts</cite>, “<?= $escape($recipe['title']) ?>”<?php if ($recipe['pages']): ?>, <?= strpos($recipe['pages'],'–')===false?'p.':'pp.' ?> <?= $recipe['pages'] ?><?php endif; ?>.</small>
+<small>Adapted from <?= $isSusan ? 'Susan Over, <cite>Cakes, Bakes, Puddings and Prayers</cite>' : 'Chloe Coscarelli, <cite>Chloe’s Vegan Desserts</cite>' ?>, “<?= $escape($recipe['title']) ?>”<?php if ($recipe['pages']): ?>, <?= strpos($recipe['pages'],'–')===false?'p.':'pp.' ?> <?= $recipe['pages'] ?><?php endif; ?>.</small>
 </div>
 </article>
 <script>
@@ -1936,5 +1992,39 @@ document.addEventListener('DOMContentLoaded', () => window.BASELINE_ensureConten
 </div>
 </main>
 </div>
+<div id="book-tip" role="tooltip" hidden></div>
+<script>
+(() => {
+  const tip = document.getElementById('book-tip');
+  let current;
+  function closeTip() {
+    tip.hidden = true;
+    current = null;
+  }
+  function show(button) {
+    current = button;
+    tip.textContent = button.getAttribute('aria-label');
+    tip.hidden = false;
+    const box = button.getBoundingClientRect();
+    tip.style.left = Math.max(6, Math.min(box.left, innerWidth-tip.offsetWidth-6)) + 'px';
+    tip.style.top = (box.top > tip.offsetHeight+8 ? box.top-tip.offsetHeight-6 : box.bottom+6) + 'px';
+  }
+  document.querySelectorAll('.book-author,.milk-info').forEach(button => {
+    button.addEventListener('pointerenter', event => { if(event.pointerType==='mouse') show(button); });
+    button.addEventListener('pointerleave', event => { if(event.pointerType==='mouse') closeTip(); });
+    button.addEventListener('focus', () => { if(button.matches(':focus-visible')) show(button); });
+    button.addEventListener('blur', closeTip);
+    button.addEventListener('click', event => {
+      event.stopPropagation();
+      if(current===button && event.pointerType==='touch') closeTip();
+      else show(button);
+    });
+  });
+  document.addEventListener('click', closeTip);
+  document.addEventListener('keydown', event => { if(event.key==='Escape') closeTip(); });
+  window.addEventListener('scroll', closeTip, true);
+  window.addEventListener('resize', closeTip);
+})();
+</script>
 </body>
 </html>
