@@ -32,7 +32,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       expect(record).toContain(detail+'#ingredients');
     }
     expect(render(library+'/unknown',300)).toBe('');
-    for (const route of [home,library,detail,...records.map(record=>record[1])]) {
+    for (const route of [home,library,library+'?filter=chloe-os',detail,...records.map(record=>record[1])]) {
       expect(render(route,-1)).toBe('');
       const body = render(route,300);
       await page.route('**'+route, request => request.fulfill({contentType:'text/html', body}));
@@ -40,14 +40,14 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     for (const width of [375,768,1366]) {
       await page.setViewportSize({width,height:800});
       await page.goto(home);
-      await page.locator('.box-tabs a').last().click();
+      await page.locator('.hero .tabs .tab').last().click();
       await expect(page).toHaveURL(new RegExp(library+'$'));
       await expect(page.locator('.food-ingredient-record')).toHaveCount(14);
-      await page.selectOption('#cupboardFilter','chloe-os',{force:true});
-      await expect(page.locator('#viewRecipe')).toBeVisible();
+      await page.selectOption('#ingredientFilter','chloe-os',{force:true});
+      await expect(page.locator('#ingredientRecipeLink a')).toBeVisible();
       await page.locator('#find').fill('xanthan');
       await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(1);
-      await page.locator('#showAll').click();
+      await page.locator('#clearIngredientFilter').click();
       await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(14);
       await page.locator('#xanthan h3 a').click();
       await page.reload();
@@ -56,7 +56,17 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       expect(await page.locator('.bl-scroll').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
       await page.locator('.food-ingredient-record a').click();
       await expect(page.locator('#ingredients')).toBeVisible();
-      await page.locator('.box-tabs a').first().click();
+      await expect(page.locator('.hero .tabs .tab')).toHaveText(['Recipes','Ingredient Library']);
+      await page.locator('.recipe-info-view-link').click();
+      await expect(page.locator('#ingredientFilter')).toHaveValue('chloe-os');
+      await page.reload();
+      await expect(page.locator('#ingredientFilter')).toHaveValue('chloe-os');
+      await page.locator('#ingredientRecipeLink a').click();
+      await expect(page.locator('main h1')).toHaveText('Chloe O’s');
+      await page.locator('.hero .tabs .tab').last().click();
+      await expect(page.locator('#ingredientFilter')).toHaveValue('all');
+      await expect(page.locator('#ingredientRecipeLink a')).toHaveCount(0);
+      await page.locator('.hero .tabs .tab').first().click();
       await page.locator('#find').fill('vanilla');
       await expect(page.getByRole('img',{name:'Oven'})).toBeVisible();
       await page.locator('.recipe-open').click();
