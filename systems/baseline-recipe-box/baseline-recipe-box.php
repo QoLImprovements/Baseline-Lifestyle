@@ -147,8 +147,7 @@ searchBox.addEventListener('input', filterRecipes);
 window.addEventListener('pageshow', filterRecipes);
 </script>
 <?php else: ?>
-<section id="recipes">
-<article id="chloe-os" class="recipe card recipe-page recipe-universal-template">
+<article id="chloe-os" class="recipe card recipe-universal-template">
 <h1>Chloe O’s</h1>
 <nav class="box-views print-hide" aria-label="Recipe sections">
 <a href="#details">Details</a><a href="#ingredients">Ingredients</a><a href="#method">Method</a><a href="#guidance">Guidance</a>
@@ -183,7 +182,6 @@ window.addEventListener('pageshow', filterRecipes);
 <p><strong>Make ahead.</strong> The book suggests refrigerating the covered dough for up to a week or freezing it for up to a month.</p>
 <small>Adapted from <cite>Chloe’s Vegan Desserts</cite>, “Chloe O’s”, pp. 65–67.</small>
 </article>
-</section>
 <?php endif; ?>
 </div>
 </main>
