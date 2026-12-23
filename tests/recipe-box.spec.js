@@ -269,7 +269,17 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       const ingredient = page.locator('li[data-ingredient="cookie-icing"] a');
       const instruction = page.locator('.recipe-method-steps a[href="'+icingPath+'"]');
       await expect(ingredient).toHaveAttribute('href',icingPath);
-      await expect(instruction).toHaveText(/cookie icing/i);
+      await expect(instruction).toHaveText('Cookie Icing');
+      await page.locator('[data-recipe-subtab="show-all"]').click();
+      for (const link of [ingredient, instruction, page.locator('[data-recipe-view-group="guidance"] a[href="'+icingPath+'"]')]) {
+        await expect(link).toHaveCSS('font-weight','700');
+        await expect(link).toHaveCSS('text-decoration-line','underline');
+        await expect(link).toHaveAccessibleName('Cookie Icing (Recipe)');
+      }
+      const flourLink = page.locator('li[data-ingredient="flour"] a').first();
+      await expect(flourLink).toHaveCSS('font-weight','400');
+      await expect(flourLink).not.toHaveAccessibleName(/\(Recipe\)/);
+      await expect(page.locator('.recipe-method-steps')).not.toContainText('(Recipe)');
       await expect(page.locator('[data-recipe-view-group="guidance"] a[href="'+icingPath+'"]')).toHaveText('Cookie Icing');
       if (parent==='sugar-cookies') await expect(page.locator('li[data-ingredient="cookie-icing"]')).toContainText('optional');
       await ingredient.click();
@@ -279,7 +289,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await expect(page.locator('main h1')).toHaveText('Cookie Icing');
     }
     await page.goto(library+'/cookie-icing');
-    await expect(page.getByRole('link',{name:'Make Cookie Icing'})).toHaveAttribute('href',icingPath);
+    await expect(page.getByRole('link',{name:'Make Cookie Icing (Recipe)'})).toHaveAttribute('href',icingPath);
     await page.goto(home+'/sugar-cookies');
     await expect(page.locator('li[data-ingredient="water"] .amt')).toContainText(/3.*4/);
     await page.locator('.variant-tab[data-variant="gluten-free"]').click();

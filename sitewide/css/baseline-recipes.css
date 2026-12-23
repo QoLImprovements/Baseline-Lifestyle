@@ -1117,6 +1117,17 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
 .recipe-universal-template .recipe-ingredient-descriptor{
   font-weight:400;
 }
+/* A component opens another recipe. Keep the suffix out of ingredient data,
+   search terms and generated method amounts across all three collections. */
+.recipe-universal-template a[href*="/recipes/"]:not(.recipe-open),
+.food-ingredient-record a.recipe-component-link{
+  font-weight:700;
+  text-decoration:underline;
+}
+.recipe-universal-template a[href*="/recipes/"]:not(.recipe-open)::after,
+.food-ingredient-record a.recipe-component-link::after{
+  content:" (Recipe)";
+}
 /* One shared responsive method-amount grid for every recipe. Theme tokens supply colour. */
 .recipe-universal-template .method-amt-label{display:none!important}
 .recipe-universal-template .method-amt-inject{

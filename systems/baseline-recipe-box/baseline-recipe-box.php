@@ -243,7 +243,7 @@ $recipes = [
       ['Roll in two batches', 'Sandwich half the dough between two floured sheets of parchment. Roll to ¼ inch thick and peel away the top sheet.'],
       ['Cut the animals', 'Use a 1-inch cutter. Roll the scraps again and repeat with the remaining dough.'],
       ['Bake and cool', 'Space the cookies ½ inch apart. Bake for 8–10 minutes until the edges are pale gold. Cool on the trays.'],
-      ['Ice on a rack', 'Spread cookie icing over each cookie with a small offset spatula. Let surplus icing drip down the sides.'],
+      ['Ice on a rack', 'Spread Cookie Icing over each cookie with a small offset spatula. Let surplus icing drip down the sides.'],
       ['Decorate', 'Add sprinkles straight away, then leave the icing to set.'],
     ],
     'note' => 'The book refers to Cookie Icing on page 238.',
@@ -672,7 +672,7 @@ $recipes = [
       ['Cut shapes', 'Use a 3-inch cutter. Roll the scraps again and repeat. If the dough softens too much, chill for 10–15 minutes.'],
       ['Arrange', 'Place the shapes ½ inch apart and sprinkle with extra sugar.'],
       ['Bake', 'Bake for 10–12 minutes, until the edges are lightly golden. Cool on the trays.'],
-      ['Decorate', 'Once completely cool, decorate with cookie icing if desired.'],
+      ['Decorate', 'Once completely cool, decorate with Cookie Icing if desired.'],
     ],
     'note' => 'Thaw frozen dough before rolling or scooping. The optional Cookie Icing is on page 238.',
   ],
@@ -750,7 +750,7 @@ $amountText = static function(float $n): string {
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link rel="stylesheet" href="/sitewide/css/baseline-header-canonical.css?v=sha256-13f05dafda1cf0b4">
 <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-4de30aaec2f14401">
-<link rel="stylesheet" href="/sitewide/css/baseline-recipes.css?v=sha256-37f818353b6a2453">
+<link rel="stylesheet" href="/sitewide/css/baseline-recipes.css?v=sha256-1f43df766c183bc8">
 <link rel="stylesheet" href="/systems/baseline-food-approach/css/baseline-food-ingredient-detail.css?v=CUPBOARD_RECORDS_1">
 <style>
 html[data-app="recipe-box"] {
@@ -871,7 +871,7 @@ body[data-app="recipe-box"] {
 <section class="ingredient-detail-section"><h2><?= $escape($heading) ?></h2><ul><li><?= $escape($record[$i+4]) ?></li></ul></section>
 <?php endforeach; ?>
 </div>
-<?php if (isset($recipes[$key])): ?><p><a href="<?= $recipePath ?>/<?= $escape($key) ?>">Make <?= $escape($recipes[$key]['title']) ?></a></p><?php endif; ?>
+<?php if (isset($recipes[$key])): ?><p><a class="recipe-component-link" href="<?= $recipePath ?>/<?= $escape($key) ?>">Make <?= $escape($recipes[$key]['title']) ?></a></p><?php endif; ?>
 <p>Used in <?php foreach ($usedBy[$key] as $rid=>$title): ?><?= $rid === array_key_first($usedBy[$key]) ? '' : ', ' ?><a href="<?= $recipePath ?>/<?= $rid ?>#ingredients"><?= $escape($title) ?></a><?php endforeach; ?></p>
 </article>
 <?php endforeach; ?>
@@ -945,7 +945,7 @@ body[data-app="recipe-box"] {
 ?>
 <li<?php if ($only): ?> data-recipe-variant-only="<?= $only ?>"<?= $only==='gluten-free'?' hidden':'' ?><?php endif; ?><?= $step ? ' data-method-step="'.$step.'"' : '' ?> data-ingredient="<?= $ingredient ?>">
 <span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><?php if ($measure): ?><span class="amt" data-base-min="<?= $low ?>" data-base-max="<?= $high ?>" data-base-unit="<?= $measure ?>"><?= $amountText($low) . ($low != $high ? '–'.$amountText($high) : '') . ' ' . $measure . ($measure === 'cup' && $high > 1 ? 's' : '') ?></span><?php endif; ?></span>
-<span class="recipe-ingredient-name"><?php foreach ($names as $pos=>$k): ?><?= $pos ? ($pos===count($names)-1?' or ':', ') : '' ?><a<?= !$pos ? ' class="ing-link" data-ingredient="'.$k.'"' : '' ?> href="<?= isset($components[$k]) ? $recipePath.'/'.$escape($k) : $libraryPath.'/'.$recordIds[$k] ?>"><?= $escape($labels[$k] ?? strtolower($records[$recordIds[$k]][1])) ?></a><?php endforeach; ?><?= $escape($row[4] ?? '') ?></span></span>
+<span class="recipe-ingredient-name"><?php foreach ($names as $pos=>$k): ?><?= $pos ? ($pos===count($names)-1?' or ':', ') : '' ?><a<?= !$pos ? ' class="ing-link" data-ingredient="'.$k.'"' : '' ?> href="<?= isset($components[$k]) ? $recipePath.'/'.$escape($k) : $libraryPath.'/'.$recordIds[$k] ?>"><?= $escape($components[$k] ?? $labels[$k] ?? strtolower($records[$recordIds[$k]][1])) ?></a><?php endforeach; ?><?= $escape($row[4] ?? '') ?></span></span>
 </li>
 <?php endforeach; endforeach; ?>
 </ul>
