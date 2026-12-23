@@ -36,7 +36,7 @@ These Markdown rules are a human reference point, not live runtime config.
 <link href="/sitewide/css/baseline-protected-access.css?v=sha256-f0872cec143e266f" rel="stylesheet" data-protected-access-style="true"/>
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
-<link href="/sitewide/css/baseline-recipes.css?v=sha256-32cbd9e2423e84e1" rel="stylesheet"/>
+<link href="/sitewide/css/baseline-recipes.css?v=sha256-e1f2128043c699bd" rel="stylesheet"/>
 
 <!-- Shared CSS loaded via <link> tags above. -->
 
@@ -193,6 +193,11 @@ Method steps MUST follow this format:
 <div class="recipe-layout">
 
 <div class="recipe-main">
+<div class="catalogue-search">
+<label for="recipeSearch">Search recipes by name or ingredient</label>
+<input id="recipeSearch" type="search" autocomplete="off" spellcheck="false">
+<p role="status" hidden>No matches. Try another search.</p>
+</div>
 <div class="recipe-landing recipe-overview-columns" id="recipes-landing">
 <h4>Balms</h4>
 <ul class="recipe-overview-list" role="list">
@@ -1181,6 +1186,11 @@ Method steps MUST follow this format:
 <div class="grid"><div class="card">
 <h2>Ingredient Library</h2>
 <p class="note">Comedogenic ratings are informal guides; real-world responses vary by skin type and blend.</p>
+<div class="catalogue-search">
+<label for="ingredientSearch">Search ingredients</label>
+<input id="ingredientSearch" type="search" autocomplete="off" spellcheck="false">
+<p role="status" hidden>No matches. Try another search.</p>
+</div>
 <div aria-label="Ingredient filters" class="filter-bar">
 <label for="ingredientFilter"><strong>Filter ingredients by recipe</strong></label>
 <div class="bl-select"><select aria-label="Filter ingredients by recipe" id="ingredientFilter">
@@ -2038,7 +2048,7 @@ Method steps MUST follow this format:
 <script id="baseline-recipe-route-state-first-paint-apply">!function(){try{var d=document.documentElement;if(d.getAttribute('data-initial-recipe-route')!=='1')return;var slug=String(d.getAttribute('data-initial-recipe-slug')||''),view=String(d.getAttribute('data-initial-recipe-view')||'standard'),variant=String(d.getAttribute('data-initial-recipe-variant')||''),recipe=null,section=document.getElementById('recipes');document.querySelectorAll('#recipes .recipe-page[data-recipe-slug]').forEach(function(card){var match=String(card.getAttribute('data-recipe-slug')||'').toLowerCase()===slug;card.classList.toggle('active',match);if(match&&!recipe)recipe=card});if(recipe){if(section){section.classList.add('active','recipe-open-mode');section.hidden=false}recipe.setAttribute('data-recipe-view',view);recipe.querySelectorAll('.recipe-subtab').forEach(function(btn){var on=btn.getAttribute('data-recipe-subtab')===view;btn.setAttribute('aria-selected',on?'true':'false');btn.tabIndex=on?0:-1});if(variant){var valid=false;recipe.querySelectorAll('.variant-tab').forEach(function(btn){var on=btn.getAttribute('data-variant')===variant;if(on)valid=true;btn.setAttribute('aria-selected',on?'true':'false');btn.tabIndex=on?0:-1});if(valid){recipe.querySelectorAll('.variant-panel').forEach(function(panel){panel.hidden=panel.getAttribute('data-variant-panel')!==variant});recipe.querySelectorAll('[data-recipe-variant-only]').forEach(function(row){row.hidden=String(row.getAttribute('data-recipe-variant-only')).split(/\s+/).indexOf(variant)===-1})}}}d.removeAttribute('data-initial-recipe-pending')}catch(_e){try{document.documentElement.removeAttribute('data-initial-recipe-pending')}catch(__e){}}}()</script>
 <script src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script><script src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script><script src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script><script src="/sitewide/api/favourites.php?bootstrap=1&amp;app=skincare"></script>
 <script src="/sitewide/js/baseline-shared.js?v=sha256-ab3a76d0bcfebb58"></script>
-<script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-9c331b4c56866f4e"></script>
+<script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-7b6db9513c83f8e2"></script>
 <script src="/systems/baseline-natural-skincare/js/skincare-recipe-runtime-20261004.js?v=SITEWIDE_RECIPE_COHERENCE_20261216_1"></script>
 <script src="/systems/baseline-natural-skincare/js/skincare-recipe-ux-20260906.js?v=SKINCARE_COHERENCE_20261011_1"></script>
 <script src="/systems/baseline-natural-skincare/js/skincare-routine-model.js?v=sha256-64c0f61b2b722d96"></script>

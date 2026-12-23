@@ -41,7 +41,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       const card = page.locator(selector).first();
       await expect(card).toBeVisible();
       await expect(card).toHaveCSS('background-image','none');
-      await expect(card).toHaveCSS('background-color','rgb(255, 248, 239)');
+      await expect(card).toHaveCSS('background-color','rgb(245, 194, 115)');
     }
     for (const width of [375,768,1366]) {
       await page.setViewportSize({width,height:800});
@@ -53,7 +53,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await checkCard('.food-ingredient-record');
       await page.selectOption('#ingredientFilter','chloe-os',{force:true});
       await expect(page.locator('#ingredientRecipeLink a')).toBeVisible();
-      await page.locator('#find').fill('xanthan');
+      await page.locator('#ingredientSearch').fill('xanthan');
       await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(1);
       await page.locator('#clearIngredientFilter').click();
       await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(14);
@@ -76,7 +76,14 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await expect(page.locator('#ingredientFilter')).toHaveValue('all');
       await expect(page.locator('#ingredientRecipeLink a')).toHaveCount(0);
       await page.locator('.hero .tabs .tab').first().click();
-      await page.locator('#find').fill('vanilla');
+      const search = page.locator('#recipeSearch');
+      await search.fill('peas');
+      await expect(page.locator('.recipe-overview-row')).toBeHidden();
+      await search.fill("Chloe O's");
+      await expect(page.locator('.recipe-overview-row')).toBeVisible();
+      await search.fill('');
+      await expect(page.locator('.recipe-overview-row')).toBeVisible();
+      await search.fill('COCOA vanilla');
       await expect(page.getByRole('img',{name:'Oven'})).toBeVisible();
       await page.locator('.recipe-open').click();
       await expect(page.locator('main h1')).toHaveText('Chloe O’s');
@@ -141,7 +148,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await expect(flourTag).toContainText('2½ cups');
       expect(await options.allTextContents()).not.toContain('xanthan gum');
       await page.goBack();
-      await expect(page.locator('#find')).toBeVisible();
+      await expect(page.locator('#recipeSearch')).toBeVisible();
       await page.goForward();
       await expect(page.locator('main h1')).toBeVisible();
       await page.locator('li[data-ingredient="flour"] a').click();
@@ -151,3 +158,34 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     fs.rmSync(root,{recursive:true,force:true});
   }
 });
+
+for(const [section,name,ingredient] of [
+  ['baseline-food-approach','Aubergine','cashews'],
+  ['baseline-natural-skincare','Nurturing Glow','shea']
+]){
+  test(section+' searches recipe names and ingredients', async ({page})=>{
+    for(const width of [375,1366]){
+      await page.setViewportSize({width,height:800});
+      await page.goto('/'+section+'/recipes');
+      const search=page.locator('#recipeSearch');
+      const rows=page.locator('.recipe-overview-row:visible');
+      await expect(search).toBeVisible();
+      const count=await rows.count();
+      expect(count).toBeGreaterThan(1);
+      await search.fill('zzznosuchrecipe');
+      await expect(rows).toHaveCount(0);
+      await expect(page.locator('.recipe-main .catalogue-search [role="status"]')).toBeVisible();
+      await search.fill(ingredient);
+      await expect(rows.filter({hasText:name})).toBeVisible();
+      await search.fill(name+' '+ingredient);
+      await expect(rows).toHaveCount(1);
+      await search.fill('');
+      await expect(rows).toHaveCount(count);
+      await page.goto('/'+section+'/ingredient-library');
+      await page.locator('#ingredientSearch').fill(ingredient);
+      await expect(page.locator('#ingredients .lib > .card:visible').first()).toBeVisible();
+      await page.locator('#ingredientSearch').fill('zzznosuchingredient');
+      await expect(page.locator('#ingredients .lib > .card:visible')).toHaveCount(0);
+    }
+  });
+}
