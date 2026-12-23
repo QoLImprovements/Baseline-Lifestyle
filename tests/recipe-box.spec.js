@@ -313,6 +313,16 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     await page.goto(home+'/chocolate-babka');
     await expect(page.locator('.recipe-method-steps > li')).toHaveCount(18);
     await expect(page.locator('.recipe-method-steps')).toContainText('40–45 minutes');
+    const riseTips = page.locator('.recipe-step-tip').filter({hasText:'Rising dough'});
+    await expect(riseTips).toHaveCount(2);
+    await expect(page.locator('.recipe-method-steps > li').nth(10).locator('summary')).toContainText('Rising dough');
+    await expect(page.locator('.recipe-method-steps > li').nth(15).locator('summary')).toHaveCount(2);
+    await riseTips.first().locator('summary').click();
+    await expect(riseTips.first().locator('p')).toBeVisible();
+    await expect(riseTips.last().locator('p')).toBeHidden();
+    await page.keyboard.press('Enter');
+    await expect(riseTips.first().locator('p')).toBeHidden();
+    await expect(page.locator('[data-recipe-view-group="guidance"]')).toContainText('In a cold kitchen');
     await page.goto(home+'/lemon-thyme-tea-cookies');
     await expect(page.locator('li[data-ingredient="flour"] .amt')).toHaveText('1¾ cups');
     await expect(page.locator('li[data-ingredient="thyme"] .amt')).toHaveText('2 tsp');

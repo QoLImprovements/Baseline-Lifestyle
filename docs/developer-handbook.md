@@ -52,6 +52,10 @@ The Recipe Cupboard is an optional collection. Its digital code keeps recipes of
 
 ### Adding a Recipe Cupboard recipe
 
+Place practical advice at the relevant method step. Across recipe pages use a native `<details class="recipe-step-tip">` with a `<summary><strong>Tip · Short label</strong></summary>` and a paragraph inside the step. Readers can expand it without leaving the method. Keep it available in Guidance too.
+
+In the Cupboard, author the text once in `'tips' => [[['First rise', 'Second rise'], 'Rising dough', 'Advice here.']]`. Match one or more step headings exactly and update them together when renaming. The renderer handles both locations and recipe links. Keep general information in `note`.
+
 Edit `systems/baseline-recipe-box/baseline-recipe-box.php`. Copy a similar entry in `$recipes` and give it a unique lowercase hyphenated slug. Keep the book’s yield, measures, page and optional notes. Number the steps from 1 and set each ingredient row’s second value to its first step. Use `cup`, `tbsp` and `tsp`. Reuse existing library keys and add records for new ingredients. Only add estimated weight conversions when supported. Keep method steps short and use the shared variant and adjustment controls.
 
 When an ingredient has its own recipe, use that recipe’s slug as the library record’s first value and the parent ingredient key. For example, Animal Cookies uses `['cookie-icing', 7, 0, '']` and Sugar Cookies adds `', optional'` as a fifth value. Across all three collections, link to the canonical `/recipes/` detail URL inside the shared recipe template. The shared stylesheet automatically makes these links bold and underlined and appends “(Recipe)”. Never type the suffix into an ingredient, title or step. Write the full component title in the instructions and guidance as ordinary text. The renderer links it to the recipe, retains the library entry and generates its Make link. Never paste HTML or duplicate the component method. Check the ingredient, method and guidance links, library backlinks, search, scaling and Back navigation in `tests/recipe-box.spec.js`. Update catalogue counts and variation expectations when adding recipes.
