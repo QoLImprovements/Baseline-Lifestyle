@@ -52,6 +52,9 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     expect(render(home+'/single-piecrust',300)).toContain('Gluten-free option');
     expect(render(gf,300)).toContain('href="'+home+'/single-piecrust"');
     const detailLinks = [...links,[null,gf,'Gluten-Free Piecrust']];
+    expect(catalogue).toContain('href="'+home+'/a-different-grumble">A Different Grumble</a>');
+    expect(render(home+'/a-different-crumble',300)).toContain('<h1>A Different Grumble</h1>');
+    expect(render(home+'/buried-treasure',300)).toContain('p. 16');
     const versions = [gf];
     for(const [,url] of links){
       const original=render(url,300);
@@ -65,13 +68,13 @@ test('recipe box checks expiry before rendering and supports responsive navigati
         for(const fat of ['oil','butter']){
           const choice=vegan+'&fat='+fat;
           versions.push(choice);
-          expect(render(choice,300)).toContain('fat='+fat+'" aria-current="page"');
+          expect(render(choice,300)).toContain('data-fat="'+fat+'" aria-pressed="true"');
         }
       }
     }
     expect(versions).toHaveLength(51);
     expect(render(home+'/merry-muffins?version=vegan',300)).toContain('Oat milk');
-    expect(render(home+'/scones-of-splendour?version=vegan',300)).toContain('fat=butter" aria-current="page"');
+    expect(render(home+'/scones-of-splendour?version=vegan',300)).toContain('data-fat="butter" aria-pressed="true"');
     for (const [parent,component] of [
       ['coconut-cream-pie','single-piecrust'],
       ['coconut-cream-pie','gluten-free-piecrust'],
@@ -90,12 +93,14 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       checkSpoonLabels(html);
       expect(html).toContain('<h1>'+title+'</h1>');
       expect(html).toContain('ingredient-library?filter='+url.split('/').pop());
-      expect(html.includes('data-variant="gluten-free"')).toBe(/^(Lemon Poppy Seed Muffins|Maple-Glazed Carrot Cupcakes|Chocolate Orange Cupcakes with Candied Orange Peel|Yoga Cupcakes|Hot-Fudge-on-the-Bottom Cake|Classic Coconut Layer Cake|Coconut Cream Pie|Animal Cookies|Chocolate Chip Cookies|Peanut Butter Cookies|Sugar Cookies|Chloe.*|New York.*|Agave-Sweetened Chocolate Cake)$/.test(title));
+      expect(/<button\b[^>]*data-variant="gluten-free"/.test(html),title).toBe(/^(Single Piecrust|Gluten-Free Piecrust|Lemon Poppy Seed Muffins|Maple-Glazed Carrot Cupcakes|Chocolate Orange Cupcakes with Candied Orange Peel|Yoga Cupcakes|Hot-Fudge-on-the-Bottom Cake|Classic Coconut Layer Cake|Coconut Cream Pie|Animal Cookies|Chocolate Chip Cookies|Peanut Butter Cookies|Sugar Cookies|Chloe.*|New York.*|Agave-Sweetened Chocolate Cake)$/.test(title));
       expect(html.includes('class="recipe-method-steps"')).toBe(true);
       for(const [,href] of html.matchAll(/href="(\/baseline-recipe-box\/ingredient-library\/[a-z-]+)"/g)){
         expect(records.some(record=>record[1]===href)).toBe(true);
         if (!recordPages.has(href)) recordPages.set(href,render(href,300));
-        expect(recordPages.get(href)).toContain(url+'#ingredients');
+        const target = html.slice(0,html.indexOf('href="'+href+'"')).split('data-path="').pop();
+        const source = [gf,home+'/single-piecrust'].includes(url) ? target.split('"')[0] : url;
+        expect(recordPages.get(href)).toContain(source+'#ingredients');
       }
     }
     for(const url of versions.slice(1)){
@@ -135,19 +140,44 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await expect(card).toHaveCSS('background-color','rgb(245, 194, 115)');
     }
     await page.setViewportSize({width:375,height:760});
+    await page.goto(home);
+    const author=page.locator('.book-author.susan').first();
+    await expect(author.locator('svg')).toBeVisible();
+    await author.click();
+    await expect(page.locator('#book-tip')).toContainText('Susan Over');
     await page.goto(home+'/single-piecrust');
-    await page.locator('.book-options a[href$="/gluten-free-piecrust"]').click();
+    const switcher=page.locator('.recipe-option-strip [data-book-versions]');
+    await switcher.locator('[data-variant="gluten-free"]').click();
     await expect(page.locator('article.recipe h1')).toHaveText('Gluten-Free Piecrust');
-    await page.goto(home+'/merry-muffins');
-    await page.locator('.book-options a[href$="version=vegan"]').click();
-    await expect(page.locator('li[data-ingredient="coconut-oil"]')).toBeVisible();
-    await page.locator('.milk-info').click();
+    await expect(page.locator('.variant-panel:visible')).toHaveCount(1);
+    await expect(page).toHaveURL(new RegExp(gf+'$'));
+    await switcher.locator('[data-variant="original"]').click();
+    await expect(page.locator('article.recipe h1')).toHaveText('Single Piecrust');
+    for(const recipe of ['merry-muffins','a-different-grumble','mixed-berry-mess','merry-muffins']){
+      await page.goto(home+'/'+recipe);
+      const active=page.locator('.variant-panel:visible');
+      await switcher.evaluate(el=>{
+        for(const v of ['vegan','vegan','original','vegan']){
+          el.querySelector('[data-variant="'+v+'"]').click();
+        }
+      });
+      await expect(active).toHaveCount(1);
+      await expect(active).toContainText('Vegan adaptation');
+      await expect(active.locator('.method-amt').first()).toBeVisible();
+      await switcher.locator('[data-variant="original"]').click();
+      await expect(active).not.toContainText('Vegan adaptation');
+      await switcher.locator('[data-variant="vegan"]').click();
+      await expect(active).toContainText('Vegan adaptation');
+    }
+    await expect(page.locator('li[data-ingredient="coconut-oil"]:visible')).toBeVisible();
+    await page.locator('.milk-info:visible').click();
     await expect(page.locator('#book-tip')).toContainText('Oat milk');
-    await page.locator('.book-options a[href$="fat=butter"]').click();
-    await expect(page.locator('li[data-ingredient="vegan-butter"]')).toBeVisible();
-    await expect(page.locator('li[data-ingredient="coconut-oil"]')).toHaveCount(0);
+    await page.locator('[data-fat="butter"]').click();
+    await expect(page.locator('li[data-ingredient="vegan-butter"]:visible')).toBeVisible();
+    await expect(page.locator('li[data-ingredient="coconut-oil"]:visible')).toHaveCount(0);
+    await expect(page.locator('.recipe-method-steps:visible')).toContainText('melted vegan butter');
     await page.reload();
-    await expect(page.locator('.recipe-method-steps')).toContainText('melted vegan butter');
+    await expect(page.locator('.recipe-method-steps:visible')).toContainText('melted vegan butter');
     // A recipe without variants must reuse the same static disclosure.
     await page.setViewportSize({width:320,height:640});
     await page.goto(home+'/chocolate-peanut-butter-fudge');
