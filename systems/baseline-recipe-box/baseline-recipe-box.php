@@ -33,6 +33,32 @@ $records = [
   'maple-syrup' => ['maple', 'Maple syrup', 'Sweetener', 'Sweetens the pressed crust.', 'Concentrated maple sap.', 'Sticky and pourable.', 'Pulse with oil into the dry mixture.', 'Refrigerate after opening.'],
   'shredded-coconut' => ['shredded', 'Shredded coconut', 'Fruit', 'Makes a toasted topping.', 'Fine strands of coconut flesh.', 'Browns quickly at the edges.', 'Spread evenly and turn often.', 'Freeze extra toasted coconut once cool.'],
   'nuts' => ['nuts', 'Nuts', 'Nut', 'A choice of nuts for toasting.', 'Oil-rich kernels of varying sizes.', 'Develop a stronger aroma when toasted.', 'Toast similar sizes together in a single layer.', 'Remove from the hot tray promptly to limit further cooking.'],
+  'unsweetened-chocolate' => ['unsweetened', 'Unsweetened chocolate', 'Chocolate', 'Used in Fudge Frosting.', 'Pure cocoa solids and cocoa butter.', 'Deep bitterness balances icing sugar.', 'Melt gently with margarine.', 'Store wrapped in a cool cupboard.'],
+  'raw-cashews' => ['cashews', 'Raw cashews', 'Nut', 'Used in Crème Anglaise.', 'Oil-rich kernels.', 'Blend to a creamy texture.', 'Soften before blending in a standard blender.', 'Drain after soaking.'],
+  'raspberries' => ['raspberries', 'Raspberries', 'Fruit', 'Used in Raspberry Sauce, Chocolate Raspberry Shake, Yoga Cupcakes.', 'Soft berries with small seeds.', 'Add tartness and colour.', 'Blend frozen or sieve cooked fruit.', 'Chill fresh berries and wash just before use.'],
+  'ice' => ['ice', 'Ice', 'Water', 'Used in Peanut Butter Chocolate Chip Milkshake.', 'Frozen water.', 'Thickens shakes briefly.', 'Blend until smooth.', 'Keep covered in the freezer.'],
+  'dairy-free-chocolate-ice-cream' => ['chocolateice', 'Dairy-free chocolate ice cream', 'Frozen dessert', 'Used in Chocolate Raspberry Shake.', 'Plant-based chocolate dessert.', 'Adds body to shakes.', 'Blend with fruit and plant milk.', 'Keep frozen until needed.'],
+  'wholemeal-flour' => ['whole', 'Wholemeal flour', 'Flour', 'Used in PUPcakes.', 'Milled whole wheat.', 'Bran gives a coarse crumb.', 'Whisk with raising agents.', 'Store sealed and cool.'],
+  'unsweetened-apple-sauce' => ['applesauce', 'Unsweetened apple sauce', 'Fruit', 'Used in PUPcakes.', 'Cooked puréed apples.', 'Adds moisture.', 'Whisk into the wet mix.', 'Refrigerate after opening.'],
+  'vegan-carob-chips' => ['carob', 'Vegan carob chips', 'Baking', 'Used in PUPcakes.', 'Chips made with carob powder.', 'Melt quickly.', 'Heat gently and stir often.', 'Choose dog-friendly chips for PUPcakes.'],
+  'ground-nutmeg' => ['nutmeg', 'Ground nutmeg', 'Spice', 'Used in Maple-Glazed Carrot Cupcakes.', 'Ground nutmeg seed.', 'Warm and aromatic.', 'Mix with dry ingredients.', 'Keep tightly sealed.'],
+  'carrot-juice' => ['carrotjuice', 'Carrot juice', 'Juice', 'Used in Maple-Glazed Carrot Cupcakes.', 'Pressed carrots.', 'Gives the batter sweetness and colour.', 'Whisk with oil.', 'Refrigerate once opened.'],
+  'carrots' => ['carrots', 'Carrots', 'Vegetable', 'Used in Maple-Glazed Carrot Cupcakes.', 'Moist root vegetable.', 'Soften in the oven.', 'Peel and grate before measuring.', 'Store chilled.'],
+  'raisins' => ['raisins', 'Raisins', 'Dried fruit', 'Used in Maple-Glazed Carrot Cupcakes.', 'Dried grapes.', 'Add chewy sweetness.', 'Fold through the batter.', 'Seal against moisture.'],
+  'orange' => ['orange', 'Orange', 'Fruit', 'Used in Chocolate Orange Cupcakes with Candied Orange Peel.', 'Citrus fruit with aromatic peel.', 'Zest is fragrant and pith is bitter.', 'Wash before zesting.', 'Use firm fruit with sound skin.'],
+  'orange-juice' => ['orangejuice', 'Orange juice', 'Juice', 'Used in Chocolate Orange Cupcakes with Candied Orange Peel.', 'Pressed citrus fruit.', 'Adds acidity and fragrance.', 'Add gradually to buttercream.', 'Keep chilled after opening.'],
+  'pure-orange-extract' => ['orangeextract', 'Pure orange extract', 'Flavouring', 'Used in Chocolate Orange Cupcakes with Candied Orange Peel.', 'Concentrated orange flavour.', 'Strong citrus aroma.', 'Whisk into ganache or frosting.', 'Keep capped away from heat.'],
+  'bananas' => ['bananas', 'Bananas', 'Fruit', 'Used in Banana Bread Cobbler.', 'Soft starchy fruit.', 'Ripe fruit sweetens the cobbler.', 'Slice evenly.', 'Ripen at room temperature.'],
+  'peaches' => ['peaches', 'Peaches', 'Fruit', 'Used in Peach Cobbler.', 'Juicy stone fruit.', 'Soften as they bake.', 'Peel and remove stones before slicing.', 'Use ripe fruit or frozen slices.'],
+  'apples' => ['apples', 'Apples', 'Fruit', 'Used in Easy Apple Pie.', 'Firm orchard fruit.', 'Thin slices soften evenly.', 'Peel and slice before coating.', 'Store cool and dry.'],
+  'vanilla-ice-cream' => ['vanilla-ice-cream', 'Vanilla Ice Cream', 'Prepared recipe', 'A churned coconut and vanilla dessert.', 'See the linked recipe for the complete ingredient list.', 'One US quart. Chill for 3 hours before churning.', 'Open Vanilla Ice Cream for quantities and method.', 'Keep frozen.'],
+  'vanilla-frosting' => ['vanilla-frosting', 'Vanilla Frosting', 'Prepared recipe', 'A whipped vanilla and icing sugar topping.', 'See the linked recipe for the complete ingredient list.', 'Enough for 24 cupcakes or a two-layer cake.', 'Open Vanilla Frosting for quantities and method.', 'Keep refrigerated until needed.'],
+  'single-piecrust' => ['single-piecrust', 'Single Piecrust', 'Prepared recipe', 'One pastry base for a 9-inch pie.', 'See the linked recipe for the complete ingredient list.', 'Prepare separately before assembling the pie.', 'Open Single Piecrust for quantities and method.', 'Prepare the base before adding filling.'],
+  'gluten-free-piecrust' => ['gluten-free-piecrust', 'Gluten-Free Piecrust', 'Prepared recipe', 'A pressed oat and almond crust.', 'See the linked recipe for the complete ingredient list.', 'Prepare separately before assembling the pie.', 'Open Gluten-Free Piecrust for quantities and method.', 'Prepare the base before adding filling.'],
+  'double-piecrust' => ['double-piecrust', 'Double Piecrust', 'Prepared recipe', 'Two discs for a covered pie.', 'See the linked recipe for the complete ingredient list.', 'Prepare separately before assembling the pie.', 'Open Double Piecrust for quantities and method.', 'Prepare the base before adding filling.'],
+  'coconut-whipped-cream' => ['coconut-whipped-cream', 'Coconut Whipped Cream', 'Prepared recipe', 'Chilled coconut solids whipped with icing sugar.', 'See the linked recipe for the complete ingredient list.', 'About 1½ cups. Chill for 3 hours or overnight.', 'Open Coconut Whipped Cream for quantities and method.', 'Keep refrigerated until needed.'],
+  'toasted-coconut' => ['toasted-coconut', 'Toasted Coconut', 'Prepared recipe', 'Golden shredded coconut for garnishing.', 'See the linked recipe for the complete ingredient list.', 'Prepare separately before assembling the pie.', 'Open Toasted Coconut for quantities and method.', 'Cool before storing airtight.'],
+  'creme-anglaise' => ['creme-anglaise', 'Crème Anglaise', 'Prepared recipe', 'A pourable cashew and coconut custard.', 'See the linked recipe for the complete ingredient list.', 'Makes 2 cups. Chill for 3 hours or overnight.', 'Open Crème Anglaise for quantities and method.', 'Keep refrigerated until needed.'],
   'agave-syrup' => ['agave', 'Agave syrup', 'Sweetener', 'Sweetens chocolate cake and adds moisture.', 'A liquid sweetener made from the agave plant.', 'Blends readily into the wet ingredients.', 'Measure in a cup and whisk with the plant milk and oil.', 'Choose plain agave syrup, also sold as agave nectar.'],
   'thyme-leaves' => ['thyme', 'Thyme leaves', 'Herb', 'Adds a herbal note to lemon tea cookies.', 'The leaves contain aromatic oils.', 'Fresh thyme balances the sweetness of the icing sugar.', 'Strip the leaves from the stems and chop before measuring.', 'Choose fresh sprigs and discard woody stems.'],
   'almond-milk' => [
@@ -214,6 +240,7 @@ $recipes = [
         ['oil', 4, 0.5, 'cup'],
         ['vinegar', 5, 2, 'tbsp'],
         ['vanilla', 5, 2, 'tsp'],
+        ['creme-anglaise', 0, 0, '', ', optional for serving'],
       ],
     ],
     'steps' => [
@@ -226,7 +253,7 @@ $recipes = [
       ['Bake', 'Bake for 30–35 minutes, rotating the tin halfway through. A skewer inserted in the centre should come out dry with a few crumbs.'],
       ['Cool', 'Leave the cake to cool completely before turning it out.'],
     ],
-    'note' => 'For about 17 cupcakes per batch, bake for 16–18 minutes. Serve the cake with your favourite frosting or crème anglaise and fresh berries.',
+    'note' => 'For about 17 cupcakes per batch, bake for 16–18 minutes. Serve the cake with your favourite frosting or Crème Anglaise and fresh berries.',
   ],
   'animal-cookies' => [
     'title' => 'Animal Cookies', 'pages' => '75',
@@ -864,6 +891,524 @@ $recipes = [
     ],
     'note' => 'Set a timer to help prevent burning.',
   ],
+  'vanilla-frosting' => [
+    'title' => 'Vanilla Frosting', 'pages' => '239',
+    'yield' => 'Enough for 24 cupcakes or a two-layer cake.', 'xanthan' => 0,
+    'groups' => [
+      'Ingredients' => [
+        ['shortening', 1, 1, 'cup'],
+        ['icing', 2, 3, 'cup'],
+        ['vanilla', 2, 1, 'tsp'],
+        ['milk', 3, 3, 'tbsp', '', 5],
+      ],
+    ],
+    'steps' => [
+      ['Beat', 'Smooth the shortening with a hand or stand mixer.'],
+      ['Sweeten', 'On low speed, gradually beat in icing sugar and vanilla.'],
+      ['Adjust', 'Add plant milk 1 tbsp at a time until spreadable.'],
+      ['Whip', 'Beat on high for another 2 minutes until fluffy.'],
+    ],
+    'note' => 'Refined coconut oil can replace shortening. Refrigerate for up to two weeks. Soften and beat again before use.',
+  ],
+  'fudge-frosting' => [
+    'title' => 'Fudge Frosting', 'pages' => '240',
+    'yield' => 'Enough for 24 cupcakes or a two-layer cake.', 'xanthan' => 0,
+    'groups' => [
+      'Ingredients' => [
+        ['unsweetened', 1, 4, 'oz'],
+        ['margarine', 1, 0.5, 'cup'],
+        ['icing', 2, 4, 'cup'],
+        ['vanilla', 2, 1, 'tsp'],
+        ['milk', 3, 5, 'tbsp'],
+      ],
+    ],
+    'steps' => [
+      ['Melt', 'Warm unsweetened chocolate and margarine over medium-low heat in a small pan. Whisk smooth.'],
+      ['Beat', 'Use a hand or stand mixer to beat in icing sugar and vanilla.'],
+      ['Adjust', 'Beat in the milk until spreadable. Add a little extra if needed.'],
+      ['Spread', 'Frost the cake or cupcakes immediately before the mixture sets.'],
+    ],
+    'note' => 'Refined coconut oil can replace the margarine.',
+  ],
+  'vanilla-ice-cream' => [
+    'title' => 'Vanilla Ice Cream', 'pages' => '237',
+    'yield' => 'One US quart. Chill for 3 hours before churning.', 'xanthan' => 0,
+    'groups' => [
+      'Ingredients' => [
+        ['coconut', 1, 1, 'can', ' (13.5 oz)'],
+        ['almond', 1, 1.5, 'cup', ' or soya milk'],
+        ['agave', 2, 0.75, 'cup'],
+        ['oil', 2, 3, 'tbsp'],
+        ['vanilla', 3, 1, 'tsp'],
+        ['salt', 3, 0.125, 'tsp'],
+        ['xanthan', 3, 0.75, 'tsp', ' or guar gum'],
+      ],
+    ],
+    'steps' => [
+      ['Combine', 'Pour coconut milk and almond or soya milk into a blender.'],
+      ['Sweeten', 'Add agave and oil.'],
+      ['Blend', 'Add vanilla, salt and gum. Blend until smooth.'],
+      ['Chill', 'Refrigerate for 3 hours.'],
+      ['Churn', 'Use an ice cream maker according to its instructions.'],
+    ],
+    'note' => '',
+  ],
+  'creme-anglaise' => [
+    'title' => 'Crème Anglaise', 'pages' => '236',
+    'yield' => 'Makes 2 cups. Chill for 3 hours or overnight.', 'xanthan' => 0,
+    'groups' => [
+      'Ingredients' => [
+        ['coconut', 2, 1.5, 'cup', ', stirred before measuring'],
+        ['cashews', 1, 1, 'cup'],
+        ['maple', 2, 1/3, 'cup'],
+        ['vanilla', 3, 1, 'tsp'],
+        ['salt', 3, 0.125, 'tsp'],
+        ['oil', 4, 3, 'tbsp', ' or coconut oil'],
+      ],
+    ],
+    'steps' => [
+      ['Prepare', 'Unless using a high-powered blender, soak raw cashews overnight or boil for 10 minutes, then drain.'],
+      ['Combine', 'Add cashews, coconut milk and maple syrup to the blender.'],
+      ['Blend', 'Add vanilla and salt and blend until smooth.'],
+      ['Finish', 'Blend in the oil. Refrigerate for 3 hours or overnight.'],
+    ],
+    'note' => 'Serve with cake or fresh fruit.',
+  ],
+  'vanilla-pastry-creme' => [
+    'title' => 'Vanilla Pastry Crème', 'pages' => '235',
+    'yield' => 'About 2 cups. Chill for 3 hours or overnight.', 'xanthan' => 0,
+    'groups' => [
+      'Ingredients' => [
+        ['milk', 1, 0.25, 'cup'],
+        ['cornflour', 1, 0.25, 'cup'],
+        ['coconut', 2, 1, 'can', ' (13.5 oz)'],
+        ['sugar', 2, 0.5, 'cup'],
+        ['salt', 2, 0.125, 'tsp'],
+        ['vanilla', 4, 1, 'tsp'],
+      ],
+    ],
+    'steps' => [
+      ['Mix', 'Whisk the plant milk and starch together until smooth.'],
+      ['Heat', 'Bring coconut milk, sugar and salt just to a boil over medium-high heat.'],
+      ['Thicken', 'Reduce to medium and slowly whisk in the starch mixture. Cook for about 5 minutes, whisking frequently until very thick.'],
+      ['Flavour', 'Remove from the heat and whisk in vanilla.'],
+      ['Chill', 'Transfer to a bowl and press food wrap against the surface. Cool, then refrigerate for 3 hours or overnight.'],
+    ],
+    'note' => 'If too firm, process in small batches until smooth.',
+  ],
+  'coconut-whipped-cream' => [
+    'title' => 'Coconut Whipped Cream', 'pages' => '234',
+    'yield' => 'About 1½ cups. Chill for 3 hours or overnight.', 'xanthan' => 0,
+    'groups' => [
+      'Ingredients' => [
+        ['coconut', 2, 1, 'can', ' (13.5 oz), full-fat, chilled and unstirred'],
+        ['icing', 3, 2/3, 'cup'],
+      ],
+    ],
+    'steps' => [
+      ['Chill', 'Freeze the stand mixer bowl and whisk for 10 minutes.'],
+      ['Separate', 'Scoop the solid cream into the cold bowl, leaving all the coconut water behind.'],
+      ['Whip', 'Beat with icing sugar for a few minutes until the cream starts to stiffen.'],
+      ['Set', 'Cover and refrigerate for 3 hours or overnight.'],
+    ],
+    'note' => 'Work quickly to keep the equipment and cream cold.',
+  ],
+  'raspberry-sauce' => [
+    'title' => 'Raspberry Sauce', 'pages' => '233',
+    'yield' => 'About ¾ cup.', 'xanthan' => 0,
+    'groups' => [
+      'Ingredients' => [
+        ['raspberries', 1, 2, 'cup', ', fresh'],
+        ['water', 1, 2, 'tbsp'],
+        ['sugar', 2, 0.25, 'cup'],
+        ['salt', 2, 0.125, 'tsp'],
+        ['juice', 3, 1, 'tsp'],
+      ],
+    ],
+    'steps' => [
+      ['Combine', 'Put the berries and water in a saucepan.'],
+      ['Simmer', 'Add sugar and salt. Cook over medium heat for about 15 minutes until thick.'],
+      ['Finish', 'Remove from heat and stir in lemon juice.'],
+      ['Blend', 'Blend until smooth, sieve if desired, then cool and refrigerate.'],
+    ],
+    'note' => 'A 12 oz bag of frozen raspberries can replace the fresh fruit per batch. Refrigerate for up to five days.',
+  ],
+  'peanut-butter-chocolate-chip-milkshake' => [
+    'title' => 'Peanut Butter Chocolate Chip Milkshake', 'pages' => '227',
+    'yield' => 'Serves 2.', 'xanthan' => 0,
+    'groups' => [
+      'Ingredients' => [
+        ['milk', 1, 0.5, 'cup'],
+        ['peanut', 1, 0.5, 'cup', ', smooth'],
+        ['vanilla-ice-cream', 1, 2, 'cup'],
+        ['ice', 2, 1, 'cup'],
+        ['chips', 3, 0.5, 'cup'],
+      ],
+    ],
+    'steps' => [
+      ['Blend', 'Blend milk, peanut butter and Vanilla Ice Cream until smooth. Add extra milk if needed.'],
+      ['Chill', 'Blend in ice until smooth.'],
+      ['Finish', 'Add chocolate chips and blend until finely chopped. Serve immediately.'],
+    ],
+    'note' => 'One US pint of dairy-free ice cream equals 2 cups.',
+  ],
+  'chocolate-raspberry-shake' => [
+    'title' => 'Chocolate Raspberry Shake', 'pages' => '221',
+    'yield' => 'Serves 2.', 'xanthan' => 0,
+    'groups' => [
+      'Ingredients' => [
+        ['milk', 1, 0.75, 'cup'],
+        ['raspberries', 1, 1, 'cup', ', frozen'],
+        ['chocolateice', 2, 2, 'cup'],
+      ],
+    ],
+    'steps' => [
+      ['Combine', 'Put the milk and frozen raspberries into a blender.'],
+      ['Blend', 'Add the chocolate ice cream and blend until smooth.'],
+      ['Serve', 'Thin with extra milk if needed and serve immediately.'],
+    ],
+    'note' => 'One US pint of ice cream equals 2 cups.',
+  ],
+  'pupcakes' => [
+    'title' => 'PUPcakes', 'pages' => '',
+    'yield' => '12 mini cupcakes for dogs. Bake for 10–12 minutes.', 'xanthan' => 0,
+    'groups' => [
+      'Ingredients' => [
+        ['whole', 2, 1, 'cup'],
+        ['soda', 2, 1, 'tsp'],
+        ['applesauce', 3, 0.5, 'cup'],
+        ['oil', 3, 0.25, 'cup'],
+        ['water', 4, 0.25, 'cup'],
+        ['cider', 4, 1, 'tbsp'],
+        ['carob', 7, 0.75, 'cup'],
+      ],
+    ],
+    'steps' => [
+      ['Prepare', 'Heat the oven to 350°F (about 180°C). Grease a mini cupcake tin generously.'],
+      ['Mix dry ingredients', 'Whisk wholemeal flour and bicarbonate of soda together.'],
+      ['Start the wet mix', 'Whisk unsweetened apple sauce and oil separately.'],
+      ['Combine', 'Whisk in water and vinegar. Stir into the flour just until combined.'],
+      ['Bake', 'Fill each well two-thirds full. Bake for 10–12 minutes until a skewer comes out dry.'],
+      ['Cool', 'Leave to cool completely and loosen the edges with a knife before removing.'],
+      ['Decorate', 'Melt the carob over a double boiler or microwave at medium power, checking every 10 seconds. Whisk smooth, spread thinly and allow to set.'],
+    ],
+    'note' => 'These are dog treats. Use dog-friendly carob chips and xylitol-free ingredients. Never substitute chocolate. Freeze for up to two months and thaw before serving.',
+  ],
+  'maple-glazed-carrot-cupcakes' => [
+    'title' => 'Maple-Glazed Carrot Cupcakes', 'pages' => '163–165',
+    'yield' => '18 cupcakes. Bake for about 20 minutes.', 'xanthan' => 1,
+    'groups' => [
+      'Cupcakes' => [
+        ['flour', 2, 2, 'cup'],
+        ['sugar', 2, 1, 'cup'],
+        ['powder', 2, 1, 'tsp'],
+        ['soda', 2, 0.5, 'tsp'],
+        ['salt', 3, 1, 'tsp'],
+        ['cinnamon', 3, 1, 'tsp'],
+        ['nutmeg', 3, 0.5, 'tsp'],
+        ['carrotjuice', 4, 1, 'cup', ' or orange juice'],
+        ['oil', 4, 0.5, 'cup'],
+        ['vinegar', 5, 1, 'tbsp'],
+        ['vanilla', 5, 1, 'tbsp'],
+        ['carrots', 6, 2, 'cup', ', peeled and grated'],
+        ['raisins', 6, 1, 'cup'],
+      ],
+      'Glaze' => [
+        ['icing', 8, 1.5, 'cup'],
+        ['maple', 8, 3, 'tbsp'],
+        ['water', 9, 1, 'tbsp', '', 3],
+      ],
+    ],
+    'steps' => [
+      ['Prepare', 'Heat the oven to 350°F (about 180°C). Divide the cases between two cupcake tins.'],
+      ['Mix', 'Whisk flour, sugar and raising agents together.'],
+      ['Season', 'Add salt, cinnamon and nutmeg.'],
+      ['Start the liquids', 'Whisk juice with oil separately.'],
+      ['Combine', 'Whisk vinegar and vanilla into the liquids. Stir into the dry mix just until combined.'],
+      ['Fold', 'Gently fold in the carrots and raisins.'],
+      ['Bake', 'Fill cases two-thirds full. Bake about 20 minutes until a skewer comes out with a few dry crumbs. Cool completely.'],
+      ['Glaze', 'Whisk icing sugar with maple syrup.'],
+      ['Finish', 'Add water 1 tbsp at a time until smooth. Drizzle over the cakes and let set.'],
+    ],
+    'note' => 'The yield says 18 but the directions specify 16 liners. Have extra cases ready. Freeze unglazed cakes for up to a month.',
+  ],
+  'chocolate-orange-cupcakes-with-candied-orange-peel' => [
+    'title' => 'Chocolate Orange Cupcakes with Candied Orange Peel', 'pages' => '156–159',
+    'yield' => '14 cupcakes. Bake for 16–20 minutes.', 'xanthan' => 0.75,
+    'groups' => [
+      'Candied peel' => [
+        ['orange', 1, 1, 'count'],
+        ['water', 2, 1.75, 'cup', ', divided'],
+        ['sugar', 3, 0.75, 'cup', ', divided'],
+      ],
+      'Cupcakes' => [
+        ['flour', 5, 1.5, 'cup'],
+        ['sugar', 5, 1, 'cup'],
+        ['cocoa', 5, 0.5, 'cup'],
+        ['powder', 6, 1, 'tsp'],
+        ['soda', 6, 0.5, 'tsp'],
+        ['salt', 6, 0.25, 'tsp'],
+        ['orangejuice', 7, 0.75, 'cup'],
+        ['oil', 7, 0.5, 'cup'],
+        ['vinegar', 7, 1, 'tbsp'],
+        ['vanilla', 8, 1, 'tsp'],
+        ['orange', 8, 1, 'count', ', zest only'],
+      ],
+      'Buttercream' => [
+        ['shortening', 10, 0.5, 'cup'],
+        ['icing', 10, 1.5, 'cup'],
+        ['orangejuice', 10, 2, 'tbsp'],
+        ['orangeextract', 11, 1, 'tsp', ', optional'],
+      ],
+      'Ganache' => [
+        ['chips', 12, 1, 'cup'],
+        ['coconut', 12, 0.25, 'cup', ', stirred'],
+        ['oil', 13, 2, 'tbsp'],
+        ['orangeextract', 13, 1, 'tsp', ', optional'],
+      ],
+    ],
+    'steps' => [
+      ['Peel', 'Cut thin strips of orange peel with a vegetable peeler.'],
+      ['Blanch', 'Boil the peel for 5 minutes in ½ cup of water per batch. Drain and repeat twice with fresh portions of the same size.'],
+      ['Candy', 'Boil the peel with the remaining water and one third of the sugar over medium-high heat until the liquid evaporates.'],
+      ['Coat', 'Dry on parchment for about 10 minutes. Roll in the rest of the sugar.'],
+      ['Prepare', 'Heat the oven to 350°F (about 180°C) and line two tins with 14 cases. Whisk flour, sugar and cocoa together.'],
+      ['Mix', 'Whisk in raising agents and salt.'],
+      ['Combine liquids', 'Whisk orange juice, oil and vinegar separately.'],
+      ['Flavour', 'Add vanilla and zest to the liquids. Whisk into the dry ingredients just until combined.'],
+      ['Bake', 'Fill cases two-thirds full and bake 16–20 minutes until a skewer comes out with a few dry crumbs. Cool completely.'],
+      ['Beat', 'Beat shortening smooth. Gradually add icing sugar and juice on low until spreadable.'],
+      ['Whip', 'Add optional orange extract. Beat on high for 2 minutes.'],
+      ['Melt', 'Heat chocolate chips with coconut milk over a double boiler or in the microwave.'],
+      ['Glaze', 'Whisk in oil and optional extract until smooth.'],
+      ['Fill', 'Use a small round piping tip to inject 2–3 tsp of buttercream into each centre. Spread with ganache and decorate with peel.'],
+    ],
+    'note' => 'At 1× use ½ cup of water per blanch, then ¼ cup each of water and sugar for the syrup. Freeze unfrosted cakes for one month or candied peel for three months.',
+  ],
+  'yoga-cupcakes' => [
+    'title' => 'Yoga Cupcakes', 'pages' => '151–152',
+    'yield' => 'About 34 mini cupcakes. Bake for 12–15 minutes.', 'xanthan' => 0.75,
+    'groups' => [
+      'Cupcakes' => [
+        ['flour', 2, 1.5, 'cup'],
+        ['sugar', 2, 1, 'cup'],
+        ['cocoa', 2, 1/3, 'cup'],
+        ['soda', 3, 1, 'tsp'],
+        ['salt', 3, 0.5, 'tsp'],
+        ['water', 4, 1, 'cup'],
+        ['oil', 4, 0.5, 'cup'],
+        ['vinegar', 5, 2, 'tbsp'],
+        ['vanilla', 5, 1, 'tbsp'],
+      ],
+      'Frosting' => [
+        ['chips', 7, 1, 'cup'],
+        ['milk', 7, 3, 'tbsp'],
+        ['raspberries', 8, 0, '', ', fresh'],
+      ],
+    ],
+    'steps' => [
+      ['Prepare', 'Heat the oven to 350°F (about 180°C). Line two mini tins with 34 cases.'],
+      ['Mix', 'Whisk flour, sugar and cocoa together.'],
+      ['Season', 'Whisk in bicarbonate of soda and salt.'],
+      ['Start the liquids', 'Whisk water and oil in a separate bowl.'],
+      ['Combine', 'Add vinegar and vanilla. Whisk into the dry mixture just until combined.'],
+      ['Bake', 'Fill cases two-thirds full and bake 12–15 minutes until a skewer comes out with a few dry crumbs. Cool completely.'],
+      ['Melt', 'Heat chocolate chips with plant milk over a double boiler or in the microwave. Whisk smooth.'],
+      ['Decorate', 'Spread a thin layer of frosting on each cake and top with a raspberry.'],
+    ],
+    'note' => 'Freeze unfrosted cakes for up to a month and thaw before decorating.',
+  ],
+  'hot-fudge-on-the-bottom-cake' => [
+    'title' => 'Hot-Fudge-on-the-Bottom Cake', 'pages' => '143',
+    'yield' => 'One 8-inch square cake. Bake for 45 minutes.', 'xanthan' => 0.5,
+    'groups' => [
+      'Cake' => [
+        ['flour', 2, 1, 'cup'],
+        ['sugar', 2, 0.75, 'cup'],
+        ['cocoa', 2, 2, 'tbsp'],
+        ['powder', 3, 2, 'tsp'],
+        ['salt', 3, 0.125, 'tsp'],
+        ['milk', 4, 0.5, 'cup'],
+        ['oil', 4, 3, 'tbsp'],
+        ['vanilla', 4, 1, 'tsp'],
+      ],
+      'Fudge' => [
+        ['brown', 6, 0.5, 'cup'],
+        ['sugar', 6, 0.5, 'cup'],
+        ['cocoa', 6, 0.25, 'cup'],
+        ['water', 7, 1.5, 'cup', ', boiling'],
+      ],
+    ],
+    'steps' => [
+      ['Prepare', 'Heat the oven to 350°F (about 180°C). Lightly grease an 8-inch square tin.'],
+      ['Mix', 'Whisk flour, sugar and cocoa together.'],
+      ['Add', 'Mix in baking powder and salt.'],
+      ['Whisk', 'Combine plant milk, oil and vanilla separately.'],
+      ['Combine', 'Whisk the liquids into the dry ingredients just until combined. Spread in the tin.'],
+      ['Top', 'Mix both sugars with cocoa and sprinkle over the batter.'],
+      ['Pour', 'Slowly pour boiling water evenly over the surface without stirring.'],
+      ['Bake', 'Bake for 45 minutes. Rest for 25 minutes before serving.'],
+    ],
+    'note' => 'Serve straight from the tin.',
+  ],
+  'classic-coconut-layer-cake' => [
+    'title' => 'Classic Coconut Layer Cake', 'pages' => '123',
+    'yield' => 'Two 9-inch layers. Bake for 30–35 minutes.', 'xanthan' => 1.5,
+    'groups' => [
+      'Cake' => [
+        ['flour', 2, 3, 'cup'],
+        ['sugar', 2, 2, 'cup'],
+        ['soda', 3, 2, 'tsp'],
+        ['salt', 3, 1, 'tsp'],
+        ['milk', 4, 2, 'cup'],
+        ['oil', 4, 1, 'cup'],
+        ['vinegar', 5, 0.25, 'cup'],
+        ['vanilla', 5, 2, 'tbsp'],
+        ['shredded', 6, 1.5, 'cup'],
+      ],
+      'Finish' => [
+        ['vanilla-frosting', 9, 0, ''],
+        ['shredded', 9, 2, 'cup'],
+      ],
+    ],
+    'steps' => [
+      ['Prepare', 'Heat the oven to 350°F (about 180°C). Grease two 9-inch round tins and line the bases.'],
+      ['Mix', 'Whisk flour and sugar together.'],
+      ['Season', 'Whisk in bicarbonate of soda and salt.'],
+      ['Combine liquids', 'Whisk milk and oil separately.'],
+      ['Flavour', 'Add vinegar and vanilla to the liquids. Whisk into the flour mixture just until combined.'],
+      ['Fold', 'Fold in coconut and divide evenly between tins.'],
+      ['Bake', 'Bake 30–35 minutes, rotating halfway through. Check for a few dry crumbs on a skewer.'],
+      ['Cool', 'Cool completely, loosen the edges with a knife, turn out and remove the parchment.'],
+      ['Suggested finish', 'Sandwich and cover the layers with Vanilla Frosting and press shredded coconut onto the frosting.'],
+    ],
+    'note' => 'The end of the assembly instructions is missing from page 123. The finish is suggested from the listed toppings. Freeze unfrosted layers for up to a month.',
+  ],
+  'coconut-cream-pie' => [
+    'title' => 'Coconut Cream Pie', 'pages' => '117–118',
+    'yield' => 'One 9-inch pie. Chill for 8 hours or overnight.', 'xanthan' => 0,
+    'groups' => [
+      'Base' => [
+        ['single-piecrust', 1, 1, 'batch'],
+      ],
+      'Filling' => [
+        ['milk', 4, 0.25, 'cup'],
+        ['cornflour', 4, 0.25, 'cup'],
+        ['coconut', 5, 1, 'can', ' (13.5 oz)'],
+        ['sugar', 5, 0.5, 'cup'],
+        ['salt', 5, 0.125, 'tsp'],
+        ['vanilla', 7, 1, 'tsp'],
+        ['shredded', 7, 0.5, 'cup'],
+      ],
+      'Finish' => [
+        ['coconut-whipped-cream', 9, 0, ''],
+        ['toasted-coconut', 9, 0, ''],
+      ],
+    ],
+    'steps' => [
+      ['Prepare', 'Heat the oven to 350°F (about 180°C). Grease a 9-inch pie dish. Use Single Piecrust or a ready-made base.'],
+      ['Shape', 'Roll the dough to ⅛ inch thick on a floured surface. Fit into the dish, trim, prick with a fork and freeze for 30 minutes.'],
+      ['Bake', 'Bake about 25 minutes until pale gold, shielding darkening edges with foil. Cool completely.'],
+      ['Mix', 'Whisk the plant milk and starch until smooth.'],
+      ['Heat', 'Bring coconut milk, sugar and salt just to a boil over medium-high heat.'],
+      ['Thicken', 'Reduce to medium and slowly whisk in the starch mixture. Continue whisking for about 5 minutes until very thick.'],
+      ['Flavour', 'Take off the heat and whisk in vanilla and shredded coconut.'],
+      ['Chill', 'Pour into the crust. Cool completely then refrigerate for 8 hours or overnight.'],
+      ['Finish', 'Top with Coconut Whipped Cream and garnish with Toasted Coconut.'],
+    ],
+    'note' => 'For the gluten-free option follow the Gluten-Free Piecrust recipe instead of the first three steps.',
+  ],
+  'banana-bread-cobbler' => [
+    'title' => 'Banana Bread Cobbler', 'pages' => '103',
+    'yield' => 'One 8-inch square cobbler. Bake for about 40 minutes.', 'xanthan' => 0,
+    'groups' => [
+      'Streusel' => [
+        ['oats', 2, 1, 'cup'],
+        ['brown', 2, 0.75, 'cup'],
+        ['flour', 3, 0.5, 'cup'],
+        ['margarine', 3, 0.5, 'cup', ', softened'],
+      ],
+      'Cobbler' => [
+        ['flour', 4, 1, 'cup'],
+        ['sugar', 4, 2/3, 'cup'],
+        ['powder', 5, 1.5, 'tsp'],
+        ['salt', 5, 0.5, 'tsp'],
+        ['milk', 6, 1, 'cup'],
+        ['margarine', 6, 0.5, 'cup', ', melted'],
+        ['bananas', 7, 3, 'count', ', ripe and sliced'],
+        ['vanilla-ice-cream', 9, 0, '', ', optional'],
+      ],
+    ],
+    'steps' => [
+      ['Prepare', 'Heat the oven to 375°F (about 190°C). Grease an 8-inch square tin.'],
+      ['Start the topping', 'Combine oats and brown sugar.'],
+      ['Crumble', 'Mix in flour and softened margarine until crumbly.'],
+      ['Start the batter', 'Whisk flour and sugar in a separate bowl.'],
+      ['Season', 'Add baking powder and salt.'],
+      ['Combine', 'Stir in plant milk and melted margarine just until combined.'],
+      ['Layer', 'Pour into the tin. Cover with banana slices and scatter over the streusel.'],
+      ['Bake', 'Bake about 40 minutes until golden and a skewer comes out with a few crumbs.'],
+      ['Serve', 'Serve warm or at room temperature with optional Vanilla Ice Cream.'],
+    ],
+    'note' => '',
+  ],
+  'peach-cobbler' => [
+    'title' => 'Peach Cobbler', 'pages' => '101',
+    'yield' => 'Serves 6. Bake for 45 minutes.', 'xanthan' => 0,
+    'groups' => [
+      'Dough' => [
+        ['flour', 1, 1.5, 'cup'],
+        ['sugar', 1, 2, 'tbsp', ', plus extra for sprinkling'],
+        ['powder', 2, 1.5, 'tsp'],
+        ['salt', 2, 0.5, 'tsp'],
+        ['oil', 3, 0.25, 'cup', ' or vegan margarine'],
+        ['milk', 3, 0.5, 'cup', ', plus extra for brushing'],
+      ],
+      'Fruit' => [
+        ['sugar', 4, 0.5, 'cup'],
+        ['flour', 4, 2, 'tbsp'],
+        ['cinnamon', 4, 1, 'tsp'],
+        ['peaches', 5, 5, 'count', ', peeled, stoned and sliced'],
+      ],
+    ],
+    'steps' => [
+      ['Mix', 'Whisk flour and sugar in a bowl.'],
+      ['Season', 'Whisk in baking powder and salt.'],
+      ['Combine', 'Whisk oil and plant milk separately. Stir into the flour with a wooden spoon just until a sticky dough forms.'],
+      ['Coat', 'Mix the sugar, flour and cinnamon for the fruit.'],
+      ['Toss', 'Turn the peach slices in the mixture to coat.'],
+      ['Assemble', 'Heat the oven to 375°F (about 190°C). Divide fruit between six ramekins or use an 8- or 9-inch baking dish.'],
+      ['Top', 'Spoon lumps of dough over the fruit. Brush with plant milk and sprinkle with sugar.'],
+      ['Bake', 'Rotate after 20 minutes. Bake for 45 minutes in total until cooked through and lightly browned.'],
+    ],
+    'note' => 'About 16 oz of frozen peaches can replace the fresh fruit per batch.',
+  ],
+  'easy-apple-pie' => [
+    'title' => 'Easy Apple Pie', 'pages' => '95',
+    'yield' => 'One 9-inch pie. Bake for 50–55 minutes.', 'xanthan' => 0,
+    'groups' => [
+      'Filling' => [
+        ['sugar', 2, 0.5, 'cup', ', plus extra for sprinkling'],
+        ['flour', 2, 2, 'tbsp'],
+        ['cinnamon', 2, 1, 'tsp'],
+        ['apples', 3, 5, 'count', ', peeled and thinly sliced', 6],
+      ],
+      'Pastry' => [
+        ['double-piecrust', 4, 1, 'batch'],
+        ['milk', 6, 0, '', ' for brushing'],
+      ],
+    ],
+    'steps' => [
+      ['Prepare', 'Heat the oven to 375°F (about 190°C). Grease a 9-inch pie dish.'],
+      ['Mix', 'Whisk sugar, flour and cinnamon in a large bowl.'],
+      ['Coat', 'Toss the apple slices until evenly covered.'],
+      ['Line', 'Use Double Piecrust. Roll one disc to ⅛ inch thick on a lightly floured surface. Line the dish with a 1-inch overhang and fill with apples.'],
+      ['Cover', 'Roll the second disc to the same thickness. Lay over the apples, tuck in the edges, crimp and cut steam vents.'],
+      ['Finish', 'Brush the lid and edges with plant milk and sprinkle with sugar.'],
+      ['Bake', 'Bake for 50–55 minutes until well browned.'],
+    ],
+    'note' => 'Two ready-made crusts can replace the Double Piecrust.',
+  ],
 ];
 ksort($recipes);
 $recipePath = '/baseline-recipe-box/recipes';
@@ -888,6 +1433,7 @@ foreach ($recipes as $rid=>$item) {
     foreach ($rows as $row) {
       $key = $row[0];
       $keys = array_merge([$key], $alternatives[$key] ?? []);
+      if ($key === 'single-piecrust') $keys[] = 'gluten-free-piecrust';
       if ($key === 'flour' && $item['xanthan']) $keys = array_merge($keys,['blend','xanthan']);
       foreach ($keys as $k) {
         $usedBy[$k][$rid] = $item['title'];
@@ -1076,11 +1622,11 @@ body[data-app="recipe-box"] {
 <div class="recipe-landing recipe-overview-columns" id="recipes-landing">
 <ul class="recipe-overview-list" role="list">
 <?php foreach ($recipes as $rid=>$item):
-  $method = ['chocolate-peanut-butter-fudge'=>'Hob','cookie-icing'=>'Whisk','single-piecrust'=>'Whisk','double-piecrust'=>'Whisk'][$rid] ?? 'Oven';
+  $method = ['vanilla-frosting'=>'Whisk','fudge-frosting'=>'Hob','vanilla-ice-cream'=>'Blend','creme-anglaise'=>'Blend','vanilla-pastry-creme'=>'Hob','coconut-whipped-cream'=>'Whisk','raspberry-sauce'=>'Hob','peanut-butter-chocolate-chip-milkshake'=>'Blend','chocolate-raspberry-shake'=>'Blend','chocolate-peanut-butter-fudge'=>'Hob','cookie-icing'=>'Whisk','single-piecrust'=>'Whisk','double-piecrust'=>'Whisk'][$rid] ?? 'Oven';
 ?>
 <li class="recipe-overview-row" data-ingredients="<?= $escape(implode(' ', $search[$rid])) ?>">
 <a class="recipe-open" href="<?= $recipePath ?>/<?= $rid ?>"><?= $escape($item['title']) ?></a>
-<span class="recipe-overview-methods" aria-label="Method options"><?php if (!empty($item['toTry'])): ?><strong class="recipe-overview-icon recipe-overview-tooltip" tabindex="0" role="img" aria-label="To try" data-tooltip="To try">?</strong><?php endif; ?><span class="recipe-overview-icon recipe-overview-tooltip" tabindex="0" role="img" aria-label="<?= $method ?>" data-tooltip="<?= $method ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><?= $method === 'Whisk' ? '<path d="M4 20l8-8m-2-2 4-5c2-3 6 1 3 3l-5 4m0 0 4-7m-4 7 7-4M4 20l2 2M3 4h6M6 1v6"/>' : ($method === 'Hob' ? '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/><circle cx="16" cy="16" r="2.5"/>' : '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M7 5.5h.1m4 0h.1m4 0h.1"/><rect x="6" y="11" width="12" height="7" rx="1"/><path d="M8 13h8"/>') ?></svg></span></span>
+<span class="recipe-overview-methods" aria-label="Method options"><?php if (!empty($item['toTry'])): ?><strong class="recipe-overview-icon recipe-overview-tooltip" tabindex="0" role="img" aria-label="To try" data-tooltip="To try">?</strong><?php endif; ?><span class="recipe-overview-icon recipe-overview-tooltip" tabindex="0" role="img" aria-label="<?= $method ?>" data-tooltip="<?= $method ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><?= $method === 'Blend' ? '<path d="M5 3h14l-2 12H7L5 3M8 15l-2 6h12l-2-6M9 7h3M9 10h2M18 5h4v6h-4"/>' : ($method === 'Whisk' ? '<path d="M4 20l8-8m-2-2 4-5c2-3 6 1 3 3l-5 4m0 0 4-7m-4 7 7-4M4 20l2 2M3 4h6M6 1v6"/>' : ($method === 'Hob' ? '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/><circle cx="16" cy="16" r="2.5"/>' : '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M7 5.5h.1m4 0h.1m4 0h.1"/><rect x="6" y="11" width="12" height="7" rx="1"/><path d="M8 13h8"/>')) ?></svg></span></span>
 </li>
 <?php endforeach; ?>
 </ul>
@@ -1103,7 +1649,7 @@ body[data-app="recipe-box"] {
 <div class="print-summary">Batch quantity: 1 • Measurement: Standard Variance</div>
 </div>
 
-<div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard"><?php if ($recipe['xanthan']): ?>
+<div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard"><?php if ($recipe['xanthan'] || isset($components['gluten-free-piecrust'])): ?>
 <div class="variant-switcher" data-recipe-variant-rows="1" role="tablist" aria-label="Recipe variance"><button type="button" class="variant-tab" role="tab" data-variant="original" aria-selected="true" tabindex="0">Original</button><button type="button" class="variant-tab" role="tab" data-variant="gluten-free" aria-selected="false" tabindex="-1">Gluten-free</button></div>
 <?php endif; ?></div>
 <div class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details">
@@ -1112,8 +1658,12 @@ body[data-app="recipe-box"] {
 <div data-recipe-view-group="standard">
 <h4 class="recipe-ingredients-heading" id="ingredients">Ingredients <a class="info-link recipe-info-view-link print-hide" data-scroll-to-ingredients="" href="/baseline-recipe-box/ingredient-library?filter=<?= $recipeId ?>" aria-label="View recipe ingredient information">(View)</a></h4>
 <p><strong>Per batch</strong> <?= $escape($recipe['yield']) ?></p>
-<?php if ($recipe['xanthan']): ?>
+<?php if ($recipe['xanthan'] || isset($components['gluten-free-piecrust'])): ?>
+<?php if (isset($components['gluten-free-piecrust'])): ?>
+<p data-recipe-variant-only="gluten-free" hidden><?= $recipeText('Use Gluten-Free Piecrust instead of steps 1–3. Cool before filling.') ?></p>
+<?php else: ?>
 <p data-recipe-variant-only="gluten-free" hidden><?= isset($recipe['gumGroup']) ? 'Use gluten-free flour for both the topping and batter. Add xanthan gum only to the cake batter.' : 'Use gluten-free plain flour blend and mix in the xanthan gum with the flour.' ?> The blend stays in cups because its weight varies by brand.</p>
+<?php endif; ?>
 <?php endif; ?>
 <?php foreach ($recipe['groups'] as $section=>$rows): ?>
 <p class="ing-subhead"><strong><?= $escape($section) ?></strong></p>
@@ -1122,6 +1672,9 @@ body[data-app="recipe-box"] {
   [$key,$step,$min,$unit] = $row;
   $max = $row[5] ?? $min;
   $variants = [''=>[$key,$min,$max,$unit]];
+  if ($key === 'single-piecrust') {
+    $variants = ['original'=>[$key,$min,$max,$unit], 'alternative'=>['gluten-free-piecrust',$min,$max,$unit]];
+  }
   if ($key === 'flour' && $recipe['xanthan']) {
     $variants = ['original'=>[$key,$min,$max,$unit], 'blend'=>['blend',$min,$max,$unit]];
     if (!isset($recipe['gumGroup']) || $recipe['gumGroup'] === $section) {
@@ -1133,7 +1686,7 @@ body[data-app="recipe-box"] {
     $names = array_merge([$ingredient], $alternatives[$ingredient] ?? []);
 ?>
 <li<?php if ($only): ?> data-recipe-variant-only="<?= $only ?>"<?= $only==='gluten-free'?' hidden':'' ?><?php endif; ?><?= $step ? ' data-method-step="'.$step.'"' : '' ?> data-ingredient="<?= $ingredient ?>">
-<span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><?php if ($measure): ?><span class="amt" data-base-min="<?= $low ?>" data-base-max="<?= $high ?>" data-base-unit="<?= $measure ?>"><?= $amountText($low) . ($low != $high ? '–'.$amountText($high) : '') . ' ' . $measure . ($measure === 'cup' && $high > 1 ? 's' : '') ?></span><?php endif; ?></span>
+<span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><?php if ($measure): ?><span class="amt" data-base-min="<?= $low ?>" data-base-max="<?= $high ?>" data-base-unit="<?= $measure ?>"><?= $amountText($low) . ($low != $high ? '–'.$amountText($high) : '') . ($measure === 'count' ? '' : ' '.$measure) . ($measure === 'cup' && $high > 1 ? 's' : '') ?></span><?php endif; ?></span>
 <span class="recipe-ingredient-name"><?php foreach ($names as $pos=>$k): ?><?= $pos ? ($pos===count($names)-1?' or ':', ') : '' ?><a<?= !$pos ? ' class="ing-link" data-ingredient="'.$k.'"' : '' ?> href="<?= isset($components[$k]) ? $recipePath.'/'.$escape($k) : $libraryPath.'/'.$recordIds[$k] ?>"><?= $escape($components[$k] ?? $labels[$k] ?? strtolower($records[$recordIds[$k]][1])) ?></a><?php endforeach; ?><?= $escape($row[4] ?? '') ?></span></span>
 </li>
 <?php endforeach; endforeach; ?>
@@ -1153,7 +1706,7 @@ body[data-app="recipe-box"] {
 <p><strong>Make ahead.</strong> The book gives up to one week in the fridge or one month in the freezer for the dough.</p>
 <?php endif; ?>
 <?php if ($recipe['note']): ?><p><?= $recipeText($recipe['note']) ?></p><?php endif; ?>
-<small>Adapted from <cite>Chloe’s Vegan Desserts</cite>, “<?= $escape($recipe['title']) ?>”, <?= strpos($recipe['pages'],'–')===false?'p.':'pp.' ?> <?= $recipe['pages'] ?>.</small>
+<small>Adapted from <cite>Chloe’s Vegan Desserts</cite>, “<?= $escape($recipe['title']) ?>”<?php if ($recipe['pages']): ?>, <?= strpos($recipe['pages'],'–')===false?'p.':'pp.' ?> <?= $recipe['pages'] ?><?php endif; ?>.</small>
 </div>
 </article>
 <script>
