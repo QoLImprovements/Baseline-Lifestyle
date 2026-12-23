@@ -149,6 +149,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await page.locator('#clearIngredientFilter').click();
       await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(75);
       await page.locator('#xanthan h3 a').click();
+      await page.waitForURL('**/ingredient-library/xanthan-gum');
       await page.reload();
       await expect(page.locator('main h1')).toHaveText('Xanthan gum');
       await checkCard('.food-ingredient-record');
@@ -183,14 +184,14 @@ test('recipe box checks expiry before rendering and supports responsive navigati
         const row = await item.boundingBox();
         expect(Math.abs(mark.x+mark.width-row.x-row.width)).toBeLessThan(2);
       }
-      await page.locator('.recipe-filter').selectOption('trial');
+      await page.locator('select.recipe-filter').selectOption('trial',{force:true});
       await expect(page.locator('.recipe-open:visible')).toHaveCount(2);
-      await page.locator('.recipe-sort').selectOption('za');
+      await page.locator('select.recipe-sort').selectOption('za',{force:true});
       await expect(page.locator('.recipe-open:visible').first()).toHaveText('Lemon Thyme Tea Cookies');
       await search.fill('chocolate');
       await expect(page.locator('.recipe-open:visible')).toHaveText('Agave-Sweetened Chocolate Cake');
       await page.locator('.recipe-clear').click();
-      await page.locator('.recipe-sort').selectOption('');
+      await page.locator('select.recipe-sort').selectOption('',{force:true});
       await expect(search).toHaveValue('');
       await search.fill('thyme');
       await expect(page.locator('.recipe-open:visible')).toHaveText('Lemon Thyme Tea Cookies');
@@ -276,9 +277,9 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await checkTags([2,3,3,0,0,0,2,2,0]);
       await expect(flourTag).toContainText('2½ cups');
       expect(await options.allTextContents()).not.toContain('xanthan gum');
-      await page.goBack();
+      await page.goBack({waitUntil:'commit'});
       await expect(page.locator('#recipeSearch')).toBeVisible();
-      await page.goForward();
+      await page.goForward({waitUntil:'commit'});
       await expect(page.locator('main h1')).toBeVisible();
       await page.locator('li[data-ingredient="flour"] a').click();
       await expect(page.locator('main h1')).toHaveText('Plain flour');
@@ -309,7 +310,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       if (parent==='sugar-cookies') await expect(page.locator('li[data-ingredient="cookie-icing"]')).toContainText('optional');
       await ingredient.click();
       await expect(page.locator('main h1')).toHaveText('Cookie Icing');
-      await page.goBack();
+      await page.goBack({waitUntil:'commit'});
       await instruction.click();
       await expect(page.locator('main h1')).toHaveText('Cookie Icing');
     }
@@ -410,8 +411,8 @@ for (const app of ['baseline-food-approach','baseline-natural-skincare']) {
       expect(start).toBeCloseTo(positions[0][1],0);
       expect(end).toBeLessThanOrEqual(edge);
     }
-    const filter=page.locator('.recipe-filter');
-    await filter.selectOption(app==='baseline-food-approach'?'method:Soup maker':'type:Balm');
+    const filter=page.locator('select.recipe-filter');
+    await filter.selectOption(app==='baseline-food-approach'?'method:Soup maker':'type:Balm',{force:true});
     await expect(rows).toHaveCount(app==='baseline-food-approach'?4:2);
     await page.locator('.recipe-clear').click();
     await expect(rows).toHaveCount(total);

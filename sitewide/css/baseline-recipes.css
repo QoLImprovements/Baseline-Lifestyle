@@ -1490,14 +1490,15 @@ html[data-initial-recipe-view="show-all"] body[data-app] #recipes .recipe-univer
 .recipe-tools{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:8px;margin-top:10px;
 }
-.recipe-tools :is(select,button){
+.recipe-tools > .bl-select{min-width:0;width:100%}
+.recipe-tools :is(select,.recipe-clear){
   min-width:0;width:100%;min-height:44px;padding:8px;font:inherit;font-size:16px;
   color:var(--ink);background:var(--bl-surface-input-solid);border:1px solid var(--border);border-radius:var(--radius);
 }
 .recipe-tools :focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @media(max-width:480px){
   .recipe-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .recipe-tools button{grid-column:1/-1}
+  .recipe-tools .recipe-clear{grid-column:1/-1}
 }
 .recipe-kind{position:relative;display:flex;align-items:center;color:var(--ink)}
 .recipe-kind svg{width:var(--icon-size);height:var(--icon-size)}

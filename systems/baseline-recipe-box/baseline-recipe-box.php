@@ -1616,7 +1616,7 @@ $amountText = static function(float $n): string {
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link rel="stylesheet" href="/sitewide/css/baseline-header-canonical.css?v=sha256-13f05dafda1cf0b4">
 <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-4de30aaec2f14401">
-<link rel="stylesheet" href="/sitewide/css/baseline-recipes.css?v=sha256-f8fe2c8c245a5733">
+<link rel="stylesheet" href="/sitewide/css/baseline-recipes.css?v=sha256-4a0d695b2d5c7836">
 <link rel="stylesheet" href="/systems/baseline-food-approach/css/baseline-food-ingredient-detail.css?v=CUPBOARD_RECORDS_1">
 <style>
 html[data-app="recipe-box"] {
@@ -1664,7 +1664,7 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script>
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
-<script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-43326299ac90bb26"></script>
+<script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-3f49aa394b4ded9f"></script>
 <script defer src="/sitewide/js/baseline-shared.js?v=sha256-ab3a76d0bcfebb58"></script>
 </head>
 <body data-app="recipe-box">

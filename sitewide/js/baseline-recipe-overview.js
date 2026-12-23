@@ -318,8 +318,8 @@
   function recipeTools(root,input,filter){
     const tools=root.querySelector('.recipe-tools');
     if(!tools)return;
-    const sort=tools.querySelector('.recipe-sort');
-    const select=tools.querySelector('.recipe-filter');
+    const sort=tools.querySelector('select.recipe-sort');
+    const select=tools.querySelector('select.recipe-filter');
     const title=row=>row.querySelector('.recipe-open').textContent.trim();
     const type=row=>row.querySelector('.recipe-kind')?.dataset.tooltip || '';
     const methods=row=>Array.from(row.querySelectorAll('.recipe-overview-methods [data-tooltip]'),el=>el.dataset.tooltip);
@@ -337,6 +337,7 @@
     options('Recipe type','type:',rows.map(type));
     options('Preparation','method:',rows.flatMap(methods));
     if(rows.some(trial))select.add(new Option('To try','trial'));
+    window.BASELINE_refreshEnhancedSelect?.(select);
     function order(){
       const mode=sort.value;
       const key=row=>mode==='type'?type(row):mode==='method'?methods(row)[0]||'':title(row);
@@ -352,7 +353,7 @@
     tools.querySelector('.recipe-clear').addEventListener('click',()=>{
       input.value='';
       select.value='';
-      filter();
+      select.dispatchEvent(new Event('change',{bubbles:true}));
     });
     window.addEventListener('pageshow',order);
     return row=>{
