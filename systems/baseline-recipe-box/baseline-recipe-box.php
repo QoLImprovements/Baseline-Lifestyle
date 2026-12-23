@@ -152,6 +152,7 @@ if ($slug !== '' && !isset($records[$slug])) {
   http_response_code(404);
   exit;
 }
+$aliases = ['soda'=>'baking soda', 'icing'=>'powdered sugar', 'flour'=>'all-purpose flour', 'milk'=>'soy milk', 'blend'=>'gluten free flour', 'xanthan'=>'gluten free binder'];
 $headings = ['Nutrition & composition', 'Culinary characteristics', 'Uses & preparation', 'Selection, storage & considerations'];
 $escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
 $detail = $path === '/baseline-recipe-box/recipes/chloe-os';
@@ -260,7 +261,7 @@ body[data-app="recipe-box"] {margin:0; font-family:var(--font); background:var(-
   if ($slug && $slug !== $id) continue;
   [$key, $name, $type, $summary] = $record;
 ?>
-<article id="<?= $key ?>" class="card food-ingredient-record box-entry" data-recipes="chloe-os">
+<article id="<?= $key ?>" class="card food-ingredient-record box-entry" data-recipes="chloe-os" data-search="<?= $escape($name . ' ' . $type . ' ' . ($aliases[$key] ?? '')) ?>">
 <?php if ($slug): ?>
 <h1><?= $escape($name) ?></h1>
 <?php else: ?>
@@ -297,7 +298,7 @@ function filterRecipes(){
   const query = searchBox.value.trim().toLowerCase().replace(/[’']/g,'');
   let found = false;
   document.querySelectorAll('.box-entry').forEach(entry => {
-    const words = (entry.textContent + ' ' + (entry.dataset.ingredients || '')).toLowerCase().replace(/[’']/g,'');
+    const words = (entry.dataset.search || entry.textContent + ' ' + (entry.dataset.ingredients || '')).toLowerCase().replace(/[’']/g,'');
     const recipe = document.getElementById('cupboardFilter')?.value || 'all';
     entry.hidden = (recipe !== 'all' && !(entry.dataset.recipes || '').split(' ').includes(recipe)) || !query.split(/\s+/).every(word => words.includes(word));
     if (!entry.hidden) found = true;
