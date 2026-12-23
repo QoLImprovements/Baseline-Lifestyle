@@ -23,6 +23,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     const home = '/baseline-recipe-box/recipes';
     const detail = '/baseline-recipe-box/recipes/chloe-os';
     const library = '/baseline-recipe-box/ingredient-library';
+    const recordPages = new Map();
     const records = [...render(library,300).matchAll(/<h3><a href="([^"]+)">([^<]+)<\/a><\/h3>/g)];
     expect(records).toHaveLength(32);
     const catalogue=render(home,300);
@@ -37,11 +38,12 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       expect(html.includes('class="recipe-method-steps"')).toBe(title!=='Chocolate Babka');
       for(const [,href] of html.matchAll(/href="(\/baseline-recipe-box\/ingredient-library\/[a-z-]+)"/g)){
         expect(records.some(record=>record[1]===href)).toBe(true);
-        expect(render(href,300)).toContain(url+'#ingredients');
+        if (!recordPages.has(href)) recordPages.set(href,render(href,300));
+        expect(recordPages.get(href)).toContain(url+'#ingredients');
       }
     }
     for (const [,path,name] of records) {
-      const record = render(path,300);
+      const record = recordPages.get(path);
       expect(record).toContain('<h1>'+name+'</h1>');
       expect(record.match(/class="ingredient-detail-section"/g)).toHaveLength(4);
       expect(links.some(([,url])=>record.includes(url+'#ingredients'))).toBe(true);
@@ -49,7 +51,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     expect(render(library+'/unknown',300)).toBe('');
     for (const route of [home,library,library+'?filter=chloe-os',...links.map(link=>link[1]),library+'?filter=sugar-cookies',...records.map(record=>record[1])]) {
       expect(render(route,-1)).toBe('');
-      const body = render(route,300);
+      const body = recordPages.get(route) || render(route,300);
       await page.route('**'+route, request => request.fulfill({contentType:'text/html', body}));
     }
     async function checkCard(selector) {
@@ -183,7 +185,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     await expect(page.locator('.recipe-open:visible')).toHaveText('Animal Cookies');
     await page.goto(home+'/sugar-cookies');
     await expect(page.locator('li[data-ingredient="water"] .amt')).toContainText(/3.*4/);
-    await page.locator('[data-variant="gluten-free"]').click();
+    await page.locator('.variant-tab[data-variant="gluten-free"]').click();
     await expect(page.locator('li[data-ingredient="xanthan"] .amt')).toContainText('½');
     await page.locator('.recipe-info-view-link').click();
     await expect(page.locator('#ingredientFilter')).toHaveValue('sugar-cookies');

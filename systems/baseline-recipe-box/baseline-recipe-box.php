@@ -26,7 +26,7 @@ $records = [
   'almond-milk' => [
     'almond', 'Almond milk',
     'Plant milk',
-    'One of three milk choices for the biscuit dough.',
+    'One of three milk choices for dough, brownies and chocolate fudge.',
     'Water and ground almonds form the base. Added sugar varies by brand.',
     'Its light nutty flavour works with cocoa.',
     'Use it in place of the soya or rice milk, measuring the full milk quantity just once.',
@@ -35,7 +35,7 @@ $records = [
   'bicarbonate-of-soda' => [
     'soda', 'Bicarbonate of soda',
     'Raising agent',
-    'A small measure helps the chocolate biscuits spread and brown.',
+    'Helps cookies spread and brown as they bake.',
     'Sodium bicarbonate is also sold as baking soda.',
     'It reacts with acidic ingredients and gives off gas.',
     'Level the spoon and disperse it through the dry ingredients before adding liquid.',
@@ -44,7 +44,7 @@ $records = [
   'cocoa-powder' => [
     'cocoa', 'Cocoa powder',
     'Unsweetened cocoa',
-    'Cocoa gives the wafers their chocolate flavour and deep colour.',
+    'Adds chocolate flavour to wafers, fudge, brownies and babka filling.',
     'Ground cocoa solids contain fibre and some cocoa butter.',
     'The powder absorbs moisture and adds bitterness to balance the sweet filling.',
     'Break up lumps before mixing with flour and sugar.',
@@ -62,7 +62,7 @@ $records = [
   'icing-sugar' => [
     'icing', 'Icing sugar',
     'Finely powdered sugar',
-    'Sweetens and thickens the vanilla filling.',
+    'Sweetens fillings and fudge, and dusts the finished babka.',
     'Finely ground sugar may include a little starch to prevent clumping.',
     'Its fine texture gives the filling a smooth finish.',
     'Mix into the whipped fats at low speed before beating until light.',
@@ -71,7 +71,7 @@ $records = [
   'plain-flour' => [
     'flour', 'Plain flour',
     'Wheat flour',
-    'Forms the main structure of the chocolate biscuits.',
+    'Forms the structure of cookies, bars and bread dough.',
     'Wheat flour contains starch and gluten-forming proteins.',
     'Moisture binds the flour into a dough that can be shaped.',
     'Spoon into the cup and level the top without packing down.',
@@ -80,7 +80,7 @@ $records = [
   'rice-milk' => [
     'rice', 'Rice milk',
     'Plant milk',
-    'A rice-based alternative for moistening the biscuit dough.',
+    'A mild alternative to soya or almond milk in dough, brownies and fudge.',
     'Rice drinks contain water and carbohydrates from rice.',
     'The thin consistency distributes easily through the dough.',
     'Use the listed milk amount once, choosing rice in place of almond or soya.',
@@ -89,7 +89,7 @@ $records = [
   'salt' => [
     'salt', 'Salt',
     'Seasoning',
-    'Balances the sweetness of the chocolate wafers.',
+    'Balances sweetness in dough, batter and pastry.',
     'Table salt consists mainly of sodium chloride.',
     'Fine grains disperse evenly in a small batch.',
     'Level the teaspoon measure and mix with the flour and cocoa.',
@@ -98,16 +98,16 @@ $records = [
   'soya-milk' => [
     'milk', 'Soya milk',
     'Plant milk',
-    'A liquid option for bringing the biscuit dough together.',
+    'Adds moisture to dough, brownies and chocolate fudge.',
     'Soya drinks provide water and soya protein.',
     'A plain drink moistens the mixture without adding another flavour.',
-    'Choose one milk and add it with the margarine and vanilla.',
+    'Use one of the three milk options for the full amount.',
     'Shake the carton first and follow its instructions after opening.'
   ],
   'sugar' => [
     'sugar', 'Sugar',
     'Granulated sugar',
-    'Sweetens the cocoa dough and helps the edges crisp.',
+    'Sweetens dough and batter and helps cookie edges crisp.',
     'Granulated sugar is primarily sucrose.',
     'The crystals affect spread and texture as the biscuits bake.',
     'Combine with the other dry ingredients in the food processor.',
@@ -116,7 +116,7 @@ $records = [
   'vanilla-extract' => [
     'vanilla', 'Vanilla extract',
     'Flavouring',
-    'Flavours both the biscuits and their filling.',
+    'Flavours cookies, bars, fudge and babka dough.',
     'Extract carries aromatic compounds from vanilla beans in a liquid base.',
     'Its aroma softens the bitter edge of cocoa.',
     'Measure the dough and filling portions separately. Add the second portion with the icing sugar.',
@@ -125,7 +125,7 @@ $records = [
   'vegan-margarine' => [
     'margarine', 'Vegan margarine',
     'Plant-based fat',
-    'Used in both the chocolate dough and vanilla filling.',
+    'Adds fat to dough, batter, shortbread and fillings.',
     'An emulsion of plant oils and water, with proportions that vary by product.',
     'Fat helps make the wafers tender and the filling soft.',
     'Keep the filling portion separate and beat it with the shortening.',
@@ -306,7 +306,7 @@ $recipes = [
   ],
   'chocolate-babka' => [
     'title' => 'Chocolate Babka', 'pages' => '21',
-    'yield' => 'Serves 6–8. Ingredients and make-ahead note only. The method is on a separate page.',
+    'yield' => 'Serves 6–8. Ingredients and make-ahead note only.',
     'xanthan' => 0,
     'groups' => [
       'Filling' => [
@@ -327,7 +327,7 @@ $recipes = [
       'Dough' => [
         ['flour', 0, 2, 'cup', ', plus extra for rolling'],
         ['sugar', 0, 0.25, 'cup'],
-        ['yeast', 0, 2.25, 'tsp'],
+        ['yeast', 0, 2.25, 'tsp', ' (1 packet per batch)'],
         ['salt', 0, 0.5, 'tsp'],
         ['milk', 0, 0.75, 'cup', ', plus extra for brushing'],
         ['margarine', 0, 0.5, 'cup'],
@@ -364,7 +364,7 @@ $recipes = [
     ],
     'steps' => [
       ['Prepare the trays', 'Heat the oven to 350°F (about 175°C). Line two or three large trays with baking parchment or silicone mats.'],
-      ['Whisk the flours', 'In a medium bowl, whisk the flour with cornflour or arrowroot.'],
+      ['Combine the flour and starch', 'In a medium bowl, whisk the flour with cornflour or arrowroot.'],
       ['Finish the dry mix', 'Whisk in the bicarbonate of soda and salt. Set aside.'],
       ['Beat the sugars', 'Use a hand or stand mixer to beat the margarine with both sugars.'],
       ['Add the liquids', 'Beat in water and vanilla until fluffy. Gradually beat in the dry mixture.'],
@@ -716,7 +716,7 @@ body[data-app="recipe-box"] {
 </div>
 <div data-recipe-view-group="standard">
 <h4 class="recipe-ingredients-heading" id="ingredients">Ingredients <a class="info-link recipe-info-view-link print-hide" data-scroll-to-ingredients="" href="/baseline-recipe-box/ingredient-library?filter=<?= $recipeId ?>" aria-label="View recipe ingredient information">(View)</a></h4>
-<p><?= $escape($recipe['yield']) ?></p>
+<p><strong>Per batch</strong> <?= $escape($recipe['yield']) ?></p>
 <?php if ($recipe['xanthan']): ?>
 <p data-recipe-variant-only="gluten-free" hidden>Use gluten-free plain flour blend and mix in the xanthan gum with the flour. The blend stays in cups because its weight varies by brand.</p>
 <?php endif; ?>
@@ -750,7 +750,7 @@ body[data-app="recipe-box"] {
 <?php endforeach; ?>
 </ol>
 <?php else: ?>
-<p>The method continues on the next page of the book. Mixing, proving and baking instructions are still to come.</p>
+<p>Mixing, proving and baking instructions are still to come.</p>
 <?php endif; ?>
 </div>
 <div class="recipe-view-hidden" data-recipe-view-group="guidance">
