@@ -18,7 +18,7 @@ test('search handles names, ingredients, no matches and reset', () => {
   const input = {addEventListener(){}};
   const empty = {};
   const entry = {textContent:'Chloe O’s', dataset:{ingredients:source.match(/data-ingredients="([^"]+)"/)[1]}};
-  const document = {getElementById:id => id === 'find' ? input : empty, querySelectorAll:() => [entry]};
+  const document = {getElementById:id => id === 'find' ? input : id === 'empty' ? empty : null, querySelectorAll:() => [entry]};
   const context = vm.createContext({document, window:{addEventListener(){}}});
   vm.runInContext(source.match(/<script>([\s\S]+?)<\/script>/)[1], context);
   for (const [query, hidden] of [["Chloe O's",false],['COCOA vanilla',false],['peas',true],['',false]]) {
@@ -33,6 +33,9 @@ test('Cupboard opens on recipes and ingredient links retain protected detail rou
   assert.doesNotMatch(source, /baseline-recipe-box\/system|mum[’']s/i);
   assert.match(source, /The Recipe Cupboard/);
   assert.match(source, /href="\/baseline-recipe-box\/ingredient-library"/);
-  assert.match(source, /recipes\/chloe-os#ingredients"><span><strong>Xanthan gum/);
+  assert.match(source, /recipes\/chloe-os#ingredients">Chloe O’s/);
+  assert.match(source, /ingredient-library\/xanthan-gum/);
+  assert.match(source, /'xanthan-gum' =>/);
+  assert.match(source, /<ol class="recipe-method-steps"/);
   assert.match(source, /id="ingredients"/);
 });
