@@ -1805,7 +1805,7 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-d7f569c54bee376d"></script>
-<script defer src="/sitewide/js/baseline-shared.js?v=sha256-400cb60556a7ba29"></script>
+<script defer src="/sitewide/js/baseline-shared.js?v=sha256-66e7867443eabe14"></script>
 <?php if ($detail): ?>
 <link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-d1f0203fef830b4a">
 <script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-e5fe428c2d7388c9"></script>

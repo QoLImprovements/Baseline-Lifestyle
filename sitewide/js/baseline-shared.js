@@ -3101,7 +3101,7 @@ function parseViewStateHash(hash){
       const scaledMin = base.min * multiplier;
       const scaledMax = base.max * multiplier;
 
-      if(app === 'recipe-box') return cupboardDisplay(scaledMin, scaledMax, unit, mode);
+      if(opts.exactMeasures) return cupboardDisplay(scaledMin, scaledMax, unit, mode);
 
       // Drops: keep drops as primary, show acknowledgements in brackets for weight/volume/cups
       if(unit === 'drop'){
@@ -4612,7 +4612,7 @@ function buildControls(recipeEl){
 
           const display = computeDisplay(
             { min: baseMin, max: Number.isFinite(baseMax) ? baseMax : baseMin, unit: baseUnit },
-            { multiplier: ingredientMultiplier, mode, profile, ingredientId }
+            { multiplier: ingredientMultiplier, mode, profile, ingredientId, exactMeasures: app === 'recipe-box' }
           );
           if(display && display.text) span.textContent = display.text;
         });
@@ -4718,8 +4718,11 @@ function buildControls(recipeEl){
         multInput.addEventListener('input', scheduleApply);
         multInput.addEventListener('change', scheduleApply);
         multInput.addEventListener('blur', scheduleApply);
-        measSelect.addEventListener('change', scheduleApply);
+        if(app !== 'recipe-box') measSelect.addEventListener('change', scheduleApply);
       }
+      // Apply the selected unit immediately, including on touch screens.
+      // Otherwise the next ingredient swap commits a pending mode change.
+      if(app === 'recipe-box') measSelect.addEventListener('change', apply);
       if(thickSlider){
         const syncThickness = ()=>{ syncThicknessSliderReadout(); try{ apply(); }catch(_e){} };
         thickSlider.addEventListener('input', syncThickness);
