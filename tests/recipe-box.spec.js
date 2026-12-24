@@ -167,6 +167,42 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       const body = recordPages.get(route) || render(route,300);
       await page.route('**'+route, request => request.fulfill({contentType:'text/html', body}));
     }
+    await page.setViewportSize({width:320,height:720});
+    await page.goto(home+'/new-york-style-crumb-cake');
+    const cycle = key => page.locator('li[data-ingredient="'+key+'"]:visible .ingredient-cycle');
+    await cycle('vinegar').click();
+    await expect(page.locator('[data-cycle-word="vinegar"]')).toHaveText('lemon juice');
+    await expect(page.locator('li[data-ingredient="juice"] .ing-link')).toHaveAttribute('href',library+'/lemon-juice');
+    await expect(page.locator('.method-amt-inject').filter({hasText:'lemon juice'})).toBeVisible();
+    await cycle('juice').press('Enter');
+    await cycle('cider').click();
+    await expect(cycle('vinegar')).toBeVisible();
+    await page.locator('.recipe-adjustments-toggle').click();
+    await page.locator('.recipe-control-row--batch input').fill('2');
+    await page.locator('button.batch-apply').click();
+    await cycle('margarine').click();
+    await expect(page.locator('li[data-ingredient="coconut-oil"] .amt')).toHaveText('180 g');
+    await expect(page.locator('[data-cycle-word="margarine"]')).toHaveText('refined coconut oil');
+    await page.locator('button.reset').click();
+    await expect(page.locator('li[data-ingredient="coconut-oil"] .amt')).toHaveText('90 g');
+    await cycle('coconut-oil').click();
+    await expect(page.locator('li[data-ingredient="margarine"] .amt')).toHaveText(/½ cups?/);
+    await cycle('milk').click();
+    await expect(cycle('almond')).toBeVisible();
+    expect(await page.locator('.bl-scroll').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    await page.goto(home+'/rest-and-be-thankful-chocolate-cake?version=vegan');
+    await cycle('cider').click();
+    await cycle('coconut-oil').click();
+    await expect(cycle('vegan-butter')).toBeFocused();
+    await expect(page.locator('.recipe-method-steps:visible')).toContainText('lemon juice');
+    await page.goto(home+'/shortcrust-pastry?version=vegan');
+    await cycle('coconut-oil').click();
+    await expect(cycle('margarine')).toBeVisible();
+    await expect(page.locator('.variant-panel:visible')).not.toContainText('extra unsweetened soya milk');
+    await page.goto(home+'/pupcakes');
+    await expect(page.locator('.ingredient-cycle')).toHaveCount(0);
+    await page.goto(home+'/chocolate-babka');
+    await expect(cycle('margarine')).toHaveCount(0);
     async function checkCard(selector) {
       const card = page.locator(selector).first();
       await expect(card).toBeVisible();
@@ -509,6 +545,7 @@ for(const [section,name,ingredient] of [
     for(const width of [375,1366]){
       await page.setViewportSize({width,height:800});
       const response=await page.goto('/'+section+'/recipes');
+      await expect(page.locator('[data-ingredient-cycles],script[src*="ingredient-cycles"]')).toHaveCount(0);
       checkSpoonLabels(await response.text());
       const search=page.locator('#recipeSearch');
       const rows=page.locator('.recipe-overview-row:visible');
