@@ -370,30 +370,6 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
     ensureGamePlayContract();
     return gamePanelElement(gameId) || gamePlayRootElement(gameId);
   }
-  function scrollToElementInPageScroller(element){
-    if(!element || typeof window === 'undefined') return;
-    window.setTimeout(function(){
-      const root = q('.bl-scroll');
-      try{
-        const rect = element.getBoundingClientRect();
-        const viewportTop = root ? root.getBoundingClientRect().top : 0;
-        const viewportBottom = root ? root.getBoundingClientRect().bottom : (window.innerHeight || document.documentElement.clientHeight || 0);
-        const usableTop = viewportTop + 12;
-        const usableBottom = viewportBottom - 12;
-        const visibleEnough = rect.top >= usableTop && rect.top < usableBottom && Math.min(rect.bottom, usableBottom) - Math.max(rect.top, usableTop) >= Math.min(180, rect.height || 180);
-        if(visibleEnough) return;
-        if(root){
-          const y = rect.top - root.getBoundingClientRect().top + root.scrollTop - 10;
-          root.scrollTo({ top: Math.max(0, y), left:0, behavior:'auto' });
-        }else{
-          const y = rect.top + window.pageYOffset - 10;
-          window.scrollTo({ top:Math.max(0, y), left:0, behavior:'auto' });
-        }
-      }catch(_error){
-        try{ element.scrollIntoView({ block:'nearest', inline:'nearest', behavior:'auto' }); }catch(_error2){}
-      }
-    }, 0);
-  }
   function syncMobileInputMode(gameId){
     const mobile = isMobileGameViewport() || (document.body && document.body.classList.contains('bl-mobile-game-mode'));
     const ids = gameId === 'make24' ? ['make24ExpressionInput'] : gameId === 'detectword' ? ['wordGuessInput'] : [];
@@ -642,16 +618,6 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
     const target = gamePlaySurfaceElement(id) || gamePlayRootElement(id);
     if(!target) return;
     try{ if(target.tabIndex < 0) target.tabIndex = -1; target.focus({ preventScroll:true }); }catch(_error){}
-    if(document.body && document.body.classList.contains('bl-mobile-game-mode')) return;
-    if(options.scroll !== false && !options.preserveView) scrollToElementInPageScroller(target);
-  }
-  function gameEntryTargetElement(gameId){
-    const id = normaliseGameId(gameId);
-    if(!id) return null;
-    ensureGamePlayContract();
-    const panel = gamePanelElement(id);
-    if(panel) return q('.game-header', panel) || panel;
-    return gamePlayRootElement(id);
   }
   function focusGameEntry(gameId, opts){
     const id = normaliseGameId(gameId);
@@ -663,19 +629,11 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
     ensureGamePlayContract();
     if(options.mobileMode !== false) ensureMobileGameMode(id);
     const focusTarget = gamePanelElement(id) || gamePlayRootElement(id);
-    const scrollTarget = gameEntryTargetElement(id) || focusTarget;
     if(focusTarget){
       try{ if(focusTarget.tabIndex < 0) focusTarget.tabIndex = -1; focusTarget.focus({ preventScroll:true }); }catch(_error){}
     }
-    if(document.body && document.body.classList.contains('bl-mobile-game-mode')){
-      const root = mobileGameRootElement(id);
-      try{ if(root && typeof root.scrollTo === 'function') root.scrollTo({ top:0, left:0, behavior:'auto' }); }catch(_scrollError){}
-      return;
-    }
-    if(scrollTarget && options.scroll !== false && !options.preserveView) scrollToElementInPageScroller(scrollTarget);
   }
-  function scrollGameCardIntoView(gameId){ focusGameEntry(gameId, { scroll:true, mobileMode:false }); }
-  function focusGameCard(gameId){ focusGameEntry(gameId, { scroll:true, mobileMode:true }); }
+  function focusGameCard(gameId){ focusGameEntry(gameId, { mobileMode:true }); }
   function readAutoNextSettings(){
     return { pairs:false, detectword:false, make24:false, trackcoin:false, ruleshift:false, blockgrid:false, coloursort:false, crossnumber:false };
   }
@@ -835,11 +793,11 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
       const active=activeGameIdForHotkeys();
       if(active && active!==gameId) return;
       if(autoNextRegistrations[gameId]?.isTerminal && !autoNextTerminalReady(gameId)) return;
-      focusGamePlaySurface(gameId, { scroll:false, mobileMode:true });
+      focusGamePlaySurface(gameId, { mobileMode:true });
       window.setTimeout(function(){
         if(!autoNextEnabled(gameId)) return;
         starter();
-        focusGamePlaySurface(gameId, { scroll:false, mobileMode:true });
+        focusGamePlaySurface(gameId, { mobileMode:true });
       }, 80);
     }, wait);
     return true;
@@ -4452,7 +4410,7 @@ function toggleGameFullscreen(gameId){
         const nextGame = select.getAttribute('data-select-game') || '';
         if(!nextGame) exitMobileGameMode();
         selectGame(nextGame, { historyMode:'push' });
-        if(nextGame) focusGameEntry(nextGame, { scroll:true, mobileMode:true });
+        if(nextGame) focusGameEntry(nextGame, { mobileMode:true });
         return;
       }
       const exitMobileModeBtn = event.target.closest('[data-exit-mobile-game-mode]');
@@ -4465,10 +4423,7 @@ function toggleGameFullscreen(gameId){
         selectGame('', { historyMode:'push' });
         window.setTimeout(function(){
           const games = document.getElementById('games');
-          const scroller = q('.bl-scroll');
           try{
-            if(scroller) scroller.scrollTo({ top:0, left:0, behavior:'auto' });
-            else window.scrollTo({ top:0, left:0, behavior:'auto' });
             if(games && typeof games.focus === 'function') games.focus({ preventScroll:true });
           }catch(_scrollError){}
         }, 80);
@@ -4595,7 +4550,7 @@ function toggleGameFullscreen(gameId){
       if(event.altKey && key === 'n'){
         if(startActiveGameFromHotkey(hotkeyGame)){
           event.preventDefault();
-          focusGamePlaySurface(hotkeyGame, { scroll:false, mobileMode:true });
+          focusGamePlaySurface(hotkeyGame, { mobileMode:true });
           return;
         }
       }

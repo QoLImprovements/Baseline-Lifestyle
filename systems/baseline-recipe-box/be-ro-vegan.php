@@ -540,50 +540,6 @@ $adaptations = [
       false, 'Use refined coconut oil for a neutral flavour.'
     ),
   ],
-  'coffee-gateau' => [
-    'fat' => 'B',
-    'options' => $withFat(
-      [
-        'For Coffee Gateau' => [
-          ['margarine', 1, 175, 'g', '', 175, 'vegan block margarine'],
-          ['caster-sugar', 1, 175, 'g', '', 175, 'caster sugar'],
-          ['soya-yoghurt', 1, 135, 'g', '', 135, 'plain unsweetened soya yoghurt'],
-          ['powder', 1, 0.75, 'tsp', '', 0.75, 'baking powder'],
-          ['self-raising', 1, 175, 'g', '', 175, 'self-raising flour'],
-          ['coffee-essence', 1, 1, 'tsp', '', 1, 'coffee essence or dissolved instant coffee'],
-          ['butter-icing', 3, 0, '', '', 0, 'vegan Butter Icing'],
-        ],
-      ],
-      [
-        ['Mix', 'Sift the baking powder with the flour. Cream the fat with sugar until fluffy. Beat in the yoghurt gradually with a little flour, then fold in the rest. Mix in the coffee.'],
-        ['Bake', 'Follow the Victoria Sandwich method, dividing between greased sandwich tins at 180°C. Check after 20–25 minutes and bake until springy and a skewer comes out clean.'],
-        ['Finish', 'Cool, fill and coat with coffee Butter Icing.'],
-      ],
-      true, 'Use soft, opaque oil. Beat in the extra soya milk gradually after creaming the fat and sugar.'
-    ),
-  ],
-  'coffee-kisses' => [
-    'fat' => 'B',
-    'options' => $withFat(
-      [
-        'For Coffee Kisses' => [
-          ['self-raising', 1, 175, 'g', '', 175, 'self-raising flour'],
-          ['caster-sugar', 1, 75, 'g', '', 75, 'caster sugar'],
-          ['margarine', 1, 75, 'g', '', 75, 'vegan block margarine'],
-          ['aquafaba', 2, 30, 'ml', '', 30, 'unsalted aquafaba'],
-          ['instant-coffee', 2, 2, 'tsp', '', 2, 'instant coffee'],
-          ['water', 2, 1, 'tbsp', '', 1, 'hot water'],
-          ['butter-icing', 3, 0, '', '', 0, 'vegan Butter Icing'],
-        ],
-      ],
-      [
-        ['Mix', 'Rub the fat into flour and sugar.'],
-        ['Shape', 'Dissolve coffee in hot water and mix in with aquafaba. Form walnut-sized balls and arrange on greased trays.'],
-        ['Bake', 'Bake for 15 minutes at 180°C. Cool and pair with Butter Icing just before serving.'],
-      ],
-      false, 'Rub in finely chopped firm oil. Add the liquid gradually until the mixture holds together.'
-    ),
-  ],
   'countess-pudding' => [
     'fat' => 'B',
     'options' => $withFat(
@@ -890,27 +846,6 @@ $adaptations = [
       ],
     ]],
   ],
-  'madaleines' => [
-    'fat' => '',
-    'options' => ['vegan' => [
-      'groups' => [
-        'For Madaleines' => [
-          ['aquafaba', 1, 90, 'ml', '', 90, 'unsalted aquafaba'],
-          ['oil', 1, 1, 'tbsp', '', 1, 'rapeseed oil'],
-          ['plant-milk', 1, 30, 'ml', '', 30, 'unsweetened soya milk'],
-          ['caster-sugar', 1, 75, 'g', '', 75, 'caster sugar'],
-          ['self-raising', 1, 75, 'g', '', 75, 'self-raising flour'],
-          ['fruit-jam', 2, 0, '', '', 0, 'fruit jam'],
-          ['desiccated-coconut', 2, 0, '', '', 0, 'desiccated coconut'],
-          ['cherries', 2, 0, '', '', 0, 'vegan glacé cherries'],
-        ],
-      ],
-      'steps' => [
-        ['Whisk', 'Whisk aquafaba to soft peaks, then beat in sugar gradually until glossy and firm. Gently fold in the combined oil and soya milk. Fold in sifted flour without knocking out the air.'],
-        ['Bake', 'Divide among greased dariole moulds or patty tins. Bake at 200°C for 10 minutes. Cool, coat with jam, roll in coconut and top with cherries.'],
-      ],
-    ]],
-  ],
   'maids-of-honour' => [
     'fat' => 'B',
     'options' => $withFat(
@@ -1013,22 +948,6 @@ $adaptations = [
       ],
       false, 'Use refined coconut oil for a neutral flavour.'
     ),
-  ],
-  'mocha-sauce' => [
-    'fat' => '',
-    'options' => ['vegan' => [
-      'groups' => [
-        'For Mocha Sauce' => [
-          ['pouring-white-sauce', 1, 600, 'ml', '', 600, 'vegan Pouring White Sauce'],
-          ['vegan-chocolate', 2, 1, 'tbsp', '', 1, 'grated vegan chocolate'],
-          ['coffee-essence', 2, 0.5, 'tsp', '', 0.5, 'coffee essence'],
-        ],
-      ],
-      'steps' => [
-        ['Base', 'Prepare Pouring White Sauce.'],
-        ['Finish', 'Mix in vegan chocolate and coffee essence. Bring back to the boil for 2 minutes.'],
-      ],
-    ]],
   ],
   'moist-orange-cake' => [
     'fat' => 'B',
@@ -1458,23 +1377,6 @@ $adaptations = [
       ],
       true, 'Use firm, finely diced oil. Bind with the extra cold soya milk first, then add only as much water as needed.'
     ),
-  ],
-  'shrimp-or-prawn-sauce' => [
-    'fat' => '',
-    'options' => ['vegan' => [
-      'groups' => [
-        'For Shrimp or Prawn Sauce' => [
-          ['pouring-white-sauce', 1, 600, 'ml', '', 600, 'vegan Pouring White Sauce'],
-          ['salt', 1, 0.5, 'tsp', '', 0.5, 'salt'],
-          ['pepper', 1, 0, '', '', 0, 'pinch of pepper'],
-          ['mushrooms', 2, 100, 'g', '', 100, 'diced sautéed king oyster mushrooms'],
-        ],
-      ],
-      'steps' => [
-        ['Base', 'Prepare Pouring White Sauce and season with salt and pepper.'],
-        ['Finish', 'Stir in the sautéed king oyster mushrooms and heat through.'],
-      ],
-    ]],
   ],
   'simnel-cake' => [
     'fat' => 'B',

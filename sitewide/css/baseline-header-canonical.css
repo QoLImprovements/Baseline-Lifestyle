@@ -101,7 +101,7 @@ body{
   flex: 1 1 auto;
   min-width: 0;
 }
-.bl-pages-menu{
+:is(.bl-pages-menu,.bl-communal-menu){
   position: absolute;
   left: 0;
   top: calc(100% + 10px);
@@ -115,7 +115,7 @@ body{
   box-shadow: 0 12px 28px rgba(0,0,0,.22);
   padding: 8px;
 }
-.bl-pages-link{
+:is(.bl-pages-link,.communal-link){
   display:flex;
   align-items:center;
   gap: 10px;
@@ -126,8 +126,8 @@ body{
   font-weight: 900;
   letter-spacing: .01em;
 }
-.bl-pages-link:hover{ background: rgba(255,255,255,.10); }
-.bl-pages-link[aria-current="page"]{ background: rgba(255,255,255,.08); }
+:is(.bl-pages-link,.communal-link):hover{ background: rgba(255,255,255,.10); }
+:is(.bl-pages-link,.communal-link)[aria-current="page"]{ background: rgba(255,255,255,.08); }
 
 .bl-homebar-right{ order: 1; }
 
@@ -389,7 +389,7 @@ body{
     width:calc(100% - 8px)!important;
     gap:6px!important;
   }
-  .bl-pages-menu{
+  :is(.bl-pages-menu,.bl-communal-menu){
     left:0!important;
     width:min(380px, calc(100vw - 12px))!important;
   }
@@ -404,10 +404,10 @@ body{
 .bl-pages-dd{
   overflow:visible!important;
 }
-.bl-pages-menu[hidden]{
+:is(.bl-pages-menu,.bl-communal-menu)[hidden]{
   display:none!important;
 }
-.bl-pages-menu{
+:is(.bl-pages-menu,.bl-communal-menu){
   z-index:15000!important;
 }
 
@@ -435,6 +435,7 @@ body{
   }
   #bl-beats-toggle .bl-btn-label,
   #bl-contact-toggle .bl-btn-label,
+  #bl-communal-toggle .bl-btn-label,
   #bl-auth-toggle .bl-btn-label{
     position:static!important;
     width:auto!important;
@@ -468,7 +469,7 @@ body{
     max-width:100%!important;
   }
   .bl-pages-label,
-  .bl-pages-menu .bl-pages-link{
+  .bl-pages-menu .bl-pages-link, .bl-communal-menu .communal-link{
     white-space:nowrap!important;
   }
 }
@@ -613,7 +614,7 @@ body{
   }
   .bl-homebar-spacer{display:none!important}
   .bl-scroll{top:calc(58px + env(safe-area-inset-top,0px))!important}
-  .bl-pages-menu{
+  :is(.bl-pages-menu,.bl-communal-menu){
     top:calc(100% + 6px)!important;
     width:min(420px,calc(100vw - 12px))!important;
   }

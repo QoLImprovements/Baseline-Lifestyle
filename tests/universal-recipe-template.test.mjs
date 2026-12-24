@@ -296,7 +296,7 @@ test('structural recipe card class remains required by the universal enhancer', 
 
 test('recipe favourite star is one sitewide title-aligned rule', () => {
   assert.doesNotMatch(shared,/getComputedStyle\(h3\)/);
-  assert.match(css,/\.recipe-title-row > \.fav-btn\{[^}]*font-size:28px;\s*line-height:1\.25;/);
+  assert.match(css,/\.recipe-title-row > \.fav-btn\{[^}]*font-size:var\(--recipe-title-size\);\s*line-height:1\.25;/);
   for(const block of [...foodRecipeBlocks(),...skincareRecipeBlocks()]) assert.match(block.html,/class="fav-btn"[^>]*aria-busy="true"[^>]*disabled/);
   assert.match(css, /justify-content:space-between/);
   assert.match(css, /align-items:baseline/);
@@ -316,7 +316,7 @@ test('Food and Skincare share the favourites bootstrap and omit legacy caption m
 
 test('recipe title typography is one sitewide Skincare-reference contract', () => {
 
-  assert.match(css, /recipe-title-row > h3\{[\s\S]*font-family:var\(--font-soft\);[\s\S]*font-size:28px;[\s\S]*line-height:1\.25;/);
+  assert.match(css, /recipe-title-row > h3\{[\s\S]*font-family:var\(--font-soft\);[\s\S]*font-size:var\(--recipe-title-size\);[\s\S]*line-height:1\.25;/);
 });
 
 

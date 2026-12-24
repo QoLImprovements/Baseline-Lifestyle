@@ -458,7 +458,7 @@ test('shared method amount formatting removes descriptive qualifiers but retains
 });
 
 
-test('Food recipes use prescribed quantities, single-ingredient cashews and method-only water ranges', () => {
+test('Food recipes use prescribed quantities, pure cashew options and method-only water ranges', () => {
   const context = {window:{}}; vm.runInNewContext(recipeIndex,context);
   const registry=context.window.BASELINE_FOOD_RECIPE_INDEX;
   for(const entry of registry){
@@ -470,6 +470,7 @@ test('Food recipes use prescribed quantities, single-ingredient cashews and meth
       assert.doesNotMatch(list[1], /\bas needed\b/i, entry.slug+' ingredient quantity');
     }
     const ingredients=[...recipe.matchAll(/<a class="ing-link[^"]*"[^>]*data-ingredient="([^"]+)"/g)].map(m=>m[1]);
+    for(const nut of recipe.matchAll(/data-nut-alternative="([^"]+)"/g)) ingredients.push(nut[1]);
     const choices=recipe.match(/data-butter-options="([^"]+)"/);
     if(choices){
       const keys=choices[1].split(' ').map(key=>'ing-'+key+'-butter');
@@ -487,7 +488,8 @@ test('Food recipes use prescribed quantities, single-ingredient cashews and meth
   }
   for(const slug of ['aubergine-and-carrot-sauce','tomato-and-red-pepper-sauce','sweet-potato-and-bell-pepper-sauce']){
     const recipe=read('systems/baseline-food-approach/recipes/'+slug+'.html');
-    assert.doesNotMatch(recipe,/cashew butter|ing-cashew-butter/i);
+    assert.match(recipe,/data-nut-alternative="ing-cashew-butter"/);
+    assert.match(recipe,/data-ingredient="ing-cashews"/);
     assert.match(recipe,/data-recipe-method-choice="hob" aria-pressed="true"/);
   }
   assert.doesNotMatch(read('systems/baseline-food-approach/recipes/creamy-mushroom-sauce.html'),/cassava flour|ing-cassava-flour/i);

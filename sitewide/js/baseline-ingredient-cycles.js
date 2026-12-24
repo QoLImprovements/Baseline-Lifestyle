@@ -77,6 +77,30 @@
     });
   }
 
+  function bindCashews(card, status) {
+    const link = card.querySelector('a.ing-link[data-ingredient="ing-cashews"]');
+    const row = link.closest('li');
+    const initialTip = row.dataset.tip;
+    const steps = Array.from(card.querySelectorAll('[data-cashew-step]'), node => [node,node.textContent]);
+    let ground = false;
+    const button = cycleButton(link.closest('.recipe-ingredient-name'), 'Swap Cashews for Cashew Butter', () => {
+      ground = !ground;
+      const id = ground ? card.dataset.nutAlternative : 'ing-cashews';
+      row.dataset.ingredient = link.dataset.ingredient = id;
+      const amount = row.querySelector('.amt');
+      // Dry kernel mass is unchanged when the only ingredient is cashews.
+      if (amount) amount.dataset.ingredient = id;
+      row.dataset.tip = ground ? 'Smooth pure cashew butter thickens the sauce without soaking.' : initialTip;
+      link.textContent = ground ? 'Cashew Butter' : 'Cashews';
+      link.href = '/baseline-food-approach/ingredient-library/' + id.slice(4);
+      for(const [node, original] of steps) node.textContent = ground ? node.dataset.cashewStep : original;
+      button.title = ground ? 'Swap Cashew Butter for Cashews' : 'Swap Cashews for Cashew Butter';
+      button.setAttribute('aria-label', button.title);
+      refresh(card);
+      status.textContent = link.textContent + ' selected. Preparation updated.';
+    });
+  }
+
   function bindFragrance(card, status) {
     const lavender = card.querySelector('li[data-recipe-variant-only="lavender"] .recipe-ingredient-name');
     const unscented = card.querySelector('span[data-recipe-variant-only="unscented"]');
@@ -95,6 +119,7 @@
     status.setAttribute('role', 'status');
     card.append(status);
     if (card.dataset.ingredientCycles === 'nut-butter') bindButter(card, status);
+    if (card.dataset.ingredientCycles === 'cashew') bindCashews(card, status);
     if (card.dataset.ingredientCycles === 'fragrance') bindFragrance(card, status);
     const groups = new Map();
 

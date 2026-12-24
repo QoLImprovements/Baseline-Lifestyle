@@ -16,7 +16,7 @@ function checkSpoonLabels(html) {
   }
 }
 
-test('recipe box checks expiry before rendering and supports responsive navigation', async ({page}) => {
+test('recipe box allows guests and supports responsive navigation', async ({page}) => {
   test.setTimeout(300000);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'recipe-box-'));
   try {
@@ -33,7 +33,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     fs.writeFileSync(path.join(root,'sitewide/api/config.php'), `<?php
       function bl_no_cache_headers(){}
       function bl_session_start(){
-        $_SESSION = ['psychology_access_until'=>time()+300,'recipe_box_access_until'=>time()+(int)getenv('TTL')];
+        $_SESSION = [];
         $_SERVER['REQUEST_URI'] = getenv('ROUTE');
         parse_str(parse_url(getenv('ROUTE'),PHP_URL_QUERY) ?? '', $_GET);
       }`);
@@ -45,7 +45,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     const library = '/baseline-recipe-box/ingredient-library';
     const recordPages = new Map();
     const records = [...render(library,300).matchAll(/<h3><a href="([^"]+)">([^<]+)<\/a><\/h3>/g)];
-    expect(records).toHaveLength(178);
+    expect(records).toHaveLength(176);
     expect(new Set(records.map(([, ,name])=>name.toLowerCase())).size).toBe(records.length);
     expect(render(library+'/wholemeal',300)).toContain('<h1>Wholemeal flour</h1>');
     expect(render(home+'/healthy-apricot-slices',300)).toContain(library+'/wholemeal-flour"');
@@ -54,9 +54,10 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     expect(render(home+'/raspberry-butterflies',300)).toContain(library+'/vanilla-essence"');
     const catalogue=render(home,300);
     const links=[...catalogue.matchAll(/class="recipe-open" href="([^"]+)">([^<]+)</g)];
-    expect(links).toHaveLength(146);
+    expect(links).toHaveLength(141);
     // Crossed-out entries must be absent from the catalogue, library and detail routes.
     const excluded = [
+      'coffee-gateau','coffee-kisses','madaleines','madelines','madeleines','mocca-sauce','mocha-sauce','shrimp-or-prawn-sauce',
       'cheese-scones', 'custard-tart',
       'casseroled-beef-with-sesame-seed-scones', 'rich-scones', 'griddle-scones',
       'oatmeal-biscuits', 'ginger-snaps', 'rich-biscuits',
@@ -67,7 +68,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     const libraryHtml = render(library,300);
     for (const slug of excluded) {
       expect(catalogue).not.toContain(home+'/'+slug+'"');
-      expect(libraryHtml).not.toContain(home+'/'+slug+'#ingredients');
+      expect(libraryHtml).not.toContain(home+'/'+slug+'"');
       expect(render(home+'/'+slug,300)).toBe('');
     }
     expect(catalogue.match(/class="book-author susan"/g)).toHaveLength(18);
@@ -109,8 +110,8 @@ test('recipe box checks expiry before rendering and supports responsive navigati
         }
       }
     }
-    expect(versions).toHaveLength(241);
-    expect(versions.filter(url=>url.endsWith('?version=vegan'))).toHaveLength(106);
+    expect(versions).toHaveLength(232);
+    expect(versions.filter(url=>url.endsWith('?version=vegan'))).toHaveLength(101);
     expect(render(home+'/shortcrust-pastry?version=vegan',300)).toContain('data-fat="oil" aria-pressed="true"');
     expect(render(home+'/victoria-sandwich?version=vegan',300)).toContain('data-fat="butter" aria-pressed="true"');
     expect(render(home+'/merry-muffins?version=vegan',300)).toContain('Oat milk');
@@ -140,7 +141,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
         if (!recordPages.has(href)) recordPages.set(href,render(href,300));
         const target = html.slice(0,html.indexOf('href="'+href+'"')).split('data-path="').pop();
         const source = [gf,home+'/single-piecrust'].includes(url) ? target.split('"')[0] : url;
-        expect(recordPages.get(href)).toContain(source+'#ingredients');
+        expect(recordPages.get(href)).toContain(source+'"');
       }
     }
     for(const url of versions.slice(1)){
@@ -149,7 +150,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       for(const [,href] of html.matchAll(/href="(\/baseline-recipe-box\/ingredient-library\/[a-z-]+)"/g)){
         expect(records.some(record=>record[1]===href)).toBe(true);
         if (!recordPages.has(href)) recordPages.set(href,render(href,300));
-        expect(recordPages.get(href)).toContain(url.split('?')[0]+'#ingredients');
+        expect(recordPages.get(href)).toContain(url.split('?')[0]+'"');
       }
     }
     for (const [,path,name] of records) {
@@ -165,13 +166,24 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       const record = recordPages.get(path);
       expect(record).toContain('<h1>'+name+'</h1>');
       expect(record.match(/class="ingredient-detail-section"/g)).toHaveLength(4);
-      expect(detailLinks.some(([,url])=>record.includes(url+'#ingredients'))).toBe(true);
+      expect(detailLinks.some(([,url])=>record.includes(url+'"'))).toBe(true);
     }
     expect(render(library+'/unknown',300)).toBe('');
     for (const route of [home,library,library+'?filter=chloe-os',...versions,...links.map(link=>link[1]),library+'?filter=sugar-cookies',...records.map(record=>record[1])]) {
-      expect(render(route,-1)).toBe('');
+      expect(render(route,-1)).toContain('The Recipe Cupboard');
       const body = recordPages.get(route) || render(route,300);
       await page.route('**'+route, request => request.fulfill({contentType:'text/html', body}));
+    }
+    await page.setViewportSize({width:320,height:720});
+    for(const width of [1280,360]){
+      await page.setViewportSize({width,height:800});
+      await page.goto(home);
+      if(width<900){
+        await page.locator('#bl-mobile-actions-toggle').click();
+        await page.locator('#bl-mobile-actions-menu').getByText('Communal',{exact:true}).click();
+      }else await page.locator('#bl-communal-toggle').click();
+      await expect(page.locator('#bl-communal-menu a')).toBeVisible();
+      await expect(page.locator('#bl-communal-menu a')).toHaveAttribute('href',home);
     }
     await page.setViewportSize({width:320,height:720});
     const cycle = key => page.locator('li[data-ingredient="'+key+'"]:visible .ingredient-cycle');
@@ -360,7 +372,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await checkCard('main > .card');
       await page.locator('.hero .tabs .tab').last().click();
       await expect(page).toHaveURL(new RegExp(library+'$'));
-      await expect(page.locator('.food-ingredient-record')).toHaveCount(178);
+      await expect(page.locator('.food-ingredient-record')).toHaveCount(176);
       await checkCard('.food-ingredient-record');
       await page.selectOption('#ingredientFilter','chloe-os',{force:true});
       await expect(page.locator('#ingredientRecipeLink a')).toBeVisible();
@@ -368,7 +380,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await page.locator('#ingredientSearch').fill('xanthan');
       await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(1);
       await page.locator('#clearIngredientFilter').click();
-      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(178);
+      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(176);
       await page.locator('#xanthan h3 a').click();
       await page.waitForURL('**/ingredient-library/xanthan-gum');
       await page.reload();
@@ -391,7 +403,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await page.locator('.hero .tabs .tab').first().click();
       const search = page.locator('#recipeSearch');
       const authorFilter=page.locator('select.recipe-filter');
-      for(const [name,count] of [['Chloe Coscarelli',40],['Susan Over',18],['Be-Ro',88]]){
+      for(const [name,count] of [['Chloe Coscarelli',40],['Susan Over',18],['Be-Ro',83]]){
         await authorFilter.selectOption('author:'+name,{force:true});
         await expect(page.locator('.recipe-open:visible')).toHaveCount(count);
         await expect(page.locator(`.recipe-overview-row[data-author="${name}"]:visible`)).toHaveCount(count);
@@ -399,7 +411,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await search.fill('chocolate chip cookies');
       await expect(page.locator('.recipe-open:visible')).toHaveAttribute('href',home+'/be-ro-chocolate-chip-cookies');
       await page.locator('.recipe-clear').click();
-      await expect(page.locator('.recipe-open:visible')).toHaveCount(146);
+      await expect(page.locator('.recipe-open:visible')).toHaveCount(141);
       const marked = page.locator('.recipe-overview-row').filter({has:page.getByRole('img',{name:'To try'})});
       await expect(marked.locator('.recipe-open')).toHaveText(['Agave-Sweetened Chocolate Cake','Lemon Thyme Tea Cookies']);
       for (const item of await marked.all()) {
@@ -433,7 +445,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await search.fill("Chloe O's");
       await expect(page.locator('.recipe-overview-row:visible')).toHaveCount(1);
       await search.fill('');
-      await expect(page.locator('.recipe-overview-row:visible')).toHaveCount(146);
+      await expect(page.locator('.recipe-overview-row:visible')).toHaveCount(141);
       await search.fill('COCOA vanilla');
       await expect(page.locator('.recipe-overview-row:visible').filter({hasText:'Chloe'}).getByRole('img',{name:'Oven'})).toBeVisible();
       await page.locator('.recipe-open').filter({hasText:'Chloe'}).click();
@@ -523,7 +535,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     const icingPath = home+'/cookie-icing';
     for (const parent of ['animal-cookies','sugar-cookies']) {
       const url = home+'/'+parent;
-      expect(recordPages.get(library+'/cookie-icing')).toContain(url+'#ingredients');
+      expect(recordPages.get(library+'/cookie-icing')).toContain(url+'"');
       await page.goto(url);
       const ingredient = page.locator('li[data-ingredient="cookie-icing"] a');
       const instruction = page.locator('.recipe-method-steps a[href="'+icingPath+'"]');
@@ -603,7 +615,7 @@ for(const [section,name,ingredient] of [
       await page.setViewportSize({width,height:800});
       const response=await page.goto('/'+section+'/recipes');
       await expect(page.locator('script[src*="ingredient-cycles"]')).toHaveCount(1);
-      await expect(page.locator('[data-ingredient-cycles]')).toHaveCount(section==='baseline-food-approach'?8:1);
+      await expect(page.locator('[data-ingredient-cycles]')).toHaveCount(section==='baseline-food-approach'?11:1);
       checkSpoonLabels(await response.text());
       const search=page.locator('#recipeSearch');
       const rows=page.locator('.recipe-overview-row:visible');

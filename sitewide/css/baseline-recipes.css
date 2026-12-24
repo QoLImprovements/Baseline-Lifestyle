@@ -255,6 +255,7 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
    Title + favourite
    -------------------------------------------------------------------------- */
 #recipes .recipe-universal-template > .recipe-title-row{
+  --recipe-title-size:min(24px,var(--bl-title,24px));
   display:flex;
   align-items:baseline;
   justify-content:space-between;
@@ -273,7 +274,7 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   max-width:100%;
   margin:0;
   font-family:var(--font-soft);
-  font-size:28px;
+  font-size:var(--recipe-title-size);
   line-height:1.25;
   letter-spacing:0;
   color:var(--accent-2,var(--ink));
@@ -289,7 +290,7 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   margin:0;
   padding:0;
   font-family:inherit;
-  font-size:28px;
+  font-size:var(--recipe-title-size);
   line-height:1.25;
   color:var(--accent-2,var(--ink));
   cursor:pointer;

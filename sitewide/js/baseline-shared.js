@@ -315,7 +315,6 @@
     // Non-blocking page-leaving notification. Cross-page navigation is handled
     // by the browser's native anchor/navigation machinery; this event exists
     // only so page modules can abort fetches/timers during a real unload.
-    try{ clearPendingNavScroll(); }catch(_e){}
     try{
       window.dispatchEvent(new CustomEvent('baseline:page-leaving', { detail:{ href:String(targetHref || '') } }));
     }catch(_e){
@@ -1128,43 +1127,7 @@
   const BASELINE_HISTORY_KEY = '__baseline_nav_v1__';
 
   // ---------------------------
-  // Scroll root (supports fixed banner + internal scroll container)
   // ---------------------------
-  function getScrollRoot(){
-    return q('.bl-scroll');
-  }
-
-  function scrollRootTo(y, behavior='auto'){
-    const root = getScrollRoot();
-    if(root){
-      root.scrollTo({ top: Math.max(0, y), left: 0, behavior });
-      return;
-    }
-    window.scrollTo({ top: Math.max(0, y), left: 0, behavior });
-  }
-
-  function getScrollTop(){
-    const root = getScrollRoot();
-    return root ? root.scrollTop : window.pageYOffset;
-  }
-
-  let __bl_pendingNavTimer = null;
-  function clearPendingNavScroll(){
-    try{
-      if(__bl_pendingNavTimer !== null){
-        window.clearTimeout(__bl_pendingNavTimer);
-        __bl_pendingNavTimer = null;
-      }
-    }catch(_e){}
-  }
-
-  function queueNavScroll(fn, delay){
-    clearPendingNavScroll();
-    __bl_pendingNavTimer = window.setTimeout(()=>{
-      __bl_pendingNavTimer = null;
-      try{ fn(); }catch(_e){}
-    }, Math.max(0, Number(delay) || 0));
-  }
 
   function _blNormUrl(u){ try{ return String(u||'').replace(/^\.\//,''); }catch(_e){ return String(u||''); } }
 
@@ -1593,7 +1556,6 @@ function parseViewStateHash(hash){
     // Ignore transient fields that should not create new history entries.
     if(!st || typeof st !== 'object') return st;
     const out = { ...st };
-    delete out.scrollY;
     delete out._ts;
     return out;
   }
@@ -1602,13 +1564,6 @@ function parseViewStateHash(hash){
     const url = (typeof opts.url === 'string') ? opts.url : urlWithoutHash();
     const wrapper = (next && typeof next === 'object') ? { [BASELINE_HISTORY_KEY]: next } : {};
 
-    // Capture scroll position into the *current* entry before pushing a new one.
-    try{
-      const cur = getNavState();
-      const curWrap = (cur && typeof cur === 'object') ? { [BASELINE_HISTORY_KEY]: { ...cur, scrollY: getScrollTop() } } : { [BASELINE_HISTORY_KEY]: { scrollY: getScrollTop() } };
-      // Preserve any safe view-state hashes (#recipe=, #tab=, #ing-, #support=) to avoid hash stripping.
-      history.replaceState(curWrap, '', urlWithHash());
-    }catch(_e){}
 
     // De-dupe: avoid pushing the exact same state+url repeatedly (breaks Back behaviour).
     try{
@@ -1645,38 +1600,6 @@ function parseViewStateHash(hash){
 
   }
 
-  // Persist scroll position into the current history entry so Back/Forward restores
-  // the *actual* scroll where the user left (including when leaving via browser controls).
-  let __bl_scrollSavePending = false;
-  function saveScrollToHistory(){
-    if(__bl_scrollSavePending) return;
-    __bl_scrollSavePending = true;
-    window.requestAnimationFrame(()=>{
-      __bl_scrollSavePending = false;
-      try{
-        const cur = getNavState();
-        const next = (cur && typeof cur === 'object') ? { ...cur, scrollY: getScrollTop() } : { scrollY: getScrollTop() };
-        const wrap = { [BASELINE_HISTORY_KEY]: next };
-        history.replaceState(wrap, '', urlWithHash());
-      }catch(_e){}
-    });
-  }
-
-  function setupScrollPersistence(){
-    try{ if(window.__BL_SCROLLPERSIST_BOUND__) return; window.__BL_SCROLLPERSIST_BOUND__=true; }catch(_e){}
-    const root = getScrollRoot();
-    const target = root || window;
-    try{
-      target.addEventListener('scroll', saveScrollToHistory, { passive:true });
-    }catch(_e){}
-    // Capture the latest scroll before the page is cached/unloaded.
-    try{ window.addEventListener('pagehide', saveScrollToHistory, { passive:true }); }catch(_e){}
-    try{
-      document.addEventListener('visibilitychange', ()=>{
-        if(document.visibilityState === 'hidden') saveScrollToHistory();
-      }, { passive:true });
-    }catch(_e){}
-  }
 
   function getNavState(stateObj){
     const s = (stateObj !== undefined) ? stateObj : history.state;
@@ -1690,7 +1613,6 @@ function parseViewStateHash(hash){
     if(h && !isIngredientDeepLinkHash(h)){
       // Remove only non-router anchors to avoid landing mid-page with the header hidden.
       setNavState(getNavState(), { replace:true, url: urlWithoutHash() });
-      scrollRootTo(0, 'auto');
     }
   })();
 
@@ -1762,7 +1684,6 @@ function parseViewStateHash(hash){
 
     function selectTab(id, opts={}){
       if(!id || !sectionsById.has(id)) return;
-      clearPendingNavScroll();
 
       // First-paint route markers are bootstrap-only. Once the live tab
       // controller is running, they must never keep a section or tab pinned.
@@ -1995,25 +1916,6 @@ function parseViewStateHash(hash){
         }catch(_e){}
       }
 
-      // Auto-scroll to the top of the focused recipe card (offset for the fixed home bar).
-      if(opts && opts.noScroll) return;
-
-      const card = document.getElementById(id);
-      if(card){
-        // Defer until after layout updates (display toggles + tool injection).
-        setTimeout(()=>{
-          const root = getScrollRoot();
-          if(root){
-            const y = card.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - 12;
-            scrollRootTo(y, 'auto');
-          }else{
-            const hb = document.querySelector('.bl-homebar');
-            const hbH = hb ? hb.getBoundingClientRect().height : 0;
-            const y = card.getBoundingClientRect().top + getScrollTop() - hbH - 12;
-            scrollRootTo(y, 'auto');
-          }
-        }, 0);
-      }
     }
 
     function showAll(opts={}){
@@ -2095,7 +1997,7 @@ function parseViewStateHash(hash){
     });
 
     // “Find out more about the ingredients here →” links
-    // Switch tabs + apply recipe filter and scroll to the ingredient section (prevents ‘blank’ scroll positions).
+    // Switch tabs + apply recipe filter.
     qsa('#recipes a[data-scroll-to-ingredients]', recipesSection).forEach(a=>{
       a.addEventListener('click', (e)=>{
         e.preventDefault();
@@ -2111,10 +2013,6 @@ function parseViewStateHash(hash){
           window.BASELINE_setIngredientFilter(recipeId, { silentHistory:true });
         }
 
-        const ingTop = q('#ingredients');
-        if(ingTop){
-          ingTop.scrollIntoView({ behavior:'auto', block:'start' });
-        }
 
         const ingredientsState = { kind: 'ingredients', recipeFilter: recipeId || null };
         setNavState(ingredientsState, { url: urlForNavState(ingredientsState) });
@@ -2248,13 +2146,6 @@ function parseViewStateHash(hash){
     // Standalone libraries carry recipe membership on each protected record.
     const standalone = select.hasAttribute('data-record-filter');
     const ingredientCards = qsa('#ingredients .lib .card:is([id^="ing-"],[data-recipes])');
-    const ingredientById = new Map(ingredientCards.map(c => [c.id, c]));
-
-    // Expose for history router
-    window.BASELINE_scrollToIngredient = function(ingredientId){
-      const el = ingredientById.get(ingredientId) || q(`#${CSS.escape(ingredientId)}`);
-      if(el) el.scrollIntoView({behavior:'auto', block:'start'});
-    };
 
     const routePageFile = routePageFileFromPath(location.pathname || '');
     const isSkincare = routePageFile === 'baseline-natural-skincare.html';
@@ -2451,17 +2342,12 @@ function parseViewStateHash(hash){
           try{ refreshEnhancedSelect(select); }catch(_e){}
         }
 
-        // Scroll to the ingredient card
-        queueNavScroll(()=>{
-          const el = ingredientById.get(ingredientId) || q(`#${CSS.escape(ingredientId)}`);
-          if(el) el.scrollIntoView({behavior:'auto', block:'start'});
           const ingredientState = { kind: 'ingredient', ingredientId: ingredientId, recipeFilter: recipeId || null };
           const foodIngredientsBase = isFood ? (cleanUrlForTab('ingredients') || '/baseline-food-approach/ingredient-library') : '';
           const nextUrl = isFood
             ? (foodIngredientsBase + (recipeId ? ('?filter=' + encodeURIComponent(recipeId)) : '') + '#' + encodeURIComponent(ingredientId))
             : (urlWithoutHash() + (`#${ingredientId}` + (recipeId ? ('&filter=' + encodeURIComponent(recipeId)) : '')));
           setNavState(ingredientState, { url: nextUrl });
-        }, 50);
       });
     });
 
@@ -2469,7 +2355,6 @@ function parseViewStateHash(hash){
     const hash = (location.hash || '');
     if(hash.startsWith('#ing-')){
       const hv = parseViewStateHash(hash);
-      const ingId = (hv && hv.ingredientId) ? hv.ingredientId : hash.slice(1).split('&')[0];
 
       if(typeof window.BASELINE_selectTab === 'function'){
         window.BASELINE_selectTab('ingredients', { silentHistory:true });
@@ -2488,11 +2373,6 @@ function parseViewStateHash(hash){
         }
       }catch(_e){}
 
-      // Allow layout to settle before scrolling
-      queueNavScroll(()=>{
-        const el = ingredientById.get(ingId) || q(`#${CSS.escape(ingId)}`);
-        if(el) el.scrollIntoView({behavior:'auto', block:'start'});
-      }, 60);
     }
   }
 
@@ -2503,13 +2383,6 @@ function parseViewStateHash(hash){
     const supportSection = q('#support');
     if(!supportSection) return;
 
-    const supportCards = qsa('#support .lib .card[id^="support-"]');
-    const supportById = new Map(supportCards.map(c => [c.id, c]));
-
-    window.BASELINE_scrollToSupportCard = function(cardId){
-      const el = supportById.get(cardId) || q(`#${CSS.escape(cardId)}`);
-      if(el) el.scrollIntoView({ behavior:'auto', block:'start' });
-    };
 
     // Generic “jump to ingredient card” links (used in support library and elsewhere).
     qsa('a.ing-jump[href^="#ing-"]').forEach(a=>{
@@ -2522,16 +2395,11 @@ function parseViewStateHash(hash){
         if(typeof window.BASELINE_selectTab === 'function'){
           window.BASELINE_selectTab('ingredients', { silentHistory:true });
         }
-        queueNavScroll(()=>{
-          if(typeof window.BASELINE_scrollToIngredient === 'function'){
-            window.BASELINE_scrollToIngredient(ingredientId);
-          }
           setNavState({ kind:'ingredient', ingredientId: ingredientId, recipeFilter:null }, { url: urlWithoutHash() + `#${ingredientId}` });
-        }, 50);
       });
     });
 
-    // Support links: switch to Support tab and scroll to the referenced card.
+    // Support links: switch to Support tab.
     qsa('a.support-open, a[href^="#support="]').forEach(a=>{
       a.addEventListener('click', (e)=>{
         const href = a.getAttribute('href') || '';
@@ -2544,12 +2412,7 @@ function parseViewStateHash(hash){
           window.BASELINE_selectTab('support', { silentHistory:true });
         }
 
-        queueNavScroll(()=>{
-          if(typeof window.BASELINE_scrollToSupportCard === 'function'){
-            window.BASELINE_scrollToSupportCard(cardId);
-          }
           setNavState({ kind:'support', supportId: cardId }, { url: urlWithoutHash() + `#support=${encodeURIComponent(cardId)}` });
-        }, 60);
       });
     });
 
@@ -2582,11 +2445,6 @@ function parseViewStateHash(hash){
       if(typeof window.BASELINE_selectTab === 'function'){
         window.BASELINE_selectTab('support', { silentHistory:true });
       }
-      queueNavScroll(()=>{
-        if(cardId && typeof window.BASELINE_scrollToSupportCard === 'function'){
-          window.BASELINE_scrollToSupportCard(cardId);
-        }
-      }, 70);
     }
   }
 
@@ -4888,7 +4746,6 @@ function buildControls(recipeEl){
                 recipeView:normalizeRecipeSubView(recipeEl.dataset.recipeView || 'standard'),
                 recipeVariant:value,
                 recipeMethod:(typeof recipeEl.__baselineGetRecipeMethod === 'function' ? recipeEl.__baselineGetRecipeMethod() : ''),
-                scrollY:getScrollTop()
               };
               setNavState(nextState, { replace:historyMode !== 'push', url:urlForNavState(nextState) });
             }catch(_e){}
@@ -5066,7 +4923,6 @@ function buildControls(recipeEl){
               recipeView:normalizeRecipeSubView(recipeEl.dataset.recipeView || 'standard'),
               recipeVariant:(typeof recipeEl.__baselineGetRecipeVariant === 'function' ? recipeEl.__baselineGetRecipeVariant() : ''),
               recipeMethod:header.dataset.recipeMethodRoute,
-              scrollY:getScrollTop()
             };
             setNavState(nextState, { url:urlForNavState(nextState) });
           }
@@ -5353,7 +5209,6 @@ function buildControls(recipeEl){
               recipeView:next,
               recipeVariant:(typeof recipeEl.__baselineGetRecipeVariant === 'function' ? recipeEl.__baselineGetRecipeVariant() : ''),
               recipeMethod:(typeof recipeEl.__baselineGetRecipeMethod === 'function' ? recipeEl.__baselineGetRecipeMethod() : ''),
-              scrollY:getScrollTop()
             };
             setNavState(nextState, { replace:options.historyMode !== 'push', url:urlForNavState(nextState) });
           }catch(_e){}
@@ -5726,10 +5581,8 @@ function buildControls(recipeEl){
 
     function applyNavState(state){
       if(!state || typeof state !== 'object' || !String(state.kind || '').trim()){
-        const scrollY = state && typeof state === 'object' && typeof state.scrollY === 'number' ? state.scrollY : null;
         state = cleanRouteStateFromPath();
         if(!state || typeof state !== 'object') return;
-        if(scrollY !== null) state.scrollY = scrollY;
       }
 
       if(state.kind === 'tab'){
@@ -5745,7 +5598,7 @@ function buildControls(recipeEl){
 
       if(state.kind === 'recipe'){
         if(typeof window.BASELINE_openRecipe === 'function' && state.recipeId){
-          window.BASELINE_openRecipe(state.recipeId, { silentHistory:true, noScroll:true });
+          window.BASELINE_openRecipe(state.recipeId, { silentHistory:true });
           try{
             const card=document.getElementById(recipeIdForToken(state.recipeId));
             if(card){
@@ -5779,24 +5632,12 @@ function buildControls(recipeEl){
         if(state.recipeFilter && typeof window.BASELINE_setIngredientFilter === 'function'){
           window.BASELINE_setIngredientFilter(state.recipeFilter, { silentHistory:true });
         }
-        // If scrollY is present, prefer restoring the exact scroll position (Back/Forward).
-        // Otherwise, scroll to the ingredient anchor.
-        if(!(typeof state.scrollY === 'number')){
-          if(state.ingredientId && typeof window.BASELINE_scrollToIngredient === 'function'){
-            window.BASELINE_scrollToIngredient(state.ingredientId);
-          }
-        }
         return;
       }
 
       if(state.kind === 'support'){
         if(typeof window.BASELINE_selectTab === 'function'){
           window.BASELINE_selectTab('support', { silentHistory:true });
-        }
-        if(!(typeof state.scrollY === 'number')){
-          if(state.supportId && typeof window.BASELINE_scrollToSupportCard === 'function'){
-            window.BASELINE_scrollToSupportCard(state.supportId);
-          }
         }
         return;
       }
@@ -5807,11 +5648,6 @@ function buildControls(recipeEl){
       window.addEventListener('popstate', (e)=>{
       const st = getNavState(e.state);
       applyNavState(st);
-      try{
-        if(st && typeof st.scrollY === 'number'){
-          window.setTimeout(()=>{ try{ scrollRootTo(st.scrollY, 'auto'); }catch(_e){} }, 0);
-        }
-      }catch(_e){}
     });
     }
 
@@ -5977,6 +5813,27 @@ function buildControls(recipeEl){
         container.appendChild(right);
       }
       if(!isHomePage()) ensureControl(right, 'bl-beats-toggle', BEATS_ICON_SVG, 'Binaural');
+      const communal = q('#bl-communal-toggle', right);
+      const links = q('#bl-communal-menu', right);
+      if(communal && links && !communal.dataset.bound){
+        communal.dataset.bound = '1';
+        const close = () => closePagesMenu(communal, links);
+        communal.addEventListener('click', event=>{
+          event.stopPropagation();
+          if(!links.hidden) return close();
+          closePagesMenu(q('#bl-pages-toggle'), q('.bl-pages-dd .bl-pages-menu'));
+          openPagesMenu(communal, links);
+          q('a', links)?.focus({preventScroll:true});
+        });
+        document.addEventListener('click', event=>{ if(!links.contains(event.target)) close(); });
+        document.addEventListener('keydown', event=>{
+          if(event.key === 'Escape' && !links.hidden){
+            close();
+            (isMobileViewport() ? q('#bl-mobile-actions-toggle') : communal)?.focus({preventScroll:true});
+          }
+        });
+        window.addEventListener('resize', close);
+      }
       const contact = ensureControl(right, 'bl-contact-toggle', CONTACT_ICON_SVG, 'Contact', { ariaLabel:'Contact Baseline Lifestyle' });
       const auth = ensureControl(right, 'bl-auth-toggle', AUTH_ICON_SVG, currentAuthButtonLabel());
       if(contact && auth && contact.nextSibling !== auth) right.insertBefore(contact, auth);
@@ -6047,6 +5904,7 @@ function buildControls(recipeEl){
         menu.replaceChildren();
         [
           ['bl-auth-toggle','Account'],
+          ['bl-communal-toggle','Communal'],
           ['blProtectedKey','Protected sections'],
           ['bl-contact-toggle','Contact'],
           ['bl-beats-toggle','Binaural']
@@ -7819,7 +7677,6 @@ function setupRecipeFavourites(){
     safeInit('homebar right controls', setupHomebarRightControls);
     safeInit('topnav navigation', setupTopnavNavigation);
     safeInit('delegated site navigation', setupDelegatedSiteNavigation);
-    safeInit('scroll persistence', setupScrollPersistence);
     safeInit('system menu', setupSystemMenu);
     safeInit('tabs', setupTabs);
 
@@ -7957,7 +7814,7 @@ function setupRecipeFavourites(){
     if(initialView && initialView.kind === 'recipe'){
       const rid = initialView.recipeId || '';
       if(typeof window.BASELINE_openRecipe === 'function' && rid){
-        window.BASELINE_openRecipe(rid, { silentHistory:true, noScroll: !!recipePathStateFromLocation() });
+        window.BASELINE_openRecipe(rid, { silentHistory:true });
         try{
           const card=document.getElementById(recipeIdForToken(rid));
           if(card){
@@ -8027,17 +7884,11 @@ function setupRecipeFavourites(){
       if(typeof window.BASELINE_setIngredientFilter === 'function'){
         window.BASELINE_setIngredientFilter(initialView.recipeFilter || null, { silentHistory:true });
       }
-      if(typeof window.BASELINE_scrollToIngredient === 'function' && initialView.ingredientId){
-        queueNavScroll(()=> window.BASELINE_scrollToIngredient(initialView.ingredientId), 60);
-      }
       try{ const nextState = { kind: 'ingredient', ingredientId: initialView.ingredientId || '', recipeFilter: initialView.recipeFilter || null }; setNavState(nextState, { replace:true, url: urlForNavState(nextState) }); }catch(_e){}
     }else if(initialView && initialView.kind === 'support'){
       const sid = initialView.supportId || '';
       if(typeof window.BASELINE_selectTab === 'function' && sid){
         window.BASELINE_selectTab('support', { silentHistory:true });
-      }
-      if(typeof window.BASELINE_scrollToSupportCard === 'function' && sid){
-        queueNavScroll(()=> window.BASELINE_scrollToSupportCard(sid), 70);
       }
       try{ const nextState = { kind: 'support', supportId: sid }; setNavState(nextState, { replace:true, url: urlForNavState(nextState) }); }catch(_e){}
     }else if(routePageFile !== 'baseline-recreation.html'){
