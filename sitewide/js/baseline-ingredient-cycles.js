@@ -17,7 +17,7 @@
       button.type = 'button';
       button.className = 'ingredient-cycle print-hide';
       button.innerHTML = icon;
-      links.parentElement.append(button);
+      links.closest('.recipe-ingredient-name').append(button);
       function label(current, next) {
         button.title = 'Swap ' + current + ' for ' + next;
         button.setAttribute('aria-label', button.title);
@@ -38,9 +38,9 @@
       }
 
       const amount = row.querySelector('.amt');
-      const base = {...amount.dataset, baseDisplay: amount.dataset.baseDisplay || amount.textContent};
+      const base = amount && {...amount.dataset, baseDisplay: amount.dataset.baseDisplay || amount.textContent};
       const scope = row.closest('[data-variant-panel]') || card;
-      const source = choices[0].key;
+      const source = row.dataset.ingredient;
       const phrases = scope.querySelectorAll('[data-cycle-word="' + source + '"]');
       const group = groups.get(source) || [];
       groups.set(source, group);
@@ -52,11 +52,11 @@
         row.dataset.ingredient = anchor.dataset.ingredient = choice.key;
         anchor.textContent = choice.label;
         anchor.href = choice.href;
-        Object.assign(amount.dataset, choice.grams ? {
+        if (amount) Object.assign(amount.dataset, choice.grams ? {
           baseMin: choice.grams, baseMax: choice.grams, baseUnit: 'g', baseDisplay: choice.grams + ' g'
         } : base);
-        amount.textContent = amount.dataset.baseDisplay;
-        for (const phrase of phrases) phrase.textContent = choice.label;
+        if (amount) amount.textContent = amount.dataset.baseDisplay;
+        for (const phrase of phrases) phrase.textContent = choice.word || choice.label;
         label(choice.label, choices[(index + 1) % choices.length].label);
       }
       group.push(select);
@@ -69,7 +69,7 @@
         card.__baselineRefreshScaleIngredients?.();
         card.__baselineRefreshMethodAmounts?.();
         card.__baselineUpdatePrintSummary?.();
-        status.textContent = amount.textContent + ' ' + choices[next].label + ' selected.';
+        status.textContent = (amount?.textContent || '') + ' ' + choices[next].label + ' selected.';
       });
     }
   }

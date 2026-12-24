@@ -1,3 +1,14 @@
+[data-ingredient-cycles] .recipe-ingredient-name:has(> :is(.milk-info,.ingredient-cycle)) {
+  display:flex;
+  align-items:flex-start;
+}
+[data-ingredient-cycles] .ingredient-copy {
+  min-width:0;
+}
+[data-ingredient-cycles] :is(.milk-info,.ingredient-cycle) {
+  flex:none;
+  margin-block-start:-.2rem;
+}
 [data-ingredient-cycles] .ingredient-cycle {
   display:inline-grid;
   place-items:center;

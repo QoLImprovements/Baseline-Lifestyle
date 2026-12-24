@@ -1110,6 +1110,7 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
 }
 /* Linked ingredient identity is conveyed through the section's link colour,
    not extra font weight. Keep quantity, name and descriptive text balanced. */
+.recipe-universal-template .recipe-ingredient-name a,
 .recipe-universal-template a.ing-link[data-recipe-ingredient-label="1"],
 .recipe-universal-template .recipe-ingredient-name a.ing-link{
   font-weight:400;
@@ -1119,7 +1120,13 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
 }
 /* A component opens another recipe. Keep the suffix out of ingredient data,
    search terms and generated method amounts across all three collections. */
-.recipe-universal-template a[href*="/recipes/"]:not(.recipe-open),
+/* Component links keep their suffix, with the same weight as other ingredients. */
+.recipe-universal-template .recipe-ingredient-name a[href*="/recipes/"] {
+  font-weight:400;
+  text-decoration:underline;
+}
+.recipe-universal-template .recipe-method-steps a[href*="/recipes/"],
+.recipe-universal-template [data-recipe-view-group="guidance"] a[href*="/recipes/"],
 .food-ingredient-record a.recipe-component-link{
   font-weight:700;
   text-decoration:underline;
