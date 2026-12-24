@@ -213,6 +213,7 @@ $records = [
 ];
 require __DIR__ . '/susan-over.php';
 require __DIR__ . '/be-ro.php';
+require __DIR__ . '/be-ro-vegan.php';
 if ($slug !== '' && !isset($records[$slug])) {
   http_response_code(404);
   exit;
@@ -1561,13 +1562,13 @@ if ($detail && !isset($recipes[$recipeId])) {
 }
 $recipe = $recipes[$recipeId] ?? null;
 $isPie = in_array($recipeId, ['single-piecrust','gluten-free-piecrust'], true);
-$isSusan = isset($susanRecipes[$recipeId]);
+$hasVegan = isset($recipe['options']);
 // Keep all complete methods in the shared recipe shell. Only the selected
 // panel participates in scaling, method tags and printing.
 $panels = ['original' => $recipe];
 $selected = 'original';
 $defaultFat = $fat = '';
-if ($isSusan) {
+if ($hasVegan) {
   if ($recipe['fat']) {
     $defaultFat = $recipe['fat']==='C' ? 'oil' : 'butter';
     $fat = in_array($_GET['fat'] ?? '', ['oil','butter'], true) ? $_GET['fat'] : $defaultFat;
@@ -1580,7 +1581,7 @@ if ($isSusan) {
   $panels = ['original'=>$recipes['single-piecrust'], 'gluten-free'=>$recipes['gluten-free-piecrust']];
   if ($recipeId==='gluten-free-piecrust') $selected = 'gluten-free';
 }
-$fullVariants = $isSusan || $isPie;
+$fullVariants = $hasVegan || $isPie;
 $choices = $isPie ? ['original'=>'Original','gluten-free'=>'Gluten-free option'] : ['original'=>'Original','vegan'=>'Vegan option'];
 $aliases += ['filo'=>'phyllo dough', 'agave'=>'agave nectar', 'colour'=>'food coloring', 'cider'=>'apple-cider vinegar', 'cornflour'=>'cornstarch', 'chips'=>'dairy-free semisweet chocolate chips',
              'cocoa'=>'unsweetened cocoa powder', 'oil'=>'rapeseed oil', 'peanuts'=>'roasted peanuts'];
@@ -1605,7 +1606,7 @@ foreach ($recipes as $rid=>$item) {
       if ($key === 'flour' && $item['xanthan']) $keys = array_merge($keys,['blend','xanthan']);
       foreach ($keys as $k) {
         $usedBy[$k][$rid] = $item['title'];
-        $search[$rid][$k] = ($row[6] ?? '').' '.$records[$recordIds[$k]][1].' '.($aliases[$k] ?? '').' '.($labels[$k] ?? '');
+        $search[$rid][$k.':'.($row[6] ?? '')] = ($row[6] ?? '').' '.$records[$recordIds[$k]][1].' '.($aliases[$k] ?? '').' '.($labels[$k] ?? '');
       }
     }
   }
@@ -1619,14 +1620,23 @@ foreach ($usedBy as $key => $parents) {
     $components[$key] = $recipes[$key]['title'];
   }
 }
-$recipeText = static function(string $text) use ($components, $escape, $recipePath): string {
+$componentPath = static function(string $key, string $panel) use ($recipes, $recipePath, $escape): string {
+  $url = $recipePath.'/'.$escape($key);
+  if ($panel === 'original' || !isset($recipes[$key]['options'])) return $url;
+  $url .= '?version=vegan';
+  if (in_array($panel, ['oil','butter'], true) && !empty($recipes[$key]['fat'])) {
+    $url .= '&amp;fat='.$panel;
+  }
+  return $url;
+};
+$recipeText = static function(string $text, string $panel) use ($components, $escape, $componentPath): string {
   if (!$components) return $escape($text);
   $patterns = [];
   $urls = [];
   foreach ($components as $key => $title) {
     $group = 'recipe'.count($patterns);
     $patterns[] = '(?<'.$group.'>'.preg_quote($escape($title), '~').')';
-    $urls[$group] = $recipePath.'/'.$escape($key);
+    $urls[$group] = $componentPath($key, $panel);
   }
   return preg_replace_callback('~\b(?:'.implode('|', $patterns).')\b~iu',
     static function($match) use ($urls) {
@@ -1876,14 +1886,14 @@ body[data-app="recipe-box"] {
 <div class="recipe-details-variant-switcher cupboard-fat" role="group" aria-label="Baking fat" data-recipe-variant-only="vegan"<?= $selected==='vegan'?'':' hidden' ?>>
 <span><?= $recipeId==='raspberry-butterflies'?'Sponge fat':($recipeId==='sunday-sundaes'?'Sauce fat':'Baking fat') ?></span>
 <?php foreach (array_unique([$defaultFat,'oil','butter']) as $choice): ?>
-<button type="button" class="recipe-variant-tag" data-fat="<?= $choice ?>" aria-pressed="<?= $fat===$choice?'true':'false' ?>"><?= $choice==='oil'?'Coconut oil':'Vegan butter' ?></button>
+<button type="button" class="recipe-variant-tag" data-fat="<?= $choice ?>" aria-pressed="<?= $fat===$choice?'true':'false' ?>"><?= $choice==='oil'?'Coconut oil':'Vegan margarine' ?></button>
 <?php endforeach; ?>
 </div>
 <?php endif; ?>
 <noscript>
 <?php if ($isPie): ?><a href="<?= $recipePath ?>/single-piecrust">Original</a> · <a href="<?= $recipePath ?>/gluten-free-piecrust">Gluten-free option</a>
 <?php else: ?><a href="<?= $recipePath ?>/<?= $recipeId ?>">Original</a> · <a href="?version=vegan">Vegan option</a>
-<?php if ($fat): ?> · <a href="?version=vegan&amp;fat=oil">Coconut oil</a> · <a href="?version=vegan&amp;fat=butter">Vegan butter</a><?php endif; ?>
+<?php if ($fat): ?> · <a href="?version=vegan&amp;fat=oil">Coconut oil</a> · <a href="?version=vegan&amp;fat=butter">Vegan margarine</a><?php endif; ?>
 <?php endif; ?>
 </noscript>
 <?php elseif ($recipe['xanthan'] || isset($components['gluten-free-piecrust'])): ?>
@@ -1903,10 +1913,10 @@ body[data-app="recipe-box"] {
 <div data-recipe-view-group="standard">
 <h4 class="recipe-ingredients-heading" data-section="ingredients" id="ingredients<?= $suffix ?>">Ingredients <a class="info-link recipe-info-view-link print-hide" data-scroll-to-ingredients="" href="/baseline-recipe-box/ingredient-library?filter=<?= $panelId ?>" aria-label="View recipe ingredient information">(View)</a></h4>
 <p><strong>Per batch</strong> <?= $escape($recipe['yield']) ?></p>
-<?php if ($isSusan && $panelKey!=='original'): ?><p class="note"><small>Vegan adaptation · Untested</small></p><?php endif; ?>
+<?php if ($hasVegan && $panelKey!=='original'): ?><p class="note"><small>Vegan adaptation · Untested</small></p><?php endif; ?>
 <?php if ($recipe['xanthan'] || isset($components['gluten-free-piecrust'])): ?>
 <?php if (isset($components['gluten-free-piecrust'])): ?>
-<p data-recipe-variant-only="gluten-free" hidden><?= $recipeText('Use Gluten-Free Piecrust instead of steps 1–3. Cool before filling.') ?></p>
+<p data-recipe-variant-only="gluten-free" hidden><?= $recipeText('Use Gluten-Free Piecrust instead of steps 1–3. Cool before filling.', $panelKey) ?></p>
 <?php else: ?>
 <p data-recipe-variant-only="gluten-free" hidden><?= isset($recipe['gumGroup']) ? 'Use gluten-free flour for both the topping and batter. Add xanthan gum only to the cake batter.' : 'Use gluten-free plain flour blend and mix in the xanthan gum with the flour.' ?> The blend stays in cups because its weight varies by brand.</p>
 <?php endif; ?>
@@ -1933,7 +1943,7 @@ body[data-app="recipe-box"] {
 ?>
 <li<?php if ($only): ?> data-recipe-variant-only="<?= $only ?>"<?= $only==='gluten-free'?' hidden':'' ?><?php endif; ?><?= $step ? ' data-method-step="'.$step.'"' : '' ?> data-ingredient="<?= $ingredient ?>">
 <span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><?php if ($measure): ?><span class="amt" data-base-min="<?= $low ?>" data-base-max="<?= $high ?>" data-base-unit="<?= $measure ?>"><?= $amountText($low) . ($low != $high ? '–'.$amountText($high) : '') . ($measure === 'count' ? '' : ' '.$measure) . ($measure === 'cup' && $high > 1 ? 's' : '') ?></span><?php endif; ?></span>
-<span class="recipe-ingredient-name"><?php foreach ($names as $pos=>$k): ?><?= $pos ? ($pos===count($names)-1?' or ':', ') : '' ?><a<?= !$pos ? ' class="ing-link" data-ingredient="'.$k.'"' : '' ?> href="<?= isset($components[$k]) ? $recipePath.'/'.$escape($k) : $libraryPath.'/'.$recordIds[$k] ?>"><?= $escape($row[6] ?? $components[$k] ?? $labels[$k] ?? strtolower($records[$recordIds[$k]][1])) ?></a><?php endforeach; ?><?= $escape($row[4] ?? '') ?><?php if ($ingredient === 'plant-milk' || ($ingredient === 'milk' && $recipeId === 'agave-sweetened-chocolate-cake')): ?>
+<span class="recipe-ingredient-name"><?php foreach ($names as $pos=>$k): ?><?= $pos ? ($pos===count($names)-1?' or ':', ') : '' ?><a<?= !$pos ? ' class="ing-link" data-ingredient="'.$k.'"' : '' ?> href="<?= isset($components[$k]) ? $componentPath($k, $panelKey) : $libraryPath.'/'.$recordIds[$k] ?>"><?= $escape($row[6] ?? $components[$k] ?? $labels[$k] ?? strtolower($records[$recordIds[$k]][1])) ?></a><?php endforeach; ?><?= $escape($row[4] ?? '') ?><?php if ($ingredient === 'plant-milk' || ($ingredient === 'milk' && $recipeId === 'agave-sweetened-chocolate-cake')): ?>
 <button type="button" class="milk-info print-hide" aria-label="<?= $escape('Soya milk is the everyday default. '.($recipe['milkTip'] ?? 'Soya adds body to the egg-free chocolate crumb.')) ?>">ⓘ</button><?php endif; ?></span></span>
 </li>
 <?php endforeach; endforeach; ?>
@@ -1942,12 +1952,12 @@ body[data-app="recipe-box"] {
 <h4 data-section="method" id="method<?= $suffix ?>">Method</h4>
 <ol class="recipe-method-steps" role="list">
 <?php foreach ($recipe['steps'] as [$action,$instruction]): ?>
-<li><strong class="recipe-method-action"><?= $escape($action) ?>.</strong> <?= $recipeText($instruction) ?>
+<li><strong class="recipe-method-action"><?= $escape($action) ?>.</strong> <?= $recipeText($instruction, $panelKey) ?>
 <?php foreach ($recipe['tips'] ?? [] as [$actions, $label, $advice]):
   if (!in_array($action, $actions, true)) continue; ?>
 <details class="recipe-step-tip">
 <summary><strong>Tip · <?= $escape($label) ?></strong></summary>
-<p><?= $recipeText($advice) ?></p>
+<p><?= $recipeText($advice, $panelKey) ?></p>
 </details>
 <?php endforeach; ?>
 </li>
@@ -1958,9 +1968,9 @@ body[data-app="recipe-box"] {
 <div class="recipe-view-hidden" data-recipe-view-group="guidance">
 <h4 data-section="guidance" id="guidance<?= $suffix ?>">Guidance</h4>
 <?php foreach ($recipe['tips'] ?? [] as [, $label, $advice]): ?>
-<p><strong><?= $escape($label) ?>.</strong> <?= $recipeText($advice) ?></p>
+<p><strong><?= $escape($label) ?>.</strong> <?= $recipeText($advice, $panelKey) ?></p>
 <?php endforeach; ?>
-<?php if ($recipe['note']): ?><p><?= $recipeText($recipe['note']) ?></p><?php endif; ?>
+<?php if ($recipe['note']): ?><p><?= $recipeText($recipe['note'], $panelKey) ?></p><?php endif; ?>
 <?php [$author,$bookTitle] = $books[$bookFor($recipeId)]; ?>
 <small>Adapted from <?= $escape($author) ?>, <cite><?= $escape($bookTitle) ?></cite>, “<?= $escape($recipe['title']) ?>”<?php if ($recipe['pages']): ?>, <?= strpos($recipe['pages'],'–')===false?'p.':'pp.' ?> <?= $recipe['pages'] ?><?php endif; ?>.</small>
 </div>

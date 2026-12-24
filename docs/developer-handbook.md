@@ -52,7 +52,7 @@ The Recipe Cupboard is an optional collection. Its digital code keeps recipes of
 
 ### Adding a Recipe Cupboard recipe
 
-Use the matching book collection (Chloe Coscarelli in the parent, Susan Over in `susan-over.php`, Be-Ro in `be-ro.php`). The book catalogue supplies author labels for the Filter menu, book icons and credits. Keep recipe paths unique across books, even when titles coincide. Be-Ro pastry amounts use the flour weight convention printed on p. 22.
+Use the matching book collection (Chloe Coscarelli in the parent, Susan Over in `susan-over.php`, Be-Ro in `be-ro.php`). The book catalogue supplies author labels for the Filter menu, book icons and credits. Keep recipe paths unique across books, even when titles coincide. Every new book with non-vegan originals must supply complete Original and Vegan option panels for each recipe. Use the shared switcher, select coconut oil or vegan block margarine by method where applicable, and keep component links in the chosen version. Check both ingredients and method, including subrecipes. Be-Ro adaptations live in `be-ro-vegan.php`. Be-Ro pastry amounts use the flour weight convention printed on p. 22.
 
 Place practical advice at the relevant method step. Across recipe pages use a native `<details class="recipe-step-tip">` with a `<summary><strong>Tip · Short label</strong></summary>` and a paragraph inside the step. Readers can expand it without leaving the method. Keep it available in Guidance too.
 
