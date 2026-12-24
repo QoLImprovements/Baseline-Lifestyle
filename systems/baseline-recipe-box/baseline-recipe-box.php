@@ -1589,6 +1589,41 @@ $alternatives = ['maple'=>['agave'], 'vinegar'=>['cider'], 'milk'=>['almond','ri
 $labels = ['chips'=>'dairy-free semisweet chocolate chips', 'vanilla'=>'pure vanilla extract',
            'shortening'=>'non-hydrogenated vegetable shortening', 'cocoa'=>'unsweetened cocoa powder',
            'pecans'=>'chopped pecans', 'walnuts'=>'chopped walnuts'];
+// Positive list by recipe. Each entry describes a single, independently swappable
+// ingredient. Whole-method swaps below delegate to the existing fat panels.
+$cycles = [];
+$allow = static function(array $ids, string $key, array $others, string $phrase = '') use (&$cycles) {
+  foreach ($ids as $id) $cycles[$id][$key] = [$others, $phrase];
+};
+$allow([
+  'agave-sweetened-chocolate-cake', 'new-york-style-crumb-cake', 'maple-glazed-carrot-cupcakes',
+  'chocolate-orange-cupcakes-with-candied-orange-peel', 'yoga-cupcakes', 'classic-coconut-layer-cake',
+], 'vinegar', ['juice', 'cider'], 'vinegar');
+$allow(['rest-and-be-thankful-chocolate-cake'], 'cider', ['juice'], 'vinegar');
+$allow(['blondies'], 'rum', ['bourbon'], 'rum or bourbon');
+$allow(['gluten-free-piecrust', 'creme-anglaise'], 'maple', ['agave'], 'maple syrup');
+$allow(['chocolate-chip-cookies'], 'cornflour', ['arrowroot'], 'cornflour or arrowroot');
+$allow([
+  'brownies', 'chloe-os', 'chocolate-babka', 'chocolate-peanut-butter-fudge',
+  'new-york-style-crumb-cake', 'vanilla-frosting', 'fudge-frosting',
+  'peanut-butter-chocolate-chip-milkshake', 'chocolate-raspberry-shake',
+  'hot-fudge-on-the-bottom-cake', 'banana-bread-cobbler', 'peach-cobbler',
+], 'milk', ['almond','rice']);
+// Crumb bases and melted fats only. Exclude creamed doughs and multi-use fats.
+$allow(['baklava','new-york-style-crumb-cake','fudge-frosting','double-crust-fudge-bars','lemon-bars'],
+  'margarine', ['coconut-oil'], 'margarine');
+$allow(['almond-biscuits','fruit-crumble','chocolate-biscuits'], 'baking-margarine', ['coconut-oil'], 'margarine');
+$allow(['shortbread-fingers','petticoat-tails','brown-sugar-apple-pie','potato-scones'], 'butter', ['coconut-oil'], 'butter');
+$pairedFats = [
+  'angel-fruit-tartlets','strawberry-shortbread-hearts','spiced-easter-biscuits',
+  'scones-of-splendour','rest-and-be-thankful-chocolate-cake','mini-melting-moments',
+  'merry-muffins','make-a-date-loaf','healthy-apricot-slices','give-and-take-biscuit-bake',
+  'ems-coconut-treats','crafty-mandarin-pudding','a-different-grumble','autumn-upside-down-pudding',
+  'almond-biscuits','brandy-snaps','brown-sugar-apple-pie','chocolate-biscuits',
+  'be-ro-chocolate-chip-cookies','fruit-crumble','highlanders','melting-moments',
+  'petticoat-tails','potato-scones','shortbread-fingers','shortcrust-pastry','fudge-icing',
+  'milk-chocolate-icing','upside-down-peach-butterscotch-pudding','rich-jam-cakes','plain-scones',
+];
 ksort($records);
 foreach ($records as $id=>$record) $recordIds[$record[0]] = $id;
 foreach ($recipes as $rid=>$item) {
@@ -1604,6 +1639,9 @@ foreach ($recipes as $rid=>$item) {
       $keys = isset($row[6]) ? [$key] : array_merge([$key], $alternatives[$key] ?? []);
       if ($key === 'single-piecrust') $keys[] = 'gluten-free-piecrust';
       if ($key === 'flour' && $item['xanthan']) $keys = array_merge($keys,['blend','xanthan']);
+      foreach ($cycles[$rid][$key][0] ?? [] as $alternative) {
+        if (!in_array($alternative, $keys, true)) $keys[] = $alternative;
+      }
       foreach ($keys as $k) {
         $usedBy[$k][$rid] = $item['title'];
         $search[$rid][$k.':'.($row[6] ?? '')] = ($row[6] ?? '').' '.$records[$recordIds[$k]][1].' '.($aliases[$k] ?? '').' '.($labels[$k] ?? '');
@@ -1743,6 +1781,10 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-d7f569c54bee376d"></script>
 <script defer src="/sitewide/js/baseline-shared.js?v=sha256-ab3a76d0bcfebb58"></script>
+<?php if ($detail): ?>
+<link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-142d6211a91aefda">
+<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-3ac325bfd28afaa8"></script>
+<?php endif; ?>
 </head>
 <body data-app="recipe-box">
 <!-- BEGIN GENERATED SITE BANNER -->
@@ -1860,7 +1902,7 @@ body[data-app="recipe-box"] {
 <?php endif; ?>
 
 <?php else: ?>
-<article data-static-recipe-shell="1" id="<?= $recipeId ?>" class="recipe card recipe-page recipe-universal-template">
+<article data-ingredient-cycles data-static-recipe-shell="1" id="<?= $recipeId ?>" class="recipe card recipe-page recipe-universal-template">
 <div class="recipe-title-row"><h1><?= $escape($recipe['title']) ?></h1></div>
 
 <div class="recipe-meta-row" data-static-recipe-shell="1"><div class="recipe-meta-summary">
@@ -1903,6 +1945,7 @@ body[data-app="recipe-box"] {
 <p>Standard Variance uses the book’s measures. Conversions are estimates based on 1 cup = 240 ml, 1 tbsp = 15 ml and 1 tsp = 5 ml.</p>
 </div>
 <?php foreach ($panels as $panelKey=>$recipe):
+  $panelWords = [];
   $panelId = $isPie ? ($panelKey==='original'?'single-piecrust':'gluten-free-piecrust') : $recipeId;
   $version = $fat && $panelKey!=='original' ? ($panelKey===$fat?'vegan':'inactive') : $panelKey;
   $visible = $version===$selected;
@@ -1939,11 +1982,34 @@ body[data-app="recipe-box"] {
   }
   foreach ($variants as $variant=>[$ingredient,$low,$high,$measure]):
     $only = $variant === '' ? '' : ($variant === 'original' ? 'original' : 'gluten-free');
+    $cycle = null;
+    if (isset($cycles[$panelId][$ingredient])) {
+      [$others,$phrase] = $cycles[$panelId][$ingredient];
+      $choicesForRow = [];
+      foreach (array_merge([$ingredient], $others) as $index=>$id) {
+        $label = $index === 0 && isset($row[6]) ? $row[6] : strtolower($records[$recordIds[$id]][1]);
+        $choice = ['key'=>$id, 'label'=>$label, 'href'=>$libraryPath.'/'.$recordIds[$id]];
+        if ($id === 'coconut-oil') {
+          // The cupboard measures a cup of baking margarine as 226 g.
+          $grams = round($low * ($measure === 'cup' ? 226 : 1) * 0.8);
+          $choice['grams'] = $grams;
+          $choice['label'] = (in_array($panelId, ['double-crust-fudge-bars','lemon-bars','almond-biscuits',
+            'fruit-crumble','chocolate-biscuits','shortbread-fingers','petticoat-tails','brown-sugar-apple-pie'], true)
+            ? 'firm ' : '').'refined coconut oil';
+        }
+        $choicesForRow[] = $choice;
+      }
+      $panelWords[$ingredient] = true;
+      $cycle = ['choices'=>$choicesForRow];
+    } elseif (in_array($panelId, $pairedFats, true) && in_array($panelKey, ['oil','butter'], true)
+      && in_array($ingredient, ['margarine','vegan-butter','coconut-oil'], true)) {
+      $cycle = ['panel'=>$panelKey==='oil' ? 'butter' : 'oil'];
+    }
     $names = isset($row[6]) ? [$ingredient] : array_merge([$ingredient], $alternatives[$ingredient] ?? []);
 ?>
-<li<?php if ($only): ?> data-recipe-variant-only="<?= $only ?>"<?= $only==='gluten-free'?' hidden':'' ?><?php endif; ?><?= $step ? ' data-method-step="'.$step.'"' : '' ?> data-ingredient="<?= $ingredient ?>">
+<li<?php if ($cycle): ?> data-ingredient-cycle="<?= $escape(json_encode($cycle)) ?>"<?php endif; ?><?php if ($only): ?> data-recipe-variant-only="<?= $only ?>"<?= $only==='gluten-free'?' hidden':'' ?><?php endif; ?><?= $step ? ' data-method-step="'.$step.'"' : '' ?> data-ingredient="<?= $ingredient ?>">
 <span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><?php if ($measure): ?><span class="amt" data-base-min="<?= $low ?>" data-base-max="<?= $high ?>" data-base-unit="<?= $measure ?>"><?= $amountText($low) . ($low != $high ? '–'.$amountText($high) : '') . ($measure === 'count' ? '' : ' '.$measure) . ($measure === 'cup' && $high > 1 ? 's' : '') ?></span><?php endif; ?></span>
-<span class="recipe-ingredient-name"><?php foreach ($names as $pos=>$k): ?><?= $pos ? ($pos===count($names)-1?' or ':', ') : '' ?><a<?= !$pos ? ' class="ing-link" data-ingredient="'.$k.'"' : '' ?> href="<?= isset($components[$k]) ? $componentPath($k, $panelKey) : $libraryPath.'/'.$recordIds[$k] ?>"><?= $escape($row[6] ?? $components[$k] ?? $labels[$k] ?? strtolower($records[$recordIds[$k]][1])) ?></a><?php endforeach; ?><?= $escape($row[4] ?? '') ?><?php if ($ingredient === 'plant-milk' || ($ingredient === 'milk' && $recipeId === 'agave-sweetened-chocolate-cake')): ?>
+<span class="recipe-ingredient-name"><?php if ($cycle): ?><span data-cycle-links><?php endif; ?><?php foreach ($names as $pos=>$k): ?><?= $pos ? ($pos===count($names)-1?' or ':', ') : '' ?><a<?= !$pos ? ' class="ing-link" data-ingredient="'.$k.'"' : '' ?> href="<?= isset($components[$k]) ? $componentPath($k, $panelKey) : $libraryPath.'/'.$recordIds[$k] ?>"><?= $escape($row[6] ?? $components[$k] ?? $labels[$k] ?? strtolower($records[$recordIds[$k]][1])) ?></a><?php endforeach; ?><?php if ($cycle): ?></span><?php endif; ?><?= $escape($row[4] ?? '') ?><?php if ($ingredient === 'plant-milk' || ($ingredient === 'milk' && $recipeId === 'agave-sweetened-chocolate-cake')): ?>
 <button type="button" class="milk-info print-hide" aria-label="<?= $escape('Soya milk is the everyday default. '.($recipe['milkTip'] ?? 'Soya adds body to the egg-free chocolate crumb.')) ?>">ⓘ</button><?php endif; ?></span></span>
 </li>
 <?php endforeach; endforeach; ?>
@@ -1951,8 +2017,15 @@ body[data-app="recipe-box"] {
 <?php endforeach; ?>
 <h4 data-section="method" id="method<?= $suffix ?>">Method</h4>
 <ol class="recipe-method-steps" role="list">
-<?php foreach ($recipe['steps'] as [$action,$instruction]): ?>
-<li><strong class="recipe-method-action"><?= $escape($action) ?>.</strong> <?= $recipeText($instruction, $panelKey) ?>
+<?php foreach ($recipe['steps'] as [$action,$instruction]):
+  $methodHtml = $recipeText($instruction, $panelKey);
+  foreach ($cycles[$panelId] ?? [] as $source=>[, $phrase]) {
+    if ($phrase === '' || !isset($panelWords[$source])) continue;
+    $methodHtml = preg_replace('~\b'.preg_quote($phrase, '~').'\b~',
+      '<span data-cycle-word="'.$source.'">$0</span>', $methodHtml);
+  }
+?>
+<li><strong class="recipe-method-action"><?= $escape($action) ?>.</strong> <?= $methodHtml ?>
 <?php foreach ($recipe['tips'] ?? [] as [$actions, $label, $advice]):
   if (!in_array($action, $actions, true)) continue; ?>
 <details class="recipe-step-tip">
@@ -2058,6 +2131,10 @@ window.BASELINE_INGREDIENT_PROFILES = {'recipe-box': {
   "juice": {"g_per_ml":1.02},
   "zest": {"g_per_ml":0.4},
   "oil": {"g_per_ml":0.92},
+  "coconut-oil": {"g_per_ml":0.92},
+  "almond": {"g_per_ml":1},
+  "rice": {"g_per_ml":1},
+  "cider": {"g_per_ml":1},
   "vinegar": {"g_per_ml":1},
   "brown": {"g_per_cup":213, "g_per_ml":0.8875},
   "chips": {"g_per_cup":170, "g_per_ml":0.7083333333333334},
