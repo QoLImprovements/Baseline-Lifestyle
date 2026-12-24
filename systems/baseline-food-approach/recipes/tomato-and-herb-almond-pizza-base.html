@@ -1,6 +1,6 @@
 <!-- Canonical Food recipe content source.
      Sitewide recipe shell/runtime owns navigation, typography, surfaces and behaviour. -->
-<div class="recipe card recipe-page recipe-universal-template" data-category="Recipes" data-recipe-slug="tomato-and-herb-almond-pizza-base" id="r1" data-static-recipe-shell="1" data-recipe-view="standard">
+<div class="recipe card recipe-page recipe-universal-template" data-category="Recipes" data-ingredient-cycles="nut-butter" data-butter-options="almond peanut cashew macadamia" data-recipe-slug="tomato-and-herb-almond-pizza-base" id="r1" data-static-recipe-shell="1" data-recipe-view="standard">
 <div class="recipe-actions">
 <a class="back-btn" href="/baseline-food-approach/recipes">Back To Recipes</a>
 <div class="recipe-actions-right"><button class="print-btn" onclick="printCard('r1')">Print This Recipe</button></div>
@@ -18,8 +18,8 @@
 <div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard"></div>
 <div class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details">
 <div class="recipe-detail-block"><h4>Purpose</h4><p>An almond and linseed pizza base designed to hold its shape when sliced while remaining firm and flexible.</p></div>
-<div class="recipe-detail-block"><h4>Recipe Profile</h4><p>Testing formulation • vegan • gluten-free when ingredients are verified • no added water or extracted oil • base batch 200 g before dehydration. Equipment: Blender and either an oven with a lined baking tray or a dehydrator with a lined tray. Allergen: Tree nuts (almonds).</p></div>
-<div class="recipe-detail-block"><h4>How the Recipe Works</h4><p>Ground almonds provide body; almond butter gives cohesion and flexibility. Tomato and lemon juice provide naturally occurring moisture, while ground linseed and guar gum help bind it. Nutritional yeast and herbs contribute savoury flavour.</p></div>
+<div class="recipe-detail-block"><h4>Recipe Profile</h4><p>Testing formulation • vegan • gluten-free when ingredients are verified • no added water or extracted oil • base batch 200 g before dehydration. Equipment: Blender and either an oven with a lined baking tray or a dehydrator with a lined tray. Allergen: Tree nuts (ground almonds). Butter selection: <span data-butter-allergen>Tree nuts (almond butter)</span>.</p></div>
+<div class="recipe-detail-block"><h4>How the Recipe Works</h4><p>Ground almonds provide body; <span data-butter-word="butter">almond butter</span> gives cohesion and flexibility. Tomato and lemon juice provide naturally occurring moisture, while ground linseed and guar gum help bind it. Nutritional yeast and herbs contribute savoury flavour.</p></div>
 <div class="recipe-detail-block"><h4>Design Rationale</h4><p>Use tomatoes and lemon juice instead of added water. Guar gum is 0.75% of the 200 g starting mixture; the two testing methods use identical ingredients and layer thickness. Baking uses higher heat; dehydration tests a lower-temperature drying process.</p></div>
 <div class="recipe-detail-block"><h4>Variables &amp; Fixed Elements</h4><p>Scale the measured ingredients together. Keep the intended layer thickness at 4–5 mm; drying rate depends on the dehydrator and airflow.</p></div>
 <div class="recipe-detail-block"><h4>Limitations &amp; Trade-offs</h4><p>Testing only: neither method has been tested for the finished texture of this formulation. The dehydration schedule is not validated for microbiological safety or shelf stability. Tomato and lemon juice alone do not establish the final pH or safety. For baking, follow the thorough-cooking check in the method.</p></div>
@@ -50,7 +50,7 @@
 <ol id="r1-method-bake" data-recipe-method-panel="bake" data-recipe-view-group="standard" aria-hidden="false">
 <li><strong>Prepare Tomatoes:</strong> Wash and roughly chop the tomatoes.</li>
 <li><strong>Combine Dry Ingredients:</strong> Thoroughly mix the ground almonds, ground linseed, guar gum, nutritional yeast, dried parsley, dried basil and sea salt.</li>
-<li><strong>Blend:</strong> Add the tomatoes, almond butter, lemon juice and dry mixture to a blender. Blend until a cohesive paste forms.</li>
+<li><strong>Blend:</strong> Add the tomatoes, <span data-butter-word="butter">almond butter</span>, lemon juice and dry mixture to a blender. Blend until a cohesive paste forms.</li>
 <li><strong>Shape:</strong> Spread the mixture evenly across a lined baking tray to a thickness of 4–5 mm.</li>
 <li><strong>Bake (Testing):</strong> Preheat the oven to <strong>180°C fan (200°C conventional)</strong>. Bake for <strong>20 minutes</strong>. Check that the base is firm and thoroughly cooked; verify the centre reaches 75°C for 30 seconds using a clean food thermometer. If it has not, continue cooking in 5-minute increments and recheck.</li>
 <li><strong>Cool:</strong> Allow the base to cool on the tray until firm enough to lift.</li>
@@ -58,7 +58,7 @@
 <ol id="r1-method-dehydrate" data-recipe-method-panel="dehydrate" data-recipe-view-group="standard" hidden aria-hidden="true">
 <li><strong>Prepare Tomatoes:</strong> Wash and roughly chop the tomatoes.</li>
 <li><strong>Combine Dry Ingredients:</strong> Thoroughly mix the ground almonds, ground linseed, guar gum, nutritional yeast, dried parsley, dried basil and sea salt.</li>
-<li><strong>Blend:</strong> Add the tomatoes, almond butter, lemon juice and dry mixture to a blender. Blend until a cohesive paste forms.</li>
+<li><strong>Blend:</strong> Add the tomatoes, <span data-butter-word="butter">almond butter</span>, lemon juice and dry mixture to a blender. Blend until a cohesive paste forms.</li>
 <li><strong>Shape:</strong> Spread the mixture evenly across a lined dehydrator tray to a thickness of 4–5 mm.</li>
 <li><strong>Dehydrate (Testing):</strong> Proposed testing setting: <strong>45°C for 10 hours</strong>, turning after <strong>5 hours</strong>. This schedule is not validated for microbiological safety; do not treat it as established ready-to-eat preparation guidance.</li>
 </ol>

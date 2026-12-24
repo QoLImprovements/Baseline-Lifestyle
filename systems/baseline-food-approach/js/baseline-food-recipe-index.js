@@ -22,7 +22,10 @@
       "ing-nutritional-yeast",
       "ing-parsley",
       "ing-basil",
-      "ing-sea-salt"
+      "ing-sea-salt",
+      "ing-peanut-butter",
+      "ing-cashew-butter",
+      "ing-macadamia-butter"
     ]
   },
   {
@@ -59,7 +62,11 @@
       "ing-sage",
       "ing-sea-salt",
       "ing-brazil-nut-butter",
-      "ing-lemon"
+      "ing-lemon",
+      "ing-peanut-butter",
+      "ing-almond-butter",
+      "ing-cashew-butter",
+      "ing-macadamia-butter"
     ]
   },
   {
@@ -77,7 +84,11 @@
       "ing-lemon",
       "ing-peanut-butter",
       "ing-ground-cinnamon",
-      "ing-sea-salt"
+      "ing-sea-salt",
+      "ing-almond-butter",
+      "ing-cashew-butter",
+      "ing-macadamia-butter",
+      "ing-porridge-oats"
     ]
   },
   {
@@ -110,7 +121,11 @@
       "ing-brazil-nut-butter",
       "ing-lemon",
       "ing-nutritional-yeast",
-      "ing-sea-salt"
+      "ing-sea-salt",
+      "ing-peanut-butter",
+      "ing-almond-butter",
+      "ing-cashew-butter",
+      "ing-macadamia-butter"
     ]
   },
   {
@@ -125,7 +140,10 @@
       "ing-flaxseed",
       "ing-sea-salt",
       "ing-lemon",
-      "ing-water"
+      "ing-water",
+      "ing-peanut-butter",
+      "ing-cashew-butter",
+      "ing-macadamia-butter"
     ]
   },
   {
@@ -191,7 +209,10 @@
       "ing-lemon",
       "ing-sea-salt",
       "ing-tapioca-starch",
-      "ing-turmeric"
+      "ing-turmeric",
+      "ing-peanut-butter",
+      "ing-cashew-butter",
+      "ing-macadamia-butter"
     ]
   },
   {
@@ -216,7 +237,10 @@
       "ing-sea-salt",
       "ing-water",
       "ing-tapioca-starch",
-      "ing-lemon"
+      "ing-lemon",
+      "ing-almond-butter",
+      "ing-cashew-butter",
+      "ing-macadamia-butter"
     ]
   },
   {
@@ -232,7 +256,10 @@
       "ing-tapioca-starch",
       "ing-herbes-de-provence",
       "ing-lemon",
-      "ing-sea-salt"
+      "ing-sea-salt",
+      "ing-almond-butter",
+      "ing-cashew-butter",
+      "ing-macadamia-butter"
     ]
   },
   {

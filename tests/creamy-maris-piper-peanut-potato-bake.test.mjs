@@ -50,7 +50,14 @@ test('recipe overview, registry and linked ingredient records remain consistent'
   assert.match(firstList, /data-recipe-id="r13" href="\/baseline-food-approach\/recipes\/creamy-maris-piper-peanut-potato-bake">Creamy Maris Piper &amp; Peanut Potato Bake<\/a>/);
   assert.match(firstList, /data-recipe-id="r13"[^\n]*aria-label="Oven"/);
   assert.ok(food.includes(entry.href));
+  const choices = recipe.match(/data-butter-options="([^"]+)"/)[1].split(' ');
+  assert.deepEqual(choices, ['peanut','almond','cashew','macadamia']);
   for (const ingredientId of entry.ingredients) {
+    if (choices.slice(1).some(key=>'ing-'+key+'-butter'===ingredientId)) {
+      const file = 'systems/baseline-food-approach/ingredients/'+ingredientId.slice(4)+'.html';
+      assert.ok(fs.readFileSync(file,'utf8').includes('id="'+ingredientId+'"'),ingredientId+' alternative record');
+      continue;
+    }
     assert.ok(recipe.includes('data-ingredient="' + ingredientId + '"'), ingredientId + ' recipe reference');
     const href = recipe.match(new RegExp('data-ingredient="' + ingredientId + '" href="([^"]+)"'))?.[1];
     assert.ok(href, ingredientId + ' canonical href');

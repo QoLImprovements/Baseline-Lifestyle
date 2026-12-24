@@ -569,7 +569,8 @@ for(const [section,name,ingredient] of [
     for(const width of [375,1366]){
       await page.setViewportSize({width,height:800});
       const response=await page.goto('/'+section+'/recipes');
-      await expect(page.locator('[data-ingredient-cycles],script[src*="ingredient-cycles"]')).toHaveCount(0);
+      await expect(page.locator('script[src*="ingredient-cycles"]')).toHaveCount(1);
+      await expect(page.locator('[data-ingredient-cycles]')).toHaveCount(section==='baseline-food-approach'?8:1);
       checkSpoonLabels(await response.text());
       const search=page.locator('#recipeSearch');
       const rows=page.locator('.recipe-overview-row:visible');

@@ -2,22 +2,107 @@
 (() => {
   const icon = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8.2 8.2 0 0 1 14-4l2 2m0-5v5h-5M20 14a8.2 8.2 0 0 1-14 4l-2-2m0 5v-5h5"/></svg>';
 
+  function cycleButton(host, title, run) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'ingredient-cycle print-hide';
+    button.innerHTML = icon;
+    button.title = title;
+    button.setAttribute('aria-label', title);
+    if (run) button.addEventListener('click', run);
+    host.append(button);
+    return button;
+  }
+
+  function refresh(card) {
+    card.__baselineApplyScaling?.();
+    card.__baselineRefreshScaleIngredients?.();
+    card.__baselineRefreshMethodAmounts?.();
+    card.__baselineUpdatePrintSummary?.();
+  }
+
+  function bindButter(card, status) {
+    const keys = card.dataset.butterOptions.split(' ');
+    const link = card.querySelector('a.ing-link[data-ingredient="ing-' + keys[0] + '-butter"]');
+    if (!link || keys.length < 2) return;
+    const row = link.closest('li');
+    // Use only the named library records approved on this particular recipe.
+    const options = keys.map(key => {
+      const id = 'ing-' + key + '-butter';
+      const label = document.querySelector('#' + id + ' h3')?.textContent.trim();
+      return {id, label, name:label?.replace(/ Butter$/i,'')};
+    });
+    if (options.some(option => !option.label)) return;
+    const text = Array.from(card.querySelectorAll('[data-butter-word]'), node => ({
+      node, initial:node.textContent, capital:/^[A-Z]/.test(node.textContent)
+    }));
+    let index = 0;
+    const button = cycleButton(link.closest('.recipe-ingredient-name'), '', () => {
+      index = (index + 1) % options.length;
+      const {id, label, name} = options[index];
+      link.dataset.ingredient = row.dataset.ingredient = id;
+      link.href = '/baseline-food-approach/ingredient-library?filter=' + card.id + '#' + id;
+      link.textContent = label;
+      const amount = row.querySelector('.amt');
+      if (amount) amount.dataset.ingredient = id;
+      for (const {node, initial, capital} of text) {
+        const value = node.dataset.butterWord === 'name' ? name : label;
+        node.textContent = index === 0 ? initial : capital ? value : value.toLowerCase();
+      }
+      const allergen = id === 'ing-peanut-butter' ? 'Peanuts' : 'Tree nuts (' + label.toLowerCase() + ')';
+      card.querySelector('[data-butter-allergen]').textContent = allergen;
+      updateLabel();
+      refresh(card);
+      status.textContent = label + ' selected. ' + allergen;
+    });
+    function updateLabel() {
+      button.title = 'Swap ' + options[index].label + ' for ' + options[(index + 1) % options.length].label;
+      button.setAttribute('aria-label', button.title);
+    }
+    updateLabel();
+    // The existing oat controller also owns water, timings and printing.
+    const oats = card.querySelector('a.oat-type-link');
+    if (!oats) return;
+    const host = oats.closest('.recipe-ingredient-name');
+    // Keep the descriptor in the same wrapping text column as “Oats”.
+    const copy = document.createElement('span');
+    copy.className = 'ingredient-copy';
+    copy.append(...host.childNodes);
+    host.append(copy);
+    cycleButton(host, 'Switch between jumbo and porridge oats', () => {
+      const next = card.querySelector('.oat-option[aria-pressed="false"]');
+      if (!next) return;
+      next.click();
+      status.textContent = next.textContent + ' selected.';
+    });
+  }
+
+  function bindFragrance(card, status) {
+    const lavender = card.querySelector('li[data-recipe-variant-only="lavender"] .recipe-ingredient-name');
+    const unscented = card.querySelector('span[data-recipe-variant-only="unscented"]');
+    function choose(key, target) {
+      card.querySelector('.variant-tab[data-variant="' + key + '"]').click();
+      target.querySelector('.ingredient-cycle').focus({preventScroll:true});
+      status.textContent = key === 'lavender' ? 'Lavender selected.' : 'Unscented selected.';
+    }
+    cycleButton(lavender, 'Switch to unscented', () => choose('unscented', unscented));
+    cycleButton(unscented, 'Switch to lavender', () => choose('lavender', lavender));
+  }
+
   for (const card of document.querySelectorAll('[data-ingredient-cycles]')) {
     const status = document.createElement('span');
     status.className = 'ingredient-cycle-status print-hide';
     status.setAttribute('role', 'status');
     card.append(status);
+    if (card.dataset.ingredientCycles === 'nut-butter') bindButter(card, status);
+    if (card.dataset.ingredientCycles === 'fragrance') bindFragrance(card, status);
     const groups = new Map();
 
     for (const row of card.querySelectorAll('li[data-ingredient-cycle]')) {
       const {choices, panel} = JSON.parse(row.dataset.ingredientCycle);
       const links = row.querySelector('[data-cycle-links]');
       const anchor = links.querySelector('a.ing-link');
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'ingredient-cycle print-hide';
-      button.innerHTML = icon;
-      links.closest('.recipe-ingredient-name').append(button);
+      const button = cycleButton(links.closest('.recipe-ingredient-name'), '');
       function label(current, next) {
         button.title = 'Swap ' + current + ' for ' + next;
         button.setAttribute('aria-label', button.title);
@@ -65,10 +150,7 @@
         const next = (index + 1) % choices.length;
         // Keep a common ingredient selected when switching between fat panels.
         for (const update of group) update(next);
-        card.__baselineApplyScaling?.();
-        card.__baselineRefreshScaleIngredients?.();
-        card.__baselineRefreshMethodAmounts?.();
-        card.__baselineUpdatePrintSummary?.();
+        refresh(card);
         status.textContent = (amount?.textContent || '') + ' ' + choices[next].label + ' selected.';
       });
     }

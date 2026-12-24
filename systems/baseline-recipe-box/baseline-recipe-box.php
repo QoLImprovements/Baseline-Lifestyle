@@ -1799,7 +1799,7 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-shared.js?v=sha256-ab3a76d0bcfebb58"></script>
 <?php if ($detail): ?>
 <link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-d1f0203fef830b4a">
-<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-bffe6fa12cef9fe6"></script>
+<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-e5fe428c2d7388c9"></script>
 <?php endif; ?>
 </head>
 <body data-app="recipe-box">
