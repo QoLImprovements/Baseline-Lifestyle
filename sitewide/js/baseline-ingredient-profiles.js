@@ -569,6 +569,9 @@
   // https://www.fao.org/4/ap815e/ap815e.pdf
   // Prepared mixtures and variable portions use working kitchen values.
   const CUPBOARD = {
+    "molasses": bookProfile(340),
+    "apple-juice": bookProfile(248),
+    "grape-juice": bookProfile(253),
     "agave": bookProfile(336),
     "almond": bookProfile(240),
     "almond-essence": bookProfile(216),

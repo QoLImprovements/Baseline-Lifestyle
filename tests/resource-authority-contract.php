@@ -29,6 +29,19 @@ try{
   baseline_contract_assert(bl_resource_authority() === 'saved-data', 'authority mode failed');
   baseline_contract_assert(str_ends_with(bl_saved_user_resource_path(7, 'fitness-routine'), '/Users/000007/fitness-routine.json'), 'fitness routine path failed');
 
+  $cupboard = bl_saved_user_resource_path(7, 'cupboard-settings');
+  $defaults = ['view'=>'original','selections'=>[]];
+  $slot = 'broccoli-quiche:vegan:suggested';
+  bl_resource_file_mutate($cupboard, $defaults, static function(array $settings) use ($slot): array {
+    $settings['view']='suggested';
+    $settings['selections'][$slot]=['plant-milk'=>'oat-milk'];
+    return $settings;
+  }, 0);
+  $restored = bl_resource_file_read($cupboard, $defaults);
+  baseline_contract_assert($restored['data']['view']==='suggested' && $restored['data']['selections'][$slot]['plant-milk']==='oat-milk','Cupboard selection readback');
+  baseline_contract_assert(bl_resource_file_read(bl_saved_user_resource_path(8,'cupboard-settings'),$defaults)['data']===$defaults,'Cupboard account isolation');
+  bl_resource_file_delete($cupboard,1);
+
   $path = bl_saved_user_resource_path(7, 'favourites');
   $first = bl_resource_file_mutate($path, ['items'=>[]], static function(array $data): array {
     $data['items'][] = ['app'=>'food','recipeId'=>'one','createdAt'=>'2026-08-02T12:00:00Z'];
