@@ -3057,11 +3057,51 @@ function parseViewStateHash(hash){
       return { text: `${metricText} (${kitchen.text})` };
     }
 
+    // The Cupboard's density profiles are estimates. Only convert between
+    // defined units of the same dimension, always from the authored amount.
+    function cupboardDisplay(min, max, unit, mode){
+      const volume = ['ml','l','cup','tbsp','tsp'].includes(unit);
+      const mass = unit === 'g' || unit === 'kg';
+      let target = unit;
+      let factor = 1;
+      if(mode === 'weight' && mass){
+        target = 'g';
+        factor = unit === 'kg' ? 1000 : 1;
+      }else if(volume && (mode === 'volume' || mode === 'cups')){
+        factor = toMl(1, unit, null);
+        target = 'ml';
+        if(mode === 'cups'){
+          const ml = max * factor;
+          target = ml >= MEAS.ml_per_cup / 4 ? 'cup' : ml >= MEAS.ml_per_tbsp ? 'tbsp' : 'tsp';
+          factor /= toMl(1, target, null);
+        }
+      }
+      function quantity(n){
+        const whole = Math.floor(n);
+        const part = n - whole;
+        if(Math.abs(n - Math.round(n)) < 1e-10) return String(Math.round(n));
+        for(const [symbol, value] of Object.entries(FRACTIONS)){
+          if(Math.abs(part - value) < 1e-10) return (whole || '') + symbol;
+        }
+        for(let d = 2; d <= 960; d++){
+          const num = Math.round(part * d);
+          if(num && Math.abs(part - num / d) < 1e-10)
+            return (whole ? whole + ' ' : '') + num + '/' + d;
+        }
+        return String(Number(n.toPrecision(12)));
+      }
+      const lo = min * factor, hi = max * factor;
+      const range = quantity(lo) + (lo === hi ? '' : '–' + quantity(hi));
+      return {text:target === 'count' ? range : range + ' ' + (target === 'cup' && hi <= 1 ? 'cup' : unitLabel(target, hi))};
+    }
+
     function computeDisplay(base, opts){
       const { multiplier, mode, profile, ingredientId } = opts;
       const unit = canonicalUnit(base.unit);
       const scaledMin = base.min * multiplier;
       const scaledMax = base.max * multiplier;
+
+      if(app === 'recipe-box') return cupboardDisplay(scaledMin, scaledMax, unit, mode);
 
       // Drops: keep drops as primary, show acknowledgements in brackets for weight/volume/cups
       if(unit === 'drop'){
@@ -4543,6 +4583,10 @@ function buildControls(recipeEl){
           if(!ingredientId && li){
             const ingA = q('a.ing-link[data-ingredient]', li);
             if(ingA && ingA.dataset && ingA.dataset.ingredient) ingredientId = ingA.dataset.ingredient;
+          }
+          if(app === 'recipe-box' && mode === 'standard' && ingredientMultiplier === 1 && span.dataset.baseDisplay){
+            span.textContent = span.dataset.baseDisplay;
+            return;
           }
           const profile = getProfile(ingredientId);
 

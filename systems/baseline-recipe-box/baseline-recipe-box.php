@@ -61,10 +61,18 @@ $records = [
   'creme-anglaise' => ['creme-anglaise', 'Crème Anglaise', 'Prepared recipe', 'A pourable cashew and coconut custard.', 'See the linked recipe for the complete ingredient list.', 'Makes 2 cups. Chill for 3 hours or overnight.', 'Open Crème Anglaise for quantities and method.', 'Keep refrigerated until needed.'],
   'agave-syrup' => ['agave', 'Agave syrup', 'Sweetener', 'Sweetens chocolate cake and adds moisture.', 'A liquid sweetener made from the agave plant.', 'Blends readily into the wet ingredients.', 'Measure in a cup and whisk with the plant milk and oil.', 'Choose plain agave syrup, also sold as agave nectar.'],
   'thyme-leaves' => ['thyme', 'Thyme leaves', 'Herb', 'Adds a herbal note to lemon tea cookies.', 'The leaves contain aromatic oils.', 'Fresh thyme balances the sweetness of the icing sugar.', 'Strip the leaves from the stems and chop before measuring.', 'Choose fresh sprigs and discard woody stems.'],
+  'oat-milk' => [
+    'oat-milk', 'Oat milk', 'Plant milk',
+    'An alternative to soya milk where the recipe offers a choice.',
+    'Made from oats and water. Ingredients vary by brand.',
+    'Choose an unsweetened, unflavoured variety for savoury dishes.',
+    'Use the full milk quantity once. Shake before measuring.',
+    'For gluten-free recipes choose oat milk labelled gluten-free.'
+  ],
   'almond-milk' => [
     'almond', 'Almond milk',
     'Plant milk',
-    'One of three milk choices for dough, brownies and chocolate fudge.',
+    'One of the milk choices for dough, brownies and chocolate fudge.',
     'Water and ground almonds form the base. Added sugar varies by brand.',
     'Its light nutty flavour works with cocoa.',
     'Use it in place of the soya or rice milk, measuring the full milk quantity just once.',
@@ -139,7 +147,7 @@ $records = [
     'Adds moisture to dough, brownies and chocolate fudge.',
     'Soya drinks provide water and soya protein.',
     'A plain drink moistens the mixture without adding another flavour.',
-    'Use one of the three milk options for the full amount.',
+    'Use one of the listed milk options for the full amount.',
     'Shake the carton first and follow its instructions after opening.'
   ],
   'sugar' => [
@@ -1587,7 +1595,7 @@ $fullVariants = $hasVegan || $isPie;
 $choices = $isPie ? ['original'=>'Original','gluten-free'=>'Gluten-free option'] : ['original'=>'Original','vegan'=>'Vegan option'];
 $aliases += ['filo'=>'phyllo dough', 'agave'=>'agave nectar', 'colour'=>'food coloring', 'cider'=>'apple-cider vinegar cider vinegar', 'cornflour'=>'cornstarch', 'chips'=>'dairy-free semisweet chocolate chips',
              'cocoa'=>'unsweetened cocoa powder', 'oil'=>'canola oil', 'peel'=>'mixed peel', 'peanuts'=>'roasted peanuts'];
-$alternatives = ['maple'=>['agave'], 'vinegar'=>['cider'], 'milk'=>['almond','rice'], 'cornflour'=>['arrowroot'], 'rum'=>['bourbon']];
+$alternatives = ['maple'=>['agave'], 'vinegar'=>['cider'], 'milk'=>['almond','rice','oat-milk'], 'cornflour'=>['arrowroot'], 'rum'=>['bourbon']];
 $labels = ['chips'=>'dairy-free semisweet chocolate chips', 'vanilla'=>'pure vanilla extract',
            'shortening'=>'non-hydrogenated vegetable shortening', 'cocoa'=>'unsweetened cocoa powder',
            'pecans'=>'chopped pecans', 'walnuts'=>'chopped walnuts'];
@@ -1615,7 +1623,7 @@ $allow([
   'new-york-style-crumb-cake', 'vanilla-frosting', 'fudge-frosting',
   'peanut-butter-chocolate-chip-milkshake', 'chocolate-raspberry-shake',
   'hot-fudge-on-the-bottom-cake', 'banana-bread-cobbler', 'peach-cobbler',
-], 'milk', ['almond','rice']);
+], 'milk', ['almond','rice','oat-milk']);
 // Preserve temperature and handling notes on plant milk rows. Keep soya
 // fixed in sponges and batters that rely on its protein for structure.
 $allow([
@@ -1623,7 +1631,8 @@ $allow([
   'mini-melting-moments','merry-muffins','give-and-take-biscuit-bake','crafty-mandarin-pudding',
   'chocolate-biscuits','be-ro-chocolate-chip-cookies','fudge-icing','milk-chocolate-icing',
   'coating-white-sauce','pouring-white-sauce','swiss-shortcakes','rich-jam-cakes',
-], 'plant-milk', ['almond','rice'], 'soya milk');
+], 'plant-milk', ['almond','rice','oat-milk'], 'soya milk');
+$allow(['broccoli-quiche'], 'plant-milk', ['oat-milk','almond','rice'], 'soya milk');
 // Crumb bases and melted fats only. Exclude creamed doughs and multi-use fats.
 $allow(['baklava','new-york-style-crumb-cake','fudge-frosting','double-crust-fudge-bars','lemon-bars'],
   'margarine', ['coconut-oil'], 'margarine');
@@ -1796,7 +1805,7 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-d7f569c54bee376d"></script>
-<script defer src="/sitewide/js/baseline-shared.js?v=sha256-ab3a76d0bcfebb58"></script>
+<script defer src="/sitewide/js/baseline-shared.js?v=sha256-400cb60556a7ba29"></script>
 <?php if ($detail): ?>
 <link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-d1f0203fef830b4a">
 <script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-e5fe428c2d7388c9"></script>
@@ -1958,7 +1967,7 @@ body[data-app="recipe-box"] {
 <div class="variant-switcher" data-recipe-variant-rows="1" role="tablist" aria-label="Recipe variance"><button type="button" class="variant-tab" role="tab" data-variant="original" aria-selected="true" tabindex="0">Original</button><button type="button" class="variant-tab" role="tab" data-variant="gluten-free" aria-selected="false" tabindex="-1">Gluten-free</button></div>
 <?php endif; ?></div>
 <div class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details">
-<p>Standard Variance uses the book’s measures. Conversions are estimates based on 1 cup = 240 ml, 1 tbsp = 15 ml and 1 tsp = 5 ml.</p>
+<p>Standard Variance uses the book’s measures. 1 cup = 240 ml, 1 tbsp = 15 ml and 1 tsp = 5 ml. Where a conversion would require an estimated weight or volume, the recipe keeps its original unit.</p>
 </div>
 <?php foreach ($panels as $panelKey=>$recipe):
   $panelWords = [];
