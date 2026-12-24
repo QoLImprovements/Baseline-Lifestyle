@@ -1,6 +1,7 @@
 <?php
 // Be-Ro Home Recipes. The parent loads this collection after checking access.
 $records += [
+  'lemon-essence' => ['lemon-essence', 'Lemon essence', 'Flavouring', 'Adds lemon flavour to brandy snaps.', 'A concentrated flavouring that varies in strength by brand.', 'Adds aroma without the acidity of juice.', 'Add a few drops to the mixture.', 'Check the label for strength and storage instructions.'],
   'angelica-and-crystallised-flowers' => ['angelica-and-crystallised-flowers', 'Angelica and crystallised flowers', 'Baking ingredient', 'Use edible cake decorations on freshly iced fancies.', 'The texture affects the finished bake.', 'Use edible cake decorations on freshly iced fancies.', 'Used in Fancies.', 'Keep dry ingredients sealed and follow the pack for fresh products.'],
   'baking-margarine' => ['baking-margarine', 'Baking margarine', 'Fat', 'Soften for cakes and keep cold for pastry.', 'Fat shortens dough and traps air when creamed.', 'Soften for cakes and keep cold for pastry.', 'Used in Plain Scones, Brandy Snaps, Chocolate Biscuits.', 'Check the label for storage and suitability for baking.'],
   'brandy' => ['brandy', 'Brandy', 'Flavouring', 'Measure separately before adding off the heat.', 'Use a small amount to add aroma.', 'Measure separately before adding off the heat.', 'Used in Brandy Snaps, French Apple Flan.', 'Seal after use and follow pack instructions.'],
@@ -101,7 +102,7 @@ $beRoRecipes = [
       'For Apple Fritters' => [
         ['apples', 1, 0, '', '', 0, 'cooking apples'],
         ['fritter-batter', 2, 0, '', '', 0, 'Fritter Batter'],
-        ['oil', 2, 0, '', '', 0, 'oil or fat for frying'],
+        ['oil', 2, 0, '', '', 0, 'rapeseed oil or fat for frying'],
         ['caster-sugar', 3, 0, '', '', 0, 'caster sugar'],
       ],
     ],
@@ -163,7 +164,7 @@ $beRoRecipes = [
         ['sultanas', 2, 225, 'g', '', 225, 'sultanas'],
         ['raisins', 2, 225, 'g', '', 225, 'raisins'],
         ['cherries', 2, 100, 'g', '', 100, 'halved glacé cherries'],
-        ['peel', 2, 100, 'g', '', 100, 'cut mixed peel'],
+        ['peel', 2, 100, 'g', '', 100, 'chopped candied mixed peel'],
       ],
     ],
     'steps' => [
@@ -201,7 +202,7 @@ $beRoRecipes = [
         ['self-raising', 2, 50, 'g', '', 50, 'self-raising flour'],
         ['ground-ginger', 2, 0.5, 'tsp', '', 0.5, 'ground ginger'],
         ['brandy', 2, 1, 'tsp', '', 1, 'brandy or rum'],
-        ['extract', 2, 0, '', '', 0, 'few drops of lemon essence'],
+        ['lemon-essence', 2, 0, '', '', 0, 'few drops of lemon essence'],
         ['cream', 4, 0, '', '', 0, 'whipped cream'],
       ],
     ],
@@ -367,7 +368,7 @@ $beRoRecipes = [
       'For Chocolate Biscuits' => [
         ['self-raising', 1, 225, 'g', '', 225, 'self-raising flour'],
         ['caster-sugar', 1, 100, 'g', '', 100, 'caster sugar'],
-        ['cocoa', 1, 3, 'tbsp', '', 3, 'sifted cocoa powder'],
+        ['cocoa', 1, 3, 'tbsp', '', 3, 'sifted unsweetened cocoa powder'],
         ['baking-margarine', 1, 100, 'g', '', 100, 'margarine'],
         ['dairy-milk', 2, 5, 'tbsp', '', 5, 'milk'],
         ['vanilla-essence', 2, 0, '', '', 0, 'few drops of vanilla essence'],
@@ -405,15 +406,15 @@ $beRoRecipes = [
       'For Chocolate Chip Cookies' => [
         ['baking-margarine', 1, 100, 'g', '', 100, 'margarine'],
         ['brown', 1, 75, 'g', '', 75, 'soft light brown sugar'],
-        ['golden-syrup', 2, 2, 'tbsp', '', 2, 'syrup'],
+        ['golden-syrup', 2, 2, 'tbsp', '', 2, 'golden syrup'],
         ['self-raising', 2, 175, 'g', '', 175, 'self-raising flour'],
-        ['chocolate', 2, 100, 'g', '', 100, 'chocolate chips'],
+        ['chips', 2, 100, 'g', '', 100, 'chocolate chips'],
         ['dairy-milk', 2, 2, 'tbsp', '', 2, 'milk'],
       ],
     ],
     'steps' => [
       ['Cream', 'Soften margarine and beat with sugar until fluffy.'],
-      ['Mix', 'Stir in syrup, flour, chips and milk. Spoon onto greased trays.'],
+      ['Mix', 'Stir in golden syrup, flour, chips and milk. Spoon onto greased trays.'],
       ['Bake', 'Bake at 180°C for 8–10 minutes. Transfer immediately to a cooling rack.'],
     ],
   ],
@@ -585,7 +586,7 @@ $beRoRecipes = [
         ['butter', 1, 50, 'g', '', 50, 'butter or margarine'],
         ['currants', 1, 100, 'g', '', 100, 'currants'],
         ['brown', 1, 25, 'g', '', 25, 'brown sugar'],
-        ['peel', 1, 25, 'g', '', 25, 'mixed peel'],
+        ['peel', 1, 25, 'g', '', 25, 'candied mixed peel'],
         ['flaky-pastry', 2, 225, 'g', '', 225, 'Flaky Pastry'],
         ['dairy-milk', 3, 0, '', '', 0, 'milk to glaze'],
         ['caster-sugar', 3, 0, '', '', 0, 'caster sugar'],
@@ -697,7 +698,7 @@ $beRoRecipes = [
         ['powder', 1, 2, 'tsp', '', 2, 'baking powder'],
         ['salt', 1, 0, '', '', 0, 'pinch of salt'],
         ['water', 2, 150, 'ml', '', 150, 'water'],
-        ['oil', 2, 1, 'tbsp', '', 1, 'oil'],
+        ['oil', 2, 1, 'tbsp', '', 1, 'rapeseed oil'],
       ],
     ],
     'steps' => [
@@ -794,7 +795,7 @@ $beRoRecipes = [
         ['shortcrust-pastry', 1, 100, 'g', '', 100, 'Shortcrust Pastry'],
         ['egg', 2, 2, 'count', '', 2, 'separated medium eggs'],
         ['caster-sugar', 2, 225, 'g', '', 225, 'caster sugar'],
-        ['lemon', 2, 1, 'count', '', 1, 'lemon (juice and grated zest)'],
+        ['lemon', 2, 1, 'count', '', 1, 'lemon (grated zest and juice)'],
         ['water', 2, 150, 'ml', '', 150, 'boiling water'],
         ['cornflour', 2, 25, 'g', '', 25, 'cornflour'],
       ],
@@ -902,7 +903,7 @@ $beRoRecipes = [
         ['self-raising', 1, 200, 'g', '', 200, 'self-raising flour'],
         ['caster-sugar', 1, 225, 'g', '', 225, 'caster sugar'],
         ['salt', 1, 0.5, 'tsp', '', 0.5, 'salt'],
-        ['cocoa', 1, 25, 'g', '', 25, 'sifted cocoa powder'],
+        ['cocoa', 1, 25, 'g', '', 25, 'sifted unsweetened cocoa powder'],
         ['baking-margarine', 1, 100, 'g', '', 100, 'margarine'],
         ['egg', 2, 2, 'count', '', 2, 'medium eggs'],
         ['evaporated-milk', 2, 5, 'tbsp', '', 5, 'evaporated milk'],
@@ -1030,7 +1031,7 @@ $beRoRecipes = [
     'groups' => [
       'For Pancakes' => [
         ['pouring-batter', 1, 1, 'count', '', 1, 'Pouring Batter (batch)'],
-        ['oil', 1, 0, '', '', 0, 'oil for frying'],
+        ['oil', 1, 0, '', '', 0, 'rapeseed oil for frying'],
         ['sugar', 2, 0, '', '', 0, 'sugar'],
         ['golden-syrup', 2, 0, '', '', 0, 'syrup or citrus juice'],
       ],
@@ -1292,7 +1293,7 @@ $beRoRecipes = [
     'groups' => [
       'For Savoury Pancakes' => [
         ['pouring-batter', 1, 1, 'count', '', 1, 'Pouring Batter (batch)'],
-        ['oil', 1, 0, '', '', 0, 'oil for frying'],
+        ['oil', 1, 0, '', '', 0, 'rapeseed oil for frying'],
         ['cheese', 2, 0, '', '', 0, 'cooked chicken or ham or fish or cheese'],
         ['coating-white-sauce', 2, 0, '', '', 0, 'Coating White Sauce'],
       ],
@@ -1370,7 +1371,7 @@ $beRoRecipes = [
         ['raisins', 2, 50, 'g', '', 50, 'raisins'],
         ['sultanas', 2, 100, 'g', '', 100, 'sultanas'],
         ['cherries', 2, 25, 'g', '', 25, 'quartered glacé cherries'],
-        ['peel', 2, 100, 'g', '', 100, 'chopped mixed peel'],
+        ['peel', 2, 100, 'g', '', 100, 'chopped candied mixed peel'],
         ['rich-almond-paste', 3, 450, 'g', '', 450, 'Rich Almond Paste'],
         ['jam', 4, 0, '', '', 0, 'apricot jam'],
         ['egg', 4, 0, '', '', 0, 'beaten egg to glaze'],
@@ -1378,7 +1379,7 @@ $beRoRecipes = [
     ],
     'steps' => [
       ['Cream', 'Grease and line a 20.5 cm round tin. Cream fat and sugar. Beat in each egg with a little flour.'],
-      ['Mix', 'Stir in salt and spice. Add milk and syrup with a little more flour. Fold in remaining flour and fruit.'],
+      ['Mix', 'Stir in salt and spice. Add milk and golden syrup with a little more flour. Fold in remaining flour and fruit.'],
       ['Layer', 'Spread half the mixture in tin. Roll half the Rich Almond Paste into a disc to fit, lay on top and cover with remaining batter. Bake at 180°C for 1 hour then at 140°C for 2½ hours.'],
       ['Decorate', 'Cool. Divide remaining paste equally between a disc and eleven balls. Stick disc on with jam. Glaze with egg, arrange balls around edge and glaze again. Brown under a hot grill.'],
     ],

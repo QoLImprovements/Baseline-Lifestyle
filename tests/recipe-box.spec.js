@@ -46,6 +46,12 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     const recordPages = new Map();
     const records = [...render(library,300).matchAll(/<h3><a href="([^"]+)">([^<]+)<\/a><\/h3>/g)];
     expect(records).toHaveLength(177);
+    expect(new Set(records.map(([, ,name])=>name.toLowerCase())).size).toBe(records.length);
+    expect(render(library+'/wholemeal',300)).toContain('<h1>Wholemeal flour</h1>');
+    expect(render(home+'/healthy-apricot-slices',300)).toContain(library+'/wholemeal-flour"');
+    expect(render(home+'/mini-melting-moments',300)).toContain(library+'/desiccated-coconut"');
+    expect(render(home+'/brandy-snaps',300)).toContain(library+'/lemon-essence"');
+    expect(render(home+'/raspberry-butterflies',300)).toContain(library+'/vanilla-essence"');
     const catalogue=render(home,300);
     const links=[...catalogue.matchAll(/class="recipe-open" href="([^"]+)">([^<]+)</g)];
     expect(links).toHaveLength(146);
@@ -168,8 +174,26 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await page.route('**'+route, request => request.fulfill({contentType:'text/html', body}));
     }
     await page.setViewportSize({width:320,height:720});
-    await page.goto(home+'/new-york-style-crumb-cake');
     const cycle = key => page.locator('li[data-ingredient="'+key+'"]:visible .ingredient-cycle');
+    await page.goto(home+'/agave-sweetened-chocolate-cake');
+    await cycle('agave').click();
+    await expect(page.locator('.recipe-method-steps')).toContainText('maple syrup');
+    await cycle('maple').click();
+    for(const width of [320,360,412]){
+      await page.setViewportSize({width,height:760});
+      for(const id of ['milk','almond','rice']){
+        const milk = page.locator('li[data-ingredient="'+id+'"]');
+        const link = milk.locator('.ing-link');
+        await expect(link).toHaveCSS('font-weight','400');
+        const name = await link.boundingBox();
+        const info = await milk.locator('.milk-info').boundingBox();
+        expect(Math.abs(name.y-info.y)).toBeLessThan(12);
+        await cycle(id).click();
+      }
+      expect(await page.locator('.recipe-ingredient-name a').evaluateAll(links=>links.every(a=>getComputedStyle(a).fontWeight==='400'))).toBe(true);
+    }
+    await page.setViewportSize({width:320,height:720});
+    await page.goto(home+'/new-york-style-crumb-cake');
     await cycle('vinegar').click();
     await expect(page.locator('[data-cycle-word="vinegar"]')).toHaveText('lemon juice');
     await expect(page.locator('li[data-ingredient="juice"] .ing-link')).toHaveAttribute('href',library+'/lemon-juice');
@@ -474,7 +498,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await expect(instruction).toHaveText('Cookie Icing');
       await page.locator('[data-recipe-subtab="show-all"]').click();
       for (const link of [ingredient, instruction, page.locator('[data-recipe-view-group="guidance"] a[href="'+icingPath+'"]')]) {
-        await expect(link).toHaveCSS('font-weight','700');
+        await expect(link).toHaveCSS('font-weight',link === ingredient ? '400' : '700');
         await expect(link).toHaveCSS('text-decoration-line','underline');
         await expect(link).toHaveAccessibleName('Cookie Icing (Recipe)');
       }
