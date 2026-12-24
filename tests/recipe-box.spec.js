@@ -192,8 +192,21 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     }
     await expect(quiche.locator('li[data-ingredient="milk"] .amt')).toHaveText('¼ cup');
     await units.selectOption('weight', {force:true});
-    await expect(quiche.locator('li[data-ingredient="milk"] .amt')).toHaveText('60 ml');
+    await expect(quiche.locator('li[data-ingredient="milk"] .amt')).toHaveText('60 g');
     await expect(quiche.locator('li[data-ingredient="tofu"] .amt')).toHaveText('250 g');
+    await expect(quiche.locator('li[data-ingredient="onion"] .amt')).toHaveText('110 g');
+    await units.selectOption('volume', {force:true});
+    await expect(quiche.locator('li[data-ingredient="cornflour"] .amt')).toHaveText('37.5 ml');
+    await page.locator('.scale-toggle').click();
+    await page.locator('select.scale-ingredient-select').selectOption({label:'cornflour'}, {force:true});
+    await page.locator('select.scale-unit-select').selectOption('tbsp', {force:true});
+    await page.locator('input.scale-amount-input').fill('5');
+    await page.locator('.scale-apply').click();
+    await expect(quiche.locator('li[data-ingredient="cornflour"] .amt')).toHaveText('75 ml');
+    await units.selectOption('weight', {force:true});
+    await expect(quiche.locator('li[data-ingredient="cornflour"] .amt')).toHaveText('40 g');
+    await cycle('milk').click();
+    await expect(quiche.locator('li[data-ingredient="oat-milk"] .amt')).toHaveText('120 g');
     await page.goto(home+'/agave-sweetened-chocolate-cake');
     await cycle('agave').click();
     await expect(page.locator('.recipe-method-steps')).toContainText('maple syrup');
@@ -466,9 +479,8 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       const measurement = page.locator('select.measure-select');
       await measurement.selectOption('weight', {force:true});
       await batch.press('Enter');
-      // A flour cup's weight varies with packing. Keep the scaled source quantity.
-      await expect(flour).toHaveText('2½ cups');
-      await expect(flourTag).toContainText('2½ cups');
+      await expect(flour).toHaveText('300 g');
+      await expect(flourTag).toContainText('300 g');
       await measurement.selectOption('volume', {force:true});
       await batch.press('Enter');
       await expect(flour).toHaveText('600 ml');

@@ -1,0 +1,59 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const read = path => fs.readFileSync(path, 'utf8');
+const reference = read('sitewide/js/baseline-ingredient-profiles.js');
+const shared = read('sitewide/js/baseline-shared.js');
+const sources = fs.readdirSync('systems/baseline-recipe-box').filter(name=>name.endsWith('.php'))
+  .map(name=>read('systems/baseline-recipe-box/'+name));
+const cupboard = sources.join('\n');
+
+for(const [app, section] of [['food','baseline-food-approach'],['skin','baseline-natural-skincare'],['recipe-box','baseline-recipe-box']]){
+  const context = { window:{}, document:{body:{dataset:{app}},getElementById:()=>null} };
+  vm.runInNewContext(reference, context);
+  const profiles = context.window.BASELINE_INGREDIENT_PROFILES[app];
+  const measures = context.window.BASELINE_MEASURE_CONSTANTS;
+  const engine = shared.slice(shared.indexOf('const FRACTIONS = {'), shared.indexOf('function parseLeadingAmountFromText'));
+  vm.runInNewContext(engine, Object.assign(context,{MEAS:measures, PROFILES:profiles}));
+  const {toGrams,toMl,computeDisplay} = context;
+
+  test(section+' covers the ingredient library, recipe choices and piece weights',()=>{
+    const ids = new Set();
+    if(app === 'recipe-box'){
+      for(const src of sources){
+        const records = src.split(/\$records \+?= \[/)[1]?.split('\n];')[0] || '';
+        for(const [,id] of records.matchAll(/^\s*'[^']+' => \[\s*'([^']+)',/gm)) ids.add(id);
+      }
+      for(const [,id,unit] of cupboard.matchAll(/\['([\w-]+)',\s*\d+,\s*[\d.]+,\s*'(\w+)'/g)){
+        ids.add(id);
+        assert.ok(toGrams(1,unit,profiles[id])>0 && toMl(1,unit,profiles[id])>0,id+' '+unit);
+      }
+    }else{
+      const html=read('systems/'+section+'/'+section+'.html');
+      for(const [,id] of html.matchAll(/(?:id|data-ingredient)="(ing-[\w-]+)"/g)) ids.add(id);
+    }
+    assert.ok(ids.size>0);
+    for(const id of ids) assert.ok(profiles[id]?.g_per_ml>0,app+' '+id);
+  });
+
+  test(section+' uses the same ratios in both directions and every mode',()=>{
+    const cup = app==='recipe-box' ? 240 : 250;
+    assert.equal(measures.ml_per_cup,cup);
+    for(const [id,p] of Object.entries(profiles)){
+      for(const [unit,ml] of [['cup',cup],['tbsp',15],['tsp',5],['ml',1],['l',1000],['drop',p.ml_per_drop],...(p.g_per_unit ? [['count',p.ml_per_unit]] : [])]){
+        const g=toGrams(1,unit,p);
+        assert.ok(Math.abs(toMl(g,'g',p)-ml)<1e-8,id+' '+unit);
+        assert.ok(Math.abs(toGrams(ml,'ml',p)-g)<1e-8,id+' '+unit);
+      }
+      for(const multiplier of [0.25,1,2.5]){
+        const run=(unit,mode,n)=>computeDisplay({unit,min:n,max:n},{mode,multiplier,profile:p,ingredientId:id}).text;
+        assert.match(run('cup','weight',1),/ g$/,id);
+        assert.equal(run('g','volume',p.g_per_cup),multiplier*cup+' ml',id);
+        assert.equal(run('g','cups',p.g_per_cup),multiplier===0.25?'¼ cup':multiplier===1?'1 cup':'2½ cups',id);
+        assert.equal(run('g','standard',20),multiplier*20+' g',id);
+      }
+    }
+  });
+}
