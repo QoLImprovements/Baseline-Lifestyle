@@ -64,3 +64,17 @@ test('Personal Care cycles only the authored fragrance variants in both directio
   await button.click();
   await expect(card.locator('a[data-ingredient="ing-lavender"]')).toBeVisible();
 });
+
+test('Blended sauces retain the weighed dry cashew amount and switch preparation',async({page})=>{
+  for (const slug of ['aubergine-and-carrot-sauce','sweet-potato-and-bell-pepper-sauce','tomato-and-red-pepper-sauce']) {
+    await page.goto(food+slug);
+    const card=page.locator('[data-recipe-slug="'+slug+'"]');
+    const row=card.locator('li:has(.amt[data-ingredient^="ing-cashew"])').first();
+    const amount=await row.locator('.amt').innerText();
+    await row.locator('.ingredient-cycle').click();
+    await expect(row.locator('.amt')).toHaveText(amount);
+    await expect(card.locator('[data-cashew-step]').first()).toContainText('100% cashew butter');
+    await row.locator('.ingredient-cycle').click();
+    await expect(row.locator('a.ing-link')).toHaveText('Cashews');
+  }
+});
