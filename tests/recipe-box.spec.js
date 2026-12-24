@@ -75,7 +75,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     expect(catalogue).toContain('Chloe Coscarelli');
     const gf = home+'/gluten-free-piecrust';
     expect(links.some(([,url])=>url===gf)).toBe(false);
-    expect(render(home+'/single-piecrust',300)).toContain('Gluten-free option');
+    expect(render(home+'/single-piecrust',300)).toContain('>Gluten-free</button>');
     expect(render(gf,300)).toContain('href="'+home+'/single-piecrust"');
     const detailLinks = [...links,[null,gf,'Gluten-Free Piecrust']];
     expect(catalogue).toContain('href="'+home+'/a-different-grumble">A Different Grumble</a>');
@@ -251,10 +251,10 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await page.locator('.recipe-control-row--batch input').fill('2');
     await page.locator('button.batch-apply').click();
     await cycle('margarine').click();
-    await expect(page.locator('li[data-ingredient="coconut-oil"] .amt')).toHaveText('180 g');
+    await expect(page.locator('li[data-ingredient="coconut-oil"] .amt')).toHaveText('180.8 g');
     await expect(page.locator('[data-cycle-word="margarine"]')).toHaveText('refined coconut oil');
     await page.locator('button.reset').click();
-    await expect(page.locator('li[data-ingredient="coconut-oil"] .amt')).toHaveText('90 g');
+    await expect(page.locator('li[data-ingredient="coconut-oil"] .amt')).toHaveText('90.4 g');
     await cycle('coconut-oil').click();
     await expect(page.locator('li[data-ingredient="margarine"] .amt')).toHaveText(/½ cups?/);
     await cycle('milk').click();
@@ -328,7 +328,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await expect(page.locator('.recipe-method-steps:visible')).toContainText('melted vegan butter');
     await page.reload();
     await expect(page.locator('.recipe-method-steps:visible')).toContainText('melted vegan butter');
-    // A recipe without variants must reuse the same static disclosure.
+    // A single-panel recipe reuses the same static disclosure.
     await page.setViewportSize({width:320,height:640});
     await page.goto(home+'/chocolate-peanut-butter-fudge');
     const toggle = page.locator('.recipe-adjustments-toggle');

@@ -156,6 +156,8 @@
       const scope = row.closest('[data-variant-panel]') || card;
       const source = row.dataset.ingredient;
       const phrases = scope.querySelectorAll('[data-cycle-word="' + source + '"]');
+      const method = scope.querySelector('[data-cycle-instruction="'+source+'"]');
+      const originalMethod = method?.textContent;
       const group = groups.get(source) || [];
       groups.set(source, group);
       links.replaceChildren(anchor);
@@ -217,6 +219,7 @@
           baseMin: choice.grams, baseMax: choice.grams, baseUnit: 'g', baseDisplay: choice.grams + ' g'
         } : base);
         if (amount) amount.textContent = amount.dataset.baseDisplay;
+        if(method) method.textContent=choice.instruction || originalMethod;
         prepare(choice);
         for (const phrase of phrases) phrase.textContent = choice.word || choice.label;
         label(choice.label, choices[(index + 1) % choices.length].label);

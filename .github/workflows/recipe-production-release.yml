@@ -1,0 +1,52 @@
+name: Verify public recipe release
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'systems/baseline-recipe-box/**'
+      - 'sitewide/js/baseline-ingredient-*.js'
+      - '.github/workflows/recipe-production-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-recipe-readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check public guest rendering and compare deployed conversion and cycling scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://baselinelifestyle.org
+          page="$RUNNER_TEMP/quiche.html"
+          read_public() {
+            curl --fail --silent --show-error --max-time 15 -H 'Cache-Control: no-cache' --output "$2" "$base/$1"
+          }
+          check_release() {
+            read_public "baseline-recipe-box/recipes/broccoli-quiche?version=vegan&release_check=$GITHUB_SHA-$1" "$page" || return 1
+            for marker in 'id="bl-communal-toggle"' 'data-formulation="suggested"' 'data-variant="gluten-free-vegan"' 'data-save-choices' 'oat-milk'; do
+              grep -Fq "$marker" "$page" || return 1
+            done
+            for asset in baseline-ingredient-profiles baseline-ingredient-cycles; do
+              path="sitewide/js/$asset.js"
+              ref=$(grep -oE "$path[?]v=sha256-[0-9a-f]+" systems/baseline-recipe-box/baseline-recipe-box.php) || return 1
+              grep -Fq "$ref" "$page" || return 1
+              read_public "$ref" "$RUNNER_TEMP/$asset.js" || return 1
+              cmp -s "$path" "$RUNNER_TEMP/$asset.js" || return 1
+            done
+          }
+          for attempt in {1..16}; do
+            if check_release "$attempt"; then
+              echo "Guest quiche and both ingredient scripts match the release."
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::Public recipe or ingredient scripts do not match this release. Check Hostinger deployment."
+          exit 1

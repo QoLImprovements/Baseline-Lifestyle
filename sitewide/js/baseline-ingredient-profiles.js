@@ -576,6 +576,7 @@
     "almond": bookProfile(240),
     "almond-essence": bookProfile(216),
     "almonds": bookProfile(144),
+    "ground-almonds": bookProfile(FOOD["ing-almonds"]),
     "angelica-and-crystallised-flowers": bookProfile(100),
     "apples": bookProfile(FOOD["ing-apple"]),
     "applesauce": bookProfile(255),
