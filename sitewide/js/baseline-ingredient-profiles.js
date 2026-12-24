@@ -307,6 +307,7 @@
     }),
     "ing-banana": withDerived({
       label: "Banana (mashed, peeled)",
+      g_per_unit: 118,
       g_per_cup: 240,
       notes: "King Arthur Baking weight chart: 227 g mashed banana per US cup, approximately 240 g per metric cup. Weigh peeled banana; cup and spoon conversions assume mashed flesh."
     }),
@@ -376,13 +377,11 @@
     "ing-shea": withDerived({
       label: "Shea butter",
       g_per_ml: 0.91,
-      g_per_tbsp: 12,
       notes: "Solid butter; density varies with temperature. Conversions assume melted/level measures for consistent UI output."
     }),
     "ing-shea-butter": withDerived({
       label: "Shea butter",
       g_per_ml: 0.91,
-      g_per_tbsp: 12,
       notes: "Alias profile for the Shea Butter ingredient route."
     }),
     "ing-carnauba": withDerived({
@@ -546,12 +545,214 @@
     "ing-lavender": withDerived({
       label: "Lavender essential oil",
       g_per_drop: 0.04,
-      notes: "Displayed as drops, with approximate weight in brackets. Drop weight also supplies the density anchor used for volume/cup-spoon conversion."
+      notes: "Drop weight also supplies the density anchor used for volume/cup-spoon conversion."
     })
   };
 
-  window.BASELINE_MEASURE_CONSTANTS = MEASURES;
-  window.BASELINE_INGREDIENT_PROFILES = { food: FOOD, skin: SKIN };
+  // The Cupboard's books use a 240 ml cup. Food and Personal Care use 250 ml.
+  // Reuse the density for matching preparations, never the other cup size.
+  const BOOK_MEASURES = { ...MEASURES, ml_per_cup: 240 };
+  function bookProfile(source, unitGrams){
+    const density = typeof source === "number" ? source / BOOK_MEASURES.ml_per_cup : source.g_per_ml;
+    const profile = withDerived({
+      g_per_ml: density,
+      g_per_unit: unitGrams ?? source.g_per_unit
+    });
+    profile.g_per_cup = density * BOOK_MEASURES.ml_per_cup;
+    return profile;
+  }
+
+  // First argument is grams per book cup or the corresponding Food profile.
+  // Optional second argument is grams per item, slice, square or recipe batch.
+  // Reference measures, not product assays. Sources for baking and bulk measures:
+  // https://www.kingarthurbaking.com/learn/ingredient-weight-chart
+  // https://www.fao.org/4/ap815e/ap815e.pdf
+  // Prepared mixtures and variable portions use working kitchen values.
+  const CUPBOARD = {
+    "agave": bookProfile(336),
+    "almond": bookProfile(240),
+    "almond-essence": bookProfile(216),
+    "almonds": bookProfile(144),
+    "angelica-and-crystallised-flowers": bookProfile(100),
+    "apples": bookProfile(FOOD["ing-apple"]),
+    "applesauce": bookProfile(255),
+    "apricots": bookProfile(128),
+    "aquafaba": bookProfile(240),
+    "arrowroot": bookProfile(128),
+    "baking-margarine": bookProfile(226),
+    "bananas": bookProfile(150, 118),
+    "berries": bookProfile(140),
+    "blackberries": bookProfile(144),
+    "blend": bookProfile(120),
+    "bourbon": bookProfile(228),
+    "brandy": bookProfile(228),
+    "bread": bookProfile(45, 40),
+    "breadcrumbs": bookProfile(60),
+    "broccoli": bookProfile(71),
+    "brown": bookProfile(213),
+    "butter": bookProfile(226),
+    "butter-icing": bookProfile(230),
+    "carob": bookProfile(170),
+    "carrotjuice": bookProfile(236),
+    "carrots": bookProfile(110),
+    "cashews": bookProfile(FOOD["ing-cashews"]),
+    "caster-sugar": bookProfile(200),
+    "cheese": bookProfile(113),
+    "cherries": bookProfile(200),
+    "chicken": bookProfile(140),
+    "chickpeas": bookProfile(164),
+    "chips": bookProfile(170),
+    "chocolate": bookProfile(170, 5),
+    "chocolateice": bookProfile(132),
+    "choux-pastry": bookProfile(220),
+    "cider": bookProfile(240),
+    "cinnamon": bookProfile(FOOD["ing-ground-cinnamon"]),
+    "coating-white-sauce": bookProfile(250),
+    "cocoa": bookProfile(84),
+    "coconut": bookProfile(240, 13.5 * 28.349523125),
+    "coconut-oil": bookProfile(220.8),
+    "coconut-whipped-cream": bookProfile(120),
+    "coffee-essence": bookProfile(240),
+    "colour": bookProfile(240),
+    "cookie-icing": bookProfile(288),
+    "cordial": bookProfile(250),
+    "cornflour": bookProfile(FOOD["ing-cornflour"]),
+    "cranberries": bookProfile(114),
+    "cream": bookProfile(238),
+    "creme-anglaise": bookProfile(250),
+    "currants": bookProfile(142),
+    "curry-powder": bookProfile(96),
+    "dairy-ice": bookProfile(132),
+    "dairy-milk": bookProfile(247.2),
+    "dates": bookProfile(149),
+    "demerara-sugar": bookProfile(200),
+    "desiccated-coconut": bookProfile(85),
+    "double-piecrust": bookProfile(260, 660.5),
+    "drinking": bookProfile(120),
+    "egg": bookProfile(243, 50),
+    "evaporated-milk": bookProfile(252),
+    "extract": bookProfile(216),
+    "filo": bookProfile(120),
+    "flaky-pastry": bookProfile(260),
+    "flavouring": bookProfile(216),
+    "flour": bookProfile(120),
+    "fritter-batter": bookProfile(240),
+    "fruit": bookProfile(150),
+    "fruit-jam": bookProfile(320),
+    "fudge": bookProfile(200, 15),
+    "glace-icing": bookProfile(288),
+    "gluten-free-piecrust": bookProfile(260, 317.6),
+    "golden-syrup": bookProfile(343.2),
+    "gram-flour": bookProfile(85),
+    "ground-ginger": bookProfile(86.4),
+    "ground-rice": bookProfile(160),
+    "ice": bookProfile(140),
+    "icing": bookProfile(120),
+    "instant-coffee": bookProfile(86.4),
+    "jam": bookProfile(320),
+    "juice": bookProfile(244.8),
+    "lard": bookProfile(205),
+    "lemon": bookProfile(FOOD["ing-lemon"]),
+    "lemon-essence": bookProfile(216),
+    "linseed": bookProfile(FOOD["ing-flaxseed"]),
+    "made-mustard": bookProfile(240),
+    "mandarins": bookProfile(180),
+    "maple": bookProfile(319.2),
+    "margarine": bookProfile(226),
+    "marmalade": bookProfile(320),
+    "mascarpone": bookProfile(227),
+    "medium-oats": bookProfile(120),
+    "meringue": bookProfile(35, 10),
+    "milk": bookProfile(240),
+    "milk-chocolate-icing": bookProfile(270),
+    "mincemeat": bookProfile(300),
+    "mint": bookProfile(25),
+    "mushrooms": bookProfile(FOOD["ing-mushrooms"]),
+    "mustard-powder": bookProfile(96),
+    "nutmeg": bookProfile(105),
+    "nuts": bookProfile(125),
+    "oat-milk": bookProfile(240),
+    "oatmeal": bookProfile(91.2),
+    "oats": bookProfile(81.6),
+    "oil": bookProfile(220.8),
+    "onion": bookProfile(115, 110),
+    // These recipes use the grated zest or thin peel only.
+    "orange": bookProfile(96, 6),
+    "orangeextract": bookProfile(216),
+    "orangejuice": bookProfile(248),
+    "paprika": bookProfile(110.4),
+    "parsley": bookProfile(60),
+    "peaches": bookProfile(154, 150),
+    "peanut": bookProfile(FOOD["ing-peanut-butter"]),
+    "peanuts": bookProfile(146),
+    "pecans": bookProfile(109),
+    "peel": bookProfile(160),
+    "pepper": bookProfile(110.4),
+    "pistachios": bookProfile(122.4),
+    "plant-milk": bookProfile(240),
+    "poppy": bookProfile(144),
+    "potatoes": bookProfile(FOOD["ing-potato"]),
+    "pouring-batter": bookProfile(240, 459),
+    "pouring-white-sauce": bookProfile(245),
+    "powder": bookProfile(192),
+    "prawns": bookProfile(145),
+    "raisins": bookProfile(149),
+    "raspberries": bookProfile(120),
+    "rice": bookProfile(240),
+    "rich-almond-paste": bookProfile(288),
+    "rum": bookProfile(228),
+    "salt": bookProfile(288),
+    "sauces": bookProfile(285),
+    "sausages": bookProfile(225),
+    "seasoning": bookProfile(240),
+    "self-raising": bookProfile(113),
+    "shortcrust-pastry": bookProfile(260),
+    "shortening": bookProfile(192),
+    "shredded": bookProfile(53),
+    "single-piecrust": bookProfile(260, 330.25),
+    "soda": bookProfile(230.4),
+    "soya-yoghurt": bookProfile(240),
+    "spice": bookProfile(110),
+    "spread": bookProfile(226),
+    "sprinkles": bookProfile(160),
+    "strawberries": bookProfile(152),
+    "suet-pastry": bookProfile(250),
+    "sugar": bookProfile(200),
+    "sultanas": bookProfile(149),
+    "tartar": bookProfile(144),
+    "thyme": bookProfile(38.4),
+    "toasted-coconut": bookProfile(85),
+    "tofu": bookProfile(248),
+    "tomatoes": bookProfile(FOOD["ing-tomatoes"]),
+    "toppings": bookProfile(145),
+    "unsweetened": bookProfile(170),
+    "vanilla": bookProfile(192),
+    "vanilla-essence": bookProfile(216),
+    "vanilla-frosting": bookProfile(230),
+    "vanilla-ice-cream": bookProfile(132),
+    "vegan-butter": bookProfile(226),
+    "vegan-cheddar": bookProfile(113),
+    "vegan-cheese": bookProfile(227),
+    "vegan-chocolate": bookProfile(170, 5),
+    "vegan-cream": bookProfile(238),
+    "vegan-ice": bookProfile(132),
+    "vegan-sausages": bookProfile(225),
+    "vegetable-suet": bookProfile(110),
+    "victoria-sandwich": bookProfile(210, 400),
+    "vinegar": bookProfile(240),
+    "walnuts": bookProfile(117),
+    "water": bookProfile(FOOD["ing-water"]),
+    "white-fish": bookProfile(150),
+    "whole": bookProfile(113),
+    "xanthan": bookProfile(144),
+    "yeast": bookProfile(148.8),
+    "yoghurt": bookProfile(227),
+    "zest": bookProfile(96),
+  };
+
+  const isCupboard = typeof document !== 'undefined' && document.body?.dataset?.app === 'recipe-box';
+  window.BASELINE_MEASURE_CONSTANTS = isCupboard ? BOOK_MEASURES : MEASURES;
+  window.BASELINE_INGREDIENT_PROFILES = { food: FOOD, skin: SKIN, 'recipe-box': CUPBOARD };
 
   /* Keep testing powder ingredients wired into the shared conversion engine.
      These ingredients now use canonical ingredient-library links; the fallback
@@ -589,207 +790,5 @@
     });
   }
 
-  /* Cups/spoons presentation rule:
-     - In Measuring Cups & Spoons mode, a clean kitchen measure is primary.
-     - The original metric amount is retained in brackets.
-     - Awkward kitchen values remain metric-first (the shared engine already does this).
-     This post-render pass intentionally touches only metric-origin .amt elements. */
-  function installCupsFirstPresentation(){
-    if(window.__BASELINE_CUPS_FIRST_PRESENTATION__) return;
-    window.__BASELINE_CUPS_FIRST_PRESENTATION__ = true;
-
-    function appProfiles(){
-      const app = String((document.body && document.body.dataset && document.body.dataset.app) || "").toLowerCase();
-      return app === "food" ? FOOD : SKIN;
-    }
-
-    function stripZeros(value){
-      return String(value).replace(/\.0+$/,"").replace(/(\.\d*?)0+$/,"$1").replace(/\.$/,"");
-    }
-
-    function canonicalUnit(raw){
-      const u = String(raw || "").trim().toLowerCase();
-      if(u === "grams" || u === "gram") return "g";
-      if(u === "millilitres" || u === "milliliters" || u === "millilitre" || u === "milliliter") return "ml";
-      if(u === "litre" || u === "liter" || u === "litres" || u === "liters") return "l";
-      if(u === "kilograms" || u === "kilogram") return "kg";
-      return u;
-    }
-
-    function toMl(value, unit, profile){
-      const u = canonicalUnit(unit);
-      if(!Number.isFinite(value)) return null;
-      if(u === "ml") return value;
-      if(u === "l") return value * 1000;
-      if(u === "tsp") return value * MEASURES.ml_per_tsp;
-      if(u === "tbsp") return value * MEASURES.ml_per_tbsp;
-      if(u === "cup") return value * MEASURES.ml_per_cup;
-      if(u === "g"){
-        if(profile && typeof profile.g_per_ml === "number" && profile.g_per_ml > 0) return value / profile.g_per_ml;
-        return null;
-      }
-      if(u === "kg") return toMl(value * 1000, "g", profile);
-      return null;
-    }
-
-    function isNiceFraction(value){
-      if(!Number.isFinite(value)) return false;
-      const abs = Math.abs(value);
-      if(Math.abs(abs - Math.round(abs)) <= 0.02) return true;
-      const whole = Math.floor(abs + 1e-9);
-      const frac = abs - whole;
-      return [2,3,4,8].some(function(d){
-        return Math.abs(frac - (Math.round(frac * d) / d)) <= 0.02;
-      });
-    }
-
-    function fractionGlyph(n, d){
-      const glyphs = {
-        "1/2":"½", "1/3":"⅓", "2/3":"⅔", "1/4":"¼", "3/4":"¾",
-        "1/8":"⅛", "3/8":"⅜", "5/8":"⅝", "7/8":"⅞"
-      };
-      return glyphs[n + "/" + d] || (n + "/" + d);
-    }
-
-    function formatFraction(value){
-      if(!Number.isFinite(value)) return "";
-      const sign = value < 0 ? "-" : "";
-      const abs = Math.abs(value);
-      const whole = Math.floor(abs + 1e-9);
-      const frac = abs - whole;
-      if(frac <= 0.02) return sign + String(Math.round(abs));
-      let best = { err:Infinity, n:0, d:1 };
-      [2,3,4,8].forEach(function(d){
-        const n = Math.round(frac * d);
-        const err = Math.abs(frac - (n / d));
-        if(err < best.err) best = { err:err, n:n, d:d };
-      });
-      if(best.n === 0) return sign + String(whole);
-      if(best.n === best.d) return sign + String(whole + 1);
-      const part = fractionGlyph(best.n, best.d);
-      return sign + (whole ? String(whole) + part : part);
-    }
-
-    function chooseKitchenUnit(ml){
-      if(!Number.isFinite(ml)) return null;
-      if(ml >= MEASURES.ml_per_cup / 4) return { unit:"cup", ml:MEASURES.ml_per_cup };
-      if(ml >= MEASURES.ml_per_tbsp / 2) return { unit:"tbsp", ml:MEASURES.ml_per_tbsp };
-      return { unit:"tsp", ml:MEASURES.ml_per_tsp };
-    }
-
-    function kitchenLabel(unit, value){
-      if(unit === "cup") return Math.abs(value - 1) < 1e-6 ? "cup" : "cups";
-      return unit;
-    }
-
-    function formatMetricRange(min, max, unit){
-      const u = canonicalUnit(unit);
-      function one(v){
-        if(u === "g"){
-          const rounded = Math.abs(v) >= 1 ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100;
-          return stripZeros(rounded.toFixed(Math.abs(v) >= 1 ? 1 : 2));
-        }
-        if(u === "ml") return stripZeros((Math.round(v * 10) / 10).toFixed(1));
-        if(u === "kg" || u === "l"){
-          if(Math.abs(v) >= 10) return String(Math.round(v));
-          return stripZeros((Math.round(v * 100) / 100).toFixed(2));
-        }
-        return stripZeros((Math.round(v * 100) / 100).toFixed(2));
-      }
-      const same = !Number.isFinite(max) || Math.abs(min - max) < 1e-6;
-      const text = same ? one(min) : one(min) + "–" + one(max);
-      return text + " " + u;
-    }
-
-    function ingredientIdFor(span){
-      if(span.dataset && span.dataset.ingredient) return span.dataset.ingredient;
-      const li = span.closest("li");
-      if(li && li.dataset && li.dataset.ingredient) return li.dataset.ingredient;
-      const link = li && li.querySelector('a.ing-link[data-ingredient]');
-      return link && link.dataset ? link.dataset.ingredient : "";
-    }
-
-    function rewriteRecipe(recipe){
-      if(!recipe) return;
-      const select = recipe.querySelector(".measure-select");
-      if(!select || select.value !== "cups"){
-        if(typeof recipe.__baselineRefreshShaveSliderSummary === "function") recipe.__baselineRefreshShaveSliderSummary();
-        return;
-      }
-      const multiplierInput = recipe.querySelector(".batch-input");
-      const multiplierRaw = multiplierInput ? parseFloat(multiplierInput.value) : 1;
-      const multiplier = Number.isFinite(multiplierRaw) && multiplierRaw > 0 ? multiplierRaw : 1;
-      const profiles = appProfiles();
-
-      recipe.querySelectorAll(".amt").forEach(function(span){
-        const unit = canonicalUnit(span.dataset.baseUnit);
-        if(unit !== "g" && unit !== "kg" && unit !== "ml" && unit !== "l") return;
-        const baseMin = parseFloat(span.dataset.baseMin);
-        const baseMaxRaw = parseFloat(span.dataset.baseMax);
-        if(!Number.isFinite(baseMin)) return;
-        const baseMax = Number.isFinite(baseMaxRaw) ? baseMaxRaw : baseMin;
-        const ingredientId = ingredientIdFor(span);
-        const profile = profiles[ingredientId];
-        if(!profile) return;
-
-        const scaledMin = baseMin * multiplier;
-        const scaledMax = baseMax * multiplier;
-        const mlMin = toMl(scaledMin, unit, profile);
-        const mlMax = toMl(scaledMax, unit, profile);
-        if(mlMin === null || mlMax === null || Math.max(mlMin, mlMax) < 1) return;
-
-        const pick = chooseKitchenUnit(Math.max(mlMin, mlMax));
-        if(!pick) return;
-        const kMin = mlMin / pick.ml;
-        const kMax = mlMax / pick.ml;
-        if(!isNiceFraction(kMin) || !isNiceFraction(kMax)) return;
-
-        const same = Math.abs(kMin - kMax) < 1e-6;
-        const kitchenQty = same ? formatFraction(kMin) : formatFraction(kMin) + "–" + formatFraction(kMax);
-        const kitchenText = kitchenQty + " " + kitchenLabel(pick.unit, same ? kMin : kMax);
-        const metricText = formatMetricRange(scaledMin, scaledMax, unit);
-        const desired = kitchenText + " (" + metricText + ")";
-        if(span.textContent !== desired) span.textContent = desired;
-      });
-
-      if(typeof recipe.__baselineRefreshShaveSliderSummary === "function") recipe.__baselineRefreshShaveSliderSummary();
-    }
-
-    const pending = new WeakSet();
-    function schedule(recipe, delay){
-      if(!recipe || pending.has(recipe)) return;
-      pending.add(recipe);
-      setTimeout(function(){
-        pending.delete(recipe);
-        rewriteRecipe(recipe);
-      }, typeof delay === "number" ? delay : 0);
-    }
-
-    document.querySelectorAll(".recipe-page").forEach(function(recipe){
-      schedule(recipe, 0);
-      const ingredientsLists = Array.from(recipe.querySelectorAll("h4")).filter(function(h){
-        return String(h.textContent || "").trim().toLowerCase() === "ingredients";
-      }).map(function(h){ return h.nextElementSibling; }).filter(function(el){ return el && el.tagName === "UL"; });
-      ingredientsLists.forEach(function(list){
-        const observer = new MutationObserver(function(){ schedule(recipe, 0); });
-        observer.observe(list, { childList:true, subtree:true, characterData:true });
-      });
-    });
-
-    document.addEventListener("change", function(event){
-      const recipe = event.target && event.target.closest ? event.target.closest(".recipe-page") : null;
-      if(recipe) schedule(recipe, 150);
-    });
-    document.addEventListener("input", function(event){
-      const recipe = event.target && event.target.closest ? event.target.closest(".recipe-page") : null;
-      if(recipe && (event.target.matches(".batch-input") || event.target.matches(".glide-slider"))) schedule(recipe, 150);
-    });
-  }
-
-  wireTestingPowderIngredients();
-
-  // baseline-shared.js is loaded immediately after this file. A zero-delay task
-  // therefore installs the presentation pass after shared recipe tools are ready.
-  if(document.body) setTimeout(installCupsFirstPresentation, 0);
-  else document.addEventListener("DOMContentLoaded", function(){ setTimeout(installCupsFirstPresentation, 0); }, { once:true });
+  if(!isCupboard && typeof document !== 'undefined') wireTestingPowderIngredients();
 })();

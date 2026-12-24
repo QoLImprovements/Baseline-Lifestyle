@@ -2692,125 +2692,21 @@ function parseViewStateHash(hash){
       return { min: v, max: v };
     }
 
-    function formatFraction(value, denoms){
-          const sign = value < 0 ? '-' : '';
-          const v = Math.abs(value);
-
-          const whole = Math.floor(v + 1e-9);
-          const frac = v - whole;
-
-          // Near integer
-          if(frac < 0.02){
-            return sign + String(whole);
-          }
-          if(1 - frac < 0.02){
-            return sign + String(whole + 1);
-          }
-
-          let best = null;
-
-          for(const d of denoms){
-            const n = Math.round(frac * d);
-
-            if(n === 0) continue;
-
-            // Avoid premature “carry” when a coarse denominator rounds up (e.g., 0.75 with denom 2).
-            // Track carry as a candidate and let finer denominators win when they fit better.
-            if(n === d){
-              const err = Math.abs(frac - 1);
-              if(!best || err < best.err){
-                best = { kind: 'carry', err };
-              }
-              continue;
-            }
-
-            const approx = n / d;
-            const err = Math.abs(frac - approx);
-
-            if(!best || err < best.err){
-              best = { kind: 'frac', n, d, err };
-            }
-          }
-
-          if(!best){
-            // fallback
-            return sign + v.toFixed(2).replace(/\.00$/,'');
-          }
-
-          if(best.kind === 'carry'){
-            return sign + String(whole + 1);
-          }
-
-          // Try unicode for common fractions
-          const fracKey = `${best.n}/${best.d}`;
-          const unicode = {
-            "1/2":"½","1/4":"¼","3/4":"¾",
-            "1/3":"⅓","2/3":"⅔",
-            "1/5":"⅕","2/5":"⅖","3/5":"⅗","4/5":"⅘",
-            "1/6":"⅙","5/6":"⅚",
-            "1/8":"⅛","3/8":"⅜","5/8":"⅝","7/8":"⅞"
-          }[fracKey];
-
-          const fracStr = unicode || `${best.n}/${best.d}`;
-          if(whole === 0){
-            return sign + fracStr;
-          }
-          return sign + `${whole}${fracStr}`;
+    // Round only the displayed result. Scale controls always use source values.
+    function formatNumber(value, unit){
+      if(['cup','tbsp','tsp','count','batch','can'].includes(unit)){
+        const whole = Math.floor(value);
+        const fraction = value - whole;
+        for(const [symbol, amount] of Object.entries(FRACTIONS)){
+          if(Math.abs(fraction - amount) < 1e-10) return (whole || '') + symbol;
         }
-
-
-    function formatNumber(value, style){
-      if(!Number.isFinite(value)) return '';
-      const v = value;
-      const abs = Math.abs(v);
-
-      function stripZeros(s){
-        return String(s)
-          .replace(/\.0+$/,'')
-          .replace(/(\.\d*?)0+$/,'$1')
-          .replace(/\.$/,'');
+        for(let d = 2; d <= 64; d++){
+          const n = Math.round(fraction * d);
+          if(n && n < d && Math.abs(fraction - n / d) < 1e-10)
+            return (whole ? whole + ' ' : '') + n + '/' + d;
+        }
       }
-
-      function smallDecimal(val){
-        const a = Math.abs(val);
-        if(a === 0) return '0';
-        if(a < 0.01) return stripZeros((Math.round(val * 1000) / 1000).toFixed(3));
-        if(a < 0.1) return stripZeros((Math.round(val * 100) / 100).toFixed(2));
-        if(a < 1)   return stripZeros((Math.round(val * 10) / 10).toFixed(1));
-        return stripZeros((Math.round(val * 100) / 100).toFixed(2));
-      }
-
-      if(style === 'g'){
-        // For grams, do not round away meaningful decimals.
-        // (e.g., 38.5 g must remain 38.5 g so multipliers stay transparent.)
-        const rounded = Math.round(v * 100) / 100;
-        return stripZeros(rounded.toFixed(2));
-      }
-
-      if(style === 'ml'){
-        // For ml: keep practical kitchen precision.
-        // Preserve hundredths needed by small, measured formulations.
-        const rounded = Math.round(v * 100) / 100;
-        return stripZeros(rounded.toFixed(2));
-      }
-
-      if(style === 'drop'){
-        return String(Math.round(v));
-      }
-
-      if(style === 'l' || style === 'kg'){
-        if(abs >= 10) return String(Math.round(v));
-        return stripZeros((Math.round(v * 100) / 100).toFixed(2));
-      }
-
-      // cups/spoons/count
-      if(style === 'tsp' || style === 'tbsp' || style === 'cup' || style === 'count'){
-        // Avoid displaying 0 for very small-but-nonzero amounts.
-        if(abs > 0 && abs < 0.125) return smallDecimal(v);
-        return formatFraction(v, [2,3,4,8]);
-      }
-
-      return formatFraction(v, [2,3,4,8]);
+      return String(Number(value.toPrecision(7)));
     }
 
     function unitLabel(unit, value){
@@ -2818,7 +2714,9 @@ function parseViewStateHash(hash){
       const abs = Math.abs(value);
       const plural = abs !== 1;
 
-      if(u === 'cup') return plural ? 'cups' : 'cup';
+      if(u === 'cup') return abs > 1 + 1e-10 ? 'cups' : 'cup';
+      if(u === 'batch') return abs > 1 ? 'batches' : 'batch';
+      if(u === 'can') return abs > 1 ? 'cans' : 'can';
       if(u === 'tbsp') return 'tbsp';
       if(u === 'tsp') return 'tsp';
       if(u === 'g') return 'g';
@@ -2838,6 +2736,8 @@ function parseViewStateHash(hash){
       const u = canonicalUnit(unit);
       if(!Number.isFinite(value)) return null;
 
+      if(u === 'oz') return value * 28.349523125;
+      if(u === 'can' || u === 'batch') return profile?.g_per_unit ? value * profile.g_per_unit : null;
       if(u === 'g') return value;
       if(u === 'kg') return value * 1000;
 
@@ -2907,7 +2807,10 @@ function parseViewStateHash(hash){
       if(u === 'cup') return value * MEAS.ml_per_cup;
       if(u === 'tbsp') return value * MEAS.ml_per_tbsp;
       if(u === 'tsp') return value * MEAS.ml_per_tsp;
-      if(u === 'pinch') return value * (MEAS.ml_per_tsp / 16);
+      if(['oz','can','batch','pinch'].includes(u)){
+        const grams = toGrams(value, u, profile);
+        return grams !== null && profile?.g_per_ml ? grams / profile.g_per_ml : null;
+      }
       
 
       if(u === 'g'){
@@ -2945,68 +2848,9 @@ function parseViewStateHash(hash){
     function chooseCupSpoonUnit(ml){
       if(ml === null || !Number.isFinite(ml)) return null;
       // Prefer cups for bigger volumes, tbsp for mid, tsp for small.
-      if(ml >= MEAS.ml_per_cup / 4) return { unit: 'cup', unitMl: MEAS.ml_per_cup, style: 'cup' };
-      if(ml >= MEAS.ml_per_tbsp / 2) return { unit: 'tbsp', unitMl: MEAS.ml_per_tbsp, style: 'tbsp' };
+      if(ml + 1e-10 >= MEAS.ml_per_cup / 4) return { unit: 'cup', unitMl: MEAS.ml_per_cup, style: 'cup' };
+      if(ml + 1e-10 >= MEAS.ml_per_tbsp / 2) return { unit: 'tbsp', unitMl: MEAS.ml_per_tbsp, style: 'tbsp' };
       return { unit: 'tsp', unitMl: MEAS.ml_per_tsp, style: 'tsp' };
-    }
-
-    function stripZeros(s){
-      return String(s)
-        .replace(/\.0+$/,'')
-        .replace(/(\.\d*?)0+$/,'$1')
-        .replace(/\.$/,'');
-    }
-
-    function isNiceFraction(v, denoms, tol){
-      if(!Number.isFinite(v)) return false;
-      denoms = denoms || [2,3,4,8];
-      tol = (typeof tol === 'number') ? tol : 0.02;
-
-      const abs = Math.abs(v);
-      // Near integer
-      if(Math.abs(abs - Math.round(abs)) <= tol) return true;
-
-      const whole = Math.floor(abs + 1e-9);
-      const frac = abs - whole;
-
-      let bestErr = Infinity;
-      for(const d of denoms){
-        const n = Math.round(frac * d);
-        const approx = n / d;
-        const err = Math.abs(frac - approx);
-        if(err < bestErr) bestErr = err;
-      }
-      return bestErr <= tol;
-    }
-
-    function formatKitchenValue(v, unit){
-      // Precision-first: if a clean fraction, show fraction; otherwise show decimal (no ml in cups mode).
-      const denoms = [2,3,4,8];
-      if(isNiceFraction(v, denoms, 0.02)){
-        return formatFraction(v, denoms);
-      }
-      const abs = Math.abs(v);
-      // Keep sensible decimals
-      const dec = (abs < 1) ? 2 : (abs < 10 ? 2 : 1);
-      return stripZeros((Math.round(v * Math.pow(10, dec)) / Math.pow(10, dec)).toFixed(dec));
-    }
-
-    function dropsFromMl(ml, profile){
-      const mlPerDrop = (profile && typeof profile.ml_per_drop === 'number') ? profile.ml_per_drop : MEAS.ml_per_drop;
-      if(!Number.isFinite(mlPerDrop) || mlPerDrop <= 0) return null;
-      return ml / mlPerDrop;
-    }
-
-    function renderDropsFromMl(mlMin, mlMax, profile){
-      const dMin = dropsFromMl(mlMin, profile);
-      const dMax = dropsFromMl(mlMax, profile);
-      if(dMin === null || dMax === null) return null;
-      const min = Math.max(0, Math.round(dMin));
-      const max = Math.max(0, Math.round(dMax));
-      if(Math.abs(min - max) <= 0){
-        return { text: String(min), value: min };
-      }
-      return { text: `${String(Math.min(min,max))}–${String(Math.max(min,max))}`, value: Math.max(min,max) };
     }
 
     function renderRange(min, max, style){
@@ -3018,373 +2862,34 @@ function parseViewStateHash(hash){
       return `${formatNumber(min, style)}–${formatNumber(max, style)}`;
     }
 
-    function isKitchenRangeViable(min, max){
-      if(!Number.isFinite(min)) return false;
-      const hi = Number.isFinite(max) ? max : min;
-      return isNiceFraction(min, [2,3,4,8], 0.02) && isNiceFraction(hi, [2,3,4,8], 0.02);
-    }
-
-    function isLikelyLiquidProfile(profile, ingredientId){
-      const id = String(ingredientId || '').toLowerCase();
-      if(/(?:^|-)water(?:$|-)|lemon|hydrosol|witchhazel|rosewater|vinegar|olive|argan|jojoba|watermelon|mct|castor|cucumber/.test(id)) return true;
-      const label = String((profile && profile.label) || '').toLowerCase();
-      return /water|juice|oil|hydrosol|vinegar|witch hazel|rose water/.test(label);
-    }
-
-    function preferredMetricMode(unit, profile, ingredientId){
-      const u = canonicalUnit(unit);
-      if(u === 'ml' || u === 'l' || u === 'drop') return 'volume';
-      if(u === 'g' || u === 'kg') return 'weight';
-      if(u === 'count'){
-        if(profile && typeof profile.g_per_unit === 'number') return 'weight';
-        if(profile && typeof profile.ml_per_unit === 'number') return 'volume';
-        return 'standard';
-      }
-      if(u === 'cup' || u === 'tbsp' || u === 'tsp' || u === 'pinch'){
-        if(isLikelyLiquidProfile(profile, ingredientId)) return 'volume';
-        if(toGrams(1, u, profile) !== null) return 'weight';
-        if(toMl(1, u, profile) !== null) return 'volume';
-      }
-      return 'standard';
-    }
-
-    function renderMetricPrimaryWithKitchenSecondary(base, opts, kitchen){
-      const metricMode = preferredMetricMode(base.unit, opts.profile, opts.ingredientId);
-      const resolvedMode = (metricMode === 'standard') ? 'standard' : metricMode;
-      const metricDisp = computeDisplay(base, { ...opts, mode: resolvedMode, _skipKitchenFallback: true });
-      const metricText = (metricDisp && metricDisp.text) ? metricDisp.text : '';
-      if(!metricText) return { text: kitchen.text };
-      return { text: `${metricText} (${kitchen.text})` };
-    }
-
-    // The Cupboard's density profiles are estimates. Only convert between
-    // defined units of the same dimension, always from the authored amount.
-    function cupboardDisplay(min, max, unit, mode){
-      const volume = ['ml','l','cup','tbsp','tsp'].includes(unit);
-      const mass = unit === 'g' || unit === 'kg';
-      let target = unit;
-      let factor = 1;
-      if(mode === 'weight' && mass){
-        target = 'g';
-        factor = unit === 'kg' ? 1000 : 1;
-      }else if(volume && (mode === 'volume' || mode === 'cups')){
-        factor = toMl(1, unit, null);
-        target = 'ml';
-        if(mode === 'cups'){
-          const ml = max * factor;
-          target = ml >= MEAS.ml_per_cup / 4 ? 'cup' : ml >= MEAS.ml_per_tbsp ? 'tbsp' : 'tsp';
-          factor /= toMl(1, target, null);
-        }
-      }
-      function quantity(n){
-        const whole = Math.floor(n);
-        const part = n - whole;
-        if(Math.abs(n - Math.round(n)) < 1e-10) return String(Math.round(n));
-        for(const [symbol, value] of Object.entries(FRACTIONS)){
-          if(Math.abs(part - value) < 1e-10) return (whole || '') + symbol;
-        }
-        for(let d = 2; d <= 960; d++){
-          const num = Math.round(part * d);
-          if(num && Math.abs(part - num / d) < 1e-10)
-            return (whole ? whole + ' ' : '') + num + '/' + d;
-        }
-        return String(Number(n.toPrecision(12)));
-      }
-      const lo = min * factor, hi = max * factor;
-      const range = quantity(lo) + (lo === hi ? '' : '–' + quantity(hi));
-      return {text:target === 'count' ? range : range + ' ' + (target === 'cup' && hi <= 1 ? 'cup' : unitLabel(target, hi))};
-    }
-
     function computeDisplay(base, opts){
-      const { multiplier, mode, profile, ingredientId } = opts;
+      const { multiplier, mode, profile } = opts;
       const unit = canonicalUnit(base.unit);
-      const scaledMin = base.min * multiplier;
-      const scaledMax = base.max * multiplier;
-
-      if(opts.exactMeasures) return cupboardDisplay(scaledMin, scaledMax, unit, mode);
-
-      // Drops: keep drops as primary, show acknowledgements in brackets for weight/volume/cups
-      if(unit === 'drop'){
-        const dropsText = `${renderRange(scaledMin, scaledMax, 'drop')} ${unitLabel('drop', (Number.isFinite(scaledMax)?scaledMax:scaledMin))}`;
-
-        if(mode === 'weight'){
-          const gMin = toGrams(scaledMin, 'drop', profile);
-          const gMax = toGrams(scaledMax, 'drop', profile);
-          if(gMin !== null){
-            const gText = renderRange(gMin, gMax, 'g');
-            return { text: `${dropsText} (${gText} g)` };
-          }
-          return { text: dropsText };
+      const min = base.min * multiplier, max = base.max * multiplier;
+      let target = unit, lo = min, hi = max;
+      if(mode === 'weight' || (mode === 'standard' && unit === 'kg' && max < 1)){
+        target = 'g';
+        lo = toGrams(min, unit, profile);
+        hi = toGrams(max, unit, profile);
+      }else if(mode === 'volume' || mode === 'cups' || (mode === 'standard' && unit === 'l' && max < 1)){
+        target = 'ml';
+        lo = toMl(min, unit, profile);
+        hi = toMl(max, unit, profile);
+        if(mode === 'cups' && lo !== null && hi !== null){
+          const pick = chooseCupSpoonUnit(hi);
+          target = pick.unit;
+          lo /= pick.unitMl;
+          hi /= pick.unitMl;
         }
-
-        if(mode === 'volume'){
-          const mlMin = toMl(scaledMin, 'drop', profile);
-          const mlMax = toMl(scaledMax, 'drop', profile);
-          if(mlMin !== null){
-            const mlText = renderRange(mlMin, mlMax, 'ml');
-            return { text: `${dropsText} (${mlText} ml)` };
-          }
-          return { text: dropsText };
-        }
-
-        if(mode === 'cups'){
-          // In cups/spoons mode we do not display ml; drops are already a kitchen tool.
-          return { text: dropsText };
-        }
-
-        return { text: dropsText };
       }
-
-      // Standard: scale in original unit
-      if(mode === 'standard'){
-        const isSeaSalt = (ingredientId === 'ing-sea-salt');
-
-        // If an ingredient can be reasonably expressed as a pinch at tiny scales, do so.
-        if(isSeaSalt && profile && typeof profile.g_per_pinch === 'number' && profile.g_per_pinch > 0){
-          const gMin = toGrams(scaledMin, unit, profile);
-          const gMax = toGrams(scaledMax, unit, profile);
-          if(gMin !== null){
-            const pinchUnits = Math.max(gMin, gMax) / profile.g_per_pinch;
-            if(pinchUnits > 0 && pinchUnits <= 1.25){
-              const gText = renderRange(gMin, gMax, 'g');
-              return { text: `pinch (${gText} g)` };
-            }
-          }
-        }
-
-        // Present small litres and kilograms in ml / g to avoid "0 litres" / "0 kg".
-        if(unit === 'l'){
-          const mlMin = scaledMin * 1000;
-          const mlMax = scaledMax * 1000;
-          if(Math.max(mlMin, mlMax) < 1000){
-            const mlText = renderRange(mlMin, mlMax, 'ml');
-            return { text: `${mlText} ml` };
-          }
-          const lText = renderRange(scaledMin, scaledMax, 'l');
-          return { text: `${lText} ${unitLabel('l', (Number.isFinite(scaledMax)?scaledMax:scaledMin))}`.trim() };
-        }
-
-        if(unit === 'kg'){
-          const gMin = scaledMin * 1000;
-          const gMax = scaledMax * 1000;
-          if(Math.max(gMin, gMax) < 1000){
-            const gText = renderRange(gMin, gMax, 'g');
-            return { text: `${gText} g` };
-          }
-          const kgText = renderRange(scaledMin, scaledMax, 'kg');
-          return { text: `${kgText} ${unitLabel('kg', (Number.isFinite(scaledMax)?scaledMax:scaledMin))}`.trim() };
-        }
-
-        const style = (unit === 'tbsp') ? 'tbsp'
-          : (unit === 'tsp') ? 'tsp'
-          : (unit === 'cup') ? 'cup'
-          : (unit === 'count') ? 'count'
-          : (unit === 'g') ? 'g'
-          : (unit === 'ml') ? 'ml'
-          : unit;
-
-        const qtyText = renderRange(scaledMin, scaledMax, style);
-        const label = unitLabel(unit, Number.isFinite(scaledMax)?scaledMax:scaledMin);
-
-        // Keep exact gram quantities; a pinch is not a universal measurement.
-        if(unit === 'ml' && Math.max(scaledMin, scaledMax) > 0 && Math.max(scaledMin, scaledMax) < 1){
-          const drops = renderDropsFromMl(scaledMin, scaledMax, profile);
-          const dropHint = drops ? ` (${drops.text} ${unitLabel('drop', drops.value)})` : ' (a drop)';
-          return { text: `${qtyText} ${label}${dropHint}` };
-        }
-
-        // count has no label
-        return { text: unit === 'count' ? qtyText : `${qtyText} ${label}`.trim() };
+      if(!Number.isFinite(lo) || !Number.isFinite(hi)){
+        target = unit;
+        lo = min;
+        hi = max;
       }
-
-      // Weight mode: prefer grams
-      if(mode === 'weight'){
-        const gMin = toGrams(scaledMin, unit, profile);
-        const gMax = toGrams(scaledMax, unit, profile);
-        if(gMin === null) {
-          // fallback
-          const qtyText = renderRange(scaledMin, scaledMax, unit === 'g' ? 'g' : 'cup');
-          const label = unitLabel(unit, Number.isFinite(scaledMax)?scaledMax:scaledMin);
-          return { text: unit === 'count' ? qtyText : `${qtyText} ${label}`.trim() };
-        }
-        const gText = renderRange(gMin, gMax, 'g');
-
-        // If we converted from a count-based ingredient, keep the count context visible.
-        if(unit === 'count' && profile && typeof profile.g_per_unit === 'number'){
-          const countText = renderRange(scaledMin, scaledMax, 'cup');
-          const label = profile.label || 'units';
-          return { text: `${gText} g (${countText} × ${label})` };
-        }
-
-        return { text: `${gText} g` };
-      }
-
-      // Volume mode: prefer ml/l
-      if(mode === 'volume'){
-        const mlMin = toMl(scaledMin, unit, profile);
-        const mlMax = toMl(scaledMax, unit, profile);
-        if(mlMin === null){
-          // fallback
-          const qtyText = renderRange(scaledMin, scaledMax, unit === 'g' ? 'g' : 'cup');
-          const label = unitLabel(unit, Number.isFinite(scaledMax)?scaledMax:scaledMin);
-          return { text: unit === 'count' ? qtyText : `${qtyText} ${label}`.trim() };
-        }
-
-        // Present as litres for >= 1000 ml
-        const useL = (Math.max(mlMin, mlMax) >= 1000);
-        if(useL){
-          const lMin = mlMin / 1000;
-          const lMax = mlMax / 1000;
-          const lText = renderRange(lMin, lMax, 'l');
-          return { text: `${lText} ${unitLabel('l', (Number.isFinite(lMax)?lMax:lMin))}` };
-        }
-
-        const mlText = renderRange(mlMin, mlMax, 'ml');
-
-        // If we converted from a count-based ingredient, keep the count context visible.
-        if(unit === 'count' && profile && typeof profile.ml_per_unit === 'number'){
-          const countText = renderRange(scaledMin, scaledMax, 'cup');
-          const label = profile.label || 'units';
-          return { text: `${mlText} ml (${countText} × ${label})` };
-        }
-
-        // For very small liquid amounts, keep ml precision and add a practical cue.
-        if(Math.max(mlMin, mlMax) > 0 && Math.max(mlMin, mlMax) < 1){
-          const drops = renderDropsFromMl(mlMin, mlMax, profile);
-          const dropHint = drops ? ` (${drops.text} ${unitLabel('drop', drops.value)})` : ' (a drop)';
-          return { text: `${mlText} ml${dropHint}` };
-        }
-
-        return { text: `${mlText} ml` };
-      }
-
-      // Measuring cups/spoons mode
-      // - Default: show kitchen units (cups/tbsp/tsp).
-      // - If the ingredient is expressed in metric (g/ml) and should stay metric for precision,
-      //   show metric first with a kitchen bracket (e.g., "38 g (1/27 cup)").
-      if(mode === 'cups'){
-        const mlMin = toMl(scaledMin, unit, profile);
-        const mlMax = toMl(scaledMax, unit, profile);
-
-        const metricPrimary = (unit === 'g' || unit === 'kg' || unit === 'ml' || unit === 'l') || (profile && profile.force_metric_in_cups === true);
-
-        // Metric-first branch (precision): keep g/ml as primary, add a kitchen bracket when we can.
-        if(metricPrimary){
-          let metricText = '';
-          try{
-            const metricDisp = computeDisplay(base, { multiplier, mode: 'standard', profile, ingredientId });
-            metricText = (metricDisp && metricDisp.text) ? metricDisp.text : '';
-          }catch(_e){}
-
-          // Kitchen bracket (only when we have a usable volume estimate).
-          if(mlMin !== null){
-            // Very small amounts: show drops (no ml in this mode).
-            if(Math.max(mlMin, mlMax) > 0 && Math.max(mlMin, mlMax) < 1){
-              const drops = renderDropsFromMl(mlMin, mlMax, profile);
-              if(drops){
-                const baseOut = metricText || (unit === 'g' || unit === 'kg' ? `${renderRange(scaledMin, scaledMax, 'g')} g` : `${renderRange(mlMin, mlMax, 'ml')} ml`);
-                return { text: `${baseOut} (${drops.text} ${unitLabel('drop', drops.value)})` };
-              }
-              return { text: metricText || '1 drop' };
-            }
-
-            let pick = chooseCupSpoonUnit(Math.max(mlMin, mlMax));
-            if(!pick) pick = { unit:'tsp', unitMl: MEAS.ml_per_tsp };
-
-            const vMin = mlMin / pick.unitMl;
-            const vMax = mlMax / pick.unitMl;
-            const same = Math.abs(vMin - vMax) < 1e-6;
-
-            let kText = '';
-            if(same){
-              kText = formatKitchenValue(vMin, pick.unit);
-            }else{
-              kText = `${formatKitchenValue(vMin, pick.unit)}–${formatKitchenValue(vMax, pick.unit)}`;
-            }
-
-            const kLabel = unitLabel(pick.unit, (Number.isFinite(vMax)?vMax:vMin));
-            const baseOut = metricText || (unit === 'g' || unit === 'kg' ? `${renderRange(scaledMin, scaledMax, 'g')} g` : `${renderRange(mlMin, mlMax, 'ml')} ml`);
-            return { text: `${baseOut} (${kText} ${kLabel})`.trim() };
-          }
-
-          // If we cannot estimate a volume (missing profile), keep metric only.
-          if(metricText) return { text: metricText };
-
-          // Last resort fallback
-          const qtyText = renderRange(scaledMin, scaledMax, unit === 'kg' ? 'kg' : (unit === 'l' ? 'l' : unit));
-          const label = unitLabel(unit, (Number.isFinite(scaledMax)?scaledMax:scaledMin));
-          return { text: unit === 'count' ? qtyText : `${qtyText} ${label}`.trim() };
-        }
-
-        // Kitchen-first branch (default)
-        if(mlMin === null){
-          // fallback: keep original unit; add a best-effort kitchen bracket when possible.
-          const style = (unit === 'tbsp') ? 'tbsp'
-            : (unit === 'tsp') ? 'tsp'
-            : (unit === 'cup') ? 'cup'
-            : (unit === 'count') ? 'count'
-            : (unit === 'g') ? 'g'
-            : unit;
-
-          const qtyText = renderRange(scaledMin, scaledMax, style);
-          const label = unitLabel(unit, Number.isFinite(scaledMax)?scaledMax:scaledMin);
-          let baseText = (unit === 'count') ? qtyText : `${qtyText} ${label}`.trim();
-
-          // If we cannot convert grams to kitchen units (missing profile), approximate 1 g 1 ml to provide a bracket cue.
-          if(unit === 'g'){
-            try{
-              const approxMlMin = scaledMin;
-              const approxMlMax = scaledMax;
-              let pick = chooseCupSpoonUnit(Math.max(approxMlMin, approxMlMax));
-              if(!pick) pick = { unit:'tsp', unitMl: MEAS.ml_per_tsp };
-              const vMin = approxMlMin / pick.unitMl;
-              const vMax = approxMlMax / pick.unitMl;
-              const same = Math.abs(vMin - vMax) < 1e-6;
-              const kText = same ? formatKitchenValue(vMin, pick.unit) : `${formatKitchenValue(vMin, pick.unit)}–${formatKitchenValue(vMax, pick.unit)}`;
-              const kLabel = unitLabel(pick.unit, (Number.isFinite(vMax)?vMax:vMin));
-              baseText = `${baseText} (${kText} ${kLabel})`.trim();
-            }catch(_e){}
-          }
-          return { text: baseText };
-        }
-
-        // Very small amounts: show drops (no ml in this mode)
-        if(Math.max(mlMin, mlMax) > 0 && Math.max(mlMin, mlMax) < 1){
-          const drops = renderDropsFromMl(mlMin, mlMax, profile);
-          if(drops){
-            return { text: `${drops.text} ${unitLabel('drop', drops.value)}` };
-          }
-          return { text: '1 drop' };
-        }
-
-        // Choose a kitchen tool unit by magnitude.
-        let pick = chooseCupSpoonUnit(Math.max(mlMin, mlMax));
-        if(!pick) pick = { unit:'tsp', unitMl: MEAS.ml_per_tsp };
-
-        const vMin = mlMin / pick.unitMl;
-        const vMax = mlMax / pick.unitMl;
-
-        const same = Math.abs(vMin - vMax) < 1e-6;
-        let qtyText = '';
-        if(same){
-          qtyText = formatKitchenValue(vMin, pick.unit);
-        }else{
-          qtyText = `${formatKitchenValue(vMin, pick.unit)}–${formatKitchenValue(vMax, pick.unit)}`;
-        }
-
-        const label = unitLabel(pick.unit, (Number.isFinite(vMax)?vMax:vMin));
-        const kitchenText = `${qtyText} ${label}`.trim();
-
-        // Sitewide rule: if the cups/spoons amount is awkward to measure,
-        // switch to metric primary and keep the kitchen amount in brackets.
-        if(opts && opts._skipKitchenFallback !== true && !isKitchenRangeViable(vMin, vMax)){
-          return renderMetricPrimaryWithKitchenSecondary(base, opts, { text: kitchenText, unit: pick.unit, min: vMin, max: vMax });
-        }
-
-        return { text: kitchenText };
-      }
-      // Fallback
-      return { text: '' };
+      const quantity = renderRange(lo, hi, target);
+      const label = target === 'count' ? '' : unitLabel(target, hi);
+      return {quantity, label, text:label ? quantity + ' ' + label : quantity};
     }
 
     function parseLeadingAmountFromText(text){
@@ -4536,14 +4041,10 @@ function buildControls(recipeEl){
 
       function scaleMethodGrams(multiplier){
         qsa('[data-method-grams-min][data-method-grams-max]', recipeEl).forEach(span=>{
-          const volumeWater=span.dataset.methodUnit === 'ml';
-          const mode=measSelect.value || 'standard';
-          const unit=volumeWater && mode !== 'weight' ? (mode === 'cups' ? 'tbsp' : 'ml') : 'g';
-          const divisor=unit === 'tbsp' ? 15 : 1;
-          const min=Number(span.dataset.methodGramsMin)*multiplier/divisor;
-          const max=Number(span.dataset.methodGramsMax)*multiplier/divisor;
-          const fmt=n=>String(Math.round(n*100)/100);
-          if(Number.isFinite(min)&&Number.isFinite(max)) span.textContent=(min===max?fmt(min):fmt(min)+'–'+fmt(max))+' '+unit;
+          const unit = span.dataset.methodUnit || 'g';
+          const base = {min:Number(span.dataset.methodGramsMin), max:Number(span.dataset.methodGramsMax), unit};
+          const profile = getProfile(span.dataset.ingredient || (unit === 'ml' ? 'ing-water' : ''));
+          span.textContent = computeDisplay(base, {multiplier, mode:measSelect.value, profile}).text;
         });
       }
 
@@ -4584,7 +4085,7 @@ function buildControls(recipeEl){
             const ingA = q('a.ing-link[data-ingredient]', li);
             if(ingA && ingA.dataset && ingA.dataset.ingredient) ingredientId = ingA.dataset.ingredient;
           }
-          if(app === 'recipe-box' && mode === 'standard' && ingredientMultiplier === 1 && span.dataset.baseDisplay){
+          if(mode === 'standard' && ingredientMultiplier === 1 && span.dataset.baseDisplay){
             span.textContent = span.dataset.baseDisplay;
             return;
           }
@@ -4597,14 +4098,9 @@ function buildControls(recipeEl){
               profile && Number.isFinite(profile.g_per_cup) && profile.g_per_cup > 0){
             const gMin = baseMin * ingredientMultiplier;
             const gMax = (Number.isFinite(baseMax) ? baseMax : baseMin) * ingredientMultiplier;
-            const roundedCupEstimate = function(g){
-              const cups = g / profile.g_per_cup;
-              // Use practical half-cups, or eighth-cups for quantities below one cup.
-              const steps = cups >= 1 ? 2 : 8;
-              return Math.max(1 / steps, Math.round(cups * steps) / steps);
-            };
-            const cupMin = roundedCupEstimate(gMin);
-            const cupMax = roundedCupEstimate(gMax);
+            const cups = g => g / profile.g_per_cup;
+            const cupMin = cups(gMin);
+            const cupMax = cups(gMax);
             const cupText = renderRange(cupMin, cupMax, 'cup');
             span.textContent = `${cupText} ${unitLabel('cup', cupMax)}`;
             return;
@@ -4612,7 +4108,7 @@ function buildControls(recipeEl){
 
           const display = computeDisplay(
             { min: baseMin, max: Number.isFinite(baseMax) ? baseMax : baseMin, unit: baseUnit },
-            { multiplier: ingredientMultiplier, mode, profile, ingredientId, exactMeasures: app === 'recipe-box' }
+            { multiplier: ingredientMultiplier, mode, profile, ingredientId }
           );
           if(display && display.text) span.textContent = display.text;
         });
@@ -4639,9 +4135,8 @@ function buildControls(recipeEl){
             { multiplier, mode, profile, ingredientId }
           );
           if(display && display.text){
-            const parts = display.text.trim().split(/\s+/);
-            const qtyPart = parts[0] || '';
-            const unitPart = parts.slice(1).join(' ') || '';
+            const qtyPart = display.quantity;
+            const unitPart = display.label;
             span.textContent = qtyPart;
             const unitEl = span.parentElement ? q('.thickness-unit', span.parentElement) : null;
             if(unitEl && unitPart) unitEl.textContent = unitPart;
@@ -4689,7 +4184,6 @@ function buildControls(recipeEl){
           try{ window.refreshRecipeComedogenic(recipeEl); }catch(_e){}
         }
         scaleMethodGrams(1);
-        // Restore opt-in kitchen-first estimates when Reset returns to Standard.
         if(q('[data-kitchen-estimate-from-weight="1"]', recipeEl)) apply();
       }
 
@@ -4718,11 +4212,10 @@ function buildControls(recipeEl){
         multInput.addEventListener('input', scheduleApply);
         multInput.addEventListener('change', scheduleApply);
         multInput.addEventListener('blur', scheduleApply);
-        if(app !== 'recipe-box') measSelect.addEventListener('change', scheduleApply);
       }
       // Apply the selected unit immediately, including on touch screens.
       // Otherwise the next ingredient swap commits a pending mode change.
-      if(app === 'recipe-box') measSelect.addEventListener('change', apply);
+      measSelect.addEventListener('change', apply);
       if(thickSlider){
         const syncThickness = ()=>{ syncThicknessSliderReadout(); try{ apply(); }catch(_e){} };
         thickSlider.addEventListener('input', syncThickness);
@@ -5064,7 +4557,7 @@ function buildControls(recipeEl){
 
       function scaleNow(){
         const idx = Number(ingSelect.value);
-        if(!Number.isFinite(idx) || !items[idx]){
+        if(ingSelect.value === '' || !Number.isFinite(idx) || !items[idx]){
           showMsg('Choose an ingredient first.');
           return;
         }
@@ -5117,7 +4610,7 @@ function buildControls(recipeEl){
 
         const unitTxt = unitLabel(haveUnit, have);
         const line1 = `Scaled to batch ${multInput.value} using ${have} ${unitTxt} of ${item.name}.${suffix}`.trim();
-        const line2 = 'Rounded to the nearest usable unit (g/ml or measurement tool).';
+        const line2 = 'Conversions use the ingredient profile and the original recipe quantities.';
         try{
           if(recipeEl && recipeEl.dataset) recipeEl.dataset.scaleSummary = line1;
           if(recipeEl && typeof recipeEl.__baselineUpdatePrintSummary === 'function') recipeEl.__baselineUpdatePrintSummary();

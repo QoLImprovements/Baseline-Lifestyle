@@ -1805,7 +1805,8 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-d7f569c54bee376d"></script>
-<script defer src="/sitewide/js/baseline-shared.js?v=sha256-66e7867443eabe14"></script>
+<script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-763c4858c610df36"></script>
+<script defer src="/sitewide/js/baseline-shared.js?v=sha256-8d4bfc8e1855a0e9"></script>
 <?php if ($detail): ?>
 <link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-d1f0203fef830b4a">
 <script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-e5fe428c2d7388c9"></script>
@@ -1967,7 +1968,7 @@ body[data-app="recipe-box"] {
 <div class="variant-switcher" data-recipe-variant-rows="1" role="tablist" aria-label="Recipe variance"><button type="button" class="variant-tab" role="tab" data-variant="original" aria-selected="true" tabindex="0">Original</button><button type="button" class="variant-tab" role="tab" data-variant="gluten-free" aria-selected="false" tabindex="-1">Gluten-free</button></div>
 <?php endif; ?></div>
 <div class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details">
-<p>Standard Variance uses the book’s measures. 1 cup = 240 ml, 1 tbsp = 15 ml and 1 tsp = 5 ml. Where a conversion would require an estimated weight or volume, the recipe keeps its original unit.</p>
+<p>Standard Variance uses the book’s measures. 1 cup = 240 ml, 1 tbsp = 15 ml and 1 tsp = 5 ml. Weight and volume use ingredient profiles. Actual weights vary with brand, packing and piece size.</p>
 </div>
 <?php foreach ($panels as $panelKey=>$recipe):
   $panelWords = [];
@@ -2154,85 +2155,6 @@ body[data-app="recipe-box"] {
 </script>
 <?php endif; ?>
 <script>
-// Use the shared recipe engine with this book’s kitchen measures and estimated densities.
-window.BASELINE_MEASURE_CONSTANTS = {ml_per_cup:240, ml_per_tbsp:15, ml_per_tsp:5, ml_per_drop:0.05};
-window.BASELINE_INGREDIENT_PROFILES = {'recipe-box': {
-  "extract": {"g_per_ml":0.9},
-  "poppy": {"g_per_ml":0.6},
-  "pistachios": {"g_per_ml":0.51},
-  "oats": {"g_per_ml":0.34},
-  "almonds": {"g_per_ml":0.6},
-  "oatmeal": {"g_per_ml":0.38},
-  "golden-syrup": {"g_per_ml":1.43},
-  "maple": {"g_per_ml":1.33},
-  "agave": {"g_per_ml":1.4},
-  "thyme": {"g_per_ml":0.16},
-  "juice": {"g_per_ml":1.02},
-  "zest": {"g_per_ml":0.4},
-  "oil": {"g_per_ml":0.92},
-  "coconut-oil": {"g_per_ml":0.92},
-  "almond": {"g_per_ml":1},
-  "rice": {"g_per_ml":1},
-  "cider": {"g_per_ml":1},
-  "vinegar": {"g_per_ml":1},
-  "brown": {"g_per_cup":213, "g_per_ml":0.8875},
-  "chips": {"g_per_cup":170, "g_per_ml":0.7083333333333334},
-  "peanut": {"g_per_cup":270, "g_per_ml":1.125},
-  "peanuts": {"g_per_cup":146, "g_per_ml":0.6083333333333333},
-  "walnuts": {"g_per_cup":117, "g_per_ml":0.4875},
-  "pecans": {"g_per_cup":109, "g_per_ml":0.45416666666666666},
-  "water": {"g_per_cup":240, "g_per_ml":1},
-  "coconut": {"g_per_cup":240, "g_per_ml":1},
-  "cinnamon": {"g_per_cup":124.8, "g_per_ml":0.52},
-  "powder": {"g_per_cup":192, "g_per_ml":0.8},
-  "yeast": {"g_per_cup":148.8, "g_per_ml":0.62},
-  "rum": {"g_per_cup":228, "g_per_ml":0.95},
-  "cornflour": {"g_per_cup":128, "g_per_ml":0.5333333333333333},
-  "flour": {
-    "g_per_cup": 120,
-    "g_per_ml": 0.5
-  },
-  "sugar": {
-    "g_per_cup": 200,
-    "g_per_ml": 0.8333333333333334
-  },
-  "cocoa": {
-    "g_per_cup": 84,
-    "g_per_ml": 0.35
-  },
-  "salt": {
-    "g_per_tsp": 6,
-    "g_per_ml": 1.2
-  },
-  "soda": {
-    "g_per_tsp": 4.8,
-    "g_per_ml": 0.96
-  },
-  "margarine": {
-    "g_per_cup": 226,
-    "g_per_ml": 0.9416666666666667
-  },
-  "milk": {
-    "g_per_tbsp": 15,
-    "g_per_ml": 1
-  },
-  "vanilla": {
-    "g_per_tsp": 4,
-    "g_per_ml": 0.8
-  },
-  "shortening": {
-    "g_per_cup": 192,
-    "g_per_ml": 0.8
-  },
-  "icing": {
-    "g_per_cup": 120,
-    "g_per_ml": 0.5
-  },
-  "xanthan": {
-    "g_per_tsp": 3,
-    "g_per_ml": 0.6
-  }
-}};
 document.addEventListener('DOMContentLoaded', () => window.BASELINE_ensureContentUi(), {once:true});
 </script>
 <?php endif; ?>
