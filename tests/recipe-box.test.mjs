@@ -6,11 +6,11 @@ import { renderBanner } from '../sitewide/templates/banner.mjs';
 
 const path = 'systems/baseline-recipe-box/baseline-recipe-box.php';
 const source = fs.readFileSync(path, 'utf8');
-test('recipe box uses the shared banner and guards the entire response', () => {
+test('recipe box uses the shared banner and opens without a personal access code', () => {
   const runtime = fs.readFileSync('sitewide/js/baseline-shared.js', 'utf8');
   assert.equal(renderBanner(source, runtime, path), source);
   const guard = source.split('<!doctype')[0];
-  assert.match(guard, /recipe_box_access_until[\s\S]*<= time\(\)[\s\S]*protected=locked[\s\S]*exit;/);
+  assert.doesNotMatch(guard, /recipe_box_access_until|protected=locked/);
   assert.doesNotMatch(guard, /psychology_access_until/);
 });
 
@@ -33,12 +33,12 @@ test('search handles names, ingredients, no matches and reset', () => {
   }
 });
 
-test('Cupboard opens on recipes and ingredient links retain protected detail routes', () => {
+test('Cupboard opens on recipes and ingredient links retain detail routes', () => {
   assert.doesNotMatch(source, /baseline-recipe-box\/system|mum[’']s/i);
   assert.match(source, /The Recipe Cupboard/);
   assert.match(source, /href="\/baseline-recipe-box\/ingredient-library"/);
   assert.match(source, /'chloe-os' =>/);
-  assert.match(source, /#ingredients/);
+  assert.doesNotMatch(source, /#ingredients/);
   assert.match(source, /'xanthan-gum' =>/);
   assert.match(source, /<ol class="recipe-method-steps"/);
   assert.match(source, /id="ingredients"/);

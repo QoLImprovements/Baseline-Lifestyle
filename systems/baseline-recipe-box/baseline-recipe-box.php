@@ -6,15 +6,6 @@ require __DIR__ . '/../../sitewide/api/config.php';
 bl_session_start();
 bl_no_cache_headers();
 
-// Code entry keeps this optional collection out of general browsing.
-// Source is public. Preserve the session check and use the shared recipe UI.
-$accessUntil = (int)($_SESSION['recipe_box_access_until'] ?? 0);
-if($accessUntil <= time()){
-  unset($_SESSION['recipe_box_access_until']);
-  header('Location: /?protected=locked', true, 302);
-  exit;
-}
-
 header('X-Robots-Tag: noindex, nofollow, noarchive', true);
 
 $path = rtrim((string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
@@ -1726,9 +1717,9 @@ $amountText = static function(float $n): string {
 <link href="/sitewide/css/baseline-protected-access.css?v=sha256-eb97779ff5e7eb4c" rel="stylesheet" data-protected-access-style="true"/>
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
-<link rel="stylesheet" href="/sitewide/css/baseline-header-canonical.css?v=sha256-13f05dafda1cf0b4">
+<link rel="stylesheet" href="/sitewide/css/baseline-header-canonical.css?v=sha256-d4ee7981fada59d5">
 <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-4de30aaec2f14401">
-<link rel="stylesheet" href="/sitewide/css/baseline-recipes.css?v=sha256-5dc224bcb60b77d4">
+<link rel="stylesheet" href="/sitewide/css/baseline-recipes.css?v=sha256-32434b243a44f5f5">
 <link rel="stylesheet" href="/systems/baseline-food-approach/css/baseline-food-ingredient-detail.css?v=CUPBOARD_RECORDS_1">
 <style>
 html[data-app="recipe-box"] {
@@ -1748,7 +1739,7 @@ html[data-app="recipe-box"] {
 }
 body[data-app="recipe-box"] {margin:0; font-family:var(--font); background:var(--page-bg); color:var(--ink)}
 .box-sheet {border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow); padding:20px; line-height:1.6}
-.box-sheet h1 {font:700 clamp(2rem,5vw,3rem)/1.15 var(--font-soft); margin:12px 0}
+.box-sheet > h1 {font:700 min(24px,var(--bl-title,24px))/1.15 var(--font-soft); margin:12px 0}
 .box-sheet a {color:var(--accent); font-weight:700}
 .box-sheet > .recipe-page {display:block; padding:0; border:0; box-shadow:none}
 body[data-app="recipe-box"] {
@@ -1805,8 +1796,8 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-d7f569c54bee376d"></script>
-<script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-763c4858c610df36"></script>
-<script defer src="/sitewide/js/baseline-shared.js?v=sha256-8d4bfc8e1855a0e9"></script>
+<script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-476972a1e4b0aa46"></script>
+<script defer src="/sitewide/js/baseline-shared.js?v=sha256-b4b6bde5e3e1068d"></script>
 <?php if ($detail): ?>
 <link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-d1f0203fef830b4a">
 <script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-e5fe428c2d7388c9"></script>
@@ -1829,7 +1820,7 @@ body[data-app="recipe-box"] {
         <a class="bl-pages-link" role="menuitem" href="/baseline-recipe-box/recipes" aria-current="page">The Recipe Cupboard</a>
       </div>
     </div>
-    <button id="blProtectedKey" class="bl-protected-key" type="button" aria-haspopup="dialog" aria-controls="blProtectedAccessOverlay" aria-expanded="false" aria-label="Open protected sections" title="Protected sections"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4.2"></circle><path d="M12.2 12H22M18 12v3M15 12v2"></path></svg></button><div class="bl-homebar-spacer" aria-hidden="true"></div><div class="bl-homebar-right" aria-label="Site controls"><button id="bl-beats-toggle" class="bl-mini-btn" type="button" aria-label="Binaural" aria-expanded="false"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0v5a3 3 0 0 1-3 3h-1a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h2v-.2a6 6 0 0 0-12 0v.2h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H7a3 3 0 0 1-3-3v-5z"/></svg></span><span class="bl-btn-label">Binaural</span></button><button id="bl-contact-toggle" class="bl-mini-btn" type="button" aria-label="Contact Baseline Lifestyle" aria-expanded="false"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M3.5 5.5h17v13h-17z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m4.5 7 7.5 6 7.5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bl-btn-label">Contact</span></button><button id="bl-auth-toggle" class="bl-mini-btn" type="button" aria-label="Account" aria-expanded="false"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M12 12.2a4.4 4.4 0 1 0 0-8.8 4.4 4.4 0 0 0 0 8.8z"/><path d="M4.8 21a7.2 7.2 0 0 1 14.4 0H4.8z"/></svg></span><span class="bl-btn-label">Account</span></button><div class="bl-mobile-actions"><button type="button" id="bl-mobile-actions-toggle" class="bl-mini-btn bl-mobile-actions-toggle" aria-label="Open site controls" aria-haspopup="menu" aria-expanded="false" aria-controls="bl-mobile-actions-menu"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false"><path d="m6.5 9 5.5 5.5L17.5 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bl-btn-label">Site controls</span></button><div id="bl-mobile-actions-menu" class="bl-mobile-actions-menu" role="menu" hidden></div></div></div>
+    <button id="blProtectedKey" class="bl-protected-key" type="button" aria-haspopup="dialog" aria-controls="blProtectedAccessOverlay" aria-expanded="false" aria-label="Open protected sections" title="Protected sections"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4.2"></circle><path d="M12.2 12H22M18 12v3M15 12v2"></path></svg></button><div class="bl-homebar-spacer" aria-hidden="true"></div><div class="bl-homebar-right" aria-label="Site controls"><button id="bl-beats-toggle" class="bl-mini-btn" type="button" aria-label="Binaural" aria-expanded="false"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0v5a3 3 0 0 1-3 3h-1a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h2v-.2a6 6 0 0 0-12 0v.2h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H7a3 3 0 0 1-3-3v-5z"/></svg></span><span class="bl-btn-label">Binaural</span></button><button id="bl-communal-toggle" class="bl-mini-btn" type="button" aria-label="Communal" aria-expanded="false" aria-haspopup="menu" aria-controls="bl-communal-menu"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M2 20v-2c0-6 14-6 14 0v2M15 5a3 3 0 0 1 0 6m3 3q4 0 4 6"/></svg></span><span class="bl-btn-label">Communal</span></button><div id="bl-communal-menu" class="bl-pages-menu" role="menu" aria-label="Communal" hidden><a class="bl-pages-link communal-link" role="menuitem" href="/baseline-recipe-box/recipes">The Recipe Cupboard</a></div><button id="bl-contact-toggle" class="bl-mini-btn" type="button" aria-label="Contact Baseline Lifestyle" aria-expanded="false"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M3.5 5.5h17v13h-17z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m4.5 7 7.5 6 7.5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bl-btn-label">Contact</span></button><button id="bl-auth-toggle" class="bl-mini-btn" type="button" aria-label="Account" aria-expanded="false"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M12 12.2a4.4 4.4 0 1 0 0-8.8 4.4 4.4 0 0 0 0 8.8z"/><path d="M4.8 21a7.2 7.2 0 0 1 14.4 0H4.8z"/></svg></span><span class="bl-btn-label">Account</span></button><div class="bl-mobile-actions"><button type="button" id="bl-mobile-actions-toggle" class="bl-mini-btn bl-mobile-actions-toggle" aria-label="Open site controls" aria-haspopup="menu" aria-expanded="false" aria-controls="bl-mobile-actions-menu"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false"><path d="m6.5 9 5.5 5.5L17.5 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bl-btn-label">Site controls</span></button><div id="bl-mobile-actions-menu" class="bl-mobile-actions-menu" role="menu" hidden></div></div></div>
   </div>
 </div>
 <!-- END GENERATED SITE BANNER -->
@@ -1883,7 +1874,7 @@ body[data-app="recipe-box"] {
 <?php endforeach; ?>
 </div>
 <?php if (isset($recipes[$key])): ?><p><a class="recipe-component-link" href="<?= $recipePath ?>/<?= $escape($key) ?>">Make <?= $escape($recipes[$key]['title']) ?></a></p><?php endif; ?>
-<p>Used in <?php foreach ($usedBy[$key] as $rid=>$title): ?><?= $rid === array_key_first($usedBy[$key]) ? '' : ', ' ?><a href="<?= $recipePath ?>/<?= $rid ?>#ingredients"><?= $escape($title) ?></a><?php endforeach; ?></p>
+<p>Used in <?php foreach ($usedBy[$key] as $rid=>$title): ?><?= $rid === array_key_first($usedBy[$key]) ? '' : ', ' ?><a href="<?= $recipePath ?>/<?= $rid ?>"><?= $escape($title) ?></a><?php endforeach; ?></p>
 </article>
 <?php endforeach; ?>
 </div>

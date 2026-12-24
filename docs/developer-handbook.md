@@ -48,7 +48,7 @@ Each system's local `rules/` (or Recreation activity's `rules/`) is its detailed
 
 The shared digital code dialog uses numeric text entry with autocomplete disabled and password-manager ignore hints. Keep it separate from account login fields. The key comes from Home or the generated banner. Each system owns the order of its own filter options.
 
-The Recipe Cupboard is an optional collection. Its digital code keeps recipes of narrower interest out of general browsing for now. Keep the current menu placement, server-side expiry checks and indexing restrictions unless the owner changes that decision. Anyone can read the public repository, so editors must keep private information out of recipe files. Give all three collections the same shared features and test them together. The Cupboard opens on Recipes and has no System page.
+The Recipe Cupboard is public under Communal. Edit the communal links in the shared banner template. Keep personal access checks separate. Each ingredient needs a profile in sitewide/js/baseline-ingredient-profiles.js. Preserve the book’s 240 ml cup and the 250 ml metric cup in Food and Personal Care. Calculate every display from the original quantity. Identify variable piece and bulk measures separately from substitution ratios.
 
 ### Adding a Recipe Cupboard recipe
 

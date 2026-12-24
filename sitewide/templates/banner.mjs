@@ -41,7 +41,14 @@ ${rows.join('\n')}
     </div>`;
 }
 
+const communalLinks = [
+  {href:'/baseline-recipe-box/recipes', label:'The Recipe Cupboard'}
+];
+
 function controls(runtime, system) {
+  const communal = '<button id="bl-communal-toggle" class="bl-mini-btn" type="button" aria-label="Communal" aria-expanded="false" aria-haspopup="menu" aria-controls="bl-communal-menu"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M2 20v-2c0-6 14-6 14 0v2M15 5a3 3 0 0 1 0 6m3 3q4 0 4 6"/></svg></span><span class="bl-btn-label">Communal</span></button>' +
+    '<div id="bl-communal-menu" class="bl-pages-menu" role="menu" aria-label="Communal" hidden>' +
+    communalLinks.map(link=>'<a class="bl-pages-link communal-link" role="menuitem" href="'+link.href+'">'+link.label+'</a>').join('') + '</div>';
   const icon = name => runtime.match(new RegExp("const BASELINE_"+name+"_ICON_SVG = '([^']+)';"))[1];
   const mobile = runtime.match(/toggle\.innerHTML = '([^'\n]+Site controls<\/span>)';/)[1];
   const button = (id,label,aria=label) =>
@@ -50,7 +57,7 @@ function controls(runtime, system) {
   const voice = system === 'baseline-fitness' ? '<button id="bl-voice-toggle" class="bl-mini-btn" type="button" aria-label="Voice" aria-expanded="false"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M12 15.5a4 4 0 0 0 4-4V6a4 4 0 1 0-8 0v5.5a4 4 0 0 0 4 4z"></path><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></span><span class="bl-btn-label">Voice</span></button>' : '';
   return '<div class="bl-homebar-right" aria-label="Site controls">' +
     (system ? button('beats','Binaural') : '') + voice +
-    button('contact','Contact','Contact Baseline Lifestyle') + button('auth','Account') + menu + '</div>';
+    communal + button('contact','Contact','Contact Baseline Lifestyle') + button('auth','Account') + menu + '</div>';
 }
 
 function banner(runtime, system) {

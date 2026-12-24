@@ -22,7 +22,7 @@ for (const current of [...publicLinks, privateLink]) {
     const page = read(file);
     const expected = renderBanner(page, runtime, file);
     assert.equal(page === expected, true, 'Run npm run assets:sync for ' + file);
-    for (const id of ['blProtectedKey','bl-contact-toggle','bl-auth-toggle','bl-mobile-actions-toggle','bl-mobile-actions-menu']) {
+    for (const id of ['blProtectedKey','bl-communal-toggle','bl-communal-menu','bl-contact-toggle','bl-auth-toggle','bl-mobile-actions-toggle','bl-mobile-actions-menu']) {
       assert.equal(page.split('id="' + id + '"').length, 2, id);
     }
     assert.equal(page.includes('id="bl-beats-toggle"'), Boolean(system));

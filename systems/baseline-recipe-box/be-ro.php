@@ -7,16 +7,15 @@ $records += [
   'brandy' => ['brandy', 'Brandy', 'Flavouring', 'Measure separately before adding off the heat.', 'Use a small amount to add aroma.', 'Measure separately before adding off the heat.', 'Used in Brandy Snaps, French Apple Flan.', 'Seal after use and follow pack instructions.'],
   'breadcrumbs' => ['breadcrumbs', 'Breadcrumbs', 'Baking ingredient', 'Soft bread absorbs syrup in the tart filling.', 'The texture affects the finished bake.', 'Soft bread absorbs syrup in the tart filling.', 'Used in Treacle Tart.', 'Keep dry ingredients sealed and follow the pack for fresh products.'],
   'broccoli' => ['broccoli', 'Broccoli', 'Vegetable', 'Cut into small florets so the quiche fills evenly.', 'Vegetables supply fibre and moisture.', 'Cut into small florets so the quiche fills evenly.', 'Used in Broccoli Quiche.', 'Keep fresh produce cool and wash before preparing.'],
-  'butter-icing' => ['butter-icing', 'Butter Icing', 'Icing', 'Soften fat and gradually beat in icing sugar until fluffy.', 'Made with butter or margarine, sifted icing sugar.', 'Soften fat and gradually beat in icing sugar until fluffy.', 'Used in Coffee Kisses, Oysters, Birthday Gateau.', 'Prepare the quantity called for in the parent recipe. Use the linked method for the full batch.'],
+  'butter-icing' => ['butter-icing', 'Butter Icing', 'Icing', 'Soften fat and gradually beat in icing sugar until fluffy.', 'Made with butter or margarine, sifted icing sugar.', 'Soften fat and gradually beat in icing sugar until fluffy.', 'Used in Oysters, Birthday Gateau.', 'Prepare the quantity called for in the parent recipe. Use the linked method for the full batch.'],
   'caster-sugar' => ['caster-sugar', 'Caster sugar', 'Sweetener', 'Fine crystals dissolve quickly when creaming.', 'Sugar adds sweetness and promotes browning.', 'Fine crystals dissolve quickly when creaming.', 'Used in Brandy Snaps, Chocolate Biscuits, Almond Biscuits.', 'Keep sealed and dry.'],
   'cheese' => ['cheese', 'Cheese', 'Dairy', 'Grate for even melting.', 'Milk solids contribute protein and richness.', 'Grate for even melting.', 'Used in Broccoli Quiche, Cheese Straws, Savoury Pancakes.', 'Refrigerate after opening and follow pack instructions.'],
   'chicken' => ['chicken', 'Chicken', 'Meat', 'Use cooked pieces for savoury fillings.', 'Meat contributes protein and fat.', 'Use cooked pieces for savoury fillings.', 'Used in Vol-au-Vent.', 'Refrigerate according to the pack and keep raw meat separate from cooked food.'],
   'choux-pastry' => ['choux-pastry', 'Choux Pastry', 'Pastry', 'Melt fat gently in water and bring to a full boil.', 'Made with butter or margarine, water.', 'Melt fat gently in water and bring to a full boil.', 'Used in Eclairs, Summer Fruit Puffs.', 'Prepare the quantity called for in the parent recipe. Be-Ro measures pastry by flour weight.'],
   'coating-white-sauce' => ['coating-white-sauce', 'Coating White Sauce', 'Sauce', 'Melt butter over moderate heat. Beat in flour until smooth and take off heat.', 'Made with butter, plain flour.', 'Melt butter over moderate heat. Beat in flour until smooth and take off heat.', 'Used in Vol-au-Vent, Savoury Pancakes.', 'Prepare the quantity called for in the parent recipe. Use the linked method for the full batch.'],
-  'coffee-essence' => ['coffee-essence', 'Coffee essence', 'Flavouring', 'Beat into butter icing or stir into mocha sauce.', 'Use a small amount to add aroma.', 'Beat into butter icing or stir into mocha sauce.', 'Used in Coffee Gateau, Mocha Sauce.', 'Seal after use and follow pack instructions.'],
   'curry-powder' => ['curry-powder', 'Curry powder', 'Seasoning', 'Stir into the chicken sauce.', 'A small quantity changes the flavour of the whole batch.', 'Stir into the chicken sauce.', 'Used in Vol-au-Vent.', 'Keep dry spices tightly sealed. Follow the label for liquid products.'],
   'demerara-sugar' => ['demerara-sugar', 'Demerara sugar', 'Sweetener', 'Coarse crystals give shortbread a crunchy edge.', 'Sugar adds sweetness and promotes browning.', 'Coarse crystals give shortbread a crunchy edge.', 'Used in Highlanders, Butter Tartlets.', 'Keep sealed and dry.'],
-  'desiccated-coconut' => ['desiccated-coconut', 'Desiccated coconut', 'Baking ingredient', 'Dry coconut shreds give texture to toppings.', 'The texture affects the finished bake.', 'Dry coconut shreds give texture to toppings.', 'Used in Rich Coconut Tartlets, Madaleines.', 'Keep dry ingredients sealed and follow the pack for fresh products.'],
+  'desiccated-coconut' => ['desiccated-coconut', 'Desiccated coconut', 'Baking ingredient', 'Dry coconut shreds give texture to toppings.', 'The texture affects the finished bake.', 'Dry coconut shreds give texture to toppings.', 'Used in Rich Coconut Tartlets.', 'Keep dry ingredients sealed and follow the pack for fresh products.'],
   'evaporated-milk' => ['evaporated-milk', 'Evaporated milk', 'Dairy', 'Use unsweetened concentrated milk.', 'Milk solids contribute protein and richness.', 'Use unsweetened concentrated milk.', 'Used in Milk Chocolate Cake.', 'Refrigerate after opening and follow pack instructions.'],
   'flaky-pastry' => ['flaky-pastry', 'Flaky Pastry', 'Pastry', 'Divide fat into quarters. Rub one quarter into salted flour. Bind with lemon and enough water for an elastic dough using a round-ended knife.', 'Made with plain flour, pinch of salt, butter or mixed margarine and lard.', 'Divide fat into quarters. Rub one quarter into salted flour. Bind with lemon and enough water for an elastic dough using a round-ended knife.', 'Used in Vol-au-Vent, Eccles Cakes.', 'Prepare the quantity called for in the parent recipe. Be-Ro measures pastry by flour weight.'],
   'flavouring' => ['flavouring', 'Flavouring', 'Flavouring', 'Choose a food-grade flavour or colour and add gradually.', 'Use a small amount to add aroma.', 'Choose a food-grade flavour or colour and add gradually.', 'Used in Butter Icing, Glacé Icing.', 'Seal after use and follow pack instructions.'],
@@ -26,7 +25,6 @@ $records += [
   'golden-syrup' => ['golden-syrup', 'Golden syrup', 'Sweetener', 'Warm gently with the fat for even mixing.', 'Sugar adds sweetness and promotes browning.', 'Warm gently with the fat for even mixing.', 'Used in Brandy Snaps, Chocolate Chip Cookies, Treacle Tart.', 'Keep sealed and dry.'],
   'ground-ginger' => ['ground-ginger', 'Ground ginger', 'Seasoning', 'Mix through the flour before adding syrup.', 'A small quantity changes the flavour of the whole batch.', 'Mix through the flour before adding syrup.', 'Used in Brandy Snaps.', 'Keep dry spices tightly sealed. Follow the label for liquid products.'],
   'ground-rice' => ['ground-rice', 'Ground rice', 'Baking ingredient', 'Fine rice grains give biscuits a short texture.', 'The texture affects the finished bake.', 'Fine rice grains give biscuits a short texture.', 'Used in Highlanders, Almond Slices, Bakewell Tart.', 'Keep dry ingredients sealed and follow the pack for fresh products.'],
-  'instant-coffee' => ['instant-coffee', 'Instant coffee', 'Flavouring', 'Dissolve granules before mixing into dough.', 'Use a small amount to add aroma.', 'Dissolve granules before mixing into dough.', 'Used in Coffee Kisses.', 'Seal after use and follow pack instructions.'],
   'lard' => ['lard', 'Lard', 'Fat', 'Keep cool and cut into small pieces for pastry.', 'Fat shortens dough and traps air when creamed.', 'Keep cool and cut into small pieces for pastry.', 'Used in Melting Moments, Shortcrust Pastry, Rich Jam Cakes.', 'Check the label for storage and suitability for baking.'],
   'lemon' => ['lemon', 'Lemon', 'Fruit', 'Grate just the yellow zest before squeezing.', 'Fruit brings sugar and moisture.', 'Grate just the yellow zest before squeezing.', 'Used in Lemon Meringue Pie, French Apple Flan, Treacle Tart.', 'Keep fresh fruit cool and use ripe, sound pieces.'],
   'made-mustard' => ['made-mustard', 'Made mustard', 'Seasoning', 'Stir prepared mustard into cheese sauce.', 'A small quantity changes the flavour of the whole batch.', 'Stir prepared mustard into cheese sauce.', 'Used in Cheese Sauce.', 'Keep dry spices tightly sealed. Follow the label for liquid products.'],
@@ -41,7 +39,7 @@ $records += [
   'potatoes' => ['potatoes', 'Potatoes', 'Vegetable', 'Choose a floury variety and drain well before mashing.', 'Vegetables supply fibre and moisture.', 'Choose a floury variety and drain well before mashing.', 'Used in Potato Scones.', 'Keep fresh produce cool and wash before preparing.'],
   'pouring-batter' => ['pouring-batter', 'Pouring Batter', 'Bake', 'Combine salt and flour. Make a well and break the egg into it.', 'Made with plain flour, pinch of salt, medium egg.', 'Combine salt and flour. Make a well and break the egg into it.', 'Used in Pancakes, Savoury Pancakes, Yorkshire Pudding.', 'Prepare the quantity called for in the parent recipe. Use the linked method for the full batch.'],
   'pouring-white-sauce' => ['pouring-white-sauce', 'Pouring White Sauce', 'Sauce', 'Melt butter over moderate heat. Beat in flour until smooth and take off heat.', 'Made with butter, plain flour.', 'Melt butter over moderate heat. Beat in flour until smooth and take off heat.', 'Used in Rich White Sauce, Cheese Sauce, Parsley Sauce.', 'Prepare the quantity called for in the parent recipe. Use the linked method for the full batch.'],
-  'prawns' => ['prawns', 'Prawns', 'Seafood', 'Use cooked prawns and warm gently in sauce.', 'Fish and shellfish provide protein.', 'Use cooked prawns and warm gently in sauce.', 'Used in Vol-au-Vent, Shrimp or Prawn Sauce.', 'Keep chilled and follow the use-by date.'],
+  'prawns' => ['prawns', 'Prawns', 'Seafood', 'Use cooked prawns and warm gently in sauce.', 'Fish and shellfish provide protein.', 'Use cooked prawns and warm gently in sauce.', 'Used in Vol-au-Vent.', 'Keep chilled and follow the use-by date.'],
   'rich-almond-paste' => ['rich-almond-paste', 'Rich Almond Paste', 'Topping', 'Mix ground almonds with both sugars.', 'Made with ground almonds, caster sugar, icing sugar.', 'Mix ground almonds with both sugars.', 'Used in Simnel Cake.', 'Prepare the quantity called for in the parent recipe. Use the linked method for the full batch.'],
   'sausages' => ['sausages', 'Sausages', 'Meat', 'Brown first to flavour the surrounding batter.', 'Meat contributes protein and fat.', 'Brown first to flavour the surrounding batter.', 'Used in Toad in the Hole.', 'Refrigerate according to the pack and keep raw meat separate from cooked food.'],
   'seasoning' => ['seasoning', 'Seasoning', 'Seasoning', 'Taste the cooked sauce before adjusting.', 'A small quantity changes the flavour of the whole batch.', 'Taste the cooked sauce before adjusting.', 'Used in Pouring White Sauce, Coating White Sauce.', 'Keep dry spices tightly sealed. Follow the label for liquid products.'],
@@ -506,45 +504,6 @@ $beRoRecipes = [
       ['Cook', 'Beat in milk gradually. Bring to the boil, stirring constantly. Cook gently for 2–3 minutes and season or flavour to taste.'],
     ],
   ],
-  'coffee-gateau' => [
-    'title' => 'Coffee Gateau', 'type' => 'Cake', 'method' => 'Oven', 'pages' => '52',
-    'yield' => 'Serves 12', 'xanthan' => 0, 'note' => '',
-    'groups' => [
-      'For Coffee Gateau' => [
-        ['baking-margarine', 1, 175, 'g', '', 175, 'margarine'],
-        ['caster-sugar', 1, 175, 'g', '', 175, 'caster sugar'],
-        ['egg', 1, 3, 'count', '', 3, 'medium eggs'],
-        ['self-raising', 1, 175, 'g', '', 175, 'self-raising flour'],
-        ['coffee-essence', 1, 1, 'tsp', '', 1, 'coffee essence or dissolved instant coffee'],
-        ['butter-icing', 3, 0, '', '', 0, 'Butter Icing'],
-      ],
-    ],
-    'steps' => [
-      ['Mix', 'Cream margarine with sugar until fluffy. Beat in eggs one by one with a little flour, then fold in the rest. Mix in the coffee.'],
-      ['Bake', 'Follow the Victoria Sandwich method, dividing between greased sandwich tins at 180°C. Check after 20–25 minutes and bake until springy and a skewer comes out clean.'],
-      ['Finish', 'Cool, fill and coat with coffee Butter Icing.'],
-    ],
-  ],
-  'coffee-kisses' => [
-    'title' => 'Coffee Kisses', 'type' => 'Biscuit', 'method' => 'Oven', 'pages' => '18',
-    'yield' => 'Makes 12', 'xanthan' => 0, 'note' => '',
-    'groups' => [
-      'For Coffee Kisses' => [
-        ['self-raising', 1, 175, 'g', '', 175, 'self-raising flour'],
-        ['caster-sugar', 1, 75, 'g', '', 75, 'caster sugar'],
-        ['baking-margarine', 1, 75, 'g', '', 75, 'margarine'],
-        ['egg', 2, 1, 'count', '', 1, 'medium egg'],
-        ['instant-coffee', 2, 2, 'tsp', '', 2, 'instant coffee'],
-        ['water', 2, 1, 'tbsp', '', 1, 'hot water'],
-        ['butter-icing', 3, 0, '', '', 0, 'Butter Icing'],
-      ],
-    ],
-    'steps' => [
-      ['Mix', 'Rub margarine into flour and sugar.'],
-      ['Shape', 'Dissolve coffee in hot water and mix in with beaten egg. Form walnut-sized balls and arrange on greased trays.'],
-      ['Bake', 'Bake for 15 minutes at 180°C. Cool and pair with Butter Icing just before serving.'],
-    ],
-  ],
   'countess-pudding' => [
     'title' => 'Countess Pudding', 'type' => 'Bake', 'method' => 'Oven', 'pages' => '',
     'yield' => 'Serves 4', 'xanthan' => 0, 'note' => '',
@@ -824,24 +783,6 @@ $beRoRecipes = [
       ['Bake', 'Sprinkle with caster sugar and cross strips of reserved pastry on top. Bake at 200°C for 15–20 minutes.'],
     ],
   ],
-  'madaleines' => [
-    'title' => 'Madaleines', 'type' => 'Cake', 'method' => 'Oven', 'pages' => '60',
-    'yield' => 'Makes 8', 'xanthan' => 0, 'note' => '',
-    'groups' => [
-      'For Madaleines' => [
-        ['egg', 1, 2, 'count', '', 2, 'medium eggs'],
-        ['caster-sugar', 1, 75, 'g', '', 75, 'caster sugar'],
-        ['self-raising', 1, 75, 'g', '', 75, 'self-raising flour'],
-        ['fruit-jam', 2, 0, '', '', 0, 'jam or lemon curd'],
-        ['desiccated-coconut', 2, 0, '', '', 0, 'desiccated coconut'],
-        ['cherries', 2, 0, '', '', 0, 'glacé cherries'],
-      ],
-    ],
-    'steps' => [
-      ['Whisk', 'Lightly beat eggs, then whisk with sugar to a thick pale ribbon. Gently fold in flour.'],
-      ['Bake', 'Divide among greased dariole moulds or patty tins. Bake at 200°C for 10 minutes. Cool, coat with jam or curd, roll in coconut and top with cherries.'],
-    ],
-  ],
   'maids-of-honour' => [
     'title' => 'Maids of Honour', 'type' => 'Pastry', 'method' => 'Oven', 'pages' => '34',
     'yield' => 'Makes 15', 'xanthan' => 0, 'note' => 'The pastry quantity is the weight of flour used to make it, not the finished dough.',
@@ -933,21 +874,6 @@ $beRoRecipes = [
     'steps' => [
       ['Melt', 'Melt margarine and blend in cocoa.'],
       ['Beat', 'Stir in icing sugar, hot milk and vanilla. Beat until thick and smooth.'],
-    ],
-  ],
-  'mocha-sauce' => [
-    'title' => 'Mocha Sauce', 'type' => 'Sauce', 'method' => 'Hob', 'pages' => '81',
-    'yield' => '600 ml sauce basis', 'xanthan' => 0, 'note' => '',
-    'groups' => [
-      'For Mocha Sauce' => [
-        ['pouring-white-sauce', 1, 600, 'ml', '', 600, 'Pouring White Sauce'],
-        ['chocolate', 2, 1, 'tbsp', '', 1, 'grated chocolate'],
-        ['coffee-essence', 2, 0.5, 'tsp', '', 0.5, 'coffee essence'],
-      ],
-    ],
-    'steps' => [
-      ['Base', 'Prepare Pouring White Sauce.'],
-      ['Finish', 'Mix in chocolate and coffee essence. Bring back to the boil for 2 minutes.'],
     ],
   ],
   'moist-orange-cake' => [
@@ -1336,22 +1262,6 @@ $beRoRecipes = [
       ['Rub in', 'Mix flour and salt. Rub in both fats with cool fingertips to fine crumbs. Add sugar for sweet pastry.'],
       ['Bind', 'Stir in water little by little with a round-ended knife until firm. Knead lightly on a floured board and roll without stretching.'],
       ['Measure', 'Be-Ro pastry weights refer to flour, not finished dough. This entire batch supplies a 225 g pastry recipe.'],
-    ],
-  ],
-  'shrimp-or-prawn-sauce' => [
-    'title' => 'Shrimp or Prawn Sauce', 'type' => 'Sauce', 'method' => 'Hob', 'pages' => '81',
-    'yield' => '600 ml sauce basis', 'xanthan' => 0, 'note' => '',
-    'groups' => [
-      'For Shrimp or Prawn Sauce' => [
-        ['pouring-white-sauce', 1, 600, 'ml', '', 600, 'Pouring White Sauce'],
-        ['salt', 1, 0.5, 'tsp', '', 0.5, 'salt'],
-        ['pepper', 1, 0, '', '', 0, 'pinch of pepper'],
-        ['prawns', 2, 100, 'g', '', 100, 'chopped shrimps or prawns'],
-      ],
-    ],
-    'steps' => [
-      ['Base', 'Prepare Pouring White Sauce and season with salt and pepper.'],
-      ['Finish', 'Fold in cooked shellfish and heat through.'],
     ],
   ],
   'simnel-cake' => [

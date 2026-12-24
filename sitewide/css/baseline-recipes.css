@@ -273,7 +273,7 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   max-width:100%;
   margin:0;
   font-family:var(--font-soft);
-  font-size:28px;
+  font-size:min(24px,var(--bl-title,24px));
   line-height:1.25;
   letter-spacing:0;
   color:var(--accent-2,var(--ink));

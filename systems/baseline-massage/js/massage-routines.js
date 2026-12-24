@@ -185,8 +185,6 @@
       button.addEventListener('click',()=>{
         pause();jumpTo(second);
         fullDetails.open=false;
-        const toolbar=runner.querySelector('.routine-player-toolbar');
-        if(toolbar && typeof toolbar.scrollIntoView==='function') toolbar.scrollIntoView({block:'start',behavior:'instant'});
       });
       return button;
     }

@@ -435,6 +435,7 @@ body{
   }
   #bl-beats-toggle .bl-btn-label,
   #bl-contact-toggle .bl-btn-label,
+  #bl-communal-toggle .bl-btn-label,
   #bl-auth-toggle .bl-btn-label{
     position:static!important;
     width:auto!important;
