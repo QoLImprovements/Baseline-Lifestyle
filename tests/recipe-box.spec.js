@@ -45,7 +45,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     const library = '/baseline-recipe-box/ingredient-library';
     const recordPages = new Map();
     const records = [...render(library,300).matchAll(/<h3><a href="([^"]+)">([^<]+)<\/a><\/h3>/g)];
-    expect(records).toHaveLength(177);
+    expect(records).toHaveLength(178);
     expect(new Set(records.map(([, ,name])=>name.toLowerCase())).size).toBe(records.length);
     expect(render(library+'/wholemeal',300)).toContain('<h1>Wholemeal flour</h1>');
     expect(render(home+'/healthy-apricot-slices',300)).toContain(library+'/wholemeal-flour"');
@@ -175,13 +175,32 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     }
     await page.setViewportSize({width:320,height:720});
     const cycle = key => page.locator('li[data-ingredient="'+key+'"]:visible .ingredient-cycle');
+    await page.goto(home+'/broccoli-quiche?version=vegan');
+    const quiche = page.locator('.variant-panel:visible');
+    const amounts = quiche.locator('li .amt');
+    const initialAmounts = await amounts.allTextContents();
+    await cycle('milk').click();
+    await expect(quiche.locator('li[data-ingredient="oat-milk"] .ing-link')).toHaveText('unsweetened oat milk');
+    await expect(quiche.locator('.recipe-method-steps')).toContainText('oat milk');
+    expect(await amounts.allTextContents()).toEqual(initialAmounts);
+    const units = page.locator('select.measure-select');
+    await units.selectOption('cups', {force:true});
+    await expect(quiche.locator('li[data-ingredient="oat-milk"] .amt')).toHaveText('¼ cup');
+    for(const id of ['oat-milk','almond','rice']){
+      await cycle(id).click();
+      await expect(units).toHaveValue('cups');
+    }
+    await expect(quiche.locator('li[data-ingredient="milk"] .amt')).toHaveText('¼ cup');
+    await units.selectOption('weight', {force:true});
+    await expect(quiche.locator('li[data-ingredient="milk"] .amt')).toHaveText('60 ml');
+    await expect(quiche.locator('li[data-ingredient="tofu"] .amt')).toHaveText('250 g');
     await page.goto(home+'/agave-sweetened-chocolate-cake');
     await cycle('agave').click();
     await expect(page.locator('.recipe-method-steps')).toContainText('maple syrup');
     await cycle('maple').click();
     for(const width of [320,360,412]){
       await page.setViewportSize({width,height:760});
-      for(const id of ['milk','almond','rice']){
+      for(const id of ['milk','almond','rice','oat-milk']){
         const milk = page.locator('li[data-ingredient="'+id+'"]');
         const link = milk.locator('.ing-link');
         await expect(link).toHaveCSS('font-weight','400');
@@ -327,15 +346,15 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await checkCard('main > .card');
       await page.locator('.hero .tabs .tab').last().click();
       await expect(page).toHaveURL(new RegExp(library+'$'));
-      await expect(page.locator('.food-ingredient-record')).toHaveCount(177);
+      await expect(page.locator('.food-ingredient-record')).toHaveCount(178);
       await checkCard('.food-ingredient-record');
       await page.selectOption('#ingredientFilter','chloe-os',{force:true});
       await expect(page.locator('#ingredientRecipeLink a')).toBeVisible();
-      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(14);
+      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(15);
       await page.locator('#ingredientSearch').fill('xanthan');
       await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(1);
       await page.locator('#clearIngredientFilter').click();
-      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(177);
+      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(178);
       await page.locator('#xanthan h3 a').click();
       await page.waitForURL('**/ingredient-library/xanthan-gum');
       await page.reload();
@@ -447,8 +466,9 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       const measurement = page.locator('select.measure-select');
       await measurement.selectOption('weight', {force:true});
       await batch.press('Enter');
-      await expect(flour).toHaveText('300 g');
-      await expect(flourTag).toContainText('300 g');
+      // A flour cup's weight varies with packing. Keep the scaled source quantity.
+      await expect(flour).toHaveText('2½ cups');
+      await expect(flourTag).toContainText('2½ cups');
       await measurement.selectOption('volume', {force:true});
       await batch.press('Enter');
       await expect(flour).toHaveText('600 ml');
