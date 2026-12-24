@@ -17,7 +17,7 @@ function checkSpoonLabels(html) {
 }
 
 test('recipe box checks expiry before rendering and supports responsive navigation', async ({page}) => {
-  test.setTimeout(180000);
+  test.setTimeout(300000);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'recipe-box-'));
   try {
     const file = 'systems/baseline-recipe-box/baseline-recipe-box.php';
@@ -27,6 +27,8 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     fs.copyFileSync(book,path.join(root,book));
     const beRo = path.join(path.dirname(file),'be-ro.php');
     fs.copyFileSync(beRo,path.join(root,beRo));
+    const veganBook = path.join(path.dirname(file),'be-ro-vegan.php');
+    fs.copyFileSync(veganBook,path.join(root,veganBook));
     fs.mkdirSync(path.join(root,'sitewide/api'), {recursive:true});
     fs.writeFileSync(path.join(root,'sitewide/api/config.php'), `<?php
       function bl_no_cache_headers(){}
@@ -43,7 +45,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     const library = '/baseline-recipe-box/ingredient-library';
     const recordPages = new Map();
     const records = [...render(library,300).matchAll(/<h3><a href="([^"]+)">([^<]+)<\/a><\/h3>/g)];
-    expect(records).toHaveLength(171);
+    expect(records).toHaveLength(177);
     const catalogue=render(home,300);
     const links=[...catalogue.matchAll(/class="recipe-open" href="([^"]+)">([^<]+)</g)];
     expect(links).toHaveLength(146);
@@ -72,10 +74,22 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     expect(catalogue).toContain('href="'+home+'/a-different-grumble">A Different Grumble</a>');
     expect(render(home+'/a-different-crumble',300)).toContain('<h1>A Different Grumble</h1>');
     expect(render(home+'/buried-treasure',300)).toContain('p. 16');
+    const requiresVegan = new Set(catalogue.split('<li class="recipe-overview-row"')
+      .filter(row=>row.startsWith(' data-author=') && !row.startsWith(' data-author="Chloe Coscarelli"'))
+      .map(row=>row.match(/class="recipe-open" href="([^"]+)"/)[1]));
     const versions = [gf];
     for(const [,url] of links){
       const original=render(url,300);
+      if(requiresVegan.has(url)) expect(original,url).toContain('data-variant="vegan"');
       if(!original.includes('Vegan option')) continue;
+      if(original.includes('Home Recipes')){
+        const panels = original.split('class="variant-panel"').slice(2);
+        expect(panels.length,url).toBeGreaterThan(0);
+        for(const panel of panels){
+          expect(panel,url).not.toMatch(/data-ingredient="(egg|butter|baking-margarine|dairy-milk|evaporated-milk|cream|cheese|chicken|white-fish|prawns|sausages|lard|suet-pastry|chocolate)"/);
+          expect(panel,url).not.toMatch(/href="\/baseline-recipe-box\/recipes\/[a-z-]+"/);
+        }
+      }
       const vegan=url+'?version=vegan';
       versions.push(vegan);
       const html=render(vegan,300);
@@ -89,7 +103,10 @@ test('recipe box checks expiry before rendering and supports responsive navigati
         }
       }
     }
-    expect(versions).toHaveLength(51);
+    expect(versions).toHaveLength(241);
+    expect(versions.filter(url=>url.endsWith('?version=vegan'))).toHaveLength(106);
+    expect(render(home+'/shortcrust-pastry?version=vegan',300)).toContain('data-fat="oil" aria-pressed="true"');
+    expect(render(home+'/victoria-sandwich?version=vegan',300)).toContain('data-fat="butter" aria-pressed="true"');
     expect(render(home+'/merry-muffins?version=vegan',300)).toContain('Oat milk');
     expect(render(home+'/scones-of-splendour?version=vegan',300)).toContain('data-fat="butter" aria-pressed="true"');
     for (const [parent,component] of [
@@ -170,6 +187,16 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     await expect(page).toHaveURL(new RegExp(gf+'$'));
     await switcher.locator('[data-variant="original"]').click();
     await expect(page.locator('article.recipe h1')).toHaveText('Single Piecrust');
+    await page.goto(home+'/almond-slices');
+    await switcher.locator('[data-variant="vegan"]').click();
+    const panel = page.locator('.variant-panel:visible');
+    await expect(panel.locator('li[data-ingredient="soya-yoghurt"]')).toBeVisible();
+    await expect(panel.locator('li[data-ingredient="egg"]')).toHaveCount(0);
+    await page.locator('[data-fat="oil"]').click();
+    await expect(panel.locator('li[data-ingredient="coconut-oil"]')).toBeVisible();
+    await expect(panel.locator('a.ing-link[data-ingredient="shortcrust-pastry"]')).toHaveAttribute('href',home+'/shortcrust-pastry?version=vegan&fat=oil');
+    await switcher.locator('[data-variant="original"]').click();
+    await expect(panel.locator('li[data-ingredient="egg"]')).toBeVisible();
     for(const recipe of ['merry-muffins','a-different-grumble','mixed-berry-mess','merry-muffins']){
       await page.goto(home+'/'+recipe);
       const active=page.locator('.variant-panel:visible');
@@ -240,7 +267,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await checkCard('main > .card');
       await page.locator('.hero .tabs .tab').last().click();
       await expect(page).toHaveURL(new RegExp(library+'$'));
-      await expect(page.locator('.food-ingredient-record')).toHaveCount(171);
+      await expect(page.locator('.food-ingredient-record')).toHaveCount(177);
       await checkCard('.food-ingredient-record');
       await page.selectOption('#ingredientFilter','chloe-os',{force:true});
       await expect(page.locator('#ingredientRecipeLink a')).toBeVisible();
@@ -248,7 +275,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await page.locator('#ingredientSearch').fill('xanthan');
       await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(1);
       await page.locator('#clearIngredientFilter').click();
-      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(171);
+      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(177);
       await page.locator('#xanthan h3 a').click();
       await page.waitForURL('**/ingredient-library/xanthan-gum');
       await page.reload();
@@ -306,7 +333,9 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await expect(search).toHaveValue('');
       await search.fill('thyme');
       await expect(page.locator('.recipe-open:visible')).toHaveText('Lemon Thyme Tea Cookies');
-      await search.fill('peas');
+      await search.fill('chickpeas');
+      await expect(page.locator('.recipe-open:visible')).toHaveText('Vol-au-Vent');
+      await search.fill('watercress');
       await expect(page.locator('.recipe-overview-row:visible')).toHaveCount(0);
       await search.fill("Chloe O's");
       await expect(page.locator('.recipe-overview-row:visible')).toHaveCount(1);
