@@ -183,6 +183,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     await expect(quiche.locator('li[data-ingredient="oat-milk"] .ing-link')).toHaveText('unsweetened oat milk');
     await expect(quiche.locator('.recipe-method-steps')).toContainText('oat milk');
     expect(await amounts.allTextContents()).toEqual(initialAmounts);
+    await page.locator('.recipe-adjustments-toggle').click();
     const units = page.locator('select.measure-select');
     await units.selectOption('cups', {force:true});
     await expect(quiche.locator('li[data-ingredient="oat-milk"] .amt')).toHaveText('¼ cup');
