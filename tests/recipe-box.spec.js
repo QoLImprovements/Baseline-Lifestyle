@@ -25,6 +25,8 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     fs.copyFileSync(file, path.join(root,file));
     const book = path.join(path.dirname(file),'susan-over.php');
     fs.copyFileSync(book,path.join(root,book));
+    const beRo = path.join(path.dirname(file),'be-ro.php');
+    fs.copyFileSync(beRo,path.join(root,beRo));
     fs.mkdirSync(path.join(root,'sitewide/api'), {recursive:true});
     fs.writeFileSync(path.join(root,'sitewide/api/config.php'), `<?php
       function bl_no_cache_headers(){}
@@ -41,10 +43,25 @@ test('recipe box checks expiry before rendering and supports responsive navigati
     const library = '/baseline-recipe-box/ingredient-library';
     const recordPages = new Map();
     const records = [...render(library,300).matchAll(/<h3><a href="([^"]+)">([^<]+)<\/a><\/h3>/g)];
-    expect(records).toHaveLength(122);
+    expect(records).toHaveLength(171);
     const catalogue=render(home,300);
     const links=[...catalogue.matchAll(/class="recipe-open" href="([^"]+)">([^<]+)</g)];
-    expect(links).toHaveLength(58);
+    expect(links).toHaveLength(146);
+    // Crossed-out entries must be absent from the catalogue, library and detail routes.
+    const excluded = [
+      'cheese-scones', 'custard-tart',
+      'casseroled-beef-with-sesame-seed-scones', 'rich-scones', 'griddle-scones',
+      'oatmeal-biscuits', 'ginger-snaps', 'rich-biscuits',
+      'shrewsbury-biscuits', 'coconut-meringue-slices', 'sweet-cheese-tarts',
+      'smoked-haddock-parcel', 'chicken-leek-gougere', 'profiteroles-with-chocolate-sauce',
+      'steak-kidney-pudding', 'walnut-fudge-cake',
+    ];
+    const libraryHtml = render(library,300);
+    for (const slug of excluded) {
+      expect(catalogue).not.toContain(home+'/'+slug+'"');
+      expect(libraryHtml).not.toContain(home+'/'+slug+'#ingredients');
+      expect(render(home+'/'+slug,300)).toBe('');
+    }
     expect(catalogue.match(/class="book-author susan"/g)).toHaveLength(18);
     expect(catalogue).toContain('Chloe Coscarelli');
     const gf = home+'/gluten-free-piecrust';
@@ -93,7 +110,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       checkSpoonLabels(html);
       expect(html).toContain('<h1>'+title+'</h1>');
       expect(html).toContain('ingredient-library?filter='+url.split('/').pop());
-      expect(/<button\b[^>]*data-variant="gluten-free"/.test(html),title).toBe(/^(Single Piecrust|Gluten-Free Piecrust|Lemon Poppy Seed Muffins|Maple-Glazed Carrot Cupcakes|Chocolate Orange Cupcakes with Candied Orange Peel|Yoga Cupcakes|Hot-Fudge-on-the-Bottom Cake|Classic Coconut Layer Cake|Coconut Cream Pie|Animal Cookies|Chocolate Chip Cookies|Peanut Butter Cookies|Sugar Cookies|Chloe.*|New York.*|Agave-Sweetened Chocolate Cake)$/.test(title));
+      expect(/<button\b[^>]*data-variant="gluten-free"/.test(html),title).toBe(url!==home+'/be-ro-chocolate-chip-cookies' && /^(Single Piecrust|Gluten-Free Piecrust|Lemon Poppy Seed Muffins|Maple-Glazed Carrot Cupcakes|Chocolate Orange Cupcakes with Candied Orange Peel|Yoga Cupcakes|Hot-Fudge-on-the-Bottom Cake|Classic Coconut Layer Cake|Coconut Cream Pie|Animal Cookies|Chocolate Chip Cookies|Peanut Butter Cookies|Sugar Cookies|Chloe.*|New York.*|Agave-Sweetened Chocolate Cake)$/.test(title));
       expect(html.includes('class="recipe-method-steps"')).toBe(true);
       for(const [,href] of html.matchAll(/href="(\/baseline-recipe-box\/ingredient-library\/[a-z-]+)"/g)){
         expect(records.some(record=>record[1]===href)).toBe(true);
@@ -223,7 +240,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await checkCard('main > .card');
       await page.locator('.hero .tabs .tab').last().click();
       await expect(page).toHaveURL(new RegExp(library+'$'));
-      await expect(page.locator('.food-ingredient-record')).toHaveCount(122);
+      await expect(page.locator('.food-ingredient-record')).toHaveCount(171);
       await checkCard('.food-ingredient-record');
       await page.selectOption('#ingredientFilter','chloe-os',{force:true});
       await expect(page.locator('#ingredientRecipeLink a')).toBeVisible();
@@ -231,7 +248,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await page.locator('#ingredientSearch').fill('xanthan');
       await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(1);
       await page.locator('#clearIngredientFilter').click();
-      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(122);
+      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(171);
       await page.locator('#xanthan h3 a').click();
       await page.waitForURL('**/ingredient-library/xanthan-gum');
       await page.reload();
@@ -253,6 +270,16 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await expect(page.locator('#ingredientRecipeLink a')).toHaveCount(0);
       await page.locator('.hero .tabs .tab').first().click();
       const search = page.locator('#recipeSearch');
+      const authorFilter=page.locator('select.recipe-filter');
+      for(const [name,count] of [['Chloe Coscarelli',40],['Susan Over',18],['Be-Ro',88]]){
+        await authorFilter.selectOption('author:'+name,{force:true});
+        await expect(page.locator('.recipe-open:visible')).toHaveCount(count);
+        await expect(page.locator(`.recipe-overview-row[data-author="${name}"]:visible`)).toHaveCount(count);
+      }
+      await search.fill('chocolate chip cookies');
+      await expect(page.locator('.recipe-open:visible')).toHaveAttribute('href',home+'/be-ro-chocolate-chip-cookies');
+      await page.locator('.recipe-clear').click();
+      await expect(page.locator('.recipe-open:visible')).toHaveCount(146);
       const marked = page.locator('.recipe-overview-row').filter({has:page.getByRole('img',{name:'To try'})});
       await expect(marked.locator('.recipe-open')).toHaveText(['Agave-Sweetened Chocolate Cake','Lemon Thyme Tea Cookies']);
       for (const item of await marked.all()) {
@@ -284,7 +311,7 @@ test('recipe box checks expiry before rendering and supports responsive navigati
       await search.fill("Chloe O's");
       await expect(page.locator('.recipe-overview-row:visible')).toHaveCount(1);
       await search.fill('');
-      await expect(page.locator('.recipe-overview-row:visible')).toHaveCount(58);
+      await expect(page.locator('.recipe-overview-row:visible')).toHaveCount(146);
       await search.fill('COCOA vanilla');
       await expect(page.locator('.recipe-overview-row:visible').filter({hasText:'Chloe'}).getByRole('img',{name:'Oven'})).toBeVisible();
       await page.locator('.recipe-open').filter({hasText:'Chloe'}).click();

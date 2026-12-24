@@ -52,6 +52,8 @@ The Recipe Cupboard is an optional collection. Its digital code keeps recipes of
 
 ### Adding a Recipe Cupboard recipe
 
+Use the matching book collection (Chloe Coscarelli in the parent, Susan Over in `susan-over.php`, Be-Ro in `be-ro.php`). The book catalogue supplies author labels for the Filter menu, book icons and credits. Keep recipe paths unique across books, even when titles coincide. Be-Ro pastry amounts use the flour weight convention printed on p. 22.
+
 Place practical advice at the relevant method step. Across recipe pages use a native `<details class="recipe-step-tip">` with a `<summary><strong>Tip · Short label</strong></summary>` and a paragraph inside the step. Readers can expand it without leaving the method. Keep it available in Guidance too.
 
 In the Cupboard, author the text once in `'tips' => [[['First rise', 'Second rise'], 'Rising dough', 'Advice here.']]`. Match one or more step headings exactly and update them together when renaming. The renderer handles both locations and recipe links. Keep general information in `note`.

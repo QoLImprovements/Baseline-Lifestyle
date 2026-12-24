@@ -334,6 +334,8 @@
       }
       if(group.childElementCount)select.append(group);
     }
+    const author=row=>row.dataset.author || '';
+    options('Author','author:',rows.map(author));
     options('Recipe type','type:',rows.map(type));
     options('Preparation','method:',rows.flatMap(methods));
     if(rows.some(trial))select.add(new Option('To try','trial'));
@@ -358,7 +360,7 @@
     window.addEventListener('pageshow',order);
     return row=>{
       const value=select.value;
-      return !value || (value==='trial' && trial(row)) || value==='type:'+type(row) ||
+      return !value || value==='author:'+author(row) || (value==='trial' && trial(row)) || value==='type:'+type(row) ||
         methods(row).some(method=>value==='method:'+method);
     };
   }
