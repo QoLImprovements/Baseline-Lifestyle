@@ -64,6 +64,8 @@ These Markdown rules are a human reference point, not live runtime config.
   ]
 }
 </script>
+<link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-d1f0203fef830b4a">
+<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-e5fe428c2d7388c9"></script>
 </head>
 <body data-app="skin" data-page="baseline-natural-skincare">
 <!-- BaselineLifestyle: global home link -->
@@ -246,7 +248,7 @@ Method steps MUST follow this format:
 </div>
 <div class="recipes">
 <!-- Recipe 1 -->
-<div class="recipe card recipe-page recipe-universal-template" data-recipe-slug="nurturing-glow-butter" id="r1" data-static-recipe-shell="1" data-recipe-view="standard">
+<div class="recipe card recipe-page recipe-universal-template" data-ingredient-cycles="fragrance" data-recipe-slug="nurturing-glow-butter" id="r1" data-static-recipe-shell="1" data-recipe-view="standard">
 <div class="recipe-actions">
 <button class="back-btn" type="button">Back To Recipes</button>
 <div class="recipe-actions-right"><button class="print-btn" onclick="printCard('r1')">Print This Recipe</button></div>
@@ -285,6 +287,7 @@ Method steps MUST follow this format:
 <li class="ing-subhead" data-recipe-variant-only="lavender"><strong>Finishing Ingredients</strong></li>
 <li data-method-step="4" data-recipe-variant-only="lavender" data-tip="Adds lavender fragrance in the Lavender variance."><span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">60 drops</span><span class="recipe-ingredient-name"> <a class="ing-link" data-from-recipe="r1" data-ingredient="ing-lavender" href="/baseline-natural-skincare/ingredient-library/lavender">Lavender Essential Oil</a></span></span></li>
 </ul>
+<div class="print-hide" data-recipe-view-group="standard"><span data-recipe-variant-only="unscented" hidden>Unscented</span></div>
 <h4 data-recipe-view-group="standard">Method</h4>
 <ol data-recipe-view-group="standard" class="recipe-method-steps" role="list">
 <li><strong class="recipe-method-action">Prepare Butter</strong> Whip the softened shea butter until light and fluffy.</li>

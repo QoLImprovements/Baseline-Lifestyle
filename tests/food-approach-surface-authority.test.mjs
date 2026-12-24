@@ -470,6 +470,14 @@ test('Food recipes use prescribed quantities, single-ingredient cashews and meth
       assert.doesNotMatch(list[1], /\bas needed\b/i, entry.slug+' ingredient quantity');
     }
     const ingredients=[...recipe.matchAll(/<a class="ing-link[^"]*"[^>]*data-ingredient="([^"]+)"/g)].map(m=>m[1]);
+    const choices=recipe.match(/data-butter-options="([^"]+)"/);
+    if(choices){
+      const keys=choices[1].split(' ').map(key=>'ing-'+key+'-butter');
+      assert.ok(ingredients.includes(keys[0]), entry.slug+' must start with the original butter');
+      assert.equal(entry.category,'Recipes');
+      ingredients.push(...keys);
+    }
+    for(const oat of recipe.matchAll(/data-porridge-ingredient="([^"]+)"/g)) ingredients.push(oat[1]);
     assert.deepEqual([...new Set(ingredients)].sort(),[...entry.ingredients].sort(),entry.slug);
     for(const row of recipe.matchAll(/<li[^>]*>[^\n]*data-ingredient="ing-water"[^\n]*<\/li>/g)){
       const unit=/\d(?:\d|\.)* ml\b/;
