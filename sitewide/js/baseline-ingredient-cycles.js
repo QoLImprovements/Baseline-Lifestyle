@@ -122,6 +122,8 @@
     if (card.dataset.ingredientCycles === 'cashew') bindCashews(card, status);
     if (card.dataset.ingredientCycles === 'fragrance') bindFragrance(card, status);
     const groups = new Map();
+    const controls = [];
+    let changed = () => {};
 
     for (const row of card.querySelectorAll('li[data-ingredient-cycle]')) {
       const {choices, panel} = JSON.parse(row.dataset.ingredientCycle);
@@ -135,10 +137,12 @@
 
       if (panel) {
         // A fat change can affect hydration, instructions and linked components.
-        const tab = card.querySelector('[data-fat="' + panel + '"]');
+        const tab = {textContent:panel === "oil" ? "Coconut oil" : "Vegan margarine"};
         label(anchor.textContent, tab.textContent);
         button.addEventListener('click', () => {
-          tab.click();
+          card.setBookFat(panel);
+          refresh(card);
+          changed();
           const target = card.querySelector('[data-variant-panel="' + panel + '"] [data-ingredient-cycle] .ingredient-cycle[data-panel]');
           target?.focus({preventScroll:true});
           status.textContent = tab.textContent + ' selected. Ingredients and method updated.';
@@ -152,32 +156,209 @@
       const scope = row.closest('[data-variant-panel]') || card;
       const source = row.dataset.ingredient;
       const phrases = scope.querySelectorAll('[data-cycle-word="' + source + '"]');
+      const method = scope.querySelector('[data-cycle-instruction="'+source+'"]');
+      const originalMethod = method?.textContent;
       const group = groups.get(source) || [];
       groups.set(source, group);
       links.replaceChildren(anchor);
+      const info = row.querySelector('.book-info,.milk-info');
+      const originalTip = info?.getAttribute('aria-label');
+      let companion, instruction;
+      function setQuantity(target,min,max,unit){
+        Object.assign(target.dataset,{baseMin:min,baseMax:max,baseUnit:unit,baseDisplay:''});
+        target.textContent=Number(min.toFixed(3))+' '+unit;
+      }
+      function prepare(choice){
+        companion?.remove();
+        instruction?.remove();
+        if(!choice.prep || !amount) return;
+        const profile=window.BASELINE_INGREDIENT_PROFILES['recipe-box'][source];
+        const factor=base.baseUnit==='g'?1:profile.g_per_ml*({cup:240,tbsp:15,tsp:5,ml:1}[base.baseUnit]);
+        const low=Number(base.baseMin)*factor, high=Number(base.baseMax)*factor;
+        instruction=document.createElement('p');
+        instruction.textContent=choice.prep;
+        scope.querySelector('[data-cycle-preparation]').append(instruction);
+        if(source==='juice'||source==='orangejuice') return;
+        if(!choice.extra) return setQuantity(amount,low,high,'g');
+        companion=row.cloneNode(true);
+        companion.removeAttribute('data-ingredient-cycle');
+        companion.querySelectorAll('button').forEach(node=>node.remove());
+        const extra=choice.extra;
+        const link=companion.querySelector('a.ing-link');
+        companion.dataset.ingredient=link.dataset.ingredient=extra.key;
+        link.href=extra.href;
+        link.textContent=extra.label;
+        link.closest('.ingredient-copy').replaceChildren(link);
+        row.after(companion);
+        const second=companion.querySelector('.amt');
+        // Formulation ratios, independent of the display mode or batch.
+        if(source==='brown'){
+          const ratio=choice.key==='dark-brown'?0.10:0.05;
+          setQuantity(amount,low*(1-ratio),high*(1-ratio),'g');
+          setQuantity(second,low*ratio,high*ratio,'g');
+        }else if(source==='self-raising'){
+          // Two level teaspoons per 150 g flour. Preserve the combined mass.
+          const powder=window.BASELINE_INGREDIENT_PROFILES['recipe-box'].powder.g_per_ml*10;
+          setQuantity(amount,low*150/(150+powder),high*150/(150+powder),'g');
+          setQuantity(second,low*powder/(150+powder),high*powder/(150+powder),'g');
+        }else{
+          // Utah State Extension single-acting replacement per tsp of baking powder.
+          setQuantity(amount,base.baseMin/4,base.baseMax/4,'tsp');
+          setQuantity(second,base.baseMin*5/8,base.baseMax*5/8,'tsp');
+        }
+      }
       let index = 0;
       function select(position) {
         index = position;
         const choice = choices[index];
-        row.dataset.ingredient = anchor.dataset.ingredient = choice.key;
+        row.dataset.ingredient = anchor.dataset.ingredient = choice.ingredient || choice.key;
+        if(info) info.setAttribute('aria-label',choice.tip || originalTip);
         anchor.textContent = choice.label;
         anchor.href = choice.href;
         if (amount) Object.assign(amount.dataset, choice.grams ? {
           baseMin: choice.grams, baseMax: choice.grams, baseUnit: 'g', baseDisplay: choice.grams + ' g'
         } : base);
         if (amount) amount.textContent = amount.dataset.baseDisplay;
+        if(method) method.textContent=choice.instruction || originalMethod;
+        prepare(choice);
         for (const phrase of phrases) phrase.textContent = choice.word || choice.label;
         label(choice.label, choices[(index + 1) % choices.length].label);
       }
-      group.push(select);
+      controls.push({row,source,choices,select,current:()=>choices[index].key});
+      group.push(key => {
+        const pos=choices.findIndex(item=>item.key===key);
+        if(pos>=0) select(pos);
+      });
       select(0);
       button.addEventListener('click', () => {
         const next = (index + 1) % choices.length;
         // Keep a common ingredient selected when switching between fat panels.
-        for (const update of group) update(next);
+        for (const update of group) update(choices[next].key);
+        changed();
         refresh(card);
         status.textContent = (amount?.textContent || '') + ' ' + choices[next].label + ' selected.';
       });
     }
+    if (!card.dataset.diet) continue;
+    const endpoint = '/systems/baseline-recipe-box/api/settings.php';
+    const notice = card.querySelector('[data-save-status]');
+    const preference = card.querySelector('[data-book-default]');
+    const settings = card.querySelector('[data-book-settings]');
+    const save = card.querySelector('[data-save-choices]');
+    const forms = card.querySelectorAll('[data-formulation]');
+    const custom = card.querySelector('[data-custom]');
+    let view = 'original', revision = null, account = null, edited = false;
+    let saved = {};
+    const slot = () => [card.id,card.dataset.diet,view].join(':');
+    const preferred = control => view==='suggested'
+      ? control.choices.find(c=>c.suggested) || control.choices[0] : control.choices[0];
+    function differences(){
+      const result = {};
+      if(card.dataset.diet.endsWith('vegan') && card.dataset.activeFat!==card.dataset.defaultFat)
+        result.fat=card.dataset.activeFat;
+      for(const control of controls){
+        if(!control.row.closest('[data-recipe-variant-only][hidden]') && control.current()!==preferred(control).key)
+          result[control.source]=control.current();
+      }
+      return result;
+    }
+    function report(){
+      custom.hidden=Object.keys(differences()).length===0;
+      notice.textContent='';
+    }
+    changed=()=>{edited=true;report();};
+    function render(values={}, preserveFat=false){
+      for(const button of forms) button.setAttribute('aria-pressed',String(button.dataset.formulation===view));
+      const fat = values.fat;
+      if(card.dataset.defaultFat && !preserveFat)
+        card.setBookFat(['oil','butter'].includes(fat) ? fat : card.dataset.defaultFat);
+      for(const control of controls){
+        const option=control.choices.find(c=>c.key===values[control.source]) || preferred(control);
+        control.select(control.choices.indexOf(option));
+      }
+      const gf=card.dataset.diet.startsWith('gluten-free');
+      for(const link of card.querySelectorAll('a[href^="/baseline-recipe-box/recipes/"]')){
+        if(!link.dataset.baseHref) link.dataset.baseHref=link.getAttribute('href');
+        const url=new URL(link.dataset.baseHref,location.href);
+        if(gf) url.searchParams.set('version',card.dataset.diet);
+        link.setAttribute('href',url.pathname+url.search);
+      }
+      refresh(card);
+      report();
+    }
+    for(const button of forms) button.addEventListener('click',()=>{
+      edited=true;
+      view=button.dataset.formulation;
+      render();
+    });
+    card.querySelector('[data-book-versions]').addEventListener('click',event=>{
+      if(!event.target.closest('[data-variant]')) return;
+      edited=true;
+      render(saved[slot()]);
+    });
+    settings.addEventListener('click',()=>{
+      preference.parentElement.hidden=!preference.parentElement.hidden;
+      settings.setAttribute('aria-expanded',String(!preference.parentElement.hidden));
+      if(!account) notice.textContent='Sign in to save preferences and ingredient selections.';
+    });
+    async function persist(update){
+      if(!account || revision===null){
+        notice.textContent=account?'Settings unavailable. Refresh and try again.':'Sign in to save your selections.';
+        return false;
+      }
+      const owner=account;
+      save.disabled=preference.disabled=true;
+      const response=await window.BASELINE_api.post(endpoint,{expectedRevision:revision,...update});
+      if(owner!==account) return false;
+      save.disabled=preference.disabled=false;
+      if(!response.ok || !response.data?.settings){
+        notice.textContent=response.status===409?'Settings changed elsewhere. Refresh before saving.':'Unable to save. Try again.';
+        return false;
+      }
+      revision=response.data.revision;
+      saved=response.data.settings.selections || {};
+      notice.textContent='Saved.';
+      return true;
+    }
+    save.addEventListener('click',()=>persist({slot:slot(),values:differences()}));
+    let defaultView='original';
+    preference.addEventListener('change',async()=>{
+      const value=preference.value;
+      if(await persist({view:value})) defaultView=value;
+      preference.value=defaultView;
+    });
+    async function syncAccount(){
+      const auth=window.BASELINE_auth?.get();
+      const owner=auth?.authed ? auth.email || auth.name || true : null;
+      if(owner===account) return;
+      if(account){
+        saved={};
+        view=defaultView=preference.value='original';
+        edited=false;
+        render();
+      }
+      account=owner;
+      revision=null;
+      save.disabled=false;
+      preference.disabled=true;
+      if(!account) return;
+      const response=await window.BASELINE_api.get(endpoint);
+      if(owner!==account || !response.ok || !response.data?.settings) return;
+      revision=response.data.revision;
+      const data=response.data.settings;
+      saved=data.selections || {};
+      defaultView=preference.value=data.view==='suggested'?'suggested':'original';
+      preference.disabled=false;
+      if(!edited){
+        view=defaultView;
+        const explicit=new URL(location.href).searchParams.has('fat');
+        render(saved[slot()],explicit);
+      }
+    }
+    preference.disabled=true;
+    if(card.dataset.diet.startsWith('gluten-free')) render({},true);
+    else report();
+    window.BASELINE_auth?.onChange(syncAccount);
+    syncAccount();
   }
 })();

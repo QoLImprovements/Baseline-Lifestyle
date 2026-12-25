@@ -45,7 +45,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     const library = '/baseline-recipe-box/ingredient-library';
     const recordPages = new Map();
     const records = [...render(library,300).matchAll(/<h3><a href="([^"]+)">([^<]+)<\/a><\/h3>/g)];
-    expect(records).toHaveLength(176);
+    expect(records).toHaveLength(179);
     expect(new Set(records.map(([, ,name])=>name.toLowerCase())).size).toBe(records.length);
     expect(render(library+'/wholemeal',300)).toContain('<h1>Wholemeal flour</h1>');
     expect(render(home+'/healthy-apricot-slices',300)).toContain(library+'/wholemeal-flour"');
@@ -75,7 +75,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     expect(catalogue).toContain('Chloe Coscarelli');
     const gf = home+'/gluten-free-piecrust';
     expect(links.some(([,url])=>url===gf)).toBe(false);
-    expect(render(home+'/single-piecrust',300)).toContain('Gluten-free option');
+    expect(render(home+'/single-piecrust',300)).toContain('>Gluten-free</button>');
     expect(render(gf,300)).toContain('href="'+home+'/single-piecrust"');
     const detailLinks = [...links,[null,gf,'Gluten-Free Piecrust']];
     expect(catalogue).toContain('href="'+home+'/a-different-grumble">A Different Grumble</a>');
@@ -88,7 +88,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     for(const [,url] of links){
       const original=render(url,300);
       if(requiresVegan.has(url)) expect(original,url).toContain('data-variant="vegan"');
-      if(!original.includes('Vegan option')) continue;
+      if(!original.includes('Vegan adaptation')) continue;
       if(original.includes('Home Recipes')){
         const panels = original.split('class="variant-panel"').slice(2);
         expect(panels.length,url).toBeGreaterThan(0);
@@ -102,20 +102,20 @@ test('recipe box allows guests and supports responsive navigation', async ({page
       const html=render(vegan,300);
       expect(html).toContain('Vegan adaptation');
       expect(html).not.toMatch(/pumpkin purée|egg replacer/i);
-      if(html.includes('aria-label="Baking fat"')){
+      if(html.includes('data-variant-panel="oil"')){
         for(const fat of ['oil','butter']){
           const choice=vegan+'&fat='+fat;
           versions.push(choice);
-          expect(render(choice,300)).toContain('data-fat="'+fat+'" aria-pressed="true"');
+          expect(render(choice,300)).toContain('data-active-fat="'+fat+'"');
         }
       }
     }
     expect(versions).toHaveLength(232);
     expect(versions.filter(url=>url.endsWith('?version=vegan'))).toHaveLength(101);
-    expect(render(home+'/shortcrust-pastry?version=vegan',300)).toContain('data-fat="oil" aria-pressed="true"');
-    expect(render(home+'/victoria-sandwich?version=vegan',300)).toContain('data-fat="butter" aria-pressed="true"');
+    expect(render(home+'/shortcrust-pastry?version=vegan',300)).toContain('data-active-fat="oil"');
+    expect(render(home+'/victoria-sandwich?version=vegan',300)).toContain('data-active-fat="butter"');
     expect(render(home+'/merry-muffins?version=vegan',300)).toContain('Oat milk');
-    expect(render(home+'/scones-of-splendour?version=vegan',300)).toContain('data-fat="butter" aria-pressed="true"');
+    expect(render(home+'/scones-of-splendour?version=vegan',300)).toContain('data-active-fat="butter"');
     for (const [parent,component] of [
       ['coconut-cream-pie','single-piecrust'],
       ['coconut-cream-pie','gluten-free-piecrust'],
@@ -134,7 +134,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
       checkSpoonLabels(html);
       expect(html).toContain('<h1>'+title+'</h1>');
       expect(html).toContain('ingredient-library?filter='+url.split('/').pop());
-      expect(/<button\b[^>]*data-variant="gluten-free"/.test(html),title).toBe(url!==home+'/be-ro-chocolate-chip-cookies' && /^(Single Piecrust|Gluten-Free Piecrust|Lemon Poppy Seed Muffins|Maple-Glazed Carrot Cupcakes|Chocolate Orange Cupcakes with Candied Orange Peel|Yoga Cupcakes|Hot-Fudge-on-the-Bottom Cake|Classic Coconut Layer Cake|Coconut Cream Pie|Animal Cookies|Chocolate Chip Cookies|Peanut Butter Cookies|Sugar Cookies|Chloe.*|New York.*|Agave-Sweetened Chocolate Cake)$/.test(title));
+      for (const diet of ['original','vegan','gluten-free','gluten-free-vegan']) expect(html,title).toContain('data-variant="'+diet+'"');
       expect(html.includes('class="recipe-method-steps"')).toBe(true);
       for(const [,href] of html.matchAll(/href="(\/baseline-recipe-box\/ingredient-library\/[a-z-]+)"/g)){
         expect(records.some(record=>record[1]===href)).toBe(true);
@@ -156,6 +156,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     for (const [,path,name] of records) {
       // A prepared component links straight to its recipe. Verify the
       // matching library record independently and check both parent links.
+      if (['regular-molasses','apple-juice','white-grape-juice'].includes(path.split('/').pop())) recordPages.set(path,render(path,300));
       if (!recordPages.has(path)) {
         const component = home+'/'+path.split('/').pop();
         expect(detailLinks.some(([,url])=>url===component),component).toBe(true);
@@ -250,10 +251,10 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await page.locator('.recipe-control-row--batch input').fill('2');
     await page.locator('button.batch-apply').click();
     await cycle('margarine').click();
-    await expect(page.locator('li[data-ingredient="coconut-oil"] .amt')).toHaveText('180 g');
+    await expect(page.locator('li[data-ingredient="coconut-oil"] .amt')).toHaveText('180.8 g');
     await expect(page.locator('[data-cycle-word="margarine"]')).toHaveText('refined coconut oil');
     await page.locator('button.reset').click();
-    await expect(page.locator('li[data-ingredient="coconut-oil"] .amt')).toHaveText('90 g');
+    await expect(page.locator('li[data-ingredient="coconut-oil"] .amt')).toHaveText('90.4 g');
     await cycle('coconut-oil').click();
     await expect(page.locator('li[data-ingredient="margarine"] .amt')).toHaveText(/½ cups?/);
     await cycle('milk').click();
@@ -297,7 +298,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     const panel = page.locator('.variant-panel:visible');
     await expect(panel.locator('li[data-ingredient="soya-yoghurt"]')).toBeVisible();
     await expect(panel.locator('li[data-ingredient="egg"]')).toHaveCount(0);
-    await page.locator('[data-fat="oil"]').click();
+    await panel.locator('[data-panel="oil"]').first().click();
     await expect(panel.locator('li[data-ingredient="coconut-oil"]')).toBeVisible();
     await expect(panel.locator('a.ing-link[data-ingredient="shortcrust-pastry"]')).toHaveAttribute('href',home+'/shortcrust-pastry?version=vegan&fat=oil');
     await switcher.locator('[data-variant="original"]').click();
@@ -321,13 +322,13 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await expect(page.locator('li[data-ingredient="coconut-oil"]:visible')).toBeVisible();
     await page.locator('.milk-info:visible').click();
     await expect(page.locator('#book-tip')).toContainText('Oat milk');
-    await page.locator('[data-fat="butter"]').click();
+    await panel.locator('[data-panel="butter"]').first().click();
     await expect(page.locator('li[data-ingredient="vegan-butter"]:visible')).toBeVisible();
     await expect(page.locator('li[data-ingredient="coconut-oil"]:visible')).toHaveCount(0);
     await expect(page.locator('.recipe-method-steps:visible')).toContainText('melted vegan butter');
     await page.reload();
     await expect(page.locator('.recipe-method-steps:visible')).toContainText('melted vegan butter');
-    // A recipe without variants must reuse the same static disclosure.
+    // A single-panel recipe reuses the same static disclosure.
     await page.setViewportSize({width:320,height:640});
     await page.goto(home+'/chocolate-peanut-butter-fudge');
     const toggle = page.locator('.recipe-adjustments-toggle');
@@ -372,7 +373,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
       await checkCard('main > .card');
       await page.locator('.hero .tabs .tab').last().click();
       await expect(page).toHaveURL(new RegExp(library+'$'));
-      await expect(page.locator('.food-ingredient-record')).toHaveCount(176);
+      await expect(page.locator('.food-ingredient-record')).toHaveCount(179);
       await checkCard('.food-ingredient-record');
       await page.selectOption('#ingredientFilter','chloe-os',{force:true});
       await expect(page.locator('#ingredientRecipeLink a')).toBeVisible();
@@ -380,7 +381,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
       await page.locator('#ingredientSearch').fill('xanthan');
       await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(1);
       await page.locator('#clearIngredientFilter').click();
-      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(176);
+      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(179);
       await page.locator('#xanthan h3 a').click();
       await page.waitForURL('**/ingredient-library/xanthan-gum');
       await page.reload();
@@ -601,6 +602,66 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await expect(page.locator('[data-recipe-view-group="guidance"]')).not.toContainText('one month');
     await page.goto(home+'/cookie-icing');
     await expect(page.locator('li[data-ingredient="water"] .amt')).toContainText(/4.*5/);
+    // Emulate only the account boundary. The real resource path is checked separately.
+    let revision=0;
+    const settings={view:'original',selections:{}};
+    await page.route('**/api/me.php',route=>route.fulfill({json:{ok:true,authed:true,name:'Fixture'}}));
+    await page.route('**/systems/baseline-recipe-box/api/settings.php',route=>{
+      if(route.request().method()==='POST'){
+        const update=route.request().postDataJSON();
+        expect(update.expectedRevision).toBe(revision++);
+        if(update.view) settings.view=update.view;
+        else settings.selections[update.slot]=update.values;
+      }
+      return route.fulfill({json:{ok:true,settings,revision}});
+    });
+    await page.goto(home+'/broccoli-quiche?version=vegan');
+    await page.locator('[data-book-settings]').click();
+    const preference=page.locator('[data-book-default]');
+    await expect(preference).toBeEnabled();
+    await preference.selectOption('suggested',{force:true});
+    await expect(page.locator('[data-save-status]')).toHaveText('Saved.');
+    await page.reload();
+    const suggested=page.locator('[data-formulation="suggested"]');
+    await expect(suggested).toHaveAttribute('aria-pressed','true');
+    const custom=page.locator('[data-custom]');
+    await expect(custom).toBeHidden();
+    await cycle('milk').click();
+    await expect(custom).toBeVisible();
+    await page.locator('[data-save-choices]').click();
+    await expect(page.locator('[data-save-status]')).toHaveText('Saved.');
+    expect(settings.selections['broccoli-quiche:vegan:suggested']).toEqual({'plant-milk':'oat-milk'});
+    await page.reload();
+    await expect(cycle('oat-milk')).toBeVisible();
+    await expect(custom).toBeVisible();
+    await suggested.click();
+    await expect(custom).toBeHidden();
+    await expect(cycle('milk')).toBeVisible();
+    for(const v of ['gluten-free-vegan','gluten-free','original','vegan']){
+      await switcher.locator('[data-variant="'+v+'"]').click();
+      await expect(page.locator('.variant-panel:visible')).toHaveCount(1);
+      for(const view of ['original','suggested']){
+        await page.locator('[data-formulation="'+view+'"]').click();
+        await expect(switcher.locator('[aria-selected="true"]')).toHaveAttribute('data-variant',v);
+        await expect(custom).toBeHidden();
+      }
+    }
+    await page.setViewportSize({width:390,height:760});
+    await page.goto(home+'/blondies');
+    await expect(suggested).toHaveAttribute('aria-pressed','true');
+    await cycle('brown').click();
+    await expect(page.locator('li[data-ingredient="molasses"] .amt')).toBeVisible();
+    await page.locator('.recipe-adjustments-toggle').click();
+    await page.locator('.recipe-control-row--batch input').fill('2');
+    await page.locator('button.batch-apply').click();
+    const syrup=page.locator('li[data-ingredient="molasses"] .amt');
+    await expect(syrup).toHaveText('15.975 g');
+    const weight=await syrup.innerText();
+    for(const unit of ['volume','cups','weight','standard'])
+      await page.locator('select.measure-select').selectOption(unit,{force:true});
+    await expect(syrup).toHaveText(weight);
+    await suggested.click();
+    await expect(syrup).toHaveCount(0);
   } finally {
     fs.rmSync(root,{recursive:true,force:true});
   }
