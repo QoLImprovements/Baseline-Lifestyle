@@ -25,6 +25,10 @@
   /* Helpers for creating complete “volume ↔ weight ↔ kitchen measure” support. */
   function withDerived(profile){
     const p = Object.assign({}, profile);
+    // All mass/volume relationships are anchored to a particular preparation.
+    // The numeric unit conversions are exact relative to that anchor.
+    const anchor = ['g_per_ml','g_per_cup','g_per_tbsp','g_per_tsp','g_per_drop'].find(key=>Number.isFinite(p[key]));
+    p.conversionReference = p.conversionReference || {kind:'working-reference',anchor,value:p[anchor]};
     const tbsp_per_cup = MEASURES.ml_per_cup / MEASURES.ml_per_tbsp; // 250/15 16.6667
 
     // Establish the drop volume first so a drop-weight anchor can also supply density.
@@ -544,24 +548,33 @@
     /* Essential oils */
     "ing-lavender": withDerived({
       label: "Lavender essential oil",
-      g_per_drop: 0.04,
-      notes: "Drop weight also supplies the density anchor used for volume/cup-spoon conversion."
+      g_per_ml: 0.88,
+      conversionReference: {kind:"published-reference",anchor:"g_per_ml",value:0.88,source:"https://www.ellisons.co.uk/content/ellisons/products/datasheets/OP1208_Essential_oil_lavender_10ml_Datasheet.pdf",preparation:"Lavender essential oil; reference specific gravity 0.875–0.888 at 25°C"},
+      notes: "Reference density 0.88 g/ml. Drop volume varies by dropper; 0.05 ml per drop is a reference, not a calibrated measurement. Weigh for repeatability."
     })
   };
 
   // The Cupboard's books use a 240 ml cup. Food and Personal Care use 250 ml.
   // Reuse the density for matching preparations, never the other cup size.
   const BOOK_MEASURES = { ...MEASURES, ml_per_cup: 240 };
-  function bookProfile(source, unitGrams){
+  function bookProfile(source, unitGrams, reference){
     const density = typeof source === "number" ? source / BOOK_MEASURES.ml_per_cup : source.g_per_ml;
     const profile = withDerived({
       g_per_ml: density,
-      g_per_unit: unitGrams ?? source.g_per_unit
+      g_per_unit: unitGrams ?? source.g_per_unit,
+      conversionReference: reference || (typeof source==='number'
+        ? {kind:'working-reference',anchor:'g_per_cup',value:source,cupMl:BOOK_MEASURES.ml_per_cup}
+        : source.conversionReference)
     });
     profile.g_per_cup = density * BOOK_MEASURES.ml_per_cup;
     return profile;
   }
 
+  const BAKING_WEIGHT_CHART='https://www.kingarthurbaking.com/learn/ingredient-weight-chart';
+  const chartProfile=(grams,preparation)=>bookProfile(grams,undefined,{
+    kind:'published-reference',anchor:'g_per_cup',value:grams,cupMl:BOOK_MEASURES.ml_per_cup,
+    source:BAKING_WEIGHT_CHART,preparation
+  });
   // First argument is grams per book cup or the corresponding Food profile.
   // Optional second argument is grams per item, slice, square or recipe batch.
   // Reference measures, not product assays. Sources for baking and bulk measures:
@@ -569,17 +582,17 @@
   // https://www.fao.org/4/ap815e/ap815e.pdf
   // Prepared mixtures and variable portions use working kitchen values.
   const CUPBOARD = {
-    "molasses": bookProfile(340),
+    "molasses": chartProfile(340,"regular molasses"),
     "apple-juice": bookProfile(248),
     "grape-juice": bookProfile(253),
-    "agave": bookProfile(336),
+    "agave": chartProfile(336,"agave syrup"),
     "almond": bookProfile(240),
     "almond-essence": bookProfile(216),
-    "almonds": bookProfile(144),
+    "almonds": chartProfile(142,"whole unblanched almonds"),
     "ground-almonds": bookProfile(FOOD["ing-almonds"]),
     "angelica-and-crystallised-flowers": bookProfile(100),
     "apples": bookProfile(FOOD["ing-apple"]),
-    "applesauce": bookProfile(255),
+    "applesauce": chartProfile(255,"applesauce"),
     "apricots": bookProfile(128),
     "aquafaba": bookProfile(240),
     "arrowroot": bookProfile(128),
@@ -593,26 +606,26 @@
     "bread": bookProfile(45, 40),
     "breadcrumbs": bookProfile(60),
     "broccoli": bookProfile(71),
-    "brown": bookProfile(213),
-    "butter": bookProfile(226),
+    "brown": chartProfile(213,"packed brown sugar"),
+    "butter": chartProfile(226,"butter, 113 g per half cup"),
     "butter-icing": bookProfile(230),
     "carob": bookProfile(170),
     "carrotjuice": bookProfile(236),
     "carrots": bookProfile(110),
     "cashews": bookProfile(FOOD["ing-cashews"]),
-    "caster-sugar": bookProfile(200),
+    "caster-sugar": chartProfile(190,"superfine caster sugar"),
     "cheese": bookProfile(113),
     "cherries": bookProfile(200),
     "chicken": bookProfile(140),
     "chickpeas": bookProfile(164),
-    "chips": bookProfile(170),
+    "chips": chartProfile(170,"regular chocolate chips"),
     "chocolate": bookProfile(170, 5),
     "chocolateice": bookProfile(132),
-    "choux-pastry": bookProfile(220),
+    "choux-pastry": bookProfile(120), // Be-Ro quantity is the flour basis, not dough mass.
     "cider": bookProfile(240),
     "cinnamon": bookProfile(FOOD["ing-ground-cinnamon"]),
     "coating-white-sauce": bookProfile(250),
-    "cocoa": bookProfile(84),
+    "cocoa": chartProfile(84,"unsweetened cocoa powder"),
     "coconut": bookProfile(240, 13.5 * 28.349523125),
     "coconut-oil": bookProfile(220.8),
     "coconut-whipped-cream": bookProfile(120),
@@ -623,13 +636,13 @@
     "cranberries": bookProfile(114),
     "cream": bookProfile(238),
     "creme-anglaise": bookProfile(250),
-    "currants": bookProfile(142),
+    "currants": chartProfile(142,"dried currants"),
     "curry-powder": bookProfile(96),
     "dairy-ice": bookProfile(132),
     "dairy-milk": bookProfile(247.2),
-    "dates": bookProfile(149),
-    "demerara-sugar": bookProfile(200),
-    "desiccated-coconut": bookProfile(85),
+    "dates": chartProfile(149,"chopped dates"),
+    "demerara-sugar": chartProfile(220,"demerara sugar"),
+    "desiccated-coconut": chartProfile(85,"unsweetened desiccated coconut"),
     "double-piecrust": bookProfile(260, 660.5),
     "drinking": bookProfile(120),
     "egg": bookProfile(243, 50),
@@ -638,7 +651,7 @@
     "filo": bookProfile(120),
     "flaky-pastry": bookProfile(120), // Be-Ro quantity is the flour basis, not dough mass.
     "flavouring": bookProfile(216),
-    "flour": bookProfile(120),
+    "flour": chartProfile(120,"plain all-purpose flour"),
     "fritter-batter": bookProfile(240),
     "fruit": bookProfile(150),
     "fruit-jam": bookProfile(320),
@@ -650,7 +663,7 @@
     "ground-ginger": bookProfile(86.4),
     "ground-rice": bookProfile(160),
     "ice": bookProfile(140),
-    "icing": bookProfile(120),
+    "icing": chartProfile(113,"unsifted icing sugar"),
     "jam": bookProfile(320),
     "juice": bookProfile(244.8),
     "lard": bookProfile(205),
@@ -674,8 +687,8 @@
     "nutmeg": bookProfile(105),
     "nuts": bookProfile(125),
     "oat-milk": bookProfile(240),
-    "oatmeal": bookProfile(91.2),
-    "oats": bookProfile(81.6),
+    "oatmeal": chartProfile(92,"oat flour"),
+    "oats": chartProfile(89,"old-fashioned or quick-cooking rolled oats"),
     "oil": bookProfile(220.8),
     "onion": bookProfile(115, 110),
     // These recipes use the grated zest or thin peel only.
@@ -686,7 +699,7 @@
     "parsley": bookProfile(60),
     "peaches": bookProfile(154, 150),
     "peanut": bookProfile(FOOD["ing-peanut-butter"]),
-    "peanuts": bookProfile(146),
+    "peanuts": chartProfile(142,"whole shelled peanuts"),
     "pecans": bookProfile(109),
     "peel": bookProfile(160),
     "pepper": bookProfile(110.4),
@@ -696,7 +709,7 @@
     "potatoes": bookProfile(FOOD["ing-potato"]),
     "pouring-batter": bookProfile(240, 459),
     "pouring-white-sauce": bookProfile(245),
-    "powder": bookProfile(192),
+    "powder": chartProfile(192,"baking powder, 4 g per tsp"),
     "prawns": bookProfile(145),
     "raisins": bookProfile(149),
     "raspberries": bookProfile(120),
@@ -707,10 +720,10 @@
     "sauces": bookProfile(285),
     "sausages": bookProfile(225),
     "seasoning": bookProfile(240),
-    "self-raising": bookProfile(113),
+    "self-raising": chartProfile(113,"self-raising flour"),
     "shortcrust-pastry": bookProfile(120), // Be-Ro quantity is the flour basis, not dough mass.
     "shortening": bookProfile(192),
-    "shredded": bookProfile(53),
+    "shredded": chartProfile(53,"unsweetened shredded coconut"),
     "single-piecrust": bookProfile(260, 330.25),
     "soda": bookProfile(230.4),
     "soya-yoghurt": bookProfile(240),
@@ -719,11 +732,11 @@
     "sprinkles": bookProfile(160),
     "strawberries": bookProfile(152),
     "suet-pastry": bookProfile(120), // Be-Ro quantity is the flour basis, not dough mass.
-    "sugar": bookProfile(200),
+    "sugar": chartProfile(198,"white granulated sugar"),
     "sultanas": bookProfile(149),
     "tartar": bookProfile(144),
     "thyme": bookProfile(38.4),
-    "toasted-coconut": bookProfile(85),
+    "toasted-coconut": chartProfile(85,"toasted coconut"),
     "tofu": bookProfile(248),
     "tomatoes": bookProfile(FOOD["ing-tomatoes"]),
     "toppings": bookProfile(145),

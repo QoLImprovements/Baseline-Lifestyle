@@ -36,12 +36,34 @@ for(const [app, section] of [['food','baseline-food-approach'],['skin','baseline
     }
     assert.ok(ids.size>0);
     for(const id of ids) assert.ok(profiles[id]?.g_per_ml>0,app+' '+id);
+    for(const [id,profile] of Object.entries(profiles)){
+      assert.ok(['working-reference','published-reference'].includes(profile.conversionReference?.kind),id);
+      assert.ok(Number.isFinite(profile.conversionReference.value)&&profile.conversionReference.value>0,id);
+    }
+  });
+
+  if(app==='skin') test('lavender oil uses a published density and explicitly variable drop volume',()=>{
+    const p=profiles['ing-lavender'];
+    assert.equal(p.g_per_ml,0.88);
+    assert.ok(Math.abs(p.g_per_drop-0.044)<1e-9);
+    assert.equal(p.conversionReference.kind,'published-reference');
+    assert.match(p.notes,/Drop volume varies/);
   });
 
   if(app === 'recipe-box') test('Be-Ro flour-basis pastry amounts convert the flour, not the finished dough',()=>{
-    for(const id of ['shortcrust-pastry','flaky-pastry','suet-pastry']){
+    for(const id of ['shortcrust-pastry','flaky-pastry','suet-pastry','choux-pastry']){
       assert.equal(profiles[id].g_per_ml,profiles.flour.g_per_ml);
       assert.equal(toMl(175,'g',profiles[id]),350);
+    }
+  });
+
+  if(app==='recipe-box') test('published preparation-specific baking references remain distinct',()=>{
+    for(const [id,grams] of Object.entries({'sugar':198,'caster-sugar':190,'icing':113,'brown':213,'flour':120,'self-raising':113,'oats':89,'oatmeal':92,'almonds':142,'demerara-sugar':220,'powder':192})){
+      const p=profiles[id];
+      assert.equal(p.g_per_cup,grams,id);
+      assert.equal(p.conversionReference.kind,'published-reference');
+      assert.match(p.conversionReference.source,/kingarthurbaking/);
+      assert.ok(p.conversionReference.preparation);
     }
   });
 

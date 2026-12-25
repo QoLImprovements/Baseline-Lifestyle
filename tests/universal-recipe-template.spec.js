@@ -390,35 +390,26 @@ test('A deliberate recipe open always starts on Recipe even after Details was pr
   }
 });
 
-test('Food recipe ingredient links preserve recipe filter through refresh Back and Forward', async ({ page }) => {
+test('Food recipe ingredient links keep clean standalone records through refresh Back and Forward', async ({ page }) => {
   const recipeUrl = '/baseline-food-approach/recipes/creamy-mushroom-sauce';
-  const ingredientUrl = '/baseline-food-approach/ingredient-library?filter=r5#ing-mushrooms';
-
+  const ingredientUrl = '/baseline-food-approach/ingredient-library/white-mushroom';
+  async function verifyRecord() {
+    await expect(page).toHaveURL(ingredientUrl);
+    await expect(page.locator('#ing-mushrooms')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  }
   await page.goto(recipeUrl);
   const mushroom = page.locator('#r5 a.ing-link[data-ingredient="ing-mushrooms"]').first();
   await expect(mushroom).toHaveAttribute('href', ingredientUrl);
-
   await mushroom.click();
-  await expect(page).toHaveURL(ingredientUrl);
-  await expect(page.locator('#ingredients')).toHaveClass(/active/);
-  await expect(page.locator('#ingredientFilter')).toHaveValue('r5');
-  await expect(page.locator('#ing-mushrooms')).toBeVisible();
-
+  await verifyRecord();
   await page.goBack();
   await expect(page).toHaveURL(recipeUrl);
   await expect(page.locator('#r5')).toBeVisible();
-
   await page.goForward();
-  await expect(page).toHaveURL(ingredientUrl);
-  await expect(page.locator('#ingredients')).toHaveClass(/active/);
-  await expect(page.locator('#ingredientFilter')).toHaveValue('r5');
-  await expect(page.locator('#ing-mushrooms')).toBeVisible();
-
+  await verifyRecord();
   await page.reload();
-  await expect(page).toHaveURL(ingredientUrl);
-  await expect(page.locator('#ingredients')).toHaveClass(/active/);
-  await expect(page.locator('#ingredientFilter')).toHaveValue('r5');
-  await expect(page.locator('#ing-mushrooms')).toBeVisible();
+  await verifyRecord();
 });
 
 test('every visible Food and Skincare ingredient source receives exactly one first-use method tag', async ({ page }) => {
