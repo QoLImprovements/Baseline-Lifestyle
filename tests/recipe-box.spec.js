@@ -210,6 +210,8 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await expect(quiche.locator('li[data-ingredient="tofu"] .amt')).toHaveText('250 g');
     await expect(quiche.locator('li[data-ingredient="onion"] .amt')).toHaveText('110 g');
     await units.selectOption('volume', {force:true});
+    await expect(quiche.locator('li[data-ingredient="shortcrust-pastry"] .amt')).toHaveText('350 ml');
+    await expect(quiche.locator('li[data-ingredient="shortcrust-pastry"]')).toContainText('flour basis');
     await expect(quiche.locator('li[data-ingredient="cornflour"] .amt')).toHaveText('37.5 ml');
     await page.locator('.scale-toggle').click();
     await page.locator('select.scale-ingredient-select').selectOption({label:'cornflour'}, {force:true});
@@ -646,7 +648,21 @@ test('recipe box allows guests and supports responsive navigation', async ({page
         await expect(custom).toBeHidden();
       }
     }
+    await switcher.locator('[data-variant="gluten-free-vegan"]').click();
+    await page.locator('[data-formulation="original"]').click();
+    await cycle('milk').click();
+    await expect(page.locator('li[data-ingredient="oat-milk"]:visible .ing-link')).toHaveText('certified gluten-free unsweetened oat milk');
     await page.setViewportSize({width:390,height:760});
+    await page.goto(home+'/shortbread-fingers');
+    await page.locator('[data-formulation="original"]').click();
+    await cycle('butter').click();
+    const oil = page.locator('li[data-ingredient="coconut-oil"]:visible');
+    await expect(oil.locator('.ing-link')).toHaveText('firm refined coconut oil');
+    await expect(oil.locator('.amt')).toHaveText('140 g');
+    await expect(page.locator('.variant-panel:visible .recipe-method-steps')).toContainText('Rub firm refined coconut oil');
+    await cycle('coconut-oil').click();
+    await expect(page.locator('li[data-ingredient="butter"]:visible .amt')).toHaveText('175 g');
+    await expect(page.locator('.variant-panel:visible .recipe-method-steps')).toContainText('Rub butter');
     await page.goto(home+'/blondies');
     await expect(suggested).toHaveAttribute('aria-pressed','true');
     await cycle('brown').click();

@@ -155,7 +155,7 @@
       const base = amount && {...amount.dataset, baseDisplay: amount.dataset.baseDisplay || amount.textContent};
       const scope = row.closest('[data-variant-panel]') || card;
       const source = row.dataset.ingredient;
-      const phrases = scope.querySelectorAll('[data-cycle-word="' + source + '"]');
+      const phrases = Array.from(scope.querySelectorAll('[data-cycle-word="' + source + '"]'), node=>[node,node.textContent]);
       const method = scope.querySelector('[data-cycle-instruction="'+source+'"]');
       const originalMethod = method?.textContent;
       const group = groups.get(source) || [];
@@ -178,7 +178,7 @@
         instruction=document.createElement('p');
         instruction.textContent=choice.prep;
         scope.querySelector('[data-cycle-preparation]').append(instruction);
-        if(source==='juice'||source==='orangejuice') return;
+        if(choice.grams || source==='juice'||source==='orangejuice') return;
         if(!choice.extra) return setQuantity(amount,low,high,'g');
         companion=row.cloneNode(true);
         companion.removeAttribute('data-ingredient-cycle');
@@ -212,8 +212,10 @@
         index = position;
         const choice = choices[index];
         row.dataset.ingredient = anchor.dataset.ingredient = choice.ingredient || choice.key;
-        if(info) info.setAttribute('aria-label',choice.tip || originalTip);
-        anchor.textContent = choice.label;
+        const gf = card.dataset.diet?.startsWith('gluten-free');
+        const displayLabel = option => gf && option.gfLabel ? option.gfLabel : option.label;
+        if(info) info.setAttribute('aria-label',(gf && choice.gfTip) || choice.tip || originalTip);
+        anchor.textContent = displayLabel(choice);
         anchor.href = choice.href;
         if (amount) Object.assign(amount.dataset, choice.grams ? {
           baseMin: choice.grams, baseMax: choice.grams, baseUnit: 'g', baseDisplay: choice.grams + ' g'
@@ -221,8 +223,8 @@
         if (amount) amount.textContent = amount.dataset.baseDisplay;
         if(method) method.textContent=choice.instruction || originalMethod;
         prepare(choice);
-        for (const phrase of phrases) phrase.textContent = choice.word || choice.label;
-        label(choice.label, choices[(index + 1) % choices.length].label);
+        for (const [phrase,initial] of phrases) phrase.textContent = index ? choice.word || choice.label : initial;
+        label(displayLabel(choice), displayLabel(choices[(index + 1) % choices.length]));
       }
       controls.push({row,source,choices,select,current:()=>choices[index].key});
       group.push(key => {

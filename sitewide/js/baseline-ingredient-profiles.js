@@ -636,7 +636,7 @@
     "evaporated-milk": bookProfile(252),
     "extract": bookProfile(216),
     "filo": bookProfile(120),
-    "flaky-pastry": bookProfile(260),
+    "flaky-pastry": bookProfile(120), // Be-Ro quantity is the flour basis, not dough mass.
     "flavouring": bookProfile(216),
     "flour": bookProfile(120),
     "fritter-batter": bookProfile(240),
@@ -708,7 +708,7 @@
     "sausages": bookProfile(225),
     "seasoning": bookProfile(240),
     "self-raising": bookProfile(113),
-    "shortcrust-pastry": bookProfile(260),
+    "shortcrust-pastry": bookProfile(120), // Be-Ro quantity is the flour basis, not dough mass.
     "shortening": bookProfile(192),
     "shredded": bookProfile(53),
     "single-piecrust": bookProfile(260, 330.25),
@@ -718,7 +718,7 @@
     "spread": bookProfile(226),
     "sprinkles": bookProfile(160),
     "strawberries": bookProfile(152),
-    "suet-pastry": bookProfile(250),
+    "suet-pastry": bookProfile(120), // Be-Ro quantity is the flour basis, not dough mass.
     "sugar": bookProfile(200),
     "sultanas": bookProfile(149),
     "tartar": bookProfile(144),
