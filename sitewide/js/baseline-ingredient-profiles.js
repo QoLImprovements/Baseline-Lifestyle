@@ -548,8 +548,9 @@
     /* Essential oils */
     "ing-lavender": withDerived({
       label: "Lavender essential oil",
-      g_per_drop: 0.04,
-      notes: "Drop weight also supplies the density anchor used for volume/cup-spoon conversion."
+      g_per_ml: 0.88,
+      conversionReference: {kind:"published-reference",anchor:"g_per_ml",value:0.88,source:"https://www.ellisons.co.uk/content/ellisons/products/datasheets/OP1208_Essential_oil_lavender_10ml_Datasheet.pdf",preparation:"Lavender essential oil; reference specific gravity 0.875–0.888 at 25°C"},
+      notes: "Reference density 0.88 g/ml. Drop volume varies by dropper; 0.05 ml per drop is a reference, not a calibrated measurement. Weigh for repeatability."
     })
   };
 

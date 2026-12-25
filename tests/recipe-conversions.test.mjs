@@ -42,6 +42,14 @@ for(const [app, section] of [['food','baseline-food-approach'],['skin','baseline
     }
   });
 
+  if(app==='skin') test('lavender oil uses a published density and explicitly variable drop volume',()=>{
+    const p=profiles['ing-lavender'];
+    assert.equal(p.g_per_ml,0.88);
+    assert.ok(Math.abs(p.g_per_drop-0.044)<1e-9);
+    assert.equal(p.conversionReference.kind,'published-reference');
+    assert.match(p.notes,/Drop volume varies/);
+  });
+
   if(app === 'recipe-box') test('Be-Ro flour-basis pastry amounts convert the flour, not the finished dough',()=>{
     for(const id of ['shortcrust-pastry','flaky-pastry','suet-pastry','choux-pastry']){
       assert.equal(profiles[id].g_per_ml,profiles.flour.g_per_ml);

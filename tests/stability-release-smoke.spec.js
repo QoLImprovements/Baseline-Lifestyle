@@ -161,30 +161,22 @@ test('Food Recipes clean route keeps only Recipes visible and preserves shared t
   expect(tabGeometry.paddingRight).toBeGreaterThanOrEqual(10);
 });
 
-test('Food recipe ingredient reveals its existing complete record without a fragment request', async ({ page }) => {
-  const requests=[];
-  await page.route('**/baseline-food-approach/ingredient-library/potato', async route => {
-    requests.push(route.request().url());
-    await route.abort();
-  });
+test('Food recipe ingredient opens its complete standalone record without a fragment', async ({ page }) => {
   await page.goto('/baseline-food-approach/recipes/mung-bean-and-peanut-vegetable-hotpot', { waitUntil:'domcontentloaded' });
   const potatoLink = page.locator('#r12 a.ing-link[data-ingredient="ing-potato"]').first();
   await expect(potatoLink).toBeVisible();
   await potatoLink.click();
-
   const complete = page.locator('#ing-potato');
-  await expect(page.locator('#ingredients')).toBeVisible();
-  await expect(page.locator('#recipes')).toBeHidden();
   await expect(complete).toBeVisible();
   await expect(complete).not.toHaveClass(/ingredient-index-card/);
   await expect(complete).toContainText('Nutrition & composition');
-  await expect(page).toHaveURL(/\/baseline-food-approach\/ingredient-library\?filter=r12#ing-potato$/);
+  await expect(page).toHaveURL(/\/baseline-food-approach\/ingredient-library\/potato$/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await page.goBack();
   await expect(page.locator('#r12')).toBeVisible();
   await page.goForward();
   await expect(complete).toBeVisible();
   await expect(complete).toContainText('Nutrition & composition');
-  expect(requests).toEqual([]);
 });
 
 test('embedded Skincare recipe first paint is exact before external JavaScript runs', async ({ page }) => {

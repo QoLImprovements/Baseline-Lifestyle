@@ -366,7 +366,7 @@ test('Skincare recipe ingredient links no longer author the obsolete hash naviga
   const ingredientsStart = html.indexOf('<section class="section" id="ingredients">');
   const recipesBlock = html.slice(recipesStart, ingredientsStart);
   assert.doesNotMatch(recipesBlock, /class="ing-link"[^>]*href="#ing-/);
-  assert.match(shared, /if\(!isSkincare\) qsa\('#recipes a\.ing-link\[data-from-recipe\]\[data-ingredient\]'\)/);
+  assert.match(shared, /if\(!isSkincare && !isFood\) qsa\('#recipes a\.ing-link\[data-from-recipe\]\[data-ingredient\]'\)/);
 });
 
 test('changed Skincare runtime scripts remain valid JavaScript', () => {
