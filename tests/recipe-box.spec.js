@@ -210,6 +210,8 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await expect(quiche.locator('li[data-ingredient="tofu"] .amt')).toHaveText('250 g');
     await expect(quiche.locator('li[data-ingredient="onion"] .amt')).toHaveText('110 g');
     await units.selectOption('volume', {force:true});
+    await expect(quiche.locator('li[data-ingredient="shortcrust-pastry"] .amt')).toHaveText('350 ml');
+    await expect(quiche.locator('li[data-ingredient="shortcrust-pastry"]')).toContainText('flour basis');
     await expect(quiche.locator('li[data-ingredient="cornflour"] .amt')).toHaveText('37.5 ml');
     await page.locator('.scale-toggle').click();
     await page.locator('select.scale-ingredient-select').selectOption({label:'cornflour'}, {force:true});
@@ -646,6 +648,10 @@ test('recipe box allows guests and supports responsive navigation', async ({page
         await expect(custom).toBeHidden();
       }
     }
+    await switcher.locator('[data-variant="gluten-free-vegan"]').click();
+    await page.locator('[data-formulation="original"]').click();
+    await cycle('milk').click();
+    await expect(page.locator('li[data-ingredient="oat-milk"]:visible .ing-link')).toHaveText('certified gluten-free unsweetened oat milk');
     await page.setViewportSize({width:390,height:760});
     await page.goto(home+'/blondies');
     await expect(suggested).toHaveAttribute('aria-pressed','true');

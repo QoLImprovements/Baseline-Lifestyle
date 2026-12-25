@@ -38,6 +38,13 @@ for(const [app, section] of [['food','baseline-food-approach'],['skin','baseline
     for(const id of ids) assert.ok(profiles[id]?.g_per_ml>0,app+' '+id);
   });
 
+  if(app === 'recipe-box') test('Be-Ro flour-basis pastry amounts convert the flour, not the finished dough',()=>{
+    for(const id of ['shortcrust-pastry','flaky-pastry','suet-pastry']){
+      assert.equal(profiles[id].g_per_ml,profiles.flour.g_per_ml);
+      assert.equal(toMl(175,'g',profiles[id]),350);
+    }
+  });
+
   test(section+' uses the same ratios in both directions and every mode',()=>{
     const cup = app==='recipe-box' ? 240 : 250;
     assert.equal(measures.ml_per_cup,cup);

@@ -212,8 +212,10 @@
         index = position;
         const choice = choices[index];
         row.dataset.ingredient = anchor.dataset.ingredient = choice.ingredient || choice.key;
-        if(info) info.setAttribute('aria-label',choice.tip || originalTip);
-        anchor.textContent = choice.label;
+        const gf = card.dataset.diet?.startsWith('gluten-free');
+        const displayLabel = option => gf && option.gfLabel ? option.gfLabel : option.label;
+        if(info) info.setAttribute('aria-label',(gf && choice.gfTip) || choice.tip || originalTip);
+        anchor.textContent = displayLabel(choice);
         anchor.href = choice.href;
         if (amount) Object.assign(amount.dataset, choice.grams ? {
           baseMin: choice.grams, baseMax: choice.grams, baseUnit: 'g', baseDisplay: choice.grams + ' g'
@@ -222,7 +224,7 @@
         if(method) method.textContent=choice.instruction || originalMethod;
         prepare(choice);
         for (const phrase of phrases) phrase.textContent = choice.word || choice.label;
-        label(choice.label, choices[(index + 1) % choices.length].label);
+        label(displayLabel(choice), displayLabel(choices[(index + 1) % choices.length]));
       }
       controls.push({row,source,choices,select,current:()=>choices[index].key});
       group.push(key => {

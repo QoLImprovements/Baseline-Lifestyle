@@ -1839,11 +1839,11 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-d7f569c54bee376d"></script>
-<script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-4525dc8e6c5e2069"></script>
+<script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-6f50a0f74d90b75d"></script>
 <script defer src="/sitewide/js/baseline-shared.js?v=sha256-97a687780b0815c3"></script>
 <?php if ($detail): ?>
 <link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-d1f0203fef830b4a">
-<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-0e3fb13d966998ef"></script>
+<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-b607b6c9f8aea508"></script>
 <?php endif; ?>
 </head>
 <body data-app="recipe-box">
@@ -2035,6 +2035,7 @@ body[data-app="recipe-box"] {
   if ($key === 'single-piecrust') {
     $variants = ['original'=>[$key,$min,$max,$unit], 'alternative'=>['gluten-free-piecrust',$min,$max,$unit]];
   }
+  $flourBasis = in_array($key,['shortcrust-pastry','flaky-pastry','suet-pastry'],true);
   $gfName = '';
   if (in_array($key,['flour','whole','self-raising'],true) && !($key==='flour' && $recipe['xanthan'])) {
     $gfName = $key==='self-raising' ? 'gluten-free self-raising flour blend with binder'
@@ -2042,7 +2043,7 @@ body[data-app="recipe-box"] {
     if ($panelId==='chocolate-babka' && $section==='Dough') $gfName='gluten-free bread flour blend with psyllium for enriched yeast dough';
     $variants=['original'=>[$key,$min,$max,$unit],'adapted'=>['blend',$min,$max,$unit]];
   }
-  if (in_array($key,['bread','breadcrumbs','filo','oats','medium-oats','oatmeal','sausages','vegan-sausages','vegetable-suet'],true)) {
+  if (in_array($key,['bread','breadcrumbs','filo','oats','medium-oats','oatmeal','sausages','vegan-sausages','vegetable-suet','suet-pastry'],true)) {
     $gfName='certified gluten-free '.($row[6] ?? strtolower($records[$recordIds[$key]][1]));
     $variants=['original'=>[$key,$min,$max,$unit],'adapted'=>[$key,$min,$max,$unit]];
   }
@@ -2091,6 +2092,10 @@ body[data-app="recipe-box"] {
           $choice['label']=$label.' to taste';
           $choice['instruction']=$id==='cocoa'?'Sift cocoa into the icing gradually. Add vanilla to taste.':'Beat in '.$label.' a little at a time, tasting as you go.';
         }
+        if ($id==='oat-milk') {
+          $choice['gfLabel']='certified gluten-free '.$choice['label'];
+          $choice['gfTip']='Adds body and a mild oat flavour. Choose unsweetened oat milk labelled gluten-free.';
+        }
         $choice['suggested'] = ($recommended[$panelId][$ingredient] ?? '') === $choice['key'];
         if ($index) $choice['tip'] = [
           'butter'=>'Butter gives a rich flavour and firms on cooling. Use unsalted butter.',
@@ -2137,7 +2142,7 @@ body[data-app="recipe-box"] {
 ?>
 <li<?php if ($cycle): ?> data-ingredient-cycle="<?= $escape(json_encode($cycle)) ?>"<?php endif; ?><?php if ($only): ?> data-recipe-variant-only="<?= $only ?>"<?= in_array($selected,explode(' ',$only),true)?'':' hidden' ?><?php endif; ?><?= $step ? ' data-method-step="'.$step.'"' : '' ?> data-ingredient="<?= $ingredient==='almonds' && ($row[6] ?? '')==='ground almonds' ? 'ground-almonds' : $ingredient ?>">
 <span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><?php if ($measure): ?><span class="amt" data-base-min="<?= $low ?>" data-base-max="<?= $high ?>" data-base-unit="<?= $measure ?>"><?= $amountText($low) . ($low != $high ? '–'.$amountText($high) : '') . ($measure === 'count' ? '' : ' '.$measure) . ($measure === 'cup' && $high > 1 ? 's' : '') ?></span><?php endif; ?></span>
-<span class="recipe-ingredient-name"><span class="ingredient-copy"><?php if ($cycle): ?><span data-cycle-links><?php endif; ?><?php foreach ($names as $pos=>$k): ?><?= $pos ? ($pos===count($names)-1?' or ':', ') : '' ?><a<?= !$pos ? ' class="ing-link" data-ingredient="'.$k.'"' : '' ?> href="<?= isset($components[$k]) ? $componentPath($k, $panelKey) : $libraryPath.'/'.$recordIds[$k] ?>"><?= $escape($variant==='adapted' ? $gfName : $row[6] ?? $components[$k] ?? $labels[$k] ?? strtolower($records[$recordIds[$k]][1])) ?></a><?php endforeach; ?><?php if ($cycle): ?></span><?php endif; ?><?= $escape($row[4] ?? '') ?></span><?php if ($ingredient === 'plant-milk' || ($ingredient === 'milk' && $recipeId === 'agave-sweetened-chocolate-cake')): ?>
+<span class="recipe-ingredient-name"><span class="ingredient-copy"><?php if ($cycle): ?><span data-cycle-links><?php endif; ?><?php foreach ($names as $pos=>$k): ?><?= $pos ? ($pos===count($names)-1?' or ':', ') : '' ?><a<?= !$pos ? ' class="ing-link" data-ingredient="'.$k.'"' : '' ?> href="<?= isset($components[$k]) ? $componentPath($k, $panelKey) : $libraryPath.'/'.$recordIds[$k] ?>"><?= $escape($variant==='adapted' ? $gfName : $row[6] ?? $components[$k] ?? $labels[$k] ?? strtolower($records[$recordIds[$k]][1])) ?></a><?php endforeach; ?><?php if ($cycle): ?></span><?php endif; ?><?= $escape($row[4] ?? '') ?><?= $flourBasis ? ' (flour basis)' : '' ?></span><?php if ($ingredient === 'plant-milk' || ($ingredient === 'milk' && $recipeId === 'agave-sweetened-chocolate-cake')): ?>
 <button type="button" class="milk-info print-hide" aria-label="<?= $escape('Soya milk is the everyday default. '.$milkTip) ?>">ⓘ</button><?php elseif ($cycle): ?><button type="button" class="book-info print-hide" aria-label="<?= $escape($records[$recordIds[$ingredient]][5]) ?>">ⓘ</button><?php endif; ?></span></span>
 </li>
 <?php endforeach; endforeach; ?>
