@@ -1843,7 +1843,7 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-shared.js?v=sha256-97a687780b0815c3"></script>
 <?php if ($detail): ?>
 <link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-d1f0203fef830b4a">
-<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-b607b6c9f8aea508"></script>
+<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-aa1165a9dd5792c8"></script>
 <?php endif; ?>
 </head>
 <body data-app="recipe-box">
@@ -2082,9 +2082,13 @@ body[data-app="recipe-box"] {
           $choice['label'] = (in_array($panelId, ['double-crust-fudge-bars','lemon-bars','almond-biscuits',
             'fruit-crumble','chocolate-biscuits','shortbread-fingers','petticoat-tails','brown-sugar-apple-pie'], true)
             ? 'firm ' : '').'refined coconut oil';
+          $choice['word']='coconut oil';
+          if (in_array($panelId,['shortbread-fingers','petticoat-tails'],true)) {
+            $choice['prep']='Use cool, pliable coconut oil. If the dough is crumbly, add cold water a teaspoon at a time until it holds together. Chill the shaped dough for 15 minutes before baking.';
+          }
         }
-        if ($ingredient==='butter' && $index) {
-          $choice['label']=str_replace('butter or margarine','baking margarine',$row[6]);
+        if ($ingredient==='butter' && $index && $id==='baking-margarine') {
+          $choice['label']=preg_replace('/butter(?: or margarine)?/i','baking margarine',$row[6] ?? 'butter');
           $choice['word']='baking margarine';
         }
         if ($ingredient==='brandy' && !$index) $choice['word']=$panelId==='brandy-snaps'?'spirit':'brandy';

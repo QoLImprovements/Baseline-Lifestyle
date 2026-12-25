@@ -155,7 +155,7 @@
       const base = amount && {...amount.dataset, baseDisplay: amount.dataset.baseDisplay || amount.textContent};
       const scope = row.closest('[data-variant-panel]') || card;
       const source = row.dataset.ingredient;
-      const phrases = scope.querySelectorAll('[data-cycle-word="' + source + '"]');
+      const phrases = Array.from(scope.querySelectorAll('[data-cycle-word="' + source + '"]'), node=>[node,node.textContent]);
       const method = scope.querySelector('[data-cycle-instruction="'+source+'"]');
       const originalMethod = method?.textContent;
       const group = groups.get(source) || [];
@@ -178,7 +178,7 @@
         instruction=document.createElement('p');
         instruction.textContent=choice.prep;
         scope.querySelector('[data-cycle-preparation]').append(instruction);
-        if(source==='juice'||source==='orangejuice') return;
+        if(choice.grams || source==='juice'||source==='orangejuice') return;
         if(!choice.extra) return setQuantity(amount,low,high,'g');
         companion=row.cloneNode(true);
         companion.removeAttribute('data-ingredient-cycle');
@@ -223,7 +223,7 @@
         if (amount) amount.textContent = amount.dataset.baseDisplay;
         if(method) method.textContent=choice.instruction || originalMethod;
         prepare(choice);
-        for (const phrase of phrases) phrase.textContent = choice.word || choice.label;
+        for (const [phrase,initial] of phrases) phrase.textContent = index ? choice.word || choice.label : initial;
         label(displayLabel(choice), displayLabel(choices[(index + 1) % choices.length]));
       }
       controls.push({row,source,choices,select,current:()=>choices[index].key});
