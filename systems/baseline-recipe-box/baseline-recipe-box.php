@@ -2082,7 +2082,7 @@ body[data-app="recipe-box"] {
           $choice['label'] = (in_array($panelId, ['double-crust-fudge-bars','lemon-bars','almond-biscuits',
             'fruit-crumble','chocolate-biscuits','shortbread-fingers','petticoat-tails','brown-sugar-apple-pie'], true)
             ? 'firm ' : '').'refined coconut oil';
-          $choice['word']='coconut oil';
+          $choice['word']=$choice['label'];
           if (in_array($panelId,['shortbread-fingers','petticoat-tails'],true)) {
             $choice['prep']='Use cool, pliable coconut oil. If the dough is crumbly, add cold water a teaspoon at a time until it holds together. Chill the shaped dough for 15 minutes before baking.';
           }

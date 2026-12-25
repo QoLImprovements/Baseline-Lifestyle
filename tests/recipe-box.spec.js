@@ -659,7 +659,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     const oil = page.locator('li[data-ingredient="coconut-oil"]:visible');
     await expect(oil.locator('.ing-link')).toHaveText('firm refined coconut oil');
     await expect(oil.locator('.amt')).toHaveText('140 g');
-    await expect(page.locator('.variant-panel:visible .recipe-method-steps')).toContainText('Rub coconut oil');
+    await expect(page.locator('.variant-panel:visible .recipe-method-steps')).toContainText('Rub firm refined coconut oil');
     await cycle('coconut-oil').click();
     await expect(page.locator('li[data-ingredient="butter"]:visible .amt')).toHaveText('175 g');
     await expect(page.locator('.variant-panel:visible .recipe-method-steps')).toContainText('Rub butter');
