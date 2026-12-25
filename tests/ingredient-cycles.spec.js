@@ -15,7 +15,7 @@ test('Food cycles approved butters from each original and keeps ingredient ident
     const amount=await row.locator('.amt').innerText();
     for(const key of [...choices,choices[0]]){
       await expect(row.locator('a')).toHaveAttribute('data-ingredient','ing-'+key+'-butter');
-      await expect(row.locator('a')).toHaveAttribute('href','/baseline-food-approach/ingredient-library?filter='+id+'#ing-'+key+'-butter');
+      await expect(row.locator('a')).toHaveAttribute('href','/baseline-food-approach/ingredient-library/'+key+'-butter');
       await expect(row.locator('.amt')).toHaveText(amount);
       await expect(card.locator('[data-butter-allergen]')).toContainText(key==='peanut'?'Peanuts':'Tree nuts');
       await button.click();
@@ -25,7 +25,7 @@ test('Food cycles approved butters from each original and keeps ingredient ident
   await expect(page.locator('#r15 .ingredient-cycle')).toHaveCount(0);
 });
 
-test('Switching butter updates method, batch amounts and the filtered library',async({page})=>{
+test('Switching butter updates method, batch amounts and the canonical ingredient record',async({page})=>{
   await page.goto(food+'sattu-balanced-nut-butter-spread-base');
   const card=page.locator('#r7');
   await card.locator('.ingredient-cycle').click();
@@ -38,6 +38,13 @@ test('Switching butter updates method, batch amounts and the filtered library',a
   await expect(card.locator('li[data-ingredient="ing-cashew-butter"] .amt')).toHaveText('300 g');
   await card.locator('a[data-ingredient="ing-cashew-butter"]').click();
   await expect(page.locator('#ing-cashew-butter')).toBeVisible();
+  await expect(page).toHaveURL(/\/ingredient-library\/cashew-butter$/);
+  await expect(page.locator('h1')).toHaveText('Cashew Butter');
+  expect(await page.evaluate(()=>window.scrollY)).toBe(0);
+  await page.goBack();
+  await expect(card).toBeVisible();
+  await card.locator('[data-recipe-subtab="details"]').click();
+  await card.locator('.recipe-info-view-link').click();
   await expect(page.locator('#ingredientFilter')).toHaveValue('r7');
 });
 

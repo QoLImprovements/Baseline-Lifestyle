@@ -188,6 +188,14 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     }
     await page.setViewportSize({width:320,height:720});
     const cycle = key => page.locator('li[data-ingredient="'+key+'"]:visible .ingredient-cycle');
+    await page.goto(home+'/broccoli-quiche');
+    const originalQuiche = page.locator('.variant-panel:visible');
+    await expect(originalQuiche.locator('li[data-ingredient="dairy-milk"] .amt')).toHaveText('150 ml');
+    await cycle('dairy-milk').click();
+    await expect(originalQuiche.locator('li[data-ingredient="milk"] .ing-link')).toHaveText('unsweetened soya milk');
+    await expect(originalQuiche.locator('li[data-ingredient="milk"] .amt')).toHaveText('150 ml');
+    await cycle('milk').click();
+    await expect(originalQuiche.locator('li[data-ingredient="oat-milk"] .ing-link')).toHaveText('unsweetened oat milk');
     await page.goto(home+'/broccoli-quiche?version=vegan');
     const quiche = page.locator('.variant-panel:visible');
     const amounts = quiche.locator('li .amt');
@@ -223,6 +231,16 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await expect(quiche.locator('li[data-ingredient="cornflour"] .amt')).toHaveText('40 g');
     await cycle('milk').click();
     await expect(quiche.locator('li[data-ingredient="oat-milk"] .amt')).toHaveText('120 g');
+    await page.goto(home+'/eclairs');
+    const choux = page.locator('.variant-panel:visible li[data-ingredient="choux-pastry"]');
+    await expect(choux).toContainText('flour basis');
+    await expect(page.locator('.variant-panel:visible .method-amt-inject').filter({hasText:'Choux Pastry'})).toContainText('flour basis');
+    await page.locator('.variant-tab[data-variant="gluten-free"]').click();
+    await expect(page.locator('.variant-panel:visible')).toContainText('pierce the baked shells');
+    await page.goto(home+'/choux-pastry');
+    await page.locator('.variant-tab[data-variant="gluten-free-vegan"]').click();
+    await expect(page.locator('.variant-panel:visible li[data-ingredient="blend"]')).toContainText('pastry flour blend with binder');
+    await expect(page.locator('.variant-panel:visible')).toContainText('aquafaba mixture gradually');
     await page.goto(home+'/agave-sweetened-chocolate-cake');
     await cycle('agave').click();
     await expect(page.locator('.recipe-method-steps')).toContainText('maple syrup');

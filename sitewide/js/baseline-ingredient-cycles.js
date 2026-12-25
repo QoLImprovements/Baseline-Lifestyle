@@ -41,7 +41,7 @@
       index = (index + 1) % options.length;
       const {id, label, name} = options[index];
       link.dataset.ingredient = row.dataset.ingredient = id;
-      link.href = '/baseline-food-approach/ingredient-library?filter=' + card.id + '#' + id;
+      link.href = '/baseline-food-approach/ingredient-library/' + id.slice(4);
       link.textContent = label;
       const amount = row.querySelector('.amt');
       if (amount) amount.dataset.ingredient = id;

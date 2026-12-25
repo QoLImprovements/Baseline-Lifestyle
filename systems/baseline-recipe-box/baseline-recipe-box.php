@@ -1626,6 +1626,10 @@ $allow([
   'coating-white-sauce','pouring-white-sauce','swiss-shortcakes','rich-jam-cakes',
 ], 'plant-milk', ['almond','rice','oat-milk'], 'soya milk');
 $allow(['broccoli-quiche'], 'plant-milk', ['oat-milk','almond','rice'], 'soya milk');
+// The published dairy recipes retain dairy milk first. These particular
+// fillings and roux sauces do not rely on egg-free soya protein for structure.
+$allow(['broccoli-quiche'], 'dairy-milk', ['milk','oat-milk','almond','rice'], 'milk');
+$allow(['coating-white-sauce','pouring-white-sauce'], 'dairy-milk', ['milk','oat-milk'], 'milk');
 // Crumb bases and melted fats only. Exclude creamed doughs and multi-use fats.
 $allow(['baklava','new-york-style-crumb-cake','fudge-frosting','double-crust-fudge-bars','lemon-bars'],
   'margarine', ['coconut-oil'], 'margarine');
@@ -1839,11 +1843,11 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-d7f569c54bee376d"></script>
-<script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-6f50a0f74d90b75d"></script>
-<script defer src="/sitewide/js/baseline-shared.js?v=sha256-97a687780b0815c3"></script>
+<script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-72c183adb4487adb"></script>
+<script defer src="/sitewide/js/baseline-shared.js?v=sha256-2522c692949a6ab8"></script>
 <?php if ($detail): ?>
 <link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-d1f0203fef830b4a">
-<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-aa1165a9dd5792c8"></script>
+<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-a86bcc459d8e4434"></script>
 <?php endif; ?>
 </head>
 <body data-app="recipe-box">
@@ -2022,7 +2026,7 @@ body[data-app="recipe-box"] {
 <?php if (isset($components['gluten-free-piecrust'])): ?>
 <p data-recipe-variant-only="gluten-free gluten-free-vegan" hidden><?= $recipeText('Use Gluten-Free Piecrust instead of steps 1–3. Cool before filling.', $panelKey) ?></p>
 <?php else: ?>
-<p data-recipe-variant-only="gluten-free gluten-free-vegan" hidden><?= isset($recipe['gumGroup']) ? 'Use gluten-free flour for both the topping and batter. Add xanthan gum only to the cake batter.' : 'Use gluten-free plain flour blend and mix in the xanthan gum with the flour.' ?></p>
+<p data-recipe-variant-only="gluten-free gluten-free-vegan" hidden><?= isset($recipe['gumGroup']) ? 'Use gluten-free flour without added binder for both the topping and batter. Add xanthan gum only to the cake batter.' : 'Use gluten-free plain flour blend without added binder and mix in the measured xanthan gum with the flour.' ?></p>
 <?php endif; ?>
 <?php endif; ?>
 <?php foreach ($recipe['groups'] as $section=>$rows): ?>
@@ -2035,11 +2039,13 @@ body[data-app="recipe-box"] {
   if ($key === 'single-piecrust') {
     $variants = ['original'=>[$key,$min,$max,$unit], 'alternative'=>['gluten-free-piecrust',$min,$max,$unit]];
   }
-  $flourBasis = in_array($key,['shortcrust-pastry','flaky-pastry','suet-pastry'],true);
+  $flourBasis = in_array($key,['shortcrust-pastry','flaky-pastry','suet-pastry','choux-pastry'],true);
   $gfName = '';
   if (in_array($key,['flour','whole','self-raising'],true) && !($key==='flour' && $recipe['xanthan'])) {
     $gfName = $key==='self-raising' ? 'gluten-free self-raising flour blend with binder'
       : ($key==='whole' ? 'gluten-free wholegrain flour blend with binder' : 'gluten-free plain flour blend');
+    if ($key==='flour' && in_array($panelId,['coating-white-sauce','pouring-white-sauce','fritter-batter','pouring-batter'],true)) $gfName='gluten-free plain rice-and-starch blend without added gum';
+    if ($key==='flour' && in_array($panelId,['choux-pastry','shortcrust-pastry','flaky-pastry','rough-puff-pastry'],true)) $gfName='gluten-free pastry flour blend with binder';
     if ($panelId==='chocolate-babka' && $section==='Dough') $gfName='gluten-free bread flour blend with psyllium for enriched yeast dough';
     $variants=['original'=>[$key,$min,$max,$unit],'adapted'=>['blend',$min,$max,$unit]];
   }
@@ -2074,6 +2080,10 @@ body[data-app="recipe-box"] {
             $choice['key'] = 'milk';
             $choice['href'] = $libraryPath.'/'.$recordIds['milk'];
           }
+        }
+        if ($ingredient==='dairy-milk' && $index) {
+          $choice['label']='unsweetened '.$label;
+          $choice['word']=$label;
         }
         if ($index && $id === 'coconut-oil') {
           // The cupboard measures a cup of baking margarine as 226 g.
@@ -2157,6 +2167,18 @@ body[data-app="recipe-box"] {
   $adaptation='';
   if ($panelId==='chocolate-babka') {
     $adaptation='Use a bread blend intended for direct substitution in enriched dough. Follow its hydration instructions. Beat until smooth instead of kneading. Rest covered for 20 minutes, then spread between oiled sheets. Roll with the paper, transfer to the tin and proof once until puffy before baking.';
+  } elseif ($panelId==='choux-pastry') {
+    $adaptation='Use a fine gluten-free plain baking blend formulated for choux or containing a binder. Cook the paste over low heat until it leaves a film on the pan, then cool until just warm. Add the '.($panelKey==='original'?'beaten egg':'aquafaba mixture').' gradually until the paste falls in a thick V from a spatula. Stop before the paste becomes runny; pipe straight away.';
+  } elseif (in_array($panelId,['eclairs','summer-fruit-puffs'],true)) {
+    $adaptation='Prepare the gluten-free Choux Pastry component. Pipe evenly onto baking paper. Avoid opening the oven until the shells are well risen and set; pierce the baked shells and cool on a rack so steam can escape before filling.';
+  } elseif (in_array($panelId,['flaky-pastry','rough-puff-pastry'],true)) {
+    $adaptation='Choose a gluten-free pastry flour blend with a binder. Keep the dough and fat cool, but pliable. Roll between lightly floured baking paper and use the paper to support the folds. If the dough cracks, let it warm slightly or patch the edges; chill after each fold.';
+  } elseif ($panelId==='shortcrust-pastry') {
+    $adaptation='Use a fine gluten-free pastry blend with a binder. Rub the cold fat in to a sandy texture. Add water gradually until a pressed handful holds together. Rest covered for 15 minutes, roll between baking paper, and lift it into the tin without stretching. Patch any cracks before baking.';
+  } elseif (in_array($panelId,['fritter-batter','pouring-batter'],true)) {
+    $adaptation='Choose a fine, unraised gluten-free rice-and-starch blend without added gum. Whisk in the liquid gradually and rest for 10 minutes to hydrate. Adjust the consistency with a little extra liquid if needed; beat again just before cooking. Fried batter should coat the food evenly without a thick, gummy layer.';
+  } elseif (in_array($panelId,['coating-white-sauce','pouring-white-sauce'],true)) {
+    $adaptation='Use a fine gluten-free plain rice-and-starch blend without binder. Cook the fat and flour briefly without browning, remove from the heat and whisk in the milk in small additions. Return to low heat and stir until smooth and thickened. Adjust with milk only after the starch has fully cooked.';
   } elseif ($panelId==='baklava') {
     $adaptation='Keep the gluten-free filo covered while layering. Brush each sheet gently with the selected fat and patch tears with offcuts.';
   } elseif (preg_match('/pastry|piecrust|scones|dumplings|roly-poly/',$panelId) && !$isPie) {
@@ -2169,7 +2191,7 @@ body[data-app="recipe-box"] {
       : 'Choose a direct replacement blend with binder. Mix until evenly hydrated and bake promptly after adding raising agents. Cool fragile layers before handling.';
   }
 ?>
-<p data-recipe-variant-only="gluten-free gluten-free-vegan" hidden><small>Gluten-free adaptation · Untested. Use certified gluten-free ingredients throughout, including any prepared components. Avoid cross-contact. <?= $escape($adaptation) ?></small></p>
+<p data-recipe-variant-only="gluten-free gluten-free-vegan"<?= strpos($selected,'gluten-free')===0 ? '' : ' hidden' ?>><small>Gluten-free adaptation · Untested. Use certified gluten-free ingredients throughout, including any prepared components. Avoid cross-contact. <?= $escape($adaptation) ?></small></p>
 <div data-cycle-preparation></div>
 <ol class="recipe-method-steps" role="list">
 <?php foreach ($recipe['steps'] as [$action,$instruction]):

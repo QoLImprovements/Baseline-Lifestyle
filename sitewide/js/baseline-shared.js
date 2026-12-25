@@ -2179,10 +2179,9 @@ function parseViewStateHash(hash){
       if(isSkincare){
         const cleanIngredientUrl = skincareIngredientUrlForId(iid, rid);
         if(cleanIngredientUrl) a.setAttribute('href', cleanIngredientUrl);
-      }else if(isFood){
-        const ingredientsBase = cleanUrlForTab('ingredients') || '/baseline-food-approach/ingredient-library';
-        a.setAttribute('href', ingredientsBase + '?filter=' + encodeURIComponent(rid) + '#' + encodeURIComponent(iid));
       }
+      // Food records already have canonical standalone paths in their authored
+      // links. Do not replace them with an in-page fragment.
     });
 
     function applyFilter(recipeId){
@@ -2315,13 +2314,12 @@ function parseViewStateHash(hash){
       document.documentElement.removeAttribute('data-initial-food-ingredient-filter');
     }
 
-    // Legacy hash-based ingredient clicks remain only for non-Skincare systems.
-    // Skincare authors canonical /ingredient-library/<slug> URLs and never creates
-    // a recipe#ing-* navigation state.
-    if(!isSkincare) qsa('#recipes a.ing-link[data-from-recipe][data-ingredient]').forEach(a=>{
+    // Legacy hash-only links remain readable for other systems. Food and
+    // Skincare ingredient links open their canonical standalone record.
+    if(!isSkincare && !isFood) qsa('#recipes a.ing-link[data-from-recipe][data-ingredient]').forEach(a=>{
       a.addEventListener('click', (e)=>{
         const href = a.getAttribute('href') || '';
-        if(!isFood && !href.startsWith('#')) return;
+        if(!href.startsWith('#')) return;
 
         const ingredientId = a.getAttribute('data-ingredient') || (href.startsWith('#') ? href.slice(1).split('&')[0] : '');
         const recipeId = a.getAttribute('data-from-recipe');
@@ -2343,10 +2341,7 @@ function parseViewStateHash(hash){
         }
 
           const ingredientState = { kind: 'ingredient', ingredientId: ingredientId, recipeFilter: recipeId || null };
-          const foodIngredientsBase = isFood ? (cleanUrlForTab('ingredients') || '/baseline-food-approach/ingredient-library') : '';
-          const nextUrl = isFood
-            ? (foodIngredientsBase + (recipeId ? ('?filter=' + encodeURIComponent(recipeId)) : '') + '#' + encodeURIComponent(ingredientId))
-            : (urlWithoutHash() + (`#${ingredientId}` + (recipeId ? ('&filter=' + encodeURIComponent(recipeId)) : '')));
+          const nextUrl = urlWithoutHash() + `#${ingredientId}` + (recipeId ? ('&filter=' + encodeURIComponent(recipeId)) : '');
           setNavState(ingredientState, { url: nextUrl });
       });
     });
@@ -3096,7 +3091,7 @@ function parseViewStateHash(hash){
         const method=normSpaces(methodText).toLowerCase();
         const keep=(note)=>{
           const wording=normSpaces(note).toLowerCase();
-          if(/^(?:optional|as needed|as required|reserved|to taste(?: if needed)?|(?:cooked|drained|raw|dry|uncooked|prepared) weight)$/.test(wording)) return true;
+          if(/^(?:optional|as needed|as required|reserved|flour basis|to taste(?: if needed)?|(?:cooked|drained|raw|dry|uncooked|prepared) weight)$/.test(wording)) return true;
           if(wording==='weighed dry') return !/\b(?:weigh|measure)(?:ed|ing)?\b[^.]*\bdry\b/.test(method);
           if(wording==='weighed before soaking') return !/\b(?:weigh|measure)(?:ed|ing)?\b[^.]*\bbefore soaking\b/.test(method);
           // Count equivalents are handled by the scaled-quantity parser below.
