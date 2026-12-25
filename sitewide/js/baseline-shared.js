@@ -4811,15 +4811,7 @@ function buildControls(recipeEl){
 
         editBody = document.createElement('div');
         editBody.className = 'recipe-edit-options recipe-adjustments-panel print-hide';
-        if(!q('[data-measure-reference]',editBody)){
-        const note=document.createElement('small');
-        note.dataset.measureReference='1';
-        note.className='note';
-        note.hidden=(q('.measure-select',recipeEl)?.value || 'standard')==='standard';
-        note.textContent='1 cup = '+MEAS.ml_per_cup+' ml, 1 tbsp = 15 ml, 1 tsp = 5 ml. Weight and volume use the ingredient’s reference density. Packing, piece sizes and drops vary.';
-        editBody.appendChild(note);
-      }
-      editBody.hidden = true;
+        editBody.hidden = true;
 
         titleRow.insertAdjacentElement('afterend', printSummary);
         printSummary.insertAdjacentElement('afterend', strip);
@@ -4828,6 +4820,15 @@ function buildControls(recipeEl){
         editBody.appendChild(controls);
       }else{
         controls.classList.add('recipe-edit-controls');
+      }
+
+      if(!q('[data-measure-reference]',editBody)){
+        const note=document.createElement('small');
+        note.dataset.measureReference='1';
+        note.className='note';
+        note.hidden=(q('.measure-select',recipeEl)?.value || 'standard')==='standard';
+        note.textContent='1 cup = '+MEAS.ml_per_cup+' ml, 1 tbsp = 15 ml, 1 tsp = 5 ml. Weight and volume use the ingredient’s reference density. Packing, piece sizes and drops vary.';
+        editBody.appendChild(note);
       }
 
       try{
