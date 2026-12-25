@@ -43,7 +43,7 @@ test('Switching butter updates method, batch amounts and the canonical ingredien
   expect(await page.evaluate(()=>window.scrollY)).toBe(0);
   await page.goBack();
   await expect(card).toBeVisible();
-  await card.locator('[data-recipe-subtab="details"]').click();
+  await card.locator('[data-recipe-subtab="show-all"]').click();
   await card.locator('.recipe-info-view-link').click();
   await expect(page.locator('#ingredientFilter')).toHaveValue('r7');
 });
