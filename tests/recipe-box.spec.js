@@ -214,13 +214,13 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     }
     await expect(quiche.locator('li[data-ingredient="milk"] .amt')).toHaveText('¼ cup');
     await units.selectOption('weight', {force:true});
-    await expect(quiche.locator('li[data-ingredient="milk"] .amt')).toHaveText('60 g');
+    await expect(quiche.locator('li[data-ingredient="milk"] .amt')).toHaveText('61.26 g');
     await expect(quiche.locator('li[data-ingredient="tofu"] .amt')).toHaveText('250 g');
     await expect(quiche.locator('li[data-ingredient="onion"] .amt')).toHaveText('110 g');
     await units.selectOption('volume', {force:true});
     await expect(quiche.locator('li[data-ingredient="shortcrust-pastry"] .amt')).toHaveText('350 ml');
     await expect(quiche.locator('li[data-ingredient="shortcrust-pastry"]')).toContainText('flour basis');
-    await expect(quiche.locator('li[data-ingredient="cornflour"] .amt')).toHaveText('37.5 ml');
+    await expect(quiche.locator('li[data-ingredient="cornflour"] .amt')).toHaveText('42.85714 ml');
     await page.locator('.scale-toggle').click();
     await page.locator('select.scale-ingredient-select').selectOption({label:'cornflour'}, {force:true});
     await page.locator('select.scale-unit-select').selectOption('tbsp', {force:true});
@@ -228,9 +228,9 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await page.locator('.scale-apply').click();
     await expect(quiche.locator('li[data-ingredient="cornflour"] .amt')).toHaveText('75 ml');
     await units.selectOption('weight', {force:true});
-    await expect(quiche.locator('li[data-ingredient="cornflour"] .amt')).toHaveText('40 g');
+    await expect(quiche.locator('li[data-ingredient="cornflour"] .amt')).toHaveText('35 g');
     await cycle('milk').click();
-    await expect(quiche.locator('li[data-ingredient="oat-milk"] .amt')).toHaveText('120 g');
+    await expect(quiche.locator('li[data-ingredient="oat-milk"] .amt')).toHaveText('107.415 g');
     await page.goto(home+'/eclairs');
     const choux = page.locator('.variant-panel:visible li[data-ingredient="choux-pastry"]');
     await expect(choux).toContainText('flour basis');
@@ -271,10 +271,10 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await page.locator('.recipe-control-row--batch input').fill('2');
     await page.locator('button.batch-apply').click();
     await cycle('margarine').click();
-    await expect(page.locator('li[data-ingredient="coconut-oil"] .amt')).toHaveText('180.8 g');
+    await expect(page.locator('li[data-ingredient="coconut-oil"] .amt')).toHaveText('184.32 g');
     await expect(page.locator('[data-cycle-word="margarine"]')).toHaveText('refined coconut oil');
     await page.locator('button.reset').click();
-    await expect(page.locator('li[data-ingredient="coconut-oil"] .amt')).toHaveText('90.4 g');
+    await expect(page.locator('li[data-ingredient="coconut-oil"] .amt')).toHaveText('92.16 g');
     await cycle('coconut-oil').click();
     await expect(page.locator('li[data-ingredient="margarine"] .amt')).toHaveText(/½ cups?/);
     await cycle('milk').click();

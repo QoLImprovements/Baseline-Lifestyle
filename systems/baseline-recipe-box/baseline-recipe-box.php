@@ -1843,11 +1843,11 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-d7f569c54bee376d"></script>
-<script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-8ae2dfaff978c291"></script>
-<script defer src="/sitewide/js/baseline-shared.js?v=sha256-2522c692949a6ab8"></script>
+<script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-ca6d39b132ba66fd"></script>
+<script defer src="/sitewide/js/baseline-shared.js?v=sha256-f8da5289f3ebb35a"></script>
 <?php if ($detail): ?>
 <link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-d1f0203fef830b4a">
-<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-a86bcc459d8e4434"></script>
+<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-f7220114bf88a0d8"></script>
 <?php endif; ?>
 </head>
 <body data-app="recipe-box">
@@ -2086,9 +2086,8 @@ body[data-app="recipe-box"] {
           $choice['word']=$label;
         }
         if ($index && $id === 'coconut-oil') {
-          // The cupboard measures a cup of baking margarine as 226 g.
-          $grams = $low * ($measure === 'cup' ? 226 : 1) * 0.8;
-          $choice['grams'] = $grams;
+          // Culinary substitution mass ratio; measurement conversion belongs to the shared engine.
+          $choice['massRatio'] = 0.8;
           $choice['label'] = (in_array($panelId, ['double-crust-fudge-bars','lemon-bars','almond-biscuits',
             'fruit-crumble','chocolate-biscuits','shortbread-fingers','petticoat-tails','brown-sugar-apple-pie'], true)
             ? 'firm ' : '').'refined coconut oil';
