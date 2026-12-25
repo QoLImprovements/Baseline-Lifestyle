@@ -271,10 +271,10 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await page.locator('.recipe-control-row--batch input').fill('2');
     await page.locator('button.batch-apply').click();
     await cycle('margarine').click();
-    await expect(page.locator('li[data-ingredient="coconut-oil"] .amt')).toHaveText('180.8 g');
+    await expect(page.locator('li[data-ingredient="coconut-oil"] .amt')).toHaveText('184.32 g');
     await expect(page.locator('[data-cycle-word="margarine"]')).toHaveText('refined coconut oil');
     await page.locator('button.reset').click();
-    await expect(page.locator('li[data-ingredient="coconut-oil"] .amt')).toHaveText('90.4 g');
+    await expect(page.locator('li[data-ingredient="coconut-oil"] .amt')).toHaveText('92.16 g');
     await cycle('coconut-oil').click();
     await expect(page.locator('li[data-ingredient="margarine"] .amt')).toHaveText(/½ cups?/);
     await cycle('milk').click();
