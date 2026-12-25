@@ -74,6 +74,16 @@ for(const [app, section] of [['food','baseline-food-approach'],['skin','baseline
     }
   });
 
+  if(app==='recipe-box') test('plant milk cycling preserves volume but converts each milk using its own density',()=>{
+    for(const [id,density] of Object.entries({'milk':1.021,'plant-milk':1.021,'oat-milk':1.023,'almond':1.009,'rice':1.036})){
+      const p=profiles[id];
+      assert.equal(p.g_per_ml,density);
+      assert.equal(toMl(60,'ml',p),60);
+      assert.ok(Math.abs(toGrams(60,'ml',p)-60*density)<1e-10);
+      assert.ok(Math.abs(toMl(toGrams(60,'ml',p),'g',p)-60)<1e-10);
+    }
+  });
+
   if(app==='recipe-box') test('published preparation-specific baking references remain distinct',()=>{
     for(const [id,grams] of Object.entries({'sugar':198,'caster-sugar':190,'icing':113,'brown':213,'flour':120,'self-raising':113,'oats':89,'oatmeal':92,'almonds':142,'demerara-sugar':220,'powder':192})){
       const p=profiles[id];

@@ -310,9 +310,10 @@
     }),
     "ing-tomatoes": withDerived({
       label: "Tomatoes",
-      g_per_cup: 210,
+      g_per_ml: 180 / 237,
       g_per_unit: 120,
-      notes: "Approx. 1 metric cup chopped tomatoes 210 g. 1 medium tomato 120 g (varies)."
+      conversionReference: {kind:"published-reference",anchor:"g_per_cup",value:180,cupMl:237,source:"https://www.ars.usda.gov/ARSUserFiles/oc/np/NutritiveValueofFoods/NutritiveValueofFoods.pdf",preparation:"raw chopped or sliced tomatoes"},
+      notes: "Published USDA bulk measure; cut and individual size vary."
     }),
     "ing-carrot": withDerived({
       label: "Carrots",
@@ -337,9 +338,10 @@
     }),
     "ing-apple": withDerived({
       label: "Apples",
-      g_per_cup: 125,
+      g_per_ml: 125 / 237,
       g_per_unit: 182,
-      notes: "Approx. 1 metric cup chopped apple 125 g. 1 medium apple 182 g (varies)."
+      conversionReference: {kind:"published-reference",anchor:"g_per_cup",value:125,cupMl:237,source:"https://www.ars.usda.gov/ARSUserFiles/80400530/pdf/mped/mped1_doc.pdf",preparation:"raw quartered or chopped apple"},
+      notes: "Published USDA bulk measure; cut and individual size vary."
     }),
     "ing-banana": withDerived({
       label: "Banana (mashed, peeled)",
@@ -650,8 +652,8 @@
     kind:'published-reference',anchor:'g_per_cup',value:grams,cupMl:BOOK_MEASURES.ml_per_cup,
     source:BAKING_WEIGHT_CHART,preparation
   });
-  const densityProfile=(density,preparation,unitGrams)=>bookProfile(
-    {g_per_ml:density,conversionReference:referenceDensity(density,preparation)},unitGrams
+  const densityProfile=(density,preparation,unitGrams,source=FAO_DENSITY)=>bookProfile(
+    {g_per_ml:density,conversionReference:referenceDensity(density,preparation,source)},unitGrams
   );
   // First argument is grams per book cup or the corresponding Food profile.
   // Optional second argument is grams per item, slice, square or recipe batch.
@@ -664,7 +666,7 @@
     "apple-juice": densityProfile(1.04,"unsweetened bottled apple juice"),
     "grape-juice": densityProfile(1.06,"unsweetened bottled grape juice"),
     "agave": chartProfile(336,"agave syrup"),
-    "almond": bookProfile(240),
+    "almond": densityProfile(1.009,"almond drink at 20\u00b0C",undefined,"https://www.mdpi.com/2306-5710/11/1/24"),
     "almond-essence": bookProfile(216),
     "almonds": chartProfile(142,"whole unblanched almonds"),
     "ground-almonds": bookProfile(FOOD["ing-almonds"]),
@@ -674,7 +676,7 @@
     "apricots": chartProfile(128,"dried diced apricots"),
     "aquafaba": bookProfile(240),
     "arrowroot": bookProfile(128),
-    "baking-margarine": bookProfile(226),
+    "baking-margarine": densityProfile(0.96,"margarine, butter-type fat"),
     "bananas": bookProfile(150, 118),
     "berries": chartProfile(142,"frozen mixed berries"),
     "blackberries": bookProfile(144),
@@ -689,7 +691,7 @@
     "butter-icing": bookProfile(230),
     "carob": bookProfile(170),
     "carrotjuice": bookProfile(236),
-    "carrots": bookProfile(110),
+    "carrots": chartProfile(142,"diced carrots"),
     "cashews": bookProfile(FOOD["ing-cashews"]),
     "caster-sugar": chartProfile(190,"superfine caster sugar"),
     "cheese": chartProfile(113,"grated cheddar or similar hard cheese"),
@@ -751,20 +753,20 @@
     "made-mustard": bookProfile(240),
     "mandarins": bookProfile(180),
     "maple": densityProfile(1.32,"maple syrup"),
-    "margarine": bookProfile(226),
+    "margarine": densityProfile(0.96,"margarine, butter-type fat"),
     "marmalade": bookProfile(320),
     "mascarpone": chartProfile(227,"mascarpone cheese"),
     "medium-oats": bookProfile(120),
     "meringue": bookProfile(35, 10),
-    "milk": bookProfile(240),
+    "milk": densityProfile(1.021,"soya drink at 20\u00b0C",undefined,"https://www.mdpi.com/2306-5710/11/1/24"),
     "milk-chocolate-icing": bookProfile(270),
     "mincemeat": bookProfile(300),
     "mint": bookProfile(25),
     "mushrooms": bookProfile(FOOD["ing-mushrooms"]),
-    "mustard-powder": bookProfile(96),
+    "mustard-powder": densityProfile(0.26,"dry mustard powder"),
     "nutmeg": bookProfile(105),
     "nuts": bookProfile(125),
-    "oat-milk": bookProfile(240),
+    "oat-milk": densityProfile(1.023,"oat drink at 20\u00b0C",undefined,"https://www.mdpi.com/2306-5710/11/1/24"),
     "oatmeal": chartProfile(92,"oat flour"),
     "oats": chartProfile(89,"old-fashioned or quick-cooking rolled oats"),
     "oil": densityProfile(0.92,"vegetable oil other than palm oil"),
@@ -782,7 +784,7 @@
     "peel": bookProfile(160),
     "pepper": bookProfile(110.4),
     "pistachios": densityProfile(0.646,"raw shelled pistachio kernels"),
-    "plant-milk": bookProfile(240),
+    "plant-milk": densityProfile(1.021,"soya drink at 20\u00b0C (default plant milk)",undefined,"https://www.mdpi.com/2306-5710/11/1/24"),
     "poppy": chartProfile(144,"poppy seeds"),
     "potatoes": bookProfile(FOOD["ing-potato"]),
     "pouring-batter": bookProfile(240, 459),
@@ -791,7 +793,7 @@
     "prawns": densityProfile(0.77,"whole boiled shelled prawns"),
     "raisins": chartProfile(149,"loosely filled raisins"),
     "raspberries": chartProfile(120,"fresh raspberries"),
-    "rice": bookProfile(240),
+    "rice": densityProfile(1.036,"rice drink, measured at 20\u00b0C",undefined,"https://vegconomist.com/wp-content/uploads/sites/3/Anton-Paar_E-book_Future-of-Plant-based-Food-Analysis_January-2024.pdf"),
     "rich-almond-paste": bookProfile(288),
     "rum": densityProfile(0.95,"40% ABV spirits"),
     "salt": chartProfile(288,"table salt, 18 g per tablespoon"),
@@ -806,7 +808,7 @@
     "soda": chartProfile(288,"bicarbonate of soda, 3 g per half teaspoon"),
     "soya-yoghurt": bookProfile(240),
     "spice": bookProfile(110),
-    "spread": bookProfile(226),
+    "spread": densityProfile(0.96,"margarine, butter-type fat"),
     "sprinkles": bookProfile(160),
     "strawberries": chartProfile(167,"sliced fresh strawberries"),
     "suet-pastry": chartProfile(120,"plain flour; Be-Ro pastry flour basis"), // Be-Ro quantity is the flour basis, not dough mass.
