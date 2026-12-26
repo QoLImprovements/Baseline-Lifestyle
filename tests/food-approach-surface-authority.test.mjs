@@ -651,18 +651,6 @@ test('Double Boil uses matching stacked-vessel icons in the skincare HTML and sh
 });
 
 
-test('Sub-gram recipe quantities remain precise, without an invented pinch',()=>{
-  const start=shared.indexOf('function computeDisplay(base, opts)');
-  const end=shared.indexOf('function parseLeadingAmountFromText',start);
-  assert.ok(start>=0 && end>start);
-  const context={canonicalUnit:u=>u,renderRange:(min,max)=>String(min),unitLabel:u=>u,toGrams:(v,u)=>u==='kg'?v*1000:v};
-  vm.runInNewContext(shared.slice(start,end)+'\nthis.compute=computeDisplay;',context);
-  for(const mode of ['standard','weight']) for(const [unit,amount] of [['g',0.5],['kg',0.0005]]){
-    const result=context.compute({unit,min:amount,max:amount},{multiplier:1,mode,profile:{},ingredientId:'ing-vitamin-e'});
-    assert.equal(result.text,'0.5 g');
-  }
-});
-
 test('shared ingredient presentation preserves exact ingredient identity and count grammar',()=>{
   const count=shared.slice(shared.indexOf('    function recipeCountName('),shared.indexOf('    function syncRecipeIngredientPresentation('));
   const labels=shared.slice(shared.indexOf('  function recipeIngredientLabelParts('),shared.indexOf('  function formatRecipeIngredientLink('));
@@ -681,25 +669,6 @@ test('shared ingredient presentation preserves exact ingredient identity and cou
   const groats=read('systems/baseline-food-approach/recipes/mushroom-and-rosemary-oat-groats-risotto.html');
   assert.match(groats,/data-recipe-name="Oat Groats"/);
 });
-test('optional formula quantities hide and restore the same ingredient row',()=>{
-  const helpers=shared.slice(shared.indexOf('    function recipeCountName('),shared.indexOf('    function injectMethodAmounts('));
-  const amount={dataset:{baseMin:'0',baseMax:'0',baseUnit:'g'}};
-  const link={textContent:'Chicory-Root Inulin'};
-  const row={dataset:{},hidden:false,hasAttribute(){return false},setAttribute(){},removeAttribute(){}};
-  const scope=vm.createContext({
-    qsa:(selector,root)=>selector==='li[data-method-step]'?[row]:[amount],
-    q:(selector,root)=>selector.startsWith('a.')?link:{value:'1'}
-  });
-  vm.runInContext(helpers,scope);
-  scope.syncRecipeIngredientPresentation({});
-  assert.equal(row.hidden,true);
-  assert.equal(row.dataset.recipeZeroHidden,'1');
-  amount.dataset.baseMin=amount.dataset.baseMax='2';
-  scope.syncRecipeIngredientPresentation({});
-  assert.equal(row.hidden,false);
-  assert.equal(row.dataset.recipeZeroHidden,undefined);
-});
-
 test('recipe overviews omit the bottom favourites toggle but keep individual favourites',()=>{
   assert.doesNotMatch(shared,/fav-only-toggle|⭐ My favourites/);
   assert.match(shared,/window\.BASELINE_setFavOnly =/);

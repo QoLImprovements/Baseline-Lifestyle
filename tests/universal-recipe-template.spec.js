@@ -412,6 +412,48 @@ test('Food recipe ingredient links keep clean standalone records through refresh
   await verifyRecord();
 });
 
+test('sub-gram amounts stay precise and zero quantities restore on the same row', async ({ page }) => {
+  await page.goto('/baseline-food-approach/recipes/hearty-oat-porridge-with-apple-pear-and-vanilla');
+  const card = page.locator('#r4');
+  await expect(card.locator('.method-amt').first()).toBeVisible();
+  const result = await card.evaluate(recipe => {
+    const measure = recipe.querySelector('.measure-select');
+    const source = recipe.querySelector('li[data-method-tag-key]');
+    const row = document.createElement('li');
+    row.dataset.methodStep = '1';
+    const amount = document.createElement('span');
+    amount.className = 'amt';
+    const link = document.createElement('a');
+    link.className = 'ing-link';
+    row.append(amount, ' ', link);
+    source.after(row);
+    function update(mode, unit, value) {
+      Object.assign(amount.dataset, { baseUnit:unit, baseMin:String(value), baseMax:String(value) });
+      measure.value = mode;
+      measure.dispatchEvent(new Event('change', { bubbles:true }));
+      return amount.textContent;
+    }
+    link.dataset.ingredient = 'ing-vitamin-e';
+    link.textContent = 'Vitamin E';
+    const amounts = ['standard', 'weight'].map(mode => [
+      mode, update(mode, 'g', 0.5), update(mode, 'kg', 0.0005)
+    ]);
+    link.dataset.ingredient = 'ing-chicory-root-inulin';
+    link.textContent = 'Chicory-Root Inulin';
+    const state = () => ({
+      connected:row.isConnected, hidden:row.hidden, aria:row.getAttribute('aria-hidden'),
+      marked:row.getAttribute('data-recipe-zero-hidden'), tagged:row.hasAttribute('data-method-tag-key')
+    });
+    update('standard', 'g', 0);
+    const zero = state();
+    update('standard', 'g', 2);
+    return { amounts, zero, restored:state() };
+  });
+  expect(result.amounts).toEqual([['standard','0.5 g','0.5 g'],['weight','0.5 g','0.5 g']]);
+  expect(result.zero).toEqual({connected:true,hidden:true,aria:'true',marked:'1',tagged:false});
+  expect(result.restored).toEqual({connected:true,hidden:false,aria:null,marked:null,tagged:true});
+});
+
 test('method tags preserve quantity context and pair alternatives in the rendered recipe', async ({ page }) => {
   const cases = [
     ['500 g Sweet Potato (peeled and diced, cooked weight)',['500 g'],'Peel and dice the sweet potato.',{text:'500 g Sweet Potato (cooked weight)',quantities:['500 g']}],
