@@ -1762,7 +1762,7 @@ $amountText = static function(float $n): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $slug ? $escape($records[$slug][1]) . ' · ' : '' ?><?= $detail ? $escape($recipe['title']).' · ' : ($library ? 'Ingredient Library · ' : 'Recipes · ') ?>The Recipe Cupboard · Baseline Lifestyle</title>
 <link href="/sitewide/css/baseline-themes.css?v=sha256-8c5f16de6e3950ba" rel="stylesheet"/>
-<link href="/sitewide/css/baseline-sitewide.css?v=sha256-e345bed1b3c080ed" rel="stylesheet"/>
+<link href="/sitewide/css/baseline-sitewide.css?v=sha256-f2bbc6b9cf898ea7" rel="stylesheet"/>
 <link href="/sitewide/css/baseline-protected-access.css?v=sha256-eb97779ff5e7eb4c" rel="stylesheet" data-protected-access-style="true"/>
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>

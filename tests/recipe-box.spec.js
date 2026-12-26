@@ -185,6 +185,15 @@ test('recipe box allows guests and supports responsive navigation', async ({page
       }else await page.locator('#bl-communal-toggle').click();
       await expect(page.locator('#bl-communal-menu a')).toBeVisible();
       await expect(page.locator('#bl-communal-menu a')).toHaveAttribute('href',home);
+      const menu = await page.locator('#bl-communal-menu').boundingBox();
+      expect(menu.x).toBeGreaterThanOrEqual(0);
+      expect(menu.x + menu.width).toBeLessThanOrEqual(width + 1);
+      if(width > 900){
+        const button = await page.locator('#bl-communal-toggle').boundingBox();
+        expect(Math.abs(menu.x + menu.width - button.x - button.width)).toBeLessThan(2);
+        expect(menu.y).toBeGreaterThanOrEqual(button.y + button.height);
+        expect(menu.y - button.y - button.height).toBeLessThan(16);
+      }
     }
     await page.setViewportSize({width:320,height:720});
     const cycle = key => page.locator('li[data-ingredient="'+key+'"]:visible .ingredient-cycle');
