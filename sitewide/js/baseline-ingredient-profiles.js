@@ -7,7 +7,8 @@
    - drops (e.g., essential oils)
 
    Notes:
-   - These are *practical kitchen/skincare approximations* intended for consistent UI output.
+   - Every profile has a density anchor; published references identify their preparation and source.
+   - Working anchors remain explicitly unverified reference values, not measured product densities.
    - Real-world weights vary by brand, grind size, moisture content, and produce size.
 */
 
@@ -21,6 +22,17 @@
     ml_per_cup: 250,
     ml_per_drop: 0.05 // ~20 drops per ml (approx.)
   };
+
+  const BAKING_WEIGHT_CHART='https://www.kingarthurbaking.com/learn/ingredient-weight-chart';
+  const FAO_DENSITY='https://www.fao.org/4/ap815e/ap815e.pdf';
+  const WATER_DENSITY='https://www.usgs.gov/water-science-school/science/water-density';
+  // The source amount is retained independently of the site's measuring set.
+  function referenceDensity(value, preparation, source=FAO_DENSITY){
+    return {kind:'published-reference',anchor:'g_per_ml',value,source,preparation};
+  }
+  function referenceCup(grams, preparation){
+    return {kind:'published-reference',anchor:'g_per_cup',value:grams,cupMl:240,source:BAKING_WEIGHT_CHART,preparation};
+  }
 
   /* Helpers for creating complete “volume ↔ weight ↔ kitchen measure” support. */
   function withDerived(profile){
@@ -91,8 +103,9 @@
     /* Pantry + powders */
     "ing-almonds": withDerived({
       label: "Ground almonds",
-      g_per_cup: 100,
-      notes: "Ground almond flour: 96 g per US cup (King Arthur Baking weight chart), approximately 100 g per metric cup; grind and packing vary. Weigh for repeatability."
+      g_per_ml: 96 / 240,
+      conversionReference: referenceCup(96, "ground almonds, fine almond flour"),
+      notes: "Published baking reference: 96 g per 240 ml cup for ground almonds, fine almond flour; packing and brand may vary."
     }),
     "ing-guar-gum": withDerived({
       label: "Food-grade guar gum powder",
@@ -101,8 +114,9 @@
     }),
     "ing-flaxseed": withDerived({
       label: "Linseed (ground)",
-      g_per_cup: 110,
-      notes: "Approx. 1 metric cup ground linseed 110 g."
+      g_per_ml: 100 / 240,
+      conversionReference: referenceCup(100, "ground flaxseed meal"),
+      notes: "Published baking reference: 100 g per 240 ml cup for ground flaxseed meal; packing and brand may vary."
     }),
     "ing-nutritional-yeast": withDerived({
       label: "Nutritional yeast flakes",
@@ -111,18 +125,21 @@
     }),
     "ing-polenta": withDerived({
       label: "Polenta (dry)",
-      g_per_cup: 155,
-      notes: "Dry polenta/cornmeal varies by grind; 1 metric cup 155 g."
+      g_per_ml: 0.64,
+      conversionReference: referenceDensity(0.64, "dry maize meal", FAO_DENSITY),
+      notes: "Published reference: 0.64 g/ml for dry maize meal; the actual product or preparation may vary."
     }),
     "ing-tahini": withDerived({
       label: "Tahini",
-      g_per_tbsp: 15,
-      notes: "Thick paste; 1 tbsp 15 g (approx.)."
+      g_per_ml: 256 / 240,
+      conversionReference: referenceCup(256, "stirred tahini paste"),
+      notes: "Published baking reference: 256 g per 240 ml cup for stirred tahini paste; packing and brand may vary."
     }),
     "ing-peanut-butter": withDerived({
       label: "Peanut butter",
-      g_per_tbsp: 16,
-      notes: "Typical: 1 tbsp 16 g."
+      g_per_ml: 270 / 240,
+      conversionReference: referenceCup(270, "peanut butter"),
+      notes: "Published baking reference: 270 g per 240 ml cup for peanut butter; packing and brand may vary."
     }),
     "ing-cashew-butter": withDerived({
       label: "Cashew butter",
@@ -141,13 +158,15 @@
     }),
     "ing-jumbo-oats": withDerived({
       label: "Jumbo oats (rolled)",
-      g_per_cup: 90,
-      notes: "Rolled oats vary by brand; 1 metric cup 90 g."
+      g_per_ml: 89 / 240,
+      conversionReference: referenceCup(89, "rolled oats"),
+      notes: "Published baking reference: 89 g per 240 ml cup for rolled oats; packing and brand may vary."
     }),
     "ing-porridge-oats": withDerived({
       label: "Porridge oats (quick)",
-      g_per_cup: 90,
-      notes: "Porridge/quick oats vary by brand; 1 metric cup 90 g."
+      g_per_ml: 89 / 240,
+      conversionReference: referenceCup(89, "quick-cooking oats"),
+      notes: "Published baking reference: 89 g per 240 ml cup for quick-cooking oats; packing and brand may vary."
     }),
     "ing-oat-groats": withDerived({
       label: "Oat groats (gluten-free)",
@@ -156,8 +175,9 @@
     }),
     "ing-cashews": withDerived({
       label: "Cashews",
-      g_per_cup: 130,
-      notes: "Approx. 1 metric cup whole cashews 130 g (varies)."
+      g_per_ml: 113 / 240,
+      conversionReference: referenceCup(113, "whole cashews"),
+      notes: "Published baking reference: 113 g per 240 ml cup for whole cashews; packing and brand may vary."
     }),
     "ing-dried-herbs": withDerived({
       label: "Dried mixed herbs",
@@ -166,8 +186,9 @@
     }),
     "ing-ground-cinnamon": withDerived({
       label: "Ground cinnamon",
-      g_per_tsp: 2.6,
-      notes: "Typical: 1 tsp 2.6 g."
+      g_per_ml: 0.56,
+      conversionReference: referenceDensity(0.56, "ground cinnamon", FAO_DENSITY),
+      notes: "Published reference: 0.56 g/ml for ground cinnamon; the actual product or preparation may vary."
     }),
     "ing-vanilla-bean-powder": withDerived({
       label: "Vanilla bean powder",
@@ -212,23 +233,27 @@
     }),
     "ing-cornflour": withDerived({
       label: "Cornflour / cornstarch",
-      g_per_tbsp: 8.0,
-      notes: "Typical: 1 tbsp 8 g."
+      g_per_ml: 112 / 240,
+      conversionReference: referenceCup(112, "cornstarch"),
+      notes: "Published baking reference: 112 g per 240 ml cup for cornstarch; packing and brand may vary."
     }),
     "ing-buckwheat-flour": withDerived({
       label: "Buckwheat flour",
-      g_per_cup: 127,
-      notes: "King Arthur Baking weight chart: 120 g per US cup, approximately 127 g per metric cup. Flour packing and grind vary; weigh for repeatability."
+      g_per_ml: 120 / 240,
+      conversionReference: referenceCup(120, "buckwheat flour"),
+      notes: "Published baking reference: 120 g per 240 ml cup for buckwheat flour; packing and brand may vary."
     }),
     "ing-cassava-flour": withDerived({
       label: "Cassava flour",
-      g_per_cup: 120,
-      notes: "Varies by brand; 1 metric cup 120 g."
+      g_per_ml: 0.55,
+      conversionReference: referenceDensity(0.55, "cassava flour", FAO_DENSITY),
+      notes: "Published reference: 0.55 g/ml for cassava flour; the actual product or preparation may vary."
     }),
     "ing-almond-butter": withDerived({
       label: "Almond butter",
-      g_per_tbsp: 16,
-      notes: "Typical: 1 tbsp 16 g (approx.)."
+      g_per_ml: 272 / 240,
+      conversionReference: referenceCup(272, "almond butter"),
+      notes: "Published baking reference: 272 g per 240 ml cup for almond butter; packing and brand may vary."
     }),
     "ing-sattu": withDerived({
       label: "Sattu (roasted gram flour)",
@@ -244,8 +269,9 @@
     /* Liquids */
     "ing-water": withDerived({
       label: "Water",
-      g_per_ml: 1.0,
-      notes: "1 ml water 1 g."
+      g_per_ml: 1,
+      conversionReference: referenceDensity(1, "water, rounded kitchen reference; temperature dependent", WATER_DENSITY),
+      notes: "Near room temperature, water is close to 1 g/ml; the rounded kitchen reference is retained."
     }),
     "ing-lemon": withDerived({
       label: "Lemon (juice)",
@@ -257,21 +283,24 @@
     /* Produce (count → grams) */
     "ing-red-pepper": withDerived({
       label: "Red pepper",
-      g_per_cup: 150,
+      g_per_ml: 142 / 240,
       g_per_unit: 150,
-      notes: "Approx. 1 metric cup chopped red pepper 150 g. 1 medium red pepper 150 g (varies)."
+      conversionReference: referenceCup(142, "fresh chopped sweet pepper"),
+      notes: "Reference bulk measure for chopped pepper; individual pepper mass still varies."
     }),
     "ing-sweet-potato": withDerived({
       label: "Sweet potato",
-      g_per_cup: 200,
+      g_per_ml: 0.65,
       g_per_unit: 180,
-      notes: "Approx. 1 metric cup cooked sweet potato 200 g. 1 medium sweet potato edible portion 180 g (varies)."
+      conversionReference: referenceDensity(0.65, "boiled sweet potato, not mashed", FAO_DENSITY),
+      notes: "Boiled sweet potato bulk reference; mashed and whole piece measurements differ."
     }),
     "ing-aubergine": withDerived({
       label: "Aubergine",
-      g_per_cup: 90,
+      g_per_ml: 95 / 240,
       g_per_unit: 300,
-      notes: "Approx. 1 metric cup cooked aubergine 90 g. 1 medium aubergine 300 g (varies)."
+      conversionReference: referenceDensity(95 / 240, "cooked aubergine, USDA cup reference 95 g", "https://www.ars.usda.gov/ARSUserFiles/80400530/pdf/fped/FPED_1516.pdf"),
+      notes: "Cooked aubergine reference; raw aubergine and individual pieces vary."
     }),
     "ing-avocado": withDerived({
       label: "Avocado",
@@ -281,56 +310,65 @@
     }),
     "ing-tomatoes": withDerived({
       label: "Tomatoes",
-      g_per_cup: 210,
+      g_per_ml: 180 / 237,
       g_per_unit: 120,
-      notes: "Approx. 1 metric cup chopped tomatoes 210 g. 1 medium tomato 120 g (varies)."
+      conversionReference: {kind:"published-reference",anchor:"g_per_cup",value:180,cupMl:237,source:"https://www.ars.usda.gov/ARSUserFiles/oc/np/NutritiveValueofFoods/NutritiveValueofFoods.pdf",preparation:"raw chopped or sliced tomatoes"},
+      notes: "Published USDA bulk measure; cut and individual size vary."
     }),
     "ing-carrot": withDerived({
       label: "Carrots",
-      g_per_cup: 130,
+      g_per_ml: 142 / 240,
       g_per_unit: 61,
-      notes: "Approx. 1 metric cup sliced/chopped carrots 130 g. 1 medium carrot 61 g (varies)."
+      conversionReference: referenceCup(142, "raw diced carrots"),
+      notes: "Diced carrot bulk reference; individual carrot mass varies."
     }),
     "ing-mushrooms": withDerived({
       label: "Mushrooms (fresh, sliced)",
-      g_per_cup: 80,
+      g_per_ml: 78 / 240,
       g_per_unit: 18,
-      notes: "Approx. 1 metric cup sliced mushrooms 80 g. 1 medium button mushroom 18 g (varies)."
+      conversionReference: referenceCup(78, "fresh sliced mushrooms"),
+      notes: "Published baking reference: 78 g per 240 ml cup for fresh sliced mushrooms; packing and brand may vary."
     }),
     "ing-white-mushroom": withDerived({
       label: "White mushrooms (fresh, sliced)",
-      g_per_cup: 80,
+      g_per_ml: 78 / 240,
       g_per_unit: 18,
-      notes: "Alias profile for the White Mushroom ingredient page; uses the same practical conversion as ing-mushrooms."
+      conversionReference: referenceCup(78, "fresh sliced mushrooms"),
+      notes: "Published baking reference: 78 g per 240 ml cup for fresh sliced mushrooms; packing and brand may vary."
     }),
     "ing-apple": withDerived({
       label: "Apples",
-      g_per_cup: 125,
+      g_per_ml: 125 / 237,
       g_per_unit: 182,
-      notes: "Approx. 1 metric cup chopped apple 125 g. 1 medium apple 182 g (varies)."
+      conversionReference: {kind:"published-reference",anchor:"g_per_cup",value:125,cupMl:237,source:"https://www.ars.usda.gov/ARSUserFiles/80400530/pdf/mped/mped1_doc.pdf",preparation:"raw quartered or chopped apple"},
+      notes: "Published USDA bulk measure; cut and individual size vary."
     }),
     "ing-banana": withDerived({
       label: "Banana (mashed, peeled)",
       g_per_unit: 118,
-      g_per_cup: 240,
-      notes: "King Arthur Baking weight chart: 227 g mashed banana per US cup, approximately 240 g per metric cup. Weigh peeled banana; cup and spoon conversions assume mashed flesh."
+      g_per_ml: 227 / 240,
+      conversionReference: referenceCup(227, "mashed peeled banana"),
+      notes: "Cup and spoon measurements use mashed flesh; individual banana mass varies."
     }),
     "ing-pear": withDerived({
       label: "Pears",
-      g_per_cup: 170,
+      g_per_ml: 163 / 240,
       g_per_unit: 178,
-      notes: "Approx. 1 metric cup chopped pear 170 g. 1 medium pear 178 g (varies)."
+      conversionReference: referenceCup(163, "peeled diced pear"),
+      notes: "Diced pear bulk reference; individual pear mass varies."
     }),
     "ing-potato": withDerived({
       label: "Potato",
-      g_per_cup: 160,
+      g_per_ml: 0.59,
       g_per_unit: 170,
-      notes: "Approx. 1 metric cup cooked potato 160 g. 1 medium potato edible portion 170 g (varies)."
+      conversionReference: referenceDensity(0.59, "boiled potato pieces", FAO_DENSITY),
+      notes: "Boiled potato bulk reference; mashed potatoes and whole pieces differ."
     }),
     "ing-mung-beans": withDerived({
       label: "Dried mung beans",
-      g_per_cup: 200,
-      notes: "Approx. 1 metric cup dried mung beans 200 g; bean size and packing vary."
+      g_per_ml: 0.79,
+      conversionReference: referenceDensity(0.79, "dried raw mung beans", FAO_DENSITY),
+      notes: "Published reference: 0.79 g/ml for dried raw mung beans; the actual product or preparation may vary."
     }),
     "ing-peas": withDerived({
       label: "Frozen peas",
@@ -339,8 +377,9 @@
     }),
     "ing-sweetcorn": withDerived({
       label: "Frozen sweetcorn",
-      g_per_cup: 165,
-      notes: "Approx. 1 metric cup frozen sweetcorn kernels 165 g; practical kitchen conversion."
+      g_per_ml: 152 / 240,
+      conversionReference: referenceCup(152, "fresh or frozen corn kernels"),
+      notes: "Published baking reference: 152 g per 240 ml cup for fresh or frozen corn kernels; packing and brand may vary."
     }),
     "ing-spinach": withDerived({
       label: "Frozen spinach",
@@ -349,20 +388,23 @@
     }),
     "ing-green-pepper": withDerived({
       label: "Green pepper",
-      g_per_cup: 150,
+      g_per_ml: 142 / 240,
       g_per_unit: 150,
-      notes: "Approx. 1 metric cup chopped green pepper 150 g. 1 medium green pepper 150 g (varies)."
+      conversionReference: referenceCup(142, "fresh chopped sweet pepper"),
+      notes: "Reference bulk measure for chopped pepper; individual pepper mass still varies."
     }),
     "ing-yellow-pepper": withDerived({
       label: "Yellow pepper",
-      g_per_cup: 150,
+      g_per_ml: 142 / 240,
       g_per_unit: 150,
-      notes: "Approx. 1 metric cup chopped yellow pepper 150 g. 1 medium yellow pepper 150 g (varies)."
+      conversionReference: referenceCup(142, "fresh chopped sweet pepper"),
+      notes: "Reference bulk measure for chopped pepper; individual pepper mass still varies."
     }),
     "ing-tapioca-starch": withDerived({
       label: "Tapioca starch",
-      g_per_tbsp: 8,
-      notes: "Approx. 1 tbsp tapioca starch 8 g (varies slightly by brand and packing)."
+      g_per_ml: 113 / 240,
+      conversionReference: referenceCup(113, "tapioca starch/flour"),
+      notes: "Published baking reference: 113 g per 240 ml cup for tapioca starch/flour; packing and brand may vary."
     }),
     "ing-turmeric": withDerived({
       label: "Turmeric (ground)",
@@ -381,17 +423,20 @@
     "ing-shea": withDerived({
       label: "Shea butter",
       g_per_ml: 0.91,
-      notes: "Solid butter; density varies with temperature. Conversions assume melted/level measures for consistent UI output."
+      conversionReference: referenceDensity(0.91, "unrefined shea butter at 25\u00b0C", "https://www.camdengrey.com/mm5/graphics/00000001/shea-butter-yellow-sds.pdf"),
+      notes: "Solid material reference, not loosely packed pieces; use grams for repeatability."
     }),
     "ing-shea-butter": withDerived({
       label: "Shea butter",
       g_per_ml: 0.91,
-      notes: "Alias profile for the Shea Butter ingredient route."
+      conversionReference: referenceDensity(0.91, "unrefined shea butter at 25\u00b0C", "https://www.camdengrey.com/mm5/graphics/00000001/shea-butter-yellow-sds.pdf"),
+      notes: "Solid material reference, not loosely packed pieces; use grams for repeatability."
     }),
     "ing-carnauba": withDerived({
       label: "Carnauba wax",
       g_per_ml: 0.97,
-      notes: "Typically measured by weight (g). Density is provided so Volume mode can still render consistently."
+      conversionReference: referenceDensity(0.97, "solid carnauba wax, published batch value at 20\u00b0C", "https://www.bayhousearomatics.com/mwdownloads/download/link/id/1011"),
+      notes: "Solid material density, not the loose volume of flakes or pellets; weigh for repeatability."
     }),
     "ing-cocoa-butter": withDerived({
       label: "Cocoa butter",
@@ -411,7 +456,8 @@
     "ing-candelilla-wax": withDerived({
       label: "Candelilla wax",
       g_per_ml: 0.98,
-      notes: "Hard plant wax; density/packing varies by flake or pellet form. Weigh grams for repeatable balm structure."
+      conversionReference: referenceDensity(0.98, "solid candelilla wax, JECFA approximate specific gravity", "https://www.fao.org/fileadmin/templates/agns/pdf/jecfa/cta/65/candelillla_wax.pdf"),
+      notes: "Solid material reference, not loose pellets or flakes; weigh for repeatability."
     }),
     "ing-calendula": withDerived({
       label: "Calendula infused oil",
@@ -420,18 +466,21 @@
     }),
     "ing-coconut": withDerived({
       label: "Coconut oil",
-      g_per_ml: 0.92,
-      notes: "Semi-solid; density varies with temperature."
+      g_per_ml: 0.924,
+      conversionReference: referenceDensity(0.924, "liquid coconut oil", FAO_DENSITY),
+      notes: "Liquid oil reference; solid or loosely packed oil occupies a different volume."
     }),
     "ing-extra-virgin-coconut-oil": withDerived({
       label: "Extra virgin coconut oil",
-      g_per_ml: 0.92,
-      notes: "Unrefined semi-solid coconut oil; density and physical state vary with temperature."
+      g_per_ml: 0.924,
+      conversionReference: referenceDensity(0.924, "liquid coconut oil", FAO_DENSITY),
+      notes: "Liquid oil reference; variation with temperature and supplier."
     }),
     "ing-olive-squalane": withDerived({
       label: "Olive squalane",
       g_per_ml: 0.81,
-      notes: "Lightweight olive-derived squalane; practical density can vary slightly by supplier and temperature."
+      conversionReference: referenceDensity(0.81, "olive-derived squalane at 15\u00b0C", "https://www.greenoleo.com/en/product-list/other-products/greensmooth-7194/"),
+      notes: "Published supplier density at 15\u00b0C; actual supplier and temperature may vary."
     }),
 
     /* Carrier oils */
@@ -440,37 +489,66 @@
       g_per_ml: 0.92,
       notes: "Carrier-oil conversion; practical density varies slightly by cultivar, processing and temperature."
     }),
-    "ing-olive": withDerived({ label: "Olive oil", g_per_ml: 0.91 }),
+    "ing-olive": withDerived({ label: "Olive oil", g_per_ml: 0.918,
+      conversionReference: referenceDensity(0.918, "olive oil", FAO_DENSITY),
+      notes: "Published reference: 0.918 g/ml for olive oil; the actual product or preparation may vary."
+    }),
     "ing-avocado": withDerived({ label: "Avocado oil", g_per_ml: 0.91 }),
     "ing-apricot-kernel-oil": withDerived({
       label: "Apricot kernel oil",
-      g_per_ml: 0.91,
-      notes: "Carrier-oil conversion; practical density varies slightly with supplier and temperature."
+      g_per_ml: 0.916,
+      conversionReference: referenceDensity(0.916, "refined apricot kernel oil; midpoint of relative density 0.913\u20130.919 at 20\u00b0C", "https://www.specialchem.com/media/documents/pdf/36720419.pdf"),
+      notes: "Published reference: 0.916 g/ml for refined apricot kernel oil; midpoint of relative density 0.913–0.919 at 20°C; the actual product or preparation may vary."
     }),
     "ing-red-raspberry-seed-oil": withDerived({
       label: "Red raspberry seed oil",
       g_per_ml: 0.92,
       notes: "Seed-oil conversion; practical density varies slightly with supplier and temperature."
     }),
-    "ing-argan": withDerived({ label: "Argan oil", g_per_ml: 0.91 }),
-    "ing-jojoba": withDerived({ label: "Jojoba oil", g_per_ml: 0.87 }),
-    "ing-jojoba-oil": withDerived({ label: "Jojoba oil", g_per_ml: 0.87, notes: "Alias profile for the Jojoba Oil ingredient route." }),
+    "ing-argan": withDerived({ label: "Argan oil", g_per_ml: 0.913,
+      conversionReference: referenceDensity(0.913, "argan oil; midpoint of supplier relative density 0.908\u20130.918 at 20\u00b0C", "https://www.ellementalpro.com/download/M-1656_TDS_S.pdf"),
+      notes: "Published reference: 0.913 g/ml for argan oil; midpoint of supplier relative density 0.908–0.918 at 20°C; the actual product or preparation may vary."
+    }),
+    "ing-jojoba": withDerived({ label: "Jojoba oil", g_per_ml: 0.8665,
+      conversionReference: referenceDensity(0.8665, "jojoba oil; midpoint of density 0.860\u20130.873 g/ml at 20\u00b0C", "https://www.karaoglukimya.com.tr/kksrc/file/specs-jojoba-oil_ok-fubd.pdf"),
+      notes: "Published reference: 0.8665 g/ml for jojoba oil; midpoint of density 0.860–0.873 g/ml at 20°C; the actual product or preparation may vary."
+    }),
+    "ing-jojoba-oil": withDerived({ label: "Jojoba oil", g_per_ml: 0.8665,
+      conversionReference: referenceDensity(0.8665, "jojoba oil; midpoint of density 0.860\u20130.873 g/ml at 20\u00b0C", "https://www.karaoglukimya.com.tr/kksrc/file/specs-jojoba-oil_ok-fubd.pdf"),
+      notes: "Published reference: 0.8665 g/ml for jojoba oil; midpoint of density 0.860–0.873 g/ml at 20°C; the actual product or preparation may vary."
+    }),
     "ing-watermelon": withDerived({ label: "Watermelon seed oil", g_per_ml: 0.92 }),
     "ing-fractionated-coconut": withDerived({
       label: "Fractionated coconut oil",
-      g_per_ml: 0.95,
-      notes: "Light liquid coconut fraction with quick spread and a cleaner finish than regular coconut oil."
+      g_per_ml: 0.945,
+      conversionReference: referenceDensity(0.945, "caprylic/capric triglycerides; midpoint of 0.930\u20130.960 g/ml at 20\u00b0C", "https://www.wilmar-international.com/oleochemicals/products/personal-care/detail/caprylic-capric-triglycerides"),
+      notes: "Published reference: 0.945 g/ml for caprylic/capric triglycerides; midpoint of 0.930–0.960 g/ml at 20°C; the actual product or preparation may vary."
     }),
-    "ing-mct": withDerived({ label: "MCT oil", g_per_ml: 0.95 }),
-    "ing-castor": withDerived({ label: "Castor oil", g_per_ml: 0.96 }),
-    "ing-castor-oil": withDerived({ label: "Castor oil", g_per_ml: 0.96, notes: "Alias profile for the Castor Oil ingredient route." }),
+    "ing-mct": withDerived({ label: "MCT oil", g_per_ml: 0.945,
+      conversionReference: referenceDensity(0.945, "caprylic/capric triglycerides; midpoint of 0.930\u20130.960 g/ml at 20\u00b0C", "https://www.wilmar-international.com/oleochemicals/products/personal-care/detail/caprylic-capric-triglycerides"),
+      notes: "Published reference: 0.945 g/ml for caprylic/capric triglycerides; midpoint of 0.930–0.960 g/ml at 20°C; the actual product or preparation may vary."
+    }),
+    "ing-castor": withDerived({ label: "Castor oil", g_per_ml: 0.9585,
+      conversionReference: referenceDensity(0.9585, "castor oil; midpoint of relative density 0.952\u20130.965 at 20\u00b0C", "https://bradechem.com/assets/product-files/Castor-Oil-TDS-Bradechem.pdf"),
+      notes: "Published reference: 0.9585 g/ml for castor oil; midpoint of relative density 0.952–0.965 at 20°C; the actual product or preparation may vary."
+    }),
+    "ing-castor-oil": withDerived({ label: "Castor oil", g_per_ml: 0.9585,
+      conversionReference: referenceDensity(0.9585, "castor oil; midpoint of relative density 0.952\u20130.965 at 20\u00b0C", "https://bradechem.com/assets/product-files/Castor-Oil-TDS-Bradechem.pdf"),
+      notes: "Published reference: 0.9585 g/ml for castor oil; midpoint of relative density 0.952–0.965 at 20°C; the actual product or preparation may vary."
+    }),
 
     /* Actives + additions */
-    "ing-glycerin": withDerived({ label: "Vegetable glycerin", g_per_ml: 1.26 }),
+    "ing-glycerin": withDerived({ label: "Vegetable glycerin", g_per_ml: 1.2613,
+      conversionReference: referenceDensity(1.2613, "anhydrous glycerol at 20\u00b0C", "https://pubchem.ncbi.nlm.nih.gov/compound/glycerol"),
+      notes: "Published reference: 1.2613 g/ml for anhydrous glycerol at 20°C; the actual product or preparation may vary."
+    }),
     "ing-vitamin-e": withDerived({ label: "Vitamin E (tocopherol)", g_per_ml: 0.95 }),
 
     /* Hydrosols / waters */
-    "ing-water": withDerived({ label: "Water", g_per_ml: 1.0 }),
+    "ing-water": withDerived({ label: "Water", g_per_ml: 1,
+      conversionReference: referenceDensity(1, "water, rounded kitchen reference; temperature dependent", WATER_DENSITY),
+      notes: "Near room temperature, water is close to 1 g/ml; the rounded kitchen reference is retained."
+    }),
     "ing-witchhazel": withDerived({ label: "Witch hazel", g_per_ml: 1.0 }),
     "ing-rosewater": withDerived({ label: "Rose water", g_per_ml: 1.0 }),
     "ing-cucumber-hydrosol": withDerived({ label: "Cucumber hydrosol", g_per_ml: 1.0 }),
@@ -570,11 +648,13 @@
     return profile;
   }
 
-  const BAKING_WEIGHT_CHART='https://www.kingarthurbaking.com/learn/ingredient-weight-chart';
-  const chartProfile=(grams,preparation)=>bookProfile(grams,undefined,{
+  const chartProfile=(grams,preparation,unitGrams)=>bookProfile(grams,unitGrams,{
     kind:'published-reference',anchor:'g_per_cup',value:grams,cupMl:BOOK_MEASURES.ml_per_cup,
     source:BAKING_WEIGHT_CHART,preparation
   });
+  const densityProfile=(density,preparation,unitGrams,source=FAO_DENSITY)=>bookProfile(
+    {g_per_ml:density,conversionReference:referenceDensity(density,preparation,source)},unitGrams
+  );
   // First argument is grams per book cup or the corresponding Food profile.
   // Optional second argument is grams per item, slice, square or recipe batch.
   // Reference measures, not product assays. Sources for baking and bulk measures:
@@ -583,155 +663,155 @@
   // Prepared mixtures and variable portions use working kitchen values.
   const CUPBOARD = {
     "molasses": chartProfile(340,"regular molasses"),
-    "apple-juice": bookProfile(248),
-    "grape-juice": bookProfile(253),
+    "apple-juice": densityProfile(1.04,"unsweetened bottled apple juice"),
+    "grape-juice": densityProfile(1.06,"unsweetened bottled grape juice"),
     "agave": chartProfile(336,"agave syrup"),
-    "almond": bookProfile(240),
+    "almond": densityProfile(1.009,"almond drink at 20\u00b0C",undefined,"https://www.mdpi.com/2306-5710/11/1/24"),
     "almond-essence": bookProfile(216),
     "almonds": chartProfile(142,"whole unblanched almonds"),
     "ground-almonds": bookProfile(FOOD["ing-almonds"]),
     "angelica-and-crystallised-flowers": bookProfile(100),
     "apples": bookProfile(FOOD["ing-apple"]),
     "applesauce": chartProfile(255,"applesauce"),
-    "apricots": bookProfile(128),
+    "apricots": chartProfile(128,"dried diced apricots"),
     "aquafaba": bookProfile(240),
     "arrowroot": bookProfile(128),
-    "baking-margarine": bookProfile(226),
+    "baking-margarine": densityProfile(0.96,"margarine, butter-type fat"),
     "bananas": bookProfile(150, 118),
-    "berries": bookProfile(140),
+    "berries": chartProfile(142,"frozen mixed berries"),
     "blackberries": bookProfile(144),
     "blend": bookProfile(120),
-    "bourbon": bookProfile(228),
-    "brandy": bookProfile(228),
+    "bourbon": densityProfile(0.95,"40% ABV spirits"),
+    "brandy": densityProfile(0.95,"40% ABV spirits"),
     "bread": bookProfile(45, 40),
-    "breadcrumbs": bookProfile(60),
-    "broccoli": bookProfile(71),
+    "breadcrumbs": chartProfile(84,"fresh breadcrumbs"),
+    "broccoli": bookProfile(71,undefined,{kind:"published-reference",anchor:"g_per_cup",value:71,cupMl:240,source:"https://www.ars.usda.gov/ARSUserFiles/80400530/pdf/fped/FPED_1516.pdf",preparation:"raw broccoli florets"}),
     "brown": chartProfile(213,"packed brown sugar"),
     "butter": chartProfile(226,"butter, 113 g per half cup"),
     "butter-icing": bookProfile(230),
     "carob": bookProfile(170),
     "carrotjuice": bookProfile(236),
-    "carrots": bookProfile(110),
+    "carrots": chartProfile(142,"diced carrots"),
     "cashews": bookProfile(FOOD["ing-cashews"]),
     "caster-sugar": chartProfile(190,"superfine caster sugar"),
-    "cheese": bookProfile(113),
-    "cherries": bookProfile(200),
+    "cheese": chartProfile(113,"grated cheddar or similar hard cheese"),
+    "cherries": chartProfile(200,"glac\u00e9/candied cherries"),
     "chicken": bookProfile(140),
     "chickpeas": bookProfile(164),
     "chips": chartProfile(170,"regular chocolate chips"),
-    "chocolate": bookProfile(170, 5),
+    "chocolate": chartProfile(170,"chopped chocolate", 5),
     "chocolateice": bookProfile(132),
-    "choux-pastry": bookProfile(120), // Be-Ro quantity is the flour basis, not dough mass.
-    "cider": bookProfile(240),
+    "choux-pastry": chartProfile(120,"plain flour; Be-Ro pastry flour basis"), // Be-Ro quantity is the flour basis, not dough mass.
+    "cider": densityProfile(1.007,"dry cider"),
     "cinnamon": bookProfile(FOOD["ing-ground-cinnamon"]),
     "coating-white-sauce": bookProfile(250),
     "cocoa": chartProfile(84,"unsweetened cocoa powder"),
     "coconut": bookProfile(240, 13.5 * 28.349523125),
-    "coconut-oil": bookProfile(220.8),
+    "coconut-oil": densityProfile(0.924,"liquid coconut oil"),
     "coconut-whipped-cream": bookProfile(120),
     "colour": bookProfile(240),
     "cookie-icing": bookProfile(288),
     "cordial": bookProfile(250),
     "cornflour": bookProfile(FOOD["ing-cornflour"]),
-    "cranberries": bookProfile(114),
-    "cream": bookProfile(238),
+    "cranberries": chartProfile(114,"dried cranberries"),
+    "cream": densityProfile(0.96,"liquid whipping cream, about 40% fat"),
     "creme-anglaise": bookProfile(250),
     "currants": chartProfile(142,"dried currants"),
     "curry-powder": bookProfile(96),
-    "dairy-ice": bookProfile(132),
-    "dairy-milk": bookProfile(247.2),
+    "dairy-ice": densityProfile(0.61,"dairy ice cream"),
+    "dairy-milk": densityProfile(1.03,"fluid cow milk"),
     "dates": chartProfile(149,"chopped dates"),
     "demerara-sugar": chartProfile(220,"demerara sugar"),
     "desiccated-coconut": chartProfile(85,"unsweetened desiccated coconut"),
     "double-piecrust": bookProfile(260, 660.5),
     "drinking": bookProfile(120),
     "egg": bookProfile(243, 50),
-    "evaporated-milk": bookProfile(252),
+    "evaporated-milk": densityProfile(1.07,"evaporated milk"),
     "extract": bookProfile(216),
     "filo": bookProfile(120),
-    "flaky-pastry": bookProfile(120), // Be-Ro quantity is the flour basis, not dough mass.
+    "flaky-pastry": chartProfile(120,"plain flour; Be-Ro pastry flour basis"), // Be-Ro quantity is the flour basis, not dough mass.
     "flavouring": bookProfile(216),
     "flour": chartProfile(120,"plain all-purpose flour"),
     "fritter-batter": bookProfile(240),
     "fruit": bookProfile(150),
-    "fruit-jam": bookProfile(320),
+    "fruit-jam": densityProfile(1.333,"fruit jam"),
     "fudge": bookProfile(200, 15),
     "glace-icing": bookProfile(288),
     "gluten-free-piecrust": bookProfile(260, 317.6),
     "golden-syrup": bookProfile(343.2),
-    "gram-flour": bookProfile(85),
+    "gram-flour": chartProfile(85,"chickpea flour"),
     "ground-ginger": bookProfile(86.4),
     "ground-rice": bookProfile(160),
     "ice": bookProfile(140),
     "icing": chartProfile(113,"unsifted icing sugar"),
-    "jam": bookProfile(320),
-    "juice": bookProfile(244.8),
-    "lard": bookProfile(205),
+    "jam": densityProfile(1.333,"fruit jam"),
+    "juice": densityProfile(1.06,"fruit juice"),
+    "lard": densityProfile(0.919,"lard"),
     "lemon": bookProfile(FOOD["ing-lemon"]),
     "lemon-essence": bookProfile(216),
     "linseed": bookProfile(FOOD["ing-flaxseed"]),
     "made-mustard": bookProfile(240),
     "mandarins": bookProfile(180),
-    "maple": bookProfile(319.2),
-    "margarine": bookProfile(226),
+    "maple": densityProfile(1.32,"maple syrup"),
+    "margarine": densityProfile(0.96,"margarine, butter-type fat"),
     "marmalade": bookProfile(320),
-    "mascarpone": bookProfile(227),
+    "mascarpone": chartProfile(227,"mascarpone cheese"),
     "medium-oats": bookProfile(120),
     "meringue": bookProfile(35, 10),
-    "milk": bookProfile(240),
+    "milk": densityProfile(1.021,"soya drink at 20\u00b0C",undefined,"https://www.mdpi.com/2306-5710/11/1/24"),
     "milk-chocolate-icing": bookProfile(270),
     "mincemeat": bookProfile(300),
     "mint": bookProfile(25),
     "mushrooms": bookProfile(FOOD["ing-mushrooms"]),
-    "mustard-powder": bookProfile(96),
+    "mustard-powder": densityProfile(0.26,"dry mustard powder"),
     "nutmeg": bookProfile(105),
     "nuts": bookProfile(125),
-    "oat-milk": bookProfile(240),
+    "oat-milk": densityProfile(1.023,"oat drink at 20\u00b0C",undefined,"https://www.mdpi.com/2306-5710/11/1/24"),
     "oatmeal": chartProfile(92,"oat flour"),
     "oats": chartProfile(89,"old-fashioned or quick-cooking rolled oats"),
-    "oil": bookProfile(220.8),
+    "oil": densityProfile(0.92,"vegetable oil other than palm oil"),
     "onion": bookProfile(115, 110),
     // These recipes use the grated zest or thin peel only.
     "orange": bookProfile(96, 6),
     "orangeextract": bookProfile(216),
-    "orangejuice": bookProfile(248),
+    "orangejuice": densityProfile(1.038,"orange juice"),
     "paprika": bookProfile(110.4),
     "parsley": bookProfile(60),
-    "peaches": bookProfile(154, 150),
+    "peaches": chartProfile(170,"peeled diced peaches", 150),
     "peanut": bookProfile(FOOD["ing-peanut-butter"]),
     "peanuts": chartProfile(142,"whole shelled peanuts"),
-    "pecans": bookProfile(109),
+    "pecans": chartProfile(105,"whole pecans"),
     "peel": bookProfile(160),
     "pepper": bookProfile(110.4),
-    "pistachios": bookProfile(122.4),
-    "plant-milk": bookProfile(240),
-    "poppy": bookProfile(144),
+    "pistachios": densityProfile(0.646,"raw shelled pistachio kernels"),
+    "plant-milk": densityProfile(1.021,"soya drink at 20\u00b0C (default plant milk)",undefined,"https://www.mdpi.com/2306-5710/11/1/24"),
+    "poppy": chartProfile(144,"poppy seeds"),
     "potatoes": bookProfile(FOOD["ing-potato"]),
     "pouring-batter": bookProfile(240, 459),
     "pouring-white-sauce": bookProfile(245),
     "powder": chartProfile(192,"baking powder, 4 g per tsp"),
-    "prawns": bookProfile(145),
-    "raisins": bookProfile(149),
-    "raspberries": bookProfile(120),
-    "rice": bookProfile(240),
+    "prawns": densityProfile(0.77,"whole boiled shelled prawns"),
+    "raisins": chartProfile(149,"loosely filled raisins"),
+    "raspberries": chartProfile(120,"fresh raspberries"),
+    "rice": densityProfile(1.036,"rice drink, measured at 20\u00b0C",undefined,"https://vegconomist.com/wp-content/uploads/sites/3/Anton-Paar_E-book_Future-of-Plant-based-Food-Analysis_January-2024.pdf"),
     "rich-almond-paste": bookProfile(288),
-    "rum": bookProfile(228),
-    "salt": bookProfile(288),
+    "rum": densityProfile(0.95,"40% ABV spirits"),
+    "salt": chartProfile(288,"table salt, 18 g per tablespoon"),
     "sauces": bookProfile(285),
     "sausages": bookProfile(225),
     "seasoning": bookProfile(240),
     "self-raising": chartProfile(113,"self-raising flour"),
-    "shortcrust-pastry": bookProfile(120), // Be-Ro quantity is the flour basis, not dough mass.
-    "shortening": bookProfile(192),
+    "shortcrust-pastry": chartProfile(120,"plain flour; Be-Ro pastry flour basis"), // Be-Ro quantity is the flour basis, not dough mass.
+    "shortening": chartProfile(184,"vegetable shortening"),
     "shredded": chartProfile(53,"unsweetened shredded coconut"),
     "single-piecrust": bookProfile(260, 330.25),
-    "soda": bookProfile(230.4),
+    "soda": chartProfile(288,"bicarbonate of soda, 3 g per half teaspoon"),
     "soya-yoghurt": bookProfile(240),
     "spice": bookProfile(110),
-    "spread": bookProfile(226),
+    "spread": densityProfile(0.96,"margarine, butter-type fat"),
     "sprinkles": bookProfile(160),
-    "strawberries": bookProfile(152),
-    "suet-pastry": bookProfile(120), // Be-Ro quantity is the flour basis, not dough mass.
+    "strawberries": chartProfile(167,"sliced fresh strawberries"),
+    "suet-pastry": chartProfile(120,"plain flour; Be-Ro pastry flour basis"), // Be-Ro quantity is the flour basis, not dough mass.
     "sugar": chartProfile(198,"white granulated sugar"),
     "sultanas": bookProfile(149),
     "tartar": bookProfile(144),
@@ -744,21 +824,21 @@
     "vanilla": bookProfile(192),
     "vanilla-essence": bookProfile(216),
     "vanilla-frosting": bookProfile(230),
-    "vanilla-ice-cream": bookProfile(132),
+    "vanilla-ice-cream": densityProfile(0.61,"dairy ice cream"),
     "vegan-butter": bookProfile(226),
     "vegan-cheddar": bookProfile(113),
     "vegan-cheese": bookProfile(227),
-    "vegan-chocolate": bookProfile(170, 5),
+    "vegan-chocolate": chartProfile(170,"chopped chocolate", 5),
     "vegan-cream": bookProfile(238),
-    "vegan-ice": bookProfile(132),
+    "vegan-ice": densityProfile(0.51,"non-dairy ice cream"),
     "vegan-sausages": bookProfile(225),
     "vegetable-suet": bookProfile(110),
     "victoria-sandwich": bookProfile(210, 400),
     "vinegar": bookProfile(240),
-    "walnuts": bookProfile(117),
+    "walnuts": chartProfile(113,"chopped walnuts"),
     "water": bookProfile(FOOD["ing-water"]),
     "white-fish": bookProfile(150),
-    "whole": bookProfile(113),
+    "whole": chartProfile(113,"wholemeal wheat flour"),
     "xanthan": bookProfile(144),
     "yeast": bookProfile(148.8),
     "yoghurt": bookProfile(227),

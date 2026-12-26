@@ -4007,6 +4007,7 @@ function buildControls(recipeEl){
       }
 
       try{ recipeEl.__baselineApplyScaling = apply; }catch(_e){}
+      recipeEl.__baselineToGrams = (value, unit, ingredientId)=>toGrams(value, unit, getProfile(ingredientId));
 
       function reset(){
         clearScaleFeedback();

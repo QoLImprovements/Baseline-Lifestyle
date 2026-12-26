@@ -168,17 +168,18 @@
         Object.assign(target.dataset,{baseMin:min,baseMax:max,baseUnit:unit,baseDisplay:''});
         target.textContent=Number(min.toFixed(3))+' '+unit;
       }
+      function sourceGrams(value){
+        return card.__baselineToGrams(Number(value),base.baseUnit,choices[0].ingredient || source);
+      }
       function prepare(choice){
         companion?.remove();
         instruction?.remove();
         if(!choice.prep || !amount) return;
-        const profile=window.BASELINE_INGREDIENT_PROFILES['recipe-box'][source];
-        const factor=base.baseUnit==='g'?1:profile.g_per_ml*({cup:240,tbsp:15,tsp:5,ml:1}[base.baseUnit]);
-        const low=Number(base.baseMin)*factor, high=Number(base.baseMax)*factor;
+        const low=sourceGrams(base.baseMin), high=sourceGrams(base.baseMax);
         instruction=document.createElement('p');
         instruction.textContent=choice.prep;
         scope.querySelector('[data-cycle-preparation]').append(instruction);
-        if(choice.grams || source==='juice'||source==='orangejuice') return;
+        if(choice.massRatio || source==='juice'||source==='orangejuice' || low===null || high===null) return;
         if(!choice.extra) return setQuantity(amount,low,high,'g');
         companion=row.cloneNode(true);
         companion.removeAttribute('data-ingredient-cycle');
@@ -217,10 +218,14 @@
         if(info) info.setAttribute('aria-label',(gf && choice.gfTip) || choice.tip || originalTip);
         anchor.textContent = displayLabel(choice);
         anchor.href = choice.href;
-        if (amount) Object.assign(amount.dataset, choice.grams ? {
-          baseMin: choice.grams, baseMax: choice.grams, baseUnit: 'g', baseDisplay: choice.grams + ' g'
-        } : base);
-        if (amount) amount.textContent = amount.dataset.baseDisplay;
+        if (amount) {
+          Object.assign(amount.dataset, base);
+          amount.textContent = amount.dataset.baseDisplay;
+          if(Number.isFinite(choice.massRatio)){
+            const low=sourceGrams(base.baseMin), high=sourceGrams(base.baseMax);
+            if(low!==null && high!==null) setQuantity(amount,low*choice.massRatio,high*choice.massRatio,'g');
+          }
+        }
         if(method) method.textContent=choice.instruction || originalMethod;
         prepare(choice);
         for (const [phrase,initial] of phrases) phrase.textContent = index ? choice.word || choice.label : initial;

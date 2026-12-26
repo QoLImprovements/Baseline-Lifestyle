@@ -39,7 +39,24 @@ for(const [app, section] of [['food','baseline-food-approach'],['skin','baseline
     for(const [id,profile] of Object.entries(profiles)){
       assert.ok(['working-reference','published-reference'].includes(profile.conversionReference?.kind),id);
       assert.ok(Number.isFinite(profile.conversionReference.value)&&profile.conversionReference.value>0,id);
+      const ref=profile.conversionReference;
+      if(ref.kind==='published-reference'){
+        assert.match(ref.source,/^https:\/\//,id);
+        assert.ok(ref.preparation,id);
+        const density=ref.anchor==='g_per_cup' ? ref.value/ref.cupMl : ref.value;
+        assert.ok(Math.abs(profile.g_per_ml-density)<1e-10,id+' published reference density');
+      }
+
     }
+  });
+
+  if(app==='food') test('published baking cup reference is rescaled without rounding to the metric cup',()=>{
+    const p=profiles['ing-cashews'];
+    assert.equal(p.conversionReference.value,113);
+    assert.equal(p.conversionReference.cupMl,240);
+    assert.ok(Math.abs(p.g_per_cup-113*250/240)<1e-10);
+    assert.equal(profiles['ing-almonds'].g_per_ml,96/240);
+    assert.equal(profiles['ing-mung-beans'].g_per_ml,0.79);
   });
 
   if(app==='skin') test('lavender oil uses a published density and explicitly variable drop volume',()=>{
@@ -54,6 +71,16 @@ for(const [app, section] of [['food','baseline-food-approach'],['skin','baseline
     for(const id of ['shortcrust-pastry','flaky-pastry','suet-pastry','choux-pastry']){
       assert.equal(profiles[id].g_per_ml,profiles.flour.g_per_ml);
       assert.equal(toMl(175,'g',profiles[id]),350);
+    }
+  });
+
+  if(app==='recipe-box') test('plant milk cycling preserves volume but converts each milk using its own density',()=>{
+    for(const [id,density] of Object.entries({'milk':1.021,'plant-milk':1.021,'oat-milk':1.023,'almond':1.009,'rice':1.036})){
+      const p=profiles[id];
+      assert.equal(p.g_per_ml,density);
+      assert.equal(toMl(60,'ml',p),60);
+      assert.ok(Math.abs(toGrams(60,'ml',p)-60*density)<1e-10);
+      assert.ok(Math.abs(toMl(toGrams(60,'ml',p),'g',p)-60)<1e-10);
     }
   });
 
