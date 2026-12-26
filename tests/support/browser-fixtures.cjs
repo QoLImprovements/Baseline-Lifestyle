@@ -130,9 +130,10 @@ async function expectCatalogue(list, action, cardSelector, ranked = true) {
 }
 
 async function expectAdjustmentKeys(card) {
-  const toggle = card.getByRole('button', { name:'Adjustments', exact:true });
+  const toggle = card.getByRole('button', { name:/^Adjustments\b/ });
   const panel = card.locator('.recipe-adjustments-panel');
   await expect(toggle).toHaveCount(1);
+  await expect(toggle).toHaveText('Adjustments');
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect(panel).toBeHidden();
   await toggle.press('Enter');
