@@ -831,6 +831,7 @@ function handleClick(event) {
 }
 
 function handlePointerDown(event) {
+  if (dragState || specialDragState) return;
   if (event.pointerType === 'mouse' && event.button !== 0) return;
   const rawTarget=event.target instanceof Element ? event.target : null;
   const newGame=rawTarget?.closest('[data-block-action="new"]');
@@ -860,6 +861,10 @@ function handlePointerDown(event) {
   if (!piece || !document.getElementById('blockGridPanel')?.classList.contains('is-active')) return;
   const index = Number(piece.dataset.blockPiece);
   if (!run()?.tray[index] || !hasAnyPlacement(run().board,[run().tray[index]])) return;
+  if (previewAnchor) {
+    previewAnchor = null;
+    paintPreview();
+  }
   selectedPiece = index;
   const pieceId=run()?.tray[index];
   const shape=pieceId ? shapeById(pieceId) : null;
