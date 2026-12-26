@@ -1541,10 +1541,22 @@ html.bl-pages-dd-ready .bl-topnav{
 }
 
 
-:is(.bl-pages-menu,.bl-communal-menu){
+/* Desktop Communal uses the shared flyout coordinates from positionFlyoutToToggle. */
+.bl-pages-menu{
   position:absolute !important;
   left:0 !important;
   top:calc(100% + 10px) !important;
+}
+
+@media (max-width:900px){
+  .bl-communal-menu{
+    position:absolute !important;
+    left:0 !important;
+    top:calc(100% + 10px) !important;
+  }
+}
+
+:is(.bl-pages-menu,.bl-communal-menu){
   z-index:13030 !important;
   width:min(380px, calc(100vw - 28px)) !important;
   padding:10px !important;
