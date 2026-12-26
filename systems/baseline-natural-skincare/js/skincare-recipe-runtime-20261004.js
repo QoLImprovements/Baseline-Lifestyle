@@ -216,10 +216,12 @@
     document.getElementById('r8Dose').textContent = fmt(grams);
     document.getElementById('r8Explain').textContent = feel + '. Try a single portion before preparing a large supply.';
     document.getElementById('r8Portion').textContent = ((10 + grams) / 10).toFixed(2);
+    document.getElementById('r8DailyDose').textContent = document.getElementById('r8Portion').textContent;
     var amount = recipe.querySelector('[data-ingredient="ing-guar-gum"]').closest('li').querySelector('.amt');
     if(amount){
-      amount.dataset.baseMin = amount.dataset.baseMax = String(grams);
-      amount.dataset.baseDisplay = fmt(grams) + ' g';
+      var batchGuar = Math.round(grams * 30) / 10;
+      amount.dataset.baseMin = amount.dataset.baseMax = String(batchGuar);
+      amount.dataset.baseDisplay = fmt(batchGuar) + ' g';
       if(recipe.__baselineApplyScaling) recipe.__baselineApplyScaling();
       else amount.textContent = amount.dataset.baseDisplay;
     }
