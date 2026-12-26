@@ -417,7 +417,7 @@ test('sub-gram amounts stay precise and zero quantities restore on the same row'
   const card = page.locator('#r4');
   await expect(card.locator('.method-amt').first()).toBeVisible();
   const result = await card.evaluate(recipe => {
-    const measure = recipe.querySelector('.measure-select');
+    const measure = recipe.querySelector('select.measure-select');
     const source = recipe.querySelector('li[data-method-tag-key]');
     const row = document.createElement('li');
     row.dataset.methodStep = '1';
@@ -502,7 +502,7 @@ test('method tags preserve quantity context and pair alternatives in the rendere
     const source = document.createElement('li');
     source.dataset.methodStep = '1';
     ingredient.after(source);
-    const measure = recipe.querySelector('.measure-select');
+    const measure = recipe.querySelector('select.measure-select');
     return inputs.map(([display, amounts, method]) => {
       step.textContent = method;
       source.replaceChildren();
