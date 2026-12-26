@@ -214,9 +214,8 @@
     var grams = Number(slider.value);
     var feel = grams < 0.8 ? 'Light' : grams < 1.3 ? 'Medium' : grams < 1.8 ? 'Thick' : grams < 2.3 ? 'Very thick' : 'Extra thick';
     document.getElementById('r8Dose').textContent = fmt(grams);
-    document.getElementById('r8Explain').textContent = feel + '. Try a single portion before preparing a large supply.';
-    document.getElementById('r8Portion').textContent = ((10 + grams) / 10).toFixed(2);
-    document.getElementById('r8DailyDose').textContent = document.getElementById('r8Portion').textContent;
+    document.getElementById('r8Explain').textContent = feel + '.';
+    document.getElementById('r8Portion').textContent = ((10 + grams) / 10).toFixed(2) + ' g';
     var amount = recipe.querySelector('[data-ingredient="ing-guar-gum"]').closest('li').querySelector('.amt');
     if(amount){
       var batchGuar = Math.round(grams * 30) / 10;
