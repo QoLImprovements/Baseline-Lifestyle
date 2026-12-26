@@ -28,7 +28,8 @@ test('method instructions omit labelling and preserve precise approved wording',
   assert.match(shave, /type="range" value="1\.5"/);
   assert.match(shave, /4\.5 g<\/span><span class="recipe-ingredient-name"><a[^>]+data-ingredient="ing-guar-gum"/);
   assert.match(shave, /Dry premix/);
-  assert.match(shave, /1\.15<\/span> g portions/);
+  assert.doesNotMatch(shave, /divide into|seal separately/i);
+  assert.match(shave, /on shaving day<\/strong>[^<]*<span id="r8Portion">1\.15<\/span> g/);
   assert.doesNotMatch(profiles,/enhanceTestingShaveGel|r8-thickness-guar-amt/);
   assert.match(recipe('tooth-polishing-powder'),/Tooth Polishing Powder \(Testing\)/);
   assert.match(recipe('microcurrent-glide-gel'),/35\.36 g/);
