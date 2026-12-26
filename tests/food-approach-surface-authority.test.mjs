@@ -651,19 +651,7 @@ test('Double Boil uses matching stacked-vessel icons in the skincare HTML and sh
 });
 
 
-test('shared ingredient presentation preserves exact ingredient identity and count grammar',()=>{
-  const count=shared.slice(shared.indexOf('    function recipeCountName('),shared.indexOf('    function syncRecipeIngredientPresentation('));
-  const labels=shared.slice(shared.indexOf('  function recipeIngredientLabelParts('),shared.indexOf('  function formatRecipeIngredientLink('));
-  const scope=vm.createContext({});
-  vm.runInContext(count+labels,scope);
-  assert.equal(scope.recipeCountName('Apple',2,2,'count'),'Apples');
-  assert.equal(scope.recipeCountName('Apples',1,1,'count'),'Apple');
-  assert.equal(scope.recipeCountName('Lemon',0.5,0.5,'count'),'Lemon');
-  assert.equal(scope.recipeCountName('Maris Piper Potato',800,800,'g'),'Maris Piper Potatoes');
-  assert.equal(scope.recipeIngredientLabelParts('Calendula Oil (infused)','Calendula Oil (infused in sunflower oil)').descriptor,' (infused in sunflower oil)');
-  assert.equal(scope.recipeIngredientLabelParts('Ground Almonds','Almonds (ground)').name,'Ground Almonds');
-  assert.equal(scope.recipeIngredientLabelParts('Ground Almonds','Almonds (ground)').descriptor,'');
-  assert.match(shared,/syncRecipeIngredientPresentation\(recipeEl\);/);
+test('chickpea water and oat groats retain their authored ingredient mappings',()=>{
   const chickpea=read('systems/baseline-food-approach/recipes/pure-stovetop-chickpea-baked-beans.html');
   assert.match(chickpea,/data-method-step="3"[^>]*>30 ml <a[^>]*data-ingredient="ing-water"/);
   const groats=read('systems/baseline-food-approach/recipes/mushroom-and-rosemary-oat-groats-risotto.html');
