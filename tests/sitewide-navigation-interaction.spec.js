@@ -163,3 +163,22 @@ test('shared dropdown skips unavailable choices and restores keyboard focus', as
   await expect(host.locator('select')).toHaveValue('Last');
   await expect(menu).toBeHidden();
 });
+
+test('Home Communal links match the system Pages menu on hover', async ({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  async function menuStyle(route, button, item){
+    await page.goto(route);
+    await page.locator(button).click();
+    const link = page.locator(item).first();
+    await expect(link).toHaveCSS('text-decoration-line','none');
+    await link.hover();
+    await expect(link).toHaveCSS('text-decoration-line','none');
+    return link.evaluate(el=>{
+      const s = getComputedStyle(el);
+      return [s.padding, s.borderRadius, s.fontWeight, s.letterSpacing];
+    });
+  }
+  const pages = await menuStyle('/baseline-fitness/my-routine','#bl-pages-toggle','.bl-pages-menu .bl-pages-link');
+  const communal = await menuStyle('/','#bl-communal-toggle','#bl-communal-menu .communal-link');
+  expect(communal).toEqual(pages);
+});

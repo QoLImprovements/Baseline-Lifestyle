@@ -115,17 +115,6 @@ body{
   box-shadow: 0 12px 28px rgba(0,0,0,.22);
   padding: 8px;
 }
-:is(.bl-pages-link,.communal-link){
-  display:flex;
-  align-items:center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  text-decoration: none;
-  color: var(--ink, #1b0b09);
-  font-weight: 900;
-  letter-spacing: .01em;
-}
 :is(.bl-pages-link,.communal-link):hover{ background: rgba(255,255,255,.10); }
 :is(.bl-pages-link,.communal-link)[aria-current="page"]{ background: rgba(255,255,255,.08); }
 
