@@ -455,7 +455,7 @@ test('recipe links keep count grammar, named varieties and precise preparation n
   for (const version of ['inline', 'adjacent']) {
     if (version === 'adjacent') await page.reload();
     await expect(oil).toHaveText('Calendula Oil');
-    await expect(oil).toHaveAttribute('href','/baseline-natural-skincare/ingredient-library/calendula');
+    await expect(oil).toHaveAttribute('href','/baseline-natural-skincare/ingredient-library/calendula?filter=r3');
     await expect(oil.locator('..')).toHaveText('Calendula Oil (infused in sunflower oil)');
     await expect(oil.locator('..').locator('.recipe-ingredient-descriptor')).toHaveText('(infused in sunflower oil)');
   }
