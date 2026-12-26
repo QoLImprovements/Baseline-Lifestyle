@@ -511,45 +511,11 @@ function clampAnchorInsideBoard(board, piece, row, col) {
 
 function boardAnchorFromPointer(clientX, clientY, grip = dragState) {
   const active = run();
-  const board = document.querySelector('#blockGridGameCard [data-block-board]');
   const piece = active && selectedPiece >= 0 ? shapeById(active.tray[selectedPiece]) : null;
-  if (!active || !board || !piece) return null;
-  const boardRect = board.getBoundingClientRect();
-  const coarse = Boolean(window.matchMedia?.('(pointer:coarse)').matches);
-  const tolerance = coarse ? 26 : 10;
-  if (clientX < boardRect.left - tolerance || clientX > boardRect.right + tolerance || clientY < boardRect.top - tolerance || clientY > boardRect.bottom + tolerance) return null;
-
-  const first = board.querySelector('[data-block-cell="0:0"]');
-  const right = board.querySelector('[data-block-cell="0:1"]');
-  const down = board.querySelector('[data-block-cell="1:0"]');
-  if (!first) return null;
-  const firstRect = first.getBoundingClientRect();
-  const rightRect = right?.getBoundingClientRect();
-  const downRect = down?.getBoundingClientRect();
-  const pitchX = rightRect ? rightRect.left - firstRect.left : firstRect.width;
-  const pitchY = downRect ? downRect.top - firstRect.top : firstRect.height;
-  if (!(pitchX > 0) || !(pitchY > 0)) return null;
-
-  const bounds = boundsForShape(piece);
-  const grabCol = Math.max(0, Math.min(bounds.cols - 1, Number(grip?.grabCol) || 0));
-  const grabRow = Math.max(0, Math.min(bounds.rows - 1, Number(grip?.grabRow) || 0));
-  const rawOffsetX = Number(grip?.grabOffsetX);
-  const rawOffsetY = Number(grip?.grabOffsetY);
-  const offsetX = Number.isFinite(rawOffsetX) ? Math.max(0, Math.min(1, rawOffsetX)) : .5;
-  const offsetY = Number.isFinite(rawOffsetY) ? Math.max(0, Math.min(1, rawOffsetY)) : .5;
-
-  // Project the exact point being held back onto the board grid. The cell under
-  // the pointer is not automatically the piece anchor: the grabbed cell/point
-  // must remain under the pointer all the way through the drop.
-  const heldX = (grabCol * pitchX) + (firstRect.width * offsetX);
-  const heldY = (grabRow * pitchY) + (firstRect.height * offsetY);
-  const pieceLeft = clientX - heldX;
-  const pieceTop = clientY - heldY;
-  const col = Math.round((pieceLeft - firstRect.left) / pitchX);
-  const row = Math.round((pieceTop - firstRect.top) / pitchY);
-
-  if (row < 0 || col < 0 || row + bounds.rows > active.board.length || col + bounds.cols > active.board.length) return null;
-  return { row, col };
+  const target = boardCellFromPointer(clientX, clientY);
+  if (!piece || !target || !grip) return null;
+  // Keep the grabbed square on the target regardless of where inside it the drag began.
+  return shapeContainedAnchor(active.board, piece, target.row - grip.grabRow, target.col - grip.grabCol);
 }
 
 function createDragGhost(pieceId) {
@@ -634,8 +600,8 @@ function boardCellFromPointer(clientX, clientY) {
   const pitchX=rightRect?rightRect.left-firstRect.left:firstRect.width;
   const pitchY=downRect?downRect.top-firstRect.top:firstRect.height;
   if(!(pitchX>0)||!(pitchY>0)) return null;
-  const col=Math.max(0,Math.min(7,Math.floor((clientX-firstRect.left+(pitchX/2))/pitchX)));
-  const row=Math.max(0,Math.min(7,Math.floor((clientY-firstRect.top+(pitchY/2))/pitchY)));
+  const col=Math.max(0,Math.min(7,Math.round((clientX-firstRect.left-firstRect.width/2)/pitchX)));
+  const row=Math.max(0,Math.min(7,Math.round((clientY-firstRect.top-firstRect.height/2)/pitchY)));
   return {row,col};
 }
 
@@ -930,6 +896,8 @@ function handlePointerDown(event) {
 }
 
 function paintPreview() {
+  // The snapped preview replaces the floating piece, including during auto-scroll.
+  if (dragState) dragState.ghost.style.visibility = previewAnchor ? 'hidden' : 'visible';
   const active = run();
   document.querySelectorAll('#blockGridGameCard .block-grid-cell').forEach(cell => cell.classList.remove('is-preview-valid', 'is-preview-invalid'));
   if (!active || selectedPiece < 0 || !previewAnchor) return;

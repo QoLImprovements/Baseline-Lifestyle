@@ -703,3 +703,28 @@ test('Pairs clean recall streak rewards discovery and only breaks on repeated mi
   await expect(streak).toHaveText('1');
   await expect(bonus).toHaveText('+5%');
 });
+
+test('Block Grid shows one preview and drops the held square under the pointer',async({page})=>{
+  await page.setViewportSize({width:1440,height:1100});
+  await openHub(page);
+  await page.locator('[data-open-game-extension="block-grid"]:visible').first().click();
+  const card=page.locator('#blockGridGameCard');
+  await card.locator('[data-block-action="new"]').click();
+  const piece=card.locator('[data-block-piece]').first();
+  const squares=piece.locator('.block-grid-piece-cell.is-filled');
+  const target=card.locator('[data-block-cell="4:4"]');
+  await squares.last().scrollIntoViewIfNeeded();
+  const from=await squares.last().boundingBox();
+  const to=await target.boundingBox();
+  // Grab near one corner and release near the opposite corner of the target.
+  await page.mouse.move(from.x+from.width*.15,from.y+from.height*.15);
+  await page.mouse.down();
+  await page.mouse.move(to.x+to.width*.85,to.y+to.height*.85);
+  await expect(target).toHaveClass(/is-preview-valid/);
+  await expect(page.locator('.block-grid-drag-ghost')).toBeHidden();
+  const preview=await card.locator('.is-preview-valid').evaluateAll(cells=>cells.map(c=>c.dataset.blockCell));
+  expect(preview).toHaveLength(await squares.count());
+  await page.mouse.up();
+  await expect(target).toHaveClass(/is-filled/);
+  expect(await card.locator('.block-grid-cell.is-filled').evaluateAll(cells=>cells.map(c=>c.dataset.blockCell))).toEqual(preview);
+});
