@@ -348,115 +348,10 @@ test('all recipes use one responsive method amount grid and shared renderer', ()
   assert.match(recipeCss,/\.recipe-universal-template \.method-amt-line\{\s*display:flex;[\s\S]*?justify-content:space-between;/);
   assert.match(recipeCss,/\.recipe-universal-template \.method-amt-value\{[\s\S]*?text-align:left;/);
   assert.match(recipeCss,/\.recipe-universal-template \.method-amt-name\{[\s\S]*?text-align:right;/);
-  assert.match(shared,/function compactMethodDisplay\(value, methodText\)/);
-  assert.match(shared,/quantity\.className='method-amt-quantity'/);
-  assert.match(shared,/appendMethodAmountTag\(pill,entry,selectedMethodText\);/);
-  assert.doesNotMatch(shared,/pill\.textContent=entry\.display/);
   assert.doesNotMatch(recipeCss,/body\[data-app="(?:food|skin)"\] \.recipe-universal-template \.method-amt/);
   assert.ok(foodHtml.includes(versionedAssetUrl('/sitewide/css/baseline-recipes.css')));
   assert.ok(foodHtml.includes(versionedAssetUrl('/sitewide/js/baseline-shared.js')));
 });
-
-test('shared method amount formatting removes descriptive qualifiers but retains quantity-critical context', () => {
-  // Exercise the actual shared helper with a small stand-in for text nodes;
-  // the rest of the recipe engine and method placement remain unchanged.
-  const norm = shared.slice(shared.indexOf('      function normSpaces'),shared.indexOf('      function normalizeStage'));
-  const helpers = shared.slice(shared.indexOf('      function compactMethodDisplay'),shared.indexOf('      function getStepInfo'));
-  function element(){
-    return {
-      className:'',parts:[],
-      appendChild(node){this.parts.push(node)},
-      get textContent(){return this.parts.map(node=>node.textContent).join('')},
-      set textContent(value){this.parts=[{textContent:value}]}
-    };
-  }
-  function descendants(node,className){
-    return (node.parts || []).flatMap(child=>[
-      ...(child.className===className ? [child] : []),
-      ...descendants(child,className)
-    ]);
-  }
-  const scope = {
-    qsa: (selector,li) => selector === '.amt' ? li.amounts.map(textContent => ({ textContent })) : [],
-    q: (selector,li) => selector === '.amt' && li.amounts.length ? {textContent:li.amounts[0]} : null,
-    document: {
-      createTextNode: textContent => ({textContent}),
-      createElement: element
-    }
-  };
-  vm.createContext(scope);
-  vm.runInContext(norm + helpers,scope);
-  function renderTag(display,amounts,methodText) {
-    const tag = element();
-    scope.appendMethodAmountTag(tag,{display,li:{amounts,textContent:display}},methodText);
-    return tag;
-  }
-  function render(display,amounts,methodText){
-    const tag = renderTag(display,amounts,methodText);
-    return {text:tag.textContent,quantities:descendants(tag,'method-amt-quantity').map(node=>node.textContent)};
-  }
-  assert.deepEqual(render('500 g Sweet Potato (peeled and diced, cooked weight)',['500 g'],'Peel and dice the sweet potato.'),{text:'500 g Sweet Potato (cooked weight)',quantities:['500 g']});
-  assert.deepEqual(render('8–10 Tomatoes (medium)',['8–10'],'Chop the tomatoes.'),{text:'8–10 Tomatoes',quantities:['8–10']});
-  assert.deepEqual(render('800 g Maris Piper Potato (sliced 2–3 mm thick)',['800 g'],'Wash the potatoes and slice evenly to 2–3 mm.'),{text:'800 g Maris Piper Potato',quantities:['800 g']});
-  assert.deepEqual(render('800 g Maris Piper Potato (sliced 2–3 mm thick)',['800 g'],'Slice evenly to 3–4 mm.'),{text:'800 g Maris Piper Potato',quantities:['800 g']});
-  assert.deepEqual(render('53 g Water (cold)',['53 g'],'Mix with cold water.'),{text:'53 g Water',quantities:['53 g']});
-  assert.deepEqual(render('½ tsp Cinnamon (ground, optional)',['½ tsp'],'Stir in cinnamon.'),{text:'½ tsp Cinnamon (optional)',quantities:['½ tsp']});
-  assert.deepEqual(render('300 g Mung Beans (weighed dry, rinsed)',['300 g'],'Weigh the mung beans dry, rinse them.'),{text:'300 g Mung Beans',quantities:['300 g']});
-  assert.deepEqual(render('8 tsp Lemon Juice (divide equally between portions at serving)',['8 tsp'],'Divide the measured lemon juice equally between the portions at serving.'),{text:'8 tsp Lemon Juice',quantities:['8 tsp']});
-  assert.deepEqual(render('200 g Peas (thawed)',['200 g'],'Cook the peas.'),{text:'200 g Peas',quantities:['200 g']});
-  assert.deepEqual(render('70 g Cashews (weighed before soaking) or 2½ tbsp Cashew Butter',['70 g','2½ tbsp'],'Weigh the cashews before soaking.'),{text:'70 g Cashews or 2½ tbsp Cashew Butter',quantities:['70 g','2½ tbsp']});
-  assert.deepEqual(render('0–15 g Water (as needed)',['0–15 g'],'Mix.'),{text:'0–15 g Water (as needed)',quantities:['0–15 g']});
-  assert.deepEqual(render('1.8 L Water',['1.8 L'],'Cook.'),{text:'1.8 L Water',quantities:['1.8 L']});
-  assert.deepEqual(render('3.6 litres Water',['3.6 litres'],'Cook.'),{text:'3.6 litres Water',quantities:['3.6 litres']});
-  assert.deepEqual(render('82.4 g Lemon Juice',['82.4 g'],'Serve.'),{text:'82.4 g Lemon Juice',quantities:['82.4 g']});
-  assert.deepEqual(render('1920–2400 g (16–20 × Tomatoes) Tomatoes (medium)',['1920–2400 g (16–20 × Tomatoes)'],'Cook.'),{text:'1920–2400 g Tomatoes',quantities:['1920–2400 g']});
-  assert.deepEqual(render('300 g (2 × Red pepper) Red Pepper',['300 g (2 × Red pepper)'],'Cook.'),{text:'300 g Red Pepper',quantities:['300 g']});
-  assert.deepEqual(render('90 ml (2 × Lemons) Lemon Juice',['90 ml (2 × Lemons)'],'Serve.'),{text:'90 ml Lemon Juice',quantities:['90 ml']});
-  assert.deepEqual(render('Sea Salt, to taste',[],'Season.'),{text:'Sea Salt, to taste',quantities:[]});
-  assert.deepEqual(render('2 tbsp Tahini (100%, roasted unhulled)',['2 tbsp'],'Stir in the roasted unhulled tahini.'),{text:'2 tbsp Tahini',quantities:['2 tbsp']});
-  assert.deepEqual(render('64.5 g Almonds (ground)',['64.5 g'],'Mix.'),{text:'64.5 g Ground Almonds',quantities:['64.5 g']});
-  assert.deepEqual(render('10 g Linseed (ground)',['10 g'],'Mix.'),{text:'10 g Ground Linseed',quantities:['10 g']});
-  assert.deepEqual(render('½ cup Polenta (cornmeal)',['½ cup'],'Prepare polenta.'),{text:'½ cup Polenta',quantities:['½ cup']});
-  function rows(display,amounts,methodText){
-    return descendants(renderTag(display,amounts,methodText),'method-amt-line').map(line=>({
-      value:descendants(line,'method-amt-value').map(node=>node.textContent).join(''),
-      name:descendants(line,'method-amt-name').map(node=>node.textContent).join('')
-    }));
-  }
-  assert.deepEqual(rows('25.5 g Apricot Kernel Oil',['25.5 g'],'Incorporate oils.'),[
-    {value:'25.5 g',name:'Apricot Kernel Oil'}
-  ]);
-  assert.deepEqual(rows('0.5 g Vitamin E (tocopherol)',['0.5 g'],'Incorporate vitamin E.'),[
-    {value:'0.5 g',name:'Vitamin E'}
-  ]);
-  assert.deepEqual(rows('500 g Sweet Potato (cooked weight)',['500 g'],'Cook.'),[
-    {value:'500 g',name:'Sweet Potato (cooked weight)'}
-  ]);
-  assert.deepEqual(rows('70 g Cashews or 2½ tbsp Cashew Butter',['70 g','2½ tbsp'],'Cook.'),[
-    {value:'70 g',name:'Cashews'},{value:'or 2½ tbsp',name:'Cashew Butter'}
-  ]);
-  assert.deepEqual(rows('1920–2400 g (16–20 × Tomatoes) Tomatoes (medium)',['1920–2400 g (16–20 × Tomatoes)'],'Cook.'),[
-    {value:'1920–2400 g',name:'Tomatoes'}
-  ]);
-  // Metric equivalents and small-quantity hints are stripped consistently
-  // from both the amount matcher and the compact ingredient display.
-  assert.deepEqual(rows('0.75 g (a pinch) Sea Salt',['0.75 g (a pinch)'],'Season.'),[
-    {value:'0.75 g',name:'Sea Salt'}
-  ]);
-  assert.deepEqual(rows('15 g (1 tbsp) Tahini',['15 g (1 tbsp)'],'Stir.'),[
-    {value:'15 g',name:'Tahini'}
-  ]);
-  assert.deepEqual(rows('2 g (¼ tsp) Sea Salt or 1 g (a pinch) Sea Salt',['2 g (¼ tsp)','1 g (a pinch)'],'Season.'),[
-    {value:'2 g',name:'Sea Salt'},{value:'or 1 g',name:'Sea Salt'}
-  ]);
-  assert.deepEqual(rows('Sea Salt, to taste',[],'Season.'),[
-    {value:'',name:'Sea Salt, to taste'}
-  ]);
-  assert.deepEqual(rows('4 tbsp Cornflour or Cassava Flour',['4 tbsp'],'Mix.'),[
-    {value:'4 tbsp',name:'Cornflour or Cassava Flour'}
-  ]);
-});
-
 
 test('Food recipes use prescribed quantities, pure cashew options and method-only water ranges', () => {
   const context = {window:{}}; vm.runInNewContext(recipeIndex,context);
@@ -756,18 +651,6 @@ test('Double Boil uses matching stacked-vessel icons in the skincare HTML and sh
 });
 
 
-test('Sub-gram recipe quantities remain precise, without an invented pinch',()=>{
-  const start=shared.indexOf('function computeDisplay(base, opts)');
-  const end=shared.indexOf('function parseLeadingAmountFromText',start);
-  assert.ok(start>=0 && end>start);
-  const context={canonicalUnit:u=>u,renderRange:(min,max)=>String(min),unitLabel:u=>u,toGrams:(v,u)=>u==='kg'?v*1000:v};
-  vm.runInNewContext(shared.slice(start,end)+'\nthis.compute=computeDisplay;',context);
-  for(const mode of ['standard','weight']) for(const [unit,amount] of [['g',0.5],['kg',0.0005]]){
-    const result=context.compute({unit,min:amount,max:amount},{multiplier:1,mode,profile:{},ingredientId:'ing-vitamin-e'});
-    assert.equal(result.text,'0.5 g');
-  }
-});
-
 test('shared ingredient presentation preserves exact ingredient identity and count grammar',()=>{
   const count=shared.slice(shared.indexOf('    function recipeCountName('),shared.indexOf('    function syncRecipeIngredientPresentation('));
   const labels=shared.slice(shared.indexOf('  function recipeIngredientLabelParts('),shared.indexOf('  function formatRecipeIngredientLink('));
@@ -786,25 +669,6 @@ test('shared ingredient presentation preserves exact ingredient identity and cou
   const groats=read('systems/baseline-food-approach/recipes/mushroom-and-rosemary-oat-groats-risotto.html');
   assert.match(groats,/data-recipe-name="Oat Groats"/);
 });
-test('optional formula quantities hide and restore the same ingredient row',()=>{
-  const helpers=shared.slice(shared.indexOf('    function recipeCountName('),shared.indexOf('    function injectMethodAmounts('));
-  const amount={dataset:{baseMin:'0',baseMax:'0',baseUnit:'g'}};
-  const link={textContent:'Chicory-Root Inulin'};
-  const row={dataset:{},hidden:false,hasAttribute(){return false},setAttribute(){},removeAttribute(){}};
-  const scope=vm.createContext({
-    qsa:(selector,root)=>selector==='li[data-method-step]'?[row]:[amount],
-    q:(selector,root)=>selector.startsWith('a.')?link:{value:'1'}
-  });
-  vm.runInContext(helpers,scope);
-  scope.syncRecipeIngredientPresentation({});
-  assert.equal(row.hidden,true);
-  assert.equal(row.dataset.recipeZeroHidden,'1');
-  amount.dataset.baseMin=amount.dataset.baseMax='2';
-  scope.syncRecipeIngredientPresentation({});
-  assert.equal(row.hidden,false);
-  assert.equal(row.dataset.recipeZeroHidden,undefined);
-});
-
 test('recipe overviews omit the bottom favourites toggle but keep individual favourites',()=>{
   assert.doesNotMatch(shared,/fav-only-toggle|⭐ My favourites/);
   assert.match(shared,/window\.BASELINE_setFavOnly =/);

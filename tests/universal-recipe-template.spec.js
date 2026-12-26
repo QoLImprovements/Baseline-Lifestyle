@@ -412,6 +412,132 @@ test('Food recipe ingredient links keep clean standalone records through refresh
   await verifyRecord();
 });
 
+test('sub-gram amounts stay precise and zero quantities restore on the same row', async ({ page }) => {
+  await page.goto('/baseline-food-approach/recipes/hearty-oat-porridge-with-apple-pear-and-vanilla');
+  const card = page.locator('#r4');
+  await expect(card.locator('.method-amt').first()).toBeVisible();
+  const result = await card.evaluate(recipe => {
+    const measure = recipe.querySelector('select.measure-select');
+    const source = recipe.querySelector('li[data-method-tag-key]');
+    const row = document.createElement('li');
+    row.dataset.methodStep = '1';
+    const amount = document.createElement('span');
+    amount.className = 'amt';
+    const link = document.createElement('a');
+    link.className = 'ing-link';
+    row.append(amount, ' ', link);
+    source.after(row);
+    function update(mode, unit, value) {
+      Object.assign(amount.dataset, { baseUnit:unit, baseMin:String(value), baseMax:String(value) });
+      measure.value = mode;
+      measure.dispatchEvent(new Event('change', { bubbles:true }));
+      return amount.textContent;
+    }
+    link.dataset.ingredient = 'ing-vitamin-e';
+    link.textContent = 'Vitamin E';
+    const amounts = ['standard', 'weight'].map(mode => [
+      mode, update(mode, 'g', 0.5), update(mode, 'kg', 0.0005)
+    ]);
+    link.dataset.ingredient = 'ing-chicory-root-inulin';
+    link.textContent = 'Chicory-Root Inulin';
+    const state = () => ({
+      connected:row.isConnected, hidden:row.hidden, aria:row.getAttribute('aria-hidden'),
+      marked:row.getAttribute('data-recipe-zero-hidden'), tagged:row.hasAttribute('data-method-tag-key')
+    });
+    update('standard', 'g', 0);
+    const zero = state();
+    update('standard', 'g', 2);
+    return { amounts, zero, restored:state() };
+  });
+  expect(result.amounts).toEqual([['standard','0.5 g','0.5 g'],['weight','0.5 g','0.5 g']]);
+  expect(result.zero).toEqual({connected:true,hidden:true,aria:'true',marked:'1',tagged:false});
+  expect(result.restored).toEqual({connected:true,hidden:false,aria:null,marked:null,tagged:true});
+});
+
+test('method tags preserve quantity context and pair alternatives in the rendered recipe', async ({ page }) => {
+  const cases = [
+    ['500 g Sweet Potato (peeled and diced, cooked weight)',['500 g'],'Peel and dice the sweet potato.',{text:'500 g Sweet Potato (cooked weight)',quantities:['500 g']}],
+    ['8–10 Tomatoes (medium)',['8–10'],'Chop the tomatoes.',{text:'8–10 Tomatoes',quantities:['8–10']}],
+    ['800 g Maris Piper Potato (sliced 2–3 mm thick)',['800 g'],'Wash the potatoes and slice evenly to 2–3 mm.',{text:'800 g Maris Piper Potato',quantities:['800 g']}],
+    ['800 g Maris Piper Potato (sliced 2–3 mm thick)',['800 g'],'Slice evenly to 3–4 mm.',{text:'800 g Maris Piper Potato',quantities:['800 g']}],
+    ['53 g Water (cold)',['53 g'],'Mix with cold water.',{text:'53 g Water',quantities:['53 g']}],
+    ['½ tsp Cinnamon (ground, optional)',['½ tsp'],'Stir in cinnamon.',{text:'½ tsp Cinnamon (optional)',quantities:['½ tsp']}],
+    ['300 g Mung Beans (weighed dry, rinsed)',['300 g'],'Weigh the mung beans dry, rinse them.',{text:'300 g Mung Beans',quantities:['300 g']}],
+    ['8 tsp Lemon Juice (divide equally between portions at serving)',['8 tsp'],'Divide the measured lemon juice equally between the portions at serving.',{text:'8 tsp Lemon Juice',quantities:['8 tsp']}],
+    ['200 g Peas (thawed)',['200 g'],'Cook the peas.',{text:'200 g Peas',quantities:['200 g']}],
+    ['70 g Cashews (weighed before soaking) or 2½ tbsp Cashew Butter',['70 g','2½ tbsp'],'Weigh the cashews before soaking.',{text:'70 g Cashews or 2½ tbsp Cashew Butter',quantities:['70 g','2½ tbsp']}],
+    ['0–15 g Water (as needed)',['0–15 g'],'Mix.',{text:'0–15 g Water (as needed)',quantities:['0–15 g']}],
+    ['1.8 L Water',['1.8 L'],'Cook.',{text:'1.8 L Water',quantities:['1.8 L']}],
+    ['3.6 litres Water',['3.6 litres'],'Cook.',{text:'3.6 litres Water',quantities:['3.6 litres']}],
+    ['82.4 g Lemon Juice',['82.4 g'],'Serve.',{text:'82.4 g Lemon Juice',quantities:['82.4 g']}],
+    ['1920–2400 g (16–20 × Tomatoes) Tomatoes (medium)',['1920–2400 g (16–20 × Tomatoes)'],'Cook.',{text:'1920–2400 g Tomatoes',quantities:['1920–2400 g']}],
+    ['300 g (2 × Red pepper) Red Pepper',['300 g (2 × Red pepper)'],'Cook.',{text:'300 g Red Pepper',quantities:['300 g']}],
+    ['90 ml (2 × Lemons) Lemon Juice',['90 ml (2 × Lemons)'],'Serve.',{text:'90 ml Lemon Juice',quantities:['90 ml']}],
+    ['Sea Salt, to taste',[],'Season.',{text:'Sea Salt, to taste',quantities:[]}],
+    ['2 tbsp Tahini (100%, roasted unhulled)',['2 tbsp'],'Stir in the roasted unhulled tahini.',{text:'2 tbsp Tahini',quantities:['2 tbsp']}],
+    ['64.5 g Almonds (ground)',['64.5 g'],'Mix.',{text:'64.5 g Ground Almonds',quantities:['64.5 g']}],
+    ['10 g Linseed (ground)',['10 g'],'Mix.',{text:'10 g Ground Linseed',quantities:['10 g']}],
+    ['½ cup Polenta (cornmeal)',['½ cup'],'Prepare polenta.',{text:'½ cup Polenta',quantities:['½ cup']}],
+    ['25.5 g Apricot Kernel Oil',['25.5 g'],'Incorporate oils.',[ {value:'25.5 g',name:'Apricot Kernel Oil'} ]],
+    ['0.5 g Vitamin E (tocopherol)',['0.5 g'],'Incorporate vitamin E.',[ {value:'0.5 g',name:'Vitamin E'} ]],
+    ['500 g Sweet Potato (cooked weight)',['500 g'],'Cook.',[ {value:'500 g',name:'Sweet Potato (cooked weight)'} ]],
+    ['70 g Cashews or 2½ tbsp Cashew Butter',['70 g','2½ tbsp'],'Cook.',[ {value:'70 g',name:'Cashews'},{value:'or 2½ tbsp',name:'Cashew Butter'} ]],
+    ['1920–2400 g (16–20 × Tomatoes) Tomatoes (medium)',['1920–2400 g (16–20 × Tomatoes)'],'Cook.',[ {value:'1920–2400 g',name:'Tomatoes'} ]],
+    ['0.75 g (a pinch) Sea Salt',['0.75 g (a pinch)'],'Season.',[ {value:'0.75 g',name:'Sea Salt'} ]],
+    ['15 g (1 tbsp) Tahini',['15 g (1 tbsp)'],'Stir.',[ {value:'15 g',name:'Tahini'} ]],
+    ['2 g (¼ tsp) Sea Salt or 1 g (a pinch) Sea Salt',['2 g (¼ tsp)','1 g (a pinch)'],'Season.',[ {value:'2 g',name:'Sea Salt'},{value:'or 1 g',name:'Sea Salt'} ]],
+    ['Sea Salt, to taste',[],'Season.',[ {value:'',name:'Sea Salt, to taste'} ]],
+    ['4 tbsp Cornflour or Cassava Flour',['4 tbsp'],'Mix.',[ {value:'4 tbsp',name:'Cornflour or Cassava Flour'} ]],
+  ];
+  await page.goto('/baseline-food-approach/recipes/hearty-oat-porridge-with-apple-pear-and-vanilla');
+  const card = page.locator('#r4');
+  await expect(card.locator('.method-amt').first()).toBeVisible();
+  // Vary one ingredient and its step in the browser only. The selected method's
+  // full text affects which preparation notes are redundant, so isolate each case.
+  const results = await card.evaluate((recipe, inputs) => {
+    const ingredient = recipe.querySelector('li[data-method-tag-key]');
+    const list = recipe.querySelector('.method-amt').closest('ol');
+    const step = document.createElement('li');
+    list.replaceChildren(step);
+    const source = document.createElement('li');
+    source.dataset.methodStep = '1';
+    ingredient.after(source);
+    const measure = recipe.querySelector('select.measure-select');
+    return inputs.map(([display, amounts, method]) => {
+      step.textContent = method;
+      source.replaceChildren();
+      let cursor = 0;
+      for (const amount of amounts) {
+        const start = display.indexOf(amount, cursor);
+        if (start < 0) throw new Error('Missing amount in fixture: ' + display);
+        const span = document.createElement('span');
+        span.className = 'amt';
+        span.textContent = amount;
+        source.append(display.slice(cursor, start), span);
+        cursor = start + amount.length;
+      }
+      source.append(display.slice(cursor));
+      measure.dispatchEvent(new Event('change', { bubbles:true }));
+      const tags = [...step.querySelectorAll('.method-amt')].filter(tag =>
+        tag.dataset.methodIngredientKey === source.dataset.methodTagKey);
+      if (tags.length !== 1) throw new Error('Expected one method tag for ' + display);
+      const [tag] = tags;
+      return {
+        text:tag.textContent,
+        quantities:[...tag.querySelectorAll('.method-amt-quantity')].map(node => node.textContent),
+        rows:[...tag.querySelectorAll('.method-amt-line')].map(line => ({
+          value:line.querySelector('.method-amt-value')?.textContent || '',
+          name:line.querySelector('.method-amt-name')?.textContent || ''
+        }))
+      };
+    });
+  }, cases.map(row => row.slice(0, 3)));
+  cases.forEach(([display, , method, expected], index) => {
+    const { text, quantities, rows } = results[index];
+    expect(Array.isArray(expected) ? rows : { text, quantities }, display + ' / ' + method).toEqual(expected);
+  });
+});
+
 test('every visible Food and Skincare ingredient source receives exactly one first-use method tag', async ({ page }) => {
   for (const url of ['/baseline-natural-skincare/recipes', '/baseline-food-approach/recipes']) {
     await page.goto(url);
