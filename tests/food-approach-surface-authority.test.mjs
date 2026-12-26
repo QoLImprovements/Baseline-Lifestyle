@@ -563,6 +563,11 @@ test('shared recipe presentation aligns ingredient quantities without changing m
     for(const [,list] of lists){
       for(const [,attrs,body] of list.matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/g)){
         if(attrs.includes('ing-subhead')) assert.doesNotMatch(body,/recipe-ingredient-row/);
+        else if(html===skin && body.includes('id="r8Portion"')){
+          // This is the blend made in the preceding step, with no library record of its own.
+          assert.match(attrs,/data-fixed-serving="1"/);
+          assert.equal(body,'<span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><span class="amt" id="r8Portion">1.15 g</span></span><span class="recipe-ingredient-name">Dry Mixture</span></span>');
+        }
         else assert.match(body,/^<span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity">.*?<\/span><span class="recipe-ingredient-name">.*?ing-link.*?<\/span><\/span>$/s);
       }
     }
