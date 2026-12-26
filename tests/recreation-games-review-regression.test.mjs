@@ -394,15 +394,13 @@ test('extension-game routes clear stale core selection without surrendering exte
 test('Block Grid lands from the exact grabbed piece cell and exposes charged specials',()=>{
   assert.match(blockGrid,/grabRow=Math\.floor\(cellIndex\/Math\.max\(1,bounds\.cols\)\)/);
   assert.match(blockGrid,/grabCol=cellIndex%Math\.max\(1,bounds\.cols\)/);
-  assert.match(blockGrid,/const heldX = \(grabCol \* pitchX\) \+ \(firstRect\.width \* offsetX\)/);
-  assert.match(blockGrid,/const heldY = \(grabRow \* pitchY\) \+ \(firstRect\.height \* offsetY\)/);
-  assert.match(blockGrid,/const pieceLeft = clientX - heldX/);
-  assert.match(blockGrid,/const pieceTop = clientY - heldY/);
+  assert.match(blockGrid,/const target = boardCellFromPointer\(clientX, clientY\)/);
+  assert.match(blockGrid,/shapeContainedAnchor\(active\.board, piece, target\.row - grip\.grabRow, target\.col - grip\.grabCol\)/);
   assert.match(blockGrid,/const grabbedX=\(grabCol\*\(cellSize\+gap\)\)\+\(cellSize\*grabOffsetX\)/);
   assert.match(blockGrid,/ghost\.style\.left=\(clientX-grabbedX\)\+'px'/);
   assert.match(blockGrid,/ghost\.style\.top=\(clientY-grabbedY\)\+'px'/);
-  assert.match(blockGrid,/const col = Math\.round\(\(pieceLeft - firstRect\.left\) \/ pitchX\)/);
-  assert.match(blockGrid,/const row = Math\.round\(\(pieceTop - firstRect\.top\) \/ pitchY\)/);
+  assert.match(blockGrid,/Math\.round\(\(clientX-firstRect\.left-firstRect\.width\/2\)\/pitchX\)/);
+  assert.match(blockGrid,/Math\.round\(\(clientY-firstRect\.top-firstRect\.height\/2\)\/pitchY\)/);
   assert.match(blockGrid,/if \(suppressClick\) \{ suppressClick = false; event\.preventDefault\(\); return; \}[\s\S]*?const action = target\.closest\('\[data-block-action\]'\)/);
   assert.match(blockGrid,/skillCharge/);
   assert.match(blockGrid,/BLOCK_SKILLS = Object\.freeze\(\[[\s\S]*?id:'blast'[\s\S]*?unlockLevel:2[\s\S]*?id:'rows'[\s\S]*?unlockLevel:5/);
