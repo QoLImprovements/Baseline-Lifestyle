@@ -412,6 +412,55 @@ test('Food recipe ingredient links keep clean standalone records through refresh
   await verifyRecord();
 });
 
+test('recipe links keep count grammar, named varieties and precise preparation notes', async ({ page }) => {
+  // Supply the edge cases before the normal recipe initialisation runs.
+  // Only this browser response changes. The authored recipes remain untouched.
+  const food = '/baseline-food-approach/recipes/hearty-oat-porridge-with-apple-pear-and-vanilla';
+  const examples = [
+    ['apple', 'Apple', 2, 'count', 'Apples'],
+    ['apple', 'Apples', 1, 'count', 'Apple'],
+    ['lemon', 'Lemon', 0.5, 'count', 'Lemon'],
+    ['potato', 'Maris Piper Potato', 800, 'g', 'Maris Piper Potatoes'],
+    ['almonds', 'Ground Almonds', 64.5, 'g', 'Ground Almonds', 'Almonds (ground)']
+  ];
+  await page.route('**' + food, async route => {
+    const response = await route.fetch();
+    const html = await response.text();
+    const rows = examples.map(([id, name, amount, unit, , authored = name]) =>
+      `<li data-label-example data-method-step="1">
+        <span class="amt" data-base-min="${amount}" data-base-max="${amount}" data-base-unit="${unit}">${amount}${unit === 'g' ? ' g' : ''}</span>
+        <a class="ing-link" data-ingredient="ing-${id}" data-recipe-name="${name}" href="/baseline-food-approach/ingredient-library/${id}">${authored}</a>
+      </li>`).join('');
+    const body = html.replace(/(\sid="r4"[^>]*>[\s\S]*?<ul\b[^>]*>)/, '$1' + rows);
+    await route.fulfill({ response, body });
+  });
+  await page.goto(food);
+  const rows = page.locator('#r4 [data-label-example]');
+  await expect(rows.locator('a.ing-link')).toHaveText(examples.map(row => row[4]));
+  await expect(rows.last()).toHaveText('64.5 g Ground Almonds');
+  await expect(rows.last().locator('.recipe-ingredient-descriptor')).toHaveCount(0);
+  await expect(rows.last().locator('a')).toHaveAttribute('href','/baseline-food-approach/ingredient-library/almonds');
+
+  const balm = '/baseline-natural-skincare/recipes/protective-touch-balm';
+  // Exercise both the older inline qualifier and today's adjacent note.
+  await page.route('**' + balm, async route => {
+    const response = await route.fetch();
+    const html = await response.text();
+    const body = html.replace('Calendula Oil</a> (infused in sunflower oil)', 'Calendula Oil (infused in sunflower oil)</a>');
+    expect(body).not.toBe(html);
+    await route.fulfill({ response, body });
+  }, { times:1 });
+  await page.goto(balm);
+  const oil = page.locator('#r3 a.ing-link[data-ingredient="ing-calendula"]');
+  for (const version of ['inline', 'adjacent']) {
+    if (version === 'adjacent') await page.reload();
+    await expect(oil).toHaveText('Calendula Oil');
+    await expect(oil).toHaveAttribute('href','/baseline-natural-skincare/ingredient-library/calendula');
+    await expect(oil.locator('..')).toHaveText('Calendula Oil (infused in sunflower oil)');
+    await expect(oil.locator('..').locator('.recipe-ingredient-descriptor')).toHaveText('(infused in sunflower oil)');
+  }
+});
+
 test('sub-gram amounts stay precise and zero quantities restore on the same row', async ({ page }) => {
   await page.goto('/baseline-food-approach/recipes/hearty-oat-porridge-with-apple-pear-and-vanilla');
   const card = page.locator('#r4');
