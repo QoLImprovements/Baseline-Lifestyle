@@ -1121,3 +1121,24 @@ for (const width of [390, 768, 1280]) {
     }
   });
 }
+
+test('Calming Shave Gel scales the dry blend independently of the single-shave dose', async ({ page }) => {
+  await page.goto('/baseline-natural-skincare/recipes/calming-shave-gel');
+  const card = page.locator('#r8');
+  const slider = card.getByRole('slider', { name: /Guar gum/ });
+  const guar = card.locator('li:has([data-ingredient="ing-guar-gum"]) .amt');
+  await expect(guar).toHaveText('1.5 g');
+  await slider.press('End');
+  await expect(guar).toHaveText('2.5 g');
+  await expect(card.locator('#r8Portion')).toHaveText('1.25');
+  await card.locator('.recipe-adjustments-toggle').click();
+  const batch = card.locator('input.batch-input');
+  await batch.fill('2');
+  await batch.blur();
+  if (await card.locator('.batch-apply').isVisible()) await card.locator('.batch-apply').click();
+  await expect(guar).toHaveText('5 g');
+  await expect(card.locator('#r8Portion')).toHaveText('1.25');
+  await slider.press('Home');
+  await expect(guar).toHaveText('1 g');
+  await expect(card.locator('#r8Portion')).toHaveText('1.05');
+});

@@ -29,22 +29,6 @@
     return 'Richest drag. Maximum cling and the slowest stroke speed in this blend range.';
   }
 
-  function explainCushion(percent){
-    if(percent <= 0.2){
-      return 'Very light cushion. The gel stays loose, quick-spreading, and easy to rinse, with minimal blade buffering.';
-    }
-    if(percent <= 0.4){
-      return 'Light cushion. More body than the thinnest end, but still fast and fluid on wet skin.';
-    }
-    if(percent <= 0.7){
-      return 'Balanced cushion. Enough density to keep the pass calm without making the gel feel heavy.';
-    }
-    if(percent <= 0.9){
-      return 'High cushion. Denser, more protective shave gel with more hold under the blade and less collapse through the pass.';
-    }
-    return 'Maximum cushion. Thickest, most structured gel in this range; best when you want the strongest blade buffering.';
-  }
-
   function explainOilCleanser(castor, olive){
     if(olive >= 24){
       return 'Richest barrier setting. Olive is prominent, giving the slowest, most cushioned and most occlusive finish in the available range.';
@@ -224,38 +208,21 @@
   }
 
   function syncShaveCushion(){
-    var recipe = document.getElementById('r5');
-    if(!recipe) return;
-    var slider = document.getElementById('r5Cushion');
-    if(!slider) return;
-
-    var percent = Number(slider.value || 0);
-    var guar = 240 * (percent / 100);
-    var percentEls = recipe.querySelectorAll('.r5-cushion-percent');
-    Array.prototype.forEach.call(percentEls, function(el){ el.textContent = fmt(percent); });
-
-    var guarAmt = recipe.querySelector('.r5-cushion-guar-amt');
-    if(guarAmt){
-      guarAmt.dataset.baseMin = String(guar);
-      guarAmt.dataset.baseMax = String(guar);
-      guarAmt.dataset.baseUnit = 'g';
-      guarAmt.dataset.baseDisplay = fmt(guar) + ' g';
+    var recipe = document.getElementById('r8');
+    var slider = document.getElementById('r8Guar');
+    if(!recipe || !slider) return;
+    var grams = Number(slider.value);
+    var feel = grams < 0.8 ? 'Light' : grams < 1.3 ? 'Medium' : grams < 1.8 ? 'Thick' : grams < 2.3 ? 'Very thick' : 'Extra thick';
+    document.getElementById('r8Dose').textContent = fmt(grams);
+    document.getElementById('r8Explain').textContent = feel + '. Try a single portion before preparing a large supply.';
+    document.getElementById('r8Portion').textContent = ((10 + grams) / 10).toFixed(2);
+    var amount = recipe.querySelector('[data-ingredient="ing-guar-gum"]').closest('li').querySelector('.amt');
+    if(amount){
+      amount.dataset.baseMin = amount.dataset.baseMax = String(grams);
+      amount.dataset.baseDisplay = fmt(grams) + ' g';
+      if(recipe.__baselineApplyScaling) recipe.__baselineApplyScaling();
+      else amount.textContent = amount.dataset.baseDisplay;
     }
-
-    if(recipe && typeof recipe.__baselineApplyScaling === 'function'){
-      recipe.__baselineApplyScaling();
-    }else if(guarAmt){
-      guarAmt.textContent = fmt(guar) + ' g';
-    }
-
-    var explainEl = document.getElementById('r5CushionExplain');
-    if(explainEl) explainEl.textContent = explainCushion(percent);
-
-    var breakdownEl = document.getElementById('r5CushionBreakdown');
-    if(breakdownEl){
-      breakdownEl.innerHTML = '<strong>Blend:</strong> 240 ml water • 2 tbsp slippery elm • 5 ml glycerin • <span class="r5-cushion-percent">' + fmt(percent) + '%</span> guar • 1.25 ml jojoba';
-    }
-
     paintTrack(slider);
     if(window.refreshRecipeComedogenic) window.refreshRecipeComedogenic(recipe);
   }
@@ -645,7 +612,7 @@
       }
       if(recipe.id === 'r2') return syncOilCleanser();
       if(recipe.id === 'r3') return syncProtectiveTouchBalm();
-      if(recipe.id === 'r5') return syncShaveCushion();
+      if(recipe.id === 'r8') return syncShaveCushion();
       if(recipe.id === 'r6') return syncMassageSlider();
       if(recipe.id === 'r7') return syncHydrationLayer();
       if(recipe.id === 'r15') return syncSkinSoftMassageOil();
@@ -757,7 +724,7 @@
     bindSlider('r2BarrierRichness', syncOilCleanser);
     bindSlider('r3BalanceCastor', syncProtectiveTouchBalm);
     bindSlider('r3FirmnessWax', syncProtectiveTouchBalm);
-    bindSlider('r5Cushion', syncShaveCushion);
+    bindSlider('r8Guar', syncShaveCushion);
     bindSlider('r6Glide', syncMassageSlider);
     bindSlider('r7Glycerin', syncHydrationLayer);
     bindSlider('r7Inulin', syncHydrationLayer);

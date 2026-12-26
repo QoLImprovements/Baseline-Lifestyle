@@ -23,7 +23,12 @@ test('method instructions omit labelling and preserve precise approved wording',
   assert.equal(methods.length, catalogue.skincare.length);
   for(const [,method] of methods) assert.doesNotMatch(method,/\blabel(?:led|ling)?\b/i);
   assert.match(recipe('skin-soft-massage-oil'),/apricot kernel oil \(if using\)/);
-  assert.match(recipe('calming-shave-gel'),/Guar Gum<\/a> \(As Required\)/);
+  const shave = recipe('calming-shave-gel');
+  assert.doesNotMatch(shave, /As Required/i);
+  assert.match(shave, /type="range" value="1\.5"/);
+  assert.match(shave, /1\.5 g<\/span><span class="recipe-ingredient-name"><a[^>]+data-ingredient="ing-guar-gum"/);
+  assert.match(shave, /Dry premix/);
+  assert.match(shave, /1\.15<\/span> g portions/);
   assert.doesNotMatch(profiles,/enhanceTestingShaveGel|r8-thickness-guar-amt/);
   assert.match(recipe('tooth-polishing-powder'),/Tooth Polishing Powder \(Testing\)/);
   assert.match(recipe('microcurrent-glide-gel'),/35\.36 g/);
@@ -35,7 +40,7 @@ test('reviewed skincare formulations use shared method assignments and concise q
     if(row[0].includes('data-from-recipe="r6"')) assert.equal(row[1],'2');
   }
   assert.doesNotMatch(recipe('nurturing-glow-butter'),/≈0\.5%|~0\.5%/);
-  assert.match(recipe('calming-shave-gel'),/2 tbsp<\/span><span class="recipe-ingredient-name"> <a[^>]*data-ingredient="ing-slipperyelm"/);
+  assert.match(recipe('calming-shave-gel'),/10 g<\/span><span class="recipe-ingredient-name"> <a[^>]*data-ingredient="ing-slipperyelm"/);
   assert.doesNotMatch(recipe('tooth-polishing-powder'),/recipe-comedogenic-rating/);
   assert.match(recipe('restorative-hydration-layer'),/data-recipe-zero-hidden="1"/);
   assert.match(recipe('skin-soft-massage-oil'),/data-recipe-zero-hidden="1"/);

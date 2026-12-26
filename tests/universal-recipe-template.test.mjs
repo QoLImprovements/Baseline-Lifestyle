@@ -206,9 +206,9 @@ test('Adjustments owns scaling utilities and static Skincare shells hydrate rath
 });
 
 test('Skincare slider recipes already contain the final layout and save controls', () => {
-  assert.equal((skincareHtml.match(/\brecipe-slider-template\b/g)||[]).length,6);
-  assert.equal((skincareHtml.match(/class="slider-save-row"/g)||[]).length,6);
-  assert.equal((skincareHtml.match(/class="glide-explain-title">Overall Feel<\/div>/g)||[]).length,6);
+  assert.equal((skincareHtml.match(/\brecipe-slider-template\b/g)||[]).length,7);
+  assert.equal((skincareHtml.match(/class="slider-save-row"/g)||[]).length,7);
+  assert.equal((skincareHtml.match(/class="glide-explain-title">Overall Feel<\/div>/g)||[]).length,7);
   assert.equal((skincareHtml.match(/class="glide-breakdown" hidden aria-hidden="true"/g)||[]).length,5);
   assert.doesNotMatch(skincareHtml,/class="glide-control-stack"/);
   assert.match(shared, /function normalizeRecipeSliderTemplate\(recipeEl\)/);
