@@ -134,6 +134,18 @@ test('scripted Tactical Operations simulations are deterministic and UI-independ
   assert.deepEqual(first.trace,second.trace);
   assert.deepEqual(first.results,second.results);
   assert.equal(first.trace.length,actions.length+1);
+  assert.deepEqual(first.results.map(result=>result.applied),[true,true,true]);
+  assert.deepEqual(first.trace.map(frame=>frame.turn),[0,1,2,3]);
+  // A repeatable no-op would also pass the equality checks.
+  const positions=first.trace.map(frame=>{
+    const unit=frame.units.find(candidate=>candidate.id==='snare-c');
+    return [unit.x,unit.y];
+  });
+  assert.deepEqual(positions,[[4,4],[3,6],[3,6],[3,6]]);
+  const shorter=simulateTacticalActions({missionId:'watchtower-break',actions:actions.slice(0,2)});
+  assert.deepEqual(shorter.trace,first.trace.slice(0,3));
+  assert.deepEqual(shorter.results,first.results.slice(0,2));
+  assert.deepEqual(shorter.snapshot,first.trace[2]);
 });
 
 test('simulation snapshots exclude logs and wall-clock save metadata',()=>{
@@ -150,12 +162,4 @@ test('Tactical action dispatcher rejects unknown actions without mutating state'
   const before=tacticalStateSnapshot(state);
   assert.equal(applyTacticalAction(state,{type:'unknown-action'}),false);
   assert.deepEqual(tacticalStateSnapshot(state),before);
-});
-
-test('simulation replay composes with deterministic enemy decision helpers',()=>{
-  const actions=[{type:'end-turn'},{type:'end-turn'}];
-  const first=simulateTacticalActions({missionId:'watchtower-break',actions});
-  const second=simulateTacticalActions({missionId:'watchtower-break',actions});
-  assert.deepEqual(first.trace,second.trace);
-  assert.deepEqual(first.results,second.results);
 });
