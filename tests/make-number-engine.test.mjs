@@ -48,6 +48,8 @@ test('Make The Number seeded puzzle selection is stable and avoids immediate rep
     }
     assert.ok(signatures.size>1,tier.id+' responds to different seeds');
   }
+  assert.deepEqual(Array.from(engine.seededShuffle([1,2,3,4,5,6],'starter:8')),Array.from(engine.seededShuffle([1,2,3,4,5,6],'starter:8')));
+  assert.notDeepEqual(Array.from(engine.seededShuffle([1,2,3,4,5,6],'starter:8')),Array.from(engine.seededShuffle([1,2,3,4,5,6],'starter:9')));
 });
 
 test('Make The Number engine preserves solver hint and number-multiset rules',()=>{
@@ -57,6 +59,9 @@ test('Make The Number engine preserves solver hint and number-multiset rules',()
   assert.match(engine.make24HintFromSolution(solutions[0],0),/^Guide:/);
   assert.equal(engine.sameNumberMultiset([1,2,2,4],[2,4,2,1]),true);
   assert.equal(engine.sameNumberMultiset([1,2,2,4],[1,2,3,4]),false);
+  assert.equal(engine.sameNumberMultiset([2,2,3,7],[7,2,3,2]),true);
+  assert.equal(engine.sameNumberMultiset([2,2,3,7],[2,3,3,7]),false);
+  assert.equal(engine.sameNumberMultiset([1,3,4,6],[13,4,6]),false);
 });
 
 test('dead Make The Number legacy table and scoring gates are retired',()=>{
