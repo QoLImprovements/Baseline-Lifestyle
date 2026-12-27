@@ -870,13 +870,13 @@ $recipes = [
         ['flour', 1, 1.25, 'cup', ', plus extra for rolling'],
         ['sugar', 1, 1.5, 'tsp'],
         ['salt', 1, 0.5, 'tsp', ', omit with margarine'],
-        ['shortening', 2, 0.5, 'cup', ' or vegan margarine'],
+        ['shortening', 2, 0.5, 'cup'],
         ['water', 3, 5, 'tbsp', ', ice-cold, as needed'],
       ],
     ],
     'steps' => [
       ['Mix', 'Whisk flour and sugar by hand or pulse in a food processor. Include salt only if using shortening.'],
-      ['Cut in the fat', 'Use a pastry cutter or short pulses to work the fat into the flour until crumbly.'],
+      ['Cut in the fat', 'Use a pastry cutter or short pulses to work the vegetable shortening into the flour until crumbly.'],
       ['Add water', 'Mix with a spoon or pulse, adding ice water 1 tbsp at a time. Stop as soon as the dough holds together, even if water remains.'],
       ['Chill', 'Shape into a disc and wrap it in cling film. Refrigerate until needed.'],
       ['Roll', 'If too firm to roll, leave briefly at room temperature to soften.'],
@@ -895,13 +895,13 @@ $recipes = [
         ['flour', 1, 2.5, 'cup', ', plus extra for rolling'],
         ['sugar', 1, 1, 'tbsp'],
         ['salt', 1, 1, 'tsp', ', omit with margarine'],
-        ['shortening', 2, 1, 'cup', ' or vegan margarine'],
+        ['shortening', 2, 1, 'cup'],
         ['water', 3, 10, 'tbsp', ', ice-cold, as needed'],
       ],
     ],
     'steps' => [
       ['Mix', 'Whisk flour and sugar by hand or pulse in a food processor. Include salt only if using shortening.'],
-      ['Cut in the fat', 'Use a pastry cutter or short pulses to work the fat into the flour until crumbly.'],
+      ['Cut in the fat', 'Use a pastry cutter or short pulses to work the vegetable shortening into the flour until crumbly.'],
       ['Add water', 'Mix with a spoon or pulse, adding ice water 1 tbsp at a time. Stop as soon as the dough holds together, even if water remains.'],
       ['Chill', 'Shape into two discs and wrap each in cling film. Refrigerate until needed.'],
       ['Roll', 'If too firm to roll, leave briefly at room temperature to soften.'],
@@ -1057,14 +1057,14 @@ $recipes = [
         ['maple', 2, 1/3, 'cup'],
         ['vanilla', 3, 1, 'tsp'],
         ['salt', 3, 0.125, 'tsp'],
-        ['oil', 4, 3, 'tbsp', ' or coconut oil'],
+        ['oil', 4, 3, 'tbsp'],
       ],
     ],
     'steps' => [
       ['Prepare', 'Unless using a high-powered blender, soak raw cashews overnight or boil for 10 minutes, then drain.'],
       ['Combine', 'Add cashews, coconut milk and maple syrup to the blender.'],
       ['Blend', 'Add vanilla and salt and blend until smooth.'],
-      ['Finish', 'Blend in the oil. Refrigerate for 3 hours or overnight.'],
+      ['Finish', 'Blend in the rapeseed oil. Refrigerate for 3 hours or overnight.'],
     ],
     'tips' => [
       [['Finish'], 'Serving ideas', 'Serve with cake or fresh fruit.'],
@@ -1498,7 +1498,7 @@ $recipes = [
         ['sugar', 1, 2, 'tbsp', ', plus extra for sprinkling'],
         ['powder', 2, 1.5, 'tsp'],
         ['salt', 2, 0.5, 'tsp'],
-        ['oil', 3, 0.25, 'cup', ' or vegan margarine'],
+        ['oil', 3, 0.25, 'cup'],
         ['milk', 3, 0.5, 'cup', ', plus extra for brushing'],
       ],
       'Fruit' => [
@@ -1511,7 +1511,7 @@ $recipes = [
     'steps' => [
       ['Mix', 'Whisk flour and sugar in a bowl.'],
       ['Season', 'Whisk in baking powder and salt.'],
-      ['Combine', 'Whisk oil and plant milk separately. Stir into the flour with a wooden spoon just until a sticky dough forms.'],
+      ['Combine', 'In a separate bowl, whisk the rapeseed oil with the plant milk. Stir into the flour with a wooden spoon just until a sticky dough forms.'],
       ['Coat', 'Mix the sugar, flour and cinnamon for the fruit.'],
       ['Toss', 'Turn the peach slices in the mixture to coat.'],
       ['Assemble', 'Heat the oven to 375°F (about 190°C). Divide fruit between six ramekins or use an 8- or 9-inch baking dish.'],
@@ -1654,10 +1654,14 @@ $preparations = [
   'powder'=>['soda','bicarbonate of soda','Sift with the cream of tartar. Bake promptly once the mixture is wet.','The acid and bicarbonate give immediate lift without added starch.']
 ];
 $companion = ['brown'=>'molasses','self-raising'=>'powder','powder'=>'tartar'];
-$allow(['brandy-snaps'],'brandy',['apple-juice','grape-juice','rum'],'spirit');
+$allow(['brandy-snaps'],'brandy',['apple-juice','grape-juice','rum'],'brandy');
 $allow(['french-apple-flan'],'brandy',['apple-juice','grape-juice'],'brandy');
 $allow(['rest-and-be-thankful-chocolate-cake','merry-muffins','crafty-mandarin-pudding','a-different-grumble'],
   'butter',['margarine','coconut-oil'],'butter');
+// The books give these choices in the same volume. Keep the authored unit.
+$allow(['single-piecrust','double-piecrust'],'shortening',['margarine'],'vegetable shortening');
+$allow(['peach-cobbler'],'oil',['margarine'],'rapeseed oil');
+$allow(['creme-anglaise'],'oil',['coconut-oil'],'rapeseed oil');
 $allow(['autumn-upside-down-pudding'],'margarine',['butter','coconut-oil'],'margarine');
 $allow(['butter-icing','choux-pastry','eccles-cakes','simnel-cake','vol-au-vent'],'butter',['margarine'],'butter');
 $allow(['almond-slices','bakewell-tart','butterfly-cakes','cherry-buns','chocolate-buns','victoria-sandwich',
@@ -1694,11 +1698,11 @@ $recommended = [
   'almond-biscuits'=>['margarine'=>'coconut-oil']
 ];
 // Keep mutually exclusive fillings in one row. Index both diets for library search.
-$allow(['sponge-drops','victoria-sandwich'],'fruit-jam',['cream','vegan-cream'],'jam or cream');
+$allow(['sponge-drops','victoria-sandwich'],'fruit-jam',['cream','vegan-cream'],'jam');
 $allow(['roly-poly'],'fruit-jam',['golden-syrup','marmalade']);
 $allow(['jam-tarts','swiss-roll','rich-jam-cakes','swiss-shortcakes','viennese-fingers','sponge-sandwich','oysters'],'fruit-jam',['jam']);
-$allow(['pancakes'],'golden-syrup',['juice','orangejuice'],'syrup, lemon or orange juice');
-$allow(['melting-moments'],'oats',['desiccated-coconut'],'oats or coconut');
+$allow(['pancakes'],'golden-syrup',['juice','orangejuice'],'golden syrup');
+$allow(['melting-moments'],'oats',['desiccated-coconut'],'rolled oats');
 $allow(['toasted-nuts'],'nuts',['walnuts','pecans']);
 $allow(['sunday-sundaes'],'toppings',['raspberries','grapes']);
 // Swap only the named grain. Starches, raising agents and hydration stay with their recipe.
@@ -2150,7 +2154,16 @@ body[data-app="recipe-box"] {
           $choice['label']='unsweetened '.$label;
           $choice['word']=$label;
         }
-        if ($index && $id === 'coconut-oil') {
+        if ($index && $id==='margarine' && in_array($ingredient,['oil','shortening'],true)) {
+          $choice['label']='vegan margarine';
+          $choice['word']=$ingredient==='oil'?'melted vegan margarine':'cold vegan margarine';
+          $choice['tip']=$ingredient==='oil'?'Melt the margarine and let it cool before mixing.':'Use a cold vegan block and omit the salt.';
+        }
+        if ($index && $id==='coconut-oil' && $ingredient==='oil') {
+          $choice['label']='coconut oil';
+          $choice['word']='melted coconut oil';
+        }
+        if ($index && $id === 'coconut-oil' && $ingredient!=='oil') {
           // The cupboard measures a cup of margarine as 226 g.
           $grams = $low * ($measure === 'cup' ? 226 : 1) * 0.8;
           $choice['grams'] = $grams;
@@ -2168,7 +2181,7 @@ body[data-app="recipe-box"] {
           $choice['label']=preg_replace('/butter/i','margarine',$row[6] ?? 'butter');
           $choice['word']='margarine';
         }
-        if ($ingredient==='brandy' && !$index) $choice['word']=$panelId==='brandy-snaps'?'spirit':'brandy';
+        if ($ingredient==='brandy' && !$index) $choice['word']='brandy';
         if ($ingredient==='fruit' && $panelId==='fruit-crumble' && $index) {
           $fresh=$id==='apples';
           $choice['label']=$fresh ? 'sweetened fresh apples' : 'sweetened canned peaches';
@@ -2184,7 +2197,7 @@ body[data-app="recipe-box"] {
           $choice['instruction']=$id==='cocoa' ? 'Sift in cocoa gradually and mix until smooth.' : 'Mix in '.$label.' a little at a time, tasting as you go.';
           if ($panelId==='glace-icing') $choice['instruction'].=' Use immediately.';
         }
-        if ($id==='oats' && $panelId==='melting-moments') $choice['gfLabel']='certified gluten-free rolled oats or desiccated coconut';
+        if ($id==='oats' && $panelId==='melting-moments') $choice['gfLabel']='certified gluten-free rolled oats';
         if ($id==='oat-milk') {
           $choice['gfLabel']='certified gluten-free '.$choice['label'];
           $choice['gfTip']='Adds body and a mild oat flavour. Choose unsweetened oat milk labelled gluten-free.';
@@ -2287,10 +2300,6 @@ body[data-app="recipe-box"] {
   foreach ($cycles[$panelId] ?? [] as $source=>[, $phrase]) {
     if ($source==='golden-syrup' && $phrase==='syrup' && $panelKey!=='original') $phrase='golden syrup';
     if ($source==='fruit-jam' && $panelKey==='original' && in_array($panelId,['jam-tarts','swiss-roll'],true)) $phrase='jam or curd';
-    if ($source==='fruit-jam' && $phrase==='jam or cream') {
-      $phrase=$panelId==='sponge-drops' ? 'jam or whipped cream' : 'jam or cream';
-      if ($panelKey!=='original') $phrase=str_replace('cream','vegan cream',$phrase);
-    }
     if ($phrase === '' || !isset($panelWords[$source])) continue;
     $methodHtml = preg_replace('~\b'.preg_quote($phrase, '~').'\b~',
       '<span data-cycle-word="'.$source.'">$0</span>', $methodHtml);

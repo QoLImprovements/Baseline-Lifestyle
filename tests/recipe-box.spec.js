@@ -262,8 +262,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
         const cream=vegan?'vegan-cream':'cream';
         const active=page.locator('.variant-panel:visible');
         const filling=active.locator('li[data-ingredient="fruit-jam"]:visible');
-        const bookChoice='jam or '+(slug==='sponge-drops'?'whipped ':'')+(vegan?'vegan ':'')+'cream';
-        await expect(filling.locator('.ing-link')).toHaveText(bookChoice);
+        await expect(filling.locator('.ing-link')).toHaveText('jam');
         await expect(filling.locator('.amt')).toHaveCount(0);
         await cycle('fruit-jam').click();
         await expect(originalForm).toHaveAttribute('aria-pressed','false');
@@ -272,8 +271,8 @@ test('recipe box allows guests and supports responsive navigation', async ({page
         await expect(active.locator('.recipe-method-steps')).toContainText(vegan?'whipped vegan cream':'whipped cream');
         await expect(active.locator('.recipe-method-steps')).not.toContainText('jam or');
         await cycle(cream).click();
-        await expect(filling.locator('.ing-link')).toHaveText(bookChoice);
-        await expect(active.locator('.recipe-method-steps')).toContainText(bookChoice);
+        await expect(filling.locator('.ing-link')).toHaveText('jam');
+        await expect(active.locator('.recipe-method-steps')).toContainText('sandwich with jam');
         if (slug==='victoria-sandwich') {
           await cycle('icing').click();
           await expect(active.locator('[data-cycle-preparation]')).toContainText('Grind');
@@ -289,7 +288,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
           await page.emulateMedia({media:'screen'});
           await originalForm.click();
           await expect(announcement).toHaveText('Original Recipe. Ingredient choices reset. '+await page.locator('[data-book-versions] [aria-selected="true"]').innerText()+'.');
-          await expect(filling.locator('.ing-link')).toHaveText(bookChoice);
+          await expect(filling.locator('.ing-link')).toHaveText('jam');
           await expect(active.locator('li[data-ingredient="icing"]:visible .ing-link')).toHaveText('icing sugar');
           await expect(active.locator('[data-cycle-preparation]')).toBeEmpty();
         }
@@ -308,6 +307,15 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await expect(sandwich.locator('li[data-ingredient="jam"] .ing-link')).toHaveText('apricot jam');
     await expect(sandwich.locator('li[data-ingredient="cream"] .ing-link')).toHaveText('cream');
     await expect(sandwich.locator('li:is([data-ingredient="jam"],[data-ingredient="cream"]) .amt')).toHaveCount(0);
+    for(const [slug,base,alt] of [['creme-anglaise','oil','coconut-oil'],['peach-cobbler','oil','margarine'],['double-piecrust','shortening','margarine']]){
+      await page.goto(home+'/'+slug);
+      const source=page.locator('li[data-ingredient="'+base+'"]:visible .amt');
+      const measure=await source.innerText();
+      await cycle(base).click();
+      await expect(page.locator('li[data-ingredient="'+alt+'"]:visible .amt')).toHaveText(measure);
+      await cycle(alt).click();
+      await expect(source).toHaveText(measure);
+    }
     await page.goto(home+'/a-different-grumble');
     await page.locator('[data-formulation="original"]').click();
     await expect(page.locator('li[data-ingredient="peaches"]:visible .amt')).toHaveText('4–5');

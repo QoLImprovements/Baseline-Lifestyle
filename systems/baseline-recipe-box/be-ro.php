@@ -198,14 +198,14 @@ $beRoRecipes = [
         ['golden-syrup', 1, 2, 'tbsp', '', 2, 'golden syrup'],
         ['self-raising', 2, 50, 'g', '', 50, 'self-raising flour'],
         ['ground-ginger', 2, 0.5, 'tsp', '', 0.5, 'ground ginger'],
-        ['brandy', 2, 1, 'tsp', '', 1, 'brandy or rum'],
+        ['brandy', 2, 1, 'tsp', '', 1, 'brandy'],
         ['lemon-essence', 2, 0, '', '', 0, 'few drops of lemon essence'],
         ['cream', 4, 0, '', '', 0, 'whipped cream'],
       ],
     ],
     'steps' => [
       ['Melt', 'Heat oven to 180°C. Grease a tray and wooden spoon handles. Melt fat, sugar and syrup gently together.'],
-      ['Mix', 'Off the heat stir in flour, ginger, spirit and essence.'],
+      ['Mix', 'Off the heat stir in flour, ginger, brandy and essence.'],
       ['Bake', 'Space small spoonfuls at least 7.5 cm apart. Bake in small batches for 7–10 minutes.'],
       ['Roll', 'Cool briefly, wrap around spoon handles and slide onto a rack once set. Warm briefly if stiff. Fill with cream just before serving.'],
     ],
@@ -825,13 +825,13 @@ $beRoRecipes = [
         ['egg', 1, 0.5, 'count', '', 0.5, 'medium egg'],
         ['vanilla-essence', 1, 1, 'tsp', '', 1, 'vanilla essence'],
         ['self-raising', 2, 150, 'g', '', 150, 'self-raising flour'],
-        ['oats', 2, 0, '', '', 0, 'rolled oats or desiccated coconut'],
+        ['oats', 2, 0, '', '', 0, 'rolled oats'],
         ['cherries', 2, 0, '', '', 0, 'glacé cherries'],
       ],
     ],
     'steps' => [
       ['Cream', 'Beat fats and sugar until fluffy. Beat in egg and vanilla.'],
-      ['Shape', 'Mix in flour. Roll walnut-sized balls in oats or coconut. Flatten slightly on greased trays and top each with a piece of cherry.'],
+      ['Shape', 'Mix in flour. Roll walnut-sized balls in rolled oats. Flatten slightly on greased trays and top each with a piece of cherry.'],
       ['Bake', 'Allow 10–15 minutes at 180°C.'],
     ],
   ],
@@ -958,12 +958,12 @@ $beRoRecipes = [
         ['pouring-batter', 1, 1, 'count', '', 1, 'Pouring Batter (batch)'],
         ['oil', 1, 0, '', '', 0, 'oil for frying'],
         ['sugar', 2, 0, '', '', 0, 'sugar'],
-        ['golden-syrup', 2, 0, '', '', 0, 'syrup or citrus juice'],
+        ['golden-syrup', 2, 0, '', '', 0, 'golden syrup'],
       ],
     ],
     'steps' => [
       ['Fry', 'Heat a little oil in a frying pan. Stir Pouring Batter and swirl about 3 tbsp in the pan per pancake. Turn when golden underneath and cook the other side.'],
-      ['Serve', 'Slide onto baking paper, sprinkle with sugar and roll. Serve hot with syrup, lemon or orange juice.'],
+      ['Serve', 'Slide onto baking paper, sprinkle with sugar and roll. Serve hot with golden syrup.'],
     ],
   ],
   'parsley-sauce' => [
@@ -1171,7 +1171,7 @@ $beRoRecipes = [
     'groups' => [
       'For Roly Poly' => [
         ['suet-pastry', 1, 225, 'g', '', 225, 'suet pastry'],
-        ['fruit-jam', 1, 5, 'tbsp', '', 5, 'jam or syrup or marmalade'],
+        ['fruit-jam', 1, 5, 'tbsp', '', 5, 'jam'],
       ],
     ],
     'steps' => [
@@ -1301,12 +1301,12 @@ $beRoRecipes = [
         ['egg', 1, 2, 'count', '', 2, 'medium eggs'],
         ['caster-sugar', 1, 75, 'g', '', 75, 'caster sugar'],
         ['self-raising', 1, 75, 'g', '', 75, 'self-raising flour'],
-        ['fruit-jam', 2, 0, '', '', 0, 'jam or whipped cream'],
+        ['fruit-jam', 2, 0, '', '', 0, 'jam'],
       ],
     ],
     'steps' => [
       ['Whisk', 'Lightly beat eggs, then whisk with sugar to a thick pale ribbon. Gently fold in flour.'],
-      ['Bake', 'Space small spoonfuls on a greased tray. Bake for 5 minutes at 200°C. Cool and sandwich with jam or whipped cream.'],
+      ['Bake', 'Space small spoonfuls on a greased tray. Bake for 5 minutes at 200°C. Cool and sandwich with jam.'],
     ],
   ],
   'sponge-sandwich' => [
@@ -1451,14 +1451,14 @@ $beRoRecipes = [
         ['caster-sugar', 1, 100, 'g', '', 100, 'caster sugar'],
         ['egg', 1, 2, 'count', '', 2, 'medium eggs'],
         ['self-raising', 1, 100, 'g', '', 100, 'self-raising flour'],
-        ['fruit-jam', 3, 0, '', '', 0, 'jam or cream'],
+        ['fruit-jam', 3, 0, '', '', 0, 'jam'],
         ['icing', 3, 0, '', '', 0, 'icing sugar'],
       ],
     ],
     'steps' => [
       ['Cream', 'Beat margarine and sugar until light. Beat in eggs separately with a little flour each time. Fold in remaining flour.'],
       ['Bake', 'Divide between two greased 18 cm tins and bake at 180°C for 20–25 minutes, or use one tin for 40–45 minutes.'],
-      ['Fill', 'Cool, split if needed and sandwich with jam or cream. Dust with icing sugar.'],
+      ['Fill', 'Cool, split if needed and sandwich with jam. Dust with icing sugar.'],
     ],
   ],
   'viennese-fingers' => [
