@@ -221,9 +221,6 @@ require __DIR__ . '/susan-over.php';
 require __DIR__ . '/be-ro.php';
 require __DIR__ . '/be-ro-vegan.php';
 // The older Susan Over ingredient link shares the wholemeal flour record.
-if ($slug === 'toppings') $slug='raspberries';
-if ($slug === 'seasoning') $slug='salt';
-if ($slug === 'flavouring') $slug='lemon-zest';
 if ($slug === 'wholemeal') $slug = 'wholemeal-flour';
 if ($slug !== '' && !isset($records[$slug])) {
   http_response_code(404);
@@ -291,7 +288,7 @@ $recipes = [
       ],
       'Decoration' => [
         ['cookie-icing', 7, 0, ''],
-        ['sprinkles', 8, 15, 'g', '', 15, null, 'suggested'],
+        ['sprinkles', 8, 0, ''],
       ],
     ],
     'steps' => [
@@ -416,7 +413,7 @@ $recipes = [
   ],
   'chocolate-babka' => [
     'type' => 'Bread', 'title' => 'Chocolate Babka', 'pages' => '21–23',
-    'yield' => 'Serves 6–8. Bake for 40–45 minutes.',
+    'yield' => 'Serves 6–8. Allow two rises of about 1½ hours each. Bake for 40–45 minutes.',
     'xanthan' => 0,
     'groups' => [
       'Filling' => [
@@ -442,10 +439,10 @@ $recipes = [
         ['milk', 8, 0.75, 'cup', ', plus extra for brushing'],
         ['margarine', 8, 0.5, 'cup'],
         ['vanilla', 9, 2, 'tsp'],
-        ['oil', 11, 5, 'g', ', for greasing', 5, null, 'suggested'],
+        ['oil', 11, 0, '', ', for greasing'],
       ],
       'To serve' => [
-        ['icing', 18, 8, 'g', '', 8, null, 'suggested'],
+        ['icing', 18, 0, ''],
       ],
     ],
     'steps' => [
@@ -619,7 +616,7 @@ $recipes = [
         ['zest', 8, 2, 'tbsp', ' (about 2 lemons per batch)'],
         ['colour', 8, 0, '', ', yellow, optional'],
       ],
-      'To serve' => [['icing', 11, 8, 'g', '', 8, null, 'suggested']],
+      'To serve' => [['icing', 11, 0, '']],
     ],
     'steps' => [
       ['Prepare the tin', 'Heat the oven to 350°F (about 175°C). Lightly grease an 8-inch square tin. Line it with parchment, leaving an overhang, and lightly grease the paper.'],
@@ -691,7 +688,7 @@ $recipes = [
         ['vinegar', 8, 1, 'tsp'],
         ['vanilla', 8, 1, 'tsp'],
       ],
-      'To serve' => [['icing', 12, 8, 'g', '', 8, null, 'suggested']],
+      'To serve' => [['icing', 12, 0, '']],
     ],
     'steps' => [
       ['Start the topping', 'In a medium bowl, mix the topping flour with both sugars.'],
@@ -728,8 +725,8 @@ $recipes = [
         ['water', 4, 1, 'tbsp'],
       ],
       'Optional additions' => [
-        ['chips', 5, 50, 'g'],
-        ['peanuts', 5, 50, 'g', ', chopped'],
+        ['chips', 5, 0, ''],
+        ['peanuts', 5, 0, '', ', chopped'],
       ],
     ],
     'steps' => [
@@ -744,7 +741,7 @@ $recipes = [
     ],
     'tips' => [
       [['Mix the dough'], 'Making dough ahead', $doughStorage],
-      [['Choose any extras'], 'Optional extras', 'The suggested weights are for one addition. If you use both, halve each amount.'],
+      [['Choose any extras'], 'Optional extras', 'The optional additions are suggestions in the introduction. No amounts are specified.'],
     ],
     'note' => '',
   ],
@@ -944,11 +941,11 @@ $recipes = [
   ],
   'toasted-coconut' => [
     'type' => 'Topping', 'title' => 'Toasted Coconut', 'pages' => '244',
-    'yield' => 'Suggested batch. Toast for 5–10 minutes.',
+    'yield' => 'As needed. Toast for 5–10 minutes.',
     'xanthan' => 0,
     'groups' => [
       'Topping' => [
-        ['shredded', 2, 100, 'g'],
+        ['shredded', 2, 0, ''],
       ],
     ],
     'steps' => [
@@ -963,16 +960,16 @@ $recipes = [
   ],
   'toasted-nuts' => [
     'type' => 'Topping', 'title' => 'Toasted Nuts', 'pages' => '245',
-    'yield' => 'Suggested batch. Toast for 8–12 minutes.',
+    'yield' => 'As needed. Toast for 8–12 minutes.',
     'xanthan' => 0,
     'groups' => [
       'Nuts' => [
-        ['walnuts', 2, 100, 'g', '', 100, 'walnut halves'],
+        ['nuts', 2, 0, ''],
       ],
     ],
     'steps' => [
       ['Preheat', 'Heat the oven to 350°F (about 180°C).'],
-      ['Spread', 'Spread the nuts in a single layer on a rimmed tray. Use a second tray if they overlap.'],
+      ['Spread', 'Arrange the nuts in a single layer on a rimmed tray.'],
       ['Toast', 'Bake for 8–12 minutes until fragrant and lightly browned.'],
       ['Cool', 'Transfer straight to a bowl. The nuts will continue cooking briefly.'],
     ],
@@ -1330,7 +1327,7 @@ $recipes = [
       'Frosting' => [
         ['chips', 7, 1, 'cup'],
         ['milk', 7, 3, 'tbsp'],
-        ['raspberries', 8, 136, 'g', ', fresh', 136, null, 'suggested'],
+        ['raspberries', 8, 0, '', ', fresh'],
       ],
     ],
     'steps' => [
@@ -1416,7 +1413,7 @@ $recipes = [
       ['Suggested finish', 'Sandwich and cover the layers with Vanilla Frosting and press shredded coconut onto the frosting.'],
     ],
     'tips' => [
-      [['Suggested finish'], 'Assembly and storage', 'The end of the assembly instructions is missing from page 123. The finish is suggested from the listed toppings. Use one batch of Vanilla Frosting per two-layer cake. Freeze unfrosted layers for up to a month.'],
+      [['Suggested finish'], 'Assembly and storage', 'The end of the assembly instructions is missing from page 123. The finish is suggested from the listed toppings. Freeze unfrosted layers for up to a month.'],
     ],
     'note' => '',
   ],
@@ -1537,7 +1534,7 @@ $recipes = [
       ],
       'Pastry' => [
         ['double-piecrust', 4, 1, 'batch'],
-        ['milk', 6, 10, 'g', ' for brushing', 10, null, 'suggested'],
+        ['milk', 6, 0, '', ' for brushing'],
       ],
     ],
     'steps' => [
@@ -1613,7 +1610,7 @@ $allow([
 $allow(['rest-and-be-thankful-chocolate-cake'], 'cider', ['juice'], 'vinegar');
 $allow(['agave-sweetened-chocolate-cake', 'vanilla-ice-cream'], 'agave', ['maple'], 'agave syrup');
 $allow(['baklava'], 'agave', ['golden-syrup'], 'agave syrup');
-$allow(['simnel-cake','be-ro-chocolate-chip-cookies'], 'golden-syrup', ['agave'], 'golden syrup');
+$allow(['simnel-cake','be-ro-chocolate-chip-cookies'], 'golden-syrup', ['agave'], 'syrup');
 $allow(['gluten-free-piecrust', 'creme-anglaise', 'maple-glazed-carrot-cupcakes'], 'maple', ['agave'], 'maple syrup');
 $allow(['chocolate-chip-cookies','lemon-bars'], 'cornflour', ['arrowroot'], 'cornflour or arrowroot');
 $allow([
@@ -1665,8 +1662,8 @@ $allow(['almond-slices','bakewell-tart','butterfly-cakes','cherry-buns','chocola
   'plain-scones','cheese-straws','rich-jam-cakes','milk-chocolate-cake','moist-orange-cake'],
   'baking-margarine',['butter'],'margarine');
 $allow(['almond-biscuits','fruit-crumble','chocolate-biscuits'],'baking-margarine',['coconut-oil','butter'],'margarine');
-$allow(['butter-icing','glace-icing'],'zest',['vanilla-essence','almond-essence','cocoa']);
-$allow(['fruit-crumble'],'apples',['peaches']);
+$allow(['butter-icing','glace-icing'],'flavouring',['vanilla-essence','almond-essence','cocoa','zest']);
+$allow(['fruit-crumble'],'fruit',['apples','peaches']);
 
 $allow(['blondies'],'rum',['bourbon','apple-juice','grape-juice'],'rum or bourbon');
 $recommended = [
@@ -1675,14 +1672,13 @@ $recommended = [
   'almond-slices'=>['baking-margarine'=>'butter'],
   'viennese-fingers'=>['baking-margarine'=>'butter'],
   'viennese-rosettes'=>['baking-margarine'=>'butter'],
-  'butter-icing'=>['zest'=>'vanilla-essence'],
-  'glace-icing'=>['zest'=>'vanilla-essence'],
+  'butter-icing'=>['flavouring'=>'vanilla-essence'],
+  'glace-icing'=>['flavouring'=>'vanilla-essence'],
   'french-apple-flan'=>['brandy'=>'apple-juice'],
   'broccoli-quiche'=>['plant-milk'=>'milk'],
   'merry-muffins'=>['plant-milk'=>'oat-milk'],
   'chocolate-raspberry-shake'=>['milk'=>'almond'],
   'peach-cobbler'=>['milk'=>'oat-milk'],
-  'lemon-meringue-pie'=>['plant-milk'=>'oat-milk'],
   'strawberry-shortbread-hearts'=>['plant-milk'=>'almond'],
   'vanilla-ice-cream'=>['agave'=>'maple'],
   'brandy-snaps'=>['brandy'=>'apple-juice'],
@@ -1695,13 +1691,13 @@ $recommended = [
   'almond-biscuits'=>['baking-margarine'=>'coconut-oil']
 ];
 // Keep mutually exclusive fillings in one row. Index both diets for library search.
-$allow(['sponge-drops','victoria-sandwich'],'fruit-jam',['cream','vegan-cream'],'raspberry jam');
-$allow(['roly-poly'],'fruit-jam',['golden-syrup','marmalade'],'raspberry jam');
+$allow(['sponge-drops','victoria-sandwich'],'fruit-jam',['cream','vegan-cream'],'jam or cream');
+$allow(['roly-poly'],'fruit-jam',['golden-syrup','marmalade']);
 $allow(['jam-tarts','swiss-roll','rich-jam-cakes','swiss-shortcakes','viennese-fingers','sponge-sandwich','oysters'],'fruit-jam',['jam']);
-$allow(['pancakes'],'golden-syrup',['juice','orangejuice'],'golden syrup');
-$allow(['melting-moments'],'oats',['desiccated-coconut'],'rolled oats');
-$allow(['toasted-nuts'],'walnuts',['pecans']);
-$allow(['sunday-sundaes'],'raspberries',['grapes']);
+$allow(['pancakes'],'golden-syrup',['juice','orangejuice'],'syrup, lemon or orange juice');
+$allow(['melting-moments'],'oats',['desiccated-coconut'],'oats or coconut');
+$allow(['toasted-nuts'],'nuts',['walnuts','pecans']);
+$allow(['sunday-sundaes'],'toppings',['raspberries','grapes']);
 // Swap only the named grain. Starches, raising agents and hydration stay with their recipe.
 $allow(['fruit-crumble','almond-biscuits','chocolate-biscuits','shortbread-fingers',
   'petticoat-tails','be-ro-chocolate-chip-cookies','highlanders','melting-moments',
@@ -1751,7 +1747,7 @@ foreach ($recipes as $rid=>$item) {
     foreach ($rows as $row) {
       $key = $row[0];
       $keys = isset($row[6]) ? [$key] : array_merge([$key], $alternatives[$key] ?? []);
-      if (isset($preparations[$key]) && $row[3] && $row[2]>0) $keys[] = $preparations[$key][0];
+      if (isset($preparations[$key]) && (($row[3] && $row[2]>0) || in_array($key,['icing','caster-sugar','chips'],true))) $keys[] = $preparations[$key][0];
       if (isset($companion[$key])) $keys[] = $companion[$key];
       if ($key === 'single-piecrust') $keys[] = 'gluten-free-piecrust';
       $parts=$flourParts($rid,$section,$item,$row);
@@ -1904,11 +1900,11 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-d7f569c54bee376d"></script>
-<script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-6c6218401d2eb4d1"></script>
+<script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-5b540479a6daf6a2"></script>
 <script defer src="/sitewide/js/baseline-shared.js?v=sha256-32186e94c65e4ef6"></script>
 <?php if ($detail): ?>
 <link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-d1f0203fef830b4a">
-<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-7982469d2e2d68c5"></script>
+<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-050698010190cccf"></script>
 <?php endif; ?>
 </head>
 <body data-app="recipe-box">
@@ -2071,8 +2067,6 @@ body[data-app="recipe-box"] {
 <?php foreach ($panels as $panelKey=>$recipe):
   $panelWords = [];
   $hasFlourParts = false;
-  $estimatedEssence = false;
-  $suggestedWeights = [];
   $panelId = $isPie ? ($panelKey==='original'?'single-piecrust':'gluten-free-piecrust') : $recipeId;
   $version = $fat && $panelKey!=='original' ? ($panelKey===$fat?'vegan':'inactive') : $panelKey;
   $version = $isPie ? ($panelKey==='original'?'original vegan':'gluten-free gluten-free-vegan')
@@ -2084,7 +2078,7 @@ body[data-app="recipe-box"] {
 <?php endif; ?>
 <div data-recipe-view-group="standard">
 <h4 class="recipe-ingredients-heading" data-section="ingredients" id="ingredients<?= $suffix ?>">Ingredients <a class="info-link recipe-info-view-link print-hide" data-scroll-to-ingredients="" href="/baseline-recipe-box/ingredient-library?filter=<?= $panelId ?>" aria-label="View recipe ingredient information">(View)</a></h4>
-<p><strong>Per batch</strong> <?= $escape($recipe['yield']) ?></p>
+<p><strong>Per batch</strong> <?php if ($panelId==='chocolate-babka'): ?><span data-recipe-variant-only="original vegan"><?= $escape($recipe['yield']) ?></span><span data-recipe-variant-only="gluten-free gluten-free-vegan" hidden>Serves 6–8. Rest the dough, then let it rise once in the tin. Bake for 40–45 minutes.</span><?php else: ?><?= $escape($recipe['yield']) ?><?php endif; ?></p>
 <?php if ($hasVegan && $panelKey!=='original'): ?><p class="note"><small>Vegan adaptation · Untested</small></p><?php endif; ?>
 <?php if ($recipe['xanthan'] || isset($components['gluten-free-piecrust'])): ?>
 <?php if (isset($components['gluten-free-piecrust'])): ?>
@@ -2098,9 +2092,7 @@ body[data-app="recipe-box"] {
 <ul data-ingredients-list>
 <?php foreach ($rows as $row):
   [$key,$step,$min,$unit] = $row;
-  if ($min===0.2 && substr($key,-8)==='-essence') $estimatedEssence=true;
   $max = $row[5] ?? $min;
-  if (($row[7] ?? '')==='suggested') $suggestedWeights[]=[$key, $row[6] ?? strtolower($records[$recordIds[$key]][1])];
   $variants = [''=>[$key,$min,$max,$unit]];
   if ($key === 'single-piecrust') {
     $variants = ['original'=>[$key,$min,$max,$unit], 'alternative'=>['gluten-free-piecrust',$min,$max,$unit]];
@@ -2171,20 +2163,22 @@ body[data-app="recipe-box"] {
           $choice['word']='baking margarine';
         }
         if ($ingredient==='brandy' && !$index) $choice['word']=$panelId==='brandy-snaps'?'spirit':'brandy';
-        if ($ingredient==='apples' && $panelId==='fruit-crumble') {
-          $choice['label']=$index ? 'tinned peaches' : 'dessert apples';
-          $choice['tip']=$index ? 'Weigh after draining.' : 'Weigh after peeling and coring.';
-          $choice['instruction']=$index ? 'Drain the peaches, slice and spread in an ovenproof dish.' : 'Peel, core and thinly slice the apples. Spread them in an ovenproof dish.';
+        if ($ingredient==='fruit' && $panelId==='fruit-crumble' && $index) {
+          $fresh=$id==='apples';
+          $choice['label']=$fresh ? 'sweetened fresh apples' : 'sweetened canned peaches';
+          $choice['tip']=$fresh ? 'Weigh after peeling and coring.' : 'Weigh after draining.';
+          $choice['instruction']=$fresh ? 'Peel, core and thinly slice the apples. Spread them in an ovenproof dish.' : 'Drain the peaches, slice and spread in an ovenproof dish.';
         }
         if ($ingredient==='fruit-jam' && $index && in_array($id,['cream','vegan-cream'],true)) {
           $choice['label']=$id==='cream' ? 'whipped cream' : 'whipped vegan cream';
           $choice['tip']='Whip to soft peaks. Fill the cooled sponge just before serving.';
         }
-        if ($ingredient==='zest' && $index) {
-          $choice['grams']=['vanilla-essence'=>2,'almond-essence'=>0.5,'cocoa'=>4][$id];
-          $choice['instruction']=$id==='cocoa'?'Sift the cocoa over the icing and stir until smooth.':'Stir in the '.$label.' until evenly mixed.';
+        if ($ingredient==='flavouring' && $index) {
+          $choice['label']=$label.' to taste';
+          $choice['instruction']=$id==='cocoa' ? 'Sift in cocoa gradually and mix until smooth.' : 'Mix in '.$label.' a little at a time, tasting as you go.';
+          if ($panelId==='glace-icing') $choice['instruction'].=' Use immediately.';
         }
-        if ($id==='oats' && $panelId==='melting-moments') $choice['gfLabel']='certified gluten-free rolled oats';
+        if ($id==='oats' && $panelId==='melting-moments') $choice['gfLabel']='certified gluten-free rolled oats or desiccated coconut';
         if ($id==='oat-milk') {
           $choice['gfLabel']='certified gluten-free '.$choice['label'];
           $choice['gfTip']='Adds body and a mild oat flavour. Choose unsweetened oat milk labelled gluten-free.';
@@ -2207,7 +2201,7 @@ body[data-app="recipe-box"] {
       && in_array($ingredient, ['margarine','vegan-butter','coconut-oil'], true)) {
       $cycle = ['panel'=>$panelKey==='oil' ? 'butter' : 'oil'];
     }
-    if (!$partRow && !$cycle && isset($preparations[$ingredient]) && $measure && $low>0
+    if (!$partRow && !$cycle && isset($preparations[$ingredient]) && (($measure && $low>0) || in_array($ingredient,['icing','caster-sugar','chips'],true))
         && ($ingredient!=='almonds' || ($row[6] ?? '')==='ground almonds')) {
       [$target,$label,$prep,$tip]=$preparations[$ingredient];
       if ($variant==='adapted' && $ingredient==='oatmeal') $label='certified gluten-free '.$label;
@@ -2268,8 +2262,8 @@ body[data-app="recipe-box"] {
 <?php foreach ($recipe['steps'] as [$action,$instruction]):
   $actionHtml = $escape($action);
   $methodHtml = $recipeText($instruction, $panelKey);
-  if (($panelId==='butter-icing' && $action==='Flavour') || ($panelId==='glace-icing' && $action==='Finish')) $methodHtml='<span data-cycle-instruction="zest">'.$methodHtml.'</span>';
-  if ($panelId==='fruit-crumble' && $action==='Prepare') $methodHtml='<span data-cycle-instruction="apples">'.$methodHtml.'</span>';
+  if (($panelId==='butter-icing' && $action==='Flavour') || ($panelId==='glace-icing' && $action==='Finish')) $methodHtml='<span data-cycle-instruction="flavouring">'.$methodHtml.'</span>';
+  if ($panelId==='fruit-crumble' && $action==='Prepare') $methodHtml='<span data-cycle-instruction="fruit">'.$methodHtml.'</span>';
   if ($panelId==='chocolate-babka') {
     $gfAction = ['Beat and knead'=>'Beat the dough','First rise'=>'Rest the dough','Twist the loaf'=>'Transfer to the tin','Second rise'=>'Let the dough rise'][$action] ?? '';
     if ($gfAction) $actionHtml='<span data-recipe-variant-only="original vegan">'.$actionHtml.'</span><span data-recipe-variant-only="gluten-free gluten-free-vegan" hidden>'.$gfAction.'</span>';
@@ -2285,6 +2279,11 @@ body[data-app="recipe-box"] {
     if (isset($adjusted[$action])) $methodHtml='<span data-recipe-variant-only="original vegan">'.$methodHtml.'</span><span data-recipe-variant-only="gluten-free gluten-free-vegan" hidden>'.$escape($adjusted[$action]).'</span>';
   }
   foreach ($cycles[$panelId] ?? [] as $source=>[, $phrase]) {
+    if ($source==='golden-syrup' && $phrase==='syrup' && $panelKey!=='original') $phrase='golden syrup';
+    if ($source==='fruit-jam' && $phrase==='jam or cream') {
+      $phrase=$panelId==='sponge-drops' ? 'jam or whipped cream' : 'jam or cream';
+      if ($panelKey!=='original') $phrase=str_replace('cream','vegan cream',$phrase);
+    }
     if ($phrase === '' || !isset($panelWords[$source])) continue;
     $methodHtml = preg_replace('~\b'.preg_quote($phrase, '~').'\b~',
       '<span data-cycle-word="'.$source.'">$0</span>', $methodHtml);
@@ -2309,22 +2308,6 @@ body[data-app="recipe-box"] {
 <p><strong><?= $escape($label) ?>.</strong> <?= $recipeText($advice, $panelKey) ?></p>
 <?php endforeach; ?>
 <?php if ($recipe['note']): ?><p><?= $recipeText($recipe['note'], $panelKey) ?></p><?php endif; ?>
-<?php if (in_array($panelId,['pancakes','melting-moments','a-different-grumble','fruit-crumble','toasted-nuts','toasted-coconut','peanut-butter-cookies','sunday-sundaes','butter-icing','glace-icing'],true)): ?>
-<p>Where the book leaves quantities open, the weights are suggested starting amounts.</p>
-<?php endif; ?>
-<?php if ($suggestedWeights): ?>
-<p>Suggested starting weights for
-<?php foreach ($suggestedWeights as $position=>[$source,$name]):
-  if ($position) echo ', ';
-  if (isset($panelWords[$source])): ?><span data-cycle-word="<?= $escape($source) ?>"><?= $escape($name) ?></span><?php else: ?><?= $escape($name) ?><?php endif;
-endforeach; ?>. The book leaves these amounts open.</p>
-<?php endif; ?>
-<?php if ($panelKey==='original' && in_array($panelId,['bakewell-tart','jam-tarts','swiss-roll'],true)): ?>
-<p>The book also suggests lemon curd in place of jam.</p>
-<?php endif; ?>
-<?php if ($estimatedEssence): ?>
-<p>The book calls for a few drops of essence. The weight shown is a suggested starting amount. Strength varies by brand.</p>
-<?php endif; ?>
 <?php [$author,$bookTitle] = $books[$bookFor($recipeId)]; ?>
 <small>Adapted from <?= $escape($author) ?>, <cite><?= $escape($bookTitle) ?></cite>, “<?= $escape($recipe['title']) ?>”<?php if ($recipe['pages']): ?>, <?= strpos($recipe['pages'],'–')===false?'p.':'pp.' ?> <?= $recipe['pages'] ?><?php endif; ?>.</small>
 </div>
