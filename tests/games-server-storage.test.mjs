@@ -34,6 +34,8 @@ function runGuard({status=401,payload={ok:false,error:'signed_out'}}={}){
   }
   const listeners={document:{},window:{}};
   const attributes=new Map();
+  const timers=new Map();
+  let timerId=0;
   const document={
     visibilityState:'visible',
     documentElement:{
@@ -48,14 +50,14 @@ function runGuard({status=401,payload={ok:false,error:'signed_out'}}={}){
     document,
     CustomEvent:class{constructor(type,options){this.type=type;this.detail=options?.detail;}},
     fetch:async()=>({ok:false,status:503,json:async()=>({ok:false,error:'unavailable'})}),
-    setTimeout:()=>1,
-    clearTimeout(){},
+    setTimeout(callback,delay){const id=++timerId;timers.set(id,{callback,delay});return id;},
+    clearTimeout(id){timers.delete(id);},
     addEventListener(type,listener){(listeners.window[type]??=[]).push(listener);},
     console
   };
   context.window=context;
   vm.runInNewContext(guard,context,{filename:'baseline-recreation-guard.js'});
-  return{context,listeners,attributes};
+  return{context,listeners,attributes,timers};
 }
 
 test('storage authority is loaded before the normal Recreation runtimes',()=>{
@@ -76,16 +78,24 @@ test('Recreation production runtime has no browser persistence authority',()=>{
   assert.doesNotMatch(guard,/Storage\.prototype|nativeGet|nativeSet|nativeRemove/);
 });
 
-test('signed-out play is temporary page memory and never a browser save',()=>{
-  const {context}=runGuard();
+test('signed-out play is temporary page memory and never a browser save',async()=>{
+  const {context,timers}=runGuard();
+  let posts=0;
+  context.fetch=async()=>{posts++;throw new Error('signed-out play must not write');};
   assert.equal(context.BaselineGameStorage.canPlay(),true);
   assert.equal(context.BaselineGameStorage.canSave(),false);
   assert.equal(context.BaselineGameStorage.getStatus(),'signed-out');
   assert.equal(context.BaselineGameStorage.getProfile('pairs'),null);
   assert.equal(context.BaselineGameStorage.setTemporaryProfile('pairs',{level:2}),true);
   assert.equal(context.BaselineGameStorage.getProfile('pairs').level,2);
-  const saveResult=context.BaselineGameStorage.saveProfile('pairs',{level:3});
-  assert.equal(typeof saveResult?.then,'function');
+  assert.equal(await context.BaselineGameStorage.saveProfile('pairs',{level:3}),false);
+  assert.equal(await context.BaselineGameStorage.saveProfile('pairs',{level:4},{immediate:true}),false);
+  assert.equal(context.BaselineGameStorage.getProfile('pairs').level,4);
+  assert.equal(context.BaselineGameStorage.getUnsavedCount(),0);
+  assert.equal(posts,0);
+  assert.equal(timers.size,0);
+  assert.equal(runGuard().context.BaselineGameStorage.getProfile('pairs'),null,
+    'a new page must not inherit the temporary guest profile');
 });
 
 test('authenticated bootstrap exposes only server profiles as the live starting state',()=>{
@@ -118,8 +128,6 @@ test('focused games use the explicit Games server authority while test storage r
   assert.match(badmintonProfile,/BaselineGameStorage/);
   assert.match(badmintonProfile,/storage=null/);
   assert.match(badmintonProfile,/saveProfile\?\.\('badmintonfocused'/);
-  assert.match(savedData,/'badmintonfocused' => 'badminton-focused\.json'/);
-  assert.match(savedData,/'dartsfocused' => 'darts-focused\.json'/);
 });
 
 test('Baseline Realm signed-out state is memory-only and signed-in state uses account services',()=>{
@@ -153,16 +161,49 @@ test('Baseline Realm play loop runs independently of saving availability',()=>{
   assert.doesNotMatch(core,/if\s*\(\s*(?:progressAllowed|canSave\(\))\s*\)\s*(?:applyOfflineNinjaProgress|startNinjaLoop)/);
 });
 
-test('every current game and jigsaw save app is covered by the server authority contract',()=>{
-  const expected=[
-    'pairs','detectword','make24','trackcoin','ruleshift','crossnumber','ninja',
-    'blockgrid','coloursort','dartsfocused','badmintonfocused','hubsettings',
-    'weightcoherence','unheardsignal','pantherjigsaw','bearjigsaw','meridiangrove'
-  ];
-  expected.forEach(app=>{
-    assert.ok(gamesApi.includes("'"+app+"'"),app+' must be accepted by games_data.php');
-    assert.match(savedData,new RegExp("'"+app+"'\\s*=>"),app+' must have a server-side saved-data file');
-  });
+test('all persistent games and jigsaws have distinct physical file mappings and registered storage authority',()=>{
+  const apiStart=gamesApi.indexOf('function bl_game_data_file_apps()');
+  const mapStart=savedData.indexOf('function bl_saved_game_files()');
+  assert.ok(apiStart>=0&&mapStart>=0,'both game authority lists must be present');
+  const declared=gamesApi.slice(apiStart,gamesApi.indexOf('}',apiStart));
+  const mapped=savedData.slice(mapStart,savedData.indexOf('];',mapStart));
+  const apps=[...declared.matchAll(/'([^']+)'/g)].map(match=>match[1]);
+  const fileByApp=new Map([...mapped.matchAll(/'([^']+)'\s*=>\s*'([^']+)'/g)].map(match=>[match[1],match[2]]));
+  const expected={
+    pairs:'pairs.json',
+    detectword:'detect-word.json',
+    make24:'make-24.json',
+    trackcoin:'track-coin.json',
+    ruleshift:'rule-shift.json',
+    pathrecall:'path-recall.json',
+    combatsequence:'combat-sequence.json',
+    crossnumber:'crossnumber.json',
+    ninja:'baseline-realm.json',
+    blockgrid:'block-grid.json',
+    coloursort:'colour-sort.json',
+    dartsfocused:'darts-focused.json',
+    badmintonfocused:'badminton-focused.json',
+    hubsettings:'recreation-settings.json',
+    weightcoherence:'weight-of-coherence.json',
+    unheardsignal:'the-unheard-signal.json',
+    tearswithoutwitness:'tears-without-witness.json',
+    movedalong:'moved-along.json',
+    moonbearswitness:'the-moon-bears-witness.json',
+    pantherjigsaw:'black-panther.json',
+    bearjigsaw:'bear.json',
+    foxjigsaw:'fox.json',
+    elephantsjigsaw:'elephants.json',
+    zebrajigsaw:'zebras.json',
+    meridiangrove:'meridian-grove.json'
+  };
+  for(const [app,filename] of Object.entries(expected)){
+    assert.ok(apps.includes(app),app+' must be accepted by the persistent Games API');
+    assert.equal(fileByApp.get(app),filename,app+' must retain its existing saved-data file');
+  }
+  for(const app of apps)assert.ok(fileByApp.has(app),app+' breaks file-backed Games bootstrap without a mapping');
+  assert.equal(new Set(apps.map(app=>fileByApp.get(app))).size,apps.length,
+    'persistent apps must never share a physical save file');
+  assert.match(gamesApi,/non_persistent_app/);
   assert.match(registry,/profileApp:'dartsfocused'/);
   assert.match(registry,/profileApp:'badmintonfocused'/);
   assert.match(registry,/persistentApps:storageApps/);
@@ -175,8 +216,6 @@ test('every current game and jigsaw save app is covered by the server authority 
 
 test('Recreation settings use the same server storage authority as game progress',()=>{
   assert.match(registry,/['"]hubsettings['"]/);
-  assert.match(gamesApi,/['"]hubsettings['"]/);
-  assert.match(savedData,/'hubsettings'\s*=>\s*'recreation-settings\.json'/);
   assert.doesNotMatch(read('systems/baseline-recreation/js/games-music.js'),/\b(?:localStorage|sessionStorage|indexedDB)\b/);
   assert.match(read('systems/baseline-recreation/js/games-music.js'),/getProfile\?\.\('hubsettings'\)/);
   assert.match(read('systems/baseline-recreation/js/games-music.js'),/saveProfile\?\.\('hubsettings'/);
@@ -184,8 +223,6 @@ test('Recreation settings use the same server storage authority as game progress
 
 test('Cross Number uses the shared server storage authority and has a saved-data resource',()=>{
   assert.match(registry,/['"]crossnumber['"]/);
-  assert.match(gamesApi,/['"]crossnumber['"]/);
-  assert.match(savedData,/'crossnumber'\s*=>\s*'crossnumber\.json'/);
   assert.match(storageUi,/#crossnumberPanel > \.puzzle-library-toolbar/);
 });
 
@@ -197,13 +234,35 @@ test('jigsaws use the shared server storage authority and expose save state in t
   assert.match(storageUi,/Game and puzzle progress is stored on the server and linked to your Baseline Lifestyle login/);
 });
 
-test('per-app server writes are serialised and immediate saves replace stale queued writes',()=>{
-  assert.match(guard,/const writeChains=Object\.create\(null\)/);
-  assert.match(guard,/const previous=writeChains\[key\]\|\|Promise\.resolve\(true\)/);
-  assert.match(guard,/previous\.catch\(\(\)=>false\)\.then\(\(\)=>postProfileNow\(key,snapshot,keepalive\)\)/);
-  assert.match(guard,/global\.clearTimeout\(timers\[key\]\);\s*delete pending\[key\];\s*return postProfile\(key,profile,keepalive\)/);
+test('immediate saves replace queued drafts without cancelling another app or posting stale data',async()=>{
+  const {context,timers,listeners}=runGuard({status:200,payload:{ok:true,accountId:7,
+    profiles:{pairs:{level:4},detectword:{level:2}},revisions:{pairs:9,detectword:3}}});
+  const writes=[];
+  context.fetch=async(_url,options)=>{
+    const payload=JSON.parse(options.body);
+    writes.push(payload);
+    return {ok:true,status:200,json:async()=>({ok:true,revision:payload.expectedRevision+1,profile:payload.profile})};
+  };
+  const storage=context.BaselineGameStorage;
+  assert.equal(await storage.saveProfile('pairs',{level:5}),true);
+  assert.equal(await storage.saveProfile('pairs',{level:6}),true);
+  assert.equal(await storage.saveProfile('detectword',{level:3}),true);
+  assert.equal(writes.length,0,'debounced writes must wait');
+  assert.equal(timers.size,2,'one queued write per app');
+  assert.equal(await storage.saveProfile('pairs',{level:7},{immediate:true}),true);
+  assert.equal(timers.size,1,'immediate save cancels only the same app queue');
+  assert.deepEqual(writes.map(({app,expectedRevision,profile})=>[app,expectedRevision,profile.level]),
+    [['pairs',9,7]]);
+  for (const [id,{callback}] of [...timers]) { timers.delete(id); callback(); }
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(writes.map(({app,expectedRevision,profile})=>[app,expectedRevision,profile.level]),
+    [['pairs',9,7],['detectword',3,3]]);
+  listeners.window.pagehide[0]();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(writes.length,2,'page exit must not flush a superseded draft');
+  assert.equal(storage.getProfile('pairs').level,7);
+  assert.equal(storage.getUnsavedCount(),0);
 });
-
 
 test('failed authenticated writes retain the latest local progress and retry with the original revision',async()=>{
   const {context}=runGuard({status:200,payload:{ok:true,accountId:7,profiles:{pairs:{level:4}},revisions:{pairs:9}}});
@@ -239,6 +298,7 @@ test('conflicted writes stay unsaved and cannot overwrite another session on ret
   context.fetch=async()=>{posted++;return{ok:false,status:409,json:async()=>({ok:false,error:'revision_conflict'})};};
   assert.equal(await context.BaselineGameStorage.saveProfile('pairs',{level:7},{immediate:true}),false);
   assert.equal(context.BaselineGameStorage.getStatus(),'conflict');
+  assert.equal(context.BaselineGameStorage.canSave(),false);
   assert.equal(context.BaselineGameStorage.getUnsavedCount(),1);
   assert.equal(context.BaselineGameStorage.getProfile('pairs').level,7);
   assert.equal(await context.BaselineGameStorage.retryFailedSaves(),false);
@@ -247,24 +307,28 @@ test('conflicted writes stay unsaved and cannot overwrite another session on ret
 
 test('older save acknowledgements never rewind newer in-memory game progress',async()=>{
   const {context}=runGuard({status:200,payload:{ok:true,accountId:7,profiles:{pairs:{level:4}},revisions:{pairs:9}}});
-  let replyFirst,posted=0;
+  let replyFirst;
+  const writes=[];
   context.fetch=async(_url,options)=>{
-    posted++;
-    if(posted===1)return new Promise(resolve=>{replyFirst=resolve;});
-    return{ok:true,status:200,json:async()=>({ok:true,revision:11,profile:JSON.parse(options.body).profile})};
+    const payload=JSON.parse(options.body);
+    writes.push(payload);
+    if(writes.length===1)return new Promise(resolve=>{replyFirst=resolve;});
+    return{ok:true,status:200,json:async()=>({ok:true,revision:11,profile:payload.profile})};
   };
   const first=context.BaselineGameStorage.saveProfile('pairs',{level:5},{immediate:true});
   const second=context.BaselineGameStorage.saveProfile('pairs',{level:6},{immediate:true});
   await Promise.resolve();await Promise.resolve();
   assert.equal(context.BaselineGameStorage.getProfile('pairs').level,6);
   assert.equal(typeof replyFirst,'function');
+  assert.deepEqual(writes.map(({expectedRevision,profile})=>[expectedRevision,profile.level]),[[9,5]],
+    'a later save must not post until the first revision is acknowledged');
   replyFirst({ok:true,status:200,json:async()=>({ok:true,revision:10,profile:{level:5}})});
   await first;
   assert.equal(context.BaselineGameStorage.getProfile('pairs').level,6);
   await second;
   assert.equal(context.BaselineGameStorage.getProfile('pairs').level,6);
   assert.equal(context.BaselineGameStorage.getUnsavedCount(),0);
-  assert.equal(posted,2);
+  assert.deepEqual(writes.map(({expectedRevision,profile})=>[expectedRevision,profile.level]),[[9,5],[10,6]]);
 });
 
 test('save status describes unconfirmed writes and exposes an in-page retry, not false success',()=>{
@@ -383,14 +447,3 @@ test('manual Save identifies the actual clean-route game and its clicked panel',
   assert.equal(context.saveAppForButton(jigsawButton),'pantherjigsaw');
 });
 
-test('all games accepted by the PHP API have real file-backed save mappings',()=>{
-  const apiStart=gamesApi.indexOf('function bl_game_data_file_apps()');
-  const mapStart=savedData.indexOf('function bl_saved_game_files()');
-  assert.ok(apiStart>=0&&mapStart>=0,'both game authority lists must be present');
-  const declared=gamesApi.slice(apiStart,gamesApi.indexOf('}',apiStart));
-  const mapped=savedData.slice(mapStart,savedData.indexOf('];',mapStart));
-  const apps=[...declared.matchAll(/'([^']+)'/g)].map(match=>match[1]);
-  const savedApps=new Set([...mapped.matchAll(/'([^']+)'[ \\t]*=>/g)].map(match=>match[1]));
-  for(const app of apps)assert.ok(savedApps.has(app),app+' breaks the entire file-backed Games bootstrap when missing');
-  assert.ok(apps.includes('pathrecall')&&apps.includes('combatsequence'));
-});
