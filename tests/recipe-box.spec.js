@@ -197,7 +197,6 @@ test('recipe box allows guests and supports responsive navigation', async ({page
         expect(menu.y - button.y - button.height).toBeLessThan(16);
       }
     }
-    await page.setViewportSize({width:320,height:720});
     const cycle = key => page.locator('li[data-ingredient="'+key+'"]:visible .ingredient-cycle');
     await page.setViewportSize({width:375,height:800});
     await page.goto(home+'/a-different-grumble');
@@ -215,6 +214,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await cycle('sugar').click();
     await expect(page.locator('li[data-ingredient="molasses"]:visible')).toHaveCount(0);
     await expect(page.locator('li[data-ingredient="brown"]:visible .amt')).toHaveText('25–50 g');
+    await page.setViewportSize({width:320,height:720});
     await page.goto(home+'/fruit-crumble');
     for (const diet of ['gluten-free','gluten-free-vegan']) {
       await page.locator('[data-book-versions] [data-variant="'+diet+'"]').click();
@@ -656,6 +656,11 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await page.keyboard.press('Enter');
     await expect(riseTips.first().locator('p')).toBeHidden();
     await expect(page.locator('[data-recipe-view-group="guidance"]')).toContainText('In a cold kitchen');
+    await page.locator('.variant-tab[data-variant="gluten-free"]').click();
+    const rest = page.locator('.recipe-method-steps > li').nth(10);
+    await expect(rest.locator('.recipe-method-action')).toHaveText('Rest the dough.',{useInnerText:true});
+    await expect(rest.locator('summary')).toBeHidden();
+    await expect(page.locator('li[data-ingredient="psyllium"]:visible .amt')).toHaveText('10 g');
     await page.goto(home+'/lemon-thyme-tea-cookies');
     await expect(page.locator('li[data-ingredient="flour"] .amt')).toHaveText('1¾ cups');
     await expect(page.locator('li[data-ingredient="thyme"] .amt')).toHaveText('2 tsp');

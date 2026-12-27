@@ -1087,16 +1087,17 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
 .recipe-universal-template li:has(> .recipe-ingredient-row){
   list-style:none;
 }
-.recipe-universal-template ul:has(> li[data-amount-range]){
-  --recipe-range-width:min(7em,48%);
-}
 .recipe-universal-template .recipe-ingredient-row{
   display:grid;
-  grid-template-columns:minmax(0,var(--recipe-range-width,min(4.5em,34%))) minmax(0,1fr);
+  grid-template-columns:minmax(0,min(4.5em,34%)) minmax(0,1fr);
   align-items:baseline;
   column-gap:.5em;
   padding-block:2px;
   min-width:0;
+}
+/* Align the entire list when a measured range needs a wider column. */
+.recipe-universal-template ul:has(> li[data-amount-range]) > li > .recipe-ingredient-row{
+  grid-template-columns:minmax(0,min(7em,48%)) minmax(0,1fr);
 }
 .recipe-universal-template .recipe-ingredient-quantity,
 .recipe-universal-template .recipe-ingredient-name{
