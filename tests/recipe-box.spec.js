@@ -327,7 +327,13 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     for (const [fat,weight,name] of [['butter','75 g','butter'],['margarine','75 g','margarine'],['coconut-oil','60 g','firm refined coconut oil']]){
       const row=page.locator('li[data-ingredient="'+fat+'"]:visible');
       await expect(row.locator('.amt')).toHaveText(weight);
-      await expect(row.locator('.ing-link')).toHaveText(name);
+      await expect(row.locator('.ing-link')).toHaveText(fat==='margarine'?'margarine (block)':name);
+      await row.locator('.book-info').click();
+      const tip=page.locator('#book-tip');
+      for(const label of ['Butter (original)','Margarine (block)','Firm refined coconut oil']) await expect(tip).toContainText(label);
+      await expect(tip).not.toContainText('(suggested)');
+      await page.keyboard.press('Escape');
+      await expect(tip).toBeHidden();
       await expect(page.locator('.variant-panel:visible .recipe-method-steps')).toContainText('Rub '+name+' into flour');
       await cycle(fat).click();
     }
@@ -347,6 +353,9 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await expect(page.locator('li[data-ingredient="brown"]:visible .amt')).toHaveText('25–50 g');
     await page.setViewportSize({width:320,height:720});
     await page.goto(home+'/fruit-crumble');
+    await page.locator('li[data-ingredient="margarine"]:visible .book-info').click();
+    await expect(page.locator('#book-tip')).toContainText('Firm refined coconut oil (suggested)');
+    await page.keyboard.press('Escape');
     for (const diet of ['gluten-free','gluten-free-vegan']) {
       await page.locator('[data-book-versions] [data-variant="'+diet+'"]').click();
       await page.locator('[data-formulation="original"]').click();

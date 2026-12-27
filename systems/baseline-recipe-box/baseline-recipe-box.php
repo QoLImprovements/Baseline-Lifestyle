@@ -1903,7 +1903,7 @@ body[data-app="recipe-box"] {
 [data-book-versions] {flex-wrap:wrap}
 [data-book-versions] button {touch-action:manipulation}
 .milk-info,.book-info {width:32px;height:32px;font-size:18px;background:transparent;color:inherit;border:0;padding:0;cursor:pointer}
-#book-tip {position:fixed;max-width:min(300px,92vw);padding:10px 14px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border);color:var(--ink);z-index:99999;pointer-events:none;font:14px/1.5 var(--font);white-space:pre-line;box-shadow:var(--shadow)}
+#book-tip {position:fixed;box-sizing:border-box;overflow-wrap:anywhere;overflow-y:auto;max-width:min(300px,92vw);padding:10px 14px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border);color:var(--ink);z-index:99999;pointer-events:none;font:14px/1.5 var(--font);white-space:pre-line;box-shadow:var(--shadow)}
 </style>
 <script defer src="/sitewide/js/baseline-protected-access.js?v=sha256-c2ab2e44b56e8de2"></script>
 <script defer src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script>
@@ -2130,6 +2130,11 @@ body[data-app="recipe-box"] {
     $cycle = null;
     $partRow = strpos($variant,'part-')===0 || $variant==='gum';
     $rowLabel = $partRow ? strtolower($records[$recordIds[$ingredient]][1]) : ($row[6] ?? null);
+    // A firm block is a preparation requirement, not a second library entry.
+    $block = in_array($panelId, ['a-different-grumble','fruit-crumble','shortcrust-pastry',
+      'single-piecrust','double-piecrust','plain-scones','cheese-straws'], true);
+    if ($rowLabel==='vegan block margarine') $rowLabel='vegan margarine (block)';
+    if ($block && $rowLabel==='margarine') $rowLabel='margarine (block)';
     $milkTip = $recipe['milkTip'] ?? 'Soya adds body to the egg-free chocolate crumb.';
     if ($ingredient === 'plant-milk' && isset($cycles[$panelId][$ingredient])) {
       $milkTip = 'Choose an unsweetened, unflavoured milk. '.(isset($susanRecipes[$panelId]) ? $milkTip : 'Use the same quantity for each option.');
@@ -2209,10 +2214,15 @@ body[data-app="recipe-box"] {
           $choice['gfLabel']='certified gluten-free '.$choice['label'];
           $choice['gfTip']='Adds body and a mild oat flavour. Choose unsweetened oat milk labelled gluten-free.';
         }
+        if ($block && $id==='margarine') {
+          if ($index) $choice['label'].=' (block)';
+          $choice['word']=$choice['word'] ?? 'margarine';
+          $choice['tip']=$choice['tip'] ?? 'Use a cold, full-fat block so the fat stays firm as you rub it into the flour.';
+        }
         $choice['suggested'] = ($recommended[$panelId][$ingredient] ?? '') === $choice['key'];
         if ($index && !isset($choice['tip'])) $choice['tip'] = [
           'butter'=>'Butter gives a rich flavour and firms on cooling. Use unsalted butter.',
-          'margarine'=>'Block margarine gives a light, even crumb. Use a full-fat block for comparable moisture.',
+          'margarine'=>'Choose a full-fat margarine suitable for baking.',
           'apple-juice'=>'A light fruit flavour without alcohol. The finish is sweeter and less warming.',
           'grape-juice'=>'Mellow fruit sweetness without alcohol. It gives a softer finish.',
           'oat-milk'=>'Adds a creamy texture and a mild oat flavour. Use unsweetened milk.',
@@ -2405,20 +2415,59 @@ document.addEventListener('DOMContentLoaded', () => window.BASELINE_ensureConten
   const tip = document.getElementById('book-tip');
   let current;
   function closeTip() {
+    current?.removeAttribute('aria-describedby');
     tip.hidden = true;
     current = null;
   }
   function show(button) {
+    closeTip();
     current = button;
-    tip.textContent = button.getAttribute('aria-label');
+    button.setAttribute('aria-describedby',tip.id);
+    const row=button.closest('li[data-ingredient-cycle]');
+    tip.replaceChildren();
+    if (!row) tip.textContent=button.getAttribute('aria-label');
+    else {
+      const card=row.closest('[data-ingredient-cycles]');
+      const cycle=JSON.parse(row.dataset.ingredientCycle);
+      const gf=card.dataset.diet.startsWith('gluten-free');
+      let options=cycle.choices;
+      if (cycle.panel) {
+        const first=card.dataset.defaultFat;
+        options=[first,first==='oil'?'butter':'oil'].map(fat=>{
+          const item=card.querySelector('[data-variant-panel="'+fat+'"] .ingredient-cycle[data-panel]')?.closest('li');
+          return {label:item?.querySelector('a.ing-link')?.textContent,
+            tip:item?.querySelector('.book-info')?.dataset.baseTip};
+        }).filter(option=>option.label);
+      }
+      options.forEach((choice,index)=>{
+        const name=(gf && choice.gfLabel) || choice.label;
+        const heading=document.createElement('strong');
+        const suffix=(index===0?' (original)':'')+(choice.suggested?' (suggested)':'');
+        heading.textContent=name.charAt(0).toUpperCase()+name.slice(1)+(choice.extra?' + '+choice.extra.label:'')+suffix;
+        const detail=(gf && choice.gfTip) || choice.tip || (index===0 && button.dataset.baseTip);
+        if(index) tip.append('\n');
+        tip.append(heading);
+        if(detail) tip.append('\n'+detail);
+      });
+    }
     tip.hidden = false;
+    tip.style.left='6px';
     const box = button.getBoundingClientRect();
+    const above=box.top-12, below=innerHeight-box.bottom-12;
+    tip.style.maxHeight=Math.max(48,above,below)+'px';
+    tip.scrollTop=0;
+    tip.style.pointerEvents=tip.scrollHeight>tip.clientHeight?'auto':'none';
     tip.style.left = Math.max(6, Math.min(box.left, innerWidth-tip.offsetWidth-6)) + 'px';
-    tip.style.top = (box.top > tip.offsetHeight+8 ? box.top-tip.offsetHeight-6 : box.bottom+6) + 'px';
+    tip.style.top = (above >= tip.offsetHeight ? box.top-tip.offsetHeight-6 : box.bottom+6) + 'px';
   }
   document.querySelectorAll('.book-author,.milk-info,.book-info').forEach(button => {
+    button.dataset.baseTip=button.getAttribute('aria-label');
     button.addEventListener('pointerenter', event => { if(event.pointerType==='mouse') show(button); });
-    button.addEventListener('pointerleave', event => { if(event.pointerType==='mouse') closeTip(); });
+    button.addEventListener('pointerleave', event => {
+      if(event.pointerType!=='mouse') return;
+      if(tip.style.pointerEvents!=='auto') closeTip();
+      else setTimeout(()=>{ if(current===button && !tip.matches(':hover') && !button.matches(':hover')) closeTip(); },180);
+    });
     button.addEventListener('focus', () => { if(button.matches(':focus-visible')) show(button); });
     button.addEventListener('blur', closeTip);
     button.addEventListener('click', event => {
@@ -2427,9 +2476,10 @@ document.addEventListener('DOMContentLoaded', () => window.BASELINE_ensureConten
       else show(button);
     });
   });
+  tip.addEventListener('pointerleave',event=>{ if(event.pointerType==='mouse') closeTip(); });
   document.addEventListener('click', closeTip);
   document.addEventListener('keydown', event => { if(event.key==='Escape') closeTip(); });
-  window.addEventListener('scroll', closeTip, true);
+  window.addEventListener('scroll', event => { if(event.target!==tip) closeTip(); }, true);
   window.addEventListener('resize', closeTip);
 })();
 </script>
