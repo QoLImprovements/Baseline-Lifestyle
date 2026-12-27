@@ -883,7 +883,9 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await expect(suggested).toHaveAttribute('aria-pressed','true');
     const custom=page.locator('[data-custom]');
     await expect(custom).toBeHidden();
-    const appearance = el => {
+    const appearance = async el => {
+      // The saved preset fades in after its settings load. Compare settled styles.
+      await Promise.allSettled(el.getAnimations().filter(a=>a instanceof CSSTransition).map(a=>a.finished));
       const s=getComputedStyle(el);
       return [s.fontSize,s.fontWeight,s.color,s.backgroundColor,s.backgroundImage,s.borderColor];
     };
