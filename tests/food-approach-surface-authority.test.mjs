@@ -210,9 +210,8 @@ test('legacy recipe and side-navigation authorities stay deleted', () => {
 
 test('universal recipe enhancer still owns Food and Skincare controls', () => {
   assert.match(shared, /const recipeSelectorBase = recipeScope[\s\S]*'#recipes \.recipe\.card\.recipe-page'/);
-  assert.match(shared, /function setupRecipeTools\(opts\)/);
+  // The fallback builds a button when no authored shell is available.
   assert.match(shared, /adjustmentsBtn\.textContent = 'Adjustments'/);
-  assert.match(shared, /recipeEl\.classList\.toggle\('recipe-options-open', open\)/);
 
   for (const name of fs.readdirSync(recipeDir).filter((entry) => entry.endsWith('.html'))) {
     const html = read(path.join('systems/baseline-food-approach/recipes', name));

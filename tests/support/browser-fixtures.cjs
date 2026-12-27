@@ -129,4 +129,23 @@ async function expectCatalogue(list, action, cardSelector, ranked = true) {
   }
 }
 
-module.exports = { expectCatalogue, expectCardGeometry, fulfillJson, blockExternalScripts, openStaticRoute, chooseExercise, saveTwoSessionPlan, openFitnessPlanCard, installFocusedGameProfiles, installGameStorage, waitForGameSave };
+async function expectAdjustmentKeys(card) {
+  const toggle = card.getByRole('button', { name:/^Adjustments\b/ });
+  const panel = card.locator('.recipe-adjustments-panel');
+  await expect(toggle).toHaveCount(1);
+  await expect(toggle).toHaveText('Adjustments');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(panel).toBeHidden();
+  await toggle.press('Enter');
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(card).toHaveClass(/\brecipe-options-open\b/);
+  await expect(panel).toBeVisible();
+  await toggle.press('Space');
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(card).not.toHaveClass(/\brecipe-options-open\b/);
+  await expect(panel).toBeHidden();
+}
+
+module.exports = { expectAdjustmentKeys, expectCatalogue, expectCardGeometry, fulfillJson, blockExternalScripts, openStaticRoute, chooseExercise, saveTwoSessionPlan, openFitnessPlanCard, installFocusedGameProfiles, installGameStorage, waitForGameSave };

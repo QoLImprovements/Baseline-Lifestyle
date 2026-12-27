@@ -1,3 +1,4 @@
+const { expectAdjustmentKeys } = require('./support/browser-fixtures.cjs');
 const { test, expect } = require('@playwright/test');
 
 const foodRecipes = [
@@ -139,6 +140,7 @@ async function expectAdjustmentsContract(card) {
 
   await adjustments.click();
   await expect(card.locator('.recipe-adjustments-panel')).toBeHidden();
+  await expectAdjustmentKeys(card);
 }
 
 test('recipe title favourite and subtab rhythm stay visually consistent', async ({ page }) => {
@@ -1271,6 +1273,7 @@ for (const width of [390, 768, 1280]) {
     await page.setViewportSize({width, height: 850});
     await page.goto('/baseline-food-approach/recipes/banana-buckwheat-and-peanut-butter-biscuits');
     const card = page.locator('#r15');
+    await expectAdjustmentKeys(card);
     await card.locator('.recipe-adjustments-toggle').click();
     await card.locator('.scale-toggle').click();
     const ingredients = card.locator('select.scale-ingredient-select');

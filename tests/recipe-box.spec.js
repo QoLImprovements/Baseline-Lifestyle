@@ -1,3 +1,4 @@
+const { expectAdjustmentKeys } = require('./support/browser-fixtures.cjs');
 const {test, expect} = require('@playwright/test');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -362,6 +363,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await page.goto(home+'/chocolate-peanut-butter-fudge');
     const toggle = page.locator('.recipe-adjustments-toggle');
     await expect(toggle).toHaveCount(1);
+    await expectAdjustmentKeys(page.locator('.recipe-page:visible'));
     await toggle.click();
     const apply = page.locator('button.batch-apply');
     const row = page.locator('.recipe-control-row--batch');
