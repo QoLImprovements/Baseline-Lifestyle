@@ -121,7 +121,7 @@ test("voice workout can be started from the Calisthenics Routine Plan disclosure
       }
     };
 
-    window.speechSynthesis = {
+    const speechSynthesisMock = {
       getVoices: () => [],
       speak: (utterance) => {
         if (/When Ready, Say.+Begin/i.test(utterance.text) && !window.__openingPrompt) {
@@ -134,9 +134,16 @@ test("voice workout can be started from the Calisthenics Routine Plan disclosure
       cancel: () => {},
       addEventListener: () => {},
     };
-    window.SpeechSynthesisUtterance = function (text) {
-      this.text = text;
-    };
+    // Chromium exposes speechSynthesis through a getter. Explicitly replace
+    // the property so CI does not silently use its unmocked speech engine.
+    Object.defineProperty(window, "speechSynthesis", {
+      configurable: true,
+      value: speechSynthesisMock
+    });
+    Object.defineProperty(window, "SpeechSynthesisUtterance", {
+      configurable: true,
+      value: function (text) { this.text = text; }
+    });
     Object.defineProperty(navigator, "mediaDevices", {
       configurable: true,
       value: { getUserMedia: async () => makeStream() },
@@ -269,7 +276,10 @@ test("voice workout can be started from the Calisthenics Routine Plan disclosure
   }
   await expect(calisthenicsCard).toHaveAttribute('open', '');
 
-  await expect.poll(() => page.evaluate(() => window.BASELINE_voice.getSettings().enabled)).toBe(true);
+  await expect.poll(() => page.evaluate(() => {
+    const settings = window.BASELINE_voice.getSettings();
+    return {enabled:settings.enabled,spokenResponses:settings.spokenResponses};
+  })).toEqual({enabled:true,spokenResponses:true});
   await expect(page.locator("#startVoiceWorkoutBtn")).toBeVisible();
   await page.locator("#startVoiceWorkoutBtn").click();
   await expect(page.locator("#voiceWorkoutModal")).toBeVisible();
