@@ -25,18 +25,21 @@ function loadFacsData(){
   return window.BASELINE_FACS;
 }
 
-test('Baseline Psychology keeps System -> Paralinguistics -> Facial Expressions hierarchy',()=>{
+test('Baseline Psychology keeps the canonical hierarchy and one of every initial FACS DOM target',()=>{
   assert.match(html,/data-target="system"[^>]*>System<\/button>/);
   assert.match(html,/data-target="paralinguistics"[^>]*>Paralinguistics<\/button>/);
   assert.match(html,/data-psych-subtab="facial-expressions"[^>]*>Facial Expressions<\/button>/);
-  assert.match(html,/id="facsFace"/);
-  assert.match(html,/id="facsFamilyButtons"/);
-  assert.match(html,/id="facsRegionButtons"/);
-  assert.match(html,/id="facsUnitGrid"/);
-  assert.match(html,/id="facsIntensityButtons"/);
-  assert.match(html,/id="facsSideButtons"/);
-  assert.match(html,/id="facsViewAngle"/);
-  assert.match(html,/id="facsViewFront"/);
+  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
+  const required=[
+    'facsFace','facsFaceLoading','facsFaceError','facsModelStatus',
+    'facsMaskForehead','facsMaskEyes','facsMaskLower','facsMaskFace','facsUnscorable',
+    'facsFocusSection','facsFamilyButtons','facsRegionButtons','facsFacePartRow',
+    'facsUnitGrid','facsIntensityButtons','facsSideButtons',
+    'facsViewAngle','facsViewAngleValue','facsViewFront'
+  ];
+  for(const id of required) assert.equal(ids.filter(value=>value===id).length,1,id+' should be present exactly once');
+  assert.doesNotThrow(()=>new Function(rendererSource));
+  assert.doesNotThrow(()=>new Function(engineSource));
 });
 
 test('Facial Expressions no longer uses the legacy cartoon SVG face',()=>{
@@ -120,29 +123,90 @@ test('realistic face view is independently rotatable through 360 degrees',()=>{
   assert.match(html,/min="-180" max="180"/);
 });
 
-test('FACS scripts parse and static DOM targets exist',()=>{
-  assert.doesNotThrow(()=>new Function(rendererSource));
-  assert.doesNotThrow(()=>new Function(engineSource));
+// Only the DOM and renderer boundary are faked; all filtering, selection,
+// modifiers and render-call data come from the actual FACS engine and catalogue.
+function facsHarness(){
+  function element(){
+    const attrs=new Map(),listeners=new Map();
+    let markup='';
+    const el={
+      children:[],dataset:{},textContent:'',value:'',hidden:false,disabled:false,
+      setAttribute(name,value){attrs.set(name,String(value));},
+      getAttribute(name){return attrs.get(name);},
+      appendChild(child){this.children.push(child);return child;},
+      addEventListener(name,fn){listeners.set(name,fn);},
+      fire(name){if(!this.disabled)listeners.get(name)?.({target:this});},
+      get innerHTML(){return markup;},
+      set innerHTML(value){markup=value;this.children=[];}
+    };
+    return el;
+  }
+  const ids=new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(match=>[match[1],element()]));
+  const get=id=>ids.get(id);
+  const controls=key=>[...html.matchAll(new RegExp('data-'+key+'="([^"]+)"','g'))].map(match=>{
+    const item=element();
+    item.dataset[key]=match[1];
+    return item;
+  });
+  const intensity=controls('intensity'),side=controls('side');
+  const document={
+    readyState:'complete',
+    getElementById:get,
+    createElement:element,
+    querySelectorAll(selector){
+      if(selector==='#facsIntensityButtons [data-intensity]')return intensity;
+      if(selector==='#facsSideButtons [data-side]')return side;
+      throw new Error('Unexpected DOM selector '+selector);
+    }
+  };
+  const data=loadFacsData(),renders=[];
+  const window={BASELINE_FACS:data,BASELINE_FACS_RENDERER:{render:entries=>renders.push(JSON.parse(JSON.stringify(entries)))}};
+  new Function('window','document',engineSource)(window,document);
+  return {get,intensity,side,data,renders};
+}
 
-  const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]));
-  const required=[
-    'facsFace','facsFaceLoading','facsFaceError','facsModelStatus',
-    'facsMaskForehead','facsMaskEyes','facsMaskLower','facsMaskFace','facsUnscorable',
-    'facsFocusSection','facsFamilyButtons','facsRegionButtons','facsFacePartRow',
-    'facsViewAngle','facsViewAngleValue','facsViewFront'
-  ];
-  for(const id of required) assert.ok(ids.has(id),id+' is missing');
-});
-
-test('FACS browsing is region-first while global search remains available',()=>{
-  assert.match(engineSource,/family:'face'/);
-  assert.match(engineSource,/part:'all'/);
-  assert.match(engineSource,/unit\.parts\.includes\(state\.part\)/);
-  assert.match(engineSource,/if\(q\) return hay\.includes\(q\)/);
-  assert.match(engineSource,/unit\.kind==='Action Unit'/);
-  assert.match(engineSource,/unit\.kind==='Action Descriptor'/);
+test('FACS browsing, global search and actual selection modifiers retain their separate roles',()=>{
   assert.doesNotMatch(html,/id="facsCategory"/);
+  const {get,intensity,side,data,renders}=facsHarness();
+  const codes=()=>get('facsUnitGrid').children.map(node=>node.getAttribute('data-code'));
+  const button=(host,label)=>get(host).children.find(node=>node.textContent===label);
+  const unit=code=>get('facsUnitGrid').children.find(node=>node.getAttribute('data-code')===code);
+  const search=value=>{get('facsSearch').value=value;get('facsSearch').fire('input');};
+  assert.deepEqual(codes(),data.units.filter(unit=>unit.family==='face').map(unit=>unit.code));
+  assert.equal(button('facsFamilyButtons','Face').getAttribute('aria-pressed'),'true');
+  assert.equal(button('facsRegionButtons','All face').getAttribute('aria-pressed'),'true');
+  assert.equal(get('facsFacePartRow').hidden,false);
+  assert.ok(intensity.every(item=>item.disabled)&&side.every(item=>item.disabled));
+
+  button('facsRegionButtons','Mouth / lips').fire('click');
+  assert.deepEqual(codes(),data.units.filter(unit=>unit.family==='face'&&unit.parts.includes('mouth')).map(unit=>unit.code));
+  assert.match(unit('12').innerHTML,/AU12/);
+  assert.match(unit('19').innerHTML,/AD19/);
+  search('head turn left');
+  assert.ok(codes().includes('51'),'search is global even inside face/mouth');
+  assert.equal(get('facsFacePartRow').hidden,true);
+  search('');
+  assert.ok(codes().includes('12')&&!codes().includes('51'),'clearing search restores selected face region');
+
+  unit('12').fire('click');
+  assert.equal(get('facsCombination').textContent,'AU12C');
+  assert.equal(intensity.find(item=>item.dataset.intensity==='C').getAttribute('aria-pressed'),'true');
+  intensity.find(item=>item.dataset.intensity==='E').fire('click');
+  side.find(item=>item.dataset.side==='left').fire('click');
+  assert.equal(get('facsCombination').textContent,'LAU12E');
+  assert.equal(renders.at(-1)[0].intensity,'E');
+  assert.equal(renders.at(-1)[0].side,'left');
+  unit('19').fire('click');
+  assert.equal(get('facsCombination').textContent,'LAU12E + AD19');
+  assert.ok(intensity.every(item=>item.disabled),'unscored descriptor cannot take an A–E intensity');
+  assert.ok(side.every(item=>item.disabled),'non-lateral descriptor cannot take a side');
+  get('facsRemoveFocused').fire('click');
+  assert.equal(get('facsCombination').textContent,'LAU12E');
+  get('facsClearAll').fire('click');
+  assert.equal(get('facsCombination').textContent,'Neutral');
+  assert.deepEqual(renders.at(-1),[]);
 });
+
 test('FACS controls have a single palette and geometry owner after the Psychology base', async () => {
   const { versionedAssetUrl } = await import('../tools/shared-asset-versions.mjs');
   const base = '/systems/baseline-psychology/css/baseline-psychology.css';
