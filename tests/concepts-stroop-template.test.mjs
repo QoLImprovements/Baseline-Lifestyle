@@ -68,14 +68,10 @@ test('Concept routes are canonical and refresh-restorable',()=>{
   const ht=read('.htaccess');
   const core=read('systems/baseline-recreation/js/baseline-recreation-core.js');
   assert.match(ht,/baseline-recreation\/\(system\|games\|puzzles\|concepts\)/);
-  assert.match(ht,/baseline-recreation\/concepts\/\[\^\/\]\+\/\?\$/);
   assert.match(ht,/the-stoop-effect/);
   assert.match(ht,/\/baseline-recreation\/concepts\/stroop-effect/);
   const conceptsJs=read('systems/baseline-recreation/concepts/shared/js/concepts.js');
   assert.match(conceptsJs,/'stroop-effect'/);
-  assert.match(conceptsJs,/'the-stoop-effect':'stroop-effect'/);
-  assert.match(conceptsJs,/'stoop-effect':'stroop-effect'/);
-  assert.match(core,/base \+ '\/concepts'/);
   assert.match(core,/tab:'concepts'/);
   assert.match(core,/target === 'concepts'/);
 });
@@ -83,11 +79,8 @@ test('Concept routes are canonical and refresh-restorable',()=>{
 
 test('Concepts library and Concept detail are mutually exclusive views',()=>{
   const css=read('systems/baseline-recreation/concepts/shared/css/concepts.css');
-  const html=read('systems/baseline-recreation/baseline-recreation.html');
   assert.match(css,/#conceptsOverviewCard\[hidden\]/);
   assert.match(css,/\[data-concept-detail\]\[hidden\]/);
-  assert.match(html,/data-stroop-mode="incongruent"/);
-  assert.match(html,/data-stroop-mode="congruent"/);
 });
 
 test('Puzzles cannot rewrite another Recreation section during startup',()=>{

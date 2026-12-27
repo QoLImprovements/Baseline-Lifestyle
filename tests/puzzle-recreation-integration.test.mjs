@@ -66,7 +66,7 @@ test('jigsaws use the Recreation server save authority with separate puzzle prof
   assert.match(source, /BaselineGameStorage/);
   assert.doesNotMatch(source, /\b(?:localStorage|sessionStorage|indexedDB)\b/);
 
-  for (const app of ['weightcoherence','unheardsignal','tearswithoutwitness','movedalong','moonbearswitness','pantherjigsaw','bearjigsaw','foxjigsaw','elephantsjigsaw']) {
+  for (const app of ['weightcoherence','unheardsignal','tearswithoutwitness','movedalong','moonbearswitness','pantherjigsaw','bearjigsaw','foxjigsaw','elephantsjigsaw','zebrajigsaw']) {
     assert.ok(registry.includes(`app:'${app}'`));
     assert.ok(guard.includes(`'${app}'`));
     assert.ok(api.includes(`'${app}'`));
@@ -81,6 +81,7 @@ test('jigsaws use the Recreation server save authority with separate puzzle prof
   assert.match(saved, /'bearjigsaw'\s*=>\s*'bear\.json'/);
   assert.match(saved, /'foxjigsaw'\s*=>\s*'fox\.json'/);
   assert.match(saved, /'elephantsjigsaw'\s*=>\s*'elephants\.json'/);
+  assert.match(saved, /'zebrajigsaw'\s*=>\s*'zebras\.json'/);
 });
 
 

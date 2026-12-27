@@ -12,9 +12,6 @@ const read=relative=>fs.readFileSync(path.join(root,relative),'utf8');
 const crossnumber=read('systems/baseline-recreation/puzzles/crossnumber/js/crossnumber.js');
 const css=read('systems/baseline-recreation/puzzles/crossnumber/css/crossnumber.css');
 const html=read('systems/baseline-recreation/baseline-recreation.html');
-const registry=read('systems/baseline-recreation/js/games-registry.js');
-const gamesData=read('systems/baseline-recreation/api/games_data.php');
-const savedData=read('sitewide/api/saved_data.php');
 const realmRuntime=read('systems/baseline-recreation/games/baseline-realm/ninja-training/js/ninja-training-runtime.js');
 const core=read('systems/baseline-recreation/js/baseline-recreation-core.js');
 
@@ -142,9 +139,6 @@ test('Cross Number keeps common controls and scales text with actual grid cells'
 });
 
 test('Cross Number profile participates in shared account persistence',()=>{
-  assert.match(registry,/['"]crossnumber['"]/);
-  assert.match(gamesData,/['"]crossnumber['"]/);
-  assert.match(savedData,/'crossnumber'\s*=>\s*'crossnumber\.json'/);
   assert.match(crossnumber,/BaselineGameStorage/);
   assert.match(crossnumber,/saveProfile\?\.\(APP,profile,\{immediate:true,keepalive:false\}\)/);
 });

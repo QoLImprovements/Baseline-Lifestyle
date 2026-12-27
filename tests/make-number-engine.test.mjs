@@ -34,13 +34,20 @@ test('Make The Number engine builds a complete deterministic generated bank for 
 
 test('Make The Number seeded puzzle selection is stable and avoids immediate repeat',()=>{
   const {engine,tiers}=loadEngine();
-  const tier=tiers.find(item=>item.id==='forge');
-  const first=engine.buildMake24Puzzle(tier,'forge:42',null);
-  const repeat=engine.buildMake24Puzzle(tier,'forge:42',null);
-  assert.deepEqual(JSON.parse(JSON.stringify(repeat)),JSON.parse(JSON.stringify(first)));
+  for(const tier of tiers){
+    const seed=tier.id+':42';
+    const first=engine.buildMake24Puzzle(tier,seed,null);
+    const repeat=engine.buildMake24Puzzle(tier,seed,null);
+    assert.deepEqual(JSON.parse(JSON.stringify(repeat)),JSON.parse(JSON.stringify(first)),tier.id+' stable seed');
 
-  const next=engine.buildMake24Puzzle(tier,'forge:42',first);
-  assert.notEqual(engine.make24PuzzleSignature(next),engine.make24PuzzleSignature(first));
+    const next=engine.buildMake24Puzzle(tier,seed,first);
+    assert.notEqual(engine.make24PuzzleSignature(next),engine.make24PuzzleSignature(first),tier.id+' avoids immediate repeat');
+    const signatures=new Set();
+    for(let round=0;round<12;round++){
+      signatures.add(engine.make24PuzzleSignature(engine.buildMake24Puzzle(tier,tier.id+':'+round,null)));
+    }
+    assert.ok(signatures.size>1,tier.id+' responds to different seeds');
+  }
 });
 
 test('Make The Number engine preserves solver hint and number-multiset rules',()=>{
