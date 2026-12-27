@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 
 export function timerHarness(createManager, gameId, {auto=true}={}){
+  let autoEnabled=auto;
   let visibility='visible';
   let wall=0;
   let perf=0;
@@ -10,7 +11,7 @@ export function timerHarness(createManager, gameId, {auto=true}={}){
 
   const manager=createManager({
     getGameId:()=>gameId,
-    shouldAutoNext:()=>auto,
+    shouldAutoNext:()=>autoEnabled,
     onHiddenDuration:ms=>hiddenDurations.push(ms),
     getVisibilityState:()=>visibility,
     wallNow:()=>wall,
@@ -28,6 +29,7 @@ export function timerHarness(createManager, gameId, {auto=true}={}){
     scheduled,
     hiddenDurations,
     setGame:id=>{gameId=id;},
+    setAuto:enabled=>{autoEnabled=enabled;},
     hide:()=>{visibility='hidden';manager.handleVisibilityChange();},
     show:()=>{visibility='visible';manager.handleVisibilityChange();},
     advance:(ms)=>{wall+=ms;perf+=ms;},

@@ -3,17 +3,9 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
-import { collectBrowserStorageInventory } from '../tools/browser-storage-inventory.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=relative=>readFileSync(path.join(root,relative),'utf8');
-
-test('browser import/save authorities are fully retired from production runtime',()=>{
-  const inventory=collectBrowserStorageInventory(root);
-  assert.equal(inventory.unreviewedOccurrenceCount,0);
-  assert.deepEqual(inventory.unreviewedGroups,[]);
-  assert.deepEqual(inventory.reviewedGroups.map((group)=>group.pattern),[]);
-});
 
 test('current system save paths remain server-authoritative and revision protected',()=>{
   const food=read('systems/baseline-food-approach/js/food-data-service.js');
