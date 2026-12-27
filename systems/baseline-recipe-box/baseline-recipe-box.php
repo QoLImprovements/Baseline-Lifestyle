@@ -1894,12 +1894,27 @@ body[data-app="recipe-box"] {
 .book-author:is(:hover,:focus-visible) .cover {fill:var(--bl-surface-control-solid)}
 .book-author text {font:850 12px var(--font-soft);fill:currentColor;stroke:none}
 .book-tools {display:flex;justify-content:flex-end;flex-wrap:wrap;align-items:center;gap:.4rem}
-.book-form {display:flex;justify-content:center;align-items:center;flex-wrap:wrap;width:100%}
+.book-form {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-auto-rows:1fr;
+  row-gap:7px;
+  width:fit-content;
+  max-width:100%;
+  margin-inline:auto;
+}
 .book-form button {margin:0;touch-action:manipulation}
 .book-form button:first-child {border-start-end-radius:0;border-end-end-radius:0}
 .book-form button + button {border-start-start-radius:0;border-end-start-radius:0;border-inline-start:1px solid currentColor}
 .book-form [aria-pressed="true"] {background:var(--bl-surface-active-solid);color:var(--bl-surface-active-ink);font-weight:850}
-.book-form small {margin-inline-start:.4em}
+.book-form [data-custom] {
+  grid-column:1/-1;
+  text-align:center;
+  pointer-events:none;
+  cursor:default;
+}
+.book-form [data-custom]:not([hidden]) {display:grid;place-items:center}
+.book-form [data-custom][hidden] {display:none}
 .recipe-option-strip:has([data-book-versions]) {container-type:inline-size}
 .recipe-universal-template [data-book-versions].variant-switcher {
   display:grid;
@@ -1923,9 +1938,8 @@ body[data-app="recipe-box"] {
   .recipe-universal-template [data-book-versions].variant-switcher {grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @container (width < 40rem) {
-  .book-form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+  .book-form {width:100%}
   .book-form button {min-width:0;white-space:normal;overflow-wrap:anywhere;padding-inline:6px}
-  .book-form small {grid-column:1/-1;text-align:center;margin:0}
 }
 .milk-info,.book-info {width:32px;height:32px;font-size:18px;background:transparent;color:inherit;border:0;padding:0;cursor:pointer}
 #book-tip {position:fixed;box-sizing:border-box;overflow-wrap:anywhere;overflow-y:auto;max-width:min(300px,92vw);padding:10px 14px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border);color:var(--ink);z-index:99999;pointer-events:none;font:14px/1.5 var(--font);white-space:pre-line;box-shadow:var(--shadow)}
@@ -2084,7 +2098,7 @@ body[data-app="recipe-box"] {
 <div class="recipe-option-strip recipe-standard-controls print-hide" data-static-recipe-shell="1" data-recipe-view-group="standard">
 <div class="book-form" role="group" aria-label="Recipe formulation">
 <button class="recipe-variant-tag" type="button" data-formulation="original" aria-pressed="true">Original Recipe</button><button class="recipe-variant-tag" type="button" data-formulation="suggested" aria-pressed="false">Suggested Alternative</button>
-<small data-custom hidden>Custom</small>
+<span class="recipe-variant-tag active" role="status" data-custom hidden>Custom</span>
 </div>
 <div class="variant-switcher" data-recipe-variant-rows="1" data-book-versions role="tablist" aria-label="Recipe variance">
 <?php foreach ($choices as $key=>$label): ?>
