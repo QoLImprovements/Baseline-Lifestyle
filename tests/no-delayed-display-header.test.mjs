@@ -1,41 +1,56 @@
-import test from 'node:test';
+import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import {readFileSync} from 'node:fs';
+import {renderBanner} from '../sitewide/templates/banner.mjs';
 
-const publicPages = [
-  'systems/baseline-food-approach/baseline-food-approach.html',
-  'systems/baseline-natural-skincare/baseline-natural-skincare.html',
-  'systems/baseline-psychology/baseline-psychology.html',
-  'systems/baseline-fitness/baseline-fitness.html',
-  'systems/baseline-badminton-session/baseline-badminton-session.html',
-  'systems/baseline-recreation/baseline-recreation.html',
-  'systems/baseline-massage/baseline-massage.html'
-];
+const read = path => readFileSync(path, 'utf8');
+const runtime = read('sitewide/js/baseline-shared.js');
+const home = read('index.html');
+const publicLinks = ['/', ...Array.from(home.matchAll(/<a class="card card--[^"]+" href="([^"]+)"/g), m => m[1])];
+const privateLink = '/baseline-psychology/system';
 
-test('public system header controls exist in initial HTML and Voice is Fitness-only', () => {
-  for (const path of publicPages) {
-    const html = readFileSync(path, 'utf8');
-    for (const id of ['blProtectedKey','bl-beats-toggle','bl-contact-toggle','bl-auth-toggle','bl-mobile-actions-toggle','bl-mobile-actions-menu']) {
-      assert.equal((html.match(new RegExp('id="' + id + '"', 'g')) || []).length, 1);
-    }
-    const voiceCount=(html.match(/id="bl-voice-toggle"/g)||[]).length;
-    assert.equal(voiceCount, path.includes('/baseline-fitness/') ? 1 : 0);
-    assert.match(html, /class="bl-homebar-right" aria-label="Site controls"/);
-    assert.match(html, /id="bl-auth-toggle"[^>]*aria-label="Account"/);
-    assert.match(html, /<span class="bl-btn-label">Account<\/span>/);
-    assert.doesNotMatch(html, /id="bl-auth-toggle"[^>]*aria-label="Login"/);
-  }
+test('Home cards define the expected public destinations', () => {
+  const sections = Array.from(read('sitemap.xml').matchAll(/<loc>https:\/\/baselinelifestyle\.org(\/[^/]+\/system)<\/loc>/g), m => m[1]);
+  assert.deepEqual(publicLinks.slice(1), sections);
+  assert.ok(!publicLinks.includes(privateLink));
 });
+
+for (const current of [...publicLinks, privateLink]) {
+  const system = current.split('/')[1];
+  const file = system ? 'systems/' + system + '/' + system + '.html' : 'index.html';
+  test('Initial HTML shares one generated banner and controls for ' + current, () => {
+    const page = read(file);
+    const expected = renderBanner(page, runtime, file);
+    assert.equal(page === expected, true, 'Run npm run assets:sync for ' + file);
+    for (const id of ['blProtectedKey','bl-communal-toggle','bl-communal-menu','bl-contact-toggle','bl-auth-toggle','bl-mobile-actions-toggle','bl-mobile-actions-menu']) {
+      assert.equal(page.split('id="' + id + '"').length, 2, id);
+    }
+    assert.equal((page.match(/id="bl-beats-toggle"/g)||[]).length, system ? 1 : 0);
+    assert.equal((page.match(/id="bl-voice-toggle"/g)||[]).length, system === 'baseline-fitness' ? 1 : 0);
+    assert.match(page, /class="bl-homebar-right" aria-label="Site controls"/);
+    assert.match(page, /id="bl-auth-toggle"[^>]*aria-label="Account"/);
+    assert.match(page, /<span class="bl-btn-label">Account<\/span>/);
+    assert.doesNotMatch(page, /id="bl-auth-toggle"[^>]*aria-label="Login"/);
+    const links = Array.from(page.matchAll(/<a class="bl-pages-link" role="menuitem" href="([^"]+)"([^>]*)>([^<]+)<\/a>/g));
+    const destinations = links.map(m=>m[1]);
+    if (!system) {
+      assert.deepEqual(destinations, []);
+      assert.ok(page.includes('id="domainText">Baseline Lifestyle</h1>'));
+    } else {
+      assert.deepEqual(destinations.filter(href=>href!==privateLink), publicLinks);
+      assert.equal(destinations.includes(privateLink), current===privateLink);
+      const active = links.filter(m=>m[2].includes('aria-current="page"'));
+      assert.deepEqual(active.map(m=>m[1]), [current]);
+      assert.ok(page.includes('class="bl-pages-label">'+active[0][3]+'</span>'));
+    }
+    const damaged = page.replace('id="bl-contact-toggle"', 'id="unexpected-copy"');
+    assert.equal(renderBanner(damaged, runtime, file) === page, true, 'Regeneration must repair a local edit');
+    assert.throws(() => renderBanner(page.replace('<!-- END GENERATED SITE BANNER -->',''), runtime, file), /boundaries/);
+  });
+}
 
 test('Home exposes the final single-page header and no retired view-switch state', () => {
   const html = readFileSync('index.html', 'utf8');
-  for (const id of ['blProtectedKey','bl-auth-toggle']) {
-    assert.equal((html.match(new RegExp('id="' + id + '"', 'g')) || []).length, 1);
-  }
-  assert.equal((html.match(/id="bl-beats-toggle"/g) || []).length, 0);
-  assert.equal((html.match(/id="bl-voice-toggle"/g) || []).length, 0);
-  assert.match(html, /id="bl-auth-toggle"[^>]*aria-label="Account"/);
-  assert.match(html, /<span class="bl-btn-label">Account<\/span>/);
   assert.doesNotMatch(html, /baseline-voice\.css|data-baseline-voice-style/);
   assert.match(html, /class="home-systems"/);
   assert.equal((html.match(/class="system-lane /g) || []).length, 6);

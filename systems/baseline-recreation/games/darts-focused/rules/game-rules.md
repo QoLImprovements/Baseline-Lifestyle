@@ -19,8 +19,8 @@ Darts Focused is a Recreation subsystem containing ten distinct website-based tr
 
 - `darts-focused-engine.mjs` owns target normalisation, dartboard arithmetic, checkout validation/search, profile semantics, result recording and Baseline Realm contribution.
 - `darts-focused-content.js` owns game metadata, tiers, checkout/recovery scenarios, target pools, routines and decision-training question banks.
-- `darts-focused-timing.js` owns delayed-work lifecycle, selected-game session binding, hidden-tab pause/resume and Auto-Next timing.
-- `darts-focused-storage.js` owns browser persistence and legacy-key migration.
+- `darts-focused-timing.js` adapts the shared `systems/baseline-recreation/js/focused-game-timing.js` manager, which owns delayed-work lifecycle, selected-game session binding, hidden-tab pause/resume and Auto-Next timing.
+- `darts-focused-storage.js` adapts the shared Recreation server storage authority for Darts profiles. Retain stable compatibility keys for explicitly injected test storage; never make browser storage the production account authority.
 - `darts-focused-board.js` owns dartboard geometry and reusable board/scenario SVG markup.
 - `darts-focused-ui.js` owns generic Recreation shell markup and reusable choice/feedback controls.
 - `darts-focused-decision.js` owns Decision Training category metadata, tier-sized question pools, category/pace presentation helpers and specialist Decision Training rendering.
@@ -37,7 +37,7 @@ Do not reintroduce parallel implementations of these responsibilities into the c
 - `darts-focused-actions.js` owns non-Decision drill transitions and answer handling.
 - `darts-focused-decision-actions.js` owns Decision Training series, answer and pace transitions.
 - `darts-focused-state.js` owns canonical initial state shapes for each Darts game.
-- `darts-focused-shell.js` owns Recreation mounting, modal/how-to, overview insertion, panel open/close and fullscreen shell behavior.
+- `darts-focused-shell.js` owns Recreation mounting, modal/how-to, panel open/close and fullscreen shell behavior. The shared Recreation core owns overview insertion; the Darts shell must not duplicate it.
 - `darts-focused-events.js` owns click, change and keyboard dispatch.
 
 The remaining `darts-focused.js` file is the coordinator that connects these authorities and exposes the subsystem to the Recreation.

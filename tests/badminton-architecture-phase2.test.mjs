@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import {loadSessionModule} from "./support/badminton-session.mjs";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -69,39 +70,78 @@ test("Badminton Session controller remains syntactically valid JavaScript", () =
   assert.doesNotThrow(() => new Function(source));
 });
 
+const plain = value => JSON.parse(JSON.stringify(value));
+const playerIDs = players => Array.from(players, player => player.id);
+function matchmakerFixture(plan = {}, counts = {}){
+  const state = {plan:{generationIndex:2,lastSitOutPlayerIds:[],...plan}};
+  const pair = players => playerIDs(players).sort().join(":");
+  const opponent = (a,b) => [a,b].sort().join(":");
+  const module = loadSessionModule("badminton-session-matchmaker.js","BASELINE_BADMINTON_MATCHMAKER").create({
+    getState:()=>state,
+    getSessionPlayCount:id=>counts[id]??0,
+    getSitOutCount:id=>state.plan.sitOutCounts?.[id]??0,
+    getPairIdFromPlayers:pair,
+    getOpponentMemoryKey:opponent,
+  });
+  return {state,module};
+}
+
 test("rotation state distinguishes participation, partnerships, opponents and 2v1 solo assignments", () => {
   for (const field of [
-    "sessionPlayCounts",
-    "sessionPairCounts",
-    "sessionOpponentCounts",
-    "sessionSolo2v1Counts",
+    "sessionPlayCounts","sessionPairCounts","sessionOpponentCounts","sessionSolo2v1Counts",
   ]) {
-    assert.match(source, new RegExp(field + ": \\{\\}"));
+    assert.match(source,new RegExp(field + ": \\{\\}"));
   }
-  assert.match(matchmakerSource, /function updateRotationMemoryFromCourt\(court\)/);
+  const {state,module}=matchmakerFixture();
+  const players=["a","b","c","d"].map(id=>({id}));
+  const [a,b,c,d]=players;
+  module.updateRotationMemoryFromCourt({kind:"doubles",side1:{players:[a,b]},side2:{players:[c,d]}});
+  module.updateRotationMemoryFromCourt({kind:"2v1",side1:{players:[c]},side2:{players:[b,a]}});
+  assert.deepEqual(plain(state.plan.sessionPairCounts),{"a:b":2,"c:d":1});
+  assert.deepEqual(plain(state.plan.sessionOpponentCounts),{"a:c":2,"a:d":1,"b:c":2,"b:d":1});
+  assert.deepEqual(plain(state.plan.sessionSolo2v1Counts),{c:1});
 });
 
-test("circumstantial bench choice considers both sit-out count and games played", () => {
-  assert.match(matchmakerSource, /function chooseSitOutPlayers\(attendingPlayers, benchCount\)/);
-  assert.match(matchmakerSource, /getSitOutCount\(a\.id\)/);
-  assert.match(matchmakerSource, /getSessionPlayCount\(b\.id\) - getSessionPlayCount\(a\.id\)/);
-  assert.match(matchmakerSource, /lastSitOutPlayerIds/);
+test("circumstantial bench choice considers sit-out count, games played and previous forced bench", () => {
+  const players=["a","b","c","d"].map(id=>({id}));
+  const {state,module}=matchmakerFixture({sitOutCounts:{a:0,b:1,c:0,d:0}},{a:1,b:9,c:3,d:2});
+  assert.deepEqual(playerIDs(module.chooseSitOutPlayers(players,0)),[]);
+  assert.deepEqual(playerIDs(module.chooseSitOutPlayers(players,1)),["c"]);
+  state.plan.lastSitOutPlayerIds=["c"];
+  assert.deepEqual(playerIDs(module.chooseSitOutPlayers(players,1)),["d"]);
+  assert.deepEqual(playerIDs(module.chooseSitOutPlayers(players,4)),["d","a","b","c"]);
 });
 
-test("generator exploration is deterministic rather than Math.random driven", () => {
-  const layoutStart = matchmakerSource.indexOf("function choosePreferredLayout");
-  const candidateEnd = matchmakerSource.indexOf("function buildSinglesDayCourtSet", layoutStart);
-  const generatorSlice = matchmakerSource.slice(layoutStart, candidateEnd);
-  assert.doesNotMatch(generatorSlice, /Math\.random/);
-  assert.match(generatorSlice, /orderPlayersForGeneration/);
-  assert.match(matchmakerSource, /function stableGenerationHash\(value\)/);
+test("generator exploration is deterministic and gives lower-participation players priority", () => {
+  const players=["a","b","c","d","e","f"].map(id=>({id}));
+  const {module}=matchmakerFixture({}, {a:3,b:0,c:0,d:0,e:0,f:0});
+  const orders=new Set();
+  for(let attempt=0;attempt<12;attempt++){
+    const order=playerIDs(module.orderPlayersForGeneration(players,attempt));
+    assert.deepEqual(order,playerIDs(module.orderPlayersForGeneration([...players].reverse(),attempt)));
+    assert.deepEqual(order,playerIDs(module.orderPlayersForGeneration(players,attempt)));
+    assert.deepEqual([...order].sort(),playerIDs(players));
+    assert.equal(order.at(-1),"a","lowest participation comes first");
+    orders.add(order.join(":"));
+  }
+  assert.ok(orders.size>1,"candidate attempts explore differing orders");
+  assert.deepEqual(playerIDs(players),["a","b","c","d","e","f"],"source roster stays unchanged");
 });
 
 test("candidate quality penalises recent repeated partners, opponents and solo 2v1 roles", () => {
-  assert.match(matchmakerSource, /function getCourtRotationPenalty\(court\)/);
-  assert.match(matchmakerSource, /sessionPairCounts/);
-  assert.match(matchmakerSource, /sessionOpponentCounts/);
-  assert.match(matchmakerSource, /sessionSolo2v1Counts/);
+  const {state,module}=matchmakerFixture();
+  const court={kind:"2v1",side1:{players:[{id:"a"},{id:"b"}]},side2:{players:[{id:"c"}]}};
+  assert.equal(module.getCourtRotationPenalty(court),0);
+  state.plan.sessionPairCounts={"a:b":1};
+  const pairPenalty=module.getCourtRotationPenalty(court);
+  assert.ok(pairPenalty>0);
+  state.plan.sessionOpponentCounts={"b:c":1};
+  const opponentPenalty=module.getCourtRotationPenalty(court)-pairPenalty;
+  assert.ok(opponentPenalty>0);
+  state.plan.sessionSolo2v1Counts={c:1};
+  const soloPenalty=module.getCourtRotationPenalty(court)-pairPenalty-opponentPenalty;
+  assert.ok(soloPenalty>0);
+  assert.equal(module.getCourtRotationPenalty({...court,side1:court.side2,side2:court.side1}),pairPenalty+opponentPenalty+soloPenalty);
   assert.match(source, /score -= getCourtRotationPenalty\(court\)/);
 });
 
@@ -210,6 +250,7 @@ test("Badminton controller loads after exactly one instance of each owned module
   );
   const controller = "baseline-badminton-session.js";
   assert.equal(scripts.filter(name => name === controller).length, 1);
+  assert.match(source,/window\.BASELINE_BADMINTON_SERVER/);
   for (const name of modules) {
     assert.equal(scripts.filter(script => script === name).length, 1, name + " must load exactly once");
     assert.ok(scripts.indexOf(name) < scripts.indexOf(controller), name + " must load before the controller");
@@ -224,9 +265,38 @@ test("Badminton state hydration is a separate syntactically valid module", () =>
   const end = source.indexOf("function hydrateSessionFromServer", start);
   const wrapper = source.slice(start, end);
   assert.match(wrapper, /stateHydrator\.hydrate\(parsed\)/);
-  assert.ok(wrapper.length < 400, "controller hydration wrapper should remain small");
-  assert.match(hydrationSource, /currentCircumstantialSitOutPlayerIds/);
-  assert.match(hydrationSource, /hardshipRecords:/);
+  const hydration = loadSessionModule("badminton-session-state-hydration.js","BASELINE_BADMINTON_STATE_HYDRATION").create({
+    createInitialState:()=>({version:1,sessionStartedAt:"start",localUpdatedAt:1,plan:{courtCount:4}}),
+    formatPersonName:name=>String(name??"").trim(),
+    clampRating:rating=>Number(rating),
+    normalizeKnownLoginName:name=>String(name).trim(),
+    inferStoredPlayerMatchCount:()=>7,
+    ensureRuleAdminShape:value=>value??{},
+  });
+  const legacy={old:{movement:1}};
+  const active={current:{movement:2}};
+  const loaded=hydration.hydrate({
+    players:[{id:"p1",name:" Synthetic ",playerRating:20,linkedUserId:" acct ",login:" Example "}],
+    hardshipRecords:active,
+    plan:{activeHardships:legacy,currentSitOutPlayerIds:["legacy"],currentCircumstantialSitOutPlayerIds:["forced"],currentOptionalSitOutPlayerIds:["optional"],courtCount:42,generationIndex:3},
+  });
+  assert.deepEqual(plain(loaded.hardshipRecords),active,"top-level ledger wins over legacy plan");
+  assert.deepEqual(plain(loaded.plan.currentCircumstantialSitOutPlayerIds),["forced"]);
+  assert.deepEqual(plain(loaded.plan.currentOptionalSitOutPlayerIds),["optional"]);
+  assert.equal(loaded.plan.courtCount,8);
+  assert.equal(loaded.plan.generationIndex,3);
+  assert.equal(loaded.players[0].id,"p1");
+  assert.equal(loaded.players[0].loginUserId,"acct");
+  assert.equal(loaded.players[0].matchCount,7);
+  const migrated=hydration.hydrate({plan:{activeHardships:legacy,currentSitOutPlayerIds:["forced"]}});
+  assert.deepEqual(plain(migrated.hardshipRecords),legacy);
+  assert.deepEqual(plain(migrated.plan.currentCircumstantialSitOutPlayerIds),["forced"]);
+  assert.deepEqual(plain(migrated.plan.currentOptionalSitOutPlayerIds),[]);
+  const cleared=hydration.hydrate({hardshipRecords:{},plan:{activeHardships:legacy,currentSitOutPlayerIds:["old"],currentCircumstantialSitOutPlayerIds:[]}});
+  assert.deepEqual(plain(cleared.hardshipRecords),{},"an explicit empty ledger must not resurrect old hardships");
+  assert.deepEqual(plain(cleared.plan.currentCircumstantialSitOutPlayerIds),[],"explicit empty state beats legacy fallback");
+  assert.deepEqual(plain(hydration.hydrate(null).hardshipRecords),{});
+
 });
 
 

@@ -28,6 +28,7 @@ test('current system save paths remain server-authoritative and revision protect
   assert.match(badminton,/expectedRevision/);
   assert.match(badminton,/serverRevision/);
   assert.match(badminton,/revision_conflict/);
+  assert.match(badminton+'\n'+badmintonTransport,/badminton_session\.php/);
   assert.match(massage,/expectedRevision|revision/);
 });
 

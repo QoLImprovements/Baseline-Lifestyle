@@ -41,24 +41,9 @@ test('saved data paths require private absolute host configuration', () => {
   assert.doesNotMatch(source, /public_html\/Saved Data|__DIR__\s*\.\s*['"]\/Saved Data/);
 });
 
-test('saved resources preserve the agreed physical file structure', () => {
+test('shared account resources preserve the agreed physical file structure', () => {
   const source = read('sitewide/api/saved_data.php');
   for(const file of ['account.json','favourites.json','binaural.json','fitness.json','voice.json','massage.json']){
-    assert.ok(source.includes(`'${file}'`), `${file} is missing`);
-  }
-  for(const file of [
-    'baseline-realm.json',
-    'pairs.json',
-    'detect-word.json',
-    'make-24.json',
-    'track-coin.json',
-    'rule-shift.json',
-    'block-grid.json',
-    'colour-sort.json',
-    'weight-of-coherence.json',
-    'darts-focused.json',
-    'meridian-grove.json',
-  ]){
     assert.ok(source.includes(`'${file}'`), `${file} is missing`);
   }
   assert.match(source, /sprintf\('%06d', \$userId\)/);

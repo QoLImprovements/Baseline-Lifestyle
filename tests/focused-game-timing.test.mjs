@@ -42,14 +42,18 @@ test('Focused game timers preserve usable time across hidden tabs in both adapte
   }
 });
 
-test('Focused game delayed callbacks cannot fire in a different game session',()=>{
+test('Focused game delayed and Auto-Next callbacks cannot fire in a different game session',()=>{
   for(const adapter of adapters){
-    const h=harness(adapter);
-    let fired=0;
-    adapter.schedule(h.manager,()=>{fired+=1;},500);
-    h.setGame(adapter.nextGame);
-    h.fireFirst();
-    assert.equal(fired,0,adapter.name);
+    for(const kind of ['game','auto']){
+      const h=harness(adapter);
+      let fired=0;
+      const callback=()=>{fired+=1;};
+      if(kind==='game')adapter.schedule(h.manager,callback,500);
+      else h.manager.scheduleAuto(callback,500);
+      h.setGame(adapter.nextGame);
+      h.fireFirst();
+      assert.equal(fired,0,adapter.name+' '+kind);
+    }
   }
 });
 
