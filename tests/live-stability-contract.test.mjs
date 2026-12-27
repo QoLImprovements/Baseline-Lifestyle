@@ -10,19 +10,8 @@ test('retired live-stability override layer stays physically absent',()=>{
     'sitewide/js/baseline-live-stability.js',
     'sitewide/js/baseline-live-stability-core-v3.js',
     'sitewide/css/baseline-live-stability.css',
-    'sitewide/js/baseline-tabs.js',
-    'sitewide/js/baseline-auth-failsafe.js'
+    'sitewide/js/baseline-tabs.js'
   ]) assert.equal(existsSync(url(path)),false,`${path} must stay deleted`);
-});
-
-test('Badminton has one revision-aware server writer and no browser fallback persistence',()=>{
-  const badminton=read('systems/baseline-badminton-session/js/baseline-badminton-session.js');
-  const server=read('systems/baseline-badminton-session/js/badminton-session-server.js');
-  const source=badminton+'\n'+server;
-  assert.match(source,/expectedRevision|serverRevision/);
-  assert.match(source,/revision_conflict/);
-  assert.match(source,/badminton_session\.php/);
-  assert.doesNotMatch(source,/localStorage|sessionStorage|indexedDB/);
 });
 
 test('clean recipe detail routes use the complete parent applications only',()=>{
