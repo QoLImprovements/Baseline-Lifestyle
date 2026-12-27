@@ -433,7 +433,8 @@ test('Food mushroom groats keeps the reviewed 325 g weight anchor and shared con
   assert.match(shared, /mode === 'standard' \|\| mode === 'cups'/);
   assert.match(shared, /span\.textContent = `\$\{cupText\} \$\{unitLabel\('cup', cupMax\)\}`;/);
   assert.doesNotMatch(shared, /unitLabel\('cup', cupMax\)\} \(\$\{weightText\} g\)/);
-  assert.match(shared, /if\(q\('\[data-kitchen-estimate-from-weight="1"\]', recipeEl\)\) apply\(\);/);
+  // Reset must still recognize the opt-in kitchen estimate; other recalculation triggers can share the query.
+  assert.match(shared, /if\(q\('[^']*\[data-kitchen-estimate-from-weight="1"\][^']*', recipeEl\)\) apply\(\);/);
 });
 
 

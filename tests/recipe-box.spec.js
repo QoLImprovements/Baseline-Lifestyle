@@ -695,16 +695,21 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await page.goto(home+'/blondies');
     await expect(suggested).toHaveAttribute('aria-pressed','true');
     await cycle('brown').click();
-    await expect(page.locator('li[data-ingredient="molasses"] .amt')).toBeVisible();
+    const syrup=page.locator('li[data-ingredient="molasses"] .amt');
+    await expect(syrup).toBeVisible();
+    const single = await syrup.innerText();
     await page.locator('.recipe-adjustments-toggle').click();
     await page.locator('.recipe-control-row--batch input').fill('2');
     await page.locator('button.batch-apply').click();
-    const syrup=page.locator('li[data-ingredient="molasses"] .amt');
     await expect(syrup).toHaveText('15.975 g');
     const weight=await syrup.innerText();
     for(const unit of ['volume','cups','weight','standard'])
       await page.locator('select.measure-select').selectOption(unit,{force:true});
     await expect(syrup).toHaveText(weight);
+    expect(single).not.toBe(weight);
+    await page.locator('button.reset').click();
+    await expect(page.locator('.recipe-control-row--batch input')).toHaveValue('1');
+    await expect(syrup).toHaveText(single);
     await suggested.click();
     await expect(syrup).toHaveCount(0);
   } finally {
