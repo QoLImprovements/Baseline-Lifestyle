@@ -322,6 +322,25 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     }
     await page.goto(home+'/a-different-grumble');
     await page.locator('[data-formulation="original"]').click();
+    for (const width of [320,355,390,1280,375]) {
+      await page.setViewportSize({width,height:800});
+      const tabs=await page.locator('[data-book-versions] button').evaluateAll(nodes=>nodes.map(button=>{
+        const {x,y,width,height}=button.getBoundingClientRect();
+        return {x,y,width,height,clipped:button.scrollWidth>button.clientWidth+1};
+      }));
+      expect(tabs).toHaveLength(4);
+      const cols=width===1280?4:2;
+      for(const [i,tab] of tabs.entries()){
+        expect(tab.clipped).toBe(false);
+        expect(tab.x+tab.width).toBeLessThanOrEqual(width);
+        expect(Math.abs(tab.width-tabs[0].width)).toBeLessThan(1);
+        expect(tab.height).toBe(tabs[0].height);
+        expect(tab.x).toBe(tabs[i%cols].x);
+        expect(tab.y).toBe(tabs[i-i%cols].y);
+        if(i>=cols) expect(tab.y).toBeGreaterThan(tabs[0].y);
+        if(i%cols) expect(tab.x).toBeGreaterThan(tabs[i-1].x);
+      }
+    }
     await expect(page.locator('li[data-ingredient="peaches"]:visible .amt')).toHaveText('4–5');
     await expect(page.locator('li[data-ingredient="almonds"]:visible .ing-link')).toHaveText('A few flaked almonds');
     for (const [fat,weight,name] of [['butter','75 g','butter'],['margarine','75 g','margarine'],['coconut-oil','60 g','firm coconut oil']]){
