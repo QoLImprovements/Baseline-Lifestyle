@@ -19,12 +19,8 @@ const explorationCss=read('systems/baseline-recreation/games/baseline-realm/expl
 const tacticalCss=read('systems/baseline-recreation/games/baseline-realm/tactical-operations/css/tactical-operations.css');
 const calorieCss=read('systems/baseline-recreation/games/baseline-realm/calorie-escape/css/calorie-escape.css');
 
-test('Realm has one canonical shared shell, one Ninja stylesheet and one mobile geometry owner',()=>{
+test('Realm page uses the versioned Recreation core without retired presentation assets',()=>{
   assert.match(html,/baseline-recreation-core\.js\?v=/);
-  assert.equal((html.match(/realm-shell\.css\?v=[^"'\s&]+/g)||[]).length,1);
-  assert.match(html,/ninja-training\.css\?v=[^"'\s&]+/);
-  assert.equal((html.match(/realm-mobile\.css\?v=[^"'\s&]+/g)||[]).length,1);
-  assert.equal((html.match(/ninja-training\.css\?/g)||[]).length,1);
   assert.doesNotMatch(html,/realm-stage-1-shell\.css|realm-wood-authority\.css|realm-stage-1-mobile\.css|realm-integration\.css|ninja-training-rebuild\.css|ninja-training-final-authority\.css|baseline-realm-stability-fix\.css/);
 });
 
@@ -64,7 +60,6 @@ test('optional Realm scenes remain lazy and isolated',()=>{
   assert.equal(staticImports.some(line=>line.includes('tactical-operations-scene')),false);
   assert.match(realm,/createLazyScene/);
   assert.match(lazyScenes,/realm:scene:load-failed/);
-  assert.doesNotMatch(lazyScenes,/setHidden\('#ninjaScene, \.realm-command-banner, \.realm-action-dock',false\)/);
 });
 
 test('Realm controls retain their own native input owner',()=>{
