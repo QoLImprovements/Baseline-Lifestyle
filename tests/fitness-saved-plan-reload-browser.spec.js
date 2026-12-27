@@ -286,7 +286,8 @@ test('specific-weekday future workout offers Start Early Yes or No', async ({ pa
 });
 
 
-test('switching between two saved plans leaves Routine Plan disclosures interactive', async ({ page }) => {
+test('switching between two saved plans keeps disclosures and selected plan actions working', async ({ page }) => {
+  const deleteRequests = [];
   let selectedPlanId = 61;
   let revision = 8;
   const plans = {
@@ -311,6 +312,11 @@ test('switching between two saved plans leaves Routine Plan disclosures interact
     const pathname=new URL(request.url()).pathname;
     if(pathname.endsWith('/auth_providers.php')) return fulfillJson(route,{ ok:true,providers:{ password:true,google:false } });
     if(pathname.endsWith('/me.php')) return fulfillJson(route,{ ok:true,authed:true,name:'Switch Test',email:'switch@example.test',user:{ name:'Switch Test',email:'switch@example.test' } });
+    if(pathname.endsWith('/delete_plan.php')){
+      deleteRequests.push({method:request.method(), planId:request.postDataJSON().planId});
+      // Simulate a rejected deletion so the same plan must remain editable.
+      return fulfillJson(route,{ ok:false, error:'delete_failed' });
+    }
     if(pathname.endsWith('/fitness_state.php')){
       if(request.method()==='POST'){
         const payload=request.postDataJSON();
@@ -357,4 +363,30 @@ test('switching between two saved plans leaves Routine Plan disclosures interact
   await cardio.locator(':scope > summary').click();
   await expect(cardio).toHaveAttribute('open','');
   await expect(cardio.locator(':scope > .fitness-routine-plan-card-body')).toBeVisible();
+
+  await openFitnessPlanCard(page,'calisthenics');
+  const modal = page.getByRole('dialog', { name:'Delete Plan' });
+  const confirmation = modal.locator('#deletePlanConfirmInput');
+  const submit = modal.getByRole('button', { name:'Delete Plan' });
+  await page.locator('#deletePlanBtn').click();
+  await expect(confirmation).toBeFocused();
+  await expect(submit).toBeDisabled();
+  await confirmation.fill('delete');
+  await expect(submit).toBeDisabled();
+  await confirmation.fill('DELETE');
+  await expect(submit).toBeEnabled();
+  await modal.getByRole('button', { name:'Cancel' }).click();
+  await expect(modal).toBeHidden();
+  await page.locator('#deletePlanBtn').click();
+  await expect(confirmation).toHaveValue('');
+  await expect(submit).toBeDisabled();
+  expect(deleteRequests).toEqual([]);
+  await confirmation.fill(' DELETE ');
+  await submit.click();
+  await expect(modal.locator('#deletePlanStatus')).toContainText('Could not delete');
+  expect(deleteRequests).toEqual([{method:'POST', planId:62}]);
+  await modal.getByRole('button', { name:'Cancel' }).click();
+  await expect(page.locator('#calisthenicsPlanSelect')).toHaveValue('62');
+  await page.locator('#editOptionsBtn').click();
+  await expect(page.locator('#myPlanGeneratorWrap')).toBeVisible();
 });

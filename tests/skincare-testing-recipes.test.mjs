@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const html = fs.readFileSync('systems/baseline-natural-skincare/baseline-natural-skincare.html', 'utf8');
+import { html, recipeSection } from './support/skincare-recipes.mjs';
 const shared = fs.readFileSync('sitewide/js/baseline-shared.js', 'utf8');
 const recipeUx = fs.readFileSync('systems/baseline-natural-skincare/js/skincare-recipe-ux-20260906.js', 'utf8');
 const recipeRuntime = fs.readFileSync('systems/baseline-natural-skincare/js/skincare-recipe-runtime-20261004.js', 'utf8');
@@ -13,14 +13,6 @@ const recipeCss = fs.readFileSync('sitewide/css/baseline-recipes.css', 'utf8');
 const profiles = fs.readFileSync('sitewide/js/baseline-ingredient-profiles.js', 'utf8');
 const htaccess = fs.readFileSync('.htaccess', 'utf8');
 const testServer = fs.readFileSync('tests/support/production-static-server.cjs', 'utf8');
-function recipeSection(slug) {
-  const start = html.indexOf('data-recipe-slug="' + slug + '"');
-  assert.notEqual(start, -1, slug);
-  const next = html.indexOf('data-recipe-slug="', start + 1);
-  const end = next === -1 ? html.indexOf('</section>', start) : next;
-  assert.ok(end > start, slug);
-  return html.slice(start, end);
-}
 const lipBalm = recipeSection('comfort-barrier-balm');
 
 const promoted = [
@@ -95,9 +87,10 @@ test('Comfort Barrier Balm is a permanent recipe with a canonical route and lega
 });
 test('new and altered Skincare recipes do not add one-off Recipe-tab intro notes', () => {
   for (const slug of ['anhydrous-oil-cleanser','restorative-hydration-layer','clarity-face-mask','sebum-compatible-cleansing-oil','skin-soft-massage-oil']) {
-    const start = html.indexOf(`data-recipe-slug="${slug}"`);
-    const ingredients = html.indexOf('<h4 class="recipe-ingredients-heading"', start);
-    const block = html.slice(start, ingredients > start ? ingredients : start + 18000);
+    const section = recipeSection(slug);
+    const ingredients = section.indexOf('<h4 class="recipe-ingredients-heading"');
+    assert.ok(ingredients > 0, slug);
+    const block = section.slice(0, ingredients);
     assert.doesNotMatch(block, /<p class="note">/);
   }
 });
@@ -145,25 +138,14 @@ test('recipe interaction module loads directly without post-load repair layers',
   assert.doesNotMatch(recipeUx, /createElement|MutationObserver|setTimeout|requestAnimationFrame/);
 });
 test('every Skincare Guidance tab has separate expanded Usage and Storage sections', () => {
-  const recipes = [...html.matchAll(/data-recipe-slug="([^"]+)" id="(r\d+)"/g)].map((match) => ({
-    slug:match[1],
-    id:match[2],
-    start:match.index
-  }));
-
-  assert.equal(recipes.length, catalogue.skincare.length);
-
   const withNotes = new Set(['protective-touch-balm','clarity-face-mask','tooth-polishing-powder','microcurrent-glide-gel','comfort-barrier-balm']);
-  recipes.forEach((recipe, index) => {
-    const end = index + 1 < recipes.length
-      ? recipes[index + 1].start
-      : html.indexOf('<!-- INGREDIENT LIBRARY -->', recipe.start);
-    const block = html.slice(recipe.start, end);
+  catalogue.skincare.forEach(slug => {
+    const block = recipeSection(slug);
     const headings = [...block.matchAll(/<h4 class="recipe-view-hidden" data-recipe-view-group="guidance">([^<]+)<\/h4>/g)]
       .map((match) => match[1].trim());
 
-    assert.deepEqual(headings, withNotes.has(recipe.slug) ? ['Usage','Storage','Notes'] : ['Usage','Storage'], recipe.slug);
-    assert.doesNotMatch(block, /Storage &amp; Use|>Storage & Use</, recipe.slug);
+    assert.deepEqual(headings, withNotes.has(slug) ? ['Usage','Storage','Notes'] : ['Usage','Storage'], slug);
+    assert.doesNotMatch(block, /Storage &amp; Use|>Storage & Use</, slug);
 
     const usageStart = block.indexOf('data-recipe-view-group="guidance">Usage</h4>');
     const storageStart = block.indexOf('data-recipe-view-group="guidance">Storage</h4>');
@@ -171,27 +153,18 @@ test('every Skincare Guidance tab has separate expanded Usage and Storage sectio
     const usage = block.slice(usageStart, storageStart);
     const storage = block.slice(storageStart, notesStart < 0 ? block.length : notesStart);
 
-    assert.ok((usage.match(/<li>/g) || []).length >= 2, recipe.slug + ' expanded Usage');
-    assert.ok((storage.match(/<li>/g) || []).length >= 2, recipe.slug + ' expanded Storage');
+    assert.ok((usage.match(/<li>/g) || []).length >= 2, slug + ' expanded Usage');
+    assert.ok((storage.match(/<li>/g) || []).length >= 2, slug + ' expanded Storage');
   });
 
-  const hydration = html.slice(
-    html.indexOf('data-recipe-slug="restorative-hydration-layer"'),
-    html.indexOf('data-recipe-slug="clarity-face-mask"')
-  );
+  const hydration = recipeSection('restorative-hydration-layer');
   assert.match(hydration, /water-based, unpreserved formula/i);
   assert.match(hydration, /Do not rely on refrigeration alone/i);
 
-  const shave = html.slice(
-    html.indexOf('data-recipe-slug="calming-shave-gel"'),
-    html.indexOf('data-recipe-slug="tooth-polishing-powder"')
-  );
+  const shave = recipeSection('calming-shave-gel');
   assert.match(shave, /water-based, unpreserved gel/i);
 
-  const microcurrent = html.slice(
-    html.indexOf('data-recipe-slug="microcurrent-glide-gel"'),
-    html.indexOf('data-recipe-slug="comfort-barrier-balm"')
-  );
+  const microcurrent = recipeSection('microcurrent-glide-gel');
   assert.match(microcurrent, /water-based, unpreserved gel/i);
 });
 
@@ -418,9 +391,9 @@ test('promoted Skincare recipes are canonical in initial HTML', () => {
 });
 
 test('promoted recipes retain canonical titles and reviewed formulations in the parent document', () => {
-  const shave = html.slice(html.indexOf('data-recipe-slug="calming-shave-gel"'), html.indexOf('data-recipe-slug="tooth-polishing-powder"'));
-  const tooth = html.slice(html.indexOf('data-recipe-slug="tooth-polishing-powder"'), html.indexOf('data-recipe-slug="microcurrent-glide-gel"'));
-  const microcurrent = html.slice(html.indexOf('data-recipe-slug="microcurrent-glide-gel"'), html.indexOf('data-recipe-slug="comfort-barrier-balm"'));
+  const shave = recipeSection('calming-shave-gel');
+  const tooth = recipeSection('tooth-polishing-powder');
+  const microcurrent = recipeSection('microcurrent-glide-gel');
   assert.match(shave, /<h3>Calming Shave Gel<\/h3>/);
   assert.match(shave, /Slippery Elm Powder/);
   assert.match(shave, /Guar Gum/);

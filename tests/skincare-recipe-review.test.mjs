@@ -2,11 +2,10 @@ import catalogue from './support/catalogue-routes.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-const h=fs.readFileSync('systems/baseline-natural-skincare/baseline-natural-skincare.html','utf8');
+import { recipeSection as recipe } from './support/skincare-recipes.mjs';
 const shared=fs.readFileSync('sitewide/js/baseline-shared.js','utf8');
 const profiles=fs.readFileSync('sitewide/js/baseline-ingredient-profiles.js','utf8');
 const css=fs.readFileSync('sitewide/css/baseline-recipes.css','utf8');
-const recipe=slug=>{const start=h.indexOf('data-recipe-slug="'+slug+'"');const end=h.indexOf('data-recipe-slug=',start+60);return h.slice(start,end<0?h.length:end)};
 test('Nurturing Glow Butter has a single base formula and two selectable scent variances',()=>{
   const r=recipe('nurturing-glow-butter');
   assert.match(r,/data-variant="unscented" aria-selected="false"/);
@@ -19,9 +18,12 @@ test('Nurturing Glow Butter has a single base formula and two selectable scent v
   assert.match(shared,/\[data-recipe-variant-only\]\[hidden\], \.recipe-landing/);
 });
 test('method instructions omit labelling and preserve precise approved wording',()=>{
-  const methods=[...h.matchAll(/<ol\b[^>]*data-recipe-view-group="standard"[^>]*>([\s\S]*?)<\/ol>/g)];
-  assert.equal(methods.length, catalogue.skincare.length);
-  for(const [,method] of methods) assert.doesNotMatch(method,/\blabel(?:led|ling)?\b/i);
+  for (const slug of catalogue.skincare) {
+    const methods = [...recipe(slug).matchAll(/<ol\b[^>]*data-recipe-view-group="standard"[^>]*>([\s\S]*?)<\/ol>/g)];
+    assert.equal(methods.length, 1, slug);
+    const method = methods[0][1];
+    assert.doesNotMatch(method,/\blabel(?:led|ling)?\b/i);
+  }
   assert.match(recipe('skin-soft-massage-oil'),/apricot kernel oil \(if using\)/);
   const shave = recipe('calming-shave-gel');
   assert.doesNotMatch(shave, /As Required/i);
@@ -38,9 +40,11 @@ test('method instructions omit labelling and preserve precise approved wording',
 });
 test('reviewed skincare formulations use shared method assignments and concise quantities',()=>{
   const massage=recipe('anhydrous-massage-oil-blend');
-  for(const row of massage.matchAll(/<li[^>]*data-method-step="([^"]+)"[^>]*>(?:(?!<\/li>)[\s\S])*?<\/li>/g)){
-    if(row[0].includes('data-from-recipe="r6"')) assert.equal(row[1],'2');
-  }
+  const oils = [...massage.matchAll(/<li\b[^>]*>(?:(?!<\/li>)[\s\S])*?<\/li>/g)]
+    .map(match => match[0]).filter(row => row.includes('data-from-recipe="r6"'));
+  assert.deepEqual(oils.map(row => row.match(/data-ingredient="([^"]+)"/)?.[1]).sort(),
+    ['ing-castor', 'ing-jojoba', 'ing-olive']);
+  for (const row of oils) assert.match(row, /^<li\b[^>]*data-method-step="2"/);
   assert.doesNotMatch(recipe('nurturing-glow-butter'),/≈0\.5%|~0\.5%/);
   assert.match(recipe('calming-shave-gel'),/30 g<\/span><span class="recipe-ingredient-name"> <a[^>]*data-ingredient="ing-slipperyelm"/);
   assert.doesNotMatch(recipe('tooth-polishing-powder'),/recipe-comedogenic-rating/);
