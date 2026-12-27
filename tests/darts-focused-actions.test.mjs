@@ -55,17 +55,27 @@ function harness(){
   };
 }
 
-test('Darts action authority accepts an alternative legal checkout route',()=>{
-  const h=harness();
-  h.states['checkout-pressure']={
-    scenario:{score:81,darts:2,correct:'T19 → D12',options:['T19 → D12','T15 → D18'],explanation:'Preferred route.'},
-    feedback:''
-  };
-
-  h.actions.answerStandard('checkout-pressure','T15 → D18');
-
-  assert.equal(h.records[0].correct,true);
-  assert.match(h.states['checkout-pressure'].feedback.text,/also a legal checkout/);
+test('all three checkout drills accept legal alternatives and reject invalid double-outs',()=>{
+  const base={score:81,darts:2,correct:'T19 → D12',options:['T19 → D12','T15 → D18'],explanation:'Preferred route.'};
+  const cases=[
+    {gameId:'checkout-pressure',scenario:base},
+    {gameId:'route-recovery',scenario:{...base,start:101,actual:'S20',dartsLeft:2,score:999}},
+    {gameId:'pressure-ladder',scenario:base}
+  ];
+  for(const {gameId,scenario} of cases){
+    for(const [route,correct] of [['T15 → D18',true],['T15 → T12',false],['S15 → T10 → D18',false]]){
+      const h=harness();
+      h.profile.custom.pressureLevel=2;
+      h.states[gameId]={scenario,feedback:''};
+      h.actions.answerStandard(gameId,route);
+      assert.deepEqual(h.records,[{gameId,correct,responseMs:750}],gameId+' '+route);
+      assert.equal(h.states[gameId].feedback.correct,correct);
+      if(correct)assert.match(h.states[gameId].feedback.text,/also a legal checkout/);
+      if(gameId==='pressure-ladder')assert.equal(h.profile.custom.pressureLevel,correct?3:1);
+      h.actions.answerStandard(gameId,route);
+      assert.equal(h.records.length,1,'answered round cannot be recorded twice');
+    }
+  }
 });
 
 test('Darts target-lock action moves from show to recall through managed scheduling',()=>{
@@ -104,6 +114,9 @@ test('Darts routine action records exact ordered-sequence correctness',()=>{
   h.actions.submitRoutine();
   assert.equal(h.records[0].correct,true);
   assert.equal(h.states['routine-builder'].feedback.correct,true);
+  h.states['routine-builder']={scenario:{correct:['A','B','C']},order:['A','C','B'],feedback:''};
+  h.actions.submitRoutine();
+  assert.equal(h.records[1].correct,false,'same elements in the wrong order must fail');
 });
 
 test('Darts sequence action records recalled target order',()=>{
@@ -120,4 +133,10 @@ test('Darts sequence action records recalled target order',()=>{
   assert.equal(h.records[0].gameId,'sequence-recall');
   assert.equal(h.records[0].correct,true);
   assert.equal(h.states['sequence-recall'].feedback.correct,true);
+  h.states['sequence-recall']={phase:'recall',sequence:['T20','D16'],input:[],feedback:''};
+  h.actions.sequenceClick('D16');
+  h.actions.sequenceClick('T20');
+  assert.equal(h.records[1].correct,false,'same targets in the wrong order must fail');
+  h.actions.sequenceClick('T20');
+  assert.equal(h.records.length,2,'additional input after feedback must not record again');
 });
