@@ -222,8 +222,25 @@ test('recipe box allows guests and supports responsive navigation', async ({page
           };
           check();
           const before=ingredients();
+          const amount=key=>rows().find(row=>row.dataset.ingredient===key)?.querySelector('.amt')?.textContent.trim();
+          const liquid=amount('oil');
           card.querySelector('[data-formulation="suggested"]').click();
           check();
+          const oilGrams={
+            'merry-muffins':60,'strawberry-shortbread-hearts':120,'healthy-apricot-slices':140,
+            'lemon-thyme-tea-cookies':135.6,'new-york-style-crumb-cake':90.4
+          }[card.id];
+          const liquidSwap=['classic-coconut-layer-cake','lemon-poppy-seed-muffins',
+            'maple-glazed-carrot-cupcakes','agave-sweetened-chocolate-cake','hot-fudge-on-the-bottom-cake'].includes(card.id)
+            || (['single-piecrust','gluten-free-piecrust'].includes(card.id) && version.startsWith('gluten-free'));
+          if(oilGrams || liquidSwap){
+            const expected=liquidSwap?liquid:oilGrams+' g';
+            if(!expected || amount('coconut-oil')!==expected) errors.push(version+' expected '+expected+' coconut oil, got '+amount('coconut-oil'));
+            if(!card.querySelector('[data-custom]').hidden) errors.push(version+' preset showing Custom');
+            if(!Array.from(card.querySelectorAll('.recipe-method-steps')).some(el=>!el.closest('[hidden]') && el.textContent.includes('coconut oil')))
+              errors.push(version+' missing coconut oil in method');
+            if(card.id==='new-york-style-crumb-cake' && amount('oil')!==liquid) errors.push('changed batter oil');
+          }
           original.click();
           if(ingredients()!==before) errors.push(version+' reset changed ingredients');
         }

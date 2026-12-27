@@ -1636,7 +1636,18 @@ $allow(['broccoli-quiche'], 'plant-milk', ['oat-milk','almond','rice'], 'soya mi
 $allow(['broccoli-quiche'], 'dairy-milk', ['milk','oat-milk','almond','rice'], 'milk');
 $allow(['coating-white-sauce','pouring-white-sauce'], 'dairy-milk', ['milk','oat-milk'], 'milk');
 // Crumb bases and melted fats only. Exclude creamed doughs and multi-use fats.
-$allow(['baklava','new-york-style-crumb-cake','fudge-frosting','double-crust-fudge-bars','lemon-bars'],
+// Only liquid-oil batters and the pressed oat crust use equal volumes.
+$liquidCoconut = [
+  'classic-coconut-layer-cake'=>'Virgin oil complements the shredded coconut.',
+  'lemon-poppy-seed-muffins'=>'Use refined oil for a brighter lemon flavour or virgin oil to bring out the coconut milk.',
+  'maple-glazed-carrot-cupcakes'=>'A little coconut flavour pairs well with carrot, cinnamon and nutmeg.',
+  'agave-sweetened-chocolate-cake'=>'Virgin oil gives a coconut note alongside the chocolate.',
+  'hot-fudge-on-the-bottom-cake'=>'Serve warm so the chocolate sponge stays soft.',
+  'gluten-free-piecrust'=>'Press the mixture into the tin while the oil is liquid. It firms up as the crust cools.'
+];
+$allow(array_keys($liquidCoconut),'oil',['coconut-oil'],'oil');
+$allow(['strawberry-shortbread-hearts'],'butter',['coconut-oil'],'butter');
+$allow(['healthy-apricot-slices','lemon-thyme-tea-cookies','baklava','new-york-style-crumb-cake','fudge-frosting','double-crust-fudge-bars','lemon-bars'],
   'margarine', ['coconut-oil'], 'margarine');
 $allow(['shortbread-fingers','petticoat-tails','brown-sugar-apple-pie','potato-scones'], 'butter', ['coconut-oil'], 'butter');
 // These are culinary choices. Amounts are derived from the untouched source row.
@@ -1686,7 +1697,11 @@ $recommended = [
   'glace-icing'=>['flavouring'=>'vanilla-essence'],
   'french-apple-flan'=>['brandy'=>'apple-juice'],
   'broccoli-quiche'=>['plant-milk'=>'milk'],
-  'merry-muffins'=>['plant-milk'=>'oat-milk'],
+  'merry-muffins'=>['plant-milk'=>'oat-milk','butter'=>'coconut-oil'],
+  'strawberry-shortbread-hearts'=>['butter'=>'coconut-oil'],
+  'healthy-apricot-slices'=>['margarine'=>'coconut-oil'],
+  'lemon-thyme-tea-cookies'=>['margarine'=>'coconut-oil'],
+  'new-york-style-crumb-cake'=>['margarine'=>'coconut-oil'],
   'chocolate-raspberry-shake'=>['milk'=>'almond'],
   'peach-cobbler'=>['milk'=>'oat-milk'],
   'strawberry-shortbread-hearts'=>['plant-milk'=>'almond'],
@@ -1701,6 +1716,7 @@ $recommended = [
   'double-crust-fudge-bars'=>['margarine'=>'coconut-oil'],
   'almond-biscuits'=>['margarine'=>'coconut-oil']
 ];
+foreach (array_keys($liquidCoconut) as $oilRecipe) $recommended[$oilRecipe]['oil']='coconut-oil';
 // Keep mutually exclusive fillings in one row. Index both diets for library search.
 $allow(['sponge-drops','victoria-sandwich'],'fruit-jam',['cream','vegan-cream'],'jam');
 $allow(['roly-poly'],'fruit-jam',['golden-syrup','marmalade']);
@@ -2210,6 +2226,12 @@ body[data-app="recipe-box"] {
         if ($index && $id==='coconut-oil' && $ingredient==='oil') {
           $choice['label']='coconut oil';
           $choice['word']='melted coconut oil';
+          if (isset($liquidCoconut[$panelId])) {
+            $choice['label']='melted coconut oil';
+            $choice['tip']=$liquidCoconut[$panelId];
+            if ($panelId!=='lemon-poppy-seed-muffins') $choice['tip'].=' '.$records[$recordIds[$id]][5];
+            if ($panelId!=='gluten-free-piecrust') $choice['tip'].=' Use room-temperature liquids so the oil stays fluid.';
+          }
         }
         if ($index && $id==='coconut-oil' && $ingredient==='shortening') {
           $choice['label']='coconut oil';
@@ -2219,16 +2241,29 @@ body[data-app="recipe-box"] {
           // The cupboard measures a cup of margarine as 226 g.
           $grams = $low * ($measure === 'cup' ? 226 : 1) * 0.8;
           $choice['grams'] = $grams;
-          $choice['label'] = (in_array($panelId, ['double-crust-fudge-bars','lemon-bars','almond-biscuits',
+          $choice['label'] = (in_array($panelId, ['healthy-apricot-slices','strawberry-shortbread-hearts','lemon-thyme-tea-cookies',
+            'double-crust-fudge-bars','lemon-bars','almond-biscuits',
             'fruit-crumble','chocolate-biscuits','shortbread-fingers','petticoat-tails','brown-sugar-apple-pie','a-different-grumble','autumn-upside-down-pudding'], true)
             ? 'firm ' : '').'coconut oil';
           if ($panelId==='a-different-grumble') {
             $choice['tip']='Rub in small, firm pieces for a crisp, crumbly oat topping. '.$records[$recordIds[$id]][5];
           }
-          if ($panelId==='merry-muffins') $choice['label']='coconut oil, melted and cooled';
+          if ($panelId==='merry-muffins') {
+            $choice['label']='coconut oil, melted and cooled';
+            $choice['tip']='Use room-temperature yoghurt and eggs to keep the oil liquid. '.$records[$recordIds[$id]][5];
+          }
+          if ($panelId==='new-york-style-crumb-cake') {
+            $choice['tip']='Toss into the topping while liquid to form small clusters. Keep the batter oil separate. '.$records[$recordIds[$id]][5];
+          }
+          if ($panelId==='healthy-apricot-slices') {
+            $choice['prep']='Rub in the firm oil. If the oats will not hold together when squeezed, sprinkle in cold water a teaspoon at a time until they do.';
+          }
+          if ($panelId==='lemon-thyme-tea-cookies') {
+            $choice['tip']='Choose refined oil to keep the lemon and thyme distinct. Press the fine crumbs firmly into the tin. '.$records[$recordIds[$id]][5];
+          }
           if ($panelId==='rest-and-be-thankful-chocolate-cake') $choice['label']='melted coconut oil';
           $choice['word']=$choice['label'];
-          if (in_array($panelId,['shortbread-fingers','petticoat-tails'],true)) {
+          if (in_array($panelId,['shortbread-fingers','petticoat-tails','strawberry-shortbread-hearts'],true)) {
             $choice['prep']='Use cool, pliable coconut oil. If the dough is crumbly, add cold water a teaspoon at a time until it holds together. Chill the shaped dough for 15 minutes before baking.';
           }
         }
