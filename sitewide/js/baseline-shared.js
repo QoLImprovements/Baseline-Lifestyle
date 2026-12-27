@@ -4040,7 +4040,8 @@ function buildControls(recipeEl){
           try{ window.refreshRecipeComedogenic(recipeEl); }catch(_e){}
         }
         scaleMethodGrams(1);
-        if(q('[data-kitchen-estimate-from-weight="1"]', recipeEl)) apply();
+        // Prepared alternatives have numeric bases but no authored text to restore.
+        if(q('[data-kitchen-estimate-from-weight="1"], .amt[data-base-min][data-base-display=""]', recipeEl)) apply();
       }
 
       if(applyBtn){
