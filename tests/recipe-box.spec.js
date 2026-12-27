@@ -177,6 +177,39 @@ test('recipe box allows guests and supports responsive navigation', async ({page
       const body = recordPages.get(route) || render(route,300);
       await page.route('**'+route, request => request.fulfill({contentType:'text/html', body}));
     }
+    // Exercise real controls on each book page without a round trip per switch.
+    for(const [,url] of links){
+      await page.goto(url);
+      const failures=await page.evaluate(()=>{
+        const card=document.querySelector('article[data-diet]');
+        const errors=[];
+        const original=card.querySelector('[data-formulation="original"]');
+        const rows=()=>Array.from(card.querySelectorAll('[data-ingredients-list] li[data-ingredient]'))
+          .filter(row=>!row.closest('[hidden]'));
+        const ingredients=()=>rows().map(row=>row.dataset.ingredient+' '+row.textContent.trim()).join('|');
+        for(const tab of card.querySelectorAll('[data-book-versions] [data-variant]')){
+          tab.click();
+          original.click();
+          const version=tab.dataset.variant;
+          const check=()=>{
+            const keys=rows().map(row=>row.dataset.ingredient);
+            if(!keys.length || card.dataset.diet!==version) errors.push(version+' missing ingredients or wrong version');
+            if(version.startsWith('gluten-free') && keys.some(key=>['flour','self-raising','whole'].includes(key)))
+              errors.push(version+' wheat flour');
+            if(version.endsWith('vegan') && keys.some(key=>['egg','butter','baking-margarine','dairy-milk','evaporated-milk','cream','cheese','chicken','white-fish','prawns','sausages','lard','suet-pastry'].includes(key)))
+              errors.push(version+' animal ingredient '+keys.join(','));
+          };
+          check();
+          const before=ingredients();
+          card.querySelector('[data-formulation="suggested"]').click();
+          check();
+          original.click();
+          if(ingredients()!==before) errors.push(version+' reset changed ingredients');
+        }
+        return errors;
+      });
+      expect(failures,url).toEqual([]);
+    }
     await page.setViewportSize({width:320,height:720});
     for(const width of [1280,360]){
       await page.setViewportSize({width,height:800});
@@ -223,7 +256,19 @@ test('recipe box allows guests and supports responsive navigation', async ({page
         if (slug==='victoria-sandwich') {
           await cycle('icing').click();
           await expect(active.locator('[data-cycle-preparation]')).toContainText('Grind');
+          await cycle('fruit-jam').click();
+          const announcement=page.locator('.ingredient-cycle-status');
+          await expect(announcement).toContainText(vegan?'whipped vegan cream':'whipped cream');
+          await page.emulateMedia({media:'print'});
+          await expect(active.locator('li[data-ingredient="'+cream+'"] .ing-link')).toBeVisible();
+          await expect(active.locator('.recipe-method-steps')).toBeVisible();
+          await expect(page.locator('.variant-panel:visible')).toHaveCount(1);
+          await expect(page.locator('.ingredient-cycle:visible')).toHaveCount(0);
+          await expect(page.locator('[data-save-choices]')).toBeHidden();
+          await page.emulateMedia({media:'screen'});
           await originalForm.click();
+          await expect(announcement).toHaveText('Original Recipe. Ingredient choices reset. '+await page.locator('[data-book-versions] [aria-selected="true"]').innerText()+'.');
+          await expect(filling.locator('.ing-link')).toHaveText(bookChoice);
           await expect(active.locator('li[data-ingredient="icing"]:visible .ing-link')).toHaveText('icing sugar');
           await expect(active.locator('[data-cycle-preparation]')).toBeEmpty();
         }
@@ -749,7 +794,8 @@ test('recipe box allows guests and supports responsive navigation', async ({page
         const update=route.request().postDataJSON();
         expect(update.expectedRevision).toBe(revision++);
         if(update.view) settings.view=update.view;
-        else settings.selections[update.slot]=update.values;
+        else if(Object.keys(update.values).length) settings.selections[update.slot]=update.values;
+        else delete settings.selections[update.slot];
       }
       return route.fulfill({json:{ok:true,settings,revision}});
     });
@@ -775,6 +821,13 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await suggested.click();
     await expect(custom).toBeHidden();
     await expect(cycle('milk')).toBeVisible();
+    await page.locator('[data-save-choices]').click();
+    await expect(page.locator('[data-save-status]')).toHaveText('Saved.');
+    expect(settings.selections).toEqual({});
+    await page.reload();
+    await expect(suggested).toHaveAttribute('aria-pressed','true');
+    await expect(cycle('milk')).toBeVisible();
+    await expect(custom).toBeHidden();
     for(const v of ['gluten-free-vegan','gluten-free','original','vegan']){
       await switcher.locator('[data-variant="'+v+'"]').click();
       await expect(page.locator('.variant-panel:visible')).toHaveCount(1);

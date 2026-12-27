@@ -238,7 +238,7 @@
         for (const update of group) update(choices[next].key);
         changed();
         refresh(card);
-        status.textContent = (amount?.textContent || '') + ' ' + choices[next].label + ' selected.';
+        status.textContent = (amount?.textContent || '') + ' ' + anchor.textContent + ' selected.';
       });
     }
     if (!card.dataset.diet) continue;
@@ -271,6 +271,7 @@
     }
     changed=()=>{edited=true;report();};
     function render(values={}, preserveFat=false){
+      status.textContent='';
       const fat = values.fat;
       if(card.dataset.defaultFat && !preserveFat)
         card.setBookFat(['oil','butter'].includes(fat) ? fat : card.dataset.defaultFat);
@@ -292,6 +293,7 @@
       edited=true;
       view=button.dataset.formulation;
       render();
+      status.textContent=button.textContent.trim()+'. Ingredient choices reset. '+card.querySelector('[data-book-versions] [aria-selected="true"]').textContent.trim()+'.';
     });
     card.querySelector('[data-book-versions]').addEventListener('click',event=>{
       if(!event.target.closest('[data-variant]')) return;
