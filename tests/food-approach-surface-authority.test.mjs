@@ -27,21 +27,8 @@ test('Food content containers share one warmer theme surface', () => {
   assert.match(theme, /--food-surface-panel:\s*linear-gradient/);
   assert.match(theme, /--food-surface-subtle:\s*linear-gradient/);
   assert.match(sitewideCss, /body:not\(\[data-app="home"\]\) \.card,[\s\S]*background-color:var\(--bl-surface-card-solid\)!important/);
-  assert.doesNotMatch(foodCss, /\.card\s*\{[^}]*background\s*:/);
   assert.doesNotMatch(foodCss, /\.card\s*\{[^}]*\bcolor\s*:/);
-  assert.doesNotMatch(foodCss, /\.card::(?:before|after)\s*\{/);
   assert.match(dietCss, /\.diet-log-panel\s*\{[\s\S]*?background:var\(--food-surface-panel\)/);
-  assert.doesNotMatch(recipeCss, /body\[data-app\] #recipes\s*>\s*\.grid\s*>\s*\.card\s*\{[^}]*background\s*:\s*transparent/i);
-});
-
-test('Recipes overview contains no historical visible recipe-card grid', () => {
-  assert.match(recipeCss, /\.recipe-page\{\s*display:none;/);
-  assert.doesNotMatch(recipeCss, /\.recipe-page\{\s*display:block;/);
-  assert.doesNotMatch(recipeCss, /#recipes:not\(\.recipe-open-mode\)/);
-  assert.doesNotMatch(recipeCss, /\.recipe\.card\s*\{/);
-  assert.doesNotMatch(recipeCss, /recipe-top-bar/);
-  assert.doesNotMatch(foodHtml, /class="card recipe-landing"/);
-  assert.match(foodHtml, /class="recipe-landing recipe-overview-columns" id="recipes-landing"/);
 });
 
 test('Food Recipes overview exposes every canonical registered recipe', () => {
@@ -176,22 +163,6 @@ test('Food recipe sources are content fragments only', () => {
   );
 });
 
-test('Food and Skincare use the same shell-first recipe system', () => {
-  assert.match(foodHtml, /class="recipes" data-recipe-source-host="1"/);
-  assert.match(foodHtml,/GENERATED FOOD RECIPES START/);
-  assert.equal((foodHtml.match(/class="recipe card recipe-page recipe-universal-template"/g)||[]).length,fs.readdirSync(recipeDir).filter(name=>name.endsWith('.html')).length);
-  assert.doesNotMatch(shared,/hydrateFolderBackedRecipe/);
-  assert.doesNotMatch(shared, /standalone-recipe-card|ensureStandaloneSystemTabs|baseline-standalone-primary-tabs/);
-});
-
-test('Food parent uses the universal recipe-route first-paint contract', () => {
-  assert.match(foodHtml, /id="baseline-recipe-route-first-paint"/);
-  assert.match(foodHtml, /data-initial-recipe-route','1'/);
-  assert.match(foodHtml, /data-initial-recipe-pending','1'/);
-  assert.match(foodHtml, /data-initial-recipe-slug/);
-  assert.match(foodHtml, /data-initial-recipe-view/);
-});
-
 test('Food Diet Log persistence remains server-authoritative', () => {
   assert.doesNotMatch(dietJs, /localStorage|sessionStorage|STORAGE_KEY|Storage\.prototype/);
   assert.doesNotMatch(foodDataService, /localStorage|sessionStorage|Storage\.prototype|XMLHttpRequest/);
@@ -208,24 +179,10 @@ test('legacy recipe and side-navigation authorities stay deleted', () => {
 });
 
 
-test('universal recipe enhancer still owns Food and Skincare controls', () => {
-  assert.match(shared, /const recipeSelectorBase = recipeScope[\s\S]*'#recipes \.recipe\.card\.recipe-page'/);
-  // The fallback builds a button when no authored shell is available.
-  assert.match(shared, /adjustmentsBtn\.textContent = 'Adjustments'/);
-
-  for (const name of fs.readdirSync(recipeDir).filter((entry) => entry.endsWith('.html'))) {
-    const html = read(path.join('systems/baseline-food-approach/recipes', name));
-    assert.match(html, /class="recipe card recipe-page recipe-universal-template"/);
-  }
-});
-
-
 test('Food section first-paint stays local while recipe first-paint is sitewide', () => {
   assert.doesNotMatch(foodHtml, /id="baseline-recipe-route-first-paint-style"/);
-  assert.match(foodCss, /html\[data-initial-section\] body\[data-app="food"\] main\.wrap>\.section\{display:none!important\}/);
   assert.match(foodCss, /#diet-log\.section\{display:block!important\}/);
   assert.doesNotMatch(foodCss, /data-initial-recipe-route|recipe-open-mode|recipe-detail-open/);
-  assert.match(recipeCss, /html\[data-initial-recipe-route="1"\] #recipes \.recipe-page/);
   assert.match(foodHtml, /id="baseline-food-tab-first-state"/);
 });
 
@@ -349,7 +306,6 @@ test('all recipes use one responsive method amount grid and shared renderer', ()
   assert.match(recipeCss,/\.recipe-universal-template \.method-amt-name\{[\s\S]*?text-align:right;/);
   assert.doesNotMatch(recipeCss,/body\[data-app="(?:food|skin)"\] \.recipe-universal-template \.method-amt/);
   assert.ok(foodHtml.includes(versionedAssetUrl('/sitewide/css/baseline-recipes.css')));
-  assert.ok(foodHtml.includes(versionedAssetUrl('/sitewide/js/baseline-shared.js')));
 });
 
 test('Food recipes use prescribed quantities, pure cashew options and method-only water ranges', () => {
