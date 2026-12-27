@@ -1,3 +1,4 @@
+const { installGameStorage } = require('./support/browser-fixtures.cjs');
 const { test, expect } = require('@playwright/test');
 
 const PATH = '/baseline-recreation/system';
@@ -29,51 +30,9 @@ function ninjaProfile() {
   };
 }
 
-function profileFor(app) {
-  return app === 'ninja' ? ninjaProfile() : { app, level: 1, xp: 0, bank: 0, coins: 0, skillPoints: 1, skills: {} };
-}
-
-async function mockProfiles(page) {
-  const profiles = { ninja: ninjaProfile() };
-  const revisions = { ninja:1 };
-  await page.route('**/systems/baseline-recreation/api/games_data.php**', async (route) => {
-    const request = route.request();
-    const url = new URL(request.url());
-    if (request.method() === 'GET') {
-      if(url.searchParams.has('bootstrap')) {
-        await route.fulfill({ status:200, contentType:'application/json', body:JSON.stringify({ok:true, authed:true, accountId:7, profiles, revisions}) });
-        return;
-      }
-      const app=url.searchParams.get('app')||'';
-      await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,app,found:Boolean(profiles[app]),profile:profiles[app]||{},revision:revisions[app]||0})});
-      return;
-    }
-    let body = {};
-    try { body = request.postDataJSON(); } catch (_) {}
-    const app=String(body.app||'');
-    if(app && body.profile) profiles[app]=body.profile;
-    if(app) revisions[app]=(revisions[app]||0)+1;
-    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,app,profile:profiles[app]||body.profile||{},revision:revisions[app]||0})});
-  });
-  await page.route('**/systems/baseline-recreation/api/games_profile.php**', async (route) => {
-    const request = route.request();
-    const url = new URL(request.url());
-    let app = url.searchParams.get('app') || 'pairs';
-    if (!profiles[app]) profiles[app] = profileFor(app);
-    if (request.method() === 'POST') {
-      try {
-        const body = request.postDataJSON();
-        app = body.app || app;
-        profiles[app] = body.profile || profiles[app] || profileFor(app);
-      } catch (_) {}
-    }
-    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, app, profile: profiles[app] }) });
-  });
-  return profiles;
-}
-
 async function openRealm(page, { mobile = false } = {}) {
-  const profiles = await mockProfiles(page);
+  const profiles = { ninja:ninjaProfile() };
+  await installGameStorage(page,profiles);
   await page.goto(PATH, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => Boolean(globalThis.BaselineRealmHost?.getStateService?.()) && Boolean(document.documentElement.getAttribute('data-baseline-realm-integration')));
   await page.getByRole('button', { name: 'Games', exact: true }).click();
