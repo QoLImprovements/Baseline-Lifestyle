@@ -166,14 +166,13 @@ $records = [
     'Measure the dough and filling portions separately. Add the second portion with the icing sugar.',
     'Choose pure extract for the book version and keep the bottle tightly closed.'
   ],
-  'vegan-margarine' => [
-    'margarine', 'Vegan margarine',
-    'Plant-based fat',
-    'Adds fat to dough, batter, shortbread and fillings.',
-    'An emulsion of plant oils and water, with proportions that vary by product.',
-    'Fat helps make the wafers tender and the filling soft.',
-    'Keep the filling portion separate and beat it with the shortening.',
-    'Choose a baking margarine. Very soft spreads can change how far the biscuits spread.'
+  'margarine' => [
+    'margarine', 'Margarine', 'Fat',
+    'Adds fat to dough, batter and fillings.',
+    'A blend of oils and water. The fat content varies by product.',
+    'A firm block holds its shape better than a soft spread.',
+    'Use a full-fat block for baking. For vegan recipes choose a block labelled vegan.',
+    'Soften for creaming or chill for pastry. Store as directed on the pack.'
   ],
   'vegetable-shortening' => [
     'shortening', 'Vegetable shortening',
@@ -221,6 +220,7 @@ require __DIR__ . '/susan-over.php';
 require __DIR__ . '/be-ro.php';
 require __DIR__ . '/be-ro-vegan.php';
 // The older Susan Over ingredient link shares the wholemeal flour record.
+if (in_array($slug,['spread','baking-margarine','vegan-margarine'],true)) $slug='margarine';
 if ($slug === 'wholemeal') $slug = 'wholemeal-flour';
 if ($slug !== '' && !isset($records[$slug])) {
   http_response_code(404);
@@ -1656,23 +1656,25 @@ $preparations = [
 $companion = ['brown'=>'molasses','self-raising'=>'powder','powder'=>'tartar'];
 $allow(['brandy-snaps'],'brandy',['apple-juice','grape-juice','rum'],'spirit');
 $allow(['french-apple-flan'],'brandy',['apple-juice','grape-juice'],'brandy');
-$allow(['rest-and-be-thankful-chocolate-cake','merry-muffins','crafty-mandarin-pudding','a-different-grumble',
-  'butter-icing','choux-pastry','eccles-cakes','simnel-cake','vol-au-vent'],'butter',['baking-margarine'],'butter or margarine');
+$allow(['rest-and-be-thankful-chocolate-cake','merry-muffins','crafty-mandarin-pudding','a-different-grumble'],
+  'butter',['margarine','coconut-oil'],'butter');
+$allow(['autumn-upside-down-pudding'],'margarine',['butter','coconut-oil'],'margarine');
+$allow(['butter-icing','choux-pastry','eccles-cakes','simnel-cake','vol-au-vent'],'butter',['margarine'],'butter');
 $allow(['almond-slices','bakewell-tart','butterfly-cakes','cherry-buns','chocolate-buns','victoria-sandwich',
   'queen-cakes','be-ro-chocolate-chip-cookies','viennese-fingers','viennese-rosettes','shortcrust-pastry',
   'plain-scones','cheese-straws','rich-jam-cakes','milk-chocolate-cake','moist-orange-cake'],
-  'baking-margarine',['butter'],'margarine');
-$allow(['almond-biscuits','fruit-crumble','chocolate-biscuits'],'baking-margarine',['coconut-oil','butter'],'margarine');
+  'margarine',['butter'],'margarine');
+$allow(['almond-biscuits','fruit-crumble','chocolate-biscuits'],'margarine',['coconut-oil','butter'],'margarine');
 $allow(['butter-icing','glace-icing'],'flavouring',['vanilla-essence','almond-essence','cocoa','zest']);
 $allow(['fruit-crumble'],'fruit',['apples','peaches']);
 
 $allow(['blondies'],'rum',['bourbon','apple-juice','grape-juice'],'rum or bourbon');
 $recommended = [
-  'shortcrust-pastry'=>['baking-margarine'=>'butter'],
-  'bakewell-tart'=>['baking-margarine'=>'butter'],
-  'almond-slices'=>['baking-margarine'=>'butter'],
-  'viennese-fingers'=>['baking-margarine'=>'butter'],
-  'viennese-rosettes'=>['baking-margarine'=>'butter'],
+  'shortcrust-pastry'=>['margarine'=>'butter'],
+  'bakewell-tart'=>['margarine'=>'butter'],
+  'almond-slices'=>['margarine'=>'butter'],
+  'viennese-fingers'=>['margarine'=>'butter'],
+  'viennese-rosettes'=>['margarine'=>'butter'],
   'butter-icing'=>['flavouring'=>'vanilla-essence'],
   'glace-icing'=>['flavouring'=>'vanilla-essence'],
   'french-apple-flan'=>['brandy'=>'apple-juice'],
@@ -1686,10 +1688,10 @@ $recommended = [
   'blondies'=>['rum'=>'grape-juice'],
   'baklava'=>['margarine'=>'coconut-oil'],
   'lemon-bars'=>['margarine'=>'coconut-oil'],
-  'fruit-crumble'=>['baking-margarine'=>'coconut-oil'],
-  'chocolate-biscuits'=>['baking-margarine'=>'coconut-oil'],
+  'fruit-crumble'=>['margarine'=>'coconut-oil'],
+  'chocolate-biscuits'=>['margarine'=>'coconut-oil'],
   'double-crust-fudge-bars'=>['margarine'=>'coconut-oil'],
-  'almond-biscuits'=>['baking-margarine'=>'coconut-oil']
+  'almond-biscuits'=>['margarine'=>'coconut-oil']
 ];
 // Keep mutually exclusive fillings in one row. Index both diets for library search.
 $allow(['sponge-drops','victoria-sandwich'],'fruit-jam',['cream','vegan-cream'],'jam or cream');
@@ -1901,11 +1903,11 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-d7f569c54bee376d"></script>
-<script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-5b540479a6daf6a2"></script>
+<script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-bb254739df1a316b"></script>
 <script defer src="/sitewide/js/baseline-shared.js?v=sha256-32186e94c65e4ef6"></script>
 <?php if ($detail): ?>
 <link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-d1f0203fef830b4a">
-<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-17fcb6114addc9b1"></script>
+<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-77b854ea16ec31bd"></script>
 <?php endif; ?>
 </head>
 <body data-app="recipe-box">
@@ -2125,7 +2127,8 @@ body[data-app="recipe-box"] {
     if ($ingredient === 'plant-milk' && isset($cycles[$panelId][$ingredient])) {
       $milkTip = 'Choose an unsweetened, unflavoured milk. '.(isset($susanRecipes[$panelId]) ? $milkTip : 'Use the same quantity for each option.');
     }
-    if (isset($cycles[$panelId][$ingredient])) {
+    // Vegan baking blocks keep the dedicated vegan method panel.
+    if (isset($cycles[$panelId][$ingredient]) && !($ingredient==='margarine' && $panelKey!=='original' && $hasVegan)) {
       [$others] = $cycles[$panelId][$ingredient];
       if ($ingredient==='fruit-jam' && in_array('vegan-cream',$others,true)) {
         $others=[$panelKey==='original' ? 'cream' : 'vegan-cream'];
@@ -2148,20 +2151,22 @@ body[data-app="recipe-box"] {
           $choice['word']=$label;
         }
         if ($index && $id === 'coconut-oil') {
-          // The cupboard measures a cup of baking margarine as 226 g.
+          // The cupboard measures a cup of margarine as 226 g.
           $grams = $low * ($measure === 'cup' ? 226 : 1) * 0.8;
           $choice['grams'] = $grams;
           $choice['label'] = (in_array($panelId, ['double-crust-fudge-bars','lemon-bars','almond-biscuits',
-            'fruit-crumble','chocolate-biscuits','shortbread-fingers','petticoat-tails','brown-sugar-apple-pie'], true)
+            'fruit-crumble','chocolate-biscuits','shortbread-fingers','petticoat-tails','brown-sugar-apple-pie','a-different-grumble','autumn-upside-down-pudding'], true)
             ? 'firm ' : '').'refined coconut oil';
+          if ($panelId==='merry-muffins') $choice['label']='refined coconut oil, melted and cooled';
+          if ($panelId==='rest-and-be-thankful-chocolate-cake') $choice['label']='melted refined coconut oil';
           $choice['word']=$choice['label'];
           if (in_array($panelId,['shortbread-fingers','petticoat-tails'],true)) {
             $choice['prep']='Use cool, pliable coconut oil. If the dough is crumbly, add cold water a teaspoon at a time until it holds together. Chill the shaped dough for 15 minutes before baking.';
           }
         }
-        if ($ingredient==='butter' && $index && $id==='baking-margarine') {
-          $choice['label']=preg_replace('/butter(?: or margarine)?/i','baking margarine',$row[6] ?? 'butter');
-          $choice['word']='baking margarine';
+        if ($ingredient==='butter' && $index && $id==='margarine') {
+          $choice['label']=preg_replace('/butter/i','margarine',$row[6] ?? 'butter');
+          $choice['word']='margarine';
         }
         if ($ingredient==='brandy' && !$index) $choice['word']=$panelId==='brandy-snaps'?'spirit':'brandy';
         if ($ingredient==='fruit' && $panelId==='fruit-crumble' && $index) {
@@ -2187,7 +2192,7 @@ body[data-app="recipe-box"] {
         $choice['suggested'] = ($recommended[$panelId][$ingredient] ?? '') === $choice['key'];
         if ($index && !isset($choice['tip'])) $choice['tip'] = [
           'butter'=>'Butter gives a rich flavour and firms on cooling. Use unsalted butter.',
-          'baking-margarine'=>'Block baking margarine gives a light, even crumb. Use a full-fat block for comparable moisture.',
+          'margarine'=>'Block margarine gives a light, even crumb. Use a full-fat block for comparable moisture.',
           'apple-juice'=>'A light fruit flavour without alcohol. The finish is sweeter and less warming.',
           'grape-juice'=>'Mellow fruit sweetness without alcohol. It gives a softer finish.',
           'oat-milk'=>'Adds a creamy texture and a mild oat flavour. Use unsweetened milk.',

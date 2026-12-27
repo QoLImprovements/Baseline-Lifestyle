@@ -25,7 +25,6 @@ $records += [
   'dairy-milk' => ['dairy-milk', 'Milk', 'Dairy', 'Milk contains water, protein and fat.', 'Milk contains water, protein and fat.', 'Add gradually when bringing dough together.', 'Used in Spiced Easter Biscuits, Scones of Splendour, Crafty Mandarin Pudding.', 'Follow the label for refrigeration and use after opening.'],
   'linseed' => ['linseed', 'Ground linseed', 'Seed', 'Ground flaxseed contains fibre and oil.', 'Ground flaxseed contains fibre and oil.', 'Hydrate in water to form a binding gel.', 'Used in Spiced Easter Biscuits, Mini Melting Moments, Merry Muffins.', 'Choose the form specified in the ingredients and follow the storage instructions on the pack.'],
   'self-raising' => ['self-raising', 'Self-raising flour', 'Flour', 'Wheat flour with raising agents.', 'Wheat flour with raising agents.', 'Sift before mixing and avoid overworking.', 'Used in Scones of Splendour, Rest and Be Thankful Chocolate Cake, Raspberry Butterflies.', 'Choose the form specified in the ingredients and follow the storage instructions on the pack.'],
-  'spread' => ['spread', 'Margarine', 'Fat', 'A blend of fat and water.', 'A blend of fat and water.', 'Choose a product suitable for baking.', 'Used in Scones of Splendour, Raspberry Butterflies, Make a Date Loaf.', 'Choose the form specified in the ingredients and follow the storage instructions on the pack.'],
   'cranberries' => ['cranberries', 'Dried cranberries', 'Fruit', 'Tart dried berries.', 'Tart dried berries.', 'Separate before folding into dough.', 'Used in Scones of Splendour, Merry Muffins, Give-and-Take Biscuit Bake.', 'Choose the form specified in the ingredients and follow the storage instructions on the pack.'],
   'drinking' => ['drinking', 'Drinking chocolate', 'Baking', 'Sweetened chocolate powder.', 'Sweetened chocolate powder.', 'Check for milk ingredients when making the vegan option.', 'Used in Rest and Be Thankful Chocolate Cake.', 'Choose the form specified in the ingredients and follow the storage instructions on the pack.'],
   'aquafaba' => ['aquafaba', 'Aquafaba', 'Pulse liquid', 'The liquid from cooked chickpeas.', 'The liquid from cooked chickpeas.', 'Use unsalted liquid and a grease-free bowl for whipping.', 'Used in Raspberry Butterflies, Mixed Berry Mess.', 'Follow the label for refrigeration and use after opening.'],
@@ -386,7 +385,7 @@ $susanRecipes = [
       'Ingredients' => [
         ['self-raising', 1, 225, 'g', '', 225, 'self-raising flour'],
         ['salt', 1, 0.5, 'tsp', '', 0.5, 'salt'],
-        ['spread', 1, 50, 'g', '', 50, 'margarine'],
+        ['margarine', 1, 50, 'g', '', 50, 'margarine'],
         ['caster-sugar', 1, 50, 'g', '', 50, 'caster sugar'],
         ['cranberries', 1, 75, 'g', '', 75, 'ready-to-eat dried cranberries'],
         ['egg', 2, 1, 'count', '', 1, 'medium egg'],
@@ -450,7 +449,7 @@ $susanRecipes = [
         ['self-raising', 2, 150, 'g', '', 150, 'self-raising flour'],
         ['drinking', 2, 75, 'g', '', 75, 'drinking chocolate'],
         ['caster-sugar', 2, 175, 'g', '', 175, 'caster sugar'],
-        ['butter', 2, 175, 'g', '', 175, 'butter or margarine at room temperature'],
+        ['butter', 2, 175, 'g', '', 175, 'butter at room temperature'],
         ['egg', 2, 3, 'count', '', 3, 'large eggs'],
         ['water', 2, 3, 'tbsp', '', 3, 'boiling water'],
         ['chocolate', 3, 0, '', '', 0, 'Icing or melted chocolate'],
@@ -458,7 +457,7 @@ $susanRecipes = [
     ],
     'steps' => [
       ['Prepare', 'Heat oven to 180°C. Grease and line a 20cm round tin.'],
-      ['Sift', 'Sift flour and drinking chocolate. Add remaining cake ingredients and beat a couple of minutes until smooth.'],
+      ['Sift', 'Sift flour and drinking chocolate. Add the butter and remaining cake ingredients and beat a couple of minutes until smooth.'],
       ['Bake', 'Bake 45–60 minutes until a skewer comes out clean. Leave briefly in tin and cool on a rack. Finish with icing or melted chocolate.'],
     ],
     'options' => [
@@ -520,7 +519,7 @@ $susanRecipes = [
     'method' => 'Oven',
     'groups' => [
       'Ingredients' => [
-        ['spread', 1, 110, 'g', '', 110, 'soft margarine'],
+        ['margarine', 1, 110, 'g', '', 110, 'soft margarine'],
         ['caster-sugar', 1, 110, 'g', '', 110, 'caster sugar'],
         ['egg', 1, 2, 'count', '', 2, 'medium eggs'],
         ['vanilla-essence', 1, 1, 'tsp', '', 1, 'vanilla essence'],
@@ -731,7 +730,7 @@ $susanRecipes = [
         ['spice', 2, 3, 'tsp', '', 3, 'mixed spice'],
         ['brown', 2, 50, 'g', '', 50, 'soft brown sugar'],
         ['egg', 2, 2, 'count', '', 2, 'large beaten eggs'],
-        ['butter', 2, 75, 'g', '', 75, 'butter or margarine, melted and cooled'],
+        ['butter', 2, 75, 'g', '', 75, 'butter, melted and cooled'],
         ['yoghurt', 2, 200, 'ml', '', 200, 'Greek yoghurt'],
         ['raisins', 2, 110, 'g', '', 110, 'raisins'],
         ['cranberries', 2, 110, 'g', '', 110, 'ready-to-eat dried cranberries'],
@@ -741,7 +740,7 @@ $susanRecipes = [
     ],
     'steps' => [
       ['Prepare', 'Heat oven to 190°C. Put ten large cases in a muffin tin. Core and finely chop the unpeeled apple.'],
-      ['Sift', 'Sift flour, baking powder and spice into a bowl. Make a well and add sugar, eggs, fat, yoghurt, fruit, mincemeat and chosen liquid. Stir just until combined.'],
+      ['Sift', 'Sift flour, baking powder and spice into a bowl. Make a well and add sugar, eggs, butter, yoghurt, fruit, mincemeat and chosen liquid. Stir just until combined.'],
       ['Divide', 'Divide between cases. Bake 25 minutes until risen and golden. Cool on a rack.'],
     ],
     'options' => [
@@ -816,7 +815,7 @@ $susanRecipes = [
         ['water', 1, 150, 'ml', '', 150, 'water'],
         ['sugar', 1, 110, 'g', '', 110, 'granulated sugar'],
         ['flour', 2, 175, 'g', '', 175, 'plain flour'],
-        ['spread', 2, 25, 'g', '', 25, 'margarine'],
+        ['margarine', 2, 25, 'g', '', 25, 'margarine'],
         ['powder', 2, 1, 'tsp', '', 1, 'baking powder'],
         ['soda', 2, 0.5, 'tsp', '', 0.5, 'bicarbonate of soda'],
         ['egg', 2, 1, 'count', '', 1, 'large beaten egg'],
@@ -888,7 +887,7 @@ $susanRecipes = [
         ['whole', 1, 150, 'g', '', 150, 'wholemeal flour'],
         ['brown', 1, 110, 'g', '', 110, 'soft light brown sugar'],
         ['powder', 1, 1, 'tsp', '', 1, 'baking powder, level'],
-        ['spread', 1, 175, 'g', '', 175, 'polyunsaturated margarine'],
+        ['margarine', 1, 175, 'g', '', 175, 'polyunsaturated margarine'],
         ['apricots', 2, 175, 'g', '', 175, 'ready-to-eat dried apricots, roughly chopped'],
       ],
     ],
@@ -1049,7 +1048,7 @@ $susanRecipes = [
     'method' => 'Oven',
     'groups' => [
       'Ingredients' => [
-        ['spread', 1, 110, 'g', '', 110, 'margarine'],
+        ['margarine', 1, 110, 'g', '', 110, 'margarine'],
         ['caster-sugar', 1, 175, 'g', '', 175, 'caster sugar'],
         ['cherries', 2, 110, 'g', '', 110, 'glacé cherries'],
         ['sultanas', 2, 110, 'g', '', 110, 'sultanas'],
@@ -1122,7 +1121,7 @@ $susanRecipes = [
     'method' => 'Hob',
     'groups' => [
       'Ingredients' => [
-        ['butter', 1, 50, 'g', '', 50, 'butter or margarine'],
+        ['butter', 1, 50, 'g', '', 50, 'butter'],
         ['egg', 1, 2, 'count', '', 2, 'eggs'],
         ['dairy-milk', 2, 150, 'ml', '', 150, 'milk'],
         ['sugar', 2, 50, 'g', '', 50, 'sugar'],
@@ -1133,7 +1132,7 @@ $susanRecipes = [
       ],
     ],
     'steps' => [
-      ['Heat', 'Microwave the fat in a medium casserole dish for 30–40 seconds to melt. Beat in eggs.'],
+      ['Heat', 'Microwave the butter in a medium casserole dish for 30–40 seconds to melt. Beat in eggs.'],
       ['Stir', 'Stir in milk, sugar, vanilla and drained mandarins. Cut crusts off bread, cube and stir in. Stand 5 minutes.'],
       ['Heat', 'Microwave on full for 5–6 minutes or until set. Melt chocolate on low for a minute and drizzle over. Cool briefly and serve with vanilla ice cream or single cream.'],
     ],
@@ -1194,7 +1193,7 @@ $susanRecipes = [
       'Ingredients' => [
         ['peaches', 1, 4, 'count', '', 5, 'fresh peaches, sliced'],
         ['raspberries', 1, 200, 'g', '', 200, 'fresh raspberries'],
-        ['butter', 2, 75, 'g', '', 75, 'butter or margarine'],
+        ['butter', 2, 75, 'g', '', 75, 'butter'],
         ['whole', 2, 110, 'g', '', 110, 'wholemeal flour'],
         ['oats', 2, 50, 'g', '', 50, 'porridge oats'],
         ['brown', 2, 25, 'g', '', 50, 'soft brown sugar'],
@@ -1203,7 +1202,7 @@ $susanRecipes = [
     ],
     'steps' => [
       ['Prepare', 'Heat oven to 180°C. Arrange fruit in a medium ovenproof dish.'],
-      ['Mix', 'Rub fat into flour to make crumbs and mix lightly with oats and sugar. Spread over fruit and scatter almonds on top.'],
+      ['Mix', 'Rub butter into flour to make crumbs and mix lightly with oats and sugar. Spread over fruit and scatter almonds on top.'],
       ['Bake', 'Bake 30–40 minutes until browned. Serve hot with custard or single cream.'],
     ],
     'options' => [
@@ -1306,7 +1305,7 @@ $susanRecipes = [
         ['blackberries', 1, 275, 'g', '', 275, 'fresh or defrosted blackberries, drained'],
         ['medium-oats', 1, 50, 'g', '', 50, 'medium oatmeal'],
         ['caster-sugar', 1, 25, 'g', '', 25, 'caster sugar'],
-        ['spread', 2, 110, 'g', '', 110, 'margarine or butter'],
+        ['margarine', 2, 110, 'g', '', 110, 'margarine'],
         ['self-raising', 2, 225, 'g', '', 225, 'self-raising flour'],
         ['brown', 2, 110, 'g', '', 110, 'soft brown sugar'],
         ['dairy-milk', 2, 200, 'ml', '', 200, 'milk'],
@@ -1315,7 +1314,7 @@ $susanRecipes = [
     ],
     'steps' => [
       ['Prepare', 'Heat oven to 180°C. Grease a medium glass casserole dish or cake tin. Arrange berries in the base and sprinkle with mixed oatmeal and caster sugar.'],
-      ['Mix', 'Rub fat into flour and brown sugar to make crumbs. Beat milk and egg together and mix with the crumbs until smooth.'],
+      ['Mix', 'Rub margarine into flour and brown sugar to make crumbs. Beat milk and egg together and mix with the crumbs until smooth.'],
       ['Portion', 'Spoon over berries, level and bake for an hour until risen and golden. Rest a few minutes, turn out and serve warm.'],
     ],
     'options' => [

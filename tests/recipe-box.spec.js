@@ -17,6 +17,26 @@ function checkSpoonLabels(html) {
   }
 }
 
+test('Home Communal stays inside the viewport under the mobile header',async ({page})=>{
+  for(const width of [320,355,390,768,900]){
+    await page.setViewportSize({width,height:760});
+    await page.goto('/');
+    await page.locator('#bl-mobile-actions-toggle').click();
+    await page.locator('#bl-mobile-actions-menu').getByText('Communal',{exact:true}).click();
+    const link=page.locator('#bl-communal-menu a');
+    await expect(link).toBeVisible();
+    const header=await page.locator('.bl-top-header').boundingBox();
+    for(const item of [page.locator('#bl-communal-menu'),link]){
+      const box=await item.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x+box.width).toBeLessThanOrEqual(width);
+      expect(box.y).toBeGreaterThanOrEqual(header.y+header.height-1);
+      expect(box.y+box.height).toBeLessThanOrEqual(760);
+    }
+    await expect(link).toHaveAttribute('href','/baseline-recipe-box/recipes');
+  }
+});
+
 test('recipe box allows guests and supports responsive navigation', async ({page}) => {
   test.setTimeout(300000);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'recipe-box-'));
@@ -46,7 +66,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     const library = '/baseline-recipe-box/ingredient-library';
     const recordPages = new Map();
     const records = [...render(library,300).matchAll(/<h3><a href="([^"]+)">([^<]+)<\/a><\/h3>/g)];
-    expect(records).toHaveLength(184);
+    expect(records).toHaveLength(182);
     expect(new Set(records.map(([, ,name])=>name.toLowerCase())).size).toBe(records.length);
     expect(render(library+'/wholemeal',300)).toContain('<h1>Wholemeal flour</h1>');
     expect(render(home+'/healthy-apricot-slices',300)).toContain(library+'/wholemeal-flour"');
@@ -133,6 +153,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     for(const [,url,title] of detailLinks){
       const html=render(url,300);
       checkSpoonLabels(html);
+      expect(html,url).not.toMatch(/class="ing-link"[^>]*>[^<]*(?:butter or margarine|margarine or butter|baking margarine)/i);
       expect(html).toContain('<h1>'+title+'</h1>');
       expect(html,url).not.toMatch(/with (?:a )?binder|direct replacement blend|\((?:light|dark) brown mix\)|dark-brown/i);
       expect(html).toContain('ingredient-library?filter='+url.split('/').pop());
@@ -291,6 +312,14 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await page.locator('[data-formulation="original"]').click();
     await expect(page.locator('li[data-ingredient="peaches"]:visible .amt')).toHaveText('4–5');
     await expect(page.locator('li[data-ingredient="almonds"]:visible .ing-link')).toHaveText('A few flaked almonds');
+    for (const [fat,weight,name] of [['butter','75 g','butter'],['margarine','75 g','margarine'],['coconut-oil','60 g','firm refined coconut oil']]){
+      const row=page.locator('li[data-ingredient="'+fat+'"]:visible');
+      await expect(row.locator('.amt')).toHaveText(weight);
+      await expect(row.locator('.ing-link')).toHaveText(name);
+      await expect(page.locator('.variant-panel:visible .recipe-method-steps')).toContainText('Rub '+name+' into flour');
+      await cycle(fat).click();
+    }
+    await expect(page.locator('li[data-ingredient="butter"]:visible .amt')).toHaveText('75 g');
     await cycle('brown').click();
     const sugars = page.locator('li[data-ingredient="sugar"]:visible');
     await expect(sugars.locator('.ing-link')).toHaveText('granulated sugar');
@@ -548,7 +577,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
       await checkCard('main > .card');
       await page.locator('.hero .tabs .tab').last().click();
       await expect(page).toHaveURL(new RegExp(library+'$'));
-      await expect(page.locator('.food-ingredient-record')).toHaveCount(184);
+      await expect(page.locator('.food-ingredient-record')).toHaveCount(182);
       await checkCard('.food-ingredient-record');
       await page.selectOption('#ingredientFilter','chloe-os',{force:true});
       await expect(page.locator('#ingredientRecipeLink a')).toBeVisible();
@@ -556,7 +585,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
       await page.locator('#ingredientSearch').fill('xanthan');
       await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(1);
       await page.locator('#clearIngredientFilter').click();
-      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(184);
+      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(182);
       await page.locator('#xanthan h3 a').click();
       await page.waitForURL('**/ingredient-library/xanthan-gum');
       await page.reload();
