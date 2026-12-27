@@ -221,6 +221,7 @@ require __DIR__ . '/susan-over.php';
 require __DIR__ . '/be-ro.php';
 require __DIR__ . '/be-ro-vegan.php';
 // The older Susan Over ingredient link shares the wholemeal flour record.
+if ($slug === 'toppings') $slug='raspberries';
 if ($slug === 'seasoning') $slug='salt';
 if ($slug === 'flavouring') $slug='lemon-zest';
 if ($slug === 'wholemeal') $slug = 'wholemeal-flour';
@@ -727,8 +728,8 @@ $recipes = [
         ['water', 4, 1, 'tbsp'],
       ],
       'Optional additions' => [
-        ['chips', 5, 0, ''],
-        ['peanuts', 5, 0, '', ', chopped'],
+        ['chips', 5, 50, 'g'],
+        ['peanuts', 5, 50, 'g', ', chopped'],
       ],
     ],
     'steps' => [
@@ -743,7 +744,7 @@ $recipes = [
     ],
     'tips' => [
       [['Mix the dough'], 'Making dough ahead', $doughStorage],
-      [['Choose any extras'], 'Optional extras', 'The optional additions are suggestions in the introduction. No amounts are specified.'],
+      [['Choose any extras'], 'Optional extras', 'The suggested weights are for one addition. If you use both, halve each amount.'],
     ],
     'note' => '',
   ],
@@ -943,11 +944,11 @@ $recipes = [
   ],
   'toasted-coconut' => [
     'type' => 'Topping', 'title' => 'Toasted Coconut', 'pages' => '244',
-    'yield' => 'As needed. Toast for 5–10 minutes.',
+    'yield' => 'Suggested batch. Toast for 5–10 minutes.',
     'xanthan' => 0,
     'groups' => [
       'Topping' => [
-        ['shredded', 2, 0, ''],
+        ['shredded', 2, 100, 'g'],
       ],
     ],
     'steps' => [
@@ -962,16 +963,16 @@ $recipes = [
   ],
   'toasted-nuts' => [
     'type' => 'Topping', 'title' => 'Toasted Nuts', 'pages' => '245',
-    'yield' => 'As needed. Toast for 8–12 minutes.',
+    'yield' => 'Suggested batch. Toast for 8–12 minutes.',
     'xanthan' => 0,
     'groups' => [
       'Nuts' => [
-        ['nuts', 2, 0, ''],
+        ['walnuts', 2, 100, 'g', '', 100, 'walnut halves'],
       ],
     ],
     'steps' => [
       ['Preheat', 'Heat the oven to 350°F (about 180°C).'],
-      ['Spread', 'Arrange the nuts in a single layer on a rimmed tray.'],
+      ['Spread', 'Spread the nuts in a single layer on a rimmed tray. Use a second tray if they overlap.'],
       ['Toast', 'Bake for 8–12 minutes until fragrant and lightly browned.'],
       ['Cool', 'Transfer straight to a bowl. The nuts will continue cooking briefly.'],
     ],
@@ -1693,6 +1694,8 @@ $recommended = [
   'double-crust-fudge-bars'=>['margarine'=>'coconut-oil'],
   'almond-biscuits'=>['baking-margarine'=>'coconut-oil']
 ];
+$allow(['toasted-nuts'],'walnuts',['pecans']);
+$allow(['sunday-sundaes'],'raspberries',['grapes']);
 // Swap only the named grain. Starches, raising agents and hydration stay with their recipe.
 $allow(['fruit-crumble','almond-biscuits','chocolate-biscuits','shortbread-fingers',
   'petticoat-tails','be-ro-chocolate-chip-cookies','highlanders','melting-moments',
@@ -1820,7 +1823,7 @@ $amountText = static function(float $n): string {
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link rel="stylesheet" href="/sitewide/css/baseline-header-canonical.css?v=sha256-adcba619868fe44d">
 <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-4de30aaec2f14401">
-<link rel="stylesheet" href="/sitewide/css/baseline-recipes.css?v=sha256-05bd8b2ffbde92de">
+<link rel="stylesheet" href="/sitewide/css/baseline-recipes.css?v=sha256-b78c8deb28e3db7a">
 <link rel="stylesheet" href="/systems/baseline-food-approach/css/baseline-food-ingredient-detail.css?v=CUPBOARD_RECORDS_1">
 <style>
 html[data-app="recipe-box"] {
@@ -1895,7 +1898,7 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-d7f569c54bee376d"></script>
-<script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-bcdf11f541159a4d"></script>
+<script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-6c6218401d2eb4d1"></script>
 <script defer src="/sitewide/js/baseline-shared.js?v=sha256-32186e94c65e4ef6"></script>
 <?php if ($detail): ?>
 <link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-d1f0203fef830b4a">
@@ -2206,7 +2209,7 @@ body[data-app="recipe-box"] {
     }
     $names = isset($rowLabel) ? [$ingredient] : array_merge([$ingredient], $alternatives[$ingredient] ?? []);
 ?>
-<li<?php if ($cycle): ?> data-ingredient-cycle="<?= $escape(json_encode($cycle)) ?>"<?php endif; ?><?php if ($only): ?> data-recipe-variant-only="<?= $only ?>"<?= in_array($selected,explode(' ',$only),true)?'':' hidden' ?><?php endif; ?><?= $step ? ' data-method-step="'.$step.'"' : '' ?> data-ingredient="<?= $ingredient==='almonds' && ($row[6] ?? '')==='ground almonds' ? 'ground-almonds' : $ingredient ?>">
+<li<?= $low != $high ? ' data-amount-range' : '' ?><?php if ($cycle): ?> data-ingredient-cycle="<?= $escape(json_encode($cycle)) ?>"<?php endif; ?><?php if ($only): ?> data-recipe-variant-only="<?= $only ?>"<?= in_array($selected,explode(' ',$only),true)?'':' hidden' ?><?php endif; ?><?= $step ? ' data-method-step="'.$step.'"' : '' ?> data-ingredient="<?= $ingredient==='almonds' && ($row[6] ?? '')==='ground almonds' ? 'ground-almonds' : $ingredient ?>">
 <span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><?php if ($measure): ?><span class="amt" data-base-min="<?= $low ?>" data-base-max="<?= $high ?>" data-base-unit="<?= $measure ?>"><?= ($partRow && $measure==='g' ? (string)$low : $amountText($low)) . ($low != $high ? '–'.$amountText($high) : '') . ($measure === 'count' ? '' : ' '.$measure) . ($measure === 'cup' && $high > 1 ? 's' : '') ?></span><?php endif; ?></span>
 <span class="recipe-ingredient-name"><span class="ingredient-copy"><?php if ($cycle): ?><span data-cycle-links><?php endif; ?><?php foreach ($names as $pos=>$k): ?><?= $pos ? ($pos===count($names)-1?' or ':', ') : '' ?><a<?= !$pos ? ' class="ing-link" data-ingredient="'.$k.'"' : '' ?> href="<?= isset($components[$k]) ? $componentPath($k, $panelKey) : $libraryPath.'/'.$recordIds[$k] ?>"><?= $escape($variant==='adapted' ? $gfName : $rowLabel ?? $components[$k] ?? $labels[$k] ?? strtolower($records[$recordIds[$k]][1])) ?></a><?php endforeach; ?><?php if ($cycle): ?></span><?php endif; ?><?= $partRow ? '' : $escape($row[4] ?? '') ?><?= $flourBasis ? ' (flour basis)' : '' ?></span><?php if ($ingredient === 'plant-milk' || ($ingredient === 'milk' && $recipeId === 'agave-sweetened-chocolate-cake')): ?>
 <button type="button" class="milk-info print-hide" aria-label="<?= $escape('Soya milk is the everyday default. '.$milkTip) ?>">ⓘ</button><?php elseif ($cycle): ?><button type="button" class="book-info print-hide" aria-label="<?= $escape($records[$recordIds[$ingredient]][5]) ?>">ⓘ</button><?php endif; ?></span></span>
@@ -2241,7 +2244,7 @@ body[data-app="recipe-box"] {
     $adaptation='Mix until no dry streaks remain. Bake promptly and let the cake firm up before turning it out.';
   }
 ?>
-<p data-recipe-variant-only="gluten-free gluten-free-vegan"<?= strpos($selected,'gluten-free')===0 ? '' : ' hidden' ?>><small>Gluten-free adaptation · Untested. Use certified gluten-free ingredients throughout, including any prepared components. Avoid cross-contact.<?php if ($hasFlourParts): ?> Where the method says flour, first whisk together the listed <a href="<?= $libraryPath ?>/gluten-free-plain-flour-blend">flours and starches</a> for that step.<?php endif; ?> <?= $escape($adaptation) ?></small></p>
+<p data-recipe-variant-only="gluten-free gluten-free-vegan"<?= strpos($selected,'gluten-free')===0 ? '' : ' hidden' ?>><small>Gluten-free adaptation · Untested. Use certified gluten-free ingredients throughout, including any prepared components. Avoid cross-contact.<?php if ($hasFlourParts): ?> Where the method says flour, first whisk together the listed <a href="<?= $libraryPath ?>/gluten-free-plain-flour-blend">flours and starches</a> with any baking powder and xanthan gum listed for that step.<?php endif; ?> <?= $escape($adaptation) ?></small></p>
 <div data-cycle-preparation></div>
 <ol class="recipe-method-steps" role="list">
 <?php foreach ($recipe['steps'] as [$action,$instruction]):

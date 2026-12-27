@@ -11,7 +11,6 @@ $records += [
   'vegan-cheese' => ['vegan-cheese', 'Vegan cream cheese', 'Plant alternative', 'A soft dairy-free spread.', 'A soft dairy-free spread.', 'Choose a thick plain variety for tart fillings.', 'Used in Angel Fruit Tartlets.', 'Follow the label for refrigeration and use after opening.'],
   'vegan-butter' => ['vegan-butter', 'Vegan butter', 'Fat', 'Plant fats emulsified with water.', 'Plant fats emulsified with water.', 'Use a baking block rather than a low-fat spread.', 'Used in Angel Fruit Tartlets, Sunday Sundaes, Strawberry Shortbread Hearts.', 'Choose the form specified in the ingredients and follow the storage instructions on the pack.'],
   'dairy-ice' => ['dairy-ice', 'Ice cream', 'Dairy', 'A frozen sweetened dairy mixture.', 'A frozen sweetened dairy mixture.', 'Soften briefly before scooping.', 'Used in Sunday Sundaes.', 'Follow the label for refrigeration and use after opening.'],
-  'toppings' => ['toppings', 'Sundae toppings', 'Decoration', 'Fruit, nuts or confectionery.', 'Fruit, nuts or confectionery.', 'Add crunchy toppings just before serving.', 'Used in Sunday Sundaes.', 'Choose the form specified in the ingredients and follow the storage instructions on the pack.'],
   'cream' => ['cream', 'Cream', 'Dairy', 'The fat-rich part of milk.', 'The fat-rich part of milk.', 'Chill double cream before whipping.', 'Used in Sunday Sundaes, Strawberry Shortbread Hearts, Mixed Berry Mess.', 'Follow the label for refrigeration and use after opening.'],
   'sauces' => ['sauces', 'Dessert sauce', 'Sauce', 'A sweet pouring sauce.', 'A sweet pouring sauce.', 'Add just before serving.', 'Used in Sunday Sundaes.', 'Choose the form specified in the ingredients and follow the storage instructions on the pack.'],
   'chocolate' => ['chocolate', 'Chocolate', 'Confectionery', 'Cocoa solids, cocoa butter and sugar.', 'Cocoa solids, cocoa butter and sugar.', 'Melt gently or grate for decorating.', 'Used in Sunday Sundaes, Rest and Be Thankful Chocolate Cake, Raspberry Butterflies.', 'Choose the form specified in the ingredients and follow the storage instructions on the pack.'],
@@ -132,7 +131,7 @@ $susanRecipes = [
     'type' => 'Ice cream',
     'title' => 'Sunday Sundaes',
     'pages' => '60',
-    'yield' => 'To share',
+    'yield' => 'Serves 4 (suggested)',
     'xanthan' => 0,
     'note' => '',
     'fat' => 'B',
@@ -140,10 +139,10 @@ $susanRecipes = [
     'method' => 'Whisk',
     'groups' => [
       'Ingredients' => [
-        ['dairy-ice', 1, 0, '', '', 0, 'Soft-scoop ice cream'],
-        ['toppings', 1, 0, '', '', 0, 'Choose jelly, fruit, grated chocolate, chocolate drops or flakes, nuts, desiccated coconut, sweets or crunchy cereal'],
-        ['cream', 1, 0, '', '', 0, 'Aerosol cream'],
-        ['sauces', 1, 0, '', '', 0, 'Bottled sauce or one of the following'],
+        ['dairy-ice', 1, 400, 'g', '', 400, 'vanilla ice cream'],
+        ['raspberries', 1, 160, 'g', '', 160, 'raspberries'],
+        ['cream', 1, 80, 'g', '', 80, 'whipped cream'],
+        ['sauces', 1, 80, 'g', '', 80, 'prepared sauce'],
       ],
       'Chocolate sauce' => [
         ['chocolate', 2, 50, 'g', '', 50, 'plain chocolate'],
@@ -161,7 +160,7 @@ $susanRecipes = [
       ],
     ],
     'steps' => [
-      ['Assemble', 'Layer ice cream and your favourite additions in tall glasses. Add one sauce and finish with cream.'],
+      ['Assemble', 'Make one of the three sauces below and leave it to cool. Divide the fruit and ice cream between four glasses. Spoon over the measured sauce and finish with whipped cream.'],
       ['Sauce', 'For chocolate sauce, melt the chocolate with double cream and butter and stir smooth.'],
       ['Sauce', 'For caramel, heat the cream with sugar and butter, stirring until dissolved and smooth.'],
       ['Sauce', 'For strawberry, wash and hull the berries, purée with icing sugar and sieve.'],
@@ -170,9 +169,10 @@ $susanRecipes = [
       'oil' => [
         'groups' => [
           'Ingredients' => [
-            ['vegan-ice', 4, 0, '', '', 0, 'Vegan vanilla ice cream'],
-            ['toppings', 4, 0, '', '', 0, 'Fruit, nuts, vegan chocolate chips or vegan jelly'],
-            ['vegan-cream', 4, 0, '', '', 0, 'whipped vegan cream'],
+            ['vegan-ice', 4, 400, 'g', '', 400, 'vegan vanilla ice cream'],
+            ['raspberries', 4, 160, 'g', '', 160, 'raspberries'],
+            ['vegan-cream', 4, 80, 'g', '', 80, 'whipped vegan cream'],
+            ['sauces', 4, 80, 'g', '', 80, 'prepared sauce'],
           ],
           'Chocolate sauce' => [
             ['vegan-chocolate', 1, 50, 'g', '', 50, 'vegan dark chocolate'],
@@ -193,15 +193,16 @@ $susanRecipes = [
           ['Choose', 'Pick one sauce. For chocolate, gently melt the chocolate with the cream and coconut oil, stirring until glossy.'],
           ['Sauce', 'For caramel, heat the cream, brown sugar and coconut oil together, stirring until smooth.'],
           ['Sauce', 'For strawberry, blend hulled berries with icing sugar and sieve.'],
-          ['Serve', 'Let warm sauces cool a little. Layer ice cream and toppings in tall glasses, spoon over the sauce and finish with whipped vegan cream.'],
+          ['Serve', 'Let the sauce cool. Divide the fruit and ice cream between four glasses. Spoon over the measured sauce and finish with whipped vegan cream.'],
         ],
       ],
       'butter' => [
         'groups' => [
           'Ingredients' => [
-            ['vegan-ice', 4, 0, '', '', 0, 'Vegan vanilla ice cream'],
-            ['toppings', 4, 0, '', '', 0, 'Fruit, nuts, vegan chocolate chips or vegan jelly'],
-            ['vegan-cream', 4, 0, '', '', 0, 'whipped vegan cream'],
+            ['vegan-ice', 4, 400, 'g', '', 400, 'vegan vanilla ice cream'],
+            ['raspberries', 4, 160, 'g', '', 160, 'raspberries'],
+            ['vegan-cream', 4, 80, 'g', '', 80, 'whipped vegan cream'],
+            ['sauces', 4, 80, 'g', '', 80, 'prepared sauce'],
           ],
           'Chocolate sauce' => [
             ['vegan-chocolate', 1, 50, 'g', '', 50, 'vegan dark chocolate'],
@@ -222,7 +223,7 @@ $susanRecipes = [
           ['Choose', 'Pick one sauce. For chocolate, gently melt the chocolate with the cream and vegan butter, stirring until glossy.'],
           ['Sauce', 'For caramel, heat the cream, brown sugar and vegan butter together, stirring until smooth.'],
           ['Sauce', 'For strawberry, blend hulled berries with icing sugar and sieve.'],
-          ['Serve', 'Let warm sauces cool a little. Layer ice cream and toppings in tall glasses, spoon over the sauce and finish with whipped vegan cream.'],
+          ['Serve', 'Let the sauce cool. Divide the fruit and ice cream between four glasses. Spoon over the measured sauce and finish with whipped vegan cream.'],
         ],
       ],
     ],

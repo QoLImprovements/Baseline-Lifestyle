@@ -46,7 +46,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     const library = '/baseline-recipe-box/ingredient-library';
     const recordPages = new Map();
     const records = [...render(library,300).matchAll(/<h3><a href="([^"]+)">([^<]+)<\/a><\/h3>/g)];
-    expect(records).toHaveLength(182);
+    expect(records).toHaveLength(181);
     expect(new Set(records.map(([, ,name])=>name.toLowerCase())).size).toBe(records.length);
     expect(render(library+'/wholemeal',300)).toContain('<h1>Wholemeal flour</h1>');
     expect(render(home+'/healthy-apricot-slices',300)).toContain(library+'/wholemeal-flour"');
@@ -199,6 +199,22 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     }
     await page.setViewportSize({width:320,height:720});
     const cycle = key => page.locator('li[data-ingredient="'+key+'"]:visible .ingredient-cycle');
+    await page.setViewportSize({width:375,height:800});
+    await page.goto(home+'/a-different-grumble');
+    await page.locator('[data-formulation="original"]').click();
+    await cycle('brown').click();
+    const sugars = page.locator('li[data-ingredient="sugar"]:visible');
+    await expect(sugars.locator('.ing-link')).toHaveText('granulated sugar');
+    await expect(sugars.locator('.amt')).toHaveText('23.75–47.5 g');
+    await expect(page.locator('li[data-ingredient="molasses"]:visible .amt')).toHaveText('1.25–2.5 g');
+    expect(await sugars.locator('.amt').evaluate(node=>{
+      const range=document.createRange();
+      range.selectNodeContents(node);
+      return new Set([...range.getClientRects()].map(r=>r.top)).size;
+    })).toBe(1);
+    await cycle('sugar').click();
+    await expect(page.locator('li[data-ingredient="molasses"]:visible')).toHaveCount(0);
+    await expect(page.locator('li[data-ingredient="brown"]:visible .amt')).toHaveText('25–50 g');
     await page.goto(home+'/fruit-crumble');
     for (const diet of ['gluten-free','gluten-free-vegan']) {
       await page.locator('[data-book-versions] [data-variant="'+diet+'"]').click();
@@ -427,7 +443,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
       await checkCard('main > .card');
       await page.locator('.hero .tabs .tab').last().click();
       await expect(page).toHaveURL(new RegExp(library+'$'));
-      await expect(page.locator('.food-ingredient-record')).toHaveCount(182);
+      await expect(page.locator('.food-ingredient-record')).toHaveCount(181);
       await checkCard('.food-ingredient-record');
       await page.selectOption('#ingredientFilter','chloe-os',{force:true});
       await expect(page.locator('#ingredientRecipeLink a')).toBeVisible();
@@ -435,7 +451,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
       await page.locator('#ingredientSearch').fill('xanthan');
       await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(1);
       await page.locator('#clearIngredientFilter').click();
-      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(182);
+      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(181);
       await page.locator('#xanthan h3 a').click();
       await page.waitForURL('**/ingredient-library/xanthan-gum');
       await page.reload();

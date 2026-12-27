@@ -742,7 +742,6 @@
     "toasted-coconut": chartProfile(85,"toasted coconut"),
     "tofu": bookProfile(248),
     "tomatoes": bookProfile(FOOD["ing-tomatoes"]),
-    "toppings": bookProfile(145),
     "unsweetened": bookProfile(170),
     "vanilla": bookProfile(192),
     "vanilla-essence": bookProfile(216),
