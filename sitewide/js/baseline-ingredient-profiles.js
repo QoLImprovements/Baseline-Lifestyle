@@ -596,7 +596,6 @@
     "apricots": bookProfile(128),
     "aquafaba": bookProfile(240),
     "arrowroot": bookProfile(128),
-    "baking-margarine": bookProfile(226),
     "bananas": bookProfile(150, 118),
     "berries": bookProfile(140),
     "blackberries": bookProfile(144),
@@ -734,7 +733,6 @@
     "soda": bookProfile(230.4),
     "soya-yoghurt": bookProfile(240),
     "spice": bookProfile(110),
-    "spread": bookProfile(226),
     "sprinkles": bookProfile(160),
     "strawberries": bookProfile(152),
     "suet-pastry": bookProfile(120), // Be-Ro quantity is the flour basis, not dough mass.

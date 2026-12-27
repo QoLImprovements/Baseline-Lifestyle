@@ -276,7 +276,10 @@
       if(card.dataset.defaultFat && !preserveFat)
         card.setBookFat(['oil','butter'].includes(fat) ? fat : card.dataset.defaultFat);
       for(const control of controls){
-        const option=control.choices.find(c=>c.key===values[control.source]) || preferred(control);
+        // Resolve earlier library keys on read without rewriting saved selections.
+        const stored=values[control.source] ?? (control.source==='margarine' ? values['baking-margarine'] ?? values.spread : undefined);
+        const key=['baking-margarine','spread'].includes(stored) ? 'margarine' : stored;
+        const option=control.choices.find(c=>c.key===key) || preferred(control);
         control.select(control.choices.indexOf(option));
       }
       const gf=card.dataset.diet.startsWith('gluten-free');

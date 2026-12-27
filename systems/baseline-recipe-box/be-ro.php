@@ -3,7 +3,6 @@
 $records += [
   'lemon-essence' => ['lemon-essence', 'Lemon essence', 'Flavouring', 'Adds lemon flavour to brandy snaps.', 'A concentrated flavouring that varies in strength by brand.', 'Adds aroma without the acidity of juice.', 'Add a few drops to the mixture.', 'Check the label for strength and storage instructions.'],
   'angelica-and-crystallised-flowers' => ['angelica-and-crystallised-flowers', 'Angelica and crystallised flowers', 'Baking ingredient', 'Use edible cake decorations on freshly iced fancies.', 'The texture affects the finished bake.', 'Use edible cake decorations on freshly iced fancies.', 'Used in Fancies.', 'Keep dry ingredients sealed and follow the pack for fresh products.'],
-  'baking-margarine' => ['baking-margarine', 'Baking margarine', 'Fat', 'Soften for cakes and keep cold for pastry.', 'Fat shortens dough and traps air when creamed.', 'Soften for cakes and keep cold for pastry.', 'Used in Plain Scones, Brandy Snaps, Chocolate Biscuits.', 'Check the label for storage and suitability for baking.'],
   'brandy' => ['brandy', 'Brandy', 'Flavouring', 'Measure separately before adding off the heat.', 'Use a small amount to add aroma.', 'Measure separately before adding off the heat.', 'Used in Brandy Snaps, French Apple Flan.', 'Seal after use and follow pack instructions.'],
   'breadcrumbs' => ['breadcrumbs', 'Breadcrumbs', 'Baking ingredient', 'Soft bread absorbs syrup in the tart filling.', 'The texture affects the finished bake.', 'Soft bread absorbs syrup in the tart filling.', 'Used in Treacle Tart.', 'Keep dry ingredients sealed and follow the pack for fresh products.'],
   'broccoli' => ['broccoli', 'Broccoli', 'Vegetable', 'Cut into small florets so the quiche fills evenly.', 'Vegetables supply fibre and moisture.', 'Cut into small florets so the quiche fills evenly.', 'Used in Broccoli Quiche.', 'Keep fresh produce cool and wash before preparing.'],
@@ -61,7 +60,7 @@ $beRoRecipes = [
         ['salt', 1, 0, '', '', 0, 'pinch of salt'],
         ['caster-sugar', 1, 75, 'g', '', 75, 'caster sugar'],
         ['almonds', 1, 50, 'g', '', 50, 'ground almonds'],
-        ['baking-margarine', 1, 150, 'g', '', 150, 'margarine'],
+        ['margarine', 1, 150, 'g', '', 150, 'margarine'],
         ['almond-essence', 2, 0, '', '', 0, 'few drops of almond essence'],
         ['almonds', 2, 0, '', '', 0, 'blanched almonds'],
       ],
@@ -79,7 +78,7 @@ $beRoRecipes = [
       'For Almond Slices' => [
         ['shortcrust-pastry', 1, 100, 'g', '', 100, 'Shortcrust Pastry'],
         ['fruit-jam', 1, 3, 'tbsp', '', 3, 'raspberry jam'],
-        ['baking-margarine', 2, 75, 'g', '', 75, 'margarine'],
+        ['margarine', 2, 75, 'g', '', 75, 'margarine'],
         ['caster-sugar', 2, 75, 'g', '', 75, 'caster sugar'],
         ['almonds', 2, 100, 'g', '', 100, 'ground almonds'],
         ['ground-rice', 2, 50, 'g', '', 50, 'ground rice'],
@@ -131,7 +130,7 @@ $beRoRecipes = [
       'For Bakewell Tart' => [
         ['shortcrust-pastry', 1, 175, 'g', '', 175, 'Shortcrust Pastry'],
         ['fruit-jam', 1, 2, 'tbsp', '', 2, 'jam or lemon curd'],
-        ['baking-margarine', 2, 75, 'g', '', 75, 'margarine'],
+        ['margarine', 2, 75, 'g', '', 75, 'margarine'],
         ['caster-sugar', 2, 75, 'g', '', 75, 'caster sugar'],
         ['almonds', 2, 100, 'g', '', 100, 'ground almonds'],
         ['ground-rice', 2, 50, 'g', '', 50, 'ground rice'],
@@ -176,7 +175,7 @@ $beRoRecipes = [
     'yield' => 'Serves 12', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Birthday Gateau' => [
-        ['baking-margarine', 1, 175, 'g', '', 175, 'margarine'],
+        ['margarine', 1, 175, 'g', '', 175, 'margarine'],
         ['caster-sugar', 1, 175, 'g', '', 175, 'caster sugar'],
         ['egg', 1, 3, 'count', '', 3, 'medium eggs'],
         ['self-raising', 1, 175, 'g', '', 175, 'self-raising flour'],
@@ -194,19 +193,19 @@ $beRoRecipes = [
     'yield' => 'Makes 12', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Brandy Snaps' => [
-        ['baking-margarine', 1, 50, 'g', '', 50, 'margarine'],
+        ['margarine', 1, 50, 'g', '', 50, 'margarine'],
         ['caster-sugar', 1, 50, 'g', '', 50, 'caster sugar'],
         ['golden-syrup', 1, 2, 'tbsp', '', 2, 'golden syrup'],
         ['self-raising', 2, 50, 'g', '', 50, 'self-raising flour'],
         ['ground-ginger', 2, 0.5, 'tsp', '', 0.5, 'ground ginger'],
-        ['brandy', 2, 1, 'tsp', '', 1, 'brandy or rum'],
+        ['brandy', 2, 1, 'tsp', '', 1, 'brandy'],
         ['lemon-essence', 2, 0, '', '', 0, 'few drops of lemon essence'],
         ['cream', 4, 0, '', '', 0, 'whipped cream'],
       ],
     ],
     'steps' => [
       ['Melt', 'Heat oven to 180°C. Grease a tray and wooden spoon handles. Melt fat, sugar and syrup gently together.'],
-      ['Mix', 'Off the heat stir in flour, ginger, spirit and essence.'],
+      ['Mix', 'Off the heat stir in flour, ginger, brandy and essence.'],
       ['Bake', 'Space small spoonfuls at least 7.5 cm apart. Bake in small batches for 7–10 minutes.'],
       ['Roll', 'Cool briefly, wrap around spoon handles and slide onto a rack once set. Warm briefly if stiff. Fill with cream just before serving.'],
     ],
@@ -256,13 +255,13 @@ $beRoRecipes = [
     'yield' => 'Filling for a 15–18 cm cake', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Butter Icing' => [
-        ['butter', 1, 50, 'g', '', 50, 'butter or margarine'],
+        ['butter', 1, 50, 'g', '', 50, 'butter'],
         ['icing', 1, 100, 'g', '', 100, 'sifted icing sugar'],
         ['flavouring', 2, 0, '', '', 0, 'flavouring and colouring as required'],
       ],
     ],
     'steps' => [
-      ['Cream', 'Soften fat and gradually beat in icing sugar until fluffy.'],
+      ['Cream', 'Soften butter and gradually beat in icing sugar until fluffy.'],
       ['Flavour', 'Add colour and flavour to taste. Choose vanilla or almond essence, grated citrus zest with 1 tsp juice, 2 tsp coffee essence, 25 g melted chocolate, 2 tsp cocoa with ½ tsp vanilla or chopped walnuts. Double to coat as well as fill.'],
     ],
   ],
@@ -292,7 +291,7 @@ $beRoRecipes = [
     'yield' => 'Makes 18', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Butterfly Cakes' => [
-        ['baking-margarine', 1, 100, 'g', '', 100, 'margarine'],
+        ['margarine', 1, 100, 'g', '', 100, 'margarine'],
         ['caster-sugar', 1, 100, 'g', '', 100, 'caster sugar'],
         ['egg', 1, 2, 'count', '', 2, 'medium eggs'],
         ['self-raising', 1, 100, 'g', '', 100, 'self-raising flour'],
@@ -331,7 +330,7 @@ $beRoRecipes = [
         ['self-raising', 1, 100, 'g', '', 100, 'self-raising flour'],
         ['salt', 1, 0, '', '', 0, 'pinch of salt'],
         ['mustard-powder', 1, 0, '', '', 0, 'pinch of mustard powder'],
-        ['baking-margarine', 1, 50, 'g', '', 50, 'margarine'],
+        ['margarine', 1, 50, 'g', '', 50, 'margarine'],
         ['cheese', 2, 75, 'g', '', 75, 'grated mature Cheddar or Red Leicester'],
         ['egg', 2, 1, 'count', '', 1, 'beaten medium egg'],
       ],
@@ -347,7 +346,7 @@ $beRoRecipes = [
     'yield' => 'Makes 18', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Cherry Buns' => [
-        ['baking-margarine', 1, 100, 'g', '', 100, 'margarine'],
+        ['margarine', 1, 100, 'g', '', 100, 'margarine'],
         ['caster-sugar', 1, 100, 'g', '', 100, 'caster sugar'],
         ['egg', 1, 2, 'count', '', 2, 'medium eggs'],
         ['self-raising', 1, 100, 'g', '', 100, 'self-raising flour'],
@@ -367,7 +366,7 @@ $beRoRecipes = [
         ['self-raising', 1, 225, 'g', '', 225, 'self-raising flour'],
         ['caster-sugar', 1, 100, 'g', '', 100, 'caster sugar'],
         ['cocoa', 1, 3, 'tbsp', '', 3, 'sifted cocoa powder'],
-        ['baking-margarine', 1, 100, 'g', '', 100, 'margarine'],
+        ['margarine', 1, 100, 'g', '', 100, 'margarine'],
         ['dairy-milk', 2, 5, 'tbsp', '', 5, 'milk'],
         ['vanilla-essence', 2, 0, '', '', 0, 'few drops of vanilla essence'],
         ['glace-icing', 3, 0, '', '', 0, 'Glacé Icing flavoured with chocolate'],
@@ -385,7 +384,7 @@ $beRoRecipes = [
     'yield' => 'Makes 18', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Chocolate Buns' => [
-        ['baking-margarine', 1, 100, 'g', '', 100, 'margarine'],
+        ['margarine', 1, 100, 'g', '', 100, 'margarine'],
         ['caster-sugar', 1, 100, 'g', '', 100, 'caster sugar'],
         ['egg', 1, 2, 'count', '', 2, 'medium eggs'],
         ['self-raising', 1, 75, 'g', '', 75, 'self-raising flour'],
@@ -402,7 +401,7 @@ $beRoRecipes = [
     'yield' => 'Makes 18', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Chocolate Chip Cookies' => [
-        ['baking-margarine', 1, 100, 'g', '', 100, 'margarine'],
+        ['margarine', 1, 100, 'g', '', 100, 'margarine'],
         ['brown', 1, 75, 'g', '', 75, 'soft light brown sugar'],
         ['golden-syrup', 2, 2, 'tbsp', '', 2, 'syrup'],
         ['self-raising', 2, 175, 'g', '', 175, 'self-raising flour'],
@@ -421,7 +420,7 @@ $beRoRecipes = [
     'yield' => 'Serves 12', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Chocolate Gateau' => [
-        ['baking-margarine', 1, 175, 'g', '', 175, 'margarine'],
+        ['margarine', 1, 175, 'g', '', 175, 'margarine'],
         ['caster-sugar', 1, 175, 'g', '', 175, 'caster sugar'],
         ['egg', 1, 3, 'count', '', 3, 'medium eggs'],
         ['self-raising', 1, 150, 'g', '', 150, 'self-raising flour'],
@@ -476,14 +475,14 @@ $beRoRecipes = [
     'yield' => '100 g flour basis', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Choux Pastry' => [
-        ['butter', 1, 50, 'g', '', 50, 'butter or margarine'],
+        ['butter', 1, 50, 'g', '', 50, 'butter'],
         ['water', 1, 150, 'ml', '', 150, 'water'],
         ['flour', 2, 100, 'g', '', 100, 'plain flour'],
         ['egg', 3, 3, 'count', '', 3, 'lightly beaten medium eggs'],
       ],
     ],
     'steps' => [
-      ['Heat', 'Melt fat gently in water and bring to a full boil.'],
+      ['Heat', 'Melt butter gently in water and bring to a full boil.'],
       ['Beat', 'Take off heat, stir in flour and return to heat. Beat until the dough forms a ball. Cool in a large bowl.'],
       ['Finish', 'Beat in eggs a little at a time until smooth. Use the full batch for recipes calling for 100 g Choux Pastry.'],
     ],
@@ -509,7 +508,7 @@ $beRoRecipes = [
     'yield' => 'Serves 4', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Countess Pudding' => [
-        ['baking-margarine', 1, 75, 'g', '', 75, 'margarine'],
+        ['margarine', 1, 75, 'g', '', 75, 'margarine'],
         ['caster-sugar', 1, 75, 'g', '', 75, 'caster sugar'],
         ['self-raising', 2, 75, 'g', '', 75, 'self-raising flour'],
         ['egg', 2, 1, 'count', '', 1, 'beaten medium egg'],
@@ -542,7 +541,7 @@ $beRoRecipes = [
     'yield' => 'Makes 6', 'xanthan' => 0, 'note' => 'The pastry quantity is the weight of flour used to make it, not the finished dough.',
     'groups' => [
       'For Eccles Cakes' => [
-        ['butter', 1, 50, 'g', '', 50, 'butter or margarine'],
+        ['butter', 1, 50, 'g', '', 50, 'butter'],
         ['currants', 1, 100, 'g', '', 100, 'currants'],
         ['brown', 1, 25, 'g', '', 25, 'brown sugar'],
         ['peel', 1, 25, 'g', '', 25, 'mixed peel'],
@@ -552,7 +551,7 @@ $beRoRecipes = [
       ],
     ],
     'steps' => [
-      ['Mix', 'Melt fat, stir in currants, brown sugar and peel. Transfer to a bowl and cool.'],
+      ['Mix', 'Melt butter, stir in currants, brown sugar and peel. Transfer to a bowl and cool.'],
       ['Shape', 'Roll Flaky Pastry 5 mm thick and cut large circles. Spoon on filling, moisten edges and pinch together. Turn seam down and flatten lightly.'],
       ['Bake', 'Slash tops, brush with milk and scatter sugar over. Bake at 230°C for about 20 minutes.'],
     ],
@@ -592,7 +591,7 @@ $beRoRecipes = [
     'yield' => 'Makes 12', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Fancies' => [
-        ['baking-margarine', 1, 175, 'g', '', 175, 'margarine'],
+        ['margarine', 1, 175, 'g', '', 175, 'margarine'],
         ['caster-sugar', 1, 175, 'g', '', 175, 'caster sugar'],
         ['egg', 1, 3, 'count', '', 3, 'medium eggs'],
         ['self-raising', 1, 175, 'g', '', 175, 'self-raising flour'],
@@ -671,7 +670,7 @@ $beRoRecipes = [
     'groups' => [
       'For Fruit Crumble' => [
         ['fruit', 1, 350, 'g', '', 350, 'sweetened fresh or canned fruit'],
-        ['baking-margarine', 2, 50, 'g', '', 50, 'margarine'],
+        ['margarine', 2, 50, 'g', '', 50, 'margarine'],
         ['self-raising', 2, 100, 'g', '', 100, 'self-raising flour'],
         ['sugar', 2, 50, 'g', '', 50, 'sugar'],
       ],
@@ -790,7 +789,7 @@ $beRoRecipes = [
       'For Maids of Honour' => [
         ['shortcrust-pastry', 1, 175, 'g', '', 175, 'Shortcrust Pastry'],
         ['fruit-jam', 1, 2, 'tbsp', '', 2, 'raspberry jam'],
-        ['baking-margarine', 2, 50, 'g', '', 50, 'margarine'],
+        ['margarine', 2, 50, 'g', '', 50, 'margarine'],
         ['caster-sugar', 2, 50, 'g', '', 50, 'caster sugar'],
         ['egg', 2, 1, 'count', '', 1, 'medium egg'],
         ['self-raising', 2, 50, 'g', '', 50, 'self-raising flour'],
@@ -820,19 +819,19 @@ $beRoRecipes = [
     'yield' => 'Makes 30', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Melting Moments' => [
-        ['baking-margarine', 1, 65, 'g', '', 65, 'margarine'],
+        ['margarine', 1, 65, 'g', '', 65, 'margarine'],
         ['lard', 1, 40, 'g', '', 40, 'lard'],
         ['caster-sugar', 1, 75, 'g', '', 75, 'caster sugar'],
         ['egg', 1, 0.5, 'count', '', 0.5, 'medium egg'],
         ['vanilla-essence', 1, 1, 'tsp', '', 1, 'vanilla essence'],
         ['self-raising', 2, 150, 'g', '', 150, 'self-raising flour'],
-        ['oats', 2, 0, '', '', 0, 'rolled oats or desiccated coconut'],
+        ['oats', 2, 0, '', '', 0, 'rolled oats'],
         ['cherries', 2, 0, '', '', 0, 'glacé cherries'],
       ],
     ],
     'steps' => [
       ['Cream', 'Beat fats and sugar until fluffy. Beat in egg and vanilla.'],
-      ['Shape', 'Mix in flour. Roll walnut-sized balls in oats or coconut. Flatten slightly on greased trays and top each with a piece of cherry.'],
+      ['Shape', 'Mix in flour. Roll walnut-sized balls in rolled oats. Flatten slightly on greased trays and top each with a piece of cherry.'],
       ['Bake', 'Allow 10–15 minutes at 180°C.'],
     ],
   ],
@@ -845,7 +844,7 @@ $beRoRecipes = [
         ['caster-sugar', 1, 225, 'g', '', 225, 'caster sugar'],
         ['salt', 1, 0.5, 'tsp', '', 0.5, 'salt'],
         ['cocoa', 1, 25, 'g', '', 25, 'sifted cocoa powder'],
-        ['baking-margarine', 1, 100, 'g', '', 100, 'margarine'],
+        ['margarine', 1, 100, 'g', '', 100, 'margarine'],
         ['egg', 2, 2, 'count', '', 2, 'medium eggs'],
         ['evaporated-milk', 2, 5, 'tbsp', '', 5, 'evaporated milk'],
         ['water', 2, 5, 'tbsp', '', 5, 'water'],
@@ -864,7 +863,7 @@ $beRoRecipes = [
     'yield' => 'One batch', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Milk Chocolate Icing' => [
-        ['baking-margarine', 1, 60, 'g', '', 60, 'margarine'],
+        ['margarine', 1, 60, 'g', '', 60, 'margarine'],
         ['cocoa', 1, 1, 'tbsp', '', 1, 'cocoa powder'],
         ['icing', 2, 250, 'g', '', 250, 'sifted icing sugar'],
         ['dairy-milk', 2, 3, 'tbsp', '', 3, 'hot milk'],
@@ -881,7 +880,7 @@ $beRoRecipes = [
     'yield' => 'Serves 8', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Moist Orange Cake' => [
-        ['baking-margarine', 1, 100, 'g', '', 100, 'margarine'],
+        ['margarine', 1, 100, 'g', '', 100, 'margarine'],
         ['caster-sugar', 1, 100, 'g', '', 100, 'caster sugar'],
         ['egg', 1, 2, 'count', '', 2, 'medium eggs'],
         ['self-raising', 1, 100, 'g', '', 100, 'self-raising flour'],
@@ -935,7 +934,7 @@ $beRoRecipes = [
     'groups' => [
       'For Oysters' => [
         ['shortcrust-pastry', 1, 175, 'g', '', 175, 'Shortcrust Pastry'],
-        ['baking-margarine', 2, 65, 'g', '', 65, 'margarine'],
+        ['margarine', 2, 65, 'g', '', 65, 'margarine'],
         ['caster-sugar', 2, 65, 'g', '', 65, 'caster sugar'],
         ['almonds', 2, 75, 'g', '', 75, 'ground almonds'],
         ['egg', 2, 1, 'count', '', 1, 'beaten medium egg'],
@@ -959,12 +958,12 @@ $beRoRecipes = [
         ['pouring-batter', 1, 1, 'count', '', 1, 'Pouring Batter (batch)'],
         ['oil', 1, 0, '', '', 0, 'oil for frying'],
         ['sugar', 2, 0, '', '', 0, 'sugar'],
-        ['golden-syrup', 2, 0, '', '', 0, 'syrup or citrus juice'],
+        ['golden-syrup', 2, 0, '', '', 0, 'golden syrup'],
       ],
     ],
     'steps' => [
       ['Fry', 'Heat a little oil in a frying pan. Stir Pouring Batter and swirl about 3 tbsp in the pan per pancake. Turn when golden underneath and cook the other side.'],
-      ['Serve', 'Slide onto baking paper, sprinkle with sugar and roll. Serve hot with syrup, lemon or orange juice.'],
+      ['Serve', 'Slide onto baking paper, sprinkle with sugar and roll. Serve hot with golden syrup.'],
     ],
   ],
   'parsley-sauce' => [
@@ -1019,7 +1018,7 @@ $beRoRecipes = [
       'For Plain Scones' => [
         ['self-raising', 1, 225, 'g', '', 225, 'self-raising flour'],
         ['salt', 1, 0, '', '', 0, 'pinch of salt'],
-        ['baking-margarine', 1, 50, 'g', '', 50, 'margarine'],
+        ['margarine', 1, 50, 'g', '', 50, 'margarine'],
         ['dairy-milk', 1, 0, '', '', 0, 'milk to bind'],
       ],
     ],
@@ -1082,7 +1081,7 @@ $beRoRecipes = [
     'yield' => 'Makes 18', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Queen Cakes' => [
-        ['baking-margarine', 1, 100, 'g', '', 100, 'margarine'],
+        ['margarine', 1, 100, 'g', '', 100, 'margarine'],
         ['caster-sugar', 1, 100, 'g', '', 100, 'caster sugar'],
         ['egg', 1, 2, 'count', '', 2, 'medium eggs'],
         ['self-raising', 1, 100, 'g', '', 100, 'self-raising flour'],
@@ -1118,7 +1117,7 @@ $beRoRecipes = [
       'For Rich Coconut Tartlets' => [
         ['shortcrust-pastry', 1, 100, 'g', '', 100, 'Shortcrust Pastry'],
         ['fruit-jam', 1, 4, 'tbsp', '', 4, 'jam'],
-        ['baking-margarine', 2, 50, 'g', '', 50, 'margarine'],
+        ['margarine', 2, 50, 'g', '', 50, 'margarine'],
         ['caster-sugar', 2, 50, 'g', '', 50, 'caster sugar'],
         ['egg', 2, 1, 'count', '', 1, 'medium egg'],
         ['desiccated-coconut', 2, 50, 'g', '', 50, 'desiccated coconut'],
@@ -1138,7 +1137,7 @@ $beRoRecipes = [
         ['self-raising', 1, 225, 'g', '', 225, 'self-raising flour'],
         ['salt', 1, 0, '', '', 0, 'pinch of salt'],
         ['lard', 1, 50, 'g', '', 50, 'lard'],
-        ['baking-margarine', 1, 50, 'g', '', 50, 'margarine'],
+        ['margarine', 1, 50, 'g', '', 50, 'margarine'],
         ['caster-sugar', 1, 50, 'g', '', 50, 'caster sugar'],
         ['egg', 1, 1, 'count', '', 1, 'beaten medium egg'],
         ['dairy-milk', 1, 3, 'tbsp', '', 3, 'milk if needed'],
@@ -1172,7 +1171,7 @@ $beRoRecipes = [
     'groups' => [
       'For Roly Poly' => [
         ['suet-pastry', 1, 225, 'g', '', 225, 'suet pastry'],
-        ['fruit-jam', 1, 5, 'tbsp', '', 5, 'jam or syrup or marmalade'],
+        ['fruit-jam', 1, 5, 'tbsp', '', 5, 'jam'],
       ],
     ],
     'steps' => [
@@ -1253,7 +1252,7 @@ $beRoRecipes = [
         ['flour', 1, 225, 'g', '', 225, 'plain flour'],
         ['salt', 1, 0, '', '', 0, 'pinch of salt'],
         ['lard', 1, 50, 'g', '', 50, 'lard'],
-        ['baking-margarine', 1, 50, 'g', '', 50, 'margarine'],
+        ['margarine', 1, 50, 'g', '', 50, 'margarine'],
         ['caster-sugar', 1, 25, 'g', '', 25, 'caster sugar for sweet pastry only'],
         ['water', 2, 30, 'ml', '', 30, 'cold water approximately'],
       ],
@@ -1269,7 +1268,7 @@ $beRoRecipes = [
     'yield' => 'One 20.5 cm cake', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Simnel Cake' => [
-        ['butter', 1, 175, 'g', '', 175, 'butter or margarine'],
+        ['butter', 1, 175, 'g', '', 175, 'butter'],
         ['brown', 1, 175, 'g', '', 175, 'soft brown sugar'],
         ['egg', 1, 3, 'count', '', 3, 'medium eggs'],
         ['self-raising', 1, 250, 'g', '', 250, 'self-raising flour'],
@@ -1288,7 +1287,7 @@ $beRoRecipes = [
       ],
     ],
     'steps' => [
-      ['Cream', 'Grease and line a 20.5 cm round tin. Cream fat and sugar. Beat in each egg with a little flour.'],
+      ['Cream', 'Grease and line a 20.5 cm round tin. Cream butter and sugar. Beat in each egg with a little flour.'],
       ['Mix', 'Stir in salt and spice. Add milk and syrup with a little more flour. Fold in remaining flour and fruit.'],
       ['Layer', 'Spread half the mixture in tin. Roll half the Rich Almond Paste into a disc to fit, lay on top and cover with remaining batter. Bake at 180°C for 1 hour then at 140°C for 2½ hours.'],
       ['Decorate', 'Cool. Divide remaining paste equally between a disc and eleven balls. Stick disc on with jam. Glaze with egg, arrange balls around edge and glaze again. Brown under a hot grill.'],
@@ -1302,12 +1301,12 @@ $beRoRecipes = [
         ['egg', 1, 2, 'count', '', 2, 'medium eggs'],
         ['caster-sugar', 1, 75, 'g', '', 75, 'caster sugar'],
         ['self-raising', 1, 75, 'g', '', 75, 'self-raising flour'],
-        ['fruit-jam', 2, 0, '', '', 0, 'jam or whipped cream'],
+        ['fruit-jam', 2, 0, '', '', 0, 'jam'],
       ],
     ],
     'steps' => [
       ['Whisk', 'Lightly beat eggs, then whisk with sugar to a thick pale ribbon. Gently fold in flour.'],
-      ['Bake', 'Space small spoonfuls on a greased tray. Bake for 5 minutes at 200°C. Cool and sandwich with jam or whipped cream.'],
+      ['Bake', 'Space small spoonfuls on a greased tray. Bake for 5 minutes at 200°C. Cool and sandwich with jam.'],
     ],
   ],
   'sponge-sandwich' => [
@@ -1417,7 +1416,7 @@ $beRoRecipes = [
     'yield' => 'Serves 6', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Upside-Down Peach & Butterscotch Pudding' => [
-        ['baking-margarine', 1, 40, 'g', '', 40, 'margarine'],
+        ['margarine', 1, 40, 'g', '', 40, 'margarine'],
         ['brown', 1, 50, 'g', '', 50, 'soft brown sugar'],
         ['peaches', 1, 410, 'g', '', 410, 'canned peach slices (drain before use)'],
         ['victoria-sandwich', 2, 1, 'count', '', 1, 'Victoria Sandwich batter (batch)'],
@@ -1448,18 +1447,18 @@ $beRoRecipes = [
     'yield' => 'Serves 8', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Victoria Sandwich' => [
-        ['baking-margarine', 1, 100, 'g', '', 100, 'margarine'],
+        ['margarine', 1, 100, 'g', '', 100, 'margarine'],
         ['caster-sugar', 1, 100, 'g', '', 100, 'caster sugar'],
         ['egg', 1, 2, 'count', '', 2, 'medium eggs'],
         ['self-raising', 1, 100, 'g', '', 100, 'self-raising flour'],
-        ['fruit-jam', 3, 0, '', '', 0, 'jam or cream'],
+        ['fruit-jam', 3, 0, '', '', 0, 'jam'],
         ['icing', 3, 0, '', '', 0, 'icing sugar'],
       ],
     ],
     'steps' => [
       ['Cream', 'Beat margarine and sugar until light. Beat in eggs separately with a little flour each time. Fold in remaining flour.'],
       ['Bake', 'Divide between two greased 18 cm tins and bake at 180°C for 20–25 minutes, or use one tin for 40–45 minutes.'],
-      ['Fill', 'Cool, split if needed and sandwich with jam or cream. Dust with icing sugar.'],
+      ['Fill', 'Cool, split if needed and sandwich with jam. Dust with icing sugar.'],
     ],
   ],
   'viennese-fingers' => [
@@ -1467,7 +1466,7 @@ $beRoRecipes = [
     'yield' => 'Makes 15', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Viennese Fingers' => [
-        ['baking-margarine', 1, 175, 'g', '', 175, 'margarine'],
+        ['margarine', 1, 175, 'g', '', 175, 'margarine'],
         ['caster-sugar', 1, 50, 'g', '', 50, 'caster sugar'],
         ['self-raising', 1, 175, 'g', '', 175, 'self-raising flour'],
         ['vanilla-essence', 1, 0, '', '', 0, 'few drops of vanilla essence'],
@@ -1486,7 +1485,7 @@ $beRoRecipes = [
     'yield' => 'Makes 30', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Viennese Rosettes' => [
-        ['baking-margarine', 1, 175, 'g', '', 175, 'margarine'],
+        ['margarine', 1, 175, 'g', '', 175, 'margarine'],
         ['caster-sugar', 1, 50, 'g', '', 50, 'caster sugar'],
         ['self-raising', 1, 175, 'g', '', 175, 'self-raising flour'],
         ['vanilla-essence', 1, 0, '', '', 0, 'few drops of vanilla essence'],
@@ -1517,7 +1516,7 @@ $beRoRecipes = [
       'B · Mushroom and tomato' => [
         ['mushrooms', 2, 50, 'g', '', 50, 'sliced mushrooms'],
         ['tomatoes', 2, 2, 'count', '', 2, 'thinly sliced tomatoes'],
-        ['butter', 2, 15, 'g', '', 15, 'butter or margarine'],
+        ['butter', 2, 15, 'g', '', 15, 'butter'],
       ],
       'C · Curried chicken' => [
         ['chicken', 2, 100, 'g', '', 100, 'chopped cooked chicken'],
