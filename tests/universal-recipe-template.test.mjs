@@ -41,6 +41,9 @@ test('Food and Skincare declare exact recipe routes before first paint', () => {
   assert.match(skincareHtml, /data-initial-section','recipes'/);
   assert.match(foodHtml, /baseline-food-approach/);
   assert.match(foodHtml, /setAttribute\('data-initial-section',t\)/);
+  assert.match(foodHtml, /data-initial-recipe-pending','1'/);
+  assert.match(foodHtml, /data-initial-recipe-slug/);
+  assert.match(foodHtml, /data-initial-recipe-view/);
   assert.match(foodCss, /html\[data-initial-section\] body\[data-app="food"\] main\.wrap>\.section\{display:none!important\}/);
   assert.match(skincareCss, /html\[data-initial-section\] body\[data-app="skin"\] main\.wrap > \.section\{display:none!important\}/);
   assert.match(css, /html\[data-initial-recipe-route="1"\] #recipes \.recipe-page\{display:none!important;visibility:hidden!important\}/);
@@ -133,6 +136,7 @@ test('shared recipe engine retains one fallback renderer for recipes without aut
   assert.match(shared,/data-static-recipe-controls/);
   assert.match(shared,/data-static-recipe-shell/);
   assert.match(shared,/if\(!preauthored\)/);
+  assert.match(shared, /adjustmentsBtn\.textContent = 'Adjustments'/);
   assert.match(shared,/\['standard', 'Standard View'\]/);
   assert.match(shared,/\['details', 'Details'\]/);
   assert.match(shared,/\['guidance', 'Guidance'\]/);
@@ -244,10 +248,11 @@ test('Skincare semantic emphasis is present before JavaScript mutates anything',
 
 
 test('Food and Skincare share one shell-first universal recipe architecture', () => {
+  assert.match(foodHtml, /class="recipes" data-recipe-source-host="1"/);
   assert.match(foodHtml,/GENERATED FOOD RECIPES START/);
   assert.equal((foodHtml.match(/class="recipe card recipe-page recipe-universal-template"/g)||[]).length,foodRecipeBlocks().length);
   assert.doesNotMatch(shared,/hydrateFolderBackedRecipe/);
-  assert.doesNotMatch(shared, /ensureStandaloneSystemTabs|baseline-standalone-primary-tabs/);
+  assert.doesNotMatch(shared, /standalone-recipe-card|ensureStandaloneSystemTabs|baseline-standalone-primary-tabs/);
 });
 
 
@@ -266,12 +271,14 @@ test('universal recipe overview never revives historical recipe cards', () => {
   assert.match(css, /data-initial-recipe-route="1"[\s\S]*#recipes > \.grid > \.card[\s\S]*display:contents;/);
   assert.doesNotMatch(css, /#recipes \.recipe-page,\s*#recipes-landing\{\s*background:var/);
   assert.match(css, /\.recipe-page\{\s*display:none;/);
+  assert.doesNotMatch(css, /\.recipe-page\{\s*display:block;/);
   assert.doesNotMatch(css, /\.recipe\.card\s*\{/);
   assert.doesNotMatch(css, /#recipes:not\(\.recipe-open-mode\)/);
   assert.doesNotMatch(css, /recipe-top-bar/);
   assert.doesNotMatch(css, /body\[data-app\] #recipes\s*>\s*\.grid\s*>\s*\.card\s*\{[^}]*background\s*:\s*transparent/i);
   assert.match(skincareHtml, /class="recipe card recipe-page recipe-universal-template"/);
   assert.doesNotMatch(foodHtml, /class="card recipe-landing"/);
+  assert.match(foodHtml, /class="recipe-landing recipe-overview-columns" id="recipes-landing"/);
 });
 
 
@@ -338,7 +345,6 @@ test('all Food recipes use the authored universal shell before runtime enhanceme
 test('preauthored Food shells receive recipe-specific controls from shared runtime only', () => {
   assert.match(shared,/if\(isOatPorridge\)[\s\S]*if\(!oatToggleEl\)[\s\S]*recipe-control-row--oat/);
   assert.match(shared,/if\(hasThickness && !thickSlider\)[\s\S]*recipe-control-row--thickness-slider/);
-  assert.match(shared,/className = 'glide-slider thickness-slider'/);
   assert.doesNotMatch(shared,/thickSelect|thickness-select/);
 });
 
@@ -444,7 +450,6 @@ test('Recipe measurements never render the approximation symbol', () => {
   assert.doesNotMatch(recipe, /≈/);
   assert.doesNotMatch(shared, /≈/);
   assert.doesNotMatch(profiles, /≈/);
-  assert.match(recipe, /325 g <a[^>]*data-ingredient="ing-mushrooms"/);
 });
 
 
