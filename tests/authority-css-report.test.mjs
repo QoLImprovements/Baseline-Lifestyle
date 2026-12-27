@@ -1,3 +1,4 @@
+import { ruleBlocks } from './support/css-rules.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -31,4 +32,33 @@ test('authority report preserves candidates after 500 and every matching rule lo
   assert.equal(definitions.length,14);
   assert.deepEqual(definitions[0],{file:'sitewide/a.css',line:3,value:'red'});
   assert.deepEqual(definitions.at(-1),{file:'sitewide/b.css',line:513,value:'green'});
+});
+
+test('CSS audit distinguishes quoted punctuation, scoped rules and declaration priority',()=>{
+  const rules=ruleBlocks([
+    '/* first line */',
+    '@media screen {',
+    '  .button:is(.a,.b), [title="x,y"] {',
+    '    content:"a;b { } /* literal */";',
+    '    COLOR:red !important; color:blue; --Size:1; --size:2;',
+    '    &:hover { background:url(data:image/png;base64,AAA); }',
+    '    padding:1px;',
+    '  }',
+    '}',
+    '@keyframes slide { from {left:0} 50%, to {left:1px} }'
+  ].join('\n'));
+  assert.equal(rules.length,2);
+  const [button,hover]=rules;
+  assert.equal(button.line,3);
+  assert.deepEqual(button.selectors,['.button:is(.a,.b)','[title="x,y"]']);
+  assert.equal(button.context,'@media screen');
+  assert.equal(button.declarations.content.value,'"a;b { } /* literal */"');
+  assert.deepEqual(button.entries.filter(entry=>entry.property==='color').map(entry=>entry.value),['red !important','blue']);
+  assert.deepEqual(button.declarations.color,{value:'red !important',important:true});
+  assert.equal(button.declarations['--Size'].value,'1');
+  assert.equal(button.declarations['--size'].value,'2');
+  assert.equal(button.declarations.padding.value,'1px');
+  assert.equal(hover.line,6);
+  assert.equal(hover.context,'@media screen > '+button.selector);
+  assert.equal(hover.declarations.background.value,'url(data:image/png;base64,AAA)');
 });
