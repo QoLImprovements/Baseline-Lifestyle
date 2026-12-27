@@ -883,8 +883,30 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await expect(suggested).toHaveAttribute('aria-pressed','true');
     const custom=page.locator('[data-custom]');
     await expect(custom).toBeHidden();
+    const appearance = el => {
+      const s=getComputedStyle(el);
+      return [s.fontSize,s.fontWeight,s.color,s.backgroundColor,s.backgroundImage,s.borderColor];
+    };
+    const selectedStyle=await suggested.evaluate(appearance);
     await cycle('milk').click();
     await expect(custom).toBeVisible();
+    await expect(custom).toHaveRole('status');
+    await expect(custom).toHaveText('Custom');
+    await expect(page.locator('[data-formulation][aria-pressed="true"]')).toHaveCount(0);
+    expect(await custom.evaluate(appearance)).toEqual(selectedStyle);
+    expect(await custom.evaluate(el=>el.tabIndex)).toBe(-1);
+    await expect(custom).toHaveCSS('pointer-events','none');
+    const previousSize=page.viewportSize();
+    for(const width of [320,355,390,768,1280]){
+      await page.setViewportSize({width,height:800});
+      const [left,right,state]=await Promise.all([originalForm,suggested,custom].map(el=>el.boundingBox()));
+      expect(Math.abs(state.x-left.x)).toBeLessThan(1);
+      expect(Math.abs(state.x+state.width-right.x-right.width)).toBeLessThan(1);
+      expect(state.x+state.width).toBeLessThanOrEqual(width);
+      expect(state.y).toBeGreaterThanOrEqual(left.y+left.height);
+      expect(Math.abs(state.height-right.height)).toBeLessThan(1);
+    }
+    await page.setViewportSize(previousSize);
     await page.locator('[data-save-choices]').click();
     await expect(page.locator('[data-save-status]')).toHaveText('Saved.');
     expect(settings.selections['broccoli-quiche:vegan:suggested']).toEqual({'plant-milk':'oat-milk'});
