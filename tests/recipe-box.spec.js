@@ -210,10 +210,16 @@ test('recipe box allows guests and supports responsive navigation', async ({page
         await cycle('fruit-jam').click();
         await expect(filling).toHaveCount(0);
         await expect(active.locator('li[data-ingredient="'+cream+'"]:visible .amt')).toHaveText(weight);
-        await expect(active.locator('.recipe-method-steps')).toContainText(cream==='cream'?'whipped cream':'whipped vegan cream');
+        const guidance=active.locator('[data-recipe-view-group="guidance"]');
+        const selectedCream=cream==='cream'?'whipped cream':'whipped vegan cream';
+        await expect(active.locator('.recipe-method-steps')).toContainText(selectedCream);
+        await expect(guidance).toContainText(selectedCream);
+        await expect(guidance).not.toContainText('raspberry jam');
         await cycle(cream).click();
         await expect(filling.locator('.amt')).toHaveText(weight);
         await expect(active.locator('.recipe-method-steps')).not.toContainText('whipped');
+        await expect(guidance).toContainText('raspberry jam');
+        await expect(guidance).not.toContainText(selectedCream);
       }
     }
     await page.goto(home+'/sponge-sandwich');

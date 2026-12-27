@@ -2100,7 +2100,7 @@ body[data-app="recipe-box"] {
   [$key,$step,$min,$unit] = $row;
   if ($min===0.2 && substr($key,-8)==='-essence') $estimatedEssence=true;
   $max = $row[5] ?? $min;
-  if (($row[7] ?? '')==='suggested') $suggestedWeights[]=$row[6] ?? strtolower($records[$recordIds[$key]][1]);
+  if (($row[7] ?? '')==='suggested') $suggestedWeights[]=[$key, $row[6] ?? strtolower($records[$recordIds[$key]][1])];
   $variants = [''=>[$key,$min,$max,$unit]];
   if ($key === 'single-piecrust') {
     $variants = ['original'=>[$key,$min,$max,$unit], 'alternative'=>['gluten-free-piecrust',$min,$max,$unit]];
@@ -2313,7 +2313,11 @@ body[data-app="recipe-box"] {
 <p>Where the book leaves quantities open, the weights are suggested starting amounts.</p>
 <?php endif; ?>
 <?php if ($suggestedWeights): ?>
-<p>Suggested starting weights for <?= $escape(implode(', ', $suggestedWeights)) ?>. The book leaves these amounts open.</p>
+<p>Suggested starting weights for
+<?php foreach ($suggestedWeights as $position=>[$source,$name]):
+  if ($position) echo ', ';
+  if (isset($panelWords[$source])): ?><span data-cycle-word="<?= $escape($source) ?>"><?= $escape($name) ?></span><?php else: ?><?= $escape($name) ?><?php endif;
+endforeach; ?>. The book leaves these amounts open.</p>
 <?php endif; ?>
 <?php if ($panelKey==='original' && in_array($panelId,['bakewell-tart','jam-tarts','swiss-roll'],true)): ?>
 <p>The book also suggests lemon curd in place of jam.</p>
