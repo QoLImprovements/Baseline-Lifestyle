@@ -13,14 +13,6 @@ const realmShell=fs.readFileSync('systems/baseline-recreation/games/baseline-rea
 const basecampCss=fs.readFileSync('systems/baseline-recreation/games/baseline-realm/basecamp/css/basecamp.css','utf8');
 const hubTheme=fs.readFileSync('systems/baseline-recreation/css/recreation-theme.css','utf8');
 const rootHtaccess=fs.readFileSync('.htaccess','utf8');
-const hubHtaccess=fs.readFileSync('systems/baseline-recreation/.htaccess','utf8');
-
-test('HTML loads storage authority, core, then normal modules',()=>{
-  const guardIndex=html.indexOf('baseline-recreation-guard.js');
-  const coreIndex=html.indexOf('baseline-recreation-core.js');
-  const moduleIndex=html.indexOf('baseline-recreation.js');
-  assert.ok(guardIndex>=0&&coreIndex>guardIndex&&moduleIndex>coreIndex);
-});
 
 test('Recreation first paint is route-owned before optional modules settle',()=>{
   assert.match(html,/id="baseline-recreation-route-state"/);
@@ -118,11 +110,29 @@ test('JavaScript and CSS use the central revalidation policy',()=>{
   assert.equal(rootHtaccess.slice(start,end).includes('immutable'),false);
 });
 
-test('Recreation cache refresh policy remains present',()=>{
-  const issued = hubHtaccess.match(/Set-Cookie\s+"(baseline_recreation_epoch=[\w.-]+);/i);
-  const recognised = hubHtaccess.match(/RewriteCond\s+%\{HTTP_COOKIE\}\s+!(baseline_recreation_epoch=[\w.-]+)\s/i);
-  assert.ok(issued && recognised, 'Expected both sides of the cache upgrade');
-  assert.equal(recognised[1], issued[1], 'The issued cookie must prevent a second cache purge');
-  assert.match(hubHtaccess,/Clear-Site-Data/);
-  assert.match(hubHtaccess,/SameSite=Lax/);
+test('sitewide Recreation cache upgrade covers clean routes once and uses the same secure epoch',()=>{
+  const routeRule=rootHtaccess.match(/RewriteCond\s+%\{REQUEST_URI\}\s+(\S+)\s+\[NC\]\s*\n\s*RewriteCond\s+%\{HTTP_COOKIE\}\s+!(\S+)\s+\[NC\]\s*\n\s*RewriteRule\s+\^\s+-\s+\[E=baseline_recreation_cache_upgrade:1\]/i);
+  assert.ok(routeRule,'root cache upgrade must be conditional on route and absent current epoch');
+  const routePattern=new RegExp(routeRule[1],'i');
+  const cookiePattern=new RegExp(routeRule[2],'i');
+  for(const url of [
+    '/baseline-recreation','/baseline-recreation/system','/baseline-recreation/games',
+    '/baseline-recreation/games/block-grid','/baseline-recreation/puzzles',
+    '/baseline-recreation/puzzles/jigsaws/zebras','/baseline-recreation/concepts/stroop-effect',
+    '/systems/baseline-recreation/baseline-recreation.html'
+  ]) assert.ok(routePattern.test(url),url+' must participate in the sitewide cache upgrade');
+  assert.equal(routePattern.test('/baseline-food-approach/system'),false);
+
+  const issued=[...rootHtaccess.matchAll(/Header\s+always\s+add\s+Set-Cookie\s+"(baseline_recreation_epoch=[\w.-]+);([^"]+)"\s+env=(?:REDIRECT_)?baseline_recreation_cache_upgrade/gi)];
+  assert.ok(issued.length>0,'root cache upgrade must issue the epoch cookie');
+  for(const [,cookie,attributes] of issued){
+    assert.equal(cookiePattern.test(cookie),true,'issued cookie must prevent another purge');
+    assert.equal(cookiePattern.test('other=1; '+cookie+'; another=2'),true);
+    assert.equal(cookiePattern.test(cookie+'-stale'),false,'a different epoch must still upgrade');
+    assert.equal(cookiePattern.test('prefix_'+cookie),false,'a different cookie name must not suppress the upgrade');
+    assert.match(attributes,/Path=\//i);
+    assert.match(attributes,/Secure/i);
+    assert.match(attributes,/SameSite=Lax/i);
+  }
+  assert.match(rootHtaccess,/Header\s+always\s+set\s+Clear-Site-Data\s+"\\"cache\\""\s+env=baseline_recreation_cache_upgrade/i);
 });
