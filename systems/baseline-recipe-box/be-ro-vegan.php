@@ -194,7 +194,7 @@ $adaptations = [
           ['golden-syrup', 1, 2, 'tbsp', '', 2, 'golden syrup'],
           ['self-raising', 2, 50, 'g', '', 50, 'self-raising flour'],
           ['ground-ginger', 2, 0.5, 'tsp', '', 0.5, 'ground ginger'],
-          ['brandy', 2, 1, 'tsp', '', 1, 'vegan brandy or rum'],
+          ['brandy', 2, 1, 'tsp', '', 1, 'vegan brandy'],
           ['lemon-essence', 2, 0, '', '', 0, 'few drops of lemon essence'],
           ['vegan-cream', 4, 0, '', '', 0, 'whipped vegan cream'],
         ],

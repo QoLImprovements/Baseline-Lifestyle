@@ -307,7 +307,11 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await expect(sandwich.locator('li[data-ingredient="jam"] .ing-link')).toHaveText('apricot jam');
     await expect(sandwich.locator('li[data-ingredient="cream"] .ing-link')).toHaveText('cream');
     await expect(sandwich.locator('li:is([data-ingredient="jam"],[data-ingredient="cream"]) .amt')).toHaveCount(0);
-    for(const [slug,base,alt] of [['creme-anglaise','oil','coconut-oil'],['peach-cobbler','oil','margarine'],['double-piecrust','shortening','margarine']]){
+    for(const [slug,base,alt] of [
+      ['vanilla-frosting','shortening','coconut-oil'],
+      ['vanilla-ice-cream','almond','milk'],
+      ['maple-glazed-carrot-cupcakes','carrotjuice','orangejuice'],
+      ['creme-anglaise','oil','coconut-oil'],['peach-cobbler','oil','margarine'],['double-piecrust','shortening','margarine']]){
       await page.goto(home+'/'+slug);
       const source=page.locator('li[data-ingredient="'+base+'"]:visible .amt');
       const measure=await source.innerText();

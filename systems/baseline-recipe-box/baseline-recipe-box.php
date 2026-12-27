@@ -211,7 +211,7 @@ $records = [
   'canned-coconut-milk' => ['coconut', 'Canned coconut milk', 'Plant milk', 'Forms the fudge bar filling.', 'Coconut extract and water.', 'Can separate into cream and liquid.', 'Mix thoroughly before measuring.', 'Use canned coconut milk.'],
   'baking-powder' => ['powder', 'Baking powder', 'Raising agent', 'Raises blondies and brownies.', 'Contains a base and an acid.', 'Produces bubbles in batter.', 'Whisk evenly through the flour.', 'Keep dry and check freshness.'],
   'ground-cinnamon' => ['cinnamon', 'Ground cinnamon', 'Spice', 'Flavours blondies and babka.', 'Ground aromatic bark.', 'Adds a warm fragrance.', 'Measure separately for filling and topping.', 'Keep sealed away from heat.'],
-  'dark-rum' => ['rum', 'Dark rum', 'Spirit', 'Optional flavouring for blondies.', 'Distilled from sugar cane products.', 'Adds caramel notes.', 'Beat in with the vanilla.', 'Use rum or bourbon, or omit both.'],
+  'dark-rum' => ['rum', 'Dark rum', 'Spirit', 'Optional flavouring for blondies.', 'Distilled from sugar cane products.', 'Adds caramel notes.', 'Beat in with the vanilla.', 'Use dark rum, or omit both.'],
   'bourbon' => ['bourbon', 'Bourbon', 'Spirit', 'Alternative to dark rum in blondies.', 'A grain whiskey.', 'Adds oak and vanilla notes.', 'Use in place of rum.', 'Optional in blondies.'],
   'active-dry-yeast' => ['yeast', 'Active dry yeast', 'Raising agent', 'Leavens babka dough.', 'Dried yeast granules.', 'Produces gas as the dough rises.', 'One packet in the book equals 2¼ tsp.', 'Check the packet size and date.'],
   'canola-oil' => ['oil', 'Rapeseed oil', 'Plant oil', 'Greases the babka tin and adds moisture to cakes.', 'Rapeseed oil.', 'A thin coating helps release the loaf.', 'Measure for the cake batter or brush over a tin for greasing.', 'Choose a neutral oil.'],
@@ -329,7 +329,7 @@ $recipes = [
       ['Whisk the flour', 'Combine flour, baking powder and cinnamon in a medium bowl.'],
       ['Season', 'Whisk the salt through the dry ingredients.'],
       ['Beat the margarine', 'With a hand or stand mixer, combine the margarine and brown sugar.'],
-      ['Flavour the batter', 'Mix in the vanilla and, if using, rum or bourbon. Gradually beat in the dry mix.'],
+      ['Flavour the batter', 'Mix in the vanilla and, if using, dark rum. Gradually beat in the dry mix.'],
       ['Add the pieces', 'Mix in the chocolate chips and chopped walnuts. Pat the thick batter evenly into the tin.'],
       ['Bake', 'Bake for 25 minutes, until the edges are lightly browned.'],
       ['Slice', 'Cool in the tin. Lift out using the paper and cut into 2-inch squares with a sharp knife.'],
@@ -492,7 +492,7 @@ $recipes = [
     ],
     'steps' => [
       ['Prepare the trays', 'Heat the oven to 350°F (about 175°C). Line two or three large trays with baking parchment or silicone mats.'],
-      ['Combine the flour and starch', 'In a medium bowl, whisk the flour with cornflour or arrowroot.'],
+      ['Combine the flour and starch', 'In a medium bowl, whisk the flour with cornflour.'],
       ['Finish the dry mix', 'Whisk in the bicarbonate of soda and salt. Set aside.'],
       ['Beat the sugars', 'Use a hand or stand mixer to beat the margarine with both sugars.'],
       ['Add the liquids', 'Beat in water and vanilla until fluffy. Gradually beat in the dry mixture.'],
@@ -623,7 +623,7 @@ $recipes = [
       ['Start the shortbread', 'Put the crust flour, sugar and salt in a food processor.'],
       ['Make the base', 'Add the margarine and pulse until crumbly. Press the mixture into the tin.'],
       ['Bake the crust', 'Bake for 18 minutes, then take the tin out and let the crust cool.'],
-      ['Mix the thickener', 'In a small bowl, whisk half the plant milk with the cornflour or arrowroot and the filling flour until smooth. Set aside.'],
+      ['Mix the thickener', 'In a small bowl, whisk half the plant milk with the cornflour and the filling flour until smooth. Set aside.'],
       ['Heat the lemon mixture', 'Bring the remaining milk, filling sugar and lemon juice to the boil in a medium saucepan.'],
       ['Thicken', 'Turn the heat down to medium. Gradually whisk in the starch mixture. Keep whisking for about 5 minutes until as thick as pudding.'],
       ['Add the zest', 'Take the pan off the heat. Stir in the zest and optional yellow colouring.'],
@@ -1030,7 +1030,7 @@ $recipes = [
     'groups' => [
       'Ingredients' => [
         ['coconut', 1, 1, 'can', ' (13.5 oz)'],
-        ['almond', 1, 1.5, 'cup', ' or soya milk'],
+        ['almond', 1, 1.5, 'cup'],
         ['agave', 2, 0.75, 'cup'],
         ['oil', 2, 3, 'tbsp'],
         ['vanilla', 3, 1, 'tsp'],
@@ -1039,7 +1039,7 @@ $recipes = [
       ],
     ],
     'steps' => [
-      ['Combine', 'Pour coconut milk and almond or soya milk into a blender.'],
+      ['Combine', 'Pour coconut milk and almond milk into a blender.'],
       ['Sweeten', 'Add agave syrup and oil.'],
       ['Blend', 'Add vanilla, salt and gum. Blend until smooth.'],
       ['Chill', 'Refrigerate for 3 hours.'],
@@ -1224,7 +1224,7 @@ $recipes = [
         ['salt', 3, 1, 'tsp'],
         ['cinnamon', 3, 1, 'tsp'],
         ['nutmeg', 3, 0.5, 'tsp'],
-        ['carrotjuice', 4, 1, 'cup', ' or orange juice'],
+        ['carrotjuice', 4, 1, 'cup'],
         ['oil', 4, 0.5, 'cup'],
         ['vinegar', 5, 1, 'tbsp'],
         ['vanilla', 5, 1, 'tbsp'],
@@ -1241,7 +1241,7 @@ $recipes = [
       ['Prepare', 'Heat the oven to 350°F (about 180°C). Divide the cases between two cupcake tins.'],
       ['Mix', 'Whisk flour, sugar and raising agents together.'],
       ['Season', 'Add salt, cinnamon and nutmeg.'],
-      ['Start the liquids', 'Whisk juice with oil separately.'],
+      ['Start the liquids', 'Whisk carrot juice with oil separately.'],
       ['Combine', 'Whisk vinegar and vanilla into the liquids. Stir into the dry mix just until combined.'],
       ['Fold', 'Gently fold in the carrots and raisins.'],
       ['Bake', 'Fill cases two-thirds full. Bake about 20 minutes until a skewer comes out with a few dry crumbs. Cool completely.'],
@@ -1613,7 +1613,7 @@ $allow(['agave-sweetened-chocolate-cake', 'vanilla-ice-cream'], 'agave', ['maple
 $allow(['baklava'], 'agave', ['golden-syrup'], 'agave syrup');
 $allow(['simnel-cake','be-ro-chocolate-chip-cookies'], 'golden-syrup', ['agave'], 'syrup');
 $allow(['gluten-free-piecrust', 'creme-anglaise', 'maple-glazed-carrot-cupcakes'], 'maple', ['agave'], 'maple syrup');
-$allow(['chocolate-chip-cookies','lemon-bars'], 'cornflour', ['arrowroot'], 'cornflour or arrowroot');
+$allow(['chocolate-chip-cookies','lemon-bars'], 'cornflour', ['arrowroot'], 'cornflour');
 $allow([
   'agave-sweetened-chocolate-cake', 'lemon-bars', 'vanilla-pastry-creme',
   'yoga-cupcakes', 'classic-coconut-layer-cake', 'coconut-cream-pie', 'easy-apple-pie',
@@ -1661,6 +1661,9 @@ $allow(['rest-and-be-thankful-chocolate-cake','merry-muffins','crafty-mandarin-p
 // The books give these choices in the same volume. Keep the authored unit.
 $allow(['single-piecrust','double-piecrust'],'shortening',['margarine'],'vegetable shortening');
 $allow(['peach-cobbler'],'oil',['margarine'],'rapeseed oil');
+$allow(['vanilla-ice-cream'],'almond',['milk'],'almond milk');
+$allow(['maple-glazed-carrot-cupcakes'],'carrotjuice',['orangejuice'],'carrot juice');
+$allow(['vanilla-frosting'],'shortening',['coconut-oil'],'shortening');
 $allow(['creme-anglaise'],'oil',['coconut-oil'],'rapeseed oil');
 $allow(['autumn-upside-down-pudding'],'margarine',['butter','coconut-oil'],'margarine');
 $allow(['butter-icing','choux-pastry','eccles-cakes','simnel-cake','vol-au-vent'],'butter',['margarine'],'butter');
@@ -1672,7 +1675,7 @@ $allow(['almond-biscuits','fruit-crumble','chocolate-biscuits'],'margarine',['co
 $allow(['butter-icing','glace-icing'],'flavouring',['vanilla-essence','almond-essence','cocoa','zest']);
 $allow(['fruit-crumble'],'fruit',['apples','peaches']);
 
-$allow(['blondies'],'rum',['bourbon','apple-juice','grape-juice'],'rum or bourbon');
+$allow(['blondies'],'rum',['bourbon','apple-juice','grape-juice'],'dark rum');
 $recommended = [
   'shortcrust-pastry'=>['margarine'=>'butter'],
   'bakewell-tart'=>['margarine'=>'butter'],
@@ -2163,7 +2166,11 @@ body[data-app="recipe-box"] {
           $choice['label']='coconut oil';
           $choice['word']='melted coconut oil';
         }
-        if ($index && $id === 'coconut-oil' && $ingredient!=='oil') {
+        if ($index && $id==='coconut-oil' && $ingredient==='shortening') {
+          $choice['label']='refined coconut oil';
+          $choice['tip']='Use soft, solid coconut oil. If it starts to melt, chill briefly before beating.';
+        }
+        if ($index && $id === 'coconut-oil' && in_array($ingredient,['butter','margarine'],true)) {
           // The cupboard measures a cup of margarine as 226 g.
           $grams = $low * ($measure === 'cup' ? 226 : 1) * 0.8;
           $choice['grams'] = $grams;
