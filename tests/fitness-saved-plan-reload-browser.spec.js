@@ -138,6 +138,41 @@ test('Fitness saves, summarises, reloads and creates another plan without unstab
   expect(stability.ySpread).toBeLessThanOrEqual(1);
   expect(stability.widthSpread).toBeLessThanOrEqual(1);
 
+
+  const filter = page.locator('#fitnessSummaryGroupFilter');
+  await expect(filter).toHaveCount(1);
+  await expect(page.locator('[data-fitness-routine-panel="summary"] .bl-routine-summary-filter')).toHaveCount(1);
+  await expect(filter.locator('optgroup[label="Calisthenic Plans"] option')).toHaveCount(1);
+  await expect(filter.locator('option[value^="exercise:"]')).toHaveCount(0);
+  await filter.selectOption('entity:plan:41');
+  await expect(planCard).toBeVisible();
+  await expect(planCard.locator('.fitness-summary-exercise-card')).toHaveCount(savedPlan.items.length);
+  const libraryOption = filter.locator('optgroup[label^="Exercise Library"] option').filter({ hasText:'Knee Push-Ups' });
+  await expect(libraryOption).toHaveCount(1);
+  await filter.selectOption(await libraryOption.getAttribute('value'));
+  const preview = page.locator('#fitnessExerciseSummary .fitness-summary-library-preview');
+  await expect(preview).toBeVisible();
+  await expect(preview).toContainText('Knee Push-Ups');
+  await expect(planCard).toBeHidden();
+  await filter.selectOption('all');
+  await expect(preview).toHaveCount(0);
+  await expect(planCard).toBeVisible();
+  await expect(page).toHaveURL(/\/baseline-fitness\/my-routine\/summary$/);
+
+  // Check layout rather than requiring a particular CSS selector, fraction or !important.
+  const grid = planCard.locator('.fitness-summary-exercise-card .bl-routine-summary-grid').first();
+  const originalViewport = page.viewportSize();
+  if (originalViewport) {
+    try {
+      await page.setViewportSize({ width:1280, height:900 });
+      await expect.poll(()=>grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2);
+      await page.setViewportSize({ width:390, height:844 });
+      await expect.poll(()=>grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(1);
+    } finally {
+      await page.setViewportSize(originalViewport);
+    }
+  }
+
   await page.locator('[data-fitness-routine-view="plan"]').click();
   await openFitnessPlanCard(page,'calisthenics');
   const createButton = page.locator('#createCalisthenicsPlan');
