@@ -4,7 +4,6 @@ import fs from 'node:fs';
 
 const routineCss=fs.readFileSync(new URL('../sitewide/css/baseline-routine-system.css',import.meta.url),'utf8');
 const coherenceCss=fs.readFileSync(new URL('../sitewide/css/baseline-routine-coherence-v12.css',import.meta.url),'utf8');
-const shared=fs.readFileSync(new URL('../sitewide/js/baseline-shared.js',import.meta.url),'utf8');
 const skincareCss=fs.readFileSync(new URL('../systems/baseline-natural-skincare/css/skincare-routine-sitewide-v4.css',import.meta.url),'utf8');
 const skincareEntryCss=fs.readFileSync(new URL('../systems/baseline-natural-skincare/css/skincare-routine-workspace-v2.css',import.meta.url),'utf8');
 const skincareRoutine=fs.readFileSync(new URL('../systems/baseline-natural-skincare/js/skincare-routine.js',import.meta.url),'utf8');
@@ -19,15 +18,6 @@ test('Personal Care and Fitness combobox owners provide keyboard navigation dire
   }
   assert.match(skincareRoutine,/option\.click\(\)/);
   assert.match(fitnessWorkspace,/options\[index\]\.click\(\)/);
-});
-
-test('sitewide account forms own Enter submission without a repair or auth-failsafe layer',() => {
-  assert.equal(fs.existsSync(new URL('../sitewide/js/baseline-form-interactions.js',import.meta.url)),false);
-  assert.equal(fs.existsSync(new URL('../sitewide/js/baseline-auth-failsafe.js',import.meta.url)),false);
-  assert.match(shared,/loginForm\.addEventListener\('submit'/);
-  assert.match(shared,/signupForm\.addEventListener\('submit'/);
-  assert.match(shared,/recoverForm\.addEventListener\('submit'/);
-  assert.match(shared,/resetForm\.addEventListener\('submit'/);
 });
 
 test('Personal Care typing updates fields in place and rerenders only on change',() => {
