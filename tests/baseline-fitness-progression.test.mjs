@@ -13,7 +13,6 @@ const read=relative=>fs.readFileSync(path.join(root,relative),'utf8');
 
 test('Session 1 preserves the agreed unequal baseline percentages',()=>{
   assert.deepEqual(fitness.setValues(20,3),[15,14,16]);
-  assert.notEqual(new Set(fitness.setValues(20,3)).size,1);
 });
 
 test('standard rep exercises progress every set by one from Session 1',()=>{
@@ -25,7 +24,6 @@ test('standard rep exercises progress every set by one from Session 1',()=>{
 test('leg-reps add three repetitions to every set',()=>{
   const expected=[[15,14,16],[18,17,19],[21,20,22],[24,23,25]];
   assert.deepEqual(expected.map((_,index)=>fitness.progressedSetValues(20,3,index+1,fitness.TYPES.LEG)),expected);
-  assert.deepEqual(fitness.progressedSetValues(20,3,4,fitness.TYPES.LEG),expected[3]);
 });
 
 test('exercise definitions own progression behavior',()=>{
