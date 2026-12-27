@@ -6,7 +6,7 @@ $records += [
   'mascarpone' => ['mascarpone', 'Mascarpone', 'Dairy', 'Rich soft cheese.', 'Rich soft cheese.', 'Beat briefly with sugar and zest.', 'Used in Angel Fruit Tartlets.', 'Follow the label for refrigeration and use after opening.'],
   'fruit' => ['fruit', 'Mixed fruit', 'Fruit', 'Fresh or preserved fruit.', 'Fresh or preserved fruit.', 'Drain and pat dry before topping pastry.', 'Used in Angel Fruit Tartlets.', 'Choose the form specified in the ingredients and follow the storage instructions on the pack.'],
   'jam' => ['jam', 'Apricot jam', 'Preserve', 'Fruit cooked with sugar.', 'Fruit cooked with sugar.', 'Warm with water for a shiny glaze.', 'Used in Angel Fruit Tartlets.', 'Choose the form specified in the ingredients and follow the storage instructions on the pack.'],
-  'coconut-oil' => ['coconut-oil', 'Coconut oil', 'Fat', 'Plant fat that firms when cool.', 'Plant fat that firms when cool.', 'Use refined oil for a neutral flavour and follow the recipe for temperature.', 'Used in Angel Fruit Tartlets, Sunday Sundaes, Strawberry Shortbread Hearts.', 'Choose the form specified in the ingredients and follow the storage instructions on the pack.'],
+  'coconut-oil' => ['coconut-oil', 'Coconut oil', 'Fat', 'Plant fat that firms when cool.', 'Plant fat that firms when cool.', 'Refined oil has a neutral flavour. Virgin (unrefined) oil adds coconut flavour.', 'Used in Angel Fruit Tartlets, Sunday Sundaes, Strawberry Shortbread Hearts.', 'Choose the form specified in the ingredients and follow the storage instructions on the pack.'],
   'plant-milk' => ['plant-milk', 'Unsweetened plant milk', 'Plant drink', 'A plant-based drink with no added sugar.', 'A plant-based drink with no added sugar.', 'Use soya as a cupboard staple or open the milk tip for other choices.', 'Used in Angel Fruit Tartlets, Strawberry Shortbread Hearts, Spiced Easter Biscuits.', 'Follow the label for refrigeration and use after opening.'],
   'vegan-cheese' => ['vegan-cheese', 'Vegan cream cheese', 'Plant alternative', 'A soft dairy-free spread.', 'A soft dairy-free spread.', 'Choose a thick plain variety for tart fillings.', 'Used in Angel Fruit Tartlets.', 'Follow the label for refrigeration and use after opening.'],
   'vegan-butter' => ['vegan-butter', 'Vegan butter', 'Fat', 'Plant fats emulsified with water.', 'Plant fats emulsified with water.', 'Use a baking block rather than a low-fat spread.', 'Used in Angel Fruit Tartlets, Sunday Sundaes, Strawberry Shortbread Hearts.', 'Choose the form specified in the ingredients and follow the storage instructions on the pack.'],
@@ -85,7 +85,7 @@ $susanRecipes = [
         'groups' => [
           'Ingredients' => [
             ['flour', 1, 175, 'g', '', 175, 'plain flour'],
-            ['coconut-oil', 1, 60, 'g', '', 60, 'cold refined coconut oil'],
+            ['coconut-oil', 1, 60, 'g', '', 60, 'cold coconut oil'],
             ['caster-sugar', 1, 50, 'g', '', 50, 'caster sugar'],
             ['plant-milk', 1, 3, 'tbsp', '', 4, 'cold unsweetened plant milk'],
             ['vegan-cheese', 4, 175, 'g', '', 175, 'thick vegan cream cheese'],
@@ -176,12 +176,12 @@ $susanRecipes = [
           'Chocolate sauce' => [
             ['vegan-chocolate', 1, 50, 'g', '', 50, 'vegan dark chocolate'],
             ['vegan-cream', 1, 4, 'tbsp', '', 4, 'vegan double cream'],
-            ['coconut-oil', 1, 8, 'g', '', 8, 'refined coconut oil'],
+            ['coconut-oil', 1, 8, 'g', '', 8, 'coconut oil'],
           ],
           'Caramel sauce' => [
             ['vegan-cream', 2, 4, 'tbsp', '', 4, 'vegan double cream'],
             ['brown', 2, 3, 'tbsp', '', 3, 'brown sugar, heaped'],
-            ['coconut-oil', 2, 16, 'g', '', 16, 'refined coconut oil'],
+            ['coconut-oil', 2, 16, 'g', '', 16, 'coconut oil'],
           ],
           'Strawberry sauce' => [
             ['strawberries', 3, 450, 'g', '', 450, 'strawberries'],
@@ -261,7 +261,7 @@ $susanRecipes = [
             ['flour', 1, 175, 'g', '', 175, 'plain flour'],
             ['almonds', 1, 50, 'g', '', 50, 'ground almonds'],
             ['caster-sugar', 1, 50, 'g', '', 50, 'caster sugar'],
-            ['coconut-oil', 1, 120, 'g', '', 120, 'firm refined coconut oil'],
+            ['coconut-oil', 1, 120, 'g', '', 120, 'firm coconut oil'],
             ['plant-milk', 1, 1, 'tbsp', '', 2, 'unsweetened plant milk'],
             ['strawberries', 3, 450, 'g', '', 450, 'strawberries'],
             ['caster-sugar', 3, 25, 'g', '', 25, 'caster sugar for the purée'],
@@ -330,7 +330,7 @@ $susanRecipes = [
       'oil' => [
         'groups' => [
           'Ingredients' => [
-            ['coconut-oil', 1, 88, 'g', '', 88, 'soft refined coconut oil'],
+            ['coconut-oil', 1, 88, 'g', '', 88, 'soft coconut oil'],
             ['caster-sugar', 1, 75, 'g', '', 75, 'golden caster sugar plus extra for tops'],
             ['linseed', 1, 1, 'tbsp', '', 1, 'ground linseed'],
             ['water', 1, 2, 'tbsp', '', 2, 'water'],
@@ -403,7 +403,7 @@ $susanRecipes = [
           'Ingredients' => [
             ['self-raising', 1, 225, 'g', '', 225, 'self-raising flour'],
             ['salt', 1, 0.5, 'tsp', '', 0.5, 'salt'],
-            ['coconut-oil', 1, 40, 'g', '', 40, 'chilled refined coconut oil'],
+            ['coconut-oil', 1, 40, 'g', '', 40, 'chilled coconut oil'],
             ['caster-sugar', 1, 50, 'g', '', 50, 'caster sugar'],
             ['cranberries', 1, 75, 'g', '', 75, 'dried cranberries'],
             ['plant-milk', 2, 100, 'ml', '', 110, 'unsweetened plant milk plus extra for brushing'],
@@ -468,7 +468,7 @@ $susanRecipes = [
             ['drinking', 2, 75, 'g', '', 75, 'vegan drinking chocolate powder'],
             ['caster-sugar', 2, 175, 'g', '', 175, 'caster sugar'],
             ['soda', 2, 0.5, 'tsp', '', 0.5, 'bicarbonate of soda'],
-            ['coconut-oil', 2, 140, 'g', '', 140, 'melted refined coconut oil'],
+            ['coconut-oil', 2, 140, 'g', '', 140, 'melted coconut oil'],
             ['applesauce', 2, 100, 'g', '', 100, 'smooth unsweetened apple sauce'],
             ['plant-milk', 2, 110, 'ml', '', 110, 'unsweetened plant milk at room temperature'],
             ['cider', 2, 1, 'tbsp', '', 1, 'apple cider vinegar'],
@@ -544,7 +544,7 @@ $susanRecipes = [
       'oil' => [
         'groups' => [
           'Sponge' => [
-            ['coconut-oil', 1, 88, 'g', '', 88, 'soft refined coconut oil'],
+            ['coconut-oil', 1, 88, 'g', '', 88, 'soft coconut oil'],
             ['caster-sugar', 1, 110, 'g', '', 110, 'caster sugar'],
             ['aquafaba', 2, 60, 'ml', '', 60, 'aquafaba (unsalted chickpea liquid)'],
             ['vanilla', 2, 1, 'tsp', '', 1, 'vanilla extract'],
@@ -674,7 +674,7 @@ $susanRecipes = [
       'oil' => [
         'groups' => [
           'Ingredients' => [
-            ['coconut-oil', 2, 180, 'g', '', 180, 'soft refined coconut oil'],
+            ['coconut-oil', 2, 180, 'g', '', 180, 'soft coconut oil'],
             ['caster-sugar', 2, 175, 'g', '', 175, 'caster sugar'],
             ['linseed', 1, 1, 'tbsp', '', 1, 'ground linseed'],
             ['water', 1, 3, 'tbsp', '', 3, 'water'],
@@ -755,7 +755,7 @@ $susanRecipes = [
             ['linseed', 1, 1, 'tbsp', '', 1, 'ground linseed'],
             ['water', 1, 3, 'tbsp', '', 3, 'water'],
             ['applesauce', 3, 60, 'g', '', 60, 'unsweetened apple sauce'],
-            ['coconut-oil', 3, 60, 'g', '', 60, 'melted refined coconut oil'],
+            ['coconut-oil', 3, 60, 'g', '', 60, 'melted coconut oil'],
             ['plant-milk', 3, 1, 'tbsp', '', 1, 'unsweetened plant milk'],
             ['soya-yoghurt', 3, 200, 'ml', '', 200, 'thick plain soya yoghurt'],
             ['raisins', 3, 110, 'g', '', 110, 'raisins'],
@@ -834,7 +834,7 @@ $susanRecipes = [
             ['water', 2, 155, 'ml', '', 155, 'water'],
             ['sugar', 2, 110, 'g', '', 110, 'granulated sugar'],
             ['flour', 3, 175, 'g', '', 175, 'plain flour'],
-            ['coconut-oil', 2, 20, 'g', '', 20, 'refined coconut oil'],
+            ['coconut-oil', 2, 20, 'g', '', 20, 'coconut oil'],
             ['powder', 3, 1, 'tsp', '', 1, 'baking powder'],
             ['soda', 3, 0.5, 'tsp', '', 0.5, 'bicarbonate of soda'],
             ['linseed', 1, 1, 'tbsp', '', 1, 'ground linseed'],
@@ -904,7 +904,7 @@ $susanRecipes = [
             ['whole', 2, 150, 'g', '', 150, 'wholemeal flour'],
             ['brown', 2, 110, 'g', '', 110, 'soft light brown sugar'],
             ['powder', 2, 1, 'tsp', '', 1, 'baking powder'],
-            ['coconut-oil', 2, 140, 'g', '', 140, 'firm refined coconut oil'],
+            ['coconut-oil', 2, 140, 'g', '', 140, 'firm coconut oil'],
             ['water', 2, 2, 'tbsp', '', 2, 'cold water'],
             ['apricots', 3, 175, 'g', '', 175, 'soft dried apricots, roughly chopped'],
           ],
@@ -976,7 +976,7 @@ $susanRecipes = [
       'oil' => [
         'groups' => [
           'Ingredients' => [
-            ['coconut-oil', 1, 180, 'g', '', 180, 'soft refined coconut oil'],
+            ['coconut-oil', 1, 180, 'g', '', 180, 'soft coconut oil'],
             ['caster-sugar', 1, 110, 'g', '', 110, 'caster sugar'],
             ['brown', 1, 110, 'g', '', 110, 'soft brown sugar'],
             ['linseed', 1, 1, 'tbsp', '', 1, 'ground linseed'],
@@ -1068,7 +1068,7 @@ $susanRecipes = [
       'oil' => [
         'groups' => [
           'Ingredients' => [
-            ['coconut-oil', 2, 88, 'g', '', 88, 'soft coconut oil, virgin or refined'],
+            ['coconut-oil', 2, 88, 'g', '', 88, 'soft coconut oil'],
             ['caster-sugar', 2, 175, 'g', '', 175, 'caster sugar'],
             ['cherries', 2, 110, 'g', '', 110, 'chopped glacé cherries'],
             ['sultanas', 2, 110, 'g', '', 110, 'sultanas'],
@@ -1140,7 +1140,7 @@ $susanRecipes = [
       'oil' => [
         'groups' => [
           'Ingredients' => [
-            ['coconut-oil', 2, 40, 'g', '', 40, 'melted refined coconut oil'],
+            ['coconut-oil', 2, 40, 'g', '', 40, 'melted coconut oil'],
             ['plant-milk', 1, 260, 'ml', '', 260, 'unsweetened plant milk'],
             ['cornflour', 1, 20, 'g', '', 20, 'cornflour'],
             ['sugar', 1, 50, 'g', '', 50, 'sugar'],
@@ -1211,7 +1211,7 @@ $susanRecipes = [
           'Ingredients' => [
             ['peaches', 1, 4, 'count', '', 5, 'fresh peaches, sliced'],
             ['raspberries', 1, 200, 'g', '', 200, 'raspberries'],
-            ['coconut-oil', 2, 60, 'g', '', 60, 'firm refined coconut oil'],
+            ['coconut-oil', 2, 60, 'g', '', 60, 'firm coconut oil'],
             ['whole', 2, 110, 'g', '', 110, 'wholemeal flour'],
             ['oats', 2, 50, 'g', '', 50, 'porridge oats'],
             ['brown', 3, 25, 'g', '', 50, 'soft brown sugar'],
@@ -1324,7 +1324,7 @@ $susanRecipes = [
             ['blackberries', 2, 275, 'g', '', 275, 'drained blackberries'],
             ['medium-oats', 2, 50, 'g', '', 50, 'medium oatmeal'],
             ['caster-sugar', 2, 25, 'g', '', 25, 'caster sugar'],
-            ['coconut-oil', 3, 88, 'g', '', 88, 'firm refined coconut oil'],
+            ['coconut-oil', 3, 88, 'g', '', 88, 'firm coconut oil'],
             ['self-raising', 3, 225, 'g', '', 225, 'self-raising flour'],
             ['brown', 3, 110, 'g', '', 110, 'soft brown sugar'],
             ['plant-milk', 3, 220, 'ml', '', 220, 'unsweetened plant milk'],

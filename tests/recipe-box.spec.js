@@ -324,13 +324,14 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await page.locator('[data-formulation="original"]').click();
     await expect(page.locator('li[data-ingredient="peaches"]:visible .amt')).toHaveText('4–5');
     await expect(page.locator('li[data-ingredient="almonds"]:visible .ing-link')).toHaveText('A few flaked almonds');
-    for (const [fat,weight,name] of [['butter','75 g','butter'],['margarine','75 g','margarine'],['coconut-oil','60 g','firm refined coconut oil']]){
+    for (const [fat,weight,name] of [['butter','75 g','butter'],['margarine','75 g','margarine'],['coconut-oil','60 g','firm coconut oil']]){
       const row=page.locator('li[data-ingredient="'+fat+'"]:visible');
       await expect(row.locator('.amt')).toHaveText(weight);
       await expect(row.locator('.ing-link')).toHaveText(fat==='margarine'?'margarine (block)':name);
       await row.locator('.book-info').click();
       const tip=page.locator('#book-tip');
-      for(const label of ['Butter (original)','Margarine (block)','Firm refined coconut oil']) await expect(tip).toContainText(label);
+      for(const label of ['Butter (original)','Margarine (block)','Firm coconut oil']) await expect(tip).toContainText(label);
+      await expect(tip).toContainText('Refined oil has a neutral flavour. Virgin (unrefined) oil adds coconut flavour.');
       await expect(tip).not.toContainText('(suggested)');
       await page.keyboard.press('Escape');
       await expect(tip).toBeHidden();
@@ -354,7 +355,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await page.setViewportSize({width:320,height:720});
     await page.goto(home+'/fruit-crumble');
     await page.locator('li[data-ingredient="margarine"]:visible .book-info').click();
-    await expect(page.locator('#book-tip')).toContainText('Firm refined coconut oil (suggested)');
+    await expect(page.locator('#book-tip')).toContainText('Firm coconut oil (suggested)');
     await page.keyboard.press('Escape');
     for (const diet of ['gluten-free','gluten-free-vegan']) {
       await page.locator('[data-book-versions] [data-variant="'+diet+'"]').click();
@@ -461,7 +462,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await page.locator('button.batch-apply').click();
     await cycle('margarine').click();
     await expect(page.locator('li[data-ingredient="coconut-oil"] .amt')).toHaveText('180.8 g');
-    await expect(page.locator('[data-cycle-word="margarine"]')).toHaveText('refined coconut oil');
+    await expect(page.locator('[data-cycle-word="margarine"]')).toHaveText('coconut oil');
     await page.locator('button.reset').click();
     await expect(page.locator('li[data-ingredient="coconut-oil"] .amt')).toHaveText('90.4 g');
     await cycle('coconut-oil').click();
@@ -490,6 +491,9 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await expect(topping('vegan-chocolate')).toHaveCount(0);
     await expect(topping('vegan-butter')).toHaveText('175 g');
     await page.goto(home+'/shortcrust-pastry?version=vegan');
+    await page.locator('li[data-ingredient="coconut-oil"]:visible .book-info').click();
+    await expect(page.locator('#book-tip')).toContainText('Refined oil has a neutral flavour. Virgin (unrefined) oil adds coconut flavour.');
+    await page.keyboard.press('Escape');
     await cycle('coconut-oil').click();
     await expect(cycle('margarine')).toBeVisible();
     await expect(page.locator('.variant-panel:visible')).not.toContainText('extra unsweetened soya milk');
@@ -896,9 +900,9 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await page.locator('[data-formulation="original"]').click();
     await cycle('butter').click();
     const oil = page.locator('li[data-ingredient="coconut-oil"]:visible');
-    await expect(oil.locator('.ing-link')).toHaveText('firm refined coconut oil');
+    await expect(oil.locator('.ing-link')).toHaveText('firm coconut oil');
     await expect(oil.locator('.amt')).toHaveText('140 g');
-    await expect(page.locator('.variant-panel:visible .recipe-method-steps')).toContainText('Rub firm refined coconut oil');
+    await expect(page.locator('.variant-panel:visible .recipe-method-steps')).toContainText('Rub firm coconut oil');
     await cycle('coconut-oil').click();
     await expect(page.locator('li[data-ingredient="butter"]:visible .amt')).toHaveText('175 g');
     await expect(page.locator('.variant-panel:visible .recipe-method-steps')).toContainText('Rub butter');

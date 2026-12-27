@@ -12,15 +12,15 @@ $records += [
 
 // Build both panels from one vegan method. Only the fat and its handling differ.
 // A baking block is about 80% fat. Restore moisture where the dough needs it.
-$withFat = static function(array $groups, array $steps, bool $addMilk, string $handling): array {
+$withFat = static function(array $groups, array $steps, bool $addMilk, string $handling = ''): array {
   $butter = compact('groups', 'steps');
   foreach ($groups as $section => $rows) {
     foreach ($rows as $i => $row) {
       if ($row[0] !== 'margarine') continue;
       $oil = round($row[2] * 0.8, 1);
-      $groups[$section][$i] = ['coconut-oil', $row[1], $oil, 'g', '', $oil, 'refined coconut oil'];
+      $groups[$section][$i] = ['coconut-oil', $row[1], $oil, 'g', '', $oil, 'coconut oil'];
       $step = $row[1];
-      $steps[$step - 1][1] = $handling.' '.$steps[$step - 1][1];
+      if ($handling !== '') $steps[$step - 1][1] = $handling.' '.$steps[$step - 1][1];
       if ($addMilk) {
         $ml = round($row[2] - $oil, 1);
         $groups[$section][] = ['plant-milk', $step, $ml, 'ml', '', $ml, 'extra unsweetened soya milk'];
@@ -205,7 +205,7 @@ $adaptations = [
         ['Bake', 'Space small spoonfuls at least 7.5 cm apart. Bake in small batches for 7–10 minutes.'],
         ['Roll', 'Cool briefly, wrap around spoon handles and slide onto a rack once set. Warm briefly if stiff. Fill with vegan cream just before serving.'],
       ],
-      false, 'Use refined coconut oil for a neutral flavour.'
+      false
     ),
   ],
   'broccoli-quiche' => [
@@ -249,7 +249,7 @@ $adaptations = [
         ['Fill', 'Layer both apples in a 23 cm pie dish. Sprinkle with brown sugar, dot with the fat and spoon over lemon juice.'],
         ['Bake', 'Roll a lid, trim, crimp and vent. Decorate with trimmings if desired. Bake at 200°C for 25 minutes until golden. Rest 5–10 minutes.'],
       ],
-      false, 'Use refined coconut oil for a neutral flavour.'
+      false
     ),
   ],
   'butter-icing' => [
@@ -289,7 +289,7 @@ $adaptations = [
         ['Fill', 'Melt the fat and cool slightly. Stir in currants, sugar, aquafaba and vanilla. Spoon into the cases.'],
         ['Bake', 'Allow 15–20 minutes at 200°C. Cool before decorating with Glacé Icing and cherries.'],
       ],
-      false, 'Use refined coconut oil for a neutral flavour.'
+      false
     ),
   ],
   'butterfly-cakes' => [
@@ -537,7 +537,7 @@ $adaptations = [
         ['Roux', 'Melt the fat over moderate heat. Beat in flour until smooth and take off heat.'],
         ['Cook', 'Beat in soya milk gradually. Bring to the boil, stirring constantly. Cook gently for 2–3 minutes and season or flavour to taste.'],
       ],
-      false, 'Use refined coconut oil for a neutral flavour.'
+      false
     ),
   ],
   'countess-pudding' => [
@@ -598,7 +598,7 @@ $adaptations = [
         ['Shape', 'Roll Flaky Pastry 5 mm thick and cut large circles. Spoon on filling, moisten edges and pinch together. Turn seam down and flatten lightly.'],
         ['Bake', 'Slash tops, brush with soya milk and scatter sugar over. Bake at 230°C for about 20 minutes.'],
       ],
-      false, 'Use refined coconut oil for a neutral flavour.'
+      false
     ),
   ],
   'eclairs' => [
@@ -753,7 +753,7 @@ $adaptations = [
         ['Melt', 'Gently melt the fat with soya milk, brown sugar and treacle or syrup in a saucepan.'],
         ['Beat', 'Beat in icing sugar and transfer to a bowl. Cool until set and use to sandwich cakes.'],
       ],
-      false, 'Use refined coconut oil for a neutral flavour.'
+      false
     ),
   ],
   'glace-icing' => [
@@ -946,7 +946,7 @@ $adaptations = [
         ['Melt', 'Melt the fat and blend in cocoa.'],
         ['Beat', 'Stir in icing sugar, hot soya milk and vanilla. Beat until thick and smooth.'],
       ],
-      false, 'Use refined coconut oil for a neutral flavour.'
+      false
     ),
   ],
   'moist-orange-cake' => [
@@ -1132,7 +1132,7 @@ $adaptations = [
         ['Mash', 'Work salt, the fat and flour into the mashed potatoes to form a stiff dough.'],
         ['Griddle', 'Knead gently on a floured board, roll 1 cm thick and cut triangles. Cook on a greased hot griddle for 4–5 minutes per side. Serve hot.'],
       ],
-      false, 'Use refined coconut oil for a neutral flavour.'
+      false
     ),
   ],
   'pouring-batter' => [
@@ -1168,7 +1168,7 @@ $adaptations = [
         ['Roux', 'Melt the fat over moderate heat. Beat in flour until smooth and take off heat.'],
         ['Cook', 'Beat in soya milk gradually. Bring to the boil, stirring constantly. Cook gently for 2–3 minutes and season or flavour to taste.'],
       ],
-      false, 'Use refined coconut oil for a neutral flavour.'
+      false
     ),
   ],
   'queen-cakes' => [
@@ -1267,7 +1267,7 @@ $adaptations = [
         ['Prepare', 'Make Pouring White Sauce and let it cool slightly.'],
         ['Enrich', 'Beat the extra the fat into the warm sauce.'],
       ],
-      false, 'Use refined coconut oil for a neutral flavour.'
+      false
     ),
   ],
   'roly-poly' => [
@@ -1558,7 +1558,7 @@ $adaptations = [
         ['Layer', 'Melt the fat, stir in sugar and pour into a greased 20 cm sandwich tin. Arrange peaches over it.'],
         ['Bake', 'Prepare Victoria Sandwich batter without filling or icing. Spread over peaches. Bake at 180°C for about 30 minutes. Rest briefly before turning out.'],
       ],
-      false, 'Use refined coconut oil for a neutral flavour.'
+      false
     ),
   ],
   'vanilla-sauce' => [
@@ -1671,7 +1671,7 @@ $adaptations = [
         ['Choose one filling', 'Prepare vegan Coating White Sauce. For the lemon filling, warm the sauce with crushed chickpeas, oyster mushrooms, lemon and paprika. For the curry, warm with chickpeas, curry powder and salt. For the tomato filling, fry the mushrooms and tomatoes in the fat and stir in the sauce.'],
         ['Serve', 'Fill shells with your chosen hot mixture, replace lids and heat through.'],
       ],
-      false, 'Use refined coconut oil for a neutral flavour.'
+      false
     ),
   ],
   'yorkshire-pudding' => [

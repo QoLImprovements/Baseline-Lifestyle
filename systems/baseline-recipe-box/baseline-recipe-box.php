@@ -996,7 +996,7 @@ $recipes = [
       ['Whip', 'Beat on high for another 2 minutes until fluffy.'],
     ],
     'tips' => [
-      [['Beat'], 'Shortening substitute', 'Refined coconut oil can replace shortening.'],
+      [['Beat'], 'Shortening substitute', 'Coconut oil can replace shortening.'],
       [['Whip'], 'Storing frosting', 'Refrigerate for up to two weeks. Soften and beat again before use.'],
     ],
     'note' => '',
@@ -1020,7 +1020,7 @@ $recipes = [
       ['Spread', 'Frost the cake or cupcakes immediately before the mixture sets.'],
     ],
     'tips' => [
-      [['Melt'], 'Margarine substitute', 'Refined coconut oil can replace the margarine.'],
+      [['Melt'], 'Margarine substitute', 'Coconut oil can replace the margarine.'],
     ],
     'note' => '',
   ],
@@ -2172,8 +2172,8 @@ body[data-app="recipe-box"] {
           $choice['word']='melted coconut oil';
         }
         if ($index && $id==='coconut-oil' && $ingredient==='shortening') {
-          $choice['label']='refined coconut oil';
-          $choice['tip']='Use soft, solid coconut oil. If it starts to melt, chill briefly before beating.';
+          $choice['label']='coconut oil';
+          $choice['tip']=$records[$recordIds[$id]][5].' Beat while soft but still solid. Chill briefly if it starts to melt.';
         }
         if ($index && $id === 'coconut-oil' && in_array($ingredient,['butter','margarine'],true)) {
           // The cupboard measures a cup of margarine as 226 g.
@@ -2181,9 +2181,9 @@ body[data-app="recipe-box"] {
           $choice['grams'] = $grams;
           $choice['label'] = (in_array($panelId, ['double-crust-fudge-bars','lemon-bars','almond-biscuits',
             'fruit-crumble','chocolate-biscuits','shortbread-fingers','petticoat-tails','brown-sugar-apple-pie','a-different-grumble','autumn-upside-down-pudding'], true)
-            ? 'firm ' : '').'refined coconut oil';
-          if ($panelId==='merry-muffins') $choice['label']='refined coconut oil, melted and cooled';
-          if ($panelId==='rest-and-be-thankful-chocolate-cake') $choice['label']='melted refined coconut oil';
+            ? 'firm ' : '').'coconut oil';
+          if ($panelId==='merry-muffins') $choice['label']='coconut oil, melted and cooled';
+          if ($panelId==='rest-and-be-thankful-chocolate-cake') $choice['label']='melted coconut oil';
           $choice['word']=$choice['label'];
           if (in_array($panelId,['shortbread-fingers','petticoat-tails'],true)) {
             $choice['prep']='Use cool, pliable coconut oil. If the dough is crumbly, add cold water a teaspoon at a time until it holds together. Chill the shaped dough for 15 minutes before baking.';
@@ -2228,7 +2228,6 @@ body[data-app="recipe-box"] {
           'oat-milk'=>'Adds a creamy texture and a mild oat flavour. Use unsweetened milk.',
           'almond'=>'Adds a light nutty flavour. Choose unsweetened almond milk.',
           'rice'=>'A lighter, naturally sweeter milk. Use an unsweetened variety.',
-          'coconut-oil'=>'Refined oil gives a clean finish and sets firmly when cool.'
         ][$id] ?? $records[$recordIds[$id]][5];
         $choicesForRow[] = $choice;
       }
