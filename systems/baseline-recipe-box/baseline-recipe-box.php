@@ -1696,6 +1696,7 @@ $recommended = [
   'baklava'=>['margarine'=>'coconut-oil'],
   'lemon-bars'=>['margarine'=>'coconut-oil'],
   'fruit-crumble'=>['margarine'=>'coconut-oil'],
+  'a-different-grumble'=>['butter'=>'coconut-oil'],
   'chocolate-biscuits'=>['margarine'=>'coconut-oil'],
   'double-crust-fudge-bars'=>['margarine'=>'coconut-oil'],
   'almond-biscuits'=>['margarine'=>'coconut-oil']
@@ -2221,6 +2222,9 @@ body[data-app="recipe-box"] {
           $choice['label'] = (in_array($panelId, ['double-crust-fudge-bars','lemon-bars','almond-biscuits',
             'fruit-crumble','chocolate-biscuits','shortbread-fingers','petticoat-tails','brown-sugar-apple-pie','a-different-grumble','autumn-upside-down-pudding'], true)
             ? 'firm ' : '').'coconut oil';
+          if ($panelId==='a-different-grumble') {
+            $choice['tip']='Rub in small, firm pieces for a crisp, crumbly oat topping. '.$records[$recordIds[$id]][5];
+          }
           if ($panelId==='merry-muffins') $choice['label']='coconut oil, melted and cooled';
           if ($panelId==='rest-and-be-thankful-chocolate-cake') $choice['label']='melted coconut oil';
           $choice['word']=$choice['label'];

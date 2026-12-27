@@ -351,13 +351,32 @@ test('recipe box allows guests and supports responsive navigation', async ({page
       const tip=page.locator('#book-tip');
       for(const label of ['Butter (original)','Margarine (block)','Firm coconut oil']) await expect(tip).toContainText(label);
       await expect(tip).toContainText('Refined oil has a neutral flavour. Virgin (unrefined) oil adds coconut flavour.');
-      await expect(tip).not.toContainText('(suggested)');
+      await expect(tip).toContainText('Firm coconut oil (suggested)');
+      await expect(tip).toContainText('crisp, crumbly oat topping');
       await page.keyboard.press('Escape');
       await expect(tip).toBeHidden();
       await expect(page.locator('.variant-panel:visible .recipe-method-steps')).toContainText('Rub '+name+' into flour');
       await cycle(fat).click();
     }
-    await expect(page.locator('li[data-ingredient="butter"]:visible .amt')).toHaveText('75 g');
+    for (const diet of ['vegan','gluten-free-vegan','gluten-free','original']) {
+      await page.locator('[data-book-versions] [data-variant="'+diet+'"]').click();
+      const active=page.locator('.variant-panel:visible');
+      const oil=active.locator('li[data-ingredient="coconut-oil"]:visible');
+      const alternative=page.locator('[data-formulation="suggested"]');
+      await alternative.click();
+      await expect(alternative).toHaveAttribute('aria-pressed','true');
+      await expect(page.locator('[data-custom]')).toBeHidden();
+      await expect(oil.locator('.amt')).toHaveText('60 g');
+      await expect(active.locator('.recipe-method-steps')).toContainText('coconut oil');
+      await originalForm.click();
+      await expect(originalForm).toHaveAttribute('aria-pressed','true');
+      if (diet.endsWith('vegan')) {
+        await expect(oil.locator('.amt')).toHaveText('60 g');
+      } else {
+        await expect(active.locator('li[data-ingredient="butter"]:visible .amt')).toHaveText('75 g');
+        await expect(active.locator('.recipe-method-steps')).toContainText('Rub butter');
+      }
+    }
     await cycle('brown').click();
     const sugars = page.locator('li[data-ingredient="sugar"]:visible');
     await expect(sugars.locator('.ing-link')).toHaveText('granulated sugar');
