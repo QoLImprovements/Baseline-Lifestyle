@@ -654,6 +654,9 @@
     "extract": bookProfile(216),
     "filo": bookProfile(120),
     "flaky-pastry": bookProfile(120), // Be-Ro quantity is the flour basis, not dough mass.
+    "flavouring": bookProfile(216),
+    "seasoning": bookProfile(240),
+    "toppings": bookProfile(145),
     "grapes": bookProfile(151),
     "flour": chartProfile(120,"plain all-purpose flour"),
     "fritter-batter": bookProfile(240, 272),

@@ -171,14 +171,14 @@
       function prepare(choice){
         companion?.remove();
         instruction?.remove();
-        if(!choice.prep || !amount) return;
-        const profile=window.BASELINE_INGREDIENT_PROFILES['recipe-box'][source];
-        const factor=base.baseUnit==='g'?1:profile.g_per_ml*({cup:240,tbsp:15,tsp:5,ml:1}[base.baseUnit]);
-        const low=Number(base.baseMin)*factor, high=Number(base.baseMax)*factor;
+        if(!choice.prep) return;
         instruction=document.createElement('p');
         instruction.textContent=choice.prep;
         scope.querySelector('[data-cycle-preparation]').append(instruction);
-        if(choice.grams || source==='juice'||source==='orangejuice') return;
+        if(!amount || choice.grams || source==='juice'||source==='orangejuice') return;
+        const profile=window.BASELINE_INGREDIENT_PROFILES['recipe-box'][source];
+        const factor=base.baseUnit==='g'?1:profile.g_per_ml*({cup:240,tbsp:15,tsp:5,ml:1}[base.baseUnit]);
+        const low=Number(base.baseMin)*factor, high=Number(base.baseMax)*factor;
         if(!choice.extra) return setQuantity(amount,low,high,'g');
         companion=row.cloneNode(true);
         companion.removeAttribute('data-ingredient-cycle');
@@ -266,11 +266,11 @@
     }
     function report(){
       custom.hidden=Object.keys(differences()).length===0;
+      for(const button of forms) button.setAttribute('aria-pressed',String(custom.hidden && button.dataset.formulation===view));
       notice.textContent='';
     }
     changed=()=>{edited=true;report();};
     function render(values={}, preserveFat=false){
-      for(const button of forms) button.setAttribute('aria-pressed',String(button.dataset.formulation===view));
       const fat = values.fat;
       if(card.dataset.defaultFat && !preserveFat)
         card.setBookFat(['oil','butter'].includes(fat) ? fat : card.dataset.defaultFat);
