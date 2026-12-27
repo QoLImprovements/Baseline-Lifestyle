@@ -1,3 +1,4 @@
+import { ruleBlocks } from './css-rules.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { collectBrowserStorageInventory } from './browser-storage-inventory.mjs';
@@ -121,49 +122,14 @@ const unreferencedStorageFiles=storageFiles.filter(item=>item.referencedBy.lengt
 const orphanAuthority=authorityNamed.filter(x=>x.referencedBy.length===0);
 const loadedAuthority=authorityNamed.filter(x=>x.referencedBy.length>0);
 
-// A selector list may also contain lists inside :is(), :not() and :where().
-// Only split at the outer level, including for values such as quoted data URLs.
-function splitCssList(text,separator){
-  const parts=[];
-  let from=0, depth=0, quote='';
-  for(let i=0;i<text.length;i++){
-    const ch=text[i];
-    if(ch==='\\'){i++;continue;}
-    if(quote){if(ch===quote) quote='';continue;}
-    if(ch==='"'||ch==="'"){quote=ch;continue;}
-    if(ch==='('||ch==='['){depth++;continue;}
-    if(ch===')'||ch===']'){depth--;continue;}
-    if(ch===separator && depth===0){
-      parts.push(text.slice(from,i).trim());
-      from=i+1;
-    }
-  }
-  parts.push(text.slice(from).trim());
-  return parts.filter(Boolean);
-}
-
+// Report every definition, including fallback values within a single block.
 const cssDup=[];
 const declMap=new Map();
 for(const [file,source] of sources){
   if(!file.endsWith('.css')) continue;
-  // Preserve source lines while ignoring commented-out rules.
-  const clean=source.replace(/\/\*[\s\S]*?\*\//g,comment=>comment.replace(/[^\n]/g,' '));
-  let line=1, cursor=0;
-  const rx=/([^{}]+)\{([^{}]+)\}/g;
-  let m;
-  while((m=rx.exec(clean))){
-    const start=m.index+m[1].search(/\S|$/);
-    while(cursor<start) if(clean[cursor++]==='\n') line++;
-    const selectors=splitCssList(m[1],',');
-    const declarations=splitCssList(m[2],';');
+  for(const {selectors,line,entries} of ruleBlocks(source)){
     for(const selector of selectors){
-      if(selector.startsWith('@')) continue;
-      for(const declaration of declarations){
-        const colon=declaration.indexOf(':');
-        if(colon<1) continue;
-        const property=declaration.slice(0,colon).trim().toLowerCase();
-        const value=declaration.slice(colon+1).trim();
-        if(!property||!value) continue;
+      for(const {property,value} of entries){
         const key=selector+'\u0000'+property;
         const list=declMap.get(key)||[];
         list.push({file,line,value});
