@@ -53,6 +53,7 @@ test('POST requests retain the established JSON request body', async () => {
   const { api, calls } = loadClient();
   await api.post('/api/login.php', { identifier:'person', password:'secret' });
   assert.equal(calls[0][1].method, 'POST');
+  assert.equal(calls[0][1].credentials, 'same-origin');
   assert.equal(calls[0][1].headers['Content-Type'], 'application/json');
   assert.equal(calls[0][1].body, '{"identifier":"person","password":"secret"}');
 });
@@ -62,6 +63,10 @@ test('resource revisions are shared across independently loaded feature clients'
   assert.equal(api.revisions.expected('fitness'), 0);
   assert.equal(api.revisions.remember('fitness', { revision:4 }), 4);
   assert.equal(api.revisions.expected('fitness'), 4);
+  for (const invalid of [-1, 2.5, 'not-a-revision']) {
+    assert.equal(api.revisions.remember('fitness', { revision:invalid }), 4);
+    assert.equal(api.revisions.expected('fitness'), 4);
+  }
   assert.deepEqual(plain(api.revisions.withExpected('fitness', { planId:9 })), {
     planId:9,
     expectedRevision:4,
@@ -82,21 +87,24 @@ test('per-game bootstrap revisions retain independent conflict boundaries', () =
   assert.equal(api.revisions.expected('games:pairs'), 0);
 });
 
-test('HTML API failures remain identifiable without exposing an unbounded response', async () => {
-  const html = '<!doctype html><body>' + 'failure '.repeat(100) + '</body>';
-  const { api, warnings } = loadClient({ fetchImpl:async ()=>({
-    ok:false,
-    status:500,
-    headers:{ get:()=> 'text/html' },
-    text:async ()=> html,
-  }) });
-  const result = plain(await api.json('/api/login.php'));
-  assert.equal(result.ok, false);
-  assert.equal(result.status, 500);
-  assert.equal(result.data.error, 'api_returned_html');
-  assert.equal(result.data.endpoint, '/api/login.php');
-  assert.equal(result.data.rawPreview.length, 220);
-  assert.equal(warnings.length, 1);
+test('HTML and other non-JSON failures retain distinct bounded error contracts', async () => {
+  const cases = [
+    { body:'<!doctype html><body>' + 'failure '.repeat(100) + '</body>', type:'text/html', error:'api_returned_html' },
+    { body:'service unavailable '.repeat(100), type:'text/plain', error:'api_non_json_response' }
+  ];
+  for (const {body,type,error} of cases) {
+    const { api, warnings } = loadClient({ fetchImpl:async ()=>({
+      ok:false,status:500,headers:{ get:()=>type },text:async ()=>body,
+    }) });
+    const result = plain(await api.json('/api/login.php'));
+    assert.equal(result.ok, false);
+    assert.equal(result.status, 500);
+    assert.equal(result.data.error, error);
+    assert.equal(result.data.endpoint, '/api/login.php');
+    assert.equal(result.data.contentType,type);
+    assert.equal(result.data.rawPreview.length, 220);
+    assert.equal(warnings.length, 1);
+  }
 });
 
 test('network failures retain their stable error contract', async () => {
