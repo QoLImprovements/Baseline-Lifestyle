@@ -220,6 +220,14 @@ test('recipe box allows guests and supports responsive navigation', async ({page
         await expect(active.locator('.recipe-method-steps')).not.toContainText('whipped');
         await expect(guidance).toContainText('raspberry jam');
         await expect(guidance).not.toContainText(selectedCream);
+        if (slug==='victoria-sandwich') {
+          await cycle('icing').click();
+          await expect(guidance).toContainText('granulated sugar');
+          await expect(guidance).not.toContainText('icing sugar');
+          await cycle('sugar').click();
+          await expect(guidance).toContainText('icing sugar');
+          await expect(guidance).not.toContainText('granulated sugar');
+        }
       }
     }
     await page.goto(home+'/sponge-sandwich');

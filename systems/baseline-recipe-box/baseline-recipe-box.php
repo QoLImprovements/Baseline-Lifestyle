@@ -1416,7 +1416,7 @@ $recipes = [
       ['Suggested finish', 'Sandwich and cover the layers with Vanilla Frosting and press shredded coconut onto the frosting.'],
     ],
     'tips' => [
-      [['Suggested finish'], 'Assembly and storage', 'The end of the assembly instructions is missing from page 123. The finish is suggested from the listed toppings. Freeze unfrosted layers for up to a month.'],
+      [['Suggested finish'], 'Assembly and storage', 'The end of the assembly instructions is missing from page 123. The finish is suggested from the listed toppings. Use one batch of Vanilla Frosting per two-layer cake. Freeze unfrosted layers for up to a month.'],
     ],
     'note' => '',
   ],
@@ -2202,7 +2202,6 @@ body[data-app="recipe-box"] {
         ][$id] ?? $records[$recordIds[$id]][5];
         $choicesForRow[] = $choice;
       }
-      $panelWords[$ingredient] = true;
       $cycle = ['choices'=>$choicesForRow];
     } elseif ($fat && in_array($panelKey, ['oil','butter'], true)
       && in_array($ingredient, ['margarine','vegan-butter','coconut-oil'], true)) {
@@ -2225,6 +2224,7 @@ body[data-app="recipe-box"] {
       $opts=[$base,$alt];
       $cycle=['choices'=>$opts];
     }
+    if (isset($cycle['choices'])) $panelWords[$ingredient] = true;
     $names = isset($rowLabel) ? [$ingredient] : array_merge([$ingredient], $alternatives[$ingredient] ?? []);
 ?>
 <li<?= $low != $high ? ' data-amount-range' : '' ?><?php if ($cycle): ?> data-ingredient-cycle="<?= $escape(json_encode($cycle)) ?>"<?php endif; ?><?php if ($only): ?> data-recipe-variant-only="<?= $only ?>"<?= in_array($selected,explode(' ',$only),true)?'':' hidden' ?><?php endif; ?><?= $step ? ' data-method-step="'.$step.'"' : '' ?> data-ingredient="<?= $ingredient==='almonds' && ($row[6] ?? '')==='ground almonds' ? 'ground-almonds' : $ingredient ?>">
