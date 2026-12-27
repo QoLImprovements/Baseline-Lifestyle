@@ -223,6 +223,23 @@ test('fullscreen, audio controls and reduced-motion state are wired', async ({ b
   await expect(page.locator('html')).toHaveAttribute('data-realm-reduced-motion', 'true');
   await page.locator('#realmSettingsBtn').click();
   await expect(page.locator('#realmSettingsBtn')).toHaveAttribute('aria-expanded', 'true');
+  const mute = page.locator('[data-realm-audio-mute]');
+  const volume = page.locator('[data-realm-audio-volume]');
+  await expect(mute).toBeVisible();
+  await expect(volume).toBeVisible();
+  const audioSettings = () => page.evaluate(() => globalThis.BaselineRealmHost.getAudioService().settings());
+  const initialAudio = await audioSettings();
+  await expect(mute).toHaveAttribute('aria-pressed', String(initialAudio.muted));
+  await mute.click();
+  await expect(mute).toHaveAttribute('aria-pressed', String(!initialAudio.muted));
+  await expect.poll(async () => (await audioSettings()).muted).toBe(!initialAudio.muted);
+  await mute.click();
+  await expect(mute).toHaveAttribute('aria-pressed', String(initialAudio.muted));
+  const changedVolume = initialAudio.master === 0.4 ? 0.7 : 0.4;
+  await volume.fill(String(changedVolume));
+  await expect.poll(async () => (await audioSettings()).master).toBe(changedVolume);
+  await volume.fill(String(initialAudio.master));
+  await expect.poll(async () => (await audioSettings()).master).toBe(initialAudio.master);
   await page.locator('[data-realm-settings-close]').click();
   await expect(page.locator('#realmSettingsBtn')).toHaveAttribute('aria-expanded', 'false');
 
