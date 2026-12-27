@@ -37,12 +37,12 @@ $adaptations = [
       [
         'For Almond Biscuits' => [
           ['self-raising', 1, 175, 'g', '', 175, 'self-raising flour'],
-          ['salt', 1, 0, '', '', 0, 'pinch of salt'],
+          ['salt', 1, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
           ['caster-sugar', 1, 75, 'g', '', 75, 'caster sugar'],
           ['almonds', 1, 50, 'g', '', 50, 'ground almonds'],
           ['margarine', 1, 150, 'g', '', 150, 'vegan block margarine'],
           ['almond-essence', 2, 0.2, 'g', '', 0.2, 'almond essence'],
-          ['almonds', 2, 0, '', '', 0, 'blanched almonds'],
+          ['almonds', 2, 24, 'g', '', 24, 'blanched almonds', 'suggested'],
         ],
       ],
       [
@@ -116,7 +116,7 @@ $adaptations = [
       [
         'For Bakewell Tart' => [
           ['shortcrust-pastry', 1, 175, 'g', '', 175, 'vegan Shortcrust Pastry'],
-          ['fruit-jam', 1, 2, 'tbsp', '', 2, 'fruit jam'],
+          ['fruit-jam', 1, 2, 'tbsp', '', 2, 'raspberry jam'],
           ['margarine', 2, 75, 'g', '', 75, 'vegan block margarine'],
           ['caster-sugar', 2, 75, 'g', '', 75, 'caster sugar'],
           ['almonds', 2, 100, 'g', '', 100, 'ground almonds'],
@@ -124,7 +124,7 @@ $adaptations = [
           ['soya-yoghurt', 2, 45, 'g', '', 45, 'plain unsweetened soya yoghurt'],
           ['powder', 2, 0.25, 'tsp', '', 0.25, 'baking powder'],
           ['almond-essence', 2, 0.2, 'g', '', 0.2, 'almond essence (optional)'],
-          ['almonds', 3, 0, '', '', 0, 'blanched almonds'],
+          ['almonds', 3, 15, 'g', '', 15, 'blanched almonds', 'suggested'],
         ],
       ],
       [
@@ -196,7 +196,7 @@ $adaptations = [
           ['ground-ginger', 2, 0.5, 'tsp', '', 0.5, 'ground ginger'],
           ['brandy', 2, 1, 'tsp', '', 1, 'vegan brandy or rum'],
           ['lemon-essence', 2, 0.2, 'g', '', 0.2, 'lemon essence'],
-          ['vegan-cream', 4, 0, '', '', 0, 'whipped vegan cream'],
+          ['vegan-cream', 4, 120, 'g', '', 120, 'whipped vegan cream', 'suggested'],
         ],
       ],
       [
@@ -219,7 +219,8 @@ $adaptations = [
           ['tofu', 3, 250, 'g', '', 250, 'silken tofu'],
           ['cornflour', 3, 20, 'g', '', 20, 'cornflour'],
           ['plant-milk', 3, 60, 'ml', '', 60, 'unsweetened soya milk'],
-          ['salt', 3, 0, '', '', 0, 'salt and freshly ground black pepper'],
+          ['salt', 3, 1, 'g', '', 1, 'fine salt', 'suggested'],
+          ['pepper', 3, 0.2, 'g', '', 0.2, 'ground black pepper', 'suggested'],
           ['vegan-cheddar', 3, 100, 'g', '', 100, 'grated vegan Cheddar'],
         ],
       ],
@@ -281,7 +282,7 @@ $adaptations = [
           ['aquafaba', 2, 30, 'ml', '', 30, 'unsalted aquafaba'],
           ['vanilla-essence', 2, 0.2, 'g', '', 0.2, 'vanilla essence'],
           ['glace-icing', 3, 0, '', '', 0, 'vegan Glacé Icing'],
-          ['cherries', 3, 0, '', '', 0, 'vegan glacé cherries'],
+          ['cherries', 3, 45, 'g', '', 45, 'vegan glacé cherries', 'suggested'],
         ],
       ],
       [
@@ -303,7 +304,7 @@ $adaptations = [
           ['powder', 1, 0.5, 'tsp', '', 0.5, 'baking powder'],
           ['self-raising', 1, 100, 'g', '', 100, 'self-raising flour'],
           ['butter-icing', 3, 0, '', '', 0, 'vegan Butter Icing'],
-          ['icing', 3, 0, '', '', 0, 'icing sugar'],
+          ['icing', 3, 10, 'g', '', 10, 'icing sugar', 'suggested'],
         ],
       ],
       [
@@ -321,13 +322,13 @@ $adaptations = [
         'For Cheese Sauce' => [
           ['pouring-white-sauce', 1, 600, 'ml', '', 600, 'vegan Pouring White Sauce'],
           ['salt', 1, 0.5, 'tsp', '', 0.5, 'salt'],
-          ['pepper', 1, 0, '', '', 0, 'pinch of pepper'],
+          ['pepper', 1, 0.2, 'g', '', 0.2, 'ground black pepper', 'suggested'],
           ['vegan-cheddar', 2, 100, 'g', '', 100, 'grated vegan Cheddar'],
           ['made-mustard', 2, 0.5, 'tsp', '', 0.5, 'made mustard'],
         ],
       ],
       'steps' => [
-        ['Base', 'Prepare Pouring White Sauce and season with salt and pepper.'],
+        ['Base', 'Prepare Pouring White Sauce and stir in the pepper.'],
         ['Finish', 'Stir in vegan Cheddar and mustard until smooth.'],
       ],
     ]],
@@ -338,8 +339,8 @@ $adaptations = [
       [
         'For Cheese Straws' => [
           ['self-raising', 1, 100, 'g', '', 100, 'self-raising flour'],
-          ['salt', 1, 0, '', '', 0, 'pinch of salt'],
-          ['mustard-powder', 1, 0, '', '', 0, 'pinch of mustard powder'],
+          ['salt', 1, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
+          ['mustard-powder', 1, 0.3, 'g', '', 0.3, 'mustard powder', 'suggested'],
           ['margarine', 1, 50, 'g', '', 50, 'vegan block margarine'],
           ['vegan-cheddar', 2, 75, 'g', '', 75, 'grated vegan Cheddar'],
           ['aquafaba', 2, 30, 'ml', '', 30, 'unsalted aquafaba'],
@@ -385,7 +386,7 @@ $adaptations = [
           ['plant-milk', 2, 5, 'tbsp', '', 5, 'unsweetened soya milk'],
           ['vanilla-essence', 2, 0.2, 'g', '', 0.2, 'vanilla essence'],
           ['glace-icing', 3, 0, '', '', 0, 'vegan Glacé Icing flavoured with vegan chocolate'],
-          ['vegan-chocolate', 3, 0, '', '', 0, 'grated vegan chocolate'],
+          ['vegan-chocolate', 3, 20, 'g', '', 20, 'grated vegan chocolate', 'suggested'],
         ],
       ],
       [
@@ -589,8 +590,8 @@ $adaptations = [
           ['brown', 1, 25, 'g', '', 25, 'brown sugar'],
           ['peel', 1, 25, 'g', '', 25, 'candied mixed peel'],
           ['flaky-pastry', 2, 225, 'g', '', 225, 'vegan Flaky Pastry'],
-          ['plant-milk', 3, 0, '', '', 0, 'unsweetened soya milk to glaze'],
-          ['caster-sugar', 3, 0, '', '', 0, 'caster sugar'],
+          ['plant-milk', 3, 10, 'g', '', 10, 'unsweetened soya milk to glaze', 'suggested'],
+          ['caster-sugar', 3, 12, 'g', '', 12, 'caster sugar', 'suggested'],
         ],
       ],
       [
@@ -644,9 +645,9 @@ $adaptations = [
           ['powder', 1, 0.75, 'tsp', '', 0.75, 'baking powder'],
           ['self-raising', 1, 175, 'g', '', 175, 'self-raising flour'],
           ['glace-icing', 3, 0, '', '', 0, 'vegan Glacé Icing'],
-          ['nuts', 3, 0, '', '', 0, 'nuts'],
-          ['cherries', 3, 0, '', '', 0, 'vegan glacé cherries'],
-          ['angelica-and-crystallised-flowers', 3, 0, '', '', 0, 'vegan angelica and crystallised flowers'],
+          ['nuts', 3, 24, 'g', '', 24, 'chopped hazelnuts', 'suggested'],
+          ['cherries', 3, 30, 'g', '', 30, 'vegan glacé cherries', 'suggested'],
+          ['angelica-and-crystallised-flowers', 3, 12, 'g', '', 12, 'vegan angelica and crystallised flowers', 'suggested'],
         ],
       ],
       [
@@ -663,9 +664,9 @@ $adaptations = [
       [
         'For Flaky Pastry' => [
           ['flour', 1, 225, 'g', '', 225, 'plain flour'],
-          ['salt', 1, 0, '', '', 0, 'pinch of salt'],
+          ['salt', 1, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
           ['margarine', 1, 175, 'g', '', 175, 'vegan block margarine'],
-          ['juice', 1, 0, '', '', 0, 'squeeze of lemon juice (optional)'],
+          ['juice', 1, 5, 'g', '', 5, 'lemon juice (optional)', 'suggested'],
           ['water', 1, 100, 'ml', '', 100, 'cold water approximately'],
         ],
       ],
@@ -707,7 +708,7 @@ $adaptations = [
         'For Fritter Batter' => [
           ['flour', 1, 100, 'g', '', 100, 'plain flour'],
           ['powder', 1, 2, 'tsp', '', 2, 'baking powder'],
-          ['salt', 1, 0, '', '', 0, 'pinch of salt'],
+          ['salt', 1, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
           ['water', 2, 150, 'ml', '', 150, 'water'],
           ['oil', 2, 1, 'tbsp', '', 1, 'rapeseed oil'],
         ],
@@ -781,7 +782,7 @@ $adaptations = [
           ['caster-sugar', 1, 50, 'g', '', 50, 'caster sugar'],
           ['flour', 2, 100, 'g', '', 100, 'plain flour'],
           ['ground-rice', 2, 50, 'g', '', 50, 'ground rice'],
-          ['demerara-sugar', 2, 0, '', '', 0, 'Demerara sugar'],
+          ['demerara-sugar', 2, 20, 'g', '', 20, 'Demerara sugar', 'suggested'],
         ],
       ],
       [
@@ -798,12 +799,12 @@ $adaptations = [
       'groups' => [
         'For Jam Tarts' => [
           ['shortcrust-pastry', 1, 100, 'g', '', 100, 'vegan Shortcrust Pastry'],
-          ['fruit-jam', 2, 0, '', '', 0, 'fruit jam'],
+          ['fruit-jam', 2, 96, 'g', '', 96, 'raspberry jam', 'suggested'],
         ],
       ],
       'steps' => [
         ['Line', 'Thinly roll Shortcrust Pastry. Stamp out 7.5 cm circles and line patty tins.'],
-        ['Bake', 'Add a little jam, leaving space for bubbling. Bake at 200°C for about 15 minutes. Top up after baking if desired.'],
+        ['Bake', 'Divide the jam evenly between the pastry cases, leaving room for it to bubble. Bake at 200°C for about 15 minutes.'],
       ],
     ]],
   ],
@@ -836,12 +837,12 @@ $adaptations = [
           ['caster-sugar', 2, 50, 'g', '', 50, 'caster sugar'],
           ['almonds', 2, 50, 'g', '', 50, 'ground almonds'],
           ['aquafaba', 2, 30, 'ml', '', 30, 'unsalted aquafaba'],
-          ['fruit-jam', 2, 0, '', '', 0, 'raspberry jam'],
+          ['fruit-jam', 2, 36, 'g', '', 36, 'raspberry jam', 'suggested'],
         ],
       ],
       'steps' => [
         ['Line', 'Use three quarters of the thinly rolled Shortcrust Pastry for 7.5 cm rounds in patty tins.'],
-        ['Fill', 'Combine sugar and almonds with enough aquafaba for a soft paste. Spoon onto a little jam in each case.'],
+        ['Fill', 'Combine sugar and almonds with enough aquafaba for a soft paste. Divide the jam between the cases and spoon the almond paste on top.'],
         ['Bake', 'Sprinkle with caster sugar and cross strips of reserved pastry on top. Bake at 200°C for 15–20 minutes.'],
       ],
     ]],
@@ -893,7 +894,7 @@ $adaptations = [
           ['vanilla-essence', 1, 1, 'tsp', '', 1, 'vanilla essence'],
           ['self-raising', 2, 150, 'g', '', 150, 'self-raising flour'],
           ['oats', 2, 30, 'g', '', 30, 'rolled oats'],
-          ['cherries', 2, 0, '', '', 0, 'vegan glacé cherries'],
+          ['cherries', 2, 45, 'g', '', 45, 'vegan glacé cherries', 'suggested'],
         ],
       ],
       [
@@ -980,12 +981,12 @@ $adaptations = [
         'For Mushroom Sauce' => [
           ['pouring-white-sauce', 1, 600, 'ml', '', 600, 'vegan Pouring White Sauce'],
           ['salt', 1, 0.5, 'tsp', '', 0.5, 'salt'],
-          ['pepper', 1, 0, '', '', 0, 'pinch of pepper'],
+          ['pepper', 1, 0.2, 'g', '', 0.2, 'ground black pepper', 'suggested'],
           ['mushrooms', 2, 50, 'g', '', 50, 'finely chopped cooked mushrooms'],
         ],
       ],
       'steps' => [
-        ['Base', 'Prepare Pouring White Sauce and season with salt and pepper.'],
+        ['Base', 'Prepare Pouring White Sauce and stir in the pepper.'],
         ['Finish', 'Stir in the cooked mushrooms.'],
       ],
     ]],
@@ -997,12 +998,12 @@ $adaptations = [
         'For Onion Sauce' => [
           ['pouring-white-sauce', 1, 600, 'ml', '', 600, 'vegan Pouring White Sauce'],
           ['salt', 1, 0.5, 'tsp', '', 0.5, 'salt'],
-          ['pepper', 1, 0, '', '', 0, 'pinch of pepper'],
+          ['pepper', 1, 0.2, 'g', '', 0.2, 'ground black pepper', 'suggested'],
           ['onion', 2, 225, 'g', '', 225, 'cooked chopped onion'],
         ],
       ],
       'steps' => [
-        ['Base', 'Prepare Pouring White Sauce and season with salt and pepper.'],
+        ['Base', 'Prepare Pouring White Sauce and stir in the pepper.'],
         ['Finish', 'Fold in the cooked onion.'],
       ],
     ]],
@@ -1019,9 +1020,9 @@ $adaptations = [
           ['soya-yoghurt', 2, 45, 'g', '', 45, 'plain unsweetened soya yoghurt'],
           ['powder', 2, 0.25, 'tsp', '', 0.25, 'baking powder'],
           ['almond-essence', 2, 0.2, 'g', '', 0.2, 'almond essence'],
-          ['fruit-jam', 3, 0, '', '', 0, 'jam'],
+          ['fruit-jam', 3, 90, 'g', '', 90, 'raspberry jam', 'suggested'],
           ['butter-icing', 3, 0, '', '', 0, 'vegan Butter Icing'],
-          ['icing', 3, 0, '', '', 0, 'icing sugar'],
+          ['icing', 3, 10, 'g', '', 10, 'icing sugar', 'suggested'],
         ],
       ],
       [
@@ -1056,12 +1057,12 @@ $adaptations = [
         'For Parsley Sauce' => [
           ['pouring-white-sauce', 1, 600, 'ml', '', 600, 'vegan Pouring White Sauce'],
           ['salt', 1, 0.5, 'tsp', '', 0.5, 'salt'],
-          ['pepper', 1, 0, '', '', 0, 'pinch of pepper'],
+          ['pepper', 1, 0.2, 'g', '', 0.2, 'ground black pepper', 'suggested'],
           ['parsley', 2, 1, 'tbsp', '', 1, 'chopped parsley'],
         ],
       ],
       'steps' => [
-        ['Base', 'Prepare Pouring White Sauce and season with salt and pepper.'],
+        ['Base', 'Prepare Pouring White Sauce and stir in the pepper.'],
         ['Finish', 'Mix in the parsley after cooking.'],
       ],
     ]],
@@ -1104,7 +1105,7 @@ $adaptations = [
       [
         'For Plain Scones' => [
           ['self-raising', 1, 225, 'g', '', 225, 'self-raising flour'],
-          ['salt', 1, 0, '', '', 0, 'pinch of salt'],
+          ['salt', 1, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
           ['margarine', 1, 50, 'g', '', 50, 'vegan block margarine'],
           ['plant-milk', 1, 125, 'g', '', 150, 'unsweetened soya milk'],
         ],
@@ -1141,7 +1142,7 @@ $adaptations = [
       'groups' => [
         'For Pouring Batter' => [
           ['flour', 1, 100, 'g', '', 100, 'plain flour'],
-          ['salt', 1, 0, '', '', 0, 'pinch of salt'],
+          ['salt', 1, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
           ['gram-flour', 1, 25, 'g', '', 25, 'gram flour'],
           ['powder', 1, 1, 'tsp', '', 1, 'baking powder'],
           ['plant-milk', 2, 300, 'ml', '', 300, 'unsweetened soya milk'],
@@ -1215,7 +1216,7 @@ $adaptations = [
       [
         'For Rich Coconut Tartlets' => [
           ['shortcrust-pastry', 1, 100, 'g', '', 100, 'vegan Shortcrust Pastry'],
-          ['fruit-jam', 1, 4, 'tbsp', '', 4, 'jam'],
+          ['fruit-jam', 1, 4, 'tbsp', '', 4, 'raspberry jam'],
           ['margarine', 2, 50, 'g', '', 50, 'vegan block margarine'],
           ['caster-sugar', 2, 50, 'g', '', 50, 'caster sugar'],
           ['soya-yoghurt', 2, 45, 'g', '', 45, 'plain unsweetened soya yoghurt'],
@@ -1237,13 +1238,13 @@ $adaptations = [
       [
         'For Rich Jam Cakes' => [
           ['self-raising', 1, 225, 'g', '', 225, 'self-raising flour'],
-          ['salt', 1, 0, '', '', 0, 'pinch of salt'],
+          ['salt', 1, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
           ['margarine', 1, 100, 'g', '', 100, 'vegan block margarine'],
           ['caster-sugar', 1, 50, 'g', '', 50, 'caster sugar'],
           ['aquafaba', 1, 30, 'ml', '', 30, 'unsalted aquafaba'],
           ['plant-milk', 1, 3, 'tbsp', '', 3, 'unsweetened soya milk if needed'],
-          ['fruit-jam', 2, 0, '', '', 0, 'jam'],
-          ['caster-sugar', 3, 0, '', '', 0, 'caster sugar for dusting'],
+          ['fruit-jam', 2, 120, 'g', '', 120, 'raspberry jam', 'suggested'],
+          ['caster-sugar', 3, 12, 'g', '', 12, 'caster sugar for dusting', 'suggested'],
         ],
       ],
       [
@@ -1278,11 +1279,11 @@ $adaptations = [
           ['self-raising', 1, 225, 'g', '', 225, 'self-raising flour'],
           ['vegetable-suet', 1, 112.5, 'g', '', 112.5, 'vegan vegetable suet'],
           ['water', 1, 110, 'g', '', 140, 'cold water'],
-          ['fruit-jam', 1, 5, 'tbsp', '', 5, 'jam or syrup or marmalade'],
+          ['fruit-jam', 1, 5, 'tbsp', '', 5, 'raspberry jam'],
         ],
       ],
       'steps' => [
-        ['Roll', 'Mix flour and vegetable suet. Stir in just enough cold water to make a soft dough. Roll pastry to 25.5 × 20.5 cm. Spread filling leaving a 2.5 cm border. Wet edges and roll loosely from the short end. Press ends shut.'],
+        ['Roll', 'Mix flour and vegetable suet. Stir in just enough cold water to make a soft dough. Roll pastry to 25.5 × 20.5 cm. Spread the raspberry jam over the pastry, leaving a 2.5 cm border. Wet edges and roll loosely from the short end. Press ends shut.'],
         ['Cook', 'Bake seam down on a greased tray at 200°C for 30–35 minutes. Alternatively wrap loosely in baking paper and foil and steam for 90 minutes.'],
       ],
     ]],
@@ -1293,7 +1294,7 @@ $adaptations = [
       [
         'For Rough Puff Pastry' => [
           ['flour', 1, 225, 'g', '', 225, 'plain flour'],
-          ['salt', 1, 0, '', '', 0, 'pinch of salt'],
+          ['salt', 1, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
           ['margarine', 1, 150, 'g', '', 150, 'vegan block margarine'],
           ['water', 1, 90, 'g', '', 110, 'cold water'],
         ],
@@ -1329,13 +1330,13 @@ $adaptations = [
       'groups' => [
         'For Savoury Pancakes' => [
           ['pouring-batter', 1, 1, 'count', '', 1, 'vegan Pouring Batter (batch)'],
-          ['oil', 1, 0, '', '', 0, 'rapeseed oil for frying'],
+          ['oil', 1, 10, 'g', '', 10, 'rapeseed oil for frying', 'suggested'],
           ['mushrooms', 2, 240, 'g', '', 240, 'sautéed mushrooms'],
           ['coating-white-sauce', 2, 120, 'g', '', 120, 'vegan Coating White Sauce'],
         ],
       ],
       'steps' => [
-        ['Fry', 'Heat a little oil in a frying pan and cook 3 tbsp of stirred Pouring Batter per pancake until golden on both sides.'],
+        ['Fry', 'Brush the pan lightly with oil before each pancake. Heat the pan and cook 3 tbsp of stirred Pouring Batter per pancake until golden on both sides.'],
         ['Fill', 'Mix the filling with the measured Coating White Sauce and divide evenly between the pancakes. Fill pancakes and reheat until piping hot.'],
       ],
     ]],
@@ -1364,7 +1365,7 @@ $adaptations = [
       [
         'For Shortcrust Pastry' => [
           ['flour', 1, 225, 'g', '', 225, 'plain flour'],
-          ['salt', 1, 0, '', '', 0, 'pinch of salt'],
+          ['salt', 1, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
           ['margarine', 1, 100, 'g', '', 100, 'vegan block margarine'],
           ['caster-sugar', 1, 25, 'g', '', 25, 'caster sugar for sweet pastry only'],
           ['water', 2, 30, 'ml', '', 30, 'cold water approximately'],
@@ -1388,7 +1389,7 @@ $adaptations = [
           ['linseed', 1, 3, 'tbsp', '', 3, 'ground linseed'],
           ['water', 1, 9, 'tbsp', '', 9, 'water for the linseed'],
           ['self-raising', 1, 250, 'g', '', 250, 'self-raising flour'],
-          ['salt', 2, 0, '', '', 0, 'pinch of salt'],
+          ['salt', 2, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
           ['spice', 2, 0.5, 'tsp', '', 0.5, 'mixed spice'],
           ['plant-milk', 2, 5, 'tbsp', '', 5, 'unsweetened soya milk'],
           ['golden-syrup', 2, 2, 'tsp', '', 2, 'golden syrup'],
@@ -1398,8 +1399,8 @@ $adaptations = [
           ['cherries', 2, 25, 'g', '', 25, 'vegan quartered glacé cherries'],
           ['peel', 2, 100, 'g', '', 100, 'chopped candied mixed peel'],
           ['rich-almond-paste', 3, 450, 'g', '', 450, 'vegan Rich Almond Paste'],
-          ['jam', 4, 0, '', '', 0, 'apricot jam'],
-          ['plant-milk', 4, 0, '', '', 0, 'soya milk to glaze'],
+          ['jam', 4, 30, 'g', '', 30, 'apricot jam', 'suggested'],
+          ['plant-milk', 4, 15, 'g', '', 15, 'soya milk to glaze', 'suggested'],
         ],
       ],
       [
@@ -1421,13 +1422,12 @@ $adaptations = [
           ['plant-milk', 1, 30, 'ml', '', 30, 'unsweetened soya milk'],
           ['caster-sugar', 1, 75, 'g', '', 75, 'caster sugar'],
           ['self-raising', 1, 75, 'g', '', 75, 'self-raising flour'],
-          ['fruit-jam', 2, 0, '', '', 0, 'jam'],
-          ['vegan-cream', 2, 0, '', '', 0, 'whipped vegan cream'],
+          ['fruit-jam', 2, 50, 'g', '', 50, 'raspberry jam', 'suggested'],
         ],
       ],
       'steps' => [
         ['Whisk', 'Whisk aquafaba to soft peaks, then beat in sugar gradually until glossy and firm. Gently fold in the combined oil and soya milk. Fold in sifted flour without knocking out the air.'],
-        ['Bake', 'Space small spoonfuls on a greased tray. Bake for 5 minutes at 200°C. Cool and sandwich with jam or whipped vegan cream.'],
+        ['Bake', 'Space small spoonfuls on a greased tray. Bake for 5 minutes at 200°C. Cool and sandwich with raspberry jam.'],
       ],
     ]],
   ],
@@ -1441,8 +1441,8 @@ $adaptations = [
           ['plant-milk', 1, 30, 'ml', '', 30, 'unsweetened soya milk'],
           ['caster-sugar', 1, 75, 'g', '', 75, 'caster sugar'],
           ['self-raising', 2, 75, 'g', '', 75, 'self-raising flour'],
-          ['fruit-jam', 3, 0, '', '', 0, 'jam'],
-          ['vegan-cream', 3, 0, '', '', 0, 'whipped vegan cream'],
+          ['fruit-jam', 3, 100, 'g', '', 100, 'raspberry jam', 'suggested'],
+          ['vegan-cream', 3, 120, 'g', '', 120, 'whipped vegan cream', 'suggested'],
         ],
       ],
       'steps' => [
@@ -1460,7 +1460,7 @@ $adaptations = [
           ['choux-pastry', 1, 100, 'g', '', 100, 'vegan Choux Pastry'],
           ['fruit', 2, 225, 'g', '', 225, 'fresh summer fruit'],
           ['vegan-cream', 2, 150, 'ml', '', 150, 'vegan whipping cream'],
-          ['icing', 2, 0, '', '', 0, 'icing sugar'],
+          ['icing', 2, 6, 'g', '', 6, 'icing sugar', 'suggested'],
         ],
       ],
       'steps' => [
@@ -1479,8 +1479,8 @@ $adaptations = [
           ['plant-milk', 1, 30, 'ml', '', 30, 'unsweetened soya milk'],
           ['caster-sugar', 1, 75, 'g', '', 75, 'caster sugar'],
           ['self-raising', 1, 75, 'g', '', 75, 'self-raising flour'],
-          ['fruit-jam', 2, 0, '', '', 0, 'fruit jam'],
-          ['caster-sugar', 2, 0, '', '', 0, 'caster sugar'],
+          ['fruit-jam', 2, 150, 'g', '', 150, 'raspberry jam', 'suggested'],
+          ['caster-sugar', 2, 20, 'g', '', 20, 'caster sugar', 'suggested'],
         ],
       ],
       'steps' => [
@@ -1500,8 +1500,8 @@ $adaptations = [
           ['vanilla-essence', 1, 0.2, 'g', '', 0.2, 'vanilla essence'],
           ['flour', 1, 175, 'g', '', 175, 'plain flour'],
           ['plant-milk', 1, 2, 'tsp', '', 2, 'unsweetened soya milk'],
-          ['icing', 3, 0, '', '', 0, 'icing sugar'],
-          ['fruit-jam', 3, 0, '', '', 0, 'jam'],
+          ['icing', 3, 6, 'g', '', 6, 'icing sugar', 'suggested'],
+          ['fruit-jam', 3, 36, 'g', '', 36, 'raspberry jam', 'suggested'],
         ],
       ],
       [
@@ -1588,15 +1588,14 @@ $adaptations = [
           ['soya-yoghurt', 1, 90, 'g', '', 90, 'plain unsweetened soya yoghurt'],
           ['powder', 1, 0.5, 'tsp', '', 0.5, 'baking powder'],
           ['self-raising', 1, 100, 'g', '', 100, 'self-raising flour'],
-          ['fruit-jam', 3, 0, '', '', 0, 'jam'],
-          ['vegan-cream', 3, 0, '', '', 0, 'whipped vegan cream'],
-          ['icing', 3, 0, '', '', 0, 'icing sugar'],
+          ['fruit-jam', 3, 120, 'g', '', 120, 'raspberry jam', 'suggested'],
+          ['icing', 3, 8, 'g', '', 8, 'icing sugar', 'suggested'],
         ],
       ],
       [
         ['Cream', 'Sift the baking powder with the flour. Beat the fat and sugar until light. Beat in the yoghurt gradually with a little flour each time. Fold in remaining flour.'],
         ['Bake', 'Divide between two greased 18 cm tins and bake at 180°C for 20–25 minutes, or use one tin for 40–45 minutes.'],
-        ['Fill', 'Cool, split if needed and sandwich with jam or vegan cream. Dust with icing sugar.'],
+        ['Fill', 'Cool, split if needed and sandwich with raspberry jam. Dust with icing sugar.'],
       ],
       true, 'Use soft, opaque oil. Beat in the extra soya milk gradually after creaming the fat and sugar.'
     ),
@@ -1610,8 +1609,8 @@ $adaptations = [
           ['caster-sugar', 1, 50, 'g', '', 50, 'caster sugar'],
           ['self-raising', 1, 175, 'g', '', 175, 'self-raising flour'],
           ['vanilla-essence', 1, 0.2, 'g', '', 0.2, 'vanilla essence'],
-          ['fruit-jam', 3, 0, '', '', 0, 'jam'],
-          ['vegan-chocolate', 3, 0, '', '', 0, 'vegan chocolate'],
+          ['fruit-jam', 3, 75, 'g', '', 75, 'raspberry jam', 'suggested'],
+          ['vegan-chocolate', 3, 100, 'g', '', 100, 'vegan chocolate', 'suggested'],
         ],
       ],
       [
@@ -1631,7 +1630,7 @@ $adaptations = [
           ['caster-sugar', 1, 50, 'g', '', 50, 'caster sugar'],
           ['self-raising', 1, 175, 'g', '', 175, 'self-raising flour'],
           ['vanilla-essence', 1, 0.2, 'g', '', 0.2, 'vanilla essence'],
-          ['cherries', 2, 0, '', '', 0, 'vegan glacé cherries'],
+          ['cherries', 2, 45, 'g', '', 45, 'vegan glacé cherries', 'suggested'],
         ],
       ],
       [
@@ -1665,7 +1664,7 @@ $adaptations = [
         'C · Curried chickpeas' => [
           ['chickpeas', 2, 100, 'g', '', 100, 'cooked chickpeas'],
           ['curry-powder', 2, 0.25, 'tsp', '', 0.25, 'curry powder'],
-          ['salt', 2, 0, '', '', 0, 'salt'],
+          ['salt', 2, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
         ],
       ],
       [
