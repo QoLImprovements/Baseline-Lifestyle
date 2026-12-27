@@ -15,16 +15,6 @@ require_once dirname(__DIR__) . '/sitewide/api/account_resource.php';
 require_once dirname(__DIR__) . '/systems/baseline-fitness/api/fitness_resource.php';
 require_once dirname(__DIR__) . '/systems/baseline-recreation/api/game_profile_rules.php';
 
-function bl_resource_test_remove(string $directory): void {
-  if(!is_dir($directory)) return;
-  $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
-  foreach($iterator as $item){
-    if($item->isDir()) @rmdir($item->getPathname());
-    else @unlink($item->getPathname());
-  }
-  @rmdir($directory);
-}
-
 try{
   baseline_contract_assert(bl_resource_authority() === 'saved-data', 'authority mode failed');
   baseline_contract_assert(str_ends_with(bl_saved_user_resource_path(7, 'fitness-routine'), '/Users/000007/fitness-routine.json'), 'fitness routine path failed');
@@ -136,5 +126,5 @@ try{
   baseline_contract_assert($temps === [], 'temporary files remain');
   echo "resource authority runtime contract passed\n";
 }finally{
-  bl_resource_test_remove($base);
+  baseline_contract_remove_tree($base);
 }

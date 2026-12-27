@@ -12,19 +12,6 @@ $_SERVER['DOCUMENT_ROOT'] = $base . '/public_html';
 
 require_once dirname(__DIR__) . '/sitewide/api/saved_data.php';
 
-function bl_contract_remove_tree(string $directory): void {
-  if(!is_dir($directory)) return;
-  $iterator = new RecursiveIteratorIterator(
-    new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
-    RecursiveIteratorIterator::CHILD_FIRST
-  );
-  foreach($iterator as $item){
-    if($item->isDir()) rmdir($item->getPathname());
-    else unlink($item->getPathname());
-  }
-  rmdir($directory);
-}
-
 try{
   baseline_contract_assert(
     str_ends_with(bl_saved_account_index_path(), '/Saved Data/Account Index/accounts.json'),
@@ -119,5 +106,5 @@ try{
   baseline_contract_assert(is_dir($runtime . '/Temporary Files'), 'runtime temporary directory was not created');
   echo "saved-data contract passed\n";
 }finally{
-  bl_contract_remove_tree($base);
+  baseline_contract_remove_tree($base, true);
 }
