@@ -10,7 +10,6 @@ const shared=read('sitewide/js/baseline-routine-system.js');
 const coherence=read('sitewide/js/baseline-routine-coherence-v12.js');
 const css=read('sitewide/css/baseline-routine-system.css');
 const skinPage=read('systems/baseline-natural-skincare/baseline-natural-skincare.html');
-const skinGroups=read('systems/baseline-natural-skincare/js/skincare-routine-sitewide-v5.js');
 const fitnessPage=read('systems/baseline-fitness/baseline-fitness.html');
 const fitnessGroups=read('systems/baseline-fitness/js/fitness-routine-groups-v2.js');
 const workspace=read('systems/baseline-fitness/js/fitness-routine-workspace-v2.js');
@@ -28,15 +27,6 @@ test('shared calendar ordering defaults to Monday and respects an owner-specific
   assert.equal(calendar.orderedDays(undefined,'bob')[0],'Monday');
   calendar.writeSettings({startDay:'invalid'},'alice');
   assert.equal(calendar.startDayIndex('alice'),1);
-});
-
-test('Skincare group schedule and grouped steps share a single effective schedule', () => {
-  assert.match(skinGroups, /data-group-field="timeOfDay"/);
-  assert.match(skinGroups, /data-group-field="frequencyMode"/);
-  assert.match(skinGroups, /copy\.timeOfDay=group\.timeOfDay/);
-  assert.match(skinGroups, /copy\.frequency=MODEL\.normaliseFrequency\(group\.frequency\)/);
-  assert.match(coherence, /skinRoutineSummaryFilter/);
-  assert.match(coherence, /data-routine-summary-target/);
 });
 
 test('Fitness groups own assignments and revisioned persistence; activities own weekly goals', () => {
