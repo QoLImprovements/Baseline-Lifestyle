@@ -102,6 +102,7 @@ test('Decision Training calm pace timeout records the timed result then enters b
 
   h.actions.schedulePaceTimeout(h.states['decision-training'],'calm');
   assert.equal(h.timers[0].ms,20000);
+  assert.equal(h.states['decision-training'].paceTimer,h.timers[0]);
   h.timers[0].fn();
 
   assert.deepEqual(h.states['decision-training'].paceResults.calm,{correct:false,ms:20000});

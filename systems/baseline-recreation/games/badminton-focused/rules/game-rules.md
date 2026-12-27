@@ -22,8 +22,8 @@ Badminton Focused contains 15 supporting perceptual, attention, timing and tacti
 
 - `badminton-focused-config.js` owns stable game identities, tier definitions and court coordinates.
 - `badminton-focused-scenarios.js` owns scenario content and recent-history scenario rotation.
-- `badminton-focused-timing.js` owns delayed-work lifecycle, selected-game session binding, hidden-tab pause/resume and Auto-Next timing.
-- `badminton-focused-profile.js` owns profile normalisation, persistence compatibility, XP/Bank/streak mutations and Baseline Realm contribution formulas.
+- `badminton-focused-timing.js` adapts the shared `systems/baseline-recreation/js/focused-game-timing.js` manager, which owns delayed-work lifecycle, selected-game session binding, hidden-tab pause/resume and Auto-Next timing.
+- `badminton-focused-profile.js` owns profile normalisation, the shared Recreation server storage adapter, explicitly injected compatibility test storage, XP/Bank/streak mutations and Baseline Realm contribution formulas. Browser storage is not a production account authority.
 - `badminton-focused-scenes.js` owns court, racket, contact and tactical SVG/scene construction.
 - `badminton-focused-ui.js` owns generic Recreation shell markup, selector/icon templates, feedback/next controls and reusable Badminton UI markup.
 - `badminton-focused.js` remains the controller for mounting the Recreation UI, routing interaction, coordinating drill state and calling those authorities.
