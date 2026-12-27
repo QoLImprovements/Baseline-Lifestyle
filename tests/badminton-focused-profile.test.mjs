@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { memoryStorage, gameProfileAuthority } from './support/focused-game-profile-fixtures.mjs';
 
 import { GAMES } from '../systems/baseline-recreation/games/badminton-focused/js/badminton-focused-config.js';
 import {
@@ -11,15 +12,6 @@ import {
   recordBadmintonResult,
   buildBadmintonRealmContribution
 } from '../systems/baseline-recreation/games/badminton-focused/js/badminton-focused-profile.js';
-
-function memoryStorage(initial={}){
-  const data=new Map(Object.entries(initial));
-  return {
-    getItem:key=>data.has(key)?data.get(key):null,
-    setItem:(key,value)=>data.set(key,String(value)),
-    dump:()=>Object.fromEntries(data)
-  };
-}
 
 test('Badminton profile normalisation preserves storage compatibility and all 15 games',()=>{
   const profile=normaliseBadmintonProfile({
@@ -45,7 +37,8 @@ test('Badminton profile falls back safely from an unknown selected game',()=>{
   assert.equal(profile.selectedGame,GAMES[0].id);
 });
 
-test('Badminton persistence continues to use the existing v1 storage key',()=>{
+test('Badminton explicitly injected compatibility storage uses the existing v1 key',()=>{
+  assert.equal(BADMINTON_STORAGE_KEY,'__bl_badminton_focused_v1__');
   const storage=memoryStorage();
   const profile=defaultBadmintonProfile(GAMES);
   profile.selectedGame='tempo-break';
@@ -73,19 +66,20 @@ test('Badminton scoring authority preserves current correct-answer rewards',()=>
 
 test('Badminton scoring authority distinguishes ordinary, premature and late failures',()=>{
   const profile=defaultBadmintonProfile(GAMES);
+  recordBadmintonResult(profile,'wait-contact',false);
   recordBadmintonResult(profile,'wait-contact',false,{premature:true});
   recordBadmintonResult(profile,'wait-contact',false,{late:true});
 
   const stat=profile.games['wait-contact'];
-  assert.equal(stat.attempts,2);
+  assert.equal(stat.attempts,3);
   assert.equal(stat.correct,0);
   assert.equal(stat.premature,1);
   assert.equal(stat.late,1);
-  assert.equal(stat.xp,10);
+  assert.equal(stat.xp,15);
   assert.equal(stat.streak,0);
-  assert.equal(profile.xp,8);
+  assert.equal(profile.xp,12);
   assert.equal(profile.bank,0);
-  assert.equal(profile.rounds,2);
+  assert.equal(profile.rounds,3);
 });
 
 
@@ -106,4 +100,20 @@ test('Badminton Realm contribution remains derived from Badminton progression on
   assert.equal(contribution.critChance,0.0105);
   assert.equal(contribution.bossDamageMult,1.018);
   assert.deepEqual(contribution.unlockedTraits,['Badminton Focused: Visual Discipline']);
+});
+
+test('Badminton normal runtime delegates its profile to the shared account authority',t=>{
+  const authority=gameProfileAuthority(t,{selectedGame:'shot-choice'});
+  const profile=loadBadmintonProfile(GAMES);
+  assert.equal(profile.selectedGame,'shot-choice');
+  assert.deepEqual(authority.loads,['badmintonfocused']);
+  profile.selectedGame='tempo-break';
+  assert.equal(persistBadmintonProfile(profile),false,'signed-out readiness is not a confirmed save');
+  assert.deepEqual(authority.temporary.map(({app,profile})=>[app,profile.selectedGame]),[['badmintonfocused','tempo-break']]);
+  assert.deepEqual(authority.saves.map(({app,profile})=>[app,profile.selectedGame]),[['badmintonfocused','tempo-break']]);
+  authority.setCanSave(true);
+  profile.selectedGame='wait-contact';
+  assert.equal(persistBadmintonProfile(profile),true);
+  assert.equal(authority.saves.at(-1).app,'badmintonfocused');
+  assert.equal(authority.saves.at(-1).profile.selectedGame,'wait-contact');
 });
