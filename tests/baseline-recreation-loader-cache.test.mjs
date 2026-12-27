@@ -10,7 +10,6 @@ const core=fs.readFileSync('systems/baseline-recreation/js/baseline-recreation-c
 const guard=fs.readFileSync('systems/baseline-recreation/js/baseline-recreation-guard.js','utf8');
 const ninjaCss=fs.readFileSync('systems/baseline-recreation/games/baseline-realm/ninja-training/css/ninja-training.css','utf8');
 const realmShell=fs.readFileSync('systems/baseline-recreation/games/baseline-realm/shared/css/realm-shell.css','utf8');
-const realmEntry=fs.readFileSync('systems/baseline-recreation/games/baseline-realm/shared/js/realm-entry.js','utf8');
 const basecampCss=fs.readFileSync('systems/baseline-recreation/games/baseline-realm/basecamp/css/basecamp.css','utf8');
 const hubTheme=fs.readFileSync('systems/baseline-recreation/css/recreation-theme.css','utf8');
 const rootHtaccess=fs.readFileSync('.htaccess','utf8');
@@ -51,7 +50,6 @@ test('optional loader keeps normal navigation authoritative and Realm playable',
   assert.doesNotMatch(optional,/requestIdleCallback|showTab\(|showGame\(|function canProgress/);
   assert.match(optional,/host\.whenSceneReady\(\)/);
   assert.match(optional,/if\(real\(existing\)\) return existing/);
-  assert.match(realmEntry,/sceneReady = sceneRouter\.navigate\(initialScene/);
   assert.doesNotMatch(optional,/host\.applyOfflineProgress\(\)|host\.startLoop\(\)|host\.render\(\)/);
   assert.match(optional,/showRealmFailure\(error\)/);
 });

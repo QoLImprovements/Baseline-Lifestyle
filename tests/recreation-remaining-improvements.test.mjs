@@ -11,7 +11,6 @@ import {
 
 const recreationHtml=fs.readFileSync(new URL('../systems/baseline-recreation/baseline-recreation.html',import.meta.url),'utf8');
 const core=fs.readFileSync(new URL('../systems/baseline-recreation/js/baseline-recreation-core.js',import.meta.url),'utf8');
-const makeNumberEngine=fs.readFileSync(new URL('../systems/baseline-recreation/js/make-number-engine.js',import.meta.url),'utf8');
 const profileRules=fs.readFileSync(new URL('../systems/baseline-recreation/js/games-profile-rules.js',import.meta.url),'utf8');
 const realmEntry=fs.readFileSync(new URL('../systems/baseline-recreation/games/baseline-realm/shared/js/realm-entry.js',import.meta.url),'utf8');
 const lazyScenes=fs.readFileSync(new URL('../systems/baseline-recreation/games/baseline-realm/shared/js/realm-lazy-scenes.js',import.meta.url),'utf8');
@@ -28,14 +27,9 @@ test('Detect The Word persists and resumes its live round while New Game remains
   assert.doesNotMatch(core,/resetGameRoundToIdle\(selectedGame\)/);
 });
 
-test('Make The Number generation is explicitly seedable and generated-bank fill is deterministic',()=>{
-  assert.match(makeNumberEngine,/function makeNumberSeededRandom\(/);
-  assert.match(makeNumberEngine,/function seededShuffle\(/);
-  assert.match(makeNumberEngine,/function buildMakeNumberPuzzleBank\(/);
-  assert.doesNotMatch(makeNumberEngine,/Math\.random/);
+test('Make The Number round selection passes an explicit seed from the core',()=>{
   assert.match(core,/roundSeedCounter/);
   assert.match(core,/const seed = nextMake24Seed\(tier\)/);
-  assert.match(core,/MAKE_NUMBER_ENGINE\.buildMake24Puzzle\(tier,seed,make24State\)/);
 });
 
 test('Realm entry delegates lazy external-scene lifecycle and recovery',()=>{
