@@ -1308,16 +1308,34 @@ test('Calming Shave Gel scales the dry blend independently of the single-shave d
   await expect(guar).toHaveText('4.5 g');
   await slider.press('End');
   await expect(guar).toHaveText('7.5 g');
-  await expect(card.locator('#r8Portion')).toHaveText('1.25 g');
+  const portion = card.locator('#r8Portion');
+  async function checkMethodAmount(source, expected) {
+    const key = await source.locator('xpath=ancestor::li[1]').getAttribute('data-method-tag-key');
+    const line = card.locator(`.method-amt[data-method-ingredient-key="${key}"] .method-amt-line`);
+    await expect(line.locator('.method-amt-value')).toHaveText(expected);
+    const name = line.locator('.method-amt-name');
+    await expect(name).toHaveText(/^[A-Za-z]/);
+    const left = await line.locator('.method-amt-value').boundingBox();
+    const right = await name.boundingBox();
+    expect(right.x).toBeGreaterThan(left.x + left.width);
+  }
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height:850 });
+    await expect(portion).toHaveText('1.25 g');
+    await checkMethodAmount(guar, '7.5 g');
+    await checkMethodAmount(portion, '1.25 g');
+  }
   await card.locator('.recipe-adjustments-toggle').click();
   const batch = card.locator('input.batch-input');
   await batch.fill('2');
   await batch.blur();
   if (await card.locator('.batch-apply').isVisible()) await card.locator('.batch-apply').click();
   await expect(guar).toHaveText('15 g');
+  await checkMethodAmount(guar, '15 g');
   await expect(card.locator("li[data-fixed-serving] .amt")).toHaveText(["1.25 g", "24 g", "0.8 g", "0.2 g"]);
   await expect(card.locator('#r8Portion')).toHaveText('1.25 g');
   await slider.press('Home');
   await expect(guar).toHaveText('3 g');
   await expect(card.locator('#r8Portion')).toHaveText('1.05 g');
+  await checkMethodAmount(portion, '1.05 g');
 });
