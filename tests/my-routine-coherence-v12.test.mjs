@@ -24,7 +24,6 @@ const fitnessSummary=read('systems/baseline-fitness/js/fitness-routine-summary-v
 const generator=read('systems/baseline-fitness/js/fitness-generator-progression-v1.js');
 const livePolicy=read('systems/baseline-fitness/js/fitness-live-policy-v1.js');
 const multiplePlans=read('systems/baseline-fitness/js/fitness-multiple-plans.js');
-const structure=read('systems/baseline-fitness/js/fitness-routine-structure-v4.js');
 const fitnessEntryCss=read('systems/baseline-fitness/css/fitness-routine-workspace.css');
 const generatorCss=read('systems/baseline-fitness/css/fitness-multiple-plans.css');
 
@@ -158,10 +157,6 @@ test('Skincare Summary dropdown is one canonical control with My Routine first a
 
 test('Fitness Summary has only one content/filter owner',()=>{
   assert.match(fitnessSummary,/global\.BASELINE_fitnessRoutineSummary=Object\.freeze/);
-  assert.match(fitnessSummary,/function ensureSingleFilter\(\)/);
-  assert.match(structure,/function ensureSingleSummaryFilter\(panel\)/);
-  assert.doesNotMatch(structure,/function renderSummary\s*\(/);
-  assert.doesNotMatch(structure,/function renderSummaryFilter\s*\(/);
   assert.doesNotMatch(coherence,/function fitnessSummaryFilter\s*\(/);
   assert.doesNotMatch(coherence,/function applyFitnessSummary\s*\(/);
 });

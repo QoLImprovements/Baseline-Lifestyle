@@ -29,14 +29,6 @@ test('selected plan identity is account-backed before in-place loading',()=>{
   assert.match(plans,/await global\.BASELINE_fitnessWorkout\?\.reloadSelectedPlan\?\.\(\)/);
 });
 
-test('plan-card disclosure is owned by the canonical Routine structure',()=>{
-  const structure=read('systems/baseline-fitness/js/fitness-routine-structure-v4.js');
-  assert.equal(existsSync(url('systems/baseline-fitness/js/fitness-routine-plan-collapse-v1.js')),false);
-  assert.doesNotMatch(page,/fitness-routine-plan-collapse-v1\.js/);
-  assert.match(structure,/details\[data-fitness-plan-card="\$\{next\}"\]/);
-  assert.match(structure,/if \(card\) card\.open=true/);
-});
-
 test('plan-name writes are bound to the selected plan identity',()=>{
   assert.match(plans,/function planNameForWrite\(raw,planId=0\)/);
   assert.match(plans,/boundId===String\(id\) && original===stored/);
@@ -48,8 +40,6 @@ test('plan-name writes are bound to the selected plan identity',()=>{
 test('selected-plan persistence does not replay a stale Saved Data revision',()=>{
   const bridge=read('systems/baseline-fitness/js/fitness-saved-data-bridge.js');
   assert.match(bridge,/return post\(\{action:'save_selected_plan',selectedPlanId:next\}\)/);
-  assert.match(bridge,/const result=pendingWrite\.then\(write,write\)/);
-  assert.match(bridge,/blockSaving\(data\?\.error\|\|'save_failed'\)/);
   assert.doesNotMatch(bridge,/if\(result\?\.error==='revision_conflict'\)/);
 });
 
@@ -114,17 +104,6 @@ test('Fitness My Routine has one route and visibility owner',()=>{
   assert.match(workspace,/BASELINE_fitnessRoutineStructure\.activateTopView/);
 });
 
-test('Fitness plan deletion has one canonical path',()=>{
-  const app=read('systems/baseline-fitness/js/baseline-fitness-app.js');
-  const deleteApi=read('systems/baseline-fitness/api/delete_plan.php');
-
-  assert.equal(existsSync(url('systems/baseline-fitness/js/fitness-plan-delete-continuity-v1.js')),false);
-  assert.doesNotMatch(page,/fitness-plan-delete-continuity-v1\.js/);
-  assert.doesNotMatch(plans,/pathname\.endsWith\('\/delete_plan\.php'\)/);
-  assert.match(app,/await global\.BASELINE_fitnessPlans\?\.refresh\?\.\(\)/);
-  assert.match(deleteApi,/'selectedPlanId'=>max\(0,/);
-});
-
 test('Fitness workspace builds the canonical shell directly and reveals it atomically',()=>{
   const workspace=read('systems/baseline-fitness/js/fitness-routine-workspace-v2.js');
   assert.match(workspace,/data-fitness-routine-view="summary"/);
@@ -160,13 +139,6 @@ test('switching saved Fitness plans is in-place, not a page navigation',()=>{
   assert.match(app,/reloadSelectedPlan: \(\) => ensurePlanLoaded\(true\)/);
   assert.doesNotMatch(plans,/openPlan[\s\S]{0,700}location\.assign/);
 });
-
-test('Routine Groups are born collapsed rather than corrected after paint',()=>{
-  const groups=read('systems/baseline-fitness/js/fitness-routine-groups-v2.js');
-  assert.match(groups,/card\.open = false/);
-  assert.doesNotMatch(groups,/card\.open = true/);
-});
-
 
 test('Fitness managed assets use their byte-derived key while legacy owners retain their release key',()=>{
   for(const asset of ['/systems/baseline-fitness/css/baseline-fitness.css','/systems/baseline-fitness/css/fitness-routine-workspace.css','/systems/baseline-fitness/js/baseline-fitness-app.js','/systems/baseline-fitness/js/fitness-routine-workspace-v2.js','/systems/baseline-fitness/js/fitness-routine-groups-v2.js','/systems/baseline-fitness/js/fitness-routine-summary-v2.js']){

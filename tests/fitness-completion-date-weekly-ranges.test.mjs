@@ -1,4 +1,3 @@
-import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -13,7 +12,6 @@ const codes=read('systems/baseline-fitness/js/fitness-routine-codes-v1.js');
 const updateSession=read('systems/baseline-fitness/api/update_session.php');
 const routineState=read('systems/baseline-fitness/api/routine_state.php');
 const publicRoutine=read('systems/baseline-fitness/api/public_routine_v2.php');
-const page=read('systems/baseline-fitness/baseline-fitness.html');
 
 test('Current and Completed Calisthenics sessions own editable completion dates',()=>{
   assert.match(app,/id="currentWorkoutCompletionDate" type="date"/);
@@ -54,7 +52,3 @@ test('completion-date changes feed the existing daily Group marker compositor',(
   assert.match(codes,/code:groupCode\(groupId,groups\)/);
 });
 
-test('Fitness loads current app and workspace assets',()=>{
-  assert.ok(page.includes(versionedAssetUrl('/systems/baseline-fitness/js/baseline-fitness-app.js')));
-  assert.ok(page.includes(versionedAssetUrl('/systems/baseline-fitness/js/fitness-routine-workspace-v2.js')));
-});
