@@ -5,19 +5,6 @@ require_once __DIR__ . '/support/php-contract.php';
 
 require_once dirname(__DIR__) . '/sitewide/migration/sqlite_source_inventory.php';
 
-function bl_inventory_test_remove_tree(string $directory): void {
-  if(!is_dir($directory)) return;
-  $iterator = new RecursiveIteratorIterator(
-    new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
-    RecursiveIteratorIterator::CHILD_FIRST
-  );
-  foreach($iterator as $item){
-    if($item->isDir()) @rmdir($item->getPathname());
-    else @unlink($item->getPathname());
-  }
-  @rmdir($directory);
-}
-
 $base = sys_get_temp_dir() . '/baseline-source-inventory-' . bin2hex(random_bytes(8));
 $source = $base . '/copied.sqlite';
 @mkdir($base, 0700, true);
@@ -80,5 +67,5 @@ try{
 
   echo "sqlite source table inventory contract passed\n";
 }finally{
-  bl_inventory_test_remove_tree($base);
+  baseline_contract_remove_tree($base);
 }
