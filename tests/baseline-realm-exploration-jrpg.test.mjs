@@ -36,14 +36,6 @@ test('campaign defines four original characters, a Rowan starting party, and thr
   assert.match(data, /The Hollow Hart/);
 });
 
-test('authored chunks and route POIs cover the required exploration content', () => {
-  assert.match(data, /middles:/);
-  ['Treasure', 'Resource node', 'Story event', 'Rest point', 'Elite', 'Stage exit', 'Boss'].forEach((label) => assert.match(data, new RegExp(label)));
-  assert.match(engine, /generateStageMap/);
-  assert.match(engine, /chooseRandomEncounter/);
-  assert.match(engine, /encounterMeter/);
-});
-
 test('battle implementation exposes ATB, Active and Wait modes, and all six commands', () => {
   ['Attack', 'Ability', 'Magic', 'Item', 'Defend', 'Escape'].forEach((command) => assert.match(data, new RegExp(`'${command}'`)));
   assert.match(engine, /tickAtb/);
@@ -105,16 +97,46 @@ test('the campaign includes original vector symbols and synthesized music', () =
   assert.match(ui, /Original Meridian Grove story/);
 });
 
-test('seeded route assembly is deterministic and contains the complete POI vocabulary', () => {
-  const maps = dataModule.STAGES.map((_, stageIndex) => engineModule.generateStageMap(stageIndex, 0xC0FFEE));
-  assert.deepEqual(maps[0], engineModule.generateStageMap(0, 0xC0FFEE));
-  maps.forEach((map) => {
-    assert.equal(map.width, 40);
-    assert.equal(map.height, 12);
-    assert.equal(engineModule.tileAt({ map }, map.start.x, map.start.y).passable, true);
-  });
-  const symbols = maps.flatMap((map) => map.tiles.flat()).join('');
-  ['C', 'R', 'E', 'H', 'L', 'X', 'B'].forEach((symbol) => assert.equal(symbols.includes(symbol), true, `missing POI ${symbol}`));
+test('every ordered pair of authored middle chunks has reachable, correctly labelled points of interest', () => {
+  const labels = { C:'Treasure', R:'Resource node', E:'Story event', H:'Rest point', L:'Elite', X:'Stage exit', B:'Boss' };
+  const referenceSeed = 0xC0FFEE;
+  const referenceSymbols = new Set();
+  for (const [stageIndex, stage] of dataModule.STAGES.entries()) {
+    const encounters = engineModule.chooseRandomEncounter({stageIndex}, () => 0.5);
+    assert.ok(encounters.length && encounters.every(id => dataModule.ENEMIES[id]));
+    const orders = new Set();
+    for (let seed = referenceSeed; seed < referenceSeed + 128; seed++) {
+      const map = engineModule.generateStageMap(stageIndex, seed);
+      const [, first, second] = map.chunkOrder;
+      assert.ok(stage.middles[first] && stage.middles[second]);
+      assert.notEqual(first, second);
+      const order = [first, second].join(',');
+      if (orders.has(order)) continue;
+      orders.add(order);
+      assert.deepEqual(map, engineModule.generateStageMap(stageIndex, seed));
+      assert.equal(map.width, 40);
+      assert.equal(map.height, 12);
+      const queue = [map.start];
+      const reachable = new Set();
+      for (const {x, y} of queue) {
+        const key = x + ',' + y;
+        if (reachable.has(key) || !engineModule.tileAt({map}, x, y)?.passable) continue;
+        reachable.add(key);
+        queue.push({x:x+1,y}, {x:x-1,y}, {x,y:y+1}, {x,y:y-1});
+      }
+      assert.ok(reachable.size > 0);
+      map.tiles.forEach((row, y) => row.forEach((symbol, x) => {
+        if (!Object.hasOwn(labels, symbol)) return;
+        const tile = engineModule.tileAt({map}, x, y);
+        assert.equal(tile.name, labels[symbol]);
+        assert.ok(tile.poi);
+        assert.ok(reachable.has(x + ',' + y), stage.id + ' ' + order + ' ' + symbol + ' at ' + x + ',' + y);
+        if (seed === referenceSeed) referenceSymbols.add(symbol);
+      }));
+    }
+    assert.equal(orders.size, stage.middles.length * (stage.middles.length - 1));
+  }
+  assert.deepEqual(referenceSymbols, new Set(Object.keys(labels)));
 });
 
 test('map movement advances the visible party and encounter pressure', () => {
