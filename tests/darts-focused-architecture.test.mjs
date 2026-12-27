@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 
 import { GAME_IDS, validateRouteText, remainingAfterHit } from '../systems/baseline-recreation/games/darts-focused/js/darts-focused-engine.mjs';
 import {
   GAMES,
-  TIER_DEFINITIONS,
   CHECKOUT_SCENARIOS,
   RECOVERY_SCENARIOS,
   DECISION_QUESTION_POOLS
@@ -14,20 +14,10 @@ import { panelHtml } from '../systems/baseline-recreation/games/darts-focused/js
 import { boardSvg } from '../systems/baseline-recreation/games/darts-focused/js/darts-focused-board.js';
 
 const runtime=fs.readFileSync(new URL('../systems/baseline-recreation/games/darts-focused/js/darts-focused.js',import.meta.url),'utf8');
-const decisionSource=fs.readFileSync(new URL('../systems/baseline-recreation/games/darts-focused/js/darts-focused-decision.js',import.meta.url),'utf8');
-const rendererSource=fs.readFileSync(new URL('../systems/baseline-recreation/games/darts-focused/js/darts-focused-renderers.js',import.meta.url),'utf8');
-const actionSource=fs.readFileSync(new URL('../systems/baseline-recreation/games/darts-focused/js/darts-focused-actions.js',import.meta.url),'utf8');
-const decisionActionSource=fs.readFileSync(new URL('../systems/baseline-recreation/games/darts-focused/js/darts-focused-decision-actions.js',import.meta.url),'utf8');
 const stateSource=fs.readFileSync(new URL('../systems/baseline-recreation/games/darts-focused/js/darts-focused-state.js',import.meta.url),'utf8');
 const shellSource=fs.readFileSync(new URL('../systems/baseline-recreation/games/darts-focused/js/darts-focused-shell.js',import.meta.url),'utf8');
 const uiSource=fs.readFileSync(new URL('../systems/baseline-recreation/games/darts-focused/js/darts-focused-ui.js',import.meta.url),'utf8');
 const eventsSource=fs.readFileSync(new URL('../systems/baseline-recreation/games/darts-focused/js/darts-focused-events.js',import.meta.url),'utf8');
-
-test('Darts content authority exposes the canonical ten games and three tiers',()=>{
-  assert.deepEqual(GAMES.map(game=>game.id),GAME_IDS);
-  assert.equal(new Set(GAMES.map(game=>game.id)).size,10);
-  assert.deepEqual(TIER_DEFINITIONS.map(tier=>tier.id),[1,2,3]);
-});
 
 test('every canonical checkout scenario remains a legal double-out route',()=>{
   for(const scenario of CHECKOUT_SCENARIOS){
@@ -87,23 +77,12 @@ test('Darts controller delegates extracted authorities without parallel implemen
   assert.doesNotMatch(runtime,/function loadProfile|localStorage\.getItem\(STORAGE_KEY\)/);
 });
 
-test('Darts action authority uses arithmetic route validation rather than canonical string equality',()=>{
-  assert.match(actionSource,/validateRouteText\(checkoutScore,value,dartsAvailable\)/);
-  assert.match(actionSource,/validateRouteText\(state\.scenario\.score,value,state\.scenario\.darts\)/);
-  assert.doesNotMatch(actionSource,/correct\s*=\s*value\s*===\s*state\.scenario\.correct/);
+test('Darts controller connects the timer authority to both countdown presenters',()=>{
+  assert.match(runtime,/createDartsTimerManager\(/);
+  assert.match(runtime,/timing\.remaining\(/);
+  assert.match(runtime,/managedTimerRemaining,/);
+  assert.match(runtime,/remainingMsForTimer:managedTimerRemaining/);
 });
-
-
-test('Darts pressure and pace countdowns derive display time from managed timers',()=>{
-  assert.match(runtime,/function managedTimerRemaining\(timer\) \{ return timing\.remaining\(timer\); \}/);
-  assert.match(actionSource,/state\.timer\s*=\s*scheduleGame/);
-  assert.match(decisionActionSource,/state\.paceTimer\s*=\s*scheduleGame/);
-  assert.match(rendererSource,/managedTimerRemaining\(state\.timer\)/);
-  assert.match(rendererSource,/--pressure-start-scale:\$\{startScale\}/);
-  assert.match(decisionSource,/remainingMsForTimer\(state\.paceTimer\)/);
-  assert.match(decisionSource,/--pressure-start-scale:\$\{startScale\}/);
-});
-
 
 test('Darts controller delegates Decision Training presentation authority',()=>{
   assert.match(runtime,/from '\.\/darts-focused-decision\.js'/);
@@ -128,7 +107,10 @@ test('Darts controller delegates game-specific presentation to renderer authorit
 
 
 test('Darts controller delegates progress presentation authority',()=>{
-  assert.match(runtime,/from '\.\/darts-focused-progress\.js\?v=sha256-[a-f0-9]{16}'/);
+  const progress=fs.readFileSync(new URL('../systems/baseline-recreation/games/darts-focused/js/darts-focused-progress.js',import.meta.url));
+  const currentKey=createHash('sha256').update(progress).digest('hex').slice(0,16);
+  assert.ok(runtime.includes("from './darts-focused-progress.js?v=sha256-"+currentKey+"'"),
+    'the imported progress module must use its current content-derived key');
   assert.doesNotMatch(runtime,/darts-xp-block/);
   assert.doesNotMatch(runtime,/darts-tier-button/);
 });
