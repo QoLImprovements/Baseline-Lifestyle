@@ -220,6 +220,14 @@ test('recipe box allows guests and supports responsive navigation', async ({page
         await expect(active.locator('.recipe-method-steps')).not.toContainText('whipped');
         await expect(guidance).toContainText('raspberry jam');
         await expect(guidance).not.toContainText(selectedCream);
+        if (slug==='victoria-sandwich') {
+          await cycle('icing').click();
+          await expect(guidance).toContainText('granulated sugar');
+          await expect(guidance).not.toContainText('icing sugar');
+          await cycle('sugar').click();
+          await expect(guidance).toContainText('icing sugar');
+          await expect(guidance).not.toContainText('granulated sugar');
+        }
       }
     }
     await page.goto(home+'/sponge-sandwich');
@@ -358,11 +366,24 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await cycle('milk').click();
     await expect(cycle('almond')).toBeVisible();
     expect(await page.locator('.bl-scroll').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    await page.goto(home+'/rest-and-be-thankful-chocolate-cake');
+    const cakePanel=page.locator('.variant-panel:visible');
+    const topping=key=>cakePanel.locator('li[data-ingredient="'+key+'"] .amt');
+    await expect(topping('chocolate')).toHaveText('100 g');
+    await expect(cakePanel.locator('[data-recipe-view-group="guidance"]')).toContainText('icing instead of chocolate');
     await page.goto(home+'/rest-and-be-thankful-chocolate-cake?version=vegan');
+    await expect(topping('vegan-chocolate')).toHaveText('100 g');
     await cycle('cider').click();
     await cycle('coconut-oil').click();
     await expect(cycle('vegan-butter')).toBeFocused();
     await expect(page.locator('.recipe-method-steps:visible')).toContainText('lemon juice');
+    await expect(topping('vegan-chocolate')).toHaveText('100 g');
+    await page.locator('.recipe-adjustments-toggle').click();
+    await page.locator('.recipe-control-row--batch input').fill('2');
+    await page.locator('button.batch-apply').click();
+    await expect(topping('vegan-chocolate')).toHaveText('200 g');
+    await page.locator('button.reset').click();
+    await expect(topping('vegan-chocolate')).toHaveText('100 g');
     await page.goto(home+'/shortcrust-pastry?version=vegan');
     await cycle('coconut-oil').click();
     await expect(cycle('margarine')).toBeVisible();
