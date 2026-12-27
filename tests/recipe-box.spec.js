@@ -46,7 +46,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     const library = '/baseline-recipe-box/ingredient-library';
     const recordPages = new Map();
     const records = [...render(library,300).matchAll(/<h3><a href="([^"]+)">([^<]+)<\/a><\/h3>/g)];
-    expect(records).toHaveLength(179);
+    expect(records).toHaveLength(181);
     expect(new Set(records.map(([, ,name])=>name.toLowerCase())).size).toBe(records.length);
     expect(render(library+'/wholemeal',300)).toContain('<h1>Wholemeal flour</h1>');
     expect(render(home+'/healthy-apricot-slices',300)).toContain(library+'/wholemeal-flour"');
@@ -134,6 +134,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
       const html=render(url,300);
       checkSpoonLabels(html);
       expect(html).toContain('<h1>'+title+'</h1>');
+      expect(html,url).not.toMatch(/with (?:a )?binder|direct replacement blend|\((?:light|dark) brown mix\)|dark-brown|flavouring and colouring as required/i);
       expect(html).toContain('ingredient-library?filter='+url.split('/').pop());
       for (const diet of ['original','vegan','gluten-free','gluten-free-vegan']) expect(html,title).toContain('data-variant="'+diet+'"');
       expect(html.includes('class="recipe-method-steps"')).toBe(true);
@@ -196,8 +197,43 @@ test('recipe box allows guests and supports responsive navigation', async ({page
         expect(menu.y - button.y - button.height).toBeLessThan(16);
       }
     }
-    await page.setViewportSize({width:320,height:720});
     const cycle = key => page.locator('li[data-ingredient="'+key+'"]:visible .ingredient-cycle');
+    await page.setViewportSize({width:375,height:800});
+    await page.goto(home+'/a-different-grumble');
+    await page.locator('[data-formulation="original"]').click();
+    await cycle('brown').click();
+    const sugars = page.locator('li[data-ingredient="sugar"]:visible');
+    await expect(sugars.locator('.ing-link')).toHaveText('granulated sugar');
+    await expect(sugars.locator('.amt')).toHaveText('23.75–47.5 g');
+    await expect(page.locator('li[data-ingredient="molasses"]:visible .amt')).toHaveText('1.25–2.5 g');
+    expect(await sugars.locator('.amt').evaluate(node=>{
+      const range=document.createRange();
+      range.selectNodeContents(node);
+      return new Set([...range.getClientRects()].map(r=>r.top)).size;
+    })).toBe(1);
+    await cycle('sugar').click();
+    await expect(page.locator('li[data-ingredient="molasses"]:visible')).toHaveCount(0);
+    await expect(page.locator('li[data-ingredient="brown"]:visible .amt')).toHaveText('25–50 g');
+    await page.setViewportSize({width:320,height:720});
+    await page.goto(home+'/fruit-crumble');
+    for (const diet of ['gluten-free','gluten-free-vegan']) {
+      await page.locator('[data-book-versions] [data-variant="'+diet+'"]').click();
+      await page.locator('[data-formulation="original"]').click();
+      const active = page.locator('.variant-panel:visible');
+      const quantity = key => active.locator('li[data-ingredient="'+key+'"]:visible .amt');
+      await expect(quantity('white-rice-flour')).toHaveText('66.5 g');
+      await expect(quantity('cornflour')).toHaveText('28.5 g');
+      await expect(quantity('powder')).toHaveText('5 g');
+      await expect(quantity('xanthan')).toHaveCount(0);
+      await expect(active.locator('.recipe-method-steps')).toContainText('white rice flour');
+      await cycle('white-rice-flour').press('Enter');
+      await expect(quantity('sorghum-flour')).toHaveText('66.5 g');
+      await expect(active.locator('.recipe-method-steps')).toContainText('sorghum flour');
+      await cycle('sorghum-flour').click();
+      await expect(quantity('white-rice-flour')).toHaveText('66.5 g');
+      await page.locator('[data-formulation="suggested"]').click();
+      await expect(quantity('sorghum-flour')).toHaveText('66.5 g');
+    }
     await page.goto(home+'/broccoli-quiche');
     const originalQuiche = page.locator('.variant-panel:visible');
     await expect(originalQuiche.locator('li[data-ingredient="dairy-milk"] .amt')).toHaveText('150 ml');
@@ -249,7 +285,10 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await expect(page.locator('.variant-panel:visible')).toContainText('pierce the baked shells');
     await page.goto(home+'/choux-pastry');
     await page.locator('.variant-tab[data-variant="gluten-free-vegan"]').click();
-    await expect(page.locator('.variant-panel:visible li[data-ingredient="blend"]')).toContainText('pastry flour blend with binder');
+    const chouxMix = page.locator('.variant-panel:visible');
+    for(const [key, grams] of [['white-rice-flour',60],['cornflour',25],['tapioca-starch',15],['xanthan',0.75]]) {
+      await expect(chouxMix.locator('li[data-ingredient="'+key+'"]:visible .amt')).toHaveText(grams+' g');
+    }
     await expect(page.locator('.variant-panel:visible')).toContainText('aquafaba mixture gradually');
     await page.goto(home+'/agave-sweetened-chocolate-cake');
     await cycle('agave').click();
@@ -404,15 +443,15 @@ test('recipe box allows guests and supports responsive navigation', async ({page
       await checkCard('main > .card');
       await page.locator('.hero .tabs .tab').last().click();
       await expect(page).toHaveURL(new RegExp(library+'$'));
-      await expect(page.locator('.food-ingredient-record')).toHaveCount(179);
+      await expect(page.locator('.food-ingredient-record')).toHaveCount(181);
       await checkCard('.food-ingredient-record');
       await page.selectOption('#ingredientFilter','chloe-os',{force:true});
       await expect(page.locator('#ingredientRecipeLink a')).toBeVisible();
-      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(15);
+      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(19);
       await page.locator('#ingredientSearch').fill('xanthan');
       await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(1);
       await page.locator('#clearIngredientFilter').click();
-      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(179);
+      await expect(page.locator('.food-ingredient-record:visible')).toHaveCount(181);
       await page.locator('#xanthan h3 a').click();
       await page.waitForURL('**/ingredient-library/xanthan-gum');
       await page.reload();
@@ -542,10 +581,13 @@ test('recipe box allows guests and supports responsive navigation', async ({page
       await glutenFree.click();
       await expect(glutenFree).toHaveAttribute('aria-selected','true');
       await expect(flour).toBeHidden();
-      await expect(page.locator('li[data-ingredient="blend"] .amt')).toHaveText(/2½ cups/);
-      await checkTags([3,3,3,0,0,0,2,2,0]);
+      // 2½ Cupboard cups of plain flour give 300 g across the three components.
+      for(const [key, grams] of [['white-rice-flour',180],['cornflour',75],['tapioca-starch',45]]) {
+        await expect(page.locator('li[data-ingredient="'+key+'"]:visible .amt')).toHaveText(grams+' g');
+      }
+      await checkTags([5,3,3,0,0,0,2,2,0]);
       await expect(steps.first()).toContainText('xanthan gum');
-      await expect(steps.first().locator('.method-amt-inject')).toContainText('gluten-free plain flour blend');
+      await expect(steps.first().locator('.method-amt-inject')).toContainText('white rice flour');
       const options = page.locator('select.scale-ingredient-select option');
       expect(await options.allTextContents()).toContain('xanthan gum');
       expect(await options.allTextContents()).not.toContain('plain flour');
@@ -614,6 +656,11 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await page.keyboard.press('Enter');
     await expect(riseTips.first().locator('p')).toBeHidden();
     await expect(page.locator('[data-recipe-view-group="guidance"]')).toContainText('In a cold kitchen');
+    await page.locator('.variant-tab[data-variant="gluten-free"]').click();
+    const rest = page.locator('.recipe-method-steps > li').nth(10);
+    await expect(rest.locator('.recipe-method-action')).toHaveText('Rest the dough.',{useInnerText:true});
+    await expect(rest.locator('summary')).toBeHidden();
+    await expect(page.locator('li[data-ingredient="psyllium"]:visible .amt')).toHaveText('10 g');
     await page.goto(home+'/lemon-thyme-tea-cookies');
     await expect(page.locator('li[data-ingredient="flour"] .amt')).toHaveText('1¾ cups');
     await expect(page.locator('li[data-ingredient="thyme"] .amt')).toHaveText('2 tsp');
@@ -626,7 +673,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     await expect(page.locator('.recipe-method-steps')).toContainText('8 hours');
     await page.goto(home+'/new-york-style-crumb-cake');
     await page.locator('.variant-tab[data-variant="gluten-free"]').click();
-    await expect(page.locator('li[data-ingredient="blend"]:visible')).toHaveCount(2);
+    await expect(page.locator('li[data-ingredient="white-rice-flour"]:visible')).toHaveCount(2);
     await expect(page.locator('li[data-ingredient="xanthan"]:visible')).toHaveCount(1);
     await expect(page.locator('.recipe-method-steps > li').nth(4)).toContainText('xanthan gum');
     await expect(page.locator('.recipe-method-steps > li').first()).not.toContainText('xanthan gum');

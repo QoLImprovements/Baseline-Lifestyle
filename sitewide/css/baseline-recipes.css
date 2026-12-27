@@ -1095,6 +1095,10 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   padding-block:2px;
   min-width:0;
 }
+/* Align the entire list when a measured range needs a wider column. */
+.recipe-universal-template ul:has(> li[data-amount-range]) > li > .recipe-ingredient-row{
+  grid-template-columns:minmax(0,min(7em,48%)) minmax(0,1fr);
+}
 .recipe-universal-template .recipe-ingredient-quantity,
 .recipe-universal-template .recipe-ingredient-name{
   min-width:0;

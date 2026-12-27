@@ -3197,6 +3197,12 @@ function parseViewStateHash(hash){
           }
         }
       }
+      // Adjacent quantity and name cells need not have a whitespace text node.
+      function ingredientText(li){
+        const row=q('.recipe-ingredient-row',li);
+        if(!row) return normSpaces(li.textContent || '');
+        return normSpaces(Array.from(row.childNodes,node=>node.textContent).join(' '));
+      }
       function amountFromLi(li){
         const amt=q('.amt',li);
         const amtText=amt ? normSpaces(amt.textContent || '') : '';
@@ -3210,7 +3216,7 @@ function parseViewStateHash(hash){
           if(combined) return combined;
         }
 
-        const raw=normSpaces(li.textContent || '');
+        const raw=ingredientText(li);
         let match=raw.match(/^([\d¼½¾⅓⅔⅛⅜⅝⅞./\s-]+)\s*(g|kg|ml|l|tbsp|tsp|cups?|drops?|pinch(?:es)?|cloves?|%|grams?|millilit(?:er|re)s?)\b/i);
         if(match) return normSpaces(match[1]+' '+match[2]);
 
@@ -3285,7 +3291,7 @@ function parseViewStateHash(hash){
           addTerm(terms,strong.textContent || '');
         });
 
-        let raw=normSpaces(li.textContent || '');
+        let raw=ingredientText(li);
         const amount=amountFromLi(li);
         if(amount && raw.toLowerCase().startsWith(amount.toLowerCase())){
           raw=raw.slice(amount.length).trim();
@@ -3323,7 +3329,7 @@ function parseViewStateHash(hash){
         if(/^(ingredient roles?|roles?|nutrition|serving ideas?|body\s*&?\s*sensory notes?|storage|notes?|comedogenic considerations?)\b/i.test(sectionTitle)) return false;
         if(li.dataset && li.dataset.methodStep) return true;
         if(q('.amt,.thickness-swap,a.ing-link',li)) return true;
-        const raw=normSpaces(li.textContent || '');
+        const raw=ingredientText(li);
         return /\d/.test(raw) && /(?:\b(?:g|kg|ml|l|tbsp|tsp|cups?|drops?|pinch(?:es)?|cloves?|grams?|millilit(?:er|re)s?)\b|%)/i.test(raw);
       }
 
@@ -3394,13 +3400,13 @@ function parseViewStateHash(hash){
           key,
           li,
           identity,
-          display:sanitizeForMethodPill(normSpaces(li.textContent || '')),
+          display:sanitizeForMethodPill(ingredientText(li)),
           explicit,
           sectionKey:normalizeStage(sectionTitle),
           sectionLead:getLeadToken(sectionTitle),
           terms,
           genericTerm:terms.some(term=>['water','salt','sea salt'].includes(term)),
-          raw:normalizeStage(li.textContent || '')
+          raw:normalizeStage(ingredientText(li))
         };
       }).filter(entry=>entry.display);
       if(!entries.length) return;

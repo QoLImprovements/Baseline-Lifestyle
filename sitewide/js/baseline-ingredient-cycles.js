@@ -193,7 +193,7 @@
         const second=companion.querySelector('.amt');
         // Formulation ratios, independent of the display mode or batch.
         if(source==='brown'){
-          const ratio=choice.key==='dark-brown'?0.10:0.05;
+          const ratio=0.05;
           setQuantity(amount,low*(1-ratio),high*(1-ratio),'g');
           setQuantity(second,low*ratio,high*ratio,'g');
         }else if(source==='self-raising'){
