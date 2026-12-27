@@ -36,6 +36,7 @@ const planPayload = {
 test("voice workout can be started from the Calisthenics Routine Plan disclosure", async ({ page }) => {
   await page.addInitScript(() => {
     window.__realtimeChannels = [];
+    window.__openingPrompt = null;
     const makeStream = () => {
       const track = { kind: "audio", enabled: true, stop() {} };
       return {
@@ -122,7 +123,14 @@ test("voice workout can be started from the Calisthenics Routine Plan disclosure
 
     window.speechSynthesis = {
       getVoices: () => [],
-      speak: (utterance) => setTimeout(() => utterance.onend && utterance.onend(), 0),
+      speak: (utterance) => {
+        if (/When Ready, Say.+Begin/i.test(utterance.text) && !window.__openingPrompt) {
+          // Keep the actual opening utterance pending until the test releases it.
+          window.__openingPrompt = utterance;
+          return;
+        }
+        setTimeout(() => utterance.onend?.(), 0);
+      },
       cancel: () => {},
       addEventListener: () => {},
     };
@@ -162,36 +170,6 @@ test("voice workout can be started from the Calisthenics Routine Plan disclosure
         ok: true,
         plans: [{
           planId: planPayload.planId,
-          name: "Voice Plan",
-          planJson: planPayload.planJson,
-          sessions: planPayload.sessions,
-          progress: planPayload.progress,
-        }],
-      }),
-    }),
-  );
-  await page.route("**/systems/baseline-fitness/api/fitness_state.php", (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        ok: true,
-        revision: 4,
-        profile: {},
-        activeWorkout: null,
-        progressionHistory: { outcomes: [], failures: [] },
-        selectedPlanId: planPayload.planId,
-      }),
-    }),
-  );
-  await page.route("**/systems/baseline-fitness/api/list_plans.php", (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        ok: true,
-        plans: [{
-          planId: planPayload.planId,
           name: "Calisthenics Plan 1",
           planJson: planPayload.planJson,
           sessions: planPayload.sessions,
@@ -221,18 +199,37 @@ test("voice workout can be started from the Calisthenics Routine Plan disclosure
       body: JSON.stringify({ ok: true, hasRoutine: false, visibility: "private", activities: [], logs: {} }),
     }),
   );
-  await page.route("**/sitewide/api/voice_settings.php", (route) =>
-    route.fulfill({
+  const savedVoice = {
+    revision: 3,
+    settings: {
+      enabled: true,
+      spokenResponses: true,
+      language: "en-GB",
+      maximumRestSeconds: 150
+    }
+  };
+  const voicePosts = [];
+  await page.route("**/sitewide/api/voice_settings.php", async (route) => {
+    const request = route.request();
+    if (request.method() === "POST") {
+      const body = request.postDataJSON();
+      voicePosts.push(body);
+      if (body.expectedRevision !== savedVoice.revision) {
+        return route.fulfill({
+          status: 409,
+          contentType: "application/json",
+          body: JSON.stringify({ok:false,error:"revision_conflict",revision:savedVoice.revision})
+        });
+      }
+      savedVoice.settings = body.settings;
+      savedVoice.revision++;
+    }
+    return route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify({ ok: true, revision: 3, found: true, settings: {
-        enabled: true,
-        spokenResponses: true,
-        language: "en-GB",
-        maximumRestSeconds: 150
-      } }),
-    }),
-  );
+      body: JSON.stringify({ok:true,found:true,...savedVoice})
+    });
+  });
   await page.route("**/sitewide/api/realtime_transcription.php", (route) =>
     route.fulfill({
       status: 200,
@@ -272,11 +269,16 @@ test("voice workout can be started from the Calisthenics Routine Plan disclosure
   }
   await expect(calisthenicsCard).toHaveAttribute('open', '');
 
+  await expect.poll(() => page.evaluate(() => window.BASELINE_voice.getSettings().enabled)).toBe(true);
   await expect(page.locator("#startVoiceWorkoutBtn")).toBeVisible();
   await page.locator("#startVoiceWorkoutBtn").click();
   await expect(page.locator("#voiceWorkoutModal")).toBeVisible();
   await expect(page.locator("#voiceWorkoutPrompt")).toContainText("Begin");
   await expect(page.locator("#voiceExerciseName")).toContainText("Knee Push-Ups");
+  await page.waitForFunction(() => Boolean(window.__openingPrompt));
+  await expect(page.locator("#voiceMicVisual")).toHaveAttribute("data-state", "speaking");
+  expect(await page.evaluate(() => window.__realtimeChannels.length)).toBe(0);
+  await page.evaluate(() => window.__openingPrompt.onend());
   await page.waitForFunction(() =>
     window.__realtimeChannels?.some((channel) => channel.readyState === "open"),
   );
@@ -341,7 +343,13 @@ test("voice workout can be started from the Calisthenics Routine Plan disclosure
     await expect(save).toBeInViewport({ ratio: 1 });
   }
 
+  await settings.locator("#bl-voice-spoken").uncheck();
   await save.click();
+  await expect.poll(() => savedVoice.revision).toBe(4);
+  expect(voicePosts).toHaveLength(1);
+  expect(voicePosts[0].expectedRevision).toBe(3);
+  expect(savedVoice.settings.spokenResponses).toBe(false);
+  await expect.poll(() => page.evaluate(() => window.BASELINE_voice.getSettings().spokenResponses)).toBe(false);
   await page.setViewportSize(geometry.viewport);
   await expect(page.locator("#bl-voice-flyout")).toBeHidden();
   await page.locator("#voiceWorkoutSettingsBtn").click();
