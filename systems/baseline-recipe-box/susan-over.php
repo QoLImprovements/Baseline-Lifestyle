@@ -247,7 +247,7 @@ $susanRecipes = [
         ['strawberries', 3, 450, 'g', '', 450, 'fresh strawberries'],
         ['caster-sugar', 3, 25, 'g', '', 25, 'caster sugar'],
         ['cream', 3, 275, 'ml', '', 275, 'double cream'],
-        ['icing', 4, 0, '', '', 0, 'Icing sugar, optional'],
+        ['icing', 4, 5, 'g', '', 5, 'Icing sugar, optional', 'suggested'],
       ],
     ],
     'steps' => [
@@ -268,7 +268,7 @@ $susanRecipes = [
             ['strawberries', 3, 450, 'g', '', 450, 'strawberries'],
             ['caster-sugar', 3, 25, 'g', '', 25, 'caster sugar for the purée'],
             ['vegan-cream', 3, 275, 'ml', '', 275, 'chilled vegan whipping cream'],
-            ['icing', 4, 0, '', '', 0, 'Icing sugar, optional'],
+            ['icing', 4, 5, 'g', '', 5, 'Icing sugar, optional', 'suggested'],
           ],
         ],
         'steps' => [
@@ -288,7 +288,7 @@ $susanRecipes = [
             ['strawberries', 3, 450, 'g', '', 450, 'strawberries'],
             ['caster-sugar', 3, 25, 'g', '', 25, 'caster sugar for the purée'],
             ['vegan-cream', 3, 275, 'ml', '', 275, 'chilled vegan whipping cream'],
-            ['icing', 4, 0, '', '', 0, 'Icing sugar, optional'],
+            ['icing', 4, 5, 'g', '', 5, 'Icing sugar, optional', 'suggested'],
           ],
         ],
         'steps' => [
@@ -532,8 +532,8 @@ $susanRecipes = [
         ['butter', 3, 50, 'g', '', 50, 'softened butter'],
         ['vanilla-essence', 3, 0.5, 'tsp', '', 0.5, 'vanilla essence'],
         ['icing', 3, 110, 'g', '', 110, 'icing sugar'],
-        ['raspberries', 4, 0, '', '', 0, 'fresh raspberries'],
-        ['chocolate', 4, 0, '', '', 0, 'Chocolate matchsticks'],
+        ['raspberries', 4, 144, 'g', '', 144, 'fresh raspberries', 'suggested'],
+        ['chocolate', 4, 24, 'g', '', 24, 'Chocolate matchsticks', 'suggested'],
       ],
     ],
     'steps' => [
@@ -558,8 +558,8 @@ $susanRecipes = [
             ['vegan-butter', 4, 50, 'g', '', 50, 'softened vegan butter'],
             ['vanilla', 4, 0.5, 'tsp', '', 0.5, 'vanilla extract'],
             ['icing', 4, 110, 'g', '', 110, 'icing sugar'],
-            ['raspberries', 4, 0, '', '', 0, 'fresh raspberries'],
-            ['vegan-chocolate', 4, 0, '', '', 0, 'Thin vegan chocolate sticks'],
+            ['raspberries', 4, 144, 'g', '', 144, 'fresh raspberries', 'suggested'],
+            ['vegan-chocolate', 4, 24, 'g', '', 24, 'Thin vegan chocolate sticks', 'suggested'],
           ],
         ],
         'steps' => [
@@ -584,8 +584,8 @@ $susanRecipes = [
             ['vegan-butter', 4, 50, 'g', '', 50, 'softened vegan butter'],
             ['vanilla', 4, 0.5, 'tsp', '', 0.5, 'vanilla extract'],
             ['icing', 4, 110, 'g', '', 110, 'icing sugar'],
-            ['raspberries', 4, 0, '', '', 0, 'fresh raspberries'],
-            ['vegan-chocolate', 4, 0, '', '', 0, 'Thin vegan chocolate sticks'],
+            ['raspberries', 4, 144, 'g', '', 144, 'fresh raspberries', 'suggested'],
+            ['vegan-chocolate', 4, 24, 'g', '', 24, 'Thin vegan chocolate sticks', 'suggested'],
           ],
         ],
         'steps' => [
@@ -614,7 +614,7 @@ $susanRecipes = [
         ['medium-oats', 2, 75, 'g', '', 75, 'medium oatmeal'],
         ['cream', 2, 284, 'ml', '', 284, 'double cream'],
         ['meringue', 2, 6, 'count', '', 6, 'small meringues or 3 meringue baskets, broken up'],
-        ['mint', 3, 0, '', '', 0, 'Lemon balm or mint, optional'],
+        ['mint', 3, 2, 'g', '', 2, 'mint leaves (optional)', 'suggested'],
       ],
     ],
     'steps' => [
@@ -630,7 +630,7 @@ $susanRecipes = [
             ['cordial', 3, 1, 'tbsp', '', 2, 'red fruit cordial'],
             ['medium-oats', 3, 75, 'g', '', 75, 'medium oatmeal'],
             ['vegan-cream', 4, 284, 'ml', '', 284, 'chilled vegan whipping cream'],
-            ['mint', 4, 0, '', '', 0, 'Mint leaves, optional'],
+            ['mint', 4, 2, 'g', '', 2, 'mint leaves (optional)', 'suggested'],
           ],
           'Meringues' => [
             ['aquafaba', 1, 60, 'ml', '', 60, 'aquafaba (unsalted chickpea liquid)'],

@@ -56,12 +56,12 @@ $beRoRecipes = [
     'groups' => [
       'For Almond Biscuits' => [
         ['self-raising', 1, 175, 'g', '', 175, 'self-raising flour'],
-        ['salt', 1, 0, '', '', 0, 'pinch of salt'],
+        ['salt', 1, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
         ['caster-sugar', 1, 75, 'g', '', 75, 'caster sugar'],
         ['almonds', 1, 50, 'g', '', 50, 'ground almonds'],
         ['baking-margarine', 1, 150, 'g', '', 150, 'margarine'],
         ['almond-essence', 2, 0.2, 'g', '', 0.2, 'almond essence'],
-        ['almonds', 2, 0, '', '', 0, 'blanched almonds'],
+        ['almonds', 2, 24, 'g', '', 24, 'blanched almonds', 'suggested'],
       ],
     ],
     'steps' => [
@@ -98,7 +98,7 @@ $beRoRecipes = [
       'For Apple Fritters' => [
         ['apples', 1, 400, 'g', '', 400, 'cooking apples'],
         ['fritter-batter', 2, 1, 'batch', '', 1, 'Fritter Batter'],
-        ['oil', 2, 0, '', '', 0, 'rapeseed oil or fat for frying'],
+        ['oil', 2, 0, '', '', 0, 'rapeseed oil for frying'],
         ['caster-sugar', 3, 20, 'g', '', 20, 'caster sugar'],
       ],
     ],
@@ -128,18 +128,18 @@ $beRoRecipes = [
     'groups' => [
       'For Bakewell Tart' => [
         ['shortcrust-pastry', 1, 175, 'g', '', 175, 'Shortcrust Pastry'],
-        ['fruit-jam', 1, 2, 'tbsp', '', 2, 'jam or lemon curd'],
+        ['fruit-jam', 1, 2, 'tbsp', '', 2, 'raspberry jam'],
         ['baking-margarine', 2, 75, 'g', '', 75, 'margarine'],
         ['caster-sugar', 2, 75, 'g', '', 75, 'caster sugar'],
         ['almonds', 2, 100, 'g', '', 100, 'ground almonds'],
         ['ground-rice', 2, 50, 'g', '', 50, 'ground rice'],
         ['egg', 2, 1, 'count', '', 1, 'beaten medium egg'],
         ['almond-essence', 2, 0.2, 'g', '', 0.2, 'almond essence (optional)'],
-        ['almonds', 3, 0, '', '', 0, 'blanched almonds'],
+        ['almonds', 3, 15, 'g', '', 15, 'blanched almonds', 'suggested'],
       ],
     ],
     'steps' => [
-      ['Line', 'Reserve some Shortcrust Pastry for lattice strips. Line an 18 cm flan tin with the rest and spread with jam or curd.'],
+      ['Line', 'Reserve some Shortcrust Pastry for lattice strips. Line an 18 cm flan tin with the rest and spread with raspberry jam.'],
       ['Fill', 'Cream margarine and sugar. Add combined almonds and rice alternately with egg. Flavour if liked and spread over jam.'],
       ['Bake', 'Decorate with a pastry lattice and almonds. Bake at 200°C for 35–40 minutes.'],
     ],
@@ -199,7 +199,7 @@ $beRoRecipes = [
         ['ground-ginger', 2, 0.5, 'tsp', '', 0.5, 'ground ginger'],
         ['brandy', 2, 1, 'tsp', '', 1, 'brandy or rum'],
         ['lemon-essence', 2, 0.2, 'g', '', 0.2, 'lemon essence'],
-        ['cream', 4, 0, '', '', 0, 'whipped cream'],
+        ['cream', 4, 120, 'g', '', 120, 'whipped cream', 'suggested'],
       ],
     ],
     'steps' => [
@@ -219,7 +219,8 @@ $beRoRecipes = [
         ['broccoli', 2, 150, 'g', '', 150, 'small broccoli florets'],
         ['egg', 3, 3, 'count', '', 3, 'medium eggs'],
         ['dairy-milk', 3, 150, 'ml', '', 150, 'milk'],
-        ['salt', 3, 0, '', '', 0, 'salt and freshly ground black pepper'],
+        ['salt', 3, 1, 'g', '', 1, 'fine salt', 'suggested'],
+        ['pepper', 3, 0.2, 'g', '', 0.2, 'ground black pepper', 'suggested'],
         ['cheese', 3, 100, 'g', '', 100, 'grated mature Cheddar'],
       ],
     ],
@@ -276,7 +277,7 @@ $beRoRecipes = [
         ['egg', 2, 1, 'count', '', 1, 'medium egg'],
         ['vanilla-essence', 2, 0.2, 'g', '', 0.2, 'vanilla essence'],
         ['glace-icing', 3, 0, '', '', 0, 'Glacé Icing'],
-        ['cherries', 3, 0, '', '', 0, 'glacé cherries'],
+        ['cherries', 3, 45, 'g', '', 45, 'glacé cherries', 'suggested'],
       ],
     ],
     'steps' => [
@@ -295,7 +296,7 @@ $beRoRecipes = [
         ['egg', 1, 2, 'count', '', 2, 'medium eggs'],
         ['self-raising', 1, 100, 'g', '', 100, 'self-raising flour'],
         ['butter-icing', 3, 0, '', '', 0, 'Butter Icing'],
-        ['icing', 3, 0, '', '', 0, 'icing sugar'],
+        ['icing', 3, 10, 'g', '', 10, 'icing sugar', 'suggested'],
       ],
     ],
     'steps' => [
@@ -311,13 +312,13 @@ $beRoRecipes = [
       'For Cheese Sauce' => [
         ['pouring-white-sauce', 1, 600, 'ml', '', 600, 'Pouring White Sauce'],
         ['salt', 1, 0.5, 'tsp', '', 0.5, 'salt'],
-        ['pepper', 1, 0, '', '', 0, 'pinch of pepper'],
+        ['pepper', 1, 0.2, 'g', '', 0.2, 'ground black pepper', 'suggested'],
         ['cheese', 2, 100, 'g', '', 175, 'grated cheese'],
         ['made-mustard', 2, 0.5, 'tsp', '', 0.5, 'made mustard'],
       ],
     ],
     'steps' => [
-      ['Base', 'Prepare Pouring White Sauce and season with salt and pepper.'],
+      ['Base', 'Prepare Pouring White Sauce and stir in the pepper.'],
       ['Finish', 'Stir in cheese and mustard until smooth.'],
     ],
   ],
@@ -327,8 +328,8 @@ $beRoRecipes = [
     'groups' => [
       'For Cheese Straws' => [
         ['self-raising', 1, 100, 'g', '', 100, 'self-raising flour'],
-        ['salt', 1, 0, '', '', 0, 'pinch of salt'],
-        ['mustard-powder', 1, 0, '', '', 0, 'pinch of mustard powder'],
+        ['salt', 1, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
+        ['mustard-powder', 1, 0.3, 'g', '', 0.3, 'mustard powder', 'suggested'],
         ['baking-margarine', 1, 50, 'g', '', 50, 'margarine'],
         ['cheese', 2, 75, 'g', '', 75, 'grated mature Cheddar or Red Leicester'],
         ['egg', 2, 1, 'count', '', 1, 'beaten medium egg'],
@@ -369,7 +370,7 @@ $beRoRecipes = [
         ['dairy-milk', 2, 5, 'tbsp', '', 5, 'milk'],
         ['vanilla-essence', 2, 0.2, 'g', '', 0.2, 'vanilla essence'],
         ['glace-icing', 3, 0, '', '', 0, 'Glacé Icing flavoured with chocolate'],
-        ['chocolate', 3, 0, '', '', 0, 'grated chocolate'],
+        ['chocolate', 3, 20, 'g', '', 20, 'grated chocolate', 'suggested'],
       ],
     ],
     'steps' => [
@@ -545,8 +546,8 @@ $beRoRecipes = [
         ['brown', 1, 25, 'g', '', 25, 'brown sugar'],
         ['peel', 1, 25, 'g', '', 25, 'candied mixed peel'],
         ['flaky-pastry', 2, 225, 'g', '', 225, 'Flaky Pastry'],
-        ['dairy-milk', 3, 0, '', '', 0, 'milk to glaze'],
-        ['caster-sugar', 3, 0, '', '', 0, 'caster sugar'],
+        ['dairy-milk', 3, 10, 'g', '', 10, 'milk to glaze', 'suggested'],
+        ['caster-sugar', 3, 12, 'g', '', 12, 'caster sugar', 'suggested'],
       ],
     ],
     'steps' => [
@@ -595,9 +596,9 @@ $beRoRecipes = [
         ['egg', 1, 3, 'count', '', 3, 'medium eggs'],
         ['self-raising', 1, 175, 'g', '', 175, 'self-raising flour'],
         ['glace-icing', 3, 0, '', '', 0, 'Glacé Icing'],
-        ['nuts', 3, 0, '', '', 0, 'nuts'],
-        ['cherries', 3, 0, '', '', 0, 'glacé cherries'],
-        ['angelica-and-crystallised-flowers', 3, 0, '', '', 0, 'angelica and crystallised flowers'],
+        ['nuts', 3, 24, 'g', '', 24, 'chopped hazelnuts', 'suggested'],
+        ['cherries', 3, 30, 'g', '', 30, 'glacé cherries', 'suggested'],
+        ['angelica-and-crystallised-flowers', 3, 12, 'g', '', 12, 'angelica and crystallised flowers', 'suggested'],
       ],
     ],
     'steps' => [
@@ -612,9 +613,9 @@ $beRoRecipes = [
     'groups' => [
       'For Flaky Pastry' => [
         ['flour', 1, 225, 'g', '', 225, 'plain flour'],
-        ['salt', 1, 0, '', '', 0, 'pinch of salt'],
+        ['salt', 1, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
         ['butter', 1, 175, 'g', '', 175, 'butter or mixed margarine and lard'],
-        ['juice', 1, 0, '', '', 0, 'squeeze of lemon juice (optional)'],
+        ['juice', 1, 5, 'g', '', 5, 'lemon juice (optional)', 'suggested'],
         ['water', 1, 100, 'ml', '', 100, 'cold water approximately'],
       ],
     ],
@@ -653,7 +654,7 @@ $beRoRecipes = [
       'For Fritter Batter' => [
         ['flour', 1, 100, 'g', '', 100, 'plain flour'],
         ['powder', 1, 2, 'tsp', '', 2, 'baking powder'],
-        ['salt', 1, 0, '', '', 0, 'pinch of salt'],
+        ['salt', 1, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
         ['water', 2, 150, 'ml', '', 150, 'water'],
         ['oil', 2, 1, 'tbsp', '', 1, 'rapeseed oil'],
       ],
@@ -721,7 +722,7 @@ $beRoRecipes = [
         ['caster-sugar', 1, 50, 'g', '', 50, 'caster sugar'],
         ['flour', 2, 100, 'g', '', 100, 'plain flour'],
         ['ground-rice', 2, 50, 'g', '', 50, 'ground rice'],
-        ['demerara-sugar', 2, 0, '', '', 0, 'Demerara sugar'],
+        ['demerara-sugar', 2, 20, 'g', '', 20, 'Demerara sugar', 'suggested'],
       ],
     ],
     'steps' => [
@@ -736,12 +737,12 @@ $beRoRecipes = [
     'groups' => [
       'For Jam Tarts' => [
         ['shortcrust-pastry', 1, 100, 'g', '', 100, 'Shortcrust Pastry'],
-        ['fruit-jam', 2, 0, '', '', 0, 'jam or lemon curd'],
+        ['fruit-jam', 2, 96, 'g', '', 96, 'raspberry jam', 'suggested'],
       ],
     ],
     'steps' => [
       ['Line', 'Thinly roll Shortcrust Pastry. Stamp out 7.5 cm circles and line patty tins.'],
-      ['Bake', 'Add a little jam or curd, leaving space for bubbling. Bake at 200°C for about 15 minutes. Top up after baking if desired.'],
+      ['Bake', 'Divide the jam evenly between the pastry cases, leaving room for it to bubble. Bake at 200°C for about 15 minutes.'],
     ],
   ],
   'lemon-meringue-pie' => [
@@ -772,12 +773,12 @@ $beRoRecipes = [
         ['caster-sugar', 2, 50, 'g', '', 50, 'caster sugar'],
         ['almonds', 2, 50, 'g', '', 50, 'ground almonds'],
         ['egg', 2, 1, 'count', '', 1, 'beaten medium egg'],
-        ['fruit-jam', 2, 0, '', '', 0, 'raspberry jam'],
+        ['fruit-jam', 2, 36, 'g', '', 36, 'raspberry jam', 'suggested'],
       ],
     ],
     'steps' => [
       ['Line', 'Use three quarters of the thinly rolled Shortcrust Pastry for 7.5 cm rounds in patty tins.'],
-      ['Fill', 'Combine sugar and almonds with enough egg for a soft paste. Spoon onto a little jam in each case.'],
+      ['Fill', 'Combine sugar and almonds with enough egg for a soft paste. Divide the jam between the cases and spoon the almond paste on top.'],
       ['Bake', 'Sprinkle with caster sugar and cross strips of reserved pastry on top. Bake at 200°C for 15–20 minutes.'],
     ],
   ],
@@ -825,7 +826,7 @@ $beRoRecipes = [
         ['vanilla-essence', 1, 1, 'tsp', '', 1, 'vanilla essence'],
         ['self-raising', 2, 150, 'g', '', 150, 'self-raising flour'],
         ['oats', 2, 30, 'g', '', 30, 'rolled oats'],
-        ['cherries', 2, 0, '', '', 0, 'glacé cherries'],
+        ['cherries', 2, 45, 'g', '', 45, 'glacé cherries', 'suggested'],
       ],
     ],
     'steps' => [
@@ -902,12 +903,12 @@ $beRoRecipes = [
       'For Mushroom Sauce' => [
         ['pouring-white-sauce', 1, 600, 'ml', '', 600, 'Pouring White Sauce'],
         ['salt', 1, 0.5, 'tsp', '', 0.5, 'salt'],
-        ['pepper', 1, 0, '', '', 0, 'pinch of pepper'],
+        ['pepper', 1, 0.2, 'g', '', 0.2, 'ground black pepper', 'suggested'],
         ['mushrooms', 2, 50, 'g', '', 50, 'finely chopped cooked mushrooms'],
       ],
     ],
     'steps' => [
-      ['Base', 'Prepare Pouring White Sauce and season with salt and pepper.'],
+      ['Base', 'Prepare Pouring White Sauce and stir in the pepper.'],
       ['Finish', 'Stir in the cooked mushrooms.'],
     ],
   ],
@@ -918,12 +919,12 @@ $beRoRecipes = [
       'For Onion Sauce' => [
         ['pouring-white-sauce', 1, 600, 'ml', '', 600, 'Pouring White Sauce'],
         ['salt', 1, 0.5, 'tsp', '', 0.5, 'salt'],
-        ['pepper', 1, 0, '', '', 0, 'pinch of pepper'],
+        ['pepper', 1, 0.2, 'g', '', 0.2, 'ground black pepper', 'suggested'],
         ['onion', 2, 225, 'g', '', 225, 'cooked chopped onion'],
       ],
     ],
     'steps' => [
-      ['Base', 'Prepare Pouring White Sauce and season with salt and pepper.'],
+      ['Base', 'Prepare Pouring White Sauce and stir in the pepper.'],
       ['Finish', 'Fold in the cooked onion.'],
     ],
   ],
@@ -938,9 +939,9 @@ $beRoRecipes = [
         ['almonds', 2, 75, 'g', '', 75, 'ground almonds'],
         ['egg', 2, 1, 'count', '', 1, 'beaten medium egg'],
         ['almond-essence', 2, 0.2, 'g', '', 0.2, 'almond essence'],
-        ['fruit-jam', 3, 0, '', '', 0, 'jam'],
+        ['fruit-jam', 3, 90, 'g', '', 90, 'raspberry jam', 'suggested'],
         ['butter-icing', 3, 0, '', '', 0, 'Butter Icing'],
-        ['icing', 3, 0, '', '', 0, 'icing sugar'],
+        ['icing', 3, 10, 'g', '', 10, 'icing sugar', 'suggested'],
       ],
     ],
     'steps' => [
@@ -972,12 +973,12 @@ $beRoRecipes = [
       'For Parsley Sauce' => [
         ['pouring-white-sauce', 1, 600, 'ml', '', 600, 'Pouring White Sauce'],
         ['salt', 1, 0.5, 'tsp', '', 0.5, 'salt'],
-        ['pepper', 1, 0, '', '', 0, 'pinch of pepper'],
+        ['pepper', 1, 0.2, 'g', '', 0.2, 'ground black pepper', 'suggested'],
         ['parsley', 2, 1, 'tbsp', '', 1, 'chopped parsley'],
       ],
     ],
     'steps' => [
-      ['Base', 'Prepare Pouring White Sauce and season with salt and pepper.'],
+      ['Base', 'Prepare Pouring White Sauce and stir in the pepper.'],
       ['Finish', 'Mix in the parsley after cooking.'],
     ],
   ],
@@ -1016,7 +1017,7 @@ $beRoRecipes = [
     'groups' => [
       'For Plain Scones' => [
         ['self-raising', 1, 225, 'g', '', 225, 'self-raising flour'],
-        ['salt', 1, 0, '', '', 0, 'pinch of salt'],
+        ['salt', 1, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
         ['baking-margarine', 1, 50, 'g', '', 50, 'margarine'],
         ['dairy-milk', 1, 125, 'g', '', 150, 'milk'],
       ],
@@ -1049,7 +1050,7 @@ $beRoRecipes = [
     'groups' => [
       'For Pouring Batter' => [
         ['flour', 1, 100, 'g', '', 100, 'plain flour'],
-        ['salt', 1, 0, '', '', 0, 'pinch of salt'],
+        ['salt', 1, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
         ['egg', 1, 1, 'count', '', 1, 'medium egg'],
         ['dairy-milk', 2, 300, 'ml', '', 300, 'milk or milk and water'],
       ],
@@ -1115,7 +1116,7 @@ $beRoRecipes = [
     'groups' => [
       'For Rich Coconut Tartlets' => [
         ['shortcrust-pastry', 1, 100, 'g', '', 100, 'Shortcrust Pastry'],
-        ['fruit-jam', 1, 4, 'tbsp', '', 4, 'jam'],
+        ['fruit-jam', 1, 4, 'tbsp', '', 4, 'raspberry jam'],
         ['baking-margarine', 2, 50, 'g', '', 50, 'margarine'],
         ['caster-sugar', 2, 50, 'g', '', 50, 'caster sugar'],
         ['egg', 2, 1, 'count', '', 1, 'medium egg'],
@@ -1134,14 +1135,14 @@ $beRoRecipes = [
     'groups' => [
       'For Rich Jam Cakes' => [
         ['self-raising', 1, 225, 'g', '', 225, 'self-raising flour'],
-        ['salt', 1, 0, '', '', 0, 'pinch of salt'],
+        ['salt', 1, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
         ['lard', 1, 50, 'g', '', 50, 'lard'],
         ['baking-margarine', 1, 50, 'g', '', 50, 'margarine'],
         ['caster-sugar', 1, 50, 'g', '', 50, 'caster sugar'],
         ['egg', 1, 1, 'count', '', 1, 'beaten medium egg'],
         ['dairy-milk', 1, 3, 'tbsp', '', 3, 'milk if needed'],
-        ['fruit-jam', 2, 0, '', '', 0, 'jam'],
-        ['caster-sugar', 3, 0, '', '', 0, 'caster sugar for dusting'],
+        ['fruit-jam', 2, 120, 'g', '', 120, 'raspberry jam', 'suggested'],
+        ['caster-sugar', 3, 12, 'g', '', 12, 'caster sugar for dusting', 'suggested'],
       ],
     ],
     'steps' => [
@@ -1170,11 +1171,11 @@ $beRoRecipes = [
     'groups' => [
       'For Roly Poly' => [
         ['suet-pastry', 1, 225, 'g', '', 225, 'suet pastry'],
-        ['fruit-jam', 1, 5, 'tbsp', '', 5, 'jam or syrup or marmalade'],
+        ['fruit-jam', 1, 5, 'tbsp', '', 5, 'raspberry jam'],
       ],
     ],
     'steps' => [
-      ['Roll', 'Roll pastry to 25.5 × 20.5 cm. Spread filling leaving a 2.5 cm border. Wet edges and roll loosely from the short end. Press ends shut.'],
+      ['Roll', 'Roll pastry to 25.5 × 20.5 cm. Spread the raspberry jam over the pastry, leaving a 2.5 cm border. Wet edges and roll loosely from the short end. Press ends shut.'],
       ['Cook', 'Bake seam down on a greased tray at 200°C for 30–35 minutes. Alternatively wrap loosely in baking paper and foil and steam for 90 minutes.'],
     ],
   ],
@@ -1184,7 +1185,7 @@ $beRoRecipes = [
     'groups' => [
       'For Rough Puff Pastry' => [
         ['flour', 1, 225, 'g', '', 225, 'plain flour'],
-        ['salt', 1, 0, '', '', 0, 'pinch of salt'],
+        ['salt', 1, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
         ['lard', 1, 150, 'g', '', 150, 'mixed lard and margarine'],
         ['water', 1, 90, 'g', '', 110, 'cold water'],
       ],
@@ -1217,13 +1218,13 @@ $beRoRecipes = [
     'groups' => [
       'For Savoury Pancakes' => [
         ['pouring-batter', 1, 1, 'count', '', 1, 'Pouring Batter (batch)'],
-        ['oil', 1, 0, '', '', 0, 'rapeseed oil for frying'],
+        ['oil', 1, 10, 'g', '', 10, 'rapeseed oil for frying', 'suggested'],
         ['cheese', 2, 160, 'g', '', 160, 'grated Cheddar'],
         ['coating-white-sauce', 2, 120, 'g', '', 120, 'Coating White Sauce'],
       ],
     ],
     'steps' => [
-      ['Fry', 'Heat a little oil in a frying pan and cook 3 tbsp of stirred Pouring Batter per pancake until golden on both sides.'],
+      ['Fry', 'Brush the pan lightly with oil before each pancake. Heat the pan and cook 3 tbsp of stirred Pouring Batter per pancake until golden on both sides.'],
       ['Fill', 'Mix the filling with the measured Coating White Sauce and divide evenly between the pancakes. Fill pancakes and reheat until piping hot.'],
     ],
   ],
@@ -1249,7 +1250,7 @@ $beRoRecipes = [
     'groups' => [
       'For Shortcrust Pastry' => [
         ['flour', 1, 225, 'g', '', 225, 'plain flour'],
-        ['salt', 1, 0, '', '', 0, 'pinch of salt'],
+        ['salt', 1, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
         ['lard', 1, 50, 'g', '', 50, 'lard'],
         ['baking-margarine', 1, 50, 'g', '', 50, 'margarine'],
         ['caster-sugar', 1, 25, 'g', '', 25, 'caster sugar for sweet pastry only'],
@@ -1271,7 +1272,7 @@ $beRoRecipes = [
         ['brown', 1, 175, 'g', '', 175, 'soft brown sugar'],
         ['egg', 1, 3, 'count', '', 3, 'medium eggs'],
         ['self-raising', 1, 250, 'g', '', 250, 'self-raising flour'],
-        ['salt', 2, 0, '', '', 0, 'pinch of salt'],
+        ['salt', 2, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
         ['spice', 2, 0.5, 'tsp', '', 0.5, 'mixed spice'],
         ['dairy-milk', 2, 5, 'tbsp', '', 5, 'milk'],
         ['golden-syrup', 2, 2, 'tsp', '', 2, 'golden syrup'],
@@ -1281,8 +1282,8 @@ $beRoRecipes = [
         ['cherries', 2, 25, 'g', '', 25, 'quartered glacé cherries'],
         ['peel', 2, 100, 'g', '', 100, 'chopped candied mixed peel'],
         ['rich-almond-paste', 3, 450, 'g', '', 450, 'Rich Almond Paste'],
-        ['jam', 4, 0, '', '', 0, 'apricot jam'],
-        ['egg', 4, 0, '', '', 0, 'beaten egg to glaze'],
+        ['jam', 4, 30, 'g', '', 30, 'apricot jam', 'suggested'],
+        ['egg', 4, 15, 'g', '', 15, 'beaten egg to glaze', 'suggested'],
       ],
     ],
     'steps' => [
@@ -1300,13 +1301,12 @@ $beRoRecipes = [
         ['egg', 1, 2, 'count', '', 2, 'medium eggs'],
         ['caster-sugar', 1, 75, 'g', '', 75, 'caster sugar'],
         ['self-raising', 1, 75, 'g', '', 75, 'self-raising flour'],
-        ['fruit-jam', 2, 0, '', '', 0, 'jam'],
-        ['cream', 2, 0, '', '', 0, 'whipped cream'],
+        ['fruit-jam', 2, 50, 'g', '', 50, 'raspberry jam', 'suggested'],
       ],
     ],
     'steps' => [
       ['Whisk', 'Lightly beat eggs, then whisk with sugar to a thick pale ribbon. Gently fold in flour.'],
-      ['Bake', 'Space small spoonfuls on a greased tray. Bake for 5 minutes at 200°C. Cool and sandwich with jam or whipped cream.'],
+      ['Bake', 'Space small spoonfuls on a greased tray. Bake for 5 minutes at 200°C. Cool and sandwich with raspberry jam.'],
     ],
   ],
   'sponge-sandwich' => [
@@ -1317,7 +1317,8 @@ $beRoRecipes = [
         ['egg', 1, 2, 'count', '', 2, 'medium eggs'],
         ['caster-sugar', 1, 75, 'g', '', 75, 'caster sugar'],
         ['self-raising', 2, 75, 'g', '', 75, 'self-raising flour'],
-        ['fruit-jam', 3, 0, '', '', 0, 'jam and cream'],
+        ['fruit-jam', 3, 100, 'g', '', 100, 'raspberry jam', 'suggested'],
+        ['cream', 3, 120, 'g', '', 120, 'whipped cream', 'suggested'],
       ],
     ],
     'steps' => [
@@ -1334,7 +1335,7 @@ $beRoRecipes = [
         ['choux-pastry', 1, 100, 'g', '', 100, 'Choux Pastry'],
         ['fruit', 2, 225, 'g', '', 225, 'fresh summer fruit'],
         ['cream', 2, 150, 'ml', '', 150, 'whipping cream'],
-        ['icing', 2, 0, '', '', 0, 'icing sugar'],
+        ['icing', 2, 6, 'g', '', 6, 'icing sugar', 'suggested'],
       ],
     ],
     'steps' => [
@@ -1350,14 +1351,14 @@ $beRoRecipes = [
         ['egg', 1, 2, 'count', '', 2, 'medium eggs'],
         ['caster-sugar', 1, 75, 'g', '', 75, 'caster sugar'],
         ['self-raising', 1, 75, 'g', '', 75, 'self-raising flour'],
-        ['fruit-jam', 2, 0, '', '', 0, 'jam or lemon curd'],
-        ['caster-sugar', 2, 0, '', '', 0, 'caster sugar'],
+        ['fruit-jam', 2, 150, 'g', '', 150, 'raspberry jam', 'suggested'],
+        ['caster-sugar', 2, 20, 'g', '', 20, 'caster sugar', 'suggested'],
       ],
     ],
     'steps' => [
       ['Whisk', 'Lightly beat eggs, then whisk with sugar to a thick pale ribbon. Gently fold in flour.'],
       ['Bake', 'Spread in a greased, lined Swiss roll tin. Bake at 220°C for 7–8 minutes. Turn onto baking paper, peel off lining and trim edges.'],
-      ['Roll', 'Use sugared paper. Spread warm jam or curd over the hot sponge. Start at the short end and lift the paper to roll. Rest seam down and dust with sugar.'],
+      ['Roll', 'Use sugared paper. Spread warm jam over the hot sponge. Start at the short end and lift the paper to roll. Rest seam down and dust with sugar.'],
     ],
   ],
   'swiss-shortcakes' => [
@@ -1370,8 +1371,8 @@ $beRoRecipes = [
         ['vanilla-essence', 1, 0.2, 'g', '', 0.2, 'vanilla essence'],
         ['flour', 1, 175, 'g', '', 175, 'plain flour'],
         ['dairy-milk', 1, 2, 'tsp', '', 2, 'milk'],
-        ['icing', 3, 0, '', '', 0, 'icing sugar'],
-        ['fruit-jam', 3, 0, '', '', 0, 'jam'],
+        ['icing', 3, 6, 'g', '', 6, 'icing sugar', 'suggested'],
+        ['fruit-jam', 3, 36, 'g', '', 36, 'raspberry jam', 'suggested'],
       ],
     ],
     'steps' => [
@@ -1450,14 +1451,14 @@ $beRoRecipes = [
         ['caster-sugar', 1, 100, 'g', '', 100, 'caster sugar'],
         ['egg', 1, 2, 'count', '', 2, 'medium eggs'],
         ['self-raising', 1, 100, 'g', '', 100, 'self-raising flour'],
-        ['fruit-jam', 3, 0, '', '', 0, 'jam or cream'],
-        ['icing', 3, 0, '', '', 0, 'icing sugar'],
+        ['fruit-jam', 3, 120, 'g', '', 120, 'raspberry jam', 'suggested'],
+        ['icing', 3, 8, 'g', '', 8, 'icing sugar', 'suggested'],
       ],
     ],
     'steps' => [
       ['Cream', 'Beat margarine and sugar until light. Beat in eggs separately with a little flour each time. Fold in remaining flour.'],
       ['Bake', 'Divide between two greased 18 cm tins and bake at 180°C for 20–25 minutes, or use one tin for 40–45 minutes.'],
-      ['Fill', 'Cool, split if needed and sandwich with jam or cream. Dust with icing sugar.'],
+      ['Fill', 'Cool, split if needed and sandwich with raspberry jam. Dust with icing sugar.'],
     ],
   ],
   'viennese-fingers' => [
@@ -1469,8 +1470,8 @@ $beRoRecipes = [
         ['caster-sugar', 1, 50, 'g', '', 50, 'caster sugar'],
         ['self-raising', 1, 175, 'g', '', 175, 'self-raising flour'],
         ['vanilla-essence', 1, 0.2, 'g', '', 0.2, 'vanilla essence'],
-        ['fruit-jam', 3, 0, '', '', 0, 'jam'],
-        ['chocolate', 3, 0, '', '', 0, 'chocolate'],
+        ['fruit-jam', 3, 75, 'g', '', 75, 'raspberry jam', 'suggested'],
+        ['chocolate', 3, 100, 'g', '', 100, 'chocolate', 'suggested'],
       ],
     ],
     'steps' => [
@@ -1488,7 +1489,7 @@ $beRoRecipes = [
         ['caster-sugar', 1, 50, 'g', '', 50, 'caster sugar'],
         ['self-raising', 1, 175, 'g', '', 175, 'self-raising flour'],
         ['vanilla-essence', 1, 0.2, 'g', '', 0.2, 'vanilla essence'],
-        ['cherries', 2, 0, '', '', 0, 'glacé cherries'],
+        ['cherries', 2, 45, 'g', '', 45, 'glacé cherries', 'suggested'],
       ],
     ],
     'steps' => [
@@ -1520,7 +1521,7 @@ $beRoRecipes = [
       'C · Curried chicken' => [
         ['chicken', 2, 100, 'g', '', 100, 'chopped cooked chicken'],
         ['curry-powder', 2, 0.25, 'tsp', '', 0.25, 'curry powder'],
-        ['salt', 2, 0, '', '', 0, 'salt'],
+        ['salt', 2, 0.3, 'g', '', 0.3, 'fine salt', 'suggested'],
       ],
     ],
     'steps' => [

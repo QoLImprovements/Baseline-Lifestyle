@@ -199,6 +199,35 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     }
     const cycle = key => page.locator('li[data-ingredient="'+key+'"]:visible .ingredient-cycle');
     await page.setViewportSize({width:375,height:800});
+    for (const [slug,weight] of [['victoria-sandwich','120 g'],['sponge-drops','50 g']]) {
+      await page.goto(home+'/'+slug);
+      for (const diet of ['original','vegan','gluten-free','gluten-free-vegan']) {
+        await page.locator('[data-book-versions] [data-variant="'+diet+'"]').click();
+        const cream=diet.includes('vegan')?'vegan-cream':'cream';
+        const active=page.locator('.variant-panel:visible');
+        const filling=active.locator('li[data-ingredient="fruit-jam"]:visible');
+        await expect(filling.locator('.amt')).toHaveText(weight);
+        await cycle('fruit-jam').click();
+        await expect(filling).toHaveCount(0);
+        await expect(active.locator('li[data-ingredient="'+cream+'"]:visible .amt')).toHaveText(weight);
+        const guidance=active.locator('[data-recipe-view-group="guidance"]');
+        const selectedCream=cream==='cream'?'whipped cream':'whipped vegan cream';
+        await expect(active.locator('.recipe-method-steps')).toContainText(selectedCream);
+        await expect(guidance).toContainText(selectedCream);
+        await expect(guidance).not.toContainText('raspberry jam');
+        await cycle(cream).click();
+        await expect(filling.locator('.amt')).toHaveText(weight);
+        await expect(active.locator('.recipe-method-steps')).not.toContainText('whipped');
+        await expect(guidance).toContainText('raspberry jam');
+        await expect(guidance).not.toContainText(selectedCream);
+      }
+    }
+    await page.goto(home+'/sponge-sandwich');
+    await expect(page.locator('li[data-ingredient="fruit-jam"]:visible .amt')).toHaveText('100 g');
+    await expect(page.locator('li[data-ingredient="cream"]:visible .amt')).toHaveText('120 g');
+    await cycle('fruit-jam').click();
+    await expect(page.locator('li[data-ingredient="jam"]:visible .amt')).toHaveText('100 g');
+    await expect(page.locator('li[data-ingredient="cream"]:visible .amt')).toHaveText('120 g');
     await page.goto(home+'/a-different-grumble');
     await page.locator('[data-formulation="original"]').click();
     await cycle('brown').click();

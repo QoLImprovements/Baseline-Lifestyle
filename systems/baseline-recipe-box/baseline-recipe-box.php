@@ -291,7 +291,7 @@ $recipes = [
       ],
       'Decoration' => [
         ['cookie-icing', 7, 0, ''],
-        ['sprinkles', 8, 0, ''],
+        ['sprinkles', 8, 15, 'g', '', 15, null, 'suggested'],
       ],
     ],
     'steps' => [
@@ -442,10 +442,10 @@ $recipes = [
         ['milk', 8, 0.75, 'cup', ', plus extra for brushing'],
         ['margarine', 8, 0.5, 'cup'],
         ['vanilla', 9, 2, 'tsp'],
-        ['oil', 11, 0, '', ', for greasing'],
+        ['oil', 11, 5, 'g', ', for greasing', 5, null, 'suggested'],
       ],
       'To serve' => [
-        ['icing', 18, 0, ''],
+        ['icing', 18, 8, 'g', '', 8, null, 'suggested'],
       ],
     ],
     'steps' => [
@@ -619,7 +619,7 @@ $recipes = [
         ['zest', 8, 2, 'tbsp', ' (about 2 lemons per batch)'],
         ['colour', 8, 0, '', ', yellow, optional'],
       ],
-      'To serve' => [['icing', 11, 0, '']],
+      'To serve' => [['icing', 11, 8, 'g', '', 8, null, 'suggested']],
     ],
     'steps' => [
       ['Prepare the tin', 'Heat the oven to 350°F (about 175°C). Lightly grease an 8-inch square tin. Line it with parchment, leaving an overhang, and lightly grease the paper.'],
@@ -691,7 +691,7 @@ $recipes = [
         ['vinegar', 8, 1, 'tsp'],
         ['vanilla', 8, 1, 'tsp'],
       ],
-      'To serve' => [['icing', 12, 0, '']],
+      'To serve' => [['icing', 12, 8, 'g', '', 8, null, 'suggested']],
     ],
     'steps' => [
       ['Start the topping', 'In a medium bowl, mix the topping flour with both sugars.'],
@@ -1330,7 +1330,7 @@ $recipes = [
       'Frosting' => [
         ['chips', 7, 1, 'cup'],
         ['milk', 7, 3, 'tbsp'],
-        ['raspberries', 8, 0, '', ', fresh'],
+        ['raspberries', 8, 136, 'g', ', fresh', 136, null, 'suggested'],
       ],
     ],
     'steps' => [
@@ -1537,7 +1537,7 @@ $recipes = [
       ],
       'Pastry' => [
         ['double-piecrust', 4, 1, 'batch'],
-        ['milk', 6, 0, '', ' for brushing'],
+        ['milk', 6, 10, 'g', ' for brushing', 10, null, 'suggested'],
       ],
     ],
     'steps' => [
@@ -1694,6 +1694,10 @@ $recommended = [
   'double-crust-fudge-bars'=>['margarine'=>'coconut-oil'],
   'almond-biscuits'=>['baking-margarine'=>'coconut-oil']
 ];
+// Keep mutually exclusive fillings in one row. Index both diets for library search.
+$allow(['sponge-drops','victoria-sandwich'],'fruit-jam',['cream','vegan-cream'],'raspberry jam');
+$allow(['roly-poly'],'fruit-jam',['golden-syrup','marmalade'],'raspberry jam');
+$allow(['jam-tarts','swiss-roll','rich-jam-cakes','swiss-shortcakes','viennese-fingers','sponge-sandwich','oysters'],'fruit-jam',['jam']);
 $allow(['pancakes'],'golden-syrup',['juice','orangejuice'],'golden syrup');
 $allow(['melting-moments'],'oats',['desiccated-coconut'],'rolled oats');
 $allow(['toasted-nuts'],'walnuts',['pecans']);
@@ -2068,6 +2072,7 @@ body[data-app="recipe-box"] {
   $panelWords = [];
   $hasFlourParts = false;
   $estimatedEssence = false;
+  $suggestedWeights = [];
   $panelId = $isPie ? ($panelKey==='original'?'single-piecrust':'gluten-free-piecrust') : $recipeId;
   $version = $fat && $panelKey!=='original' ? ($panelKey===$fat?'vegan':'inactive') : $panelKey;
   $version = $isPie ? ($panelKey==='original'?'original vegan':'gluten-free gluten-free-vegan')
@@ -2095,6 +2100,7 @@ body[data-app="recipe-box"] {
   [$key,$step,$min,$unit] = $row;
   if ($min===0.2 && substr($key,-8)==='-essence') $estimatedEssence=true;
   $max = $row[5] ?? $min;
+  if (($row[7] ?? '')==='suggested') $suggestedWeights[]=[$key, $row[6] ?? strtolower($records[$recordIds[$key]][1])];
   $variants = [''=>[$key,$min,$max,$unit]];
   if ($key === 'single-piecrust') {
     $variants = ['original'=>[$key,$min,$max,$unit], 'alternative'=>['gluten-free-piecrust',$min,$max,$unit]];
@@ -2128,6 +2134,9 @@ body[data-app="recipe-box"] {
     }
     if (isset($cycles[$panelId][$ingredient])) {
       [$others] = $cycles[$panelId][$ingredient];
+      if ($ingredient==='fruit-jam' && in_array('vegan-cream',$others,true)) {
+        $others=[$panelKey==='original' ? 'cream' : 'vegan-cream'];
+      }
       $choicesForRow = [];
       foreach (array_merge([$ingredient], $others) as $index=>$id) {
         $label = $index === 0 && isset($rowLabel) ? $rowLabel : strtolower($records[$recordIds[$id]][1]);
@@ -2166,6 +2175,10 @@ body[data-app="recipe-box"] {
           $choice['label']=$index ? 'tinned peaches' : 'dessert apples';
           $choice['tip']=$index ? 'Weigh after draining.' : 'Weigh after peeling and coring.';
           $choice['instruction']=$index ? 'Drain the peaches, slice and spread in an ovenproof dish.' : 'Peel, core and thinly slice the apples. Spread them in an ovenproof dish.';
+        }
+        if ($ingredient==='fruit-jam' && $index && in_array($id,['cream','vegan-cream'],true)) {
+          $choice['label']=$id==='cream' ? 'whipped cream' : 'whipped vegan cream';
+          $choice['tip']='Whip to soft peaks. Fill the cooled sponge just before serving.';
         }
         if ($ingredient==='zest' && $index) {
           $choice['grams']=['vanilla-essence'=>2,'almond-essence'=>0.5,'cocoa'=>4][$id];
@@ -2298,6 +2311,16 @@ body[data-app="recipe-box"] {
 <?php if ($recipe['note']): ?><p><?= $recipeText($recipe['note'], $panelKey) ?></p><?php endif; ?>
 <?php if (in_array($panelId,['pancakes','melting-moments','a-different-grumble','fruit-crumble','toasted-nuts','toasted-coconut','peanut-butter-cookies','sunday-sundaes','butter-icing','glace-icing'],true)): ?>
 <p>Where the book leaves quantities open, the weights are suggested starting amounts.</p>
+<?php endif; ?>
+<?php if ($suggestedWeights): ?>
+<p>Suggested starting weights for
+<?php foreach ($suggestedWeights as $position=>[$source,$name]):
+  if ($position) echo ', ';
+  if (isset($panelWords[$source])): ?><span data-cycle-word="<?= $escape($source) ?>"><?= $escape($name) ?></span><?php else: ?><?= $escape($name) ?><?php endif;
+endforeach; ?>. The book leaves these amounts open.</p>
+<?php endif; ?>
+<?php if ($panelKey==='original' && in_array($panelId,['bakewell-tart','jam-tarts','swiss-roll'],true)): ?>
+<p>The book also suggests lemon curd in place of jam.</p>
 <?php endif; ?>
 <?php if ($estimatedEssence): ?>
 <p>The book calls for a few drops of essence. The weight shown is a suggested starting amount. Strength varies by brand.</p>
