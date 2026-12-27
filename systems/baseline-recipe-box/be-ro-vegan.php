@@ -82,14 +82,14 @@ $adaptations = [
     'options' => ['vegan' => [
       'groups' => [
         'For Apple Fritters' => [
-          ['apples', 1, 0, '', '', 0, 'cooking apples'],
-          ['fritter-batter', 2, 0, '', '', 0, 'vegan Fritter Batter'],
+          ['apples', 1, 400, 'g', '', 400, 'cooking apples'],
+          ['fritter-batter', 2, 1, 'batch', '', 1, 'Fritter Batter'],
           ['oil', 2, 0, '', '', 0, 'rapeseed oil for frying'],
-          ['caster-sugar', 3, 0, '', '', 0, 'caster sugar'],
+          ['caster-sugar', 3, 20, 'g', '', 20, 'caster sugar'],
         ],
       ],
       'steps' => [
-        ['Slice', 'Peel and core apples and cut into rings.'],
+        ['Slice', 'Peel and core the apples, then cut into 5 mm rings. Weigh after coring.'],
         ['Fry', 'Dip in Fritter Batter. Deep fry at 180°C, turning until golden on both sides.'],
         ['Serve', 'Drain on kitchen paper, toss in sugar and serve hot. Try pineapple rings, banana slices or pear wedges instead.'],
       ],
@@ -259,12 +259,12 @@ $adaptations = [
         'For Butter Icing' => [
           ['margarine', 1, 50, 'g', '', 50, 'vegan block margarine'],
           ['icing', 1, 100, 'g', '', 100, 'sifted icing sugar'],
-          ['flavouring', 2, 0, '', '', 0, 'vegan flavouring and colouring as required'],
+          ['zest', 2, 1, 'g', '', 1, 'lemon zest'],
         ],
       ],
       [
         ['Cream', 'Soften the fat until pliable. Beat in icing sugar gradually until fluffy. Keep cool until needed.'],
-        ['Flavour', 'Add colour and flavour to taste. Choose vanilla or almond essence, grated citrus zest with 1 tsp juice, 2 tsp coffee essence, 25 g melted vegan chocolate, 2 tsp cocoa with ½ tsp vanilla or chopped walnuts. Double to coat as well as fill.'],
+        ['Flavour', 'Stir in the finely grated lemon zest.'],
       ],
       true, 'Use soft, opaque oil. Beat in extra soya milk a little at a time to reach a smooth spreading or piping texture.'
     ),
@@ -530,12 +530,12 @@ $adaptations = [
           ['margarine', 1, 50, 'g', '', 50, 'vegan block margarine'],
           ['flour', 1, 50, 'g', '', 50, 'plain flour'],
           ['plant-milk', 2, 600, 'ml', '', 600, 'unsweetened soya milk'],
-          ['seasoning', 2, 0, '', '', 0, 'vegan seasoning or flavouring'],
+          ['salt', 2, 2, 'g', '', 2, 'fine salt'],
         ],
       ],
       [
         ['Roux', 'Melt the fat over moderate heat. Beat in flour until smooth and take off heat.'],
-        ['Cook', 'Beat in soya milk gradually. Bring to the boil, stirring constantly. Cook gently for 2–3 minutes and season or flavour to taste.'],
+        ['Cook', 'Beat in soya milk gradually. Bring to the boil, stirring constantly. Cook gently for 2–3 minutes and stir in the salt.'],
       ],
       false, 'Use refined coconut oil for a neutral flavour.'
     ),
@@ -570,7 +570,7 @@ $adaptations = [
         'For Dumplings' => [
           ['self-raising', 1, 100, 'g', '', 100, 'self-raising flour'],
           ['vegetable-suet', 1, 50.0, 'g', '', 50.0, 'vegan vegetable suet'],
-          ['water', 1, 0, '', '', 0, 'cold water to bind'],
+          ['water', 1, 55, 'g', '', 70, 'cold water'],
         ],
       ],
       'steps' => [
@@ -723,14 +723,14 @@ $adaptations = [
     'options' => $withFat(
       [
         'For Fruit Crumble' => [
-          ['fruit', 1, 350, 'g', '', 350, 'sweetened fresh or canned fruit'],
+          ['apples', 1, 350, 'g', '', 350, 'dessert apples'],
           ['margarine', 2, 50, 'g', '', 50, 'vegan block margarine'],
           ['self-raising', 2, 100, 'g', '', 100, 'self-raising flour'],
           ['sugar', 2, 50, 'g', '', 50, 'sugar'],
         ],
       ],
       [
-        ['Prepare', 'Spread fruit in an ovenproof dish.'],
+        ['Prepare', 'Peel, core and thinly slice the apples. Spread them in an ovenproof dish.'],
         ['Top', 'Rub the fat into flour to form crumbs. Stir in sugar and scatter evenly over fruit.'],
         ['Bake', 'Allow about 30 minutes at 190°C until golden and the fruit is tender.'],
       ],
@@ -763,12 +763,12 @@ $adaptations = [
         'For Glacé Icing' => [
           ['icing', 1, 100, 'g', '', 100, 'sifted icing sugar'],
           ['water', 1, 1, 'tbsp', '', 1, 'warm water'],
-          ['flavouring', 2, 0, '', '', 0, 'vegan flavouring and colouring as required'],
+          ['zest', 2, 1, 'g', '', 1, 'lemon zest'],
         ],
       ],
       'steps' => [
         ['Mix', 'Gradually add warm water to icing sugar, stirring until smooth and thick enough to coat a spoon.'],
-        ['Finish', 'Flavour and colour as desired. Use immediately.'],
+        ['Finish', 'Stir in the finely grated lemon zest.'],
       ],
     ]],
   ],
@@ -1106,7 +1106,7 @@ $adaptations = [
           ['self-raising', 1, 225, 'g', '', 225, 'self-raising flour'],
           ['salt', 1, 0, '', '', 0, 'pinch of salt'],
           ['margarine', 1, 50, 'g', '', 50, 'vegan block margarine'],
-          ['plant-milk', 1, 0, '', '', 0, 'unsweetened soya milk to bind and glaze'],
+          ['plant-milk', 1, 125, 'g', '', 150, 'unsweetened soya milk'],
         ],
       ],
       [
@@ -1161,12 +1161,12 @@ $adaptations = [
           ['margarine', 1, 40, 'g', '', 40, 'vegan block margarine'],
           ['flour', 1, 40, 'g', '', 40, 'plain flour'],
           ['plant-milk', 2, 600, 'ml', '', 600, 'unsweetened soya milk'],
-          ['seasoning', 2, 0, '', '', 0, 'vegan seasoning or flavouring'],
+          ['salt', 2, 2, 'g', '', 2, 'fine salt'],
         ],
       ],
       [
         ['Roux', 'Melt the fat over moderate heat. Beat in flour until smooth and take off heat.'],
-        ['Cook', 'Beat in soya milk gradually. Bring to the boil, stirring constantly. Cook gently for 2–3 minutes and season or flavour to taste.'],
+        ['Cook', 'Beat in soya milk gradually. Bring to the boil, stirring constantly. Cook gently for 2–3 minutes and stir in the salt.'],
       ],
       false, 'Use refined coconut oil for a neutral flavour.'
     ),
@@ -1277,7 +1277,7 @@ $adaptations = [
         'For Roly Poly' => [
           ['self-raising', 1, 225, 'g', '', 225, 'self-raising flour'],
           ['vegetable-suet', 1, 112.5, 'g', '', 112.5, 'vegan vegetable suet'],
-          ['water', 1, 0, '', '', 0, 'cold water to bind'],
+          ['water', 1, 110, 'g', '', 140, 'cold water'],
           ['fruit-jam', 1, 5, 'tbsp', '', 5, 'jam or syrup or marmalade'],
         ],
       ],
@@ -1295,7 +1295,7 @@ $adaptations = [
           ['flour', 1, 225, 'g', '', 225, 'plain flour'],
           ['salt', 1, 0, '', '', 0, 'pinch of salt'],
           ['margarine', 1, 150, 'g', '', 150, 'vegan block margarine'],
-          ['water', 1, 0, '', '', 0, 'cold water to bind'],
+          ['water', 1, 90, 'g', '', 110, 'cold water'],
         ],
       ],
       [
@@ -1330,13 +1330,13 @@ $adaptations = [
         'For Savoury Pancakes' => [
           ['pouring-batter', 1, 1, 'count', '', 1, 'vegan Pouring Batter (batch)'],
           ['oil', 1, 0, '', '', 0, 'rapeseed oil for frying'],
-          ['mushrooms', 2, 0, '', '', 0, 'sautéed mushrooms'],
-          ['coating-white-sauce', 2, 0, '', '', 0, 'vegan Coating White Sauce'],
+          ['mushrooms', 2, 240, 'g', '', 240, 'sautéed mushrooms'],
+          ['coating-white-sauce', 2, 120, 'g', '', 120, 'vegan Coating White Sauce'],
         ],
       ],
       'steps' => [
         ['Fry', 'Heat a little oil in a frying pan and cook 3 tbsp of stirred Pouring Batter per pancake until golden on both sides.'],
-        ['Fill', 'Bind the chosen filling with a little Coating White Sauce. Fill pancakes and reheat until piping hot.'],
+        ['Fill', 'Mix the filling with the measured Coating White Sauce and divide evenly between the pancakes. Fill pancakes and reheat until piping hot.'],
       ],
     ]],
   ],

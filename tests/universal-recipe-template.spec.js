@@ -1309,6 +1309,7 @@ test('Calming Shave Gel scales the dry blend independently of the single-shave d
   await slider.press('End');
   await expect(guar).toHaveText('7.5 g');
   const portion = card.locator('#r8Portion');
+  await expect(card.locator('.recipe-method-steps')).toContainText('40°C');
   async function checkMethodAmount(source, expected) {
     const key = await source.locator('xpath=ancestor::li[1]').getAttribute('data-method-tag-key');
     const line = card.locator(`.method-amt[data-method-ingredient-key="${key}"] .method-amt-line`);

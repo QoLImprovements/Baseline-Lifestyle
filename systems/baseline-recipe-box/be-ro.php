@@ -18,7 +18,6 @@ $records += [
   'desiccated-coconut' => ['desiccated-coconut', 'Desiccated coconut', 'Baking ingredient', 'Dry coconut shreds give texture to toppings.', 'The texture affects the finished bake.', 'Dry coconut shreds give texture to toppings.', 'Used in Rich Coconut Tartlets.', 'Keep dry ingredients sealed and follow the pack for fresh products.'],
   'evaporated-milk' => ['evaporated-milk', 'Evaporated milk', 'Dairy', 'Use unsweetened concentrated milk.', 'Milk solids contribute protein and richness.', 'Use unsweetened concentrated milk.', 'Used in Milk Chocolate Cake.', 'Refrigerate after opening and follow pack instructions.'],
   'flaky-pastry' => ['flaky-pastry', 'Flaky Pastry', 'Pastry', 'Divide fat into quarters. Rub one quarter into salted flour. Bind with lemon and enough water for an elastic dough using a round-ended knife.', 'Made with plain flour, pinch of salt, butter or mixed margarine and lard.', 'Divide fat into quarters. Rub one quarter into salted flour. Bind with lemon and enough water for an elastic dough using a round-ended knife.', 'Used in Vol-au-Vent, Eccles Cakes.', 'Prepare the quantity called for in the parent recipe. Be-Ro measures pastry by flour weight.'],
-  'flavouring' => ['flavouring', 'Flavouring', 'Flavouring', 'Choose a food-grade flavour or colour and add gradually.', 'Use a small amount to add aroma.', 'Choose a food-grade flavour or colour and add gradually.', 'Used in Butter Icing, Glacé Icing.', 'Seal after use and follow pack instructions.'],
   'fritter-batter' => ['fritter-batter', 'Fritter Batter', 'Bake', 'Mix flour, baking powder and salt.', 'Made with plain flour, baking powder, pinch of salt.', 'Mix flour, baking powder and salt.', 'Used in Apple Fritters.', 'Prepare the quantity called for in the parent recipe. Use the linked method for the full batch.'],
   'fruit-jam' => ['fruit-jam', 'Fruit jam', 'Preserve', 'Leave room for jam to bubble in open tarts.', 'Fruit cooked with sugar forms a thick spread.', 'Leave room for jam to bubble in open tarts.', 'Used in Viennese Fingers, Swiss Shortcakes, Almond Slices.', 'Follow the jar instructions after opening.'],
   'glace-icing' => ['glace-icing', 'Glacé Icing', 'Icing', 'Gradually add warm water to icing sugar, stirring until smooth and thick enough to coat a spoon.', 'Made with sifted icing sugar, warm water.', 'Gradually add warm water to icing sugar, stirring until smooth and thick enough to coat a spoon.', 'Used in Chocolate Biscuits, Butter Tartlets, Eclairs.', 'Prepare the quantity called for in the parent recipe. Use the linked method for the full batch.'],
@@ -42,7 +41,6 @@ $records += [
   'prawns' => ['prawns', 'Prawns', 'Seafood', 'Use cooked prawns and warm gently in sauce.', 'Fish and shellfish provide protein.', 'Use cooked prawns and warm gently in sauce.', 'Used in Vol-au-Vent.', 'Keep chilled and follow the use-by date.'],
   'rich-almond-paste' => ['rich-almond-paste', 'Rich Almond Paste', 'Topping', 'Mix ground almonds with both sugars.', 'Made with ground almonds, caster sugar, icing sugar.', 'Mix ground almonds with both sugars.', 'Used in Simnel Cake.', 'Prepare the quantity called for in the parent recipe. Use the linked method for the full batch.'],
   'sausages' => ['sausages', 'Sausages', 'Meat', 'Brown first to flavour the surrounding batter.', 'Meat contributes protein and fat.', 'Brown first to flavour the surrounding batter.', 'Used in Toad in the Hole.', 'Refrigerate according to the pack and keep raw meat separate from cooked food.'],
-  'seasoning' => ['seasoning', 'Seasoning', 'Seasoning', 'Taste the cooked sauce before adjusting.', 'A small quantity changes the flavour of the whole batch.', 'Taste the cooked sauce before adjusting.', 'Used in Pouring White Sauce, Coating White Sauce.', 'Keep dry spices tightly sealed. Follow the label for liquid products.'],
   'shortcrust-pastry' => ['shortcrust-pastry', 'Shortcrust Pastry', 'Pastry', 'Mix flour and salt. Rub in both fats with cool fingertips to fine crumbs. Add sugar for sweet pastry.', 'Made with plain flour, pinch of salt, lard.', 'Mix flour and salt. Rub in both fats with cool fingertips to fine crumbs. Add sugar for sweet pastry.', 'Used in Pastry Flan Cases, Broccoli Quiche, Almond Slices.', 'Prepare the quantity called for in the parent recipe. Be-Ro measures pastry by flour weight.'],
   'suet-pastry' => ['suet-pastry', 'Suet pastry', 'Baking ingredient', 'Use prepared suet dough. The printed quantity refers to flour weight.', 'The texture affects the finished bake.', 'Use prepared suet dough. The printed quantity refers to flour weight.', 'Used in Roly Poly, Dumplings.', 'Keep dry ingredients sealed and follow the pack for fresh products.'],
   'tomatoes' => ['tomatoes', 'Tomatoes', 'Vegetable', 'Slice thinly for the mushroom filling.', 'Vegetables supply fibre and moisture.', 'Slice thinly for the mushroom filling.', 'Used in Vol-au-Vent.', 'Keep fresh produce cool and wash before preparing.'],
@@ -98,14 +96,14 @@ $beRoRecipes = [
     'yield' => 'One batch', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Apple Fritters' => [
-        ['apples', 1, 0, '', '', 0, 'cooking apples'],
-        ['fritter-batter', 2, 0, '', '', 0, 'Fritter Batter'],
+        ['apples', 1, 400, 'g', '', 400, 'cooking apples'],
+        ['fritter-batter', 2, 1, 'batch', '', 1, 'Fritter Batter'],
         ['oil', 2, 0, '', '', 0, 'rapeseed oil or fat for frying'],
-        ['caster-sugar', 3, 0, '', '', 0, 'caster sugar'],
+        ['caster-sugar', 3, 20, 'g', '', 20, 'caster sugar'],
       ],
     ],
     'steps' => [
-      ['Slice', 'Peel and core apples and cut into rings.'],
+      ['Slice', 'Peel and core the apples, then cut into 5 mm rings. Weigh after coring.'],
       ['Fry', 'Dip in Fritter Batter. Deep fry at 180°C, turning until golden on both sides.'],
       ['Serve', 'Drain on kitchen paper, toss in sugar and serve hot. Try pineapple rings, banana slices or pear wedges instead.'],
     ],
@@ -258,12 +256,12 @@ $beRoRecipes = [
       'For Butter Icing' => [
         ['butter', 1, 50, 'g', '', 50, 'butter or margarine'],
         ['icing', 1, 100, 'g', '', 100, 'sifted icing sugar'],
-        ['flavouring', 2, 0, '', '', 0, 'flavouring and colouring as required'],
+        ['zest', 2, 1, 'g', '', 1, 'lemon zest'],
       ],
     ],
     'steps' => [
       ['Cream', 'Soften fat and gradually beat in icing sugar until fluffy.'],
-      ['Flavour', 'Add colour and flavour to taste. Choose vanilla or almond essence, grated citrus zest with 1 tsp juice, 2 tsp coffee essence, 25 g melted chocolate, 2 tsp cocoa with ½ tsp vanilla or chopped walnuts. Double to coat as well as fill.'],
+      ['Flavour', 'Stir in the finely grated lemon zest.'],
     ],
   ],
   'butter-tartlets' => [
@@ -496,12 +494,12 @@ $beRoRecipes = [
         ['butter', 1, 50, 'g', '', 50, 'butter'],
         ['flour', 1, 50, 'g', '', 50, 'plain flour'],
         ['dairy-milk', 2, 600, 'ml', '', 600, 'milk'],
-        ['seasoning', 2, 0, '', '', 0, 'seasoning or flavouring'],
+        ['salt', 2, 2, 'g', '', 2, 'fine salt'],
       ],
     ],
     'steps' => [
       ['Roux', 'Melt butter over moderate heat. Beat in flour until smooth and take off heat.'],
-      ['Cook', 'Beat in milk gradually. Bring to the boil, stirring constantly. Cook gently for 2–3 minutes and season or flavour to taste.'],
+      ['Cook', 'Beat in milk gradually. Bring to the boil, stirring constantly. Cook gently for 2–3 minutes and stir in the salt.'],
     ],
   ],
   'countess-pudding' => [
@@ -670,14 +668,14 @@ $beRoRecipes = [
     'yield' => 'Serves 4', 'xanthan' => 0, 'note' => '',
     'groups' => [
       'For Fruit Crumble' => [
-        ['fruit', 1, 350, 'g', '', 350, 'sweetened fresh or canned fruit'],
+        ['apples', 1, 350, 'g', '', 350, 'dessert apples'],
         ['baking-margarine', 2, 50, 'g', '', 50, 'margarine'],
         ['self-raising', 2, 100, 'g', '', 100, 'self-raising flour'],
         ['sugar', 2, 50, 'g', '', 50, 'sugar'],
       ],
     ],
     'steps' => [
-      ['Prepare', 'Spread fruit in an ovenproof dish.'],
+      ['Prepare', 'Peel, core and thinly slice the apples. Spread them in an ovenproof dish.'],
       ['Top', 'Rub margarine into flour to form crumbs. Stir in sugar and scatter evenly over fruit.'],
       ['Bake', 'Allow about 30 minutes at 190°C until golden and the fruit is tender.'],
     ],
@@ -706,12 +704,12 @@ $beRoRecipes = [
       'For Glacé Icing' => [
         ['icing', 1, 100, 'g', '', 100, 'sifted icing sugar'],
         ['water', 1, 1, 'tbsp', '', 1, 'warm water'],
-        ['flavouring', 2, 0, '', '', 0, 'flavouring and colouring as required'],
+        ['zest', 2, 1, 'g', '', 1, 'lemon zest'],
       ],
     ],
     'steps' => [
       ['Mix', 'Gradually add warm water to icing sugar, stirring until smooth and thick enough to coat a spoon.'],
-      ['Finish', 'Flavour and colour as desired. Use immediately.'],
+      ['Finish', 'Stir in the finely grated lemon zest.'],
     ],
   ],
   'highlanders' => [
@@ -1020,7 +1018,7 @@ $beRoRecipes = [
         ['self-raising', 1, 225, 'g', '', 225, 'self-raising flour'],
         ['salt', 1, 0, '', '', 0, 'pinch of salt'],
         ['baking-margarine', 1, 50, 'g', '', 50, 'margarine'],
-        ['dairy-milk', 1, 0, '', '', 0, 'milk to bind'],
+        ['dairy-milk', 1, 125, 'g', '', 150, 'milk'],
       ],
     ],
     'steps' => [
@@ -1069,12 +1067,12 @@ $beRoRecipes = [
         ['butter', 1, 40, 'g', '', 40, 'butter'],
         ['flour', 1, 40, 'g', '', 40, 'plain flour'],
         ['dairy-milk', 2, 600, 'ml', '', 600, 'milk'],
-        ['seasoning', 2, 0, '', '', 0, 'seasoning or flavouring'],
+        ['salt', 2, 2, 'g', '', 2, 'fine salt'],
       ],
     ],
     'steps' => [
       ['Roux', 'Melt butter over moderate heat. Beat in flour until smooth and take off heat.'],
-      ['Cook', 'Beat in milk gradually. Bring to the boil, stirring constantly. Cook gently for 2–3 minutes and season or flavour to taste.'],
+      ['Cook', 'Beat in milk gradually. Bring to the boil, stirring constantly. Cook gently for 2–3 minutes and stir in the salt.'],
     ],
   ],
   'queen-cakes' => [
@@ -1188,7 +1186,7 @@ $beRoRecipes = [
         ['flour', 1, 225, 'g', '', 225, 'plain flour'],
         ['salt', 1, 0, '', '', 0, 'pinch of salt'],
         ['lard', 1, 150, 'g', '', 150, 'mixed lard and margarine'],
-        ['water', 1, 0, '', '', 0, 'cold water to bind'],
+        ['water', 1, 90, 'g', '', 110, 'cold water'],
       ],
     ],
     'steps' => [
@@ -1220,13 +1218,13 @@ $beRoRecipes = [
       'For Savoury Pancakes' => [
         ['pouring-batter', 1, 1, 'count', '', 1, 'Pouring Batter (batch)'],
         ['oil', 1, 0, '', '', 0, 'rapeseed oil for frying'],
-        ['cheese', 2, 0, '', '', 0, 'cooked chicken or ham or fish or cheese'],
-        ['coating-white-sauce', 2, 0, '', '', 0, 'Coating White Sauce'],
+        ['cheese', 2, 160, 'g', '', 160, 'grated Cheddar'],
+        ['coating-white-sauce', 2, 120, 'g', '', 120, 'Coating White Sauce'],
       ],
     ],
     'steps' => [
       ['Fry', 'Heat a little oil in a frying pan and cook 3 tbsp of stirred Pouring Batter per pancake until golden on both sides.'],
-      ['Fill', 'Bind the chosen filling with a little Coating White Sauce. Fill pancakes and reheat until piping hot.'],
+      ['Fill', 'Mix the filling with the measured Coating White Sauce and divide evenly between the pancakes. Fill pancakes and reheat until piping hot.'],
     ],
   ],
   'shortbread-fingers' => [
