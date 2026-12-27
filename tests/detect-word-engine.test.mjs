@@ -59,6 +59,10 @@ test('Detect The Word evaluation handles duplicate letters without over-creditin
       {letter:'e',state:'correct'}
     ]
   );
+  assert.deepEqual(
+    Array.from(engine.evaluateWordGuess('eerie','serve'),entry=>entry.state),
+    ['absent','correct','correct','absent','correct']
+  );
 });
 
 test('Detect The Word word selection avoids recent repeats before recycling',()=>{
@@ -91,6 +95,12 @@ test('Detect The Word reward and keypad knowledge rules are preserved',()=>{
   assert.equal(knowledge.a,'correct');
   assert.equal(knowledge.b,'present');
   assert.equal(knowledge.c,'correct');
+  const guesses=['allee','amply'].map(guess=>({word:guess,evaluation:engine.evaluateWordGuess(guess,'apple')}));
+  const actual=engine.letterKnowledge(guesses);
+  assert.equal(actual.a,'correct');
+  assert.equal(actual.l,'correct');
+  assert.equal(actual.e,'correct');
+  assert.equal(actual.m,'absent');
 });
 
 test('Recreation core delegates Detect The Word engine logic to one authority',()=>{
