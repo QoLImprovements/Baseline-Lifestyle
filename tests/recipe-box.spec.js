@@ -229,6 +229,12 @@ test('recipe box allows guests and supports responsive navigation', async ({page
         }
       }
     }
+    await page.goto(home+'/classic-coconut-layer-cake');
+    const layers=page.locator('.recipe-method-steps > li');
+    await expect(layers.nth(8)).toContainText('Vanilla Frosting');
+    await expect(layers.nth(9)).toContainText('remaining shredded coconut');
+    await expect(layers.nth(9).locator('.method-amt-inject')).toContainText('2 cups');
+    await expect(page.locator('[data-recipe-view-group="guidance"]')).not.toContainText('missing from page');
     await page.goto(home+'/sponge-sandwich');
     const sandwich=page.locator('.variant-panel:visible');
     await expect(sandwich.locator('li[data-ingredient="fruit-jam"] .ing-link')).toHaveText('jam');

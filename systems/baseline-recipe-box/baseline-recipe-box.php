@@ -1382,8 +1382,8 @@ $recipes = [
     'note' => '',
   ],
   'classic-coconut-layer-cake' => [
-    'type' => 'Cake', 'title' => 'Classic Coconut Layer Cake', 'pages' => '123',
-    'yield' => 'Two 9-inch layers. Bake for 30–35 minutes.', 'xanthan' => 1.5,
+    'type' => 'Cake', 'title' => 'Classic Coconut Layer Cake', 'pages' => '121–123',
+    'yield' => 'Two 9-inch layers. Double for four layers. Bake for 30–35 minutes.', 'xanthan' => 1.5,
     'groups' => [
       'Cake' => [
         ['flour', 2, 3, 'cup'],
@@ -1391,31 +1391,32 @@ $recipes = [
         ['soda', 3, 2, 'tsp'],
         ['salt', 3, 1, 'tsp'],
         ['milk', 4, 2, 'cup'],
-        ['oil', 4, 1, 'cup'],
+        ['oil', 4, 1, 'cup', '', 1, 'canola oil'],
         ['vinegar', 5, 0.25, 'cup'],
         ['vanilla', 5, 2, 'tbsp'],
         ['shredded', 6, 1.5, 'cup'],
       ],
       'Finish' => [
         ['vanilla-frosting', 9, 0, ''],
-        ['shredded', 9, 2, 'cup'],
+        ['shredded', 10, 2, 'cup'],
       ],
     ],
     'steps' => [
       ['Prepare', 'Heat the oven to 350°F (about 180°C). Grease two 9-inch round tins and line the bases.'],
       ['Mix', 'Whisk flour and sugar together.'],
       ['Season', 'Whisk in bicarbonate of soda and salt.'],
-      ['Combine liquids', 'Whisk milk and oil separately.'],
-      ['Flavour', 'Add vinegar and vanilla to the liquids. Whisk into the flour mixture just until combined.'],
-      ['Fold', 'Fold in coconut and divide evenly between tins.'],
+      ['Combine liquids', 'In another bowl, whisk the milk with the oil.'],
+      ['Flavour', 'Whisk the vinegar and vanilla into the liquids. Add to the dry ingredients and whisk just until combined. Do not overmix.'],
+      ['Fold', 'Gently fold in the shredded coconut listed for the batter. Divide evenly between the tins.'],
       ['Bake', 'Bake 30–35 minutes, rotating halfway through. Check for a few dry crumbs on a skewer.'],
       ['Cool', 'Cool completely, loosen the edges with a knife, turn out and remove the parchment.'],
-      ['Suggested finish', 'Sandwich and cover the layers with Vanilla Frosting and press shredded coconut onto the frosting.'],
+      ['Assemble', 'Trim any domed tops if you want level layers. Put the first layer on a plate or cake board. Tuck strips of baking paper under the edges. Spread generously with Vanilla Frosting, stack the second layer on top, then frost the top generously and cover the sides.'],
+      ['Finish', 'Sprinkle the remaining shredded coconut over the top and sides. Pull out the paper strips before serving.'],
     ],
     'tips' => [
-      [['Suggested finish'], 'Assembly and storage', 'The end of the assembly instructions is missing from page 123. The finish is suggested from the listed toppings. Freeze unfrosted layers for up to a month.'],
+      [['Cool'], 'Storage', 'You can freeze the unfrosted layers for up to a month. Thaw before frosting.'],
     ],
-    'note' => '',
+    'note' => 'The book offers soya, almond or rice milk and a choice of white or apple cider vinegar.',
   ],
   'coconut-cream-pie' => [
     'type' => 'Pie', 'title' => 'Coconut Cream Pie', 'pages' => '117–118',
@@ -2280,6 +2281,7 @@ body[data-app="recipe-box"] {
   }
   foreach ($cycles[$panelId] ?? [] as $source=>[, $phrase]) {
     if ($source==='golden-syrup' && $phrase==='syrup' && $panelKey!=='original') $phrase='golden syrup';
+    if ($source==='fruit-jam' && $panelKey==='original' && in_array($panelId,['jam-tarts','swiss-roll'],true)) $phrase='jam or curd';
     if ($source==='fruit-jam' && $phrase==='jam or cream') {
       $phrase=$panelId==='sponge-drops' ? 'jam or whipped cream' : 'jam or cream';
       if ($panelKey!=='original') $phrase=str_replace('cream','vegan cream',$phrase);

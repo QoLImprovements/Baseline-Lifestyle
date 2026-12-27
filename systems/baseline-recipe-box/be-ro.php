@@ -1276,7 +1276,7 @@ $beRoRecipes = [
         ['salt', 2, 0, '', '', 0, 'pinch of salt'],
         ['spice', 2, 0.5, 'tsp', '', 0.5, 'mixed spice'],
         ['dairy-milk', 2, 5, 'tbsp', '', 5, 'milk'],
-        ['golden-syrup', 2, 2, 'tsp', '', 2, 'syrup'],
+        ['golden-syrup', 2, 2, 'tsp', '', 2, 'golden syrup'],
         ['currants', 2, 450, 'g', '', 450, 'currants'],
         ['raisins', 2, 50, 'g', '', 50, 'raisins'],
         ['sultanas', 2, 100, 'g', '', 100, 'sultanas'],
