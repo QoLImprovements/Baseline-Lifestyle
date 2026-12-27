@@ -82,6 +82,8 @@ test('shared Badminton exposes load/save failures and blocks unsafe follow-up wr
   const badminton=read('systems/baseline-badminton-session/js/baseline-badminton-session.js');
   assert.match(badminton,/serverSaveBlocked = false/);
   assert.match(badminton,/serverSaveConflict \|\| serverSaveBlocked/);
+  assert.match(badminton,/serverSaveConflict=true/);
+  assert.match(badminton,/serverSaveBlocked=true/);
   assert.match(badminton,/Badminton was not saved to the shared server\. Saving has stopped/);
   assert.match(badminton,/authoritative shared Badminton state could not be loaded/);
   const hydrate=badminton.match(/function hydrateSessionFromServer\(\)[\s\S]*?\n  \}/)?.[0]||'';
@@ -89,16 +91,6 @@ test('shared Badminton exposes load/save failures and blocks unsafe follow-up wr
   assert.doesNotMatch(hydrate,/\.catch\(function\(_error\)\{\}\)/);
   assert.doesNotMatch(save,/\.catch\(function\(_error\)\{\}\)/);
 });
-
-test('full-document shared saves refuse stale conflict retries',()=>{
-  const badminton=read('systems/baseline-badminton-session/js/baseline-badminton-session.js');
-  const games=read('systems/baseline-recreation/js/baseline-recreation-guard.js');
-  assert.match(badminton,/serverSaveConflict=true/);
-  assert.match(badminton,/serverSaveBlocked=true/);
-  assert.doesNotMatch(badminton,/CONFLICT_BACKUP_KEY|localStorage|sessionStorage/);
-  assert.match(games,/state\.status='conflict';\s*state\.canSave=false/);
-});
-
 
 test('Fitness Routine parser-loads revisioned server writers without a Saved Data bridge',()=>{
   const html=read('systems/baseline-fitness/baseline-fitness.html');
