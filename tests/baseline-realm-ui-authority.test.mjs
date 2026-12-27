@@ -22,7 +22,18 @@ test('Recreation CSS does not own Realm presentation',()=>{
   assert.doesNotMatch(hubCss,/\.realm-command-banner|\.realm-location-button|\.realm-drawer|\.realm-top-strip|#ninjaPanel #realmSceneFrame|\.ninja-scene|\.ninja-hit-flash/);
 });
 
-test('canonical mobile layout loads last and is the sole mobile viewport geometry owner',()=>{
+test('canonical Realm styles load once in order and own mobile viewport geometry',()=>{
+  for (const asset of ['realm-shell', 'ninja-training', 'realm-mobile']) {
+    const pattern = new RegExp(asset + '\\.css\\?v=[^"\\x27\\s&]+', 'g');
+    assert.equal((html.match(pattern) || []).length, 1, asset);
+  }
+  assert.equal((html.match(/ninja-training\.css\?/g)||[]).length,1);
+  const themeIndex=html.indexOf('data-recreation-theme="true"');
+  const alignmentIndex=html.indexOf('data-baseline-gradient-alignment="true"');
+  const shellMarker=html.indexOf('data-realm-shell="true"');
+  const mobileMarker=html.indexOf('data-realm-mobile="true"');
+  assert.ok(themeIndex>=0&&shellMarker>themeIndex&&mobileMarker>shellMarker&&alignmentIndex>themeIndex);
+  assert.ok(alignmentIndex<html.indexOf('</head>'),'shared gradient must be present before first paint');
   const shellIndex=html.indexOf('realm-shell.css?v=');
   const basecampIndex=html.indexOf('basecamp.css?v=');
   const ninjaIndex=html.indexOf('ninja-training.css?v=');
@@ -38,6 +49,10 @@ test('Basecamp landmarks have one visual owner and canonical static markup',()=>
   assert.doesNotMatch(shellCss,/\.realm-location-button/);
   assert.match(html,/id="realmBasecampScreen" role="navigation" aria-label="Baseline Realm destinations"/);
   assert.equal((html.match(/data-basecamp-landmark=/g)||[]).length,10);
+  for (const id of ['realmCampNinjaBtn','realmCampExplorationBtn','realmCampWorkshopBtn','realmCampCalorieEscapeBtn','realmCampTacticalBtn','realmCampStorageBtn','realmCampMerchantBtn','realmCampRestBtn','realmCampCookingBtn','realmCampPartyBtn']) {
+    assert.match(html,new RegExp(`id="${id}"`),id);
+  }
+  assert.doesNotMatch(realmEntry,/realm-stage-1-shell\.js|ensureBasecampLandmarks|innerHTML=BASECAMP_LANDMARKS/);
 });
 
 test('Basecamp is home and B only returns home',()=>{
@@ -90,6 +105,10 @@ test('Workshop stations retain distinct active skill interactions',()=>{
 });
 
 test('Realm starts in one coherent Basecamp state before JavaScript settles',()=>{
+  assert.match(realmEntry,/const initialScene = realmSceneFromLocation\(\)/);
+  assert.match(realmEntry,/sceneRouter\.navigate\(initialScene, \{ initial: true, historyMode:'replace' \}\)/);
+  assert.match(realmEntry,/if \(!realmGameRouteActive\(\)\) return 'basecamp'/);
+  assert.match(ninjaRuntime,/let realmView = 'basecamp'/);
   assert.match(html,/class="[^"]*is-basecamp-view[^"]*"[^>]*id="realmSceneFrame"[^>]*data-realm-view="basecamp"/);
   assert.match(html,/id="ninjaScene" hidden aria-hidden="true"/);
   assert.match(html,/id="realmTrainingBar" hidden/);
@@ -104,7 +123,7 @@ test('one runtime authority controls persistent internal Realm surfaces',()=>{
   assert.match(ninjaRuntime,/setRealmSurfaceState\(basecamp, realmView === 'basecamp'\)/);
   assert.match(ninjaRuntime,/setRealmSurfaceState\(workshop, realmView === 'workshop'\)/);
   assert.match(ninjaRuntime,/setRealmSurfaceState\(exploration, realmView === 'exploration'\)/);
-  assert.doesNotMatch(lazyScenes,/setHidden\([^\n]*,false\)/);
+  assert.doesNotMatch(lazyScenes,/setHidden\([^)]*,\s*false\s*\)/);
 });
 
 test('persistent HUD is one full-width visual banner',()=>{
@@ -115,7 +134,7 @@ test('persistent HUD is one full-width visual banner',()=>{
 
 test('Basecamp landmarks stay contained and persistent captions remain readable',()=>{
   assert.match(basecampCss,/center center\/94% 94% no-repeat/);
-  assert.match(basecampCss,/\.realm-location-caption\{[\s\S]*?opacity:1!important/);
+  assert.match(basecampCss,/\.realm-location-caption\{[^}]*?opacity:1!important;[^}]*?visibility:visible!important/);
   assert.match(basecampCss,/data-basecamp-landmark="exploration"\]\{left:88\.7%/);
   assert.match(basecampCss,/data-basecamp-landmark="calorie-escape"\]\{left:10\.2%/);
 });
@@ -127,11 +146,12 @@ test('Basecamp service drawer and Workshop room sit above the active scene',()=>
 
 
 test('Realm loader reuses the one canonical module and waits for its initial scene',()=>{
-  assert.match(html,/realm-entry\.js\?v=[^"\x27\s&]+/);
+  const entryVersions = [...html.matchAll(/realm-entry\.js\?v=([^"\x27\s&]+)/g)];
+  assert.equal(entryVersions.length,1,'the static page must load exactly one versioned Realm entry');
   assert.ok(html.includes(versionedAssetUrl('/systems/baseline-recreation/js/baseline-recreation.js')));
   const loaderVersion=hubLoader.match(/const REALM_BUILD='([^']+)'/)?.[1];
   assert.ok(loaderVersion, 'optional loader must identify its entry version');
-  assert.ok(html.includes('realm-entry.js?v='+loaderVersion+'"'), 'static and optional entry must request the same URL');
+  assert.equal(entryVersions[0][1],loaderVersion,'static and optional entry must request the same URL');
   assert.match(hubLoader,/const existing=window\.BaselineRealmHost;[\s\S]*?if\(real\(existing\)\) return existing;/);
   assert.match(hubLoader,/whenSceneReady/);
   assert.doesNotMatch(hubLoader,/ninja-training-final-authority\.css|REALM_CSS/);
