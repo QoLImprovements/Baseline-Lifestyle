@@ -23,6 +23,7 @@
     '.bl-routine-calendar-markers',
     '.bl-routine-calendar-marker',
     '.bl-routine-summary-filter',
+    '.bl-routine-summary-catalogue',
     '.bl-routine-visibility-control',
     '.bl-routine-preserved-log',
     '.bl-fitness-plan-log-complete',

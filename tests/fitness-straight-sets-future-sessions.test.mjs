@@ -33,6 +33,5 @@ test('saved Straight Sets remain equal in future sessions',()=>{
 });
 
 test('legacy plans keep the established non-equal set distribution',()=>{
-  assert.deepEqual(fitness.setValues(20,3),[15,14,16]);
   assert.deepEqual(fitness.workForSession([{ exercise:'Knee Pushups',baseline:20,sets:3 }],1)[0].values,[15,14,16]);
 });

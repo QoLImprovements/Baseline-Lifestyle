@@ -5,19 +5,6 @@ require_once __DIR__ . '/support/php-contract.php';
 
 require_once dirname(__DIR__) . '/sitewide/migration/sqlite_external_authority.php';
 
-function bl_external_test_remove_tree(string $directory): void {
-  if(!is_dir($directory)) return;
-  $iterator = new RecursiveIteratorIterator(
-    new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
-    RecursiveIteratorIterator::CHILD_FIRST
-  );
-  foreach($iterator as $item){
-    if($item->isDir()) @rmdir($item->getPathname());
-    else @unlink($item->getPathname());
-  }
-  @rmdir($directory);
-}
-
 function bl_external_test_database(string $path): void {
   @mkdir(dirname($path), 0700, true);
   $db = new PDO('sqlite:' . $path, null, null, [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
@@ -78,5 +65,5 @@ try{
 
   echo "external SQLite authority verification contract passed\n";
 }finally{
-  bl_external_test_remove_tree($base);
+  baseline_contract_remove_tree($base);
 }

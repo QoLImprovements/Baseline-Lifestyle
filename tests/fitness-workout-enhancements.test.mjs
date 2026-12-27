@@ -120,18 +120,12 @@ test('calendar uses one workout-history scan rather than repeating it for every 
   assert.match(code,/calendarDayButton\(date, date\.getMonth\(\) === month\.getMonth\(\),completionCounts\)/);
 });
 
-test('Fitness Saved Data writes are serialised and refuse stale revision retries',()=>{
-  const bridge=read('systems/baseline-fitness/js/fitness-saved-data-bridge.js');
-  assert.match(bridge,/let pendingWrite=Promise\.resolve\(\)/);
-  assert.match(bridge,/const result=pendingWrite\.then\(write,write\)/);
-  assert.doesNotMatch(bridge,/if\(data\?\.error==='revision_conflict'\)/);
-  assert.match(bridge,/blockSaving\(data\?\.error\|\|'save_failed'\)/);
-  assert.doesNotMatch(bridge,/if\(!enabled\|\|syncing\|\|saveBlocked\)return null/);
-});
-
-test('overlapping Fitness Saved Data writes serialise while external conflicts stop unsafe writes',async()=>{
+test('Fitness Saved Data serialises overlapping writes, confirms profile saves and stops on conflicts',async()=>{
   const {runInNewContext}=require('node:vm');
-  const writes=[];
+  const writes=[],events=[],timers=new Map();
+  let nextTimer=0;
+  let hold=Promise.withResolvers();
+  let profileResponse=Promise.withResolvers();
   let revision=0;
   const account={profile:null,bodyHistory:[],activeWorkout:null,progressionHistory:{outcomes:[],failures:[]},selectedPlanId:0};
   const fetch=async(_url,options={})=>{
@@ -139,38 +133,58 @@ test('overlapping Fitness Saved Data writes serialise while external conflicts s
     const body=JSON.parse(options.body);
     writes.push([body.action,body.expectedRevision]);
     if(body.expectedRevision!==revision)return{status:409,json:async()=>({ok:false,error:'revision_conflict',revision})};
-    if(body.action==='save_progression_history')account.progressionHistory=body.progressionHistory;
+    if(body.action==='save_progression_history'){
+      await hold.promise;
+      account.progressionHistory=body.progressionHistory;
+    }
     if(body.action==='save_selected_plan')account.selectedPlanId=body.selectedPlanId;
+    if(body.action==='save_profile'){
+      await profileResponse.promise;
+      account.profile=body.profile;
+    }
     revision+=1;
     return{status:200,json:async()=>({ok:true,revision,...account})};
   };
-  const doc={documentElement:{removeAttribute(){},setAttribute(){}},querySelector(){return null;},getElementById(){return null;},dispatchEvent(){},addEventListener(){}};
-  const win={BASELINE_auth:{get:()=>({authed:true,name:'Test Account'}),onChange(){}},addEventListener(){},clearTimeout(){},setTimeout(){}};
+  const doc={documentElement:{removeAttribute(){},setAttribute(){}},querySelector(){return null;},getElementById(){return null;},dispatchEvent(event){events.push(event.type);},addEventListener(){}};
+  const win={BASELINE_auth:{get:()=>({authed:true,name:'Test Account'}),onChange(){}},addEventListener(){},clearTimeout(id){timers.delete(id);},setTimeout(fn){const id=++nextTimer;timers.set(id,fn);return id;}};
   class CustomEvent{constructor(type,details){this.type=type;this.detail=details?.detail;}}
   runInNewContext(read('systems/baseline-fitness/js/fitness-saved-data-bridge.js'),{window:win,document:doc,CustomEvent,fetch});
-  for(let i=0;i<12;i+=1)await Promise.resolve();
+  const settle=async()=>{for(let i=0;i<20;i+=1)await Promise.resolve();};
+  await settle();
   const bridge=win.BASELINE_FITNESS_SAVED_DATA;
   assert.equal(bridge.enabled,true);
-  const outcomes=await Promise.all([
-    bridge.saveProgressionHistory({outcomes:[],failures:[]}),
-    bridge.saveSelectedPlanId(0)
-  ]);
+  const first=bridge.saveProgressionHistory({outcomes:[],failures:[]});
+  const second=bridge.saveSelectedPlanId(0);
+  await settle();
+  assert.deepEqual(writes,[['save_progression_history',0]],'the next write must wait for the first accepted revision');
+  hold.resolve();
+  const outcomes=await Promise.all([first,second]);
   assert.deepEqual(outcomes.map(value=>value.ok),[true,true]);
   assert.deepEqual(writes,[['save_progression_history',0],['save_selected_plan',1]]);
   assert.equal(revision,2);
   assert.equal(bridge.saveBlocked,false);
-  revision=3; // concurrent external change made the local revision stale
+  assert.equal(bridge.saveProfile({heightCm:175}),true);
+  assert.equal(events.includes('baseline:fitness-profile-saved'),false);
+  assert.equal(timers.size,1);
+  for(const fn of timers.values())fn();
+  await settle();
+  assert.deepEqual(writes.at(-1),['save_profile',2]);
+  assert.equal(events.includes('baseline:fitness-profile-saved'),false,'pending server response must not report success');
+  profileResponse.resolve();
+  await settle();
+  assert.equal(events.filter(type=>type==='baseline:fitness-profile-saved').length,1);
+  assert.equal(bridge.getProfile().heightCm,175);
+  assert.equal(revision,3);
+  revision=4; // concurrent external change made the local revision stale
   const conflict=await bridge.saveSelectedPlanId(0);
   assert.equal(conflict.ok,false);
   assert.equal(conflict.error,'revision_conflict');
   assert.equal(bridge.saveBlocked,true);
-  assert.deepEqual(writes.at(-1),['save_selected_plan',2]);
-});
-
-test('a Body Profile reports saved only after a confirmed server write',()=>{
-  const bridge=read('systems/baseline-fitness/js/fitness-saved-data-bridge.js');
-  const app=read('systems/baseline-fitness/js/baseline-fitness-app.js');
-  assert.match(bridge,/if\(body\.action==='save_profile'\)try\{document\.dispatchEvent\(new CustomEvent\('baseline:fitness-profile-saved'\)\)/);
+  assert.deepEqual(writes.at(-1),['save_selected_plan',3]);
+  const completedWrites=writes.length;
+  assert.equal(await bridge.saveSelectedPlanId(1),null);
+  assert.equal(await bridge.saveProgressionHistory({outcomes:[],failures:[]}),null);
+  assert.equal(writes.length,completedWrites,'blocked state must not retry or send further writes');
   assert.match(app,/baseline:fitness-profile-saved/);
   assert.match(app,/Body profile saved\./);
 });

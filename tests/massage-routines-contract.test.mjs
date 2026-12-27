@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
+import {ruleBlocks} from './support/css-rules.mjs';
 
 const html=fs.readFileSync('systems/baseline-massage/baseline-massage.html','utf8');
 const js=fs.readFileSync('systems/baseline-massage/js/massage-routines.js','utf8');
@@ -9,6 +10,22 @@ const css=fs.readFileSync('systems/baseline-massage/css/baseline-massage.css','u
 const shared=fs.readFileSync('sitewide/js/baseline-shared.js','utf8');
 const htaccess=fs.readFileSync('.htaccess','utf8');
 const staticServer=fs.readFileSync('tests/support/production-static-server.cjs','utf8');
+const styleRules=ruleBlocks(css);
+const scope='body[data-app="massage"] #routines ';
+// Compare the effective declaration for the same selector and condition, not
+// the presence of a superseded override or a particular explanatory comment.
+// Cross-selector cascade and actual responsive geometry remain browser contracts.
+function declaration(selector,property,context=''){
+  let selected;
+  for(const rule of styleRules){
+    if(rule.context!==context||!rule.selector.split(',').some(part=>part.trim()===selector))continue;
+    const value=rule.declarations[property];
+    if(value&&(!selected?.important||value.important)) selected=value;
+  }
+  assert.ok(selected,selector+' '+property+' in '+context);
+  return selected.value.replace(/\s*!important$/i,'');
+}
+const routine=(selector,property,context)=>declaration(scope+selector,property,context);
 
 test('Massage Routines has one canonical route, dropdown and runner',()=>{
   assert.match(shared,/planner:'planner', routines:'routines'/);
@@ -21,23 +38,6 @@ test('Massage Routines has one canonical route, dropdown and runner',()=>{
   assert.match(html,/id="massageRoutineRunner" hidden/);
   assert.match(html,/js\/massage-routines\.js/);
   assert.match(js,/new URLSearchParams\(window\.location\.search\)\.get\('massage-plan'\)/);
-});
-
-test('step schedule covers exactly 60 minutes, without gaps, in requested order',()=>{
-  const steps=[...js.matchAll(/\{from:(\d+),to:(\d+),phase:'([^']+)',title:'([^']+)'/g)]
-    .map(m=>({from:Number(m[1]),to:Number(m[2]),phase:m[3],title:m[4]}));
-  assert.equal(steps.length,9);
-  assert.equal(steps[0].from,0);
-  assert.equal(steps.at(-1).to,3600);
-  steps.forEach((step,index)=>{
-    assert.ok(step.to>step.from);
-    if(index>0) assert.equal(step.from,steps[index-1].to);
-  });
-  assert.equal(steps[0].phase,'Face-up');
-  assert.match(steps[0].title,/chest/i);
-  assert.equal(steps[4].phase,'Transition');
-  assert.equal(steps[5].phase,'Face-down');
-  assert.match(steps.at(-1).title,/back/i);
 });
 
 test('all 60 minutes are categorised into ordered, named techniques',()=>{
@@ -87,7 +87,7 @@ test('timer shows exact current-section time and highlights one section silently
   assert.match(js,/row\.className='routine-section-row is-live'/);
   assert.match(js,/row\.setAttribute\('aria-current','step'\)/);
   assert.match(js,/viewport\.replaceChildren\(row\)/);
-  assert.match(css,/\.routine-sections\{[\s\S]*?overflow-y:auto/);
+  assert.equal(routine('.routine-sections','overflow'),'visible');
   assert.match(css,/\.routine-section-row\.is-live/);
   assert.match(html,/id="massageRoutineSectionClock"/);
   assert.match(html,/id="massageRoutineSectionCounter"/);
@@ -157,11 +157,10 @@ test('each procedure has pressure and an optional stretch with the active countd
   assert.match(js,/className='routine-section-metrics'/);
   assert.match(js,/className='routine-section-pressure'/);
   assert.match(js,/className='routine-section-stretch'/);
-  assert.match(js,/sectionRemaining=Math\.max\(0,section\.end-stepSecond\)/);
   assert.match(html,/id="massageRoutineMinimalPressure"/);
   assert.match(html,/id="massageRoutineMinimalStretch"/);
-  assert.match(css,/\.routine-section-instruction\{font-size:17px/);
-  assert.match(css,/\.routine-minimal-active p\{font-size:18px/);
+  assert.equal(routine('.routine-section-row .routine-section-instruction','font-size'),'clamp(17px,3.1vw,23px)');
+  assert.equal(routine('.routine-minimal-active p','font-size'),'18px');
   assert.doesNotMatch(css,/max-height:calc\(100svh - 132px\)/);
   assert.match(css,/#massageRoutineRunner:not\(\.routine-fullscreen\)\{[\s\S]*?max-height:none;[\s\S]*?overflow:visible;/);
   assert.match(css,/\.routine-labelled-nav\{[\s\S]*?grid-template-columns/);
@@ -174,14 +173,11 @@ test('procedure card is automatic-only while fullscreen has a full routine viewe
   assert.match(js,/rows=\[row\]/);
   assert.match(js,/fullDetails\.addEventListener\('toggle'/);
   assert.match(js,/Back to Massage Player/);
-  const recent=css.slice(css.lastIndexOf('/* Full-height player:'));
-  assert.match(recent,/\.routine-sections\{[\s\S]*?overflow:hidden!important/);
-  assert.match(recent,/scrollbar-width:none!important/);
-  assert.match(recent,/\.routine-full-plan\[open\]/);
-  assert.match(recent,/overflow-y:auto/);
-  assert.match(recent,/\.routine-current-step\{[\s\S]*?flex:1 1 300px!important/);
-  assert.match(recent,/\.routine-summary \.routine-timer strong\{[\s\S]*?font-size:clamp\(51px,9vmin,78px\)/);
-  assert.match(recent,/\.routine-section-instruction\{font-size:clamp\(19px/);
+  assert.equal(routine('#massageRoutineRunner.routine-fullscreen .routine-sections','overflow'),'visible');
+  assert.equal(routine('#massageRoutineRunner.routine-fullscreen .routine-full-plan[open] .routine-full-list','overflow-y'),'auto');
+  assert.equal(routine('#massageRoutineRunner.routine-fullscreen .routine-current-step','flex'),'1 1 300px');
+  assert.equal(routine('#massageRoutineRunner.routine-fullscreen .routine-summary .routine-timer strong','font-size'),'clamp(51px,9vmin,78px)');
+
 });
 
 
@@ -190,6 +186,13 @@ test('consolidated body-area hierarchy preserves 68 procedures and a continuous 
     .map(m=>({from:Number(m[1]),to:Number(m[2]),phase:m[3],title:m[4],cues:JSON.parse(m[5])}));
   assert.equal(steps.length,9);
   assert.equal(steps.reduce((sum,step)=>sum+step.cues.length,0),68);
+  steps.forEach((step,index)=>{
+    assert.ok(step.to>step.from);
+    if(index>0) assert.equal(step.from,steps[index-1].to);
+  });
+  assert.equal(steps[0].phase,'Face-up');
+  assert.equal(steps[4].phase,'Transition');
+  assert.equal(steps[5].phase,'Face-down');
   assert.deepEqual(steps.map(s=>[s.from,s.to]),[
     [0,480],[480,840],[840,1260],[1260,1680],[1680,1740],
     [1740,2700],[2700,3300],[3300,3540],[3540,3600]
@@ -245,12 +248,9 @@ test('Minimal dial fits the window, has no duplicate label, and massage strokes 
 });
 
 test('full-width responsive card and one active procedure have no repeated category or area',()=>{
-  const cssNew=css.slice(css.lastIndexOf('/* Full-width Massage Routines'));
-  assert.match(cssNew,/\.massage-routines-card\{[\s\S]*?width:100%!important/);
-  assert.match(cssNew,/max-width:none!important/);
-  assert.match(cssNew,/\.focus-stack\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
-  assert.match(cssNew,/\.routine-sections\{[\s\S]*?height:auto!important/);
-  assert.match(cssNew,/overflow:visible!important/);
+  assert.equal(routine('.focus-stack','grid-template-columns'),'minmax(0,1fr)');
+  assert.equal(routine('.routine-sections','height'),'auto');
+  assert.equal(routine('.routine-sections','overflow'),'visible');
   assert.match(js,/function buildSections\(\)/);
   assert.match(js,/row\.querySelector\('\.routine-section-name'\)\.textContent=section\.technique/);
   assert.match(js,/minimalName\.textContent=section\.area\+' — '\+section\.family/);
@@ -315,21 +315,14 @@ test('massage continues through gentle stretching without separate five-second p
   assert.deepEqual(chest.map(c=>c[0]),[0,60,120,240,360,420]);
   assert.deepEqual(chest.map(c=>c[1]),['Effleurage','Petrissage','Petrissage','Friction','Petrissage','Friction']);
   assert.deepEqual(chest.map(c=>c[2]),['Superficial effleurage','Picking up','Circular kneading','Circular friction','Picking up','Circular friction']);
-  assert.ok(chest.slice(2,4).every(c=>c[5]?.includes('30–90°')));
-});
-
-test('pectoral work uses recognised technique variations without repeating repositioning',()=>{
-  const cues=JSON.parse([...js.matchAll(/^\s+\{from:\d+,to:\d+,phase:'[^']+',title:'[^']+',detail:'[^']+',cues:(\[\[.*\]\])\},?$/gm)][0][1]);
-  assert.equal(cues.length,6);
-  assert.deepEqual(cues.map(c=>c[2]),['Superficial effleurage','Picking up','Circular kneading','Circular friction','Picking up','Circular friction']);
   for(const i of [2,3]){
-    assert.equal(cues[i][6],'Pectoral Muscles');
-    assert.equal(cues[i][4],'3–4');
-    assert.match(cues[i][5],/30–90°/);
-    assert.match(cues[i][3],/left|each arm/i);
-    assert.match(cues[i][3],/right|each arm/i);
+    assert.equal(chest[i][6],'Pectoral Muscles');
+    assert.equal(chest[i][4],'3–4');
+    assert.match(chest[i][5],/30–90°/);
+    assert.match(chest[i][3],/left|each arm/i);
+    assert.match(chest[i][3],/right|each arm/i);
   }
-  assert.ok(cues.every(c=>c[1]!=='Assisted Stretching'),'arm positioning remains part of massage instructions');
+  assert.ok(chest.every(c=>c[1]!=='Assisted Stretching'),'arm positioning remains part of massage instructions');
 });
 
 test('all five Swedish massage categories plus sports compression occur in the full 60-minute plan',()=>{
@@ -427,26 +420,25 @@ test('tapotement is included for both thighs, both glutes and posterior thighs w
 
 
 test('Massage Routines and System use identical full grid-width cards on desktop and mobile',()=>{
-  const fix=css.slice(css.lastIndexOf('/* Match the System page, not the content width'));
-  assert.ok(fix.length>0);
-  assert.match(fix,/\.massage-routines-card\{[\s\S]*?width:100%!important/);
-  assert.match(fix,/\.massage-routines-card\{[\s\S]*?max-width:none!important/);
-  assert.match(fix,/\.massage-routines-card\{[\s\S]*?justify-self:stretch/);
-  assert.match(fix,/\.massage-routines-card\{[\s\S]*?margin:0!important/);
-  assert.doesNotMatch(fix,/width:auto!important/);
+  assert.equal(routine('.massage-routines-card','width'),'100%');
+  assert.equal(routine('.massage-routines-card','max-width'),'none');
+  assert.equal(routine('.massage-routines-card','justify-self'),'stretch');
+  assert.equal(routine('.massage-routines-card','margin'),'0');
   assert.ok(html.includes(versionedAssetUrl('/systems/baseline-massage/css/baseline-massage.css')),'Massage base CSS must use the exact content-derived version');
   assert.match(html,/class="card system-card"/);
   assert.match(html,/class="card massage-routines-card"/);
 });
 
-test('Massage player surfaces match System list and note palette rather than custom cream',()=>{
-  const fix=css.slice(css.lastIndexOf('/* Match the System page, not the content width'));
-  assert.match(css,/section#system \.system-list\{[\s\S]*?background:rgba\(237,199,164,\.20\)!important/);
-  assert.match(css,/section#system \.system-note-block\{[\s\S]*?background:rgba\(241,208,175,\.26\)!important/);
-  assert.match(fix,/\.routine-current-step\{[\s\S]*?background:rgba\(237,199,164,\.20\)!important/);
-  assert.match(fix,/\.routine-section-row\.is-live\{[\s\S]*?background:rgba\(241,208,175,\.26\)!important/);
-  assert.match(fix,/\.routine-arrow\{[\s\S]*?background:var\(--showall-bg\)!important/);
-  assert.match(fix,/\.routine-arrow\{[\s\S]*?color:#1f1007!important/);
-  assert.match(fix,/\.routine-timer,[\s\S]*?\.routine-full-plan,[\s\S]*?\.routine-start-from\{[\s\S]*?background:rgba\(237,199,164,\.20\)!important/);
-  assert.match(fix,/\.routine-full-step\{[\s\S]*?background:rgba\(241,208,175,\.26\)!important/);
+test('Massage player uses the current warm palette, not superseded intermediate declarations',()=>{
+  const list=declaration('body[data-app="massage"] section#system .system-list','background');
+  const note=declaration('body[data-app="massage"] section#system .system-note-block','background');
+  // Corresponding computed values for the current player are also protected
+  // in massage-routines-browser.spec.js.
+  assert.equal(routine('.routine-current-step','background'),'#d7ad86');
+  assert.equal(routine('.routine-section-row.is-live','background'),'#edccab');
+  assert.equal(routine('.routine-timer','background'),'#dfb995');
+  assert.equal(routine('.routine-arrow','background'),'#e8c29c');
+  assert.equal(routine('.routine-arrow','color'),'#321d11');
+  assert.equal(routine('.routine-full-plan','background'),list);
+  assert.equal(routine('.routine-full-step','background'),note);
 });

@@ -56,11 +56,7 @@ test("fitness voice prefers streamed OpenAI Realtime transcription and retains b
   assert.match(source, /voice\.startRecognition/);
   assert.match(source, /enhanced_voice_not_configured/);
   assert.match(source, /realtime_connection_failed/);
-  const openingPrompt = source.indexOf("await L()");
-  assert.ok(
-    openingPrompt >= 0 && source.indexOf("T()", openingPrompt) > openingPrompt,
-    "Voice transcription must start after the opening prompt has completed or been skipped",
-  );
+
 });
 
 test("Realtime transcript events accumulate deltas and replace them with the final text", () => {

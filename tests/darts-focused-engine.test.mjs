@@ -17,12 +17,10 @@ import {
   validateRoute,
   validateRouteText
 } from '../systems/baseline-recreation/games/darts-focused/js/darts-focused-engine.mjs';
-import { GAMES } from '../systems/baseline-recreation/games/darts-focused/js/darts-focused-content.js';
+import { GAMES, TIER_DEFINITIONS } from '../systems/baseline-recreation/games/darts-focused/js/darts-focused-content.js';
 
 const uiSource = fs.readFileSync('systems/baseline-recreation/games/darts-focused/js/darts-focused.js', 'utf8');
-const contentSource = fs.readFileSync('systems/baseline-recreation/games/darts-focused/js/darts-focused-content.js', 'utf8');
 const uiMarkupSource = fs.readFileSync('systems/baseline-recreation/games/darts-focused/js/darts-focused-ui.js', 'utf8');
-const storageSource = fs.readFileSync('systems/baseline-recreation/games/darts-focused/js/darts-focused-storage.js', 'utf8');
 const loaderSource = fs.readFileSync('systems/baseline-recreation/js/baseline-recreation-loader.js', 'utf8');
 const boardSource = fs.readFileSync('systems/baseline-recreation/games/darts-focused/art/realistic-dartboard.svg', 'utf8');
 const coreSource = fs.readFileSync('systems/baseline-recreation/js/baseline-recreation-core.js', 'utf8');
@@ -32,7 +30,8 @@ const entrySource = fs.readFileSync('systems/baseline-recreation/js/baseline-rec
 test('Darts Focused keeps one Hub entry with ten distinct website games', () => {
   assert.equal(GAME_IDS.length, 10);
   assert.deepEqual(GAMES.map((game) => game.id), GAME_IDS);
-  for (const id of GAME_IDS) assert.match(contentSource, new RegExp(`id:'${id}'`));
+  assert.equal(new Set(GAMES.map(game=>game.id)).size,10);
+  assert.deepEqual(TIER_DEFINITIONS.map(tier=>tier.id),[1,2,3]);
   assert.match(registrySource, /id:'darts-focused'/);
   assert.match(registrySource, /10 distinct games played entirely on the website/);
   assert.match(uiMarkupSource, /Darts Focused/);
@@ -55,7 +54,6 @@ test('Darts Focused is registered in the authoritative Hub list and reuses infor
   assert.match(uiMarkupSource, /data-bl-info-button/);
   assert.match(uiMarkupSource, /game-howto-toggle/);
   assert.match(loaderSource, /DartsFocusedLoader/);
-  assert.match(storageSource, /__bl_darts_focused_v2__/);
 });
 
 test('board relationships follow the physical dartboard number order', () => {

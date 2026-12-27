@@ -35,6 +35,7 @@ test('values are memory-only, cloned on write/read, and deletable', () => {
   const store = loadStore();
   const original={ enabled:true, nested:{ count:2 } };
   store.write('contract', original);
+  assert.equal(loadStore().read('contract','new page'), 'new page');
   original.nested.count=99;
   assert.deepEqual(plain(store.read('contract', null)), { enabled:true, nested:{ count:2 } });
   const returned=store.read('contract', null);

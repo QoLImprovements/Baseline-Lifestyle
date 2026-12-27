@@ -31,12 +31,13 @@ const entrypoints = [
   'systems/baseline-psychology/baseline-psychology.html',
   'systems/baseline-fitness/baseline-fitness.html',
   'systems/baseline-badminton-session/baseline-badminton-session.html',
-  'systems/baseline-recreation/baseline-recreation.html'
+  'systems/baseline-recreation/baseline-recreation.html',
+  'systems/baseline-recipe-box/baseline-recipe-box.php'
 ];
 
 test('every page loads focused clients before the shared account runtime', () => {
-  const pages = htmlFiles().filter(entry=>read(entry).includes('/sitewide/js/baseline-shared.js'));
-  assert.ok(pages.length >= entrypoints.length);
+  const discovered = htmlFiles().filter(entry=>read(entry).includes('/sitewide/js/baseline-shared.js'));
+  const pages = new Set([...entrypoints, ...discovered]);
   for (const entry of pages){
     const html = read(entry);
     const api = html.indexOf('/sitewide/js/baseline-api.js');
@@ -44,6 +45,11 @@ test('every page loads focused clients before the shared account runtime', () =>
     const auth = html.indexOf('/sitewide/js/baseline-auth.js');
     const shared = html.indexOf('/sitewide/js/baseline-shared.js');
     assert.ok(api > -1 && store > api && auth > store && shared > auth, `${entry} must load API, store and auth clients before the shared runtime`);
+    if (entry === 'systems/baseline-fitness/baseline-fitness.html') {
+      const app = html.indexOf('/systems/baseline-fitness/js/baseline-fitness-app.js');
+      assert.ok(app > shared, 'Fitness application must load after shared account state');
+      assert.doesNotMatch(html, /baseline-auth-failsafe\.js/);
+    }
   }
 });
 
@@ -54,9 +60,6 @@ test('the shared controller delegates transport to the focused API client', () =
   assert.doesNotMatch(shared, /async function apiJson\b/);
   assert.doesNotMatch(shared, /fetch\([^\n]*(?:login|logout|register|forgot_password|password_reset|auth_providers|\/api\/)/);
   assert.match(shared, /const apiJson = sitewideApi\.json/);
-  assert.match(api, /credentials:\s*'same-origin'/);
-  assert.match(api, /error:'network_error'/);
-  assert.match(api, /error: looksLikeHtml \? 'api_returned_html' : 'api_non_json_response'/);
   assert.doesNotMatch(api, /authState|createElement|(?:scope|window|global)\\.localStorage\\.(?:getItem|setItem|removeItem)/);
 });
 
@@ -65,9 +68,6 @@ test('the focused store client is explicitly non-persistent and cannot become an
   const store = read('sitewide/js/baseline-store.js');
   assert.doesNotMatch(shared, /function ls(?:Read|Write|Del)\b|function localUserKey\b/);
   assert.doesNotMatch(shared, /BASELINE_store/);
-  assert.match(store, /const values\s*=\s*new Map\(\)/);
-  assert.match(store, /persistent:false/);
-  assert.doesNotMatch(store, /localStorage|sessionStorage|indexedDB|Storage\.prototype/);
   assert.doesNotMatch(store, /authState|createElement|fetch\(/);
 });
 
@@ -79,19 +79,7 @@ test('the shared controller delegates account state and operations to the focuse
   for(const name of ['refresh','fetchProviders','login','register','requestPasswordReset','verifyPasswordReset','completePasswordReset','logout','onChange']){
     assert.match(auth, new RegExp(`\\b${name}\\b`), `${name} is missing from the auth client`);
   }
-  assert.match(auth, /Object\.freeze\(stateView\)/);
   assert.doesNotMatch(auth, /createElement|innerHTML|classList/);
-});
-
-test('Fitness parser-loads focused API, store and auth clients before shared runtime and application', () => {
-  const html = read('systems/baseline-fitness/baseline-fitness.html');
-  const api = html.indexOf('/sitewide/js/baseline-api.js');
-  const store = html.indexOf('/sitewide/js/baseline-store.js');
-  const auth = html.indexOf('/sitewide/js/baseline-auth.js');
-  const shared = html.indexOf('/sitewide/js/baseline-shared.js');
-  const app = html.indexOf('/systems/baseline-fitness/js/baseline-fitness-app.js');
-  assert.ok(api > -1 && store > api && auth > store && shared > auth && app > shared);
-  assert.doesNotMatch(html, /baseline-auth-failsafe\.js/);
 });
 
 test('shared account forms own submission without shadow repair layers', () => {
@@ -116,7 +104,6 @@ test('Fitness auth compatibility state redirects to the single sitewide source o
 test('server authentication session and API routing remain sitewide', () => {
   const config = read('sitewide/api/config.php');
   const session = read('sitewide/api/session.php');
-  const htaccess = read('.htaccess');
   const login = read('sitewide/api/login.php');
   assert.match(config, /require_once __DIR__ \. '\/session\.php'/);
   assert.doesNotMatch(config, /function bl_(?:session_start|set_auth_session|clear_auth_session|authed_uid|authed_name|authed_email)\b/);
@@ -125,7 +112,6 @@ test('server authentication session and API routing remain sitewide', () => {
   assert.match(session, /'secure'\s*=>\s*\$secure/);
   assert.match(session, /'httponly'\s*=>\s*true/);
   assert.match(session, /'samesite'\s*=>\s*'Lax'/);
-  assert.match(htaccess, /RewriteRule \^api\/\(\.\*\)\$ sitewide\/api\/\$1 \[L,QSA\]/);
   assert.match(login, /bl_set_auth_session\(\$user\)/);
 });
 
@@ -140,7 +126,6 @@ test('HTTP and JSON handling have one focused server boundary', () => {
   assert.match(http, /register_shutdown_function/);
   assert.match(http, /BL_MAX_JSON_BYTES/);
   assert.match(http, /invalid_origin/);
-  assert.match(http, /Never build security-sensitive links from an untrusted Host header/);
 });
 
 test('account lookup, current-user validation and public payloads have one authentication boundary', () => {

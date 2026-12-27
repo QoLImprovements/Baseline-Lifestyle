@@ -5,7 +5,6 @@ import fs from 'node:fs';
 
 const app=fs.readFileSync(new URL('../systems/baseline-fitness/js/baseline-fitness-app.js',import.meta.url),'utf8');
 const html=fs.readFileSync(new URL('../systems/baseline-fitness/baseline-fitness.html',import.meta.url),'utf8');
-const coherence=fs.readFileSync(new URL('../sitewide/js/baseline-routine-coherence-v12.js',import.meta.url),'utf8');
 
 test('completed workout refreshes canonical plan state before Routine Log renders',() => {
   const capture=app.indexOf('const completedSession = { planId:current.planId, sessionIndex:context.sessionIndex, completionDate };');
@@ -16,17 +15,6 @@ test('completed workout refreshes canonical plan state before Routine Log render
   assert.ok(refresh>capture,'shared plan cache must refresh after completion');
   assert.ok(render>refresh,'Routine Log must render only after refreshed plan state is available');
   assert.ok(event>render,'completion event must describe the captured completed session after the refreshed render');
-});
-
-test('Routine Log tooltip title and workout values use one session index',() => {
-  const start=coherence.indexOf('function fitnessPlanCaption(plan,sessions)');
-  const end=coherence.indexOf('function fitnessMarkers(date)',start);
-  const caption=coherence.slice(start,end);
-  assert.ok(start>=0 && end>start,'fitnessPlanCaption must exist');
-  assert.match(caption,/const index=Math\.max\(1,Number\(session\?\.session_index \|\| session\?\.sessionIndex\) \|\| 1\)/);
-  assert.match(caption,/workForSession\(items,index\)/);
-  assert.match(caption,/Session \$\{index\}/);
-  assert.doesNotMatch(caption,/workForSession\(items,index\s*[+-]\s*1\)/);
 });
 
 test('attribution fix is cache-busted so browsers cannot keep the stale completion runtime',() => {

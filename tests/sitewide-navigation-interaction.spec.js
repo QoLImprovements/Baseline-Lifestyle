@@ -182,3 +182,80 @@ test('Home Communal links match the system Pages menu on hover', async ({page})=
   const communal = await menuStyle('/','#bl-communal-toggle','#bl-communal-menu .communal-link');
   expect(communal).toEqual(pages);
 });
+
+
+test('Routine comboboxes are usable keyboard and pointer controls with opaque themed menus', async ({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  async function verifyMenu(menu,option){
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveCSS('opacity','1');
+    await expect(menu).toHaveCSS('pointer-events','auto');
+    await expect(menu).toHaveCSS('backdrop-filter','none');
+    const surface=await menu.evaluate(el=>{
+      const style=getComputedStyle(el);
+      const alpha=style.backgroundColor.match(/^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)$/);
+      return {opaque:style.backgroundColor!=='transparent'&&(!alpha||Number(alpha[1])===1),background:style.backgroundColor,color:style.color};
+    });
+    expect(surface.opaque).toBe(true);
+    expect(surface.color).not.toBe(surface.background);
+    await option.click({trial:true});
+  }
+
+  await page.goto('/baseline-natural-skincare/my-routine/plan',{waitUntil:'domcontentloaded'});
+  const skinSearch=page.locator('#routineActionSearch');
+  const skinMenu=page.locator('#routineActionMenu');
+  const skinOptions=skinMenu.getByRole('option');
+  await expect(skinSearch).toBeVisible();
+  await skinSearch.fill('');
+  await skinSearch.press('ArrowDown');
+  await expect(skinOptions.first()).toBeFocused();
+  await verifyMenu(skinMenu,skinOptions.first());
+  expect(await skinOptions.count()).toBeGreaterThan(1);
+  await page.keyboard.press('ArrowDown');
+  await expect(skinOptions.nth(1)).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(skinOptions.first()).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(skinOptions.last()).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(skinOptions.first()).toBeFocused();
+  const skinId=await skinOptions.first().getAttribute('data-routine-action-option');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#routineActionSelect')).toHaveValue(skinId);
+  await expect(skinMenu).toBeHidden();
+  await skinSearch.press('ArrowUp');
+  await expect(skinMenu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(skinMenu).toBeHidden();
+  await expect(skinSearch).toBeFocused();
+
+  await page.goto('/baseline-fitness/my-routine/plan',{waitUntil:'domcontentloaded'});
+  const cardio=page.locator('details[data-fitness-plan-card="cardio"]');
+  await expect(cardio).toBeVisible();
+  if(!(await cardio.evaluate(el=>el.open))) await cardio.locator(':scope>summary').click();
+  const fitnessSearch=cardio.locator('[data-activity-search="cardio"]');
+  const fitnessMenu=cardio.locator('[data-activity-menu="cardio"]');
+  const fitnessOptions=fitnessMenu.getByRole('option');
+  await expect(fitnessSearch).toBeVisible();
+  await fitnessSearch.fill('');
+  await fitnessSearch.press('ArrowDown');
+  await expect(fitnessOptions.first()).toHaveAttribute('aria-selected','true');
+  await verifyMenu(fitnessMenu,fitnessOptions.first());
+  expect(await fitnessOptions.count()).toBeGreaterThan(1);
+  await fitnessSearch.press('ArrowDown');
+  await expect(fitnessOptions.nth(1)).toHaveAttribute('aria-selected','true');
+  await fitnessSearch.press('ArrowUp');
+  await expect(fitnessOptions.first()).toHaveAttribute('aria-selected','true');
+  await fitnessSearch.press('End');
+  await expect(fitnessOptions.last()).toHaveAttribute('aria-selected','true');
+  await fitnessSearch.press('Home');
+  await expect(fitnessOptions.first()).toHaveAttribute('aria-selected','true');
+  const activityId=await fitnessOptions.first().getAttribute('data-activity-option');
+  await fitnessSearch.press('Enter');
+  await expect(fitnessSearch).toHaveAttribute('data-selected-activity',activityId);
+  await expect(fitnessMenu).toBeHidden();
+  await fitnessSearch.press('ArrowDown');
+  await expect(fitnessMenu).toBeVisible();
+  await fitnessSearch.press('Escape');
+  await expect(fitnessMenu).toBeHidden();
+});

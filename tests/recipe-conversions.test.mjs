@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 
 const read = path => fs.readFileSync(path, 'utf8');
 const reference = read('sitewide/js/baseline-ingredient-profiles.js');
@@ -33,21 +34,43 @@ for(const [app, section] of [['food','baseline-food-approach'],['skin','baseline
     }else{
       const html=read('systems/'+section+'/'+section+'.html');
       for(const [,id] of html.matchAll(/(?:id|data-ingredient)="(ing-[\w-]+)"/g)) ids.add(id);
+      assert.ok(html.includes(versionedAssetUrl('/sitewide/js/baseline-ingredient-profiles.js')),section+' profile asset version');
+      if(app==='skin'){
+        const starts=[...html.matchAll(/<div\b[^>]*data-recipe-slug="[^"]+"[^>]*>/g)].map(match=>match.index);
+        assert.ok(starts.length>0,'consolidated recipe markup not found');
+        for(const [index,start] of starts.entries()){
+          const block=html.slice(start,starts[index+1]??html.indexOf('<!-- INGREDIENT LIBRARY -->',start));
+          const used=[...block.matchAll(/data-ingredient=["'](ing-[^"']+)["']/g)].map(match=>match[1]);
+          assert.ok(used.length>0,'Skincare recipe has no ingredient links: '+block.slice(0,120));
+          for(const id of used) ids.add(id);
+        }
+      }
     }
     assert.ok(ids.size>0);
-    for(const id of ids) assert.ok(profiles[id]?.g_per_ml>0,app+' '+id);
+    for(const id of ids) assert.ok(Number.isFinite(profiles[id]?.g_per_ml)&&profiles[id].g_per_ml>0,app+' '+id);
     for(const [id,profile] of Object.entries(profiles)){
       assert.ok(['working-reference','published-reference'].includes(profile.conversionReference?.kind),id);
-      assert.ok(Number.isFinite(profile.conversionReference.value)&&profile.conversionReference.value>0,id);
+      const {anchor,value}=profile.conversionReference;
+      assert.ok(Number.isFinite(value)&&value>0,id);
+      assert.ok(['g_per_ml','g_per_cup','g_per_tbsp','g_per_tsp','g_per_drop'].includes(anchor),id+' mass/volume reference anchor');
+      // Cupboard imports some 250 ml source references into its 240 ml cup system.
+      // The original reference value stays unchanged; the derived unit weights do not.
+      const expected=app==='recipe-box' && anchor==='g_per_cup' ? value*measures.ml_per_cup/(profile.conversionReference.cupMl??250) : value;
+      assert.ok(Math.abs(profile[anchor]-expected)<1e-9,id+' resolved reference');
     }
   });
 
-  if(app==='skin') test('lavender oil uses a published density and explicitly variable drop volume',()=>{
+  if(app==='skin') test('Skincare conversion references preserve the reviewed carrier oils, salt and variable lavender drops',()=>{
     const p=profiles['ing-lavender'];
     assert.equal(p.g_per_ml,0.88);
     assert.ok(Math.abs(p.g_per_drop-0.044)<1e-9);
     assert.equal(p.conversionReference.kind,'published-reference');
     assert.match(p.notes,/Drop volume varies/);
+    assert.equal(profiles['ing-cucumber'].label,'Cucumber seed oil');
+    assert.equal(profiles['ing-cucumber'].g_per_ml,0.922);
+    assert.equal(profiles['ing-safflower'].g_per_ml,0.92);
+    assert.equal(profiles['ing-dead-sea-salt'].g_per_tsp,6);
+    assert.match(read('systems/baseline-natural-skincare/baseline-natural-skincare.html'),/Cucumber Seed Oil/);
   });
 
   if(app === 'recipe-box') test('Be-Ro flour-basis pastry amounts convert the flour, not the finished dough',()=>{
@@ -70,6 +93,8 @@ for(const [app, section] of [['food','baseline-food-approach'],['skin','baseline
   test(section+' uses the same ratios in both directions and every mode',()=>{
     const cup = app==='recipe-box' ? 240 : 250;
     assert.equal(measures.ml_per_cup,cup);
+    assert.equal(computeDisplay({unit:'g',min:5,max:10},{mode:'standard',multiplier:2,profile:null}).text,'10–20 g');
+    assert.equal(computeDisplay({unit:'g',min:5,max:10},{mode:'volume',multiplier:2,profile:null}).text,'10–20 g','unavailable density preserves scaled source unit');
     for(const [id,p] of Object.entries(profiles)){
       for(const [unit,ml] of [['cup',cup],['tbsp',15],['tsp',5],['ml',1],['l',1000],['drop',p.ml_per_drop],...(p.g_per_unit ? [['count',p.ml_per_unit]] : [])]){
         const g=toGrams(1,unit,p);

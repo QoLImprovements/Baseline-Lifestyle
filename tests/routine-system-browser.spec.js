@@ -7,6 +7,7 @@ function todayIso() {
 }
 
 async function mockAccountApis(page, onFitnessSave) {
+  const skincareWrites=[];
   let skincareRevision=7;
   let skincareGroups=[
     { id:'browser-group', title:'Preparation', collapsed:false, applyFrequency:false, applyTime:false, timeOfDay:'anytime' },
@@ -88,6 +89,8 @@ async function mockAccountApis(page, onFitnessSave) {
     if (pathname.includes('/baseline-natural-skincare/') && pathname.endsWith('/routine_groups.php')) {
       if (route.request().method() === 'POST') {
         const payload=route.request().postDataJSON();
+        if (payload.expectedRevision!==skincareRevision) return fulfillJson(route,{ok:false,error:'revision_conflict',revision:skincareRevision},409);
+        skincareWrites.push(payload);
         skincareGroups=Array.isArray(payload.groups)?payload.groups:skincareGroups;
         skincareAssignments=payload.assignments && typeof payload.assignments==='object'?payload.assignments:skincareAssignments;
         skincareRevision += 1;
@@ -122,6 +125,7 @@ async function mockAccountApis(page, onFitnessSave) {
     if (pathname.includes('/api/')) return fulfillJson(route, { ok:false, error:'not_logged_in' }, 401);
     return route.continue();
   });
+  return { skincareWrites };
 }
 
 async function expectPublicCompletionReadOnly(result) {
@@ -140,7 +144,7 @@ async function expectFullWidthWeekRows(page, selector) {
 }
 
 test('Skincare uses stable saved groups, one control set and the shared public viewer', async ({ page }) => {
-  await mockAccountApis(page);
+  const { skincareWrites } = await mockAccountApis(page);
   await page.goto('/systems/baseline-natural-skincare/baseline-natural-skincare.html#tab=routine', { waitUntil:'domcontentloaded' });
   await expect.poll(() => page.evaluate(() => ({ local:localStorage.length, session:sessionStorage.length }))).toEqual({ local:0, session:0 });
   await expect(page.locator('#routine')).toHaveClass(/active/);
@@ -171,6 +175,38 @@ test('Skincare uses stable saved groups, one control set and the shared public v
   await expect(timeSelect).toBeVisible();
   await timeSelect.selectOption('evening');
   await expect(timeSelect).toHaveValue('evening');
+  await expect.poll(()=>skincareWrites.some(write=>write.groups.some(group=>group.id==='browser-group' && group.timeOfDay==='evening'))).toBe(true);
+  const frequencySelect = firstPlanGroup.locator('[data-group-field="frequencyMode"]');
+  await frequencySelect.selectOption('weekly');
+  const weekly = firstPlanGroup.locator('[data-group-field="timesPerWeek"]');
+  await expect(weekly).toBeVisible();
+  await weekly.fill('2');
+  await weekly.blur();
+  await expect.poll(()=>skincareWrites.some(write=>write.groups.some(group=>group.id==='browser-group' && group.frequency.mode==='weekly' && group.frequency.timesPerWeek===2))).toBe(true);
+  await expect(firstPlanGroup.locator('[data-group-day]:visible')).toHaveCount(0);
+
+  const groupedStep = firstPlanGroup.locator('[data-routine-item="browser-facial-steam"]');
+  const stepToggle = groupedStep.locator('[data-skincare-step-toggle]');
+  if (await stepToggle.getAttribute('aria-expanded')!=='true') await stepToggle.click();
+  await expect(stepToggle).toHaveAttribute('aria-expanded','true');
+  await expect(groupedStep.locator('[data-routine-group-select]')).toBeVisible();
+  for(const field of ['timeOfDay','frequencyMode']){
+    await expect(groupedStep.locator(`[data-field="${field}"]`)).toBeHidden();
+    await expect(groupedStep.locator(`[data-field="${field}"]`)).toBeDisabled();
+  }
+  await expect(groupedStep.locator('.routine-days')).toBeHidden();
+  await expect(groupedStep.locator('.routine-weekly')).toBeHidden();
+
+  const settingsGrid = firstPlanGroup.locator('.routine-plan-group-settings-grid');
+  const originalViewport = page.viewportSize();
+  if(originalViewport){
+    try {
+      await page.setViewportSize({width:1280,height:900});
+      await expect.poll(()=>settingsGrid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2);
+      await page.setViewportSize({width:390,height:844});
+      await expect.poll(()=>settingsGrid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(1);
+    } finally { await page.setViewportSize(originalViewport); }
+  }
 
   await page.locator('[data-routine-view="summary"]').click();
   await expect(page.locator('#skinRoutineSummaryFilter')).toHaveCount(1);
@@ -178,6 +214,25 @@ test('Skincare uses stable saved groups, one control set and the shared public v
   await filter.selectOption('group:browser-group');
   await expect(page.locator('#routineSummary .routine-summary-group:visible')).toHaveCount(1);
   await expect(page.locator('#routineSummary .routine-summary-item:visible strong').first()).toHaveText('Facial Steam');
+  await expect(page.locator('#routineSummary .routine-summary-item:visible')).toContainText('Evening');
+  await expect(page.locator('#routineSummary .routine-summary-item:visible')).toContainText('2× each week');
+  const optgroups = await filter.locator('optgroup').evaluateAll(nodes=>nodes.map(node=>node.label));
+  expect(optgroups.slice(0,2)).toEqual(['My Routine — Routine Groups','My Routine — Routine Steps']);
+  expect(optgroups.slice(2).every(label=>label.startsWith('Routine Library — '))).toBe(true);
+  const libraryIds = await filter.locator('option[value^="catalogue:"]').evaluateAll(nodes=>nodes.map(node=>node.value.slice(10)).sort());
+  const modelIds = await page.evaluate(()=>window.BASELINE_SKINCARE_ROUTINE_MODEL.ACTIONS.filter(action=>action.id).map(action=>String(action.id)).sort());
+  expect(libraryIds).toEqual(modelIds);
+  await filter.selectOption('catalogue:facial-steam');
+  const preview = page.locator('#routineSummary .bl-routine-summary-catalogue');
+  await expect(preview).toBeVisible();
+  await expect(preview).toContainText('Facial Steam');
+  await expect(preview).toContainText('Routine Library');
+  await expect(page.locator('#routineSummary .routine-summary-group:not(.bl-routine-summary-catalogue):visible')).toHaveCount(0);
+  await filter.selectOption('item:browser-facial-steam');
+  await expect(preview).toHaveCount(0);
+  await expect(page.locator('#routineSummary .routine-summary-item:visible strong')).toHaveText('Facial Steam');
+  await filter.selectOption('all');
+  await expect(page.locator('#routineSummary .routine-summary-item:visible')).toHaveCount(2);
 
   await page.locator('[data-routine-view="public"]').click();
   await expect(page.locator('#routineVisibility')).toHaveCount(1);

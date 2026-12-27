@@ -99,7 +99,8 @@ test('default profile remains compatible with games_profile.php app=ninja', () =
   assert.equal(profile.realm.version, REALM_SAVE_VERSION);
 });
 
-test('guest adapter writes a checksummed Realm envelope and the legacy guest profile key', () => {
+test('guest recovery upgrades legacy progress without overwriting other games and prefers the current save', () => {
+  const otherGame = { level:4, bestScore:812 };
   const values = new Map();
   const storage = {
     getItem: (key) => values.has(key) ? values.get(key) : null,
@@ -107,14 +108,36 @@ test('guest adapter writes a checksummed Realm envelope and the legacy guest pro
     removeItem: (key) => values.delete(key)
   };
   const adapter = new RealmSaveAdapter({ storage, now: () => 1000 });
+  const existing = JSON.stringify({ ninja:legacyProfile, pairs:otherGame });
   adapter.saveGuest(migrateLegacyNinjaProfile(legacyProfile));
-  const envelope = JSON.parse(values.get(realmSaveKeys.realmV3));
-  const legacy = JSON.parse(values.get(realmSaveKeys.legacyGuestProfiles)).ninja;
-  assert.equal(envelope.payload.realm.version, REALM_SAVE_VERSION);
-  assert.match(envelope.checksum, /^[0-9a-f]{8}$/);
-  assert.equal(legacy.highestStage, 91);
-  assert.equal(legacy.lifetimeCriticalHits, 313);
-  assert.equal(values.has(realmSaveKeys.realmV3Journal), false);
+  function checkGuestSave(coins) {
+    const envelope = JSON.parse(values.get(realmSaveKeys.realmV3));
+    const legacy = JSON.parse(values.get(realmSaveKeys.legacyGuestProfiles)).ninja;
+    assert.equal(envelope.payload.realm.version, REALM_SAVE_VERSION);
+    assert.match(envelope.checksum, /^[0-9a-f]{8}$/);
+    assert.equal(legacy.coins, coins);
+    assert.equal(legacy.highestStage, 91);
+    assert.equal(legacy.lifetimeCriticalHits, 313);
+    assert.equal(values.has(realmSaveKeys.realmV3Journal), false);
+  }
+  checkGuestSave(legacyProfile.coins);
+
+  values.clear();
+  values.set(realmSaveKeys.legacyGuestProfiles, existing);
+  const recovered = adapter.loadGuest();
+  assert.equal(adapter.lastRecovery.source, 'legacy');
+  assert.equal(recovered.realm.wallet.coins, legacyProfile.coins);
+  assert.deepEqual(JSON.parse(values.get(realmSaveKeys.legacyGuestProfiles)).pairs, otherGame);
+  recovered.realm.wallet.coins += 10;
+  adapter.saveGuest(recovered);
+  checkGuestSave(legacyProfile.coins + 10);
+  assert.deepEqual(JSON.parse(values.get(realmSaveKeys.legacyGuestProfiles)).pairs, otherGame);
+
+  // A stale guest mirror must not replace the current Realm save on restart.
+  values.set(realmSaveKeys.legacyGuestProfiles, existing);
+  const restarted = new RealmSaveAdapter({ storage });
+  assert.equal(restarted.loadGuest().realm.wallet.coins, legacyProfile.coins + 10);
+  assert.equal(restarted.lastRecovery.source, 'primary');
 });
 
 test('legacy sync preserves current Realm inventory and connected module state', () => {

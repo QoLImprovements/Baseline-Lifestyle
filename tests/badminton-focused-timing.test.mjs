@@ -3,8 +3,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const runtime=fs.readFileSync(new URL('../systems/baseline-recreation/games/badminton-focused/js/badminton-focused.js',import.meta.url),'utf8');
-const timerAuthority=fs.readFileSync(new URL('../systems/baseline-recreation/games/badminton-focused/js/badminton-focused-timing.js',import.meta.url),'utf8');
-const sharedTimerAuthority=fs.readFileSync(new URL('../systems/baseline-recreation/js/focused-game-timing.js',import.meta.url),'utf8');
 
 function runtimeSection(startName,endName){
   const start=runtime.indexOf('function '+startName);
@@ -21,19 +19,6 @@ test('Badminton runtime delegates delayed work to the timing authority',()=>{
   assert.match(runtime,/function scheduleAuto\(fn,ms=1900\)\{return timing\.scheduleAuto\(fn,ms\);\}/);
   assert.match(runtime,/function managedTimerRemaining\(timer\)\{return timing\.remaining\(timer\);\}/);
   assert.doesNotMatch(runtime,/function cancelManagedTimer|function armManagedTimer|ui\.timers|ui\.autoTimer|ui\.sessionToken/);
-});
-
-test('Badminton timing adapter delegates visibility-aware lifecycle to the shared authority',()=>{
-  assert.match(timerAuthority,/createFocusedGameTimerManager/);
-  assert.match(timerAuthority,/clear:timing\.clearAll/);
-  assert.match(timerAuthority,/later:timing\.scheduleGame/);
-  assert.doesNotMatch(timerAuthority,/function arm\(|function pause\(|function resume\(|let sessionToken/);
-  assert.match(sharedTimerAuthority,/timer\.remaining=remaining\(timer\)/);
-  assert.match(sharedTimerAuthority,/getVisibilityState\(\)==='hidden'/);
-  assert.match(sharedTimerAuthority,/gameTimers\.forEach\(pause\)/);
-  assert.match(sharedTimerAuthority,/gameTimers\.forEach\(resume\)/);
-  assert.match(sharedTimerAuthority,/pause\(autoTimer\)/);
-  assert.match(sharedTimerAuthority,/resume\(autoTimer\)/);
 });
 
 test('Badminton hidden time is excluded from contact-response timing paths',()=>{

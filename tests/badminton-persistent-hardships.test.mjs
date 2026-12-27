@@ -4,7 +4,6 @@ import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { js, css, renderer, courtCards, section, sectionsOf, readSession, sessionPath } from "./support/badminton-session.mjs";
 
-const stateHydration = readSession("js/badminton-session-state-hydration.js");
 const endpoint = sessionPath("api/badminton_session.php");
 const php = readSession("api/badminton_session.php");
 const rendererSection = sectionsOf(renderer, "court renderer");
@@ -21,9 +20,7 @@ test("hardships are owned by persistent top-level state, not today's plan", () =
   assert.match(ledger, /return current\.hardshipRecords/);
 });
 
-test("legacy server document hardship data migrates into persistent hardshipRecords", () => {
-  assert.match(stateHydration, /hardshipRecords: parsed\.hardshipRecords/);
-  assert.match(stateHydration, /parsed\.plan && parsed\.plan\.activeHardships/);
+test("controller aliases hydrated legacy plan hardships to its authoritative top-level ledger", () => {
   const hydrate = section("hydrateLoadedState", "hydrateSessionFromServer");
   assert.match(hydrate, /state = stateHydrator\.hydrate\(parsed\)/);
   assert.match(hydrate, /state\.plan\.activeHardships = state\.hardshipRecords/);

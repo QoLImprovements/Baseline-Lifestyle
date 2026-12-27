@@ -46,18 +46,6 @@ test('every approved persistence surface has a file-backed path', () => {
   }
 });
 
-test('games remain physically isolated and Recreation settings have one dedicated server save file', () => {
-  const games = read('systems/baseline-recreation/api/games_data.php');
-  const paths = read('sitewide/api/saved_data.php');
-  for(const file of ['baseline-realm.json','pairs.json','detect-word.json','make-24.json','track-coin.json','rule-shift.json','darts-focused.json','meridian-grove.json','badminton-focused.json','recreation-settings.json']){
-    assert.ok(paths.includes(`'${file}'`), `${file} missing`);
-  }
-  assert.match(games, /function bl_game_data_file_apps/);
-  assert.match(games.match(/function bl_game_data_file_apps[\s\S]*?\}/)?.[0] || '', /hubsettings/);
-  assert.match(paths, /'hubsettings'\s*=>\s*'recreation-settings\.json'/);
-  assert.match(games, /non_persistent_app/);
-});
-
 test('Fitness account state is revisioned and server-owned before the application', () => {
   const endpoint = read('systems/baseline-fitness/api/fitness_state.php');
   const client = read('systems/baseline-fitness/js/fitness-saved-data-bridge.js');
@@ -72,6 +60,7 @@ test('Fitness account state is revisioned and server-owned before the applicatio
   assert.match(client, /action:'save_active_workout'/);
   assert.match(client, /action:'save_progression_history'/);
   assert.doesNotMatch(client, /localStorage|sessionStorage|indexedDB|import_local|Import browser copy|Keep account copy/);
+  assert.doesNotMatch(client, /quarantineLegacyLocal|prepareImportCandidates|renderMigrationReview|importLegacy|keepAccount|hasImportCandidate|retireAuthenticatedLocal/);
   const clientIndex = html.indexOf('/systems/baseline-fitness/js/fitness-saved-data-bridge.js');
   const appIndex = html.indexOf('/systems/baseline-fitness/js/baseline-fitness-app.js');
   assert.ok(clientIndex > -1 && appIndex > clientIndex);
@@ -88,15 +77,6 @@ test('Fitness browser Saved Data conflicts stop stale retries and block unsafe w
   assert.match(bridge, /const result=pendingWrite\.then\(write,write\)/);
   assert.doesNotMatch(bridge, /if\(data\?\.error==='revision_conflict'\)/);
   assert.match(bridge, /if\(!enabled\|\|saveBlocked\)return false/);
-});
-
-test('Fitness account state has no browser persistence or import path', () => {
-  const endpoint = read('systems/baseline-fitness/api/fitness_state.php');
-  const client = read('systems/baseline-fitness/js/fitness-saved-data-bridge.js');
-  assert.doesNotMatch(client, /localStorage|sessionStorage|indexedDB/);
-  assert.doesNotMatch(client, /quarantineLegacyLocal|prepareImportCandidates|renderMigrationReview|importLegacy|keepAccount|hasImportCandidate|retireAuthenticatedLocal/);
-  assert.doesNotMatch(client, /Import browser copy|Keep account copy/);
-  assert.doesNotMatch(endpoint, /import_local/);
 });
 
 test('Fitness Routine state and groups share one revisioned Saved Data resource', () => {

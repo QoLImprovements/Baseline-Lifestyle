@@ -138,6 +138,41 @@ test('Fitness saves, summarises, reloads and creates another plan without unstab
   expect(stability.ySpread).toBeLessThanOrEqual(1);
   expect(stability.widthSpread).toBeLessThanOrEqual(1);
 
+
+  const filter = page.locator('#fitnessSummaryGroupFilter');
+  await expect(filter).toHaveCount(1);
+  await expect(page.locator('[data-fitness-routine-panel="summary"] .bl-routine-summary-filter')).toHaveCount(1);
+  await expect(filter.locator('optgroup[label="Calisthenic Plans"] option')).toHaveCount(1);
+  await expect(filter.locator('option[value^="exercise:"]')).toHaveCount(0);
+  await filter.selectOption('entity:plan:41');
+  await expect(planCard).toBeVisible();
+  await expect(planCard.locator('.fitness-summary-exercise-card')).toHaveCount(savedPlan.items.length);
+  const libraryOption = filter.locator('optgroup[label^="Exercise Library"] option').filter({ hasText:'Knee Push-Ups' });
+  await expect(libraryOption).toHaveCount(1);
+  await filter.selectOption(await libraryOption.getAttribute('value'));
+  const preview = page.locator('#fitnessExerciseSummary .fitness-summary-library-preview');
+  await expect(preview).toBeVisible();
+  await expect(preview).toContainText('Knee Push-Ups');
+  await expect(planCard).toBeHidden();
+  await filter.selectOption('all');
+  await expect(preview).toHaveCount(0);
+  await expect(planCard).toBeVisible();
+  await expect(page).toHaveURL(/\/baseline-fitness\/my-routine\/summary$/);
+
+  // Check layout rather than requiring a particular CSS selector, fraction or !important.
+  const grid = planCard.locator('.fitness-summary-exercise-card .bl-routine-summary-grid').first();
+  const originalViewport = page.viewportSize();
+  if (originalViewport) {
+    try {
+      await page.setViewportSize({ width:1280, height:900 });
+      await expect.poll(()=>grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2);
+      await page.setViewportSize({ width:390, height:844 });
+      await expect.poll(()=>grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(1);
+    } finally {
+      await page.setViewportSize(originalViewport);
+    }
+  }
+
   await page.locator('[data-fitness-routine-view="plan"]').click();
   await openFitnessPlanCard(page,'calisthenics');
   const createButton = page.locator('#createCalisthenicsPlan');
@@ -251,7 +286,8 @@ test('specific-weekday future workout offers Start Early Yes or No', async ({ pa
 });
 
 
-test('switching between two saved plans leaves Routine Plan disclosures interactive', async ({ page }) => {
+test('switching between two saved plans keeps disclosures and selected plan actions working', async ({ page }) => {
+  const deleteRequests = [];
   let selectedPlanId = 61;
   let revision = 8;
   const plans = {
@@ -276,6 +312,11 @@ test('switching between two saved plans leaves Routine Plan disclosures interact
     const pathname=new URL(request.url()).pathname;
     if(pathname.endsWith('/auth_providers.php')) return fulfillJson(route,{ ok:true,providers:{ password:true,google:false } });
     if(pathname.endsWith('/me.php')) return fulfillJson(route,{ ok:true,authed:true,name:'Switch Test',email:'switch@example.test',user:{ name:'Switch Test',email:'switch@example.test' } });
+    if(pathname.endsWith('/delete_plan.php')){
+      deleteRequests.push({method:request.method(), planId:request.postDataJSON().planId});
+      // Simulate a rejected deletion so the same plan must remain editable.
+      return fulfillJson(route,{ ok:false, error:'delete_failed' });
+    }
     if(pathname.endsWith('/fitness_state.php')){
       if(request.method()==='POST'){
         const payload=request.postDataJSON();
@@ -322,4 +363,30 @@ test('switching between two saved plans leaves Routine Plan disclosures interact
   await cardio.locator(':scope > summary').click();
   await expect(cardio).toHaveAttribute('open','');
   await expect(cardio.locator(':scope > .fitness-routine-plan-card-body')).toBeVisible();
+
+  await openFitnessPlanCard(page,'calisthenics');
+  const modal = page.getByRole('dialog', { name:'Delete Plan' });
+  const confirmation = modal.locator('#deletePlanConfirmInput');
+  const submit = modal.getByRole('button', { name:'Delete Plan' });
+  await page.locator('#deletePlanBtn').click();
+  await expect(confirmation).toBeFocused();
+  await expect(submit).toBeDisabled();
+  await confirmation.fill('delete');
+  await expect(submit).toBeDisabled();
+  await confirmation.fill('DELETE');
+  await expect(submit).toBeEnabled();
+  await modal.getByRole('button', { name:'Cancel' }).click();
+  await expect(modal).toBeHidden();
+  await page.locator('#deletePlanBtn').click();
+  await expect(confirmation).toHaveValue('');
+  await expect(submit).toBeDisabled();
+  expect(deleteRequests).toEqual([]);
+  await confirmation.fill(' DELETE ');
+  await submit.click();
+  await expect(modal.locator('#deletePlanStatus')).toContainText('Could not delete');
+  expect(deleteRequests).toEqual([{method:'POST', planId:62}]);
+  await modal.getByRole('button', { name:'Cancel' }).click();
+  await expect(page.locator('#calisthenicsPlanSelect')).toHaveValue('62');
+  await page.locator('#editOptionsBtn').click();
+  await expect(page.locator('#myPlanGeneratorWrap')).toBeVisible();
 });

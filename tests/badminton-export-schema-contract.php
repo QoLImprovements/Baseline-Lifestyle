@@ -5,19 +5,6 @@ require_once __DIR__ . '/support/php-contract.php';
 
 require_once dirname(__DIR__) . '/sitewide/migration/sqlite_secure_exporter.php';
 
-function bl_badminton_export_test_remove_tree(string $directory): void {
-  if(!is_dir($directory)) return;
-  $iterator = new RecursiveIteratorIterator(
-    new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
-    RecursiveIteratorIterator::CHILD_FIRST
-  );
-  foreach($iterator as $item){
-    if($item->isDir()) @rmdir($item->getPathname());
-    else @unlink($item->getPathname());
-  }
-  @rmdir($directory);
-}
-
 $base = sys_get_temp_dir() . '/baseline-badminton-export-' . bin2hex(random_bytes(8));
 $source = $base . '/copied.sqlite';
 $output = $base . '/shadow/Saved Data';

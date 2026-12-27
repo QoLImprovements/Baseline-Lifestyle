@@ -119,19 +119,49 @@ test('registration and password reset retain their established request contracts
   });
 });
 
-test('logout clears local state after the server refresh', async () => {
+test('logout clears previously authenticated state after the server refresh', async () => {
   const { auth, calls, values } = loadAuth({
-    cachedSession:{ name:'Signed In', email:'signed@example.test' },
+    cachedSession:{ name:'Cached', email:'cached@example.test' },
     responses:[
+      { ok:true, status:200, data:{ ok:true, authed:true, name:'Signed In', email:'signed@example.test' } },
       { ok:true, status:200, data:{ ok:true } },
       { ok:true, status:200, data:{ ok:true, authed:false } },
     ],
   });
+  await auth.refresh();
+  assert.equal(auth.state.authed,true);
+  assert.equal(auth.state.name,'Signed In');
+  assert.equal(auth.state.email,'signed@example.test');
   const result = await auth.logout();
   assert.equal(result.ok, true);
-  assert.deepEqual(calls.map(call=>call.url), ['/api/logout.php','/api/me.php']);
+  assert.deepEqual(calls.map(call=>call.url), ['/api/me.php','/api/logout.php','/api/me.php']);
+  assert.deepEqual(calls[1].options, {method:'POST',body:{}});
   assert.equal(values.has('__bl_local_session_v1__'), false);
   assert.equal(auth.state.authed, false);
+  assert.equal(auth.state.name,'');
+  assert.equal(auth.state.email,'');
+});
+
+test('provider discovery updates metadata without authenticating or notifying removed listeners', async () => {
+  const {auth,calls,events}=loadAuth({responses:[
+    {ok:true,status:200,data:{ok:true,providers:{password:false,google:false}}},
+    {ok:true,status:200,data:{ok:true,providers:{password:true,google:false}}}
+  ]});
+  const updates=[];
+  const unsubscribe=auth.onChange(snapshot=>updates.push(plain(snapshot)));
+  const providers=await auth.fetchProviders();
+  assert.deepEqual(plain(providers),{password:false,google:false});
+  assert.deepEqual(plain(auth.state.providers),{password:false,google:false});
+  assert.equal(auth.state.authed,false);
+  assert.equal(auth.state.ready,false);
+  assert.equal(updates.length,1);
+  unsubscribe();
+  await auth.fetchProviders();
+  assert.equal(updates.length,1);
+  assert.equal(events.length,2);
+  assert.deepEqual(plain(auth.state.providers),{password:true,google:false});
+  assert.deepEqual(calls.map(call=>call.url),['/api/auth_providers.php','/api/auth_providers.php']);
+  assert.equal(auth.state.authed,false);
 });
 
 test('file previews never attempt authentication requests', async () => {
