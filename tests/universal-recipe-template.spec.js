@@ -1306,6 +1306,38 @@ test('Calming Shave Gel scales the dry blend independently of the single-shave d
   const slider = card.getByRole('slider', { name: /Thickness/ });
   const guar = card.locator('li:has([data-ingredient="ing-guar-gum"]) .amt');
   await expect(guar).toHaveText('4.5 g');
+  async function checkTagAlignment() {
+    const lines = card.locator('.recipe-method-steps .method-amt-line:visible');
+    await expect(lines).toHaveCount(6);
+    const rows = await lines.evaluateAll(nodes => nodes.map(line => {
+      const bounds = line.getBoundingClientRect();
+      const value = line.querySelector('.method-amt-value');
+      const name = line.querySelector('.method-amt-name');
+      if (!value || !name) return { broken:line.innerText };
+      const text = document.createRange();
+      text.selectNodeContents(value);
+      const weight = text.getBoundingClientRect();
+      text.selectNodeContents(name);
+      const label = text.getBoundingClientRect();
+      return {
+        weight:value.innerText, name:name.innerText,
+        left:weight.left - bounds.left, right:bounds.right - label.right,
+        gap:label.left - weight.right
+      };
+    }));
+    for (const row of rows) {
+      expect(row, JSON.stringify(row)).not.toHaveProperty('broken');
+      expect(Math.abs(row.left), row.name).toBeLessThan(1);
+      expect(Math.abs(row.right), row.name).toBeLessThan(1);
+      expect(row.gap, row.name).toBeGreaterThan(0);
+    }
+  }
+  for (const width of [355, 375, 768, 1280]) {
+    await page.setViewportSize({ width, height:850 });
+    await checkMethodAmount(guar, '4.5 g');
+    await checkMethodAmount(card.locator('#r8Portion'), '1.15 g');
+    await checkTagAlignment();
+  }
   await slider.press('End');
   await expect(guar).toHaveText('7.5 g');
   const portion = card.locator('#r8Portion');
@@ -1325,6 +1357,7 @@ test('Calming Shave Gel scales the dry blend independently of the single-shave d
     await expect(portion).toHaveText('1.25 g');
     await checkMethodAmount(guar, '7.5 g');
     await checkMethodAmount(portion, '1.25 g');
+    await checkTagAlignment();
   }
   await card.locator('.recipe-adjustments-toggle').click();
   const batch = card.locator('input.batch-input');
