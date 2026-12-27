@@ -138,16 +138,5 @@ try{
 
   echo "Saved Data cutover package contract passed\n";
 }finally{
-  if(is_dir($base)){
-    $iterator = new RecursiveIteratorIterator(
-      new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS),
-      RecursiveIteratorIterator::CHILD_FIRST
-    );
-    foreach($iterator as $item){
-      $path = $item->getPathname();
-      if($item->isLink() || $item->isFile()) @unlink($path);
-      elseif($item->isDir()) @rmdir($path);
-    }
-    @rmdir($base);
-  }
+  baseline_contract_remove_tree($base);
 }
