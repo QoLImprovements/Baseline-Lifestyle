@@ -287,9 +287,26 @@
           const info=document.createElement('button');
           info.type='button';
           info.className='book-info';
-          host.append(slider,info);
+          const note=document.createElement('span');
+          note.className='book-rise-note';
+          note.hidden=true;
+          const heading=document.createElement('strong');
+          note.append(heading,document.createElement('br'),blend
+            ? 'Standard uses 2 level tsp per 150 g of plain flour. This slider adjusts only the flour blend.'
+            : 'Standard uses the amount in the recipe. Reduce it for a denser bake.');
+          info.setAttribute('aria-label','About this baking powder amount');
+          function expand(open){
+            note.hidden=!open;
+            info.setAttribute('aria-expanded',String(open));
+          }
+          expand(false);
+          info.addEventListener('click',()=>expand(note.hidden));
+          host.addEventListener('keydown',event=>{
+            if(event.key==='Escape') expand(false);
+          });
+          host.append(slider,info,note);
           row.querySelector('.recipe-ingredient-name').append(host);
-          card.bindBookTip(info);
+
           const id='rise-'+(row.dataset.powderId || row.previousElementSibling.dataset.powderId);
           entry={base,slider,host,id,apply(){
             const level=Number(slider.value);
@@ -298,11 +315,7 @@
             slider.setAttribute('aria-valuetext',label);
             Object.assign(amount.dataset,base,{baseMin:base.baseMin*factor,baseMax:base.baseMax*factor,
               baseDisplay:level===2 ? base.baseDisplay || '' : ''});
-            info.setAttribute('aria-label','Baking powder\n'+(blend?'Flour swap':'Original amount')+' — Standard. Current — '+label+'.\n'+
-              (blend?'Standard uses 2 level tsp per 150 g plain flour. Any separately listed powder stays independent.':'Standard is the amount in this recipe. This control changes only this row.')+
-              '\nGentle — half. Moderate — three quarters. Standard — full amount.'+
-              (slider.max==='3'?' Extra — a quarter more.':'')+
-              '\nLess can give a denser result. Too much can taste bitter or cause sinking.');
+            heading.textContent=label+' · '+(factor*100)+'% of standard';
           }};
           rises.set(row,entry);
           slider.addEventListener('input',()=>{

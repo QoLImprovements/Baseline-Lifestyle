@@ -1155,7 +1155,7 @@ test('Cupboard baking powder keeps the source and flour replacement independent'
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'cupboard-rise-'));
   try {
     const render=prepareRecipeBoxFixture(root);
-    for(const slug of ['raspberry-butterflies','scones-of-splendour']){
+    for(const slug of ['raspberry-butterflies','scones-of-splendour','almond-biscuits']){
       const url='/baseline-recipe-box/recipes/'+slug;
       const html=render(url,300);
       await page.route('**'+url,route=>route.fulfill({contentType:'text/html',body:html}));
@@ -1171,11 +1171,28 @@ test('Cupboard baking powder keeps the source and flour replacement independent'
         await expect(native.locator('.amt')).toHaveText('¼ tsp');
         await expect(page.locator('[data-custom]')).toBeVisible();
         await native.locator('.book-rise button').click();
-        await expect(page.locator('#book-tip')).toContainText('Current — Gentle');
+        await expect(native.locator('.book-rise-note')).toContainText('Gentle · 50%');
+        await page.keyboard.press('Escape');
+        await expect(native.locator('.book-rise-note')).toBeHidden();
       }
       await swap.click();
       await expect(mix).toHaveCount(1);
       const slider=mix.locator('input[type=range]');
+      if(slug==='almond-biscuits'){
+        await expect(page.locator('li[data-ingredient="flour"]:visible .amt')).toHaveText('166 g');
+        await expect(mix.locator('.amt')).toHaveText('9 g');
+        await mix.locator('.book-rise button').click();
+        const note=mix.locator('.book-rise-note');
+        await expect(note).toContainText('Standard · 100%');
+        expect((await note.boundingBox()).y).toBeGreaterThanOrEqual(await slider.evaluate(el=>el.getBoundingClientRect().bottom));
+        await slider.press('End');
+        await expect(note).toContainText('Extra · 125%');
+        await expect(mix.locator('.amt')).toHaveText('11 g');
+        const steps=page.locator('.recipe-method-steps:visible');
+        await expect(steps).toContainText('11 g baking powder');
+        await expect(steps).not.toContainText(/ⓘ|% of standard|This slider/);
+        await slider.press('ArrowLeft');
+      }
       const initial=Number(await mix.locator('.amt').getAttribute('data-base-min'));
       await slider.press('ArrowLeft');
       await expect(slider).toHaveAttribute('aria-valuetext','Moderate');
