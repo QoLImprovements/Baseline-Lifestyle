@@ -27,10 +27,8 @@ for (const name of ['food-approach', 'natural-skincare', 'fitness', 'massage', '
       h2: ['margin', 'line-height'], h3: ['margin'], h4: ['margin', 'font-size', 'color'],
       p: ['margin', 'line-height'], ul: ['margin', 'padding'], ol: ['margin', 'padding'], li: ['margin']
     };
-    if (name !== 'food-approach') {
-      properties.h2.push('font-size');
-      properties.h3.push('font-size', 'line-height');
-    }
+    properties.h2.push('font-size');
+    properties.h3.push('font-size', 'line-height');
     // Only bare element selectors. Component-specific styles remain independent.
     for (const [, selectors, declarations] of local.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       for (const selector of selectors.split(',').map(s => s.trim())) {
@@ -50,8 +48,8 @@ for (const name of ['food-approach', 'natural-skincare', 'fitness', 'massage', '
   });
 }
 
-test('all three systems share the reading defaults at element specificity', () => {
-  const scope = ':where(body[data-app="food"], body[data-app="skin"], body[data-app="fitness"]) ';
+test('all reading systems, including the Recipe Cupboard, share defaults at element specificity', () => {
+  const scope = ':where(body[data-app="food"], body[data-app="skin"], body[data-app="fitness"], body[data-app="recipe-box"]) ';
   for (const selector of ['h2', 'h3', 'h4', 'p', ':is(ul, ol)', 'li']) {
     assert.equal(shared.split(scope + selector + ' {').length, 2, selector);
   }

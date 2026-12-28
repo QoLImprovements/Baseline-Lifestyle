@@ -1,6 +1,6 @@
 /* ==========================================================================
    BASELINE-RECIPE-SINGLE-AUTHORITY-20261013
-   One recipe structure and presentation system for Food + Natural Skincare.
+   One recipe structure and presentation system for Food, Personal Care and The Recipe Cupboard.
 
    Ownership:
    - this file: recipe geometry, controls, views, sliders, responsive + print
@@ -17,7 +17,7 @@
 /* --------------------------------------------------------------------------
    Canonical recipe surface
    -------------------------------------------------------------------------- */
-#recipes .recipe-page{
+:is(#recipes, body[data-app="recipe-box"]) .recipe-page{
   background:var(--bl-surface-recipe-card-solid,var(--bl-surface-card-solid,var(--card-bg)));
   background-image:none;
   color:var(--bl-surface-ink,var(--ink));
@@ -35,18 +35,18 @@
   -webkit-backdrop-filter:none;
   backdrop-filter:none;
 }
-#recipes .recipe-universal-template .recipe-adjustments-panel,
-#recipes .recipe-universal-template .recipe-controls,
-#recipes .recipe-universal-template .scale-block,
-#recipes .recipe-universal-template .scale-tools{
+:is(#recipes, body[data-app="recipe-box"]) .recipe-universal-template .recipe-adjustments-panel,
+:is(#recipes, body[data-app="recipe-box"]) .recipe-universal-template .recipe-controls,
+:is(#recipes, body[data-app="recipe-box"]) .recipe-universal-template .scale-block,
+:is(#recipes, body[data-app="recipe-box"]) .recipe-universal-template .scale-tools{
   background:transparent;
   background-image:none;
   box-shadow:none;
 }
-#recipes .recipe-universal-template input:not([type="range"]),
-#recipes .recipe-universal-template select,
-#recipes .recipe-universal-template textarea,
-#recipes .recipe-universal-template .bl-number input{
+:is(#recipes, body[data-app="recipe-box"]) .recipe-universal-template input:not([type="range"]),
+:is(#recipes, body[data-app="recipe-box"]) .recipe-universal-template select,
+:is(#recipes, body[data-app="recipe-box"]) .recipe-universal-template textarea,
+:is(#recipes, body[data-app="recipe-box"]) .recipe-universal-template .bl-number input{
   background:var(--bl-surface-input-solid,var(--showall-bg));
   background-image:none;
   color:var(--bl-surface-ink,var(--ink));
@@ -254,7 +254,7 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
 /* --------------------------------------------------------------------------
    Title + favourite
    -------------------------------------------------------------------------- */
-#recipes .recipe-universal-template > .recipe-title-row{
+:is(#recipes, body[data-app="recipe-box"]) .recipe-universal-template > .recipe-title-row{
   --recipe-title-size:min(24px,var(--bl-title,24px));
   display:flex;
   align-items:baseline;
@@ -265,9 +265,9 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   margin:8px 0 10px;
   padding:8px 0 6px;
 }
-#recipes .recipe-universal-template > .recipe-title-row > h1,
-#recipes .recipe-universal-template > .recipe-title-row > h2,
-#recipes .recipe-universal-template > .recipe-title-row > h3{
+:is(#recipes, body[data-app="recipe-box"]) .recipe-universal-template > .recipe-title-row > h1,
+:is(#recipes, body[data-app="recipe-box"]) .recipe-universal-template > .recipe-title-row > h2,
+:is(#recipes, body[data-app="recipe-box"]) .recipe-universal-template > .recipe-title-row > h3{
   flex:1 1 auto;
   width:auto;
   min-width:0;
@@ -280,7 +280,7 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   color:var(--accent-2,var(--ink));
   cursor:default;
 }
-#recipes .recipe-universal-template > .recipe-title-row > .fav-btn{
+:is(#recipes, body[data-app="recipe-box"]) .recipe-universal-template > .recipe-title-row > .fav-btn{
   all:unset;
   display:inline-flex;
   align-items:baseline;
@@ -295,14 +295,14 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   color:var(--accent-2,var(--ink));
   cursor:pointer;
 }
-#recipes .recipe-universal-template > .recipe-title-row > .fav-btn:focus-visible{
+:is(#recipes, body[data-app="recipe-box"]) .recipe-universal-template > .recipe-title-row > .fav-btn:focus-visible{
   outline:2px solid var(--accent,var(--ink));
   outline-offset:3px;
 }
-#recipes .recipe-universal-template > .recipe-title-row > .fav-btn[data-tip]{
+:is(#recipes, body[data-app="recipe-box"]) .recipe-universal-template > .recipe-title-row > .fav-btn[data-tip]{
   position:relative;
 }
-#recipes .recipe-universal-template > .recipe-title-row > .fav-btn[data-tip]::after{
+:is(#recipes, body[data-app="recipe-box"]) .recipe-universal-template > .recipe-title-row > .fav-btn[data-tip]::after{
   content:attr(data-tip);
   position:absolute;
   z-index:30;
@@ -315,7 +315,7 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
   max-width:min(280px,80vw);
   text-align:left;
 }
-#recipes .recipe-universal-template > .recipe-title-row > .fav-btn.tip-show[data-tip]::after{
+:is(#recipes, body[data-app="recipe-box"]) .recipe-universal-template > .recipe-title-row > .fav-btn.tip-show[data-tip]::after{
   opacity:1;
   transform:translateY(4px);
   pointer-events:auto;
@@ -1193,6 +1193,7 @@ html[data-initial-recipe-route="1"] #recipes .recipe-main{
 }
 .recipe-universal-template .recipe-legacy-print-summary,
 .recipe-universal-template .recipe-slider-intro-legacy{display:none!important}
+.recipe-universal-template .recipe-ingredients-heading,
 .recipe-universal-template > h4[data-recipe-view-group],
 .recipe-universal-template .variant-panel > h4[data-recipe-view-group]{margin:18px 0 8px}
 .recipe-universal-template > ul[data-recipe-view-group],

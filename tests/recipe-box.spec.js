@@ -37,10 +37,7 @@ test('Home Communal stays inside the viewport under the mobile header',async ({p
   }
 });
 
-test('recipe box allows guests and supports responsive navigation', async ({page}) => {
-  test.setTimeout(300000);
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'recipe-box-'));
-  try {
+function prepareRecipeBoxFixture(root) {
     const file = 'systems/baseline-recipe-box/baseline-recipe-box.php';
     fs.mkdirSync(path.join(root, path.dirname(file)), {recursive:true});
     fs.copyFileSync(file, path.join(root,file));
@@ -61,6 +58,80 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     const render = (route, ttl) => execFileSync('php',[file],{
       cwd:root, encoding:'utf8', env:{...process.env,TTL:String(ttl),ROUTE:route}
     });
+    return render;
+}
+
+test('Cupboard inherits shared recipe typography before scripts, after enhancement and refresh', async ({page})=>{
+  test.setTimeout(90000);
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'recipe-box-type-'));
+  try {
+    const render=prepareRecipeBoxFixture(root);
+    const cup='/baseline-recipe-box/recipes';
+    const library='/baseline-recipe-box/ingredient-library';
+    const detail=cup+'/strawberry-shortbread-hearts';
+    for(const route of [cup, detail, library]){
+      const html=render(route,300);
+      await page.route('**'+route,request=>request.fulfill({contentType:'text/html',body:html}));
+    }
+    const read=async selectors=>page.evaluate(selectors=>{
+      const result={};
+      for(const [key,selector] of Object.entries(selectors)){
+        const el=[...document.querySelectorAll(selector)].find(e=>e.getBoundingClientRect().width&&e.getBoundingClientRect().height&&getComputedStyle(e).visibility==='visible');
+        if(!el) throw new Error('Missing visible shared element: '+key+' '+selector);
+        const cs=getComputedStyle(el);
+        result[key]=[cs.fontFamily,cs.fontSize,cs.fontWeight,cs.lineHeight];
+      }
+      return result;
+    },selectors);
+    const recipeSelectors={
+      body:'body',
+      title:'.recipe-title-row > :is(h1,h2,h3)',
+      heading:'.recipe-ingredients-heading',
+      ingredient:'.recipe-ingredient-name',
+      action:'.recipe-method-action',
+      step:'.recipe-method-steps > li',
+      view:'.recipe-subtabs .recipe-subtab'
+    };
+    const listSelectors={body:'body',heading:'main .card > h2',search:'.catalogue-search label',name:'.recipe-overview-row > a.recipe-open'};
+    const libSelectors={body:'body',heading:'main .card > h2',search:'.catalogue-search label',record:'.food-ingredient-record > h3'};
+    const blocked=url=>url.pathname.endsWith('.js');
+    const empty=route=>route.fulfill({contentType:'application/javascript',body:''});
+    for(const width of [320,768,1280]){
+      await page.setViewportSize({width,height:800});
+      // Compare computed styles, not merely shared class names. Block external scripts
+      // to make sure the same typography is already present before enhancement.
+      await page.route(blocked,empty);
+      await page.goto('/baseline-food-approach/recipes/creamy-mushroom-sauce');
+      const food=await read(recipeSelectors);
+      await page.goto('/baseline-natural-skincare/recipes/calming-shave-gel');
+      expect(await read(recipeSelectors)).toEqual(food);
+      await page.goto(detail);
+      expect(await read(recipeSelectors)).toEqual(food);
+      await page.unroute(blocked,empty);
+      await page.reload();
+      expect(await read(recipeSelectors)).toEqual(food);
+      const card=await page.locator('article.recipe').boundingBox();
+      expect(card.x).toBeGreaterThanOrEqual(0);
+      expect(card.x+card.width).toBeLessThanOrEqual(width+1);
+      await page.goto('/baseline-food-approach/recipes');
+      const foodList=await read(listSelectors);
+      await page.goto(cup);
+      expect(await read(listSelectors)).toEqual(foodList);
+      await page.goto('/baseline-food-approach/ingredient-library');
+      const foodLibrary=await read(libSelectors);
+      await page.goto(library);
+      expect(await read(libSelectors)).toEqual(foodLibrary);
+    }
+  } finally {
+    fs.rmSync(root,{recursive:true,force:true});
+  }
+});
+
+test('recipe box allows guests and supports responsive navigation', async ({page}) => {
+  test.setTimeout(300000);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'recipe-box-'));
+  try {
+    const render = prepareRecipeBoxFixture(root);
     const home = '/baseline-recipe-box/recipes';
     const detail = '/baseline-recipe-box/recipes/chloe-os';
     const library = '/baseline-recipe-box/ingredient-library';
