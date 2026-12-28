@@ -2338,7 +2338,7 @@ body[data-app="recipe-box"] {
 <?php endforeach; endforeach; ?>
 </ul>
 <?php endforeach; ?>
-<div class="recipe-method-heading-row"><h4 data-section="method" id="method<?= $suffix ?>">Method</h4></div>
+<div class="recipe-method-heading-row" data-recipe-method-header><h4 data-section="method" id="method<?= $suffix ?>">Method</h4></div>
 <?php
   $adaptation='';
   if ($panelId==='chocolate-babka') {
