@@ -1195,3 +1195,33 @@ test('Cupboard baking powder keeps the source and flour replacement independent'
     }
   } finally { fs.rmSync(root,{recursive:true,force:true}); }
 });
+
+test('Cupboard book labels include linked ingredients and follow the active recipe',async({page})=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'cupboard-labels-'));
+  try{
+    const render=prepareRecipeBoxFixture(root);
+    const home='/baseline-recipe-box/recipes';
+    for(const slug of ['','/roasted-red-pepper-hummus','/vegan-pancakes']){
+      const body=render(home+slug,300);
+      await page.route('**'+home+slug,route=>route.fulfill({contentType:'text/html',body}));
+    }
+    await page.setViewportSize({width:355,height:800});
+    await page.goto(home);
+    const row=page.locator('.recipe-overview-row').filter({hasText:'Roasted Red Pepper Hummus'});
+    await expect(row.locator('.book-badge')).toHaveText(['Ve','GF','⚠']);
+    await row.locator('[data-kind=allergens]').click();
+    await expect(page.locator('#book-tip')).toContainText('Sesame');
+    await page.goto(home+'/roasted-red-pepper-hummus');
+    await expect(page.locator('[data-book-versions] button')).toHaveText(['Original']);
+    await expect(page.locator('[data-book-badges] [data-kind=allergen]')).toHaveText('Se');
+    await expect(page.locator('li[data-ingredient=garlic] .amt')).toHaveText('2');
+    await page.goto(home+'/vegan-pancakes');
+    await expect(page.locator('[data-book-versions] button')).toHaveText(['Original','Gluten-free vegan']);
+    await expect(page.locator('[data-native-powder] .amt')).toHaveText('1¾ tsp');
+    await expect(page.locator('[data-book-badges] [aria-label^=Wheat]')).toBeVisible();
+    await page.locator('[data-variant=gluten-free-vegan]').click();
+    await expect(page.locator('[data-book-badges] [data-kind=diet]')).toHaveText(['Ve','GF']);
+    await expect(page.locator('[data-book-badges] [data-kind=allergen]')).toHaveText('So');
+    await expect(page.locator('[data-book-badges] [aria-label^=Wheat]')).toHaveCount(0);
+  } finally { fs.rmSync(root,{recursive:true,force:true}); }
+});

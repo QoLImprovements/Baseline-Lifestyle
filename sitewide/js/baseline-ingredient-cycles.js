@@ -338,6 +338,7 @@
     }
     function report(){
       syncRise();
+      card.refreshBookBadges?.();
       custom.hidden=Object.keys(differences()).length===0;
       for(const button of forms) button.setAttribute('aria-pressed',String(custom.hidden && button.dataset.formulation===view));
       notice.textContent='';

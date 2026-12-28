@@ -75,7 +75,7 @@ $records += [
     'turmeric' => ['turmeric', 'Turmeric', 'Spice', 'Distribute through tofu.', 'Ground dried rhizome.', 'Earthy with a golden colour.', 'Distribute through tofu.', 'Store tightly closed away from heat and light.'],
     'vegan-mayonnaise' => ['vegan-mayonnaise', 'Vegan mayonnaise', 'Condiment', 'Whisk with seasonings for dressings.', 'Egg-free oil emulsion.', 'Thick and smooth.', 'Whisk with seasonings for dressings.', 'Check the pack for ingredients and storage after opening.'],
     'vegetables' => ['vegetables', 'Mixed vegetables', 'Vegetable', 'Add frozen vegetables directly to soup.', 'Assorted chopped vegetables.', 'Add texture and colour.', 'Add frozen vegetables directly to soup.', 'Choose firm produce without soft spots.']
-  ];
+];
 
 $hackettRecipes = [
   'hot-german-dijon-potato-salad' => [
@@ -380,7 +380,7 @@ $hackettRecipes = [
       ['pepper', 2, 0, '', '', 0, 'pepper to taste'],
       ['tortilla', 3, 2, 'count', '', 2, 'flour tortillas'],
       ['ketchup', 3, 0, '', '', 0, 'ketchup to taste'],
-      ['vegan-cheese', 4, 2, 'count', '', 2, 'slices vegan cheese'],
+      ['vegan-cheddar', 4, 2, 'count', '', 2, 'slices vegan cheese'],
       ['avocado', 4, 0.5, 'count', '', 0.5, 'avocado']]
   ],
     'steps' => [['Brown', 'Crumble the tofu or cut into 2.5 cm cubes. Fry in the oil over medium heat for 2–3 minutes.'],
@@ -664,7 +664,7 @@ $hackettRecipes = [
     'note' => 'Use jarred roasted peppers or coat fresh peppers lightly with olive oil. Roast at 230°C for 30 minutes, turning halfway. Cool, peel, deseed and chop before measuring.',
     'xanthan' => 0,
     'groups' => [
-    'Ingredients' => [['chickpeas', 1, 1, 'count', '', 1, 'tin chickpeas (425 g), drained'],
+    'Ingredients' => [['chickpeas', 1, 425, 'g', '', 425, 'tinned chickpeas, drain before use'],
       ['homemade-tahini', 1, 0.333333, 'cup', '', 0.333333, 'Homemade Tahini'],
       ['red-peppers', 1, 0.666667, 'cup', '', 0.666667, 'chopped roasted red peppers'],
       ['juice', 1, 3, 'tbsp'],

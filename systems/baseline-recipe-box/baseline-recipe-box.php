@@ -1847,6 +1847,80 @@ $recipeText = static function(string $text, string $panel) use ($components, $es
       return $match[0];
     }, $escape($text));
 };
+// Classify original rows and each linked preparation from the same ingredient keys.
+// Pack-dependent risks are separate from allergens explicitly in the recipe.
+$bookRisks = [
+  'Wheat'=>['flour','self-raising','whole','filo','bread','breadcrumbs','macaroni','orzo','tortilla','fried-onions'],
+  'Barley'=>['barley'], 'Oats'=>['oats','oat-milk','medium-oats','oatmeal','granola'],
+  'Milk'=>['butter','cream','cheese','dairy-milk','dairy-ice','evaporated-milk','mascarpone','yoghurt'],
+  'Egg'=>['egg','meringue'], 'Soya'=>['milk','plant-milk','soya-yoghurt','firm-tofu','tofu','soy-sauce','tamari'],
+  'Almonds'=>['almond','almonds','ground-almonds'], 'Cashews'=>['cashews'], 'Pecans'=>['pecans'],
+  'Walnuts'=>['walnuts'], 'Pistachios'=>['pistachios'], 'Tree nuts'=>['nuts'], 'Peanuts'=>['peanut','peanuts'],
+  'Celery'=>['celery','celery-salt'], 'Mustard'=>['made-mustard','mustard-powder'],
+  'Sesame'=>['sesame','sesame-oil'], 'Fish'=>['white-fish'], 'Crustaceans'=>['prawns']
+];
+$packRisks = [
+  'Sulphites'=>['balsamic','vinegar','cider','apricots','sultanas','raisins','dates','currants','peel','cherries','dried-tomatoes'],
+  'Milk'=>['chocolate','margarine','drinking','sprinkles','shortening'],
+  'Soya'=>['vegan-cheese','vegan-cheddar','vegan-mayonnaise','vegan-cream','vegan-ice','vegan-sausages','hot-dogs','bacon-bits','vegan-butter','chips','margarine','chocolate','vegan-chocolate','chocolateice'],
+  'Mustard'=>['vegan-mayonnaise','relish','hollandaise','curry-powder','sausages'],
+  'Celery'=>['stock','vegetables','relish','ketchup','sauces','sausages'],
+  'Tree nuts'=>['almond-essence','granola','vegan-cheese','vegan-cream','vegan-ice','vegan-cheddar'],
+  'Wheat'=>['soy-sauce','vegan-sausages','hot-dogs','bacon-bits','tortilla-chips','sausages','vegetable-suet']
+];
+$bookFacts=[];
+foreach (['contains'=>$bookRisks,'check'=>$packRisks] as $kind=>$risks) {
+  foreach ($risks as $name=>$keys) foreach ($keys as $key) $bookFacts[$key][$kind][]=$name;
+}
+foreach (['chicken','white-fish','prawns','sausages','lard','suet-pastry'] as $key) $bookFacts[$key]['animal']=true;
+foreach (['chocolate','margarine','mincemeat'] as $key) $bookFacts[$key]['uncertain']=true;
+$bookKeys = static function($id,$edition='original',$visited=[]) use (&$bookKeys,$recipes) {
+  if (isset($visited[$id]) || !isset($recipes[$id])) return [$id];
+  $visited[$id]=true;
+  $item=$recipes[$id];
+  $groups=$item['options'][$edition]['groups'] ?? $item['options'][$edition==='original'?'original':'vegan']['groups'] ?? $item['groups'];
+  $keys=[];
+  foreach ($groups as $rows) foreach ($rows as $row) {
+    foreach ($bookKeys($row[0],$edition,$visited) as $key) $keys[$key]=true;
+  }
+  return array_keys($keys);
+};
+$bookSummary = static function($keys,$vegan) use ($bookFacts) {
+  $contains=$checks=[];
+  $vegetarian=true;
+  $uncertain=false;
+  foreach ($keys as $key) {
+    $facts=$bookFacts[$key] ?? [];
+    $contains=array_merge($contains,$facts['contains'] ?? []);
+    $checks=array_merge($checks,$facts['check'] ?? []);
+    if (!empty($facts['animal'])) $vegetarian=false;
+    if (!empty($facts['uncertain'])) $uncertain=true;
+  }
+  $contains=array_unique($contains);
+  $checks=array_diff(array_unique($checks),$contains);
+  $tags=[];
+  if ($vegetarian) {
+    if (array_intersect(['Egg','Milk'],$contains) || ($uncertain && !$vegan)) $tags['V']='Vegetarian';
+    else $tags['Ve']='Vegan';
+  }
+  if (!array_intersect(['Wheat','Barley','Oats'],array_merge($contains,$checks))) $tags['GF']='Gluten-free ingredients. Check product labels and avoid cross-contact.';
+  $tags['⚠']='Allergens in the original recipe, including optional ingredients. '.($contains ? implode(', ',$contains).'. ' : 'None identified. ').
+    ($checks ? 'Check labels for '.implode(', ',$checks).'. ' : '').'Verify all packaged ingredients and cross-contact.';
+  return $tags;
+};
+if ($detail) {
+  $veganBook=!$hasVegan;
+  $originalTags=$bookSummary($bookKeys($recipeId),$veganBook);
+  if ($veganBook && !$isPie && isset($originalTags['GF'])) {
+    unset($choices['gluten-free-vegan']);
+    $selected='original';
+  }
+  $componentKeys=[];
+  foreach ($components as $key=>$name) foreach (['original','vegan','oil','butter'] as $edition) {
+    $componentKeys[$key][$edition]=$bookKeys($key,$edition);
+  }
+}
+
 $amountText = static function(float $n): string {
   $whole = (int)$n;
   $parts = [0=>'',125=>'⅛',250=>'¼',333=>'⅓',500=>'½',667=>'⅔',750=>'¾'];
@@ -1908,7 +1982,16 @@ body[data-app="recipe-box"] {
 
 @media print {html,body,.bl-scroll {position:static;height:auto;overflow:visible} .hero,.box-sheet nav,.bl-homebar {display:none}}
 
-#recipes-landing .recipe-overview-row {position:relative}
+#recipes-landing .recipe-overview-row {position:relative;row-gap:2px}
+.book-badges {display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#recipes-landing .book-badges {grid-column:1/-1;grid-row:2;padding-inline-start:46px}
+.book-badges button.book-badge {
+  display:inline-grid;place-items:center;min-width:2rem;min-height:2rem;padding:2px 5px;
+  color:inherit;font:inherit;font-size:.875rem;font-weight:600;line-height:1;
+  border:1px solid currentColor;border-radius:50%;background:transparent;cursor:help
+}
+.book-badges button[data-kind="check"] {border-style:dashed}
+.book-badges button:is(:hover,:focus-visible) {background:var(--bl-surface-control-solid)}
 #recipes-landing .recipe-overview-row > a.recipe-open {padding-inline-start:46px;min-height:40px;display:flex;align-items:center}
 #recipes-landing .recipe-overview-row > button.book-author {
   position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:1;
@@ -1981,11 +2064,11 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-d7f569c54bee376d"></script>
-<script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-d894c5c8bc4bceb6"></script>
+<script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-bea175d74c3f9e77"></script>
 <script defer src="/sitewide/js/baseline-shared.js?v=sha256-32186e94c65e4ef6"></script>
 <?php if ($detail): ?>
 <link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-de2c3b32b36847d7">
-<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-f86eb0333d8b7796"></script>
+<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-b41e3a524eab8e27"></script>
 <?php endif; ?>
 </head>
 <body data-app="recipe-box">
@@ -2096,6 +2179,11 @@ body[data-app="recipe-box"] {
 <a class="recipe-open" href="<?= $recipePath ?>/<?= $rid ?>"><?= $escape($item['title']) ?></a>
 <span class="recipe-kind recipe-overview-tooltip" tabindex="0" role="img" aria-label="<?= $escape($item['type']) ?>" data-tooltip="<?= $escape($item['type']) ?>"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="/sitewide/recipe-types.svg#<?= strtolower(str_replace(' ', '-', $item['type'])) ?>"></use></svg></span>
 <span class="recipe-overview-methods" aria-label="Method options"><span class="recipe-overview-icon recipe-overview-tooltip" tabindex="0" role="img" aria-label="<?= $method ?>" data-tooltip="<?= $method ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><?= $method === 'Blend' ? '<path d="M5 3h14l-2 12H7L5 3M8 15l-2 6h12l-2-6M9 7h3M9 10h2M18 5h4v6h-4"/>' : ($method === 'Whisk' ? '<path d="M4 20l8-8m-2-2 4-5c2-3 6 1 3 3l-5 4m0 0 4-7m-4 7 7-4M4 20l2 2M3 4h6M6 1v6"/>' : ($method === 'Hob' ? '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/><circle cx="16" cy="16" r="2.5"/>' : '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M7 5.5h.1m4 0h.1m4 0h.1"/><rect x="6" y="11" width="12" height="7" rx="1"/><path d="M8 13h8"/>')) ?></svg></span></span>
+<span class="book-badges" role="group" aria-label="Original recipe">
+<?php foreach ($bookSummary($bookKeys($rid),!isset($item['options'])) as $symbol=>$description): ?>
+<button class="book-badge" type="button" data-kind="<?= $symbol==='⚠'?'allergens':'diet' ?>" aria-label="<?= $escape($description) ?>"><?= $symbol ?></button>
+<?php endforeach; ?>
+</span>
 <?php if (!empty($item['toTry'])): ?><strong class="recipe-overview-icon recipe-overview-tooltip" tabindex="0" role="img" aria-label="To try" data-tooltip="To try">?</strong><?php endif; ?>
 </li>
 <?php endforeach; ?>
@@ -2114,6 +2202,7 @@ body[data-app="recipe-box"] {
 </div>
 <div class="recipe-title-row"><h1><?= $escape($recipe['title']) ?></h1></div>
 
+<div class="book-badges" role="group" aria-label="Diet and allergens" data-book-badges></div>
 <div class="recipe-meta-row" data-static-recipe-shell="1"><div class="recipe-meta-summary">
 <span class="recipe-meta-item"><span class="recipe-meta-key">Batch:</span> <span class="recipe-meta-value recipe-batch-meta-value">1×</span></span>
 </div></div>
@@ -2457,6 +2546,62 @@ body[data-app="recipe-box"] {
   const title = card.querySelector('h1');
   const pie = <?= $isPie?'true':'false' ?>;
 
+  const badges=card.querySelector('[data-book-badges]');
+  const facts=<?= json_encode($bookFacts) ?>;
+  const components=<?= json_encode($componentKeys) ?>;
+  const veganBook=<?= json_encode($veganBook) ?>;
+  const symbols={Wheat:'W',Barley:'B',Oats:'O',Milk:'M',Egg:'E',Soya:'So',Almonds:'Al',Walnuts:'Wa',
+    Pistachios:'Pi',Pecans:'Pe',Cashews:'Ca','Tree nuts':'N',Peanuts:'Pn',Celery:'Ce',Mustard:'Mu',
+    Sesame:'Se',Fish:'Fi',Crustaceans:'Cr',Sulphites:'Su'};
+  function refreshBadges(){
+    const gf=card.dataset.diet.startsWith('gluten-free');
+    const vegan=veganBook || card.dataset.diet.endsWith('vegan');
+    const edition=vegan ? card.dataset.activeFat || 'vegan' : 'original';
+    const contains=new Set(), check=new Set();
+    let animal=false, uncertain=false;
+    for(const row of card.querySelectorAll('[data-ingredients-list] li[data-ingredient]')){
+      if(row.closest('[hidden]:not([data-recipe-view-group])')) continue;
+      const key=row.dataset.ingredient;
+      for(const ingredient of components[key]?.[edition] || [key]){
+        const info=facts[ingredient];
+        if(!info) continue;
+        animal ||= !!info.animal;
+        uncertain ||= !!info.uncertain;
+        for(const item of info.contains || []) contains.add(item);
+        for(const item of info.check || []) check.add(item);
+      }
+    }
+    if(gf){
+      for(const grain of ['Wheat','Barley']){
+        if(contains.delete(grain)) check.add(grain);
+      }
+    }
+    const fresh=document.createDocumentFragment();
+    function add(symbol,label,kind){
+      const badge=document.createElement('button');
+      badge.type='button';
+      badge.className='book-badge';
+      badge.dataset.kind=kind;
+      badge.textContent=symbol;
+      badge.setAttribute('aria-label',label);
+      card.bindBookTip(badge);
+      fresh.append(badge);
+    }
+    if(!animal){
+      if(contains.has('Egg') || contains.has('Milk') || (uncertain && !vegan)) add('V','Vegetarian','diet');
+      else add('Ve','Vegan','diet');
+    }
+    if(gf || !['Wheat','Barley','Oats'].some(k=>contains.has(k)||check.has(k))){
+      add('GF','Gluten-free ingredients. Check product labels and avoid cross-contact.','diet');
+    }
+    for(const name of contains) add(symbols[name],name+' in the listed ingredients, including optional ingredients.','allergen');
+    for(const name of check) if(!contains.has(name)) add(symbols[name]+'?',name+' may be present. Check product labels.','check');
+    if(!contains.size && !check.size) add('⚠','No listed allergens identified. Check labels and cross-contact.','check');
+    badges.replaceChildren(fresh);
+  }
+  card.refreshBookBadges=()=>queueMicrotask(refreshBadges);
+  document.addEventListener('DOMContentLoaded',refreshBadges,{once:true});
+
   function update(version, fat) {
     card.dataset.diet = version;
     card.dataset.activeFat = fat;
@@ -2480,12 +2625,6 @@ body[data-app="recipe-box"] {
       title.textContent = active.dataset.title;
     }
     const url = new URL(location.href);
-    for (const link of card.querySelectorAll('a[href*="/recipes/quick-and-easy-vegan-biscuits"]')) {
-      const target=new URL(link.href);
-      if (gf) target.searchParams.set('version','gluten-free-vegan');
-      else target.searchParams.delete('version');
-      link.href=target.href;
-    }
     if (active) url.pathname = active.dataset.path;
     url.searchParams.delete('variant');
     if (version!=='original' && !(pie && gf)) url.searchParams.set('version',version);
@@ -2583,7 +2722,7 @@ document.addEventListener('DOMContentLoaded', () => window.BASELINE_ensureConten
       else show(button);
     });
   }
-  document.querySelectorAll('.book-author,.milk-info,.book-info').forEach(bindTip);
+  document.querySelectorAll('.book-author,.milk-info,.book-info,.book-badge').forEach(bindTip);
   const bookCard=document.querySelector('article[data-diet]');
   if(bookCard) bookCard.bindBookTip=bindTip;
   tip.addEventListener('pointerleave',event=>{ if(event.pointerType==='mouse') closeTip(); });

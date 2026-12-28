@@ -571,7 +571,7 @@
   }
 
   const BAKING_WEIGHT_CHART='https://www.kingarthurbaking.com/learn/ingredient-weight-chart';
-  const chartProfile=(grams,preparation)=>bookProfile(grams,undefined,{
+  const chartProfile=(grams,preparation,unitGrams)=>bookProfile(grams,unitGrams,{
     kind:'published-reference',anchor:'g_per_cup',value:grams,cupMl:BOOK_MEASURES.ml_per_cup,
     source:BAKING_WEIGHT_CHART,preparation
   });
@@ -634,7 +634,7 @@
     "orzo": bookProfile(185),
     "peas": bookProfile(145),
     "pine-nuts": bookProfile(135),
-    "quick-and-easy-vegan-biscuits": bookProfile(145),
+    "quick-and-easy-vegan-biscuits": bookProfile(145,487),
     "red-onion": bookProfile(160,110),
     "red-peppers": bookProfile(150),
     "refried": bookProfile(250,425),
@@ -688,7 +688,7 @@
     "butter-icing": bookProfile(230),
     "carob": bookProfile(170),
     "carrotjuice": bookProfile(236),
-    "carrots": bookProfile(110),
+    "carrots": bookProfile(110,61),
     "cashews": bookProfile(FOOD["ing-cashews"]),
     "caster-sugar": chartProfile(190,"superfine caster sugar"),
     "cheese": bookProfile(113),
@@ -717,7 +717,7 @@
     "curry-powder": bookProfile(96),
     "dairy-ice": bookProfile(132),
     "dairy-milk": bookProfile(247.2),
-    "dates": chartProfile(149,"chopped dates"),
+    "dates": chartProfile(149,"chopped dates",7),
     "demerara-sugar": chartProfile(220,"demerara sugar"),
     "desiccated-coconut": chartProfile(85,"unsweetened desiccated coconut"),
     "double-piecrust": bookProfile(260, 660.5),
@@ -742,7 +742,7 @@
     "gram-flour": bookProfile(85),
     "ground-ginger": bookProfile(86.4),
     "ground-rice": bookProfile(160),
-    "ice": bookProfile(140),
+    "ice": bookProfile(140,15),
     "icing": chartProfile(113,"unsifted icing sugar"),
     "jam": bookProfile(320),
     "juice": bookProfile(244.8),
@@ -815,7 +815,7 @@
     "tartar": bookProfile(144),
     "thyme": bookProfile(38.4),
     "toasted-coconut": chartProfile(85,"toasted coconut"),
-    "tofu": bookProfile(248),
+    "tofu": bookProfile(248,340),
     "tomatoes": bookProfile(FOOD["ing-tomatoes"]),
     "unsweetened": bookProfile(170),
     "vanilla": bookProfile(192),
@@ -823,7 +823,7 @@
     "vanilla-frosting": bookProfile(230),
     "vanilla-ice-cream": bookProfile(132),
     "vegan-butter": bookProfile(226),
-    "vegan-cheddar": bookProfile(113),
+    "vegan-cheddar": bookProfile(113,20),
     "vegan-cheese": bookProfile(227),
     "vegan-chocolate": bookProfile(170, 5),
     "vegan-cream": bookProfile(238),
