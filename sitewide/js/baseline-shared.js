@@ -3207,6 +3207,9 @@ function parseViewStateHash(hash){
       function ingredientText(li){
         const row=q('.recipe-ingredient-row',li);
         if(!row) return normSpaces(li.textContent || '');
+        // Use the ingredient copy without buttons, slider labels or expanded guidance.
+        const copy=q('.recipe-ingredient-name > .ingredient-copy',row);
+        if(copy) return normSpaces((q('.recipe-ingredient-quantity',row)?.textContent || '')+' '+copy.textContent);
         return normSpaces(Array.from(row.childNodes,node=>node.textContent).join(' '));
       }
       function amountFromLi(li){

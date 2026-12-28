@@ -223,6 +223,10 @@
           baseMin: choice.grams, baseMax: choice.grams, baseUnit: 'g', baseDisplay: choice.grams + ' g'
         } : base);
         if (amount) amount.textContent = amount.dataset.baseDisplay;
+        if (amount && choice.quantity) {
+          const [value,unit]=choice.quantity;
+          setQuantity(amount,value,value,unit);
+        }
         if(method) method.textContent=choice.instruction || originalMethod;
         prepare(choice);
         for (const [phrase,initial] of phrases) phrase.textContent = index ? choice.word || choice.label : initial;
@@ -283,7 +287,6 @@
           const info=document.createElement('button');
           info.type='button';
           info.className='book-info';
-          info.textContent='ⓘ';
           const note=document.createElement('span');
           note.className='book-rise-note';
           note.hidden=true;
@@ -351,6 +354,7 @@
     }
     function report(){
       syncRise();
+      card.refreshBookBadges?.();
       custom.hidden=Object.keys(differences()).length===0;
       for(const button of forms) button.setAttribute('aria-pressed',String(custom.hidden && button.dataset.formulation===view));
       notice.textContent='';
