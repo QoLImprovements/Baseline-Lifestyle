@@ -1144,3 +1144,50 @@ for (const app of ['baseline-food-approach','baseline-natural-skincare']) {
     await expect(rows).toHaveCount(total);
   });
 }
+test('Cupboard baking powder keeps the source and flour replacement independent',async({page})=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'cupboard-rise-'));
+  try {
+    const render=prepareRecipeBoxFixture(root);
+    for(const slug of ['raspberry-butterflies','scones-of-splendour']){
+      const url='/baseline-recipe-box/recipes/'+slug;
+      const html=render(url,300);
+      await page.route('**'+url,route=>route.fulfill({contentType:'text/html',body:html}));
+      await page.setViewportSize({width:355,height:800});
+      await page.goto(url);
+      const powder=page.locator('li[data-ingredient="powder"]:visible');
+      const native=page.locator('li[data-native-powder]:visible');
+      const mix=page.locator('li[data-powder-blend]:visible');
+      const swap=page.locator('li[data-ingredient="self-raising"]:visible .ingredient-cycle');
+      if(slug==='raspberry-butterflies'){
+        await expect(native.locator('.amt')).toHaveText('½ tsp');
+        await native.locator('input[type=range]').press('Home');
+        await expect(native.locator('.amt')).toHaveText('¼ tsp');
+        await expect(page.locator('[data-custom]')).toBeVisible();
+        await native.locator('.book-rise button').click();
+        await expect(page.locator('#book-tip')).toContainText('Current — Gentle');
+      }
+      await swap.click();
+      await expect(mix).toHaveCount(1);
+      const slider=mix.locator('input[type=range]');
+      const initial=Number(await mix.locator('.amt').getAttribute('data-base-min'));
+      await slider.press('ArrowLeft');
+      await expect(slider).toHaveAttribute('aria-valuetext','Moderate');
+      expect(Number(await mix.locator('.amt').getAttribute('data-base-min'))).toBeCloseTo(initial*.75);
+      if(slug==='raspberry-butterflies'){
+        await expect(native.locator('.amt')).toHaveText('¼ tsp');
+        await expect(slider).toHaveAttribute('max','2');
+      }else{
+        await slider.press('End');
+        await expect(slider).toHaveAttribute('aria-valuetext','Extra');
+      }
+      expect(await page.locator('.bl-scroll').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      await page.locator('.recipe-adjustments-toggle').click();
+      await page.locator('button.reset').click();
+      await expect(slider).toHaveAttribute('aria-valuetext','Standard');
+      await page.locator('[data-formulation="original"]').click();
+      await expect(mix).toHaveCount(0);
+      await expect(powder).toHaveCount(slug==='raspberry-butterflies'?1:0);
+      await expect(page.locator('[data-custom]')).toBeHidden();
+    }
+  } finally { fs.rmSync(root,{recursive:true,force:true}); }
+});
