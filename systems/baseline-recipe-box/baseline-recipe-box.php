@@ -1965,8 +1965,8 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-bb254739df1a316b"></script>
 <script defer src="/sitewide/js/baseline-shared.js?v=sha256-32186e94c65e4ef6"></script>
 <?php if ($detail): ?>
-<link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-d1f0203fef830b4a">
-<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-77b854ea16ec31bd"></script>
+<link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-de2c3b32b36847d7">
+<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-f86eb0333d8b7796"></script>
 <?php endif; ?>
 </head>
 <body data-app="recipe-box">
@@ -2126,7 +2126,7 @@ body[data-app="recipe-box"] {
 <div class="recipe-details-intro recipe-view-hidden" data-recipe-view-group="details">
 <p>Standard Variance uses the book’s measures. 1 cup = 240 ml, 1 tbsp = 15 ml and 1 tsp = 5 ml. Weight and volume use ingredient profiles. Actual weights vary with brand, packing and piece size.</p>
 </div>
-<?php foreach ($panels as $panelKey=>$recipe):
+<?php $powderIndex=0; foreach ($panels as $panelKey=>$recipe):
   $panelWords = [];
   $hasFlourParts = false;
   $panelId = $isPie ? ($panelKey==='original'?'single-piecrust':'gluten-free-piecrust') : $recipeId;
@@ -2330,7 +2330,7 @@ body[data-app="recipe-box"] {
     if (isset($cycle['choices'])) $panelWords[$ingredient] = true;
     $names = isset($rowLabel) ? [$ingredient] : array_merge([$ingredient], $alternatives[$ingredient] ?? []);
 ?>
-<li<?= $low != $high ? ' data-amount-range' : '' ?><?php if ($cycle): ?> data-ingredient-cycle="<?= $escape(json_encode($cycle)) ?>"<?php endif; ?><?php if ($only): ?> data-recipe-variant-only="<?= $only ?>"<?= in_array($selected,explode(' ',$only),true)?'':' hidden' ?><?php endif; ?><?= $step ? ' data-method-step="'.$step.'"' : '' ?> data-ingredient="<?= $ingredient==='almonds' && ($row[6] ?? '')==='ground almonds' ? 'ground-almonds' : $ingredient ?>">
+<li<?php if (in_array($ingredient,['self-raising','powder'],true)): ?> data-powder-id="<?= ++$powderIndex ?>"<?= $ingredient==='powder' && !$partRow?' data-native-powder':'' ?><?php endif; ?><?= $low != $high ? ' data-amount-range' : '' ?><?php if ($cycle): ?> data-ingredient-cycle="<?= $escape(json_encode($cycle)) ?>"<?php endif; ?><?php if ($only): ?> data-recipe-variant-only="<?= $only ?>"<?= in_array($selected,explode(' ',$only),true)?'':' hidden' ?><?php endif; ?><?= $step ? ' data-method-step="'.$step.'"' : '' ?> data-ingredient="<?= $ingredient==='almonds' && ($row[6] ?? '')==='ground almonds' ? 'ground-almonds' : $ingredient ?>">
 <span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><?php if ($measure): ?><span class="amt" data-base-min="<?= $low ?>" data-base-max="<?= $high ?>" data-base-unit="<?= $measure ?>"><?= ($partRow && $measure==='g' ? (string)$low : $amountText($low)) . ($low != $high ? '–'.$amountText($high) : '') . ($measure === 'count' ? '' : ' '.$measure) . ($measure === 'cup' && $high > 1 ? 's' : '') ?></span><?php endif; ?></span>
 <span class="recipe-ingredient-name"><span class="ingredient-copy"><?php if ($cycle): ?><span data-cycle-links><?php endif; ?><?php foreach ($names as $pos=>$k): ?><?= $pos ? ($pos===count($names)-1?' or ':', ') : '' ?><a<?= !$pos ? ' class="ing-link" data-ingredient="'.$k.'"' : '' ?> href="<?= isset($components[$k]) ? $componentPath($k, $panelKey) : $libraryPath.'/'.$recordIds[$k] ?>"><?= $escape($variant==='adapted' ? $gfName : $rowLabel ?? $components[$k] ?? $labels[$k] ?? strtolower($records[$recordIds[$k]][1])) ?></a><?php endforeach; ?><?php if ($cycle): ?></span><?php endif; ?><?= $partRow ? '' : $escape($row[4] ?? '') ?><?= $flourBasis ? ' (flour basis)' : '' ?></span><?php if ($ingredient === 'plant-milk' || ($ingredient === 'milk' && $recipeId === 'agave-sweetened-chocolate-cake')): ?>
 <button type="button" class="milk-info print-hide" aria-label="<?= $escape('Soya milk is the everyday default. '.$milkTip) ?>">ⓘ</button><?php elseif ($cycle): ?><button type="button" class="book-info print-hide" aria-label="<?= $escape($records[$recordIds[$ingredient]][5]) ?>">ⓘ</button><?php endif; ?></span></span>
@@ -2495,7 +2495,7 @@ document.addEventListener('DOMContentLoaded', () => window.BASELINE_ensureConten
     closeTip();
     current = button;
     button.setAttribute('aria-describedby',tip.id);
-    const row=button.closest('li[data-ingredient-cycle]');
+    const row=button.closest('.book-rise') ? null : button.closest('li[data-ingredient-cycle]');
     tip.replaceChildren();
     if (!row) tip.textContent=button.getAttribute('aria-label');
     else {
@@ -2532,7 +2532,7 @@ document.addEventListener('DOMContentLoaded', () => window.BASELINE_ensureConten
     tip.style.left = Math.max(6, Math.min(box.left, innerWidth-tip.offsetWidth-6)) + 'px';
     tip.style.top = (above >= tip.offsetHeight ? box.top-tip.offsetHeight-6 : box.bottom+6) + 'px';
   }
-  document.querySelectorAll('.book-author,.milk-info,.book-info').forEach(button => {
+  function bindTip(button) {
     button.dataset.baseTip=button.getAttribute('aria-label');
     button.addEventListener('pointerenter', event => { if(event.pointerType==='mouse') show(button); });
     button.addEventListener('pointerleave', event => {
@@ -2547,7 +2547,10 @@ document.addEventListener('DOMContentLoaded', () => window.BASELINE_ensureConten
       if(current===button && event.pointerType==='touch') closeTip();
       else show(button);
     });
-  });
+  }
+  document.querySelectorAll('.book-author,.milk-info,.book-info').forEach(bindTip);
+  const bookCard=document.querySelector('article[data-diet]');
+  if(bookCard) bookCard.bindBookTip=bindTip;
   tip.addEventListener('pointerleave',event=>{ if(event.pointerType==='mouse') closeTip(); });
   document.addEventListener('click', closeTip);
   document.addEventListener('keydown', event => { if(event.key==='Escape') closeTip(); });

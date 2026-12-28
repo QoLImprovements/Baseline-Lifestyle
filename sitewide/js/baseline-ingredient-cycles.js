@@ -182,6 +182,8 @@
         if(!choice.extra) return setQuantity(amount,low,high,'g');
         companion=row.cloneNode(true);
         companion.removeAttribute('data-ingredient-cycle');
+        companion.querySelector('.book-rise')?.remove();
+        if(source==='self-raising') companion.dataset.powderBlend='yes';
         companion.querySelectorAll('button').forEach(node=>node.remove());
         const extra=choice.extra;
         const link=companion.querySelector('a.ing-link');
@@ -254,6 +256,72 @@
     const slot = () => [card.id,card.dataset.diet,view].join(':');
     const preferred = control => view==='suggested'
       ? control.choices.find(c=>c.suggested) || control.choices[0] : control.choices[0];
+    // Keep the measured source immutable. A new companion gets a fresh baseline.
+    const rises = new Map();
+    const levels = ['Gentle','Moderate','Standard','Extra'];
+    function syncRise(values){
+      for(const row of rises.keys()) if(!card.contains(row) || row.dataset.ingredient!=='powder'){
+        rises.get(row).host.remove();
+        rises.delete(row);
+      }
+      for(const row of card.querySelectorAll('li[data-ingredient="powder"]')){
+        const amount=row.querySelector('.amt');
+        if(!amount || !Number(amount.dataset.baseMin)) continue;
+        let entry=rises.get(row);
+        if(!entry){
+          const base={...amount.dataset};
+          const blend=row.dataset.powderBlend==='yes';
+          const host=document.createElement('span');
+          host.className='book-rise print-hide';
+          const slider=document.createElement('input');
+          slider.type='range';
+          slider.min='0';
+          slider.step='1';
+          slider.max=blend && !row.parentElement.querySelector('li[data-native-powder]') ? '3' : '2';
+          slider.value='2';
+          slider.setAttribute('aria-label',blend?'Baking powder in plain flour blend':'Baking powder level');
+          const info=document.createElement('button');
+          info.type='button';
+          info.className='book-info';
+          info.textContent='ⓘ';
+          host.append(slider,info);
+          row.querySelector('.recipe-ingredient-name').append(host);
+          card.bindBookTip(info);
+          const id='rise-'+(row.dataset.powderId || row.previousElementSibling.dataset.powderId);
+          entry={base,slider,host,id,apply(){
+            const level=Number(slider.value);
+            const factor=[0.5,0.75,1,1.25][level];
+            const label=levels[level];
+            slider.setAttribute('aria-valuetext',label);
+            Object.assign(amount.dataset,base,{baseMin:base.baseMin*factor,baseMax:base.baseMax*factor,
+              baseDisplay:level===2 ? base.baseDisplay || '' : ''});
+            info.setAttribute('aria-label','Baking powder\n'+(blend?'Flour swap':'Original amount')+' — Standard. Current — '+label+'.\n'+
+              (blend?'Standard uses 2 level tsp per 150 g plain flour. Any separately listed powder stays independent.':'Standard is the amount in this recipe. This control changes only this row.')+
+              '\nGentle — half. Moderate — three quarters. Standard — full amount.'+
+              (slider.max==='3'?' Extra — a quarter more.':'')+
+              '\nLess can give a denser result. Too much can taste bitter or cause sinking.');
+          }};
+          rises.set(row,entry);
+          slider.addEventListener('input',()=>{
+            entry.apply();
+            edited=true;
+            refresh(card);
+            report();
+            status.textContent=levels[Number(slider.value)]+' — '+amount.textContent+' baking powder.';
+          });
+        }
+        if(values) {
+          const position=levels.findIndex(label=>label.toLowerCase()===values[entry.id]);
+          entry.slider.value=String(position>=0 && position<=Number(entry.slider.max)?position:2);
+        }
+        entry.apply();
+      }
+    }
+    card.querySelector('button.reset')?.addEventListener('click',()=>{
+      syncRise({});
+      refresh(card);
+      report();
+    });
     function differences(){
       const result = {};
       if(card.dataset.diet.endsWith('vegan') && card.dataset.activeFat!==card.dataset.defaultFat)
@@ -262,9 +330,14 @@
         if(!control.row.closest('[data-recipe-variant-only][hidden]') && control.current()!==preferred(control).key)
           result[control.source]=control.current();
       }
+      for(const [row,entry] of rises){
+        if(!row.closest('[data-recipe-variant-only][hidden]') && entry.slider.value!=='2')
+          result[entry.id]=levels[Number(entry.slider.value)].toLowerCase();
+      }
       return result;
     }
     function report(){
+      syncRise();
       custom.hidden=Object.keys(differences()).length===0;
       for(const button of forms) button.setAttribute('aria-pressed',String(custom.hidden && button.dataset.formulation===view));
       notice.textContent='';
@@ -289,6 +362,7 @@
         if(gf) url.searchParams.set('version',card.dataset.diet);
         link.setAttribute('href',url.pathname+url.search);
       }
+      syncRise(values);
       refresh(card);
       report();
     }
