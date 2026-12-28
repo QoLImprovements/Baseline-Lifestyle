@@ -1,6 +1,14 @@
 <?php
-// The Everything Vegan Cookbook. Preserve the printed quantities and mark requests to try.
+// The Everything Vegan Cookbook. Preserve the printed quantities and include complete unmarked recipes.
 $records += [
+    'red-wine-vinegar' => ['red-wine-vinegar','Red wine vinegar','Vinegar','Adds sharpness to bean salad.','Vinegar made from red wine.','Fruity with a sharp finish.','Whisk with the oil before dressing the beans.','Check the label for sulphites.'],
+    'kidney-beans' => ['kidney-beans','Tinned kidney beans','Pulse','Ready-cooked red beans for salads.','Cooked kidney beans in liquid.','Firm skins and creamy centres.','Drain before tossing with the dressing.','Choose plain cooked beans without sauce.'],
+    'almond-butter' => ['almond-butter','Almond butter','Nut butter','A spread for breakfast wraps.','Ground almonds.','Mild, with a toasted flavour.','Stir separated oil back in before measuring.','Choose plain almond butter without added sweetener.'],
+    'soya-cream' => ['soya-cream','Soya cream','Plant alternative','Adds richness to mushroom fondue.','Soya and vegetable oil.','Thicker than soya milk.','Whisk in gradually over gentle heat.','Choose unsweetened cooking cream.'],
+    'hot-sauce' => ['hot-sauce','Hot sauce','Condiment','Adds heat to a filling or dressing.','Chillies and vinegar.','Heat varies by variety.','Mix into the filling or whisk into the dressing.','Check the label for animal ingredients.'],
+    'safflower-oil' => ['safflower-oil','Safflower oil','Plant oil','A mild oil for frying tofu.','Oil from safflower seeds.','Light and neutral.','Heat a thin layer in a frying pan.','Choose a refined oil suitable for frying.'],
+    'northern-beans' => ['northern-beans','Tinned great northern beans','Pulse','White beans for soups and salads.','Cooked beans in water or brine.','Smaller and milder than cannellini beans.','Fold in gently to keep the beans whole.','Choose plain beans without added sauce.'],
+    'green-chillies' => ['green-chillies','Tinned green chillies','Vegetable','A softer alternative to fresh jalapeño.','Chopped chillies in brine.','Less crunch than fresh chilli.','Drain before measuring.','Check the heat level on the tin.'],
     'brown-rice' => ['brown-rice','Long-grain brown rice','Grain','A whole grain for brothy soups.','Rice with its bran layer.','Keeps a slight bite.','Rinse before simmering.','Choose rice labelled gluten-free.'],
     'tamari' => ['tamari','Gluten-free tamari','Sauce','Seasoning for tofu and vegetables.','Fermented soya.','Salty and savoury.','Mix into the marinade or dressing.','Look for a gluten-free label because some tamari contains wheat.'],
     'corn-tortilla' => ['corn-tortilla','Gluten-free corn tortillas','Flatbread','Thin maize wraps.','Made with maize dough.','Pliable when warm.','Warm briefly before rolling.','Choose large gluten-free tortillas for burritos.'],
@@ -78,11 +86,48 @@ $records += [
 ];
 
 $hackettRecipes = [
+  'kidney-bean-and-chickpea-salad' => [
+    'type'=>'Salad', 'method'=>'Whisk', 'title'=>'Kidney Bean and Chickpea Salad',
+    'pages'=>'65', 'yield'=>'Serves 6', 'note'=>'', 'xanthan'=>0,
+    'groups'=>['Ingredients'=>[
+      ['olive-oil', 1, 0.25, 'cup'],
+      ['red-wine-vinegar', 1, 0.25, 'cup'],
+      ['paprika', 1, 0.5, 'tsp'],
+      ['juice', 1, 2, 'tbsp'],
+      ['chickpeas', 2, 397, 'g', '', 397, 'tinned chickpeas'],
+      ['kidney-beans', 2, 397, 'g'],
+      ['black-olives', 2, 0.5, 'cup', '', 0.5, 'sliced black olives'],
+      ['sweetcorn', 2, 227, 'g', '', 227, 'tinned sweetcorn'],
+      ['red-onion', 2, 0.5, 'count', '', 0.5, 'red onion, chopped'],
+      ['parsley', 2, 1, 'tbsp', '', 1, 'chopped fresh parsley'],
+      ['salt', 3, 0, '', '', 0, 'salt to taste'],
+      ['pepper', 3, 0, '', '', 0, 'pepper to taste']
+    ]],
+    'steps'=>[
+      ['Whisk','Whisk the oil, vinegar, paprika and lemon juice into a dressing.'],
+      ['Toss','Drain the chickpeas, kidney beans and sweetcorn. Toss with the olives, onion, parsley and dressing.'],
+      ['Season','Season with salt and pepper.'],
+      ['Chill','Refrigerate for at least 1 hour before serving.']
+    ]
+  ],
+  'strawberry-protein-smoothie' => [
+    'type'=>'Shake', 'method'=>'Blend', 'title'=>'Strawberry Protein Smoothie',
+    'pages'=>'43', 'yield'=>'Serves 2', 'note'=>'', 'xanthan'=>0,
+    'groups'=>['Ingredients'=>[
+      ['strawberries', 1, 0.5, 'cup', '', 0.5, 'frozen strawberries'],
+      ['tofu', 1, 0.5, 'count', '', 0.5, 'block of silken tofu'],
+      ['bananas', 1, 1, 'count', '', 1, 'banana'],
+      ['orangejuice', 1, 0.75, 'cup'],
+      ['ice', 1, 3, 'count', '', 4, 'ice cubes'],
+      ['agave', 1, 1, 'tbsp', '', 1, 'agave syrup, optional']
+    ]],
+    'steps'=>[['Blend','Peel the banana. Blend all the ingredients together until creamy and smooth.']]
+  ],
   'hot-german-dijon-potato-salad' => [
     'type' => 'Salad',
     'method' => 'Hob',
     'title' => 'Hot German Dijon Potato Salad',
-    'pages' => '',
+    'pages' => '66',
     'yield' => 'Serves 4',
     'note' => '',
     'xanthan' => 0,
@@ -94,7 +139,7 @@ $hackettRecipes = [
       ['vinegar', 3, 0.333333, 'cup', '', 0.333333, 'white vinegar'],
       ['made-mustard', 3, 1, 'tbsp', '', 1, 'Dijon mustard'],
       ['flour', 3, 1, 'tbsp'],
-      ['sugar', 4, 1, 'tsp'],
+      ['sugar', 3, 1, 'tsp'],
       ['spring-onions', 4, 2, 'count'],
       ['bacon-bits', 4, 3, 'tbsp', '', 3, 'vegan bacon bits, optional'],
       ['salt', 4, 0, '', '', 0, 'salt to taste'],
@@ -109,12 +154,12 @@ $hackettRecipes = [
     'type' => 'Salad',
     'method' => 'Whisk',
     'title' => 'Cucumber Cilantro Salad',
-    'pages' => '',
+    'pages' => '65',
     'yield' => 'Serves 3',
     'note' => '',
     'xanthan' => 0,
     'groups' => [
-    'Ingredients' => [['cucumber', 1, 4, 'count'],
+    'Ingredients' => [['cucumber', 1, 4, 'count', '', 4, 'cucumbers'],
       ['tomatoes', 1, 2, 'count'],
       ['red-onion', 1, 0.5, 'count'],
       ['soya-yoghurt', 1, 1, 'cup', '', 1, 'plain soya yoghurt'],
@@ -189,7 +234,7 @@ $hackettRecipes = [
       ['mushrooms', 2, 0.5, 'cup', '', 0.5, 'sliced mushrooms'],
       ['vegan-sausages', 2, 340, 'g', '', 340, 'vegan sausage pieces'],
       ['olive-oil', 2, 2, 'tbsp'],
-      ['salt', 2, 0.25, 'tsp'],
+      ['salt', 2, 0.75, 'tsp'],
       ['pepper', 2, 0.25, 'tsp', '', 0.25, 'black pepper'],
       ['firm-tofu', 3, 1, 'count', '', 1, 'block firm tofu'],
       ['tofu', 3, 1, 'count', '', 1, 'block silken tofu'],
@@ -223,7 +268,7 @@ $hackettRecipes = [
   ],
     'steps' => [['Slice', 'Cut the tofu into slabs about 1.25 cm thick.'],
       ['Fry', 'Combine the flour, nutritional yeast and garlic powder. Coat the tofu and fry in the oil for 2–3 minutes per side until lightly golden.'],
-      ['Warm', 'Reduce the heat. Gently fold in the spinach and 2 tbsp of the sauce. Warm through for 1–2 minutes.'],
+      ['Warm', 'Reduce the heat. Gently fold in the spinach and a quarter of the sauce. Warm through for 1–2 minutes.'],
       ['Serve', 'Lightly toast the bread. Top each slice with spinach and three tofu strips, then spoon over the remaining sauce.']]
   ],
   'vegan-crepes' => [
@@ -528,7 +573,7 @@ $hackettRecipes = [
   ],
     'steps' => [['Fry', 'Melt the margarine over medium heat and fry the mushrooms for 2–3 minutes.'],
       ['Season', 'Reduce to medium-low. Stir in the stock, spices and herbs.'],
-      ['Thicken', 'Whisk in the flour a tablespoon at a time. Cook for 2–3 minutes between additions, whisking to prevent lumps. Simmer until thickened.'],
+      ['Thicken', 'Whisk in the flour 1 tbsp at a time. Cook for 2–3 minutes between additions, whisking to prevent lumps. Simmer until thickened.'],
       ['Finish', 'Take off the heat, stir in the optional nutritional yeast and season. The gravy thickens as it cools.']]
   ],
   'fried-zucchini-sticks' => [
@@ -580,7 +625,7 @@ $hackettRecipes = [
     'xanthan' => 0,
     'groups' => [
     'Ingredients' => [['spinach', 1, 340, 'g', '', 340, 'frozen spinach, thawed'],
-      ['artichokes', 1, 1, 'count', '', 1, 'tin artichoke hearts (397 g), drained'],
+      ['artichokes', 1, 397, 'g', '', 397, 'tinned artichoke hearts'],
       ['margarine', 2, 0.25, 'cup', '', 0.25, 'vegan margarine'],
       ['flour', 2, 0.25, 'cup'],
       ['milk', 2, 2, 'cup', '', 2, 'soya milk'],
@@ -589,7 +634,7 @@ $hackettRecipes = [
       ['onion-powder', 3, 1.5, 'tsp'],
       ['salt', 3, 0.25, 'tsp']]
   ],
-    'steps' => [['Blend', 'Heat the oven to 175°C. Blend the spinach and artichokes together until almost smooth.'],
+    'steps' => [['Blend', 'Heat the oven to 175°C. Drain the artichokes. Blend the spinach and artichokes together until almost smooth.'],
       ['Thicken', 'Melt the margarine over low heat. Whisk in the flour gradually. Add the milk, stirring constantly until thick.'],
       ['Combine', 'Remove from the heat. Stir in the vegetable purée, nutritional yeast and seasonings.'],
       ['Bake', 'Spoon into an ovenproof dish and bake for 20 minutes. Serve hot.']]
@@ -664,17 +709,17 @@ $hackettRecipes = [
     'note' => 'Use jarred roasted peppers or coat fresh peppers lightly with olive oil. Roast at 230°C for 30 minutes, turning halfway. Cool, peel, deseed and chop before measuring.',
     'xanthan' => 0,
     'groups' => [
-    'Ingredients' => [['chickpeas', 1, 425, 'g', '', 425, 'tinned chickpeas, drain before use'],
+    'Ingredients' => [['chickpeas', 1, 425, 'g', '', 425, 'tinned chickpeas'],
       ['homemade-tahini', 1, 0.333333, 'cup', '', 0.333333, 'Homemade Tahini'],
       ['red-peppers', 1, 0.666667, 'cup', '', 0.666667, 'chopped roasted red peppers'],
       ['juice', 1, 3, 'tbsp'],
       ['olive-oil', 1, 2, 'tbsp'],
       ['garlic', 1, 2, 'count', '', 2, 'garlic cloves'],
       ['cumin', 1, 0.5, 'tsp'],
-      ['salt', 1, 0.25, 'tsp'],
+      ['salt', 1, 0.333333, 'tsp'],
       ['cayenne', 1, 0.25, 'tsp', '', 0.25, 'cayenne pepper, optional']]
   ],
-    'steps' => [['Blend', 'Blend everything until smooth, stopping to scrape down the sides as needed.']]
+    'steps' => [['Blend', 'Drain the chickpeas. Blend everything until smooth, stopping to scrape down the sides as needed.']]
   ],
   'roasted-garlic-zucchini-and-onions' => [
     'type' => 'Vegetable',
@@ -941,15 +986,15 @@ $hackettRecipes = [
     'Ingredients' => [['lettuce', 1, 2, 'count', '', 2, 'heads of iceberg lettuce, chopped'],
       ['black-olives', 1, 0.5, 'cup', '', 0.5, 'sliced black olives'],
       ['sweetcorn', 1, 0.5, 'cup', '', 0.5, 'sweetcorn kernels'],
-      ['jalapeno', 1, 1, 'count', '', 1, 'jalapeño, seeded and sliced'],
-      ['refried', 2, 1, 'count', '', 1, 'tin of refried black beans'],
+      ['jalapeno', 1, 1, 'count', '', 1, 'jalapeño, seeded and sliced, optional'],
+      ['refried', 2, 1, 'count', '', 1, 'tin of vegan refried black beans'],
       ['taco', 2, 2, 'tbsp'],
       ['salsa', 2, 0.25, 'cup'],
       ['vegan-mayonnaise', 2, 0.25, 'cup'],
       ['tortilla-chips', 3, 10, 'count', '', 12, 'crumbled tortilla chips'],
       ['avocado', 3, 1, 'count', '', 1, 'diced avocado, optional']]
   ],
-    'steps' => [['Toss', 'Mix the lettuce, olives, sweetcorn and chilli in a large bowl.'],
+    'steps' => [['Toss', 'Mix the lettuce, olives, sweetcorn and optional chilli in a large bowl.'],
       ['Dress', 'Warm the beans until soft. Mash with the taco sauce, salsa and mayonnaise to make a thick dressing.'],
       ['Finish', 'Toss the salad with the dressing. Gently fold in the chips and optional avocado just before serving.']]
   ],
@@ -962,7 +1007,7 @@ $hackettRecipes = [
     'note' => '',
     'xanthan' => 0,
     'groups' => [
-    'Ingredients' => [['sun-dried-tomato-pesto', 1, 0.333333, 'cup'],
+    'Ingredients' => [['sun-dried-tomato-pesto', 1, 0.5, 'cup'],
       ['vegan-mayonnaise', 1, 0.25, 'cup'],
       ['potatoes', 1, 907, 'g', '', 907, 'new potatoes, chopped and cooked'],
       ['spring-onions', 1, 3, 'count', '', 3, 'chopped spring onions'],
@@ -982,7 +1027,7 @@ $hackettRecipes = [
     'note' => '',
     'xanthan' => 0,
     'groups' => [
-    'Ingredients' => [['cannellini', 1, 822, 'g', '', 822, 'tinned cannellini beans, drain and rinse'],
+    'Ingredients' => [['cannellini', 1, 822, 'g', '', 822, 'tinned cannellini beans'],
       ['celery', 1, 2, 'count', '', 2, 'celery ribs, diced'],
       ['parsley', 1, 0.25, 'cup', '', 0.25, 'chopped fresh parsley'],
       ['basil', 1, 0.25, 'cup', '', 0.25, 'chopped fresh basil'],
@@ -994,7 +1039,7 @@ $hackettRecipes = [
       ['pepper', 2, 0, '', '', 0, 'pepper to taste'],
       ['chilli-flakes', 2, 0.25, 'tsp', '', 0.25, 'chilli flakes, optional']]
   ],
-    'steps' => [['Warm', 'Gently stir the beans, celery, parsley and basil in olive oil over low heat for 3 minutes until the herbs soften.'],
+    'steps' => [['Warm', 'Drain and rinse the beans. Gently stir the beans, celery, parsley and basil in olive oil over low heat for 3 minutes until the herbs soften.'],
       ['Chill', 'Take off the heat. Fold in the tomatoes, olives, lemon juice, seasoning and optional chilli. Refrigerate for at least 1 hour.']]
   ],
   'basic-balsamic-vinaigrette' => [

@@ -223,6 +223,10 @@
           baseMin: choice.grams, baseMax: choice.grams, baseUnit: 'g', baseDisplay: choice.grams + ' g'
         } : base);
         if (amount) amount.textContent = amount.dataset.baseDisplay;
+        if (amount && choice.quantity) {
+          const [value,unit]=choice.quantity;
+          setQuantity(amount,value,value,unit);
+        }
         if(method) method.textContent=choice.instruction || originalMethod;
         prepare(choice);
         for (const [phrase,initial] of phrases) phrase.textContent = index ? choice.word || choice.label : initial;
@@ -283,7 +287,6 @@
           const info=document.createElement('button');
           info.type='button';
           info.className='book-info';
-          info.textContent='ⓘ';
           host.append(slider,info);
           row.querySelector('.recipe-ingredient-name').append(host);
           card.bindBookTip(info);

@@ -582,6 +582,14 @@
   // https://www.fao.org/4/ap815e/ap815e.pdf
   // Prepared mixtures and variable portions use working kitchen values.
   const CUPBOARD = {
+    "red-wine-vinegar": bookProfile(240),
+    "kidney-beans": bookProfile(177),
+    "almond-butter": bookProfile(256),
+    "soya-cream": bookProfile(240),
+    "hot-sauce": bookProfile(245),
+    "safflower-oil": bookProfile(218),
+    "northern-beans": bookProfile(180),
+    "green-chillies": bookProfile(135),
     "brown-rice": bookProfile(185),
     "tamari": bookProfile(255),
     "corn-tortilla": bookProfile(100,50),

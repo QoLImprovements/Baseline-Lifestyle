@@ -1731,6 +1731,20 @@ $allow(['pancakes'],'golden-syrup',['juice','orangejuice'],'golden syrup');
 $allow(['melting-moments'],'oats',['desiccated-coconut'],'rolled oats');
 $allow(['toasted-nuts'],'nuts',['walnuts','pecans']);
 $allow(['sunday-sundaes'],'toppings',['raspberries','grapes']);
+// Printed options in The Everything Vegan Cookbook.
+$allow(['strawberry-protein-smoothie'],'strawberries',['blueberries','raspberries']);
+$allow(['hot-german-dijon-potato-salad','deli-style-macaroni-salad'],'vinegar',['cider'],'vinegar');
+$allow(['sun-dried-tomato-pesto'],'pine-nuts',['walnuts']);
+$allow(['fried-zucchini-sticks'],'dairy-free-ranch-dressing',['ketchup']);
+$allow(['easy-vegan-french-toast'],'oil',['margarine']);
+$allow(['tofu-florentine'],'oil',['safflower-oil']);
+$allow(['peanut-butter-granola-wrap'],'peanut',['almond-butter']);
+$allow(['mushroom-fondue'],'milk',['soya-cream'],'soya milk');
+$allow(['potatoes-au-gratin-casserole'],'breadcrumbs',['fried-onions']);
+$allow(['quick-tofu-breakfast-burrito'],'ketchup',['hot-sauce']);
+$allow(['messy-taco-salad'],'taco',['hot-sauce'],'taco sauce');
+$allow(['messy-taco-salad'],'jalapeno',['green-chillies']);
+$allow(['cannellini-bean-and-corn-chowder','italian-white-bean-and-fresh-herb-salad'],'cannellini',['northern-beans']);
 // Swap only the named grain. Starches, raising agents and hydration stay with their recipe.
 $allow(['fruit-crumble','almond-biscuits','chocolate-biscuits','shortbread-fingers',
   'petticoat-tails','be-ro-chocolate-chip-cookies','highlanders','melting-moments',
@@ -1850,23 +1864,23 @@ $recipeText = static function(string $text, string $panel) use ($components, $es
 // Classify original rows and each linked preparation from the same ingredient keys.
 // Pack-dependent risks are separate from allergens explicitly in the recipe.
 $bookRisks = [
-  'Wheat'=>['flour','self-raising','whole','filo','bread','breadcrumbs','macaroni','orzo','tortilla','fried-onions'],
+  'Wheat'=>['flour','self-raising','whole','filo','bread','breadcrumbs','macaroni','orzo','tortilla','fried-onions','suet-pastry'],
   'Barley'=>['barley'], 'Oats'=>['oats','oat-milk','medium-oats','oatmeal','granola'],
   'Milk'=>['butter','cream','cheese','dairy-milk','dairy-ice','evaporated-milk','mascarpone','yoghurt'],
-  'Egg'=>['egg','meringue'], 'Soya'=>['milk','plant-milk','soya-yoghurt','firm-tofu','tofu','soy-sauce','tamari'],
-  'Almonds'=>['almond','almonds','ground-almonds'], 'Cashews'=>['cashews'], 'Pecans'=>['pecans'],
+  'Egg'=>['egg','meringue'], 'Soya'=>['milk','soya-cream','plant-milk','soya-yoghurt','firm-tofu','tofu','soy-sauce','tamari'],
+  'Almonds'=>['almond-butter','almond','almonds','ground-almonds'], 'Cashews'=>['cashews'], 'Pecans'=>['pecans'],
   'Walnuts'=>['walnuts'], 'Pistachios'=>['pistachios'], 'Tree nuts'=>['nuts'], 'Peanuts'=>['peanut','peanuts'],
   'Celery'=>['celery','celery-salt'], 'Mustard'=>['made-mustard','mustard-powder'],
   'Sesame'=>['sesame','sesame-oil'], 'Fish'=>['white-fish'], 'Crustaceans'=>['prawns']
 ];
 $packRisks = [
-  'Sulphites'=>['balsamic','vinegar','cider','apricots','sultanas','raisins','dates','currants','peel','cherries','dried-tomatoes'],
+  'Sulphites'=>['red-wine-vinegar','balsamic','vinegar','cider','apricots','sultanas','raisins','dates','currants','peel','cherries','dried-tomatoes'],
   'Milk'=>['chocolate','margarine','drinking','sprinkles','shortening'],
   'Soya'=>['vegan-cheese','vegan-cheddar','vegan-mayonnaise','vegan-cream','vegan-ice','vegan-sausages','hot-dogs','bacon-bits','vegan-butter','chips','margarine','chocolate','vegan-chocolate','chocolateice'],
   'Mustard'=>['vegan-mayonnaise','relish','hollandaise','curry-powder','sausages'],
   'Celery'=>['stock','vegetables','relish','ketchup','sauces','sausages'],
-  'Tree nuts'=>['almond-essence','granola','vegan-cheese','vegan-cream','vegan-ice','vegan-cheddar'],
-  'Wheat'=>['soy-sauce','vegan-sausages','hot-dogs','bacon-bits','tortilla-chips','sausages','vegetable-suet']
+  'Tree nuts'=>['toppings','almond-essence','granola','vegan-cheese','vegan-cream','vegan-ice','vegan-cheddar'],
+  'Wheat'=>['soy-sauce','vegan-sausages','hot-dogs','bacon-bits','tortilla-chips','sausages','vegetable-suet','toppings']
 ];
 $bookFacts=[];
 foreach (['contains'=>$bookRisks,'check'=>$packRisks] as $kind=>$risks) {
@@ -1874,13 +1888,24 @@ foreach (['contains'=>$bookRisks,'check'=>$packRisks] as $kind=>$risks) {
 }
 foreach (['chicken','white-fish','prawns','sausages','lard','suet-pastry'] as $key) $bookFacts[$key]['animal']=true;
 foreach (['chocolate','margarine','mincemeat'] as $key) $bookFacts[$key]['uncertain']=true;
-$bookKeys = static function($id,$edition='original',$visited=[]) use (&$bookKeys,$recipes) {
+// Some older source rows give several choices under one library key.
+$sourceExtras = static function($row) {
+  switch ($row[6] ?? '') {
+    case 'butter or mixed margarine and lard': return ['margarine','lard'];
+    case 'mixed lard and margarine': return ['margarine'];
+    case 'cooked chicken or ham or fish or cheese': return ['chicken','white-fish'];
+    case 'unsweetened soya cream': return ['soya-cream'];
+    default: return [];
+  }
+};
+$bookKeys = static function($id,$edition='original',$visited=[]) use (&$bookKeys,$recipes,$sourceExtras) {
   if (isset($visited[$id]) || !isset($recipes[$id])) return [$id];
   $visited[$id]=true;
   $item=$recipes[$id];
   $groups=$item['options'][$edition]['groups'] ?? $item['options'][$edition==='original'?'original':'vegan']['groups'] ?? $item['groups'];
   $keys=[];
   foreach ($groups as $rows) foreach ($rows as $row) {
+    foreach ($sourceExtras($row) as $extraKey) $keys[$extraKey]=true;
     foreach ($bookKeys($row[0],$edition,$visited) as $key) $keys[$key]=true;
   }
   return array_keys($keys);
@@ -2056,6 +2081,8 @@ body[data-app="recipe-box"] {
   .book-form {width:100%}
   .book-form button {min-width:0;white-space:normal;overflow-wrap:anywhere;padding-inline:6px}
 }
+/* Keep control glyphs out of the ingredient text copied into method tags. */
+.milk-info::before,.book-info::before {content:"ⓘ"}
 .milk-info,.book-info {width:32px;height:32px;font-size:18px;background:transparent;color:inherit;border:0;padding:0;cursor:pointer}
 #book-tip {position:fixed;box-sizing:border-box;overflow-wrap:anywhere;overflow-y:auto;max-width:min(300px,92vw);padding:10px 14px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border);color:var(--ink);z-index:99999;pointer-events:none;font:14px/1.5 var(--font);white-space:pre-line;box-shadow:var(--shadow)}
 </style>
@@ -2064,11 +2091,11 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-d7f569c54bee376d"></script>
-<script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-bea175d74c3f9e77"></script>
+<script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-7685b0b25a98f3aa"></script>
 <script defer src="/sitewide/js/baseline-shared.js?v=sha256-32186e94c65e4ef6"></script>
 <?php if ($detail): ?>
 <link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-de2c3b32b36847d7">
-<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-b41e3a524eab8e27"></script>
+<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-a300385c0f04c219"></script>
 <?php endif; ?>
 </head>
 <body data-app="recipe-box">
@@ -2284,9 +2311,11 @@ body[data-app="recipe-box"] {
   if (isset($gfReplacements[$key])) {
     $replacement=$gfReplacements[$key];
     $gfName=strtolower($records[$recordIds[$replacement]][1]);
+    if ($key==='tortilla' && $min===1) $gfName='gluten-free corn tortilla';
     $variants=['original'=>[$key,$min,$max,$unit],'adapted'=>[$replacement,$min,$max,$unit]];
   } elseif (in_array($key,$gfProducts,true)) {
-    $gfName='certified gluten-free '.($row[6] ?? strtolower($records[$recordIds[$key]][1]));
+    $gfName=$key==='quick-and-easy-vegan-biscuits' ? 'batch of gluten-free vegan biscuit dough'
+      : 'certified gluten-free '.($row[6] ?? strtolower($records[$recordIds[$key]][1]));
     $variants=['original'=>[$key,$min,$max,$unit],'adapted'=>[$key,$min,$max,$unit]];
   }
   foreach ($variants as $variant=>[$ingredient,$low,$high,$measure]):
@@ -2313,6 +2342,18 @@ body[data-app="recipe-box"] {
       foreach (array_merge([$ingredient], $others) as $index=>$id) {
         $label = $index === 0 && isset($rowLabel) ? $rowLabel : strtolower($records[$recordIds[$id]][1]);
         $choice = ['key'=>$id, 'label'=>$label, 'href'=>$libraryPath.'/'.$recordIds[$id]];
+        if ($panelId==='strawberry-protein-smoothie' && $index) $choice['label']='frozen '.$label;
+        if ($ingredient==='dairy-free-ranch-dressing' && !$index) $choice['href']=$componentPath($id,$panelKey);
+        if ($ingredient==='taco' && $index) $choice['quantity']=[1,'tsp'];
+        if ($ingredient==='jalapeno' && $index) {
+          $choice['quantity']=[2,'tbsp'];
+          $choice['label'].=', optional';
+        }
+        if ($ingredient==='ketchup' && $index) $choice['label'].=' to taste';
+        if ($ingredient==='breadcrumbs' && $panelId==='potatoes-au-gratin-casserole') {
+          if ($index) $choice['label'].=', optional';
+          $choice['gfLabel']='certified gluten-free '.$choice['label'];
+        }
         if ($ingredient === 'plant-milk') {
           $milk = $index === 0 ? 'soya milk' : $label;
           $choice['label'] = str_replace(['plant milk','soya milk'], $milk, $row[6]);
@@ -2330,6 +2371,10 @@ body[data-app="recipe-box"] {
           $choice['label']='vegan margarine';
           $choice['word']=$ingredient==='oil'?'melted vegan margarine':'cold vegan margarine';
           $choice['tip']=$ingredient==='oil'?'Melt the margarine and let it cool before mixing.':'Use a cold vegan block and omit the salt.';
+        }
+        if ($panelId==='easy-vegan-french-toast' && $id==='margarine') {
+          $choice['label']='vegan margarine for frying';
+          $choice['tip']='Melt in the pan over medium heat before adding the bread.';
         }
         if ($index && $id==='coconut-oil' && $ingredient==='oil') {
           $choice['label']='coconut oil';
@@ -2442,10 +2487,10 @@ body[data-app="recipe-box"] {
     if (isset($cycle['choices'])) $panelWords[$ingredient] = true;
     $names = isset($rowLabel) ? [$ingredient] : array_merge([$ingredient], $alternatives[$ingredient] ?? []);
 ?>
-<li<?php if (in_array($ingredient,['self-raising','powder'],true)): ?> data-powder-id="<?= ++$powderIndex ?>"<?= $ingredient==='powder' && !$partRow?' data-native-powder':'' ?><?php endif; ?><?= $low != $high ? ' data-amount-range' : '' ?><?php if ($cycle): ?> data-ingredient-cycle="<?= $escape(json_encode($cycle)) ?>"<?php endif; ?><?php if ($only): ?> data-recipe-variant-only="<?= $only ?>"<?= in_array($selected,explode(' ',$only),true)?'':' hidden' ?><?php endif; ?><?= $step ? ' data-method-step="'.$step.'"' : '' ?> data-ingredient="<?= $ingredient==='almonds' && ($row[6] ?? '')==='ground almonds' ? 'ground-almonds' : $ingredient ?>">
+<li<?php if ($sourceExtras($row)): ?> data-extra-keys="<?= implode(' ',$sourceExtras($row)) ?>"<?php endif; ?><?php if (in_array($ingredient,['self-raising','powder'],true)): ?> data-powder-id="<?= ++$powderIndex ?>"<?= $ingredient==='powder' && !$partRow?' data-native-powder':'' ?><?php endif; ?><?= $low != $high ? ' data-amount-range' : '' ?><?php if ($cycle): ?> data-ingredient-cycle="<?= $escape(json_encode($cycle)) ?>"<?php endif; ?><?php if ($only): ?> data-recipe-variant-only="<?= $only ?>"<?= in_array($selected,explode(' ',$only),true)?'':' hidden' ?><?php endif; ?><?= $step ? ' data-method-step="'.$step.'"' : '' ?> data-ingredient="<?= $ingredient==='almonds' && ($row[6] ?? '')==='ground almonds' ? 'ground-almonds' : $ingredient ?>">
 <span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><?php if ($measure): ?><span class="amt" data-base-min="<?= $low ?>" data-base-max="<?= $high ?>" data-base-unit="<?= $measure ?>"><?= ($partRow && $measure==='g' ? (string)$low : $amountText($low)) . ($low != $high ? '–'.$amountText($high) : '') . ($measure === 'count' ? '' : ' '.$measure) . ($measure === 'cup' && $high > 1 ? 's' : '') ?></span><?php endif; ?></span>
 <span class="recipe-ingredient-name"><span class="ingredient-copy"><?php if ($cycle): ?><span data-cycle-links><?php endif; ?><?php foreach ($names as $pos=>$k): ?><?= $pos ? ($pos===count($names)-1?' or ':', ') : '' ?><a<?= !$pos ? ' class="ing-link" data-ingredient="'.$k.'"' : '' ?> href="<?= isset($components[$k]) ? $componentPath($k, $panelKey) : $libraryPath.'/'.$recordIds[$k] ?>"><?= $escape($variant==='adapted' ? $gfName : $rowLabel ?? $components[$k] ?? $labels[$k] ?? strtolower($records[$recordIds[$k]][1])) ?></a><?php endforeach; ?><?php if ($cycle): ?></span><?php endif; ?><?= $partRow ? '' : $escape($row[4] ?? '') ?><?= $flourBasis ? ' (flour basis)' : '' ?></span><?php if ($ingredient === 'plant-milk' || ($ingredient === 'milk' && $recipeId === 'agave-sweetened-chocolate-cake')): ?>
-<button type="button" class="milk-info print-hide" aria-label="<?= $escape('Soya milk is the everyday default. '.$milkTip) ?>">ⓘ</button><?php elseif ($cycle): ?><button type="button" class="book-info print-hide" aria-label="<?= $escape($records[$recordIds[$ingredient]][5]) ?>">ⓘ</button><?php endif; ?></span></span>
+<button type="button" class="milk-info print-hide" aria-label="<?= $escape('Soya milk is the everyday default. '.$milkTip) ?>"></button><?php elseif ($cycle): ?><button type="button" class="book-info print-hide" aria-label="<?= $escape($records[$recordIds[$ingredient]][5]) ?>"></button><?php endif; ?></span></span>
 </li>
 <?php endforeach; endforeach; ?>
 </ul>
@@ -2562,7 +2607,9 @@ body[data-app="recipe-box"] {
     for(const row of card.querySelectorAll('[data-ingredients-list] li[data-ingredient]')){
       if(row.closest('[hidden]:not([data-recipe-view-group])')) continue;
       const key=row.dataset.ingredient;
-      for(const ingredient of components[key]?.[edition] || [key]){
+      const linked=components[key]?.[edition] || [key];
+      const extra=row.dataset.extraKeys?.split(' ') || [];
+      for(const ingredient of [...linked,...extra]){
         const info=facts[ingredient];
         if(!info) continue;
         animal ||= !!info.animal;
