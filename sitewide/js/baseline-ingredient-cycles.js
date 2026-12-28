@@ -287,26 +287,8 @@
           const info=document.createElement('button');
           info.type='button';
           info.className='book-info';
-          const note=document.createElement('span');
-          note.className='book-rise-note';
-          note.hidden=true;
-          const heading=document.createElement('strong');
-          note.append(heading,document.createElement('br'),blend
-            ? 'Standard uses 2 level tsp per 150 g of plain flour. This slider adjusts only the flour blend.'
-            : 'Standard uses the amount in the recipe. Reduce it for a denser bake.');
-          info.setAttribute('aria-label','About this baking powder amount');
-          function expand(open){
-            note.hidden=!open;
-            info.setAttribute('aria-expanded',String(open));
-          }
-          expand(false);
-          info.addEventListener('click',()=>expand(note.hidden));
-          host.addEventListener('keydown',event=>{
-            if(event.key==='Escape') expand(false);
-          });
-          host.append(slider,info,note);
+          host.append(slider,info);
           row.querySelector('.recipe-ingredient-name').append(host);
-
           const id='rise-'+(row.dataset.powderId || row.previousElementSibling.dataset.powderId);
           entry={base,slider,host,id,apply(){
             const level=Number(slider.value);
@@ -315,8 +297,14 @@
             slider.setAttribute('aria-valuetext',label);
             Object.assign(amount.dataset,base,{baseMin:base.baseMin*factor,baseMax:base.baseMax*factor,
               baseDisplay:level===2 ? base.baseDisplay || '' : ''});
-            heading.textContent=label+' · '+(factor*100)+'% of standard';
+            info.dataset.riseHeading=label+' · '+(factor*100)+'%';
+            info.dataset.riseDetail=blend
+              ? 'Standard uses 2 level tsp of baking powder per 150 g of plain flour.'
+              : 'Standard uses the recipe’s full amount of baking powder.';
+            info.setAttribute('aria-label','Baking powder · '+info.dataset.riseHeading);
           }};
+          entry.apply();
+          card.bindBookTip(info);
           rises.set(row,entry);
           slider.addEventListener('input',()=>{
             entry.apply();

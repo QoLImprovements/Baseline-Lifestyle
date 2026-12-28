@@ -2715,6 +2715,31 @@ function parseViewStateHash(hash){
       return `${formatNumber(min, style)}–${formatNumber(max, style)}`;
     }
 
+    // Round once, after scaling and conversion. Preserve exact thirds, and
+    // move tiny amounts to a smaller unit instead of rounding them to zero.
+    function kitchenDisplay(lo, hi, unit){
+      const sizes = {cup:MEAS.ml_per_cup, tbsp:MEAS.ml_per_tbsp, tsp:MEAS.ml_per_tsp};
+      const small = lo > 0 ? lo : hi;
+      if(small > 0 && small < 1/8 - 1e-10){
+        const ml = small * sizes[unit];
+        const smaller = ml >= sizes.tbsp ? 'tbsp' : ml >= sizes.tsp / 8 ? 'tsp' : 'ml';
+        const ratio = sizes[unit] / (sizes[smaller] || 1);
+        unit = smaller;
+        lo *= ratio;
+        hi *= ratio;
+      }
+      const practical = value => {
+        if(unit === 'ml') return Number(value.toPrecision(3));
+        const thirds = Math.round(value * 3);
+        if(Math.abs(value - thirds / 3) < 1e-10) return thirds / 3;
+        return Math.round(value * 8 + 1e-10) / 8;
+      };
+      const lower = practical(lo), upper = practical(hi);
+      const quantity = renderRange(lower, upper, unit);
+      const label = unitLabel(unit, upper);
+      return {quantity, label, text:quantity + ' ' + label};
+    }
+
     function computeDisplay(base, opts){
       const { multiplier, mode, profile } = opts;
       const unit = canonicalUnit(base.unit);
@@ -2746,6 +2771,7 @@ function parseViewStateHash(hash){
         lo = grams(lo);
         hi = grams(hi);
       }
+      if(['cup','tbsp','tsp'].includes(target)) return kitchenDisplay(lo, hi, target);
       const quantity = renderRange(lo, hi, target);
       const label = target === 'count' ? '' : unitLabel(target, hi);
       return {quantity, label, text:label ? quantity + ' ' + label : quantity};
@@ -3972,8 +3998,7 @@ function buildControls(recipeEl){
             const cups = g => g / profile.g_per_cup;
             const cupMin = cups(gMin);
             const cupMax = cups(gMax);
-            const cupText = renderRange(cupMin, cupMax, 'cup');
-            span.textContent = `${cupText} ${unitLabel('cup', cupMax)}`;
+            span.textContent = kitchenDisplay(cupMin, cupMax, 'cup').text;
             return;
           }
 
