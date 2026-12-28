@@ -1874,7 +1874,7 @@ html[data-app="recipe-box"] {
 }
 body[data-app="recipe-box"] {background:var(--page-bg)}
 .box-sheet a {color:var(--link)}
-.box-sheet > .recipe-page {display:block}
+.box-sheet.recipe-page {display:block}
 body[data-app="recipe-box"] {
   --bl-surface-card-solid:var(--card);
   --bl-surface-recipe-card-solid:var(--card);
@@ -1999,8 +1999,8 @@ body[data-app="recipe-box"] {
 </nav>
 </header>
 <main class="wrap">
-<div class="<?= $detail ? 'box-sheet' : 'card box-sheet' ?>">
 <?php if (!$detail): ?>
+<div class="card box-sheet">
 <?php if (!$slug): ?>
 <h2><?= $library ? 'Ingredient Library' : 'Recipes' ?></h2>
 <?php endif; ?>
@@ -2083,9 +2083,9 @@ body[data-app="recipe-box"] {
 </ul>
 </div></div></div>
 <?php endif; ?>
-
+</div>
 <?php else: ?>
-<article data-ingredient-cycles data-diet="<?= $selected ?>" data-default-fat="<?= $defaultFat ?>" data-active-fat="<?= $fat ?>" data-static-recipe-shell="1" id="<?= $recipeId ?>" class="recipe card recipe-page recipe-universal-template">
+<article data-ingredient-cycles data-diet="<?= $selected ?>" data-default-fat="<?= $defaultFat ?>" data-active-fat="<?= $fat ?>" data-static-recipe-shell="1" id="<?= $recipeId ?>" class="recipe card recipe-page recipe-universal-template box-sheet">
 <div class="book-tools print-hide">
 <button type="button" class="recipe-variant-tag" data-book-settings aria-expanded="false" aria-controls="book-settings">Settings</button>
 <button type="button" class="recipe-variant-tag" data-save-choices>Save Ingredient Selection</button>
@@ -2479,7 +2479,6 @@ body[data-app="recipe-box"] {
 document.addEventListener('DOMContentLoaded', () => window.BASELINE_ensureContentUi(), {once:true});
 </script>
 <?php endif; ?>
-</div>
 </main>
 </div>
 <div id="book-tip" role="tooltip" hidden></div>

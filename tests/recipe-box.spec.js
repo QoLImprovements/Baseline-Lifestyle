@@ -106,6 +106,10 @@ test('Cupboard inherits shared recipe typography before scripts, after enhanceme
       await page.goto('/baseline-natural-skincare/recipes/calming-shave-gel');
       expect(await read(recipeSelectors)).toEqual(food);
       await page.goto(detail);
+      const recipeCard=page.locator('main > article.card.recipe-page');
+      await expect(recipeCard).toHaveCount(1);
+      await expect(recipeCard).toHaveCSS('background-color','rgb(245, 194, 115)');
+      await expect(recipeCard).toHaveCSS('background-image','none');
       expect(await read(recipeSelectors)).toEqual(food);
       await page.unroute(blocked,empty);
       await page.reload();
