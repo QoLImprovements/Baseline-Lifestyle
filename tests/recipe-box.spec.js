@@ -1204,7 +1204,7 @@ test('Cupboard book labels include linked ingredients and follow the active reci
   try{
     const render=prepareRecipeBoxFixture(root);
     const home='/baseline-recipe-box/recipes';
-    for(const slug of ['','/roasted-red-pepper-hummus','/vegan-pancakes','/sun-dried-tomato-pesto','/messy-taco-salad']){
+    for(const slug of ['','/roasted-red-pepper-hummus','/vegan-pancakes','/sun-dried-tomato-pesto','/messy-taco-salad','/vegan-pigs-in-a-blanket']){
       const body=render(home+slug,300);
       await page.route('**'+home+slug,route=>route.fulfill({contentType:'text/html',body}));
     }
@@ -1219,6 +1219,7 @@ test('Cupboard book labels include linked ingredients and follow the active reci
     await expect(page.locator('[data-book-badges] [data-kind=allergen]')).toHaveText('Se');
     await expect(page.locator('li[data-ingredient=garlic] .amt')).toHaveText('2');
     await page.goto(home+'/sun-dried-tomato-pesto');
+    await expect(page.locator('[data-book-badges] [aria-label^="Pine nuts flagged"]')).toBeVisible();
     await page.locator('li[data-ingredient=pine-nuts] .ingredient-cycle').click();
     await expect(page.locator('[data-book-badges] [aria-label^=Walnuts]')).toBeVisible();
     await page.goto(home+'/messy-taco-salad');
@@ -1233,5 +1234,13 @@ test('Cupboard book labels include linked ingredients and follow the active reci
     await expect(page.locator('[data-book-badges] [data-kind=diet]')).toHaveText(['Ve','GF']);
     await expect(page.locator('[data-book-badges] [data-kind=allergen]')).toHaveText('So');
     await expect(page.locator('[data-book-badges] [aria-label^=Wheat]')).toHaveCount(0);
+    await page.goto(home+'/vegan-pigs-in-a-blanket');
+    const dough=page.locator('li[data-ingredient=quick-and-easy-vegan-biscuits]:visible a.ing-link');
+    await expect(dough).toHaveAttribute('href',home+'/quick-and-easy-vegan-biscuits');
+    await page.locator('[data-book-versions] [data-variant=gluten-free-vegan]').click();
+    await expect(dough).toHaveAttribute('href',home+'/quick-and-easy-vegan-biscuits?version=gluten-free-vegan');
+    await expect(page.locator('[data-book-badges] [data-kind=diet]').filter({hasText:'GF'})).toHaveAttribute('aria-label',/untested/);
+    await page.locator('[data-book-versions] [data-variant=original]').click();
+    await expect(dough).toHaveAttribute('href',home+'/quick-and-easy-vegan-biscuits');
   } finally { fs.rmSync(root,{recursive:true,force:true}); }
 });

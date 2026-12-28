@@ -1835,10 +1835,13 @@ foreach ($usedBy as $key => $parents) {
     $components[$key] = $recipes[$key]['title'];
   }
 }
-$componentPath = static function(string $key, string $panel) use ($recipes, $recipePath, $escape): string {
+$componentPath = static function(string $key, string $panel) use ($recipes, $recipePath, $escape, &$selected): string {
   $url = $recipePath.'/'.$escape($key);
-  if ($panel === 'original' || !isset($recipes[$key]['options'])) return $url;
-  $url .= '?version=vegan';
+  $gf = strpos($selected,'gluten-free')===0;
+  $vegan = $panel !== 'original' || !isset($recipes[$key]['options']) || $selected==='gluten-free-vegan';
+  if ($key==='gluten-free-piecrust') return $url;
+  if ($gf) $url .= '?version='.($vegan?'gluten-free-vegan':'gluten-free');
+  elseif ($panel !== 'original' && isset($recipes[$key]['options'])) $url .= '?version=vegan';
   if (in_array($panel, ['oil','butter'], true) && !empty($recipes[$key]['fat'])) {
     $url .= '&amp;fat='.$panel;
   }
@@ -1869,7 +1872,7 @@ $bookRisks = [
   'Milk'=>['butter','cream','cheese','dairy-milk','dairy-ice','evaporated-milk','mascarpone','yoghurt'],
   'Egg'=>['egg','meringue'], 'Soya'=>['milk','soya-cream','plant-milk','soya-yoghurt','firm-tofu','tofu','soy-sauce','tamari'],
   'Almonds'=>['almond-butter','almond','almonds','ground-almonds'], 'Cashews'=>['cashews'], 'Pecans'=>['pecans'],
-  'Walnuts'=>['walnuts'], 'Pistachios'=>['pistachios'], 'Tree nuts'=>['nuts'], 'Peanuts'=>['peanut','peanuts'],
+  'Walnuts'=>['walnuts'], 'Pistachios'=>['pistachios'], 'Tree nuts'=>['nuts'], 'Pine nuts'=>['pine-nuts'], 'Peanuts'=>['peanut','peanuts'],
   'Celery'=>['celery','celery-salt'], 'Mustard'=>['made-mustard','mustard-powder'],
   'Sesame'=>['sesame','sesame-oil'], 'Fish'=>['white-fish'], 'Crustaceans'=>['prawns']
 ];
@@ -1928,9 +1931,9 @@ $bookSummary = static function($keys,$vegan) use ($bookFacts) {
     if (array_intersect(['Egg','Milk'],$contains) || ($uncertain && !$vegan)) $tags['V']='Vegetarian';
     else $tags['Ve']='Vegan';
   }
-  if (!array_intersect(['Wheat','Barley','Oats'],array_merge($contains,$checks))) $tags['GF']='Gluten-free ingredients. Check product labels and avoid cross-contact.';
-  $tags['⚠']='Allergens in the original recipe, including optional ingredients. '.($contains ? implode(', ',$contains).'. ' : 'None identified. ').
-    ($checks ? 'Check labels for '.implode(', ',$checks).'. ' : '').'Verify all packaged ingredients and cross-contact.';
+  if (!array_intersect(['Wheat','Barley','Oats'],array_merge($contains,$checks))) $tags['GF']='No gluten-containing ingredient flagged. Check all product labels and avoid cross-contact.';
+  $tags['⚠']='Allergen indicators for the original recipe, including optional ingredients. '.($contains ? implode(', ',$contains).'. ' : 'None flagged in recipe data. ').
+    ($checks ? 'Check labels for '.implode(', ',$checks).'. ' : '').'Not a complete allergen assessment. Verify all packaged ingredients, substitutions and cross-contact.';
   return $tags;
 };
 if ($detail) {
@@ -1941,8 +1944,12 @@ if ($detail) {
     $selected='original';
   }
   $componentKeys=[];
-  foreach ($components as $key=>$name) foreach (['original','vegan','oil','butter'] as $edition) {
-    $componentKeys[$key][$edition]=$bookKeys($key,$edition);
+  $componentVersions=[];
+  foreach ($components as $key=>$name) {
+    $componentVersions[$key]=['vegan'=>!isset($recipes[$key]['options']),'fat'=>!empty($recipes[$key]['fat'])];
+    foreach (['original','vegan','oil','butter'] as $edition) {
+      $componentKeys[$key][$edition]=$bookKeys($key,$edition);
+    }
   }
 }
 
@@ -2487,7 +2494,7 @@ body[data-app="recipe-box"] {
     if (isset($cycle['choices'])) $panelWords[$ingredient] = true;
     $names = isset($rowLabel) ? [$ingredient] : array_merge([$ingredient], $alternatives[$ingredient] ?? []);
 ?>
-<li<?php if ($sourceExtras($row)): ?> data-extra-keys="<?= implode(' ',$sourceExtras($row)) ?>"<?php endif; ?><?php if (in_array($ingredient,['self-raising','powder'],true)): ?> data-powder-id="<?= ++$powderIndex ?>"<?= $ingredient==='powder' && !$partRow?' data-native-powder':'' ?><?php endif; ?><?= $low != $high ? ' data-amount-range' : '' ?><?php if ($cycle): ?> data-ingredient-cycle="<?= $escape(json_encode($cycle)) ?>"<?php endif; ?><?php if ($only): ?> data-recipe-variant-only="<?= $only ?>"<?= in_array($selected,explode(' ',$only),true)?'':' hidden' ?><?php endif; ?><?= $step ? ' data-method-step="'.$step.'"' : '' ?> data-ingredient="<?= $ingredient==='almonds' && ($row[6] ?? '')==='ground almonds' ? 'ground-almonds' : $ingredient ?>">
+<li<?php if ($variant==='adapted'): ?> data-gf-adapted<?php endif; ?><?php if ($sourceExtras($row)): ?> data-extra-keys="<?= implode(' ',$sourceExtras($row)) ?>"<?php endif; ?><?php if (in_array($ingredient,['self-raising','powder'],true)): ?> data-powder-id="<?= ++$powderIndex ?>"<?= $ingredient==='powder' && !$partRow?' data-native-powder':'' ?><?php endif; ?><?= $low != $high ? ' data-amount-range' : '' ?><?php if ($cycle): ?> data-ingredient-cycle="<?= $escape(json_encode($cycle)) ?>"<?php endif; ?><?php if ($only): ?> data-recipe-variant-only="<?= $only ?>"<?= in_array($selected,explode(' ',$only),true)?'':' hidden' ?><?php endif; ?><?= $step ? ' data-method-step="'.$step.'"' : '' ?> data-ingredient="<?= $ingredient==='almonds' && ($row[6] ?? '')==='ground almonds' ? 'ground-almonds' : $ingredient ?>">
 <span class="recipe-ingredient-row"><span class="recipe-ingredient-quantity"><?php if ($measure): ?><span class="amt" data-base-min="<?= $low ?>" data-base-max="<?= $high ?>" data-base-unit="<?= $measure ?>"><?= ($partRow && $measure==='g' ? (string)$low : $amountText($low)) . ($low != $high ? '–'.$amountText($high) : '') . ($measure === 'count' ? '' : ' '.$measure) . ($measure === 'cup' && $high > 1 ? 's' : '') ?></span><?php endif; ?></span>
 <span class="recipe-ingredient-name"><span class="ingredient-copy"><?php if ($cycle): ?><span data-cycle-links><?php endif; ?><?php foreach ($names as $pos=>$k): ?><?= $pos ? ($pos===count($names)-1?' or ':', ') : '' ?><a<?= !$pos ? ' class="ing-link" data-ingredient="'.$k.'"' : '' ?> href="<?= isset($components[$k]) ? $componentPath($k, $panelKey) : $libraryPath.'/'.$recordIds[$k] ?>"><?= $escape($variant==='adapted' ? $gfName : $rowLabel ?? $components[$k] ?? $labels[$k] ?? strtolower($records[$recordIds[$k]][1])) ?></a><?php endforeach; ?><?php if ($cycle): ?></span><?php endif; ?><?= $partRow ? '' : $escape($row[4] ?? '') ?><?= $flourBasis ? ' (flour basis)' : '' ?></span><?php if ($ingredient === 'plant-milk' || ($ingredient === 'milk' && $recipeId === 'agave-sweetened-chocolate-cake')): ?>
 <button type="button" class="milk-info print-hide" aria-label="<?= $escape('Soya milk is the everyday default. '.$milkTip) ?>"></button><?php elseif ($cycle): ?><button type="button" class="book-info print-hide" aria-label="<?= $escape($records[$recordIds[$ingredient]][5]) ?>"></button><?php endif; ?></span></span>
@@ -2594,16 +2601,38 @@ body[data-app="recipe-box"] {
   const badges=card.querySelector('[data-book-badges]');
   const facts=<?= json_encode($bookFacts) ?>;
   const components=<?= json_encode($componentKeys) ?>;
+  const componentVersions=<?= json_encode($componentVersions) ?>;
   const veganBook=<?= json_encode($veganBook) ?>;
+  const componentBase=<?= json_encode($recipePath.'/') ?>;
+  // Component links must follow the active edition, including on direct GF routes.
+  function syncComponentLinks(){
+    const gf=card.dataset.diet.startsWith('gluten-free');
+    const vegan=veganBook || card.dataset.diet.endsWith('vegan');
+    for(const link of card.querySelectorAll('a[href^="'+componentBase+'"]')){
+      const url=new URL(link.href);
+      const key=url.pathname.slice(componentBase.length);
+      const component=componentVersions[key];
+      if(!component || key==='gluten-free-piecrust') continue;
+      url.searchParams.delete('version');
+      url.searchParams.delete('fat');
+      if(gf) url.searchParams.set('version',vegan || component.vegan?'gluten-free-vegan':'gluten-free');
+      else if(vegan && !component.vegan) url.searchParams.set('version','vegan');
+      if(vegan && component.fat && card.dataset.activeFat) url.searchParams.set('fat',card.dataset.activeFat);
+      const target=url.pathname+url.search;
+      if(link.getAttribute('href')!==target) link.setAttribute('href',target);
+    }
+  }
   const symbols={Wheat:'W',Barley:'B',Oats:'O',Milk:'M',Egg:'E',Soya:'So',Almonds:'Al',Walnuts:'Wa',
-    Pistachios:'Pi',Pecans:'Pe',Cashews:'Ca','Tree nuts':'N',Peanuts:'Pn',Celery:'Ce',Mustard:'Mu',
+    Pistachios:'Pi',Pecans:'Pe',Cashews:'Ca','Tree nuts':'N','Pine nuts':'PiN',Peanuts:'Pn',Celery:'Ce',Mustard:'Mu',
     Sesame:'Se',Fish:'Fi',Crustaceans:'Cr',Sulphites:'Su'};
   function refreshBadges(){
     const gf=card.dataset.diet.startsWith('gluten-free');
     const vegan=veganBook || card.dataset.diet.endsWith('vegan');
     const edition=vegan ? card.dataset.activeFat || 'vegan' : 'original';
     const contains=new Set(), check=new Set();
-    let animal=false, uncertain=false;
+    let animal=false, uncertain=false, unverifiedGluten=false;
+    const grainNames=['Wheat','Barley','Oats','Rye'];
+    syncComponentLinks();
     for(const row of card.querySelectorAll('[data-ingredients-list] li[data-ingredient]')){
       if(row.closest('[hidden]:not([data-recipe-view-group])')) continue;
       const key=row.dataset.ingredient;
@@ -2614,13 +2643,16 @@ body[data-app="recipe-box"] {
         if(!info) continue;
         animal ||= !!info.animal;
         uncertain ||= !!info.uncertain;
-        for(const item of info.contains || []) contains.add(item);
-        for(const item of info.check || []) check.add(item);
-      }
-    }
-    if(gf){
-      for(const grain of ['Wheat','Barley']){
-        if(contains.delete(grain)) check.add(grain);
+        const adapted=gf && row.hasAttribute('data-gf-adapted');
+        for(const item of info.contains || []){
+          if(adapted && grainNames.includes(item) && item!=='Oats') check.add(item);
+          else contains.add(item);
+          if(grainNames.includes(item) && !adapted) unverifiedGluten=true;
+        }
+        for(const item of info.check || []){
+          check.add(item);
+          if(grainNames.includes(item) && !adapted) unverifiedGluten=true;
+        }
       }
     }
     const fresh=document.createDocumentFragment();
@@ -2638,12 +2670,14 @@ body[data-app="recipe-box"] {
       if(contains.has('Egg') || contains.has('Milk') || (uncertain && !vegan)) add('V','Vegetarian','diet');
       else add('Ve','Vegan','diet');
     }
-    if(gf || !['Wheat','Barley','Oats'].some(k=>contains.has(k)||check.has(k))){
-      add('GF','Gluten-free ingredients. Check product labels and avoid cross-contact.','diet');
+    if(!unverifiedGluten){
+      add('GF',gf?'Gluten-free adaptation, untested. Use verified gluten-free products and components; avoid cross-contact.':'No gluten-containing ingredient flagged. Check all product labels and avoid cross-contact.','diet');
+    } else if(gf){
+      add('GF?','Gluten-free adaptation requires further ingredient or component checks. Review the grain indicators and verify every product before use.','check');
     }
-    for(const name of contains) add(symbols[name],name+' in the listed ingredients, including optional ingredients.','allergen');
-    for(const name of check) if(!contains.has(name)) add(symbols[name]+'?',name+' may be present. Check product labels.','check');
-    if(!contains.size && !check.size) add('⚠','No listed allergens identified. Check labels and cross-contact.','check');
+    for(const name of contains) add(symbols[name],name+' flagged in the listed ingredients, including optional ingredients. Verify product labels and cross-contact.','allergen');
+    for(const name of check) if(!contains.has(name)) add(symbols[name]+'?',name+' may be present. Verify product labels and cross-contact.','check');
+    if(!contains.size && !check.size) add('⚠','No allergens flagged in recipe data. Not a complete allergen assessment; verify product labels and cross-contact.','check');
     badges.replaceChildren(fresh);
   }
   card.refreshBookBadges=()=>queueMicrotask(refreshBadges);
@@ -2671,6 +2705,7 @@ body[data-app="recipe-box"] {
       document.title = document.title.replace(title.textContent,active.dataset.title);
       title.textContent = active.dataset.title;
     }
+    syncComponentLinks();
     const url = new URL(location.href);
     if (active) url.pathname = active.dataset.path;
     url.searchParams.delete('variant');
