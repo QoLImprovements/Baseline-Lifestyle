@@ -1181,6 +1181,9 @@ test('Cupboard baking powder keeps the source and flour replacement independent'
         await slider.press('End');
         await expect(note).toContainText('Extra · 125%');
         await expect(mix.locator('.amt')).toHaveText('11 g');
+        const steps=page.locator('.recipe-method-steps:visible');
+        await expect(steps).toContainText('11 g baking powder');
+        await expect(steps).not.toContainText(/ⓘ|% of standard|This slider/);
         await slider.press('ArrowLeft');
       }
       const initial=Number(await mix.locator('.amt').getAttribute('data-base-min'));

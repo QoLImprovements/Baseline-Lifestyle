@@ -1963,7 +1963,7 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-d7f569c54bee376d"></script>
 <script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-bb254739df1a316b"></script>
-<script defer src="/sitewide/js/baseline-shared.js?v=sha256-e1b759f4fffc9215"></script>
+<script defer src="/sitewide/js/baseline-shared.js?v=sha256-93216a4f43dac991"></script>
 <?php if ($detail): ?>
 <link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-4f359a5b3eeeb6a9">
 <script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-6918275ab5c336f1"></script>
