@@ -37,4 +37,10 @@
   <symbol id="cleanser" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M8 9H16V21H8ZM12 9V3M9 3H17L19 5M8 13H16"/></symbol>
   <symbol id="oral-care" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 5C2-1 3 10 6 14Q9 26 10 17Q12 11 14 17Q16 26 18 14C21 10 22-1 12 5Z"/></symbol>
   <symbol id="shaving-gel" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M8 12H16V21H8ZM6 12L4 5Q12 1 20 5L18 12ZM10 12L9 6M14 12L15 6"/></symbol>
+  <symbol id="salad" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M2 11h20Q20 21 12 21T2 11M5 11C1 5 9 3 11 10Q11 2 19 3Q20 9 14 11M14 9l3-3"/></symbol>
+  <symbol id="wrap" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 8l9 14 6-3 1-16Z M4 8Q3 3 9 5Q10 0 14 4M9 15l11-9"/></symbol>
+  <symbol id="pancake" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M2 8a10 4 0 1 0 20 0a10 4 0 1 0-20 0M2 8v8a10 4 0 0 0 20 0V8M2 12a10 4 0 0 0 20 0M10 8h4"/></symbol>
+  <symbol id="vegetable" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 21Q5 9 12 7Q19 6 17 13Q14 19 3 21ZM16 8l5-5M15 7V2M17 10h5M9 9l3 3M6 14l2 2"/></symbol>
+  <symbol id="toast" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M5 11C-5 2 29 2 19 11V21H5ZM9 10h.1M14 13h.1M10 16h.1"/></symbol>
+  <symbol id="dip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M2 12h20Q19 21 12 21T2 12M5 12Q7 6 13 8Q18 8 19 12M14 8l6-6"/></symbol>
 </svg>

@@ -219,6 +219,7 @@ $records = [
 require __DIR__ . '/susan-over.php';
 require __DIR__ . '/be-ro.php';
 require __DIR__ . '/be-ro-vegan.php';
+require __DIR__ . '/everything-vegan.php';
 // The older Susan Over ingredient link shares the wholemeal flour record.
 if (in_array($slug,['spread','baking-margarine','vegan-margarine'],true)) $slug='margarine';
 if ($slug === 'wholemeal') $slug = 'wholemeal-flour';
@@ -1554,12 +1555,13 @@ $recipes = [
   ],
 ];
 $books = [
+  'hackett' => ['Jolinda Hackett with Lorena Novak Bull, RD', 'The Everything Vegan Cookbook', 'JH'],
   'chloe' => ['Chloe Coscarelli', 'Chloe’s Vegan Desserts', 'CC'],
   'susan' => ['Susan Over', 'Cakes, Bakes, Puddings and Prayers', 'SO'],
   'be-ro' => ['Be-Ro', 'Home Recipes', 'BR'],
 ];
-$bookFor = static fn($id) => isset($beRoRecipes[$id]) ? 'be-ro' : (isset($susanRecipes[$id]) ? 'susan' : 'chloe');
-$recipes += $susanRecipes + $beRoRecipes;
+$bookFor = static fn($id) => isset($beRoRecipes[$id]) ? 'be-ro' : (isset($susanRecipes[$id]) ? 'susan' : (isset($hackettRecipes[$id]) ? 'hackett' : 'chloe'));
+$recipes += $susanRecipes + $beRoRecipes + $hackettRecipes;
 ksort($recipes);
 $recipePath = '/baseline-recipe-box/recipes';
 $recipeId = strpos($path, $recipePath . '/') === 0 ? substr($path, strlen($recipePath)+1) : '';
@@ -1591,7 +1593,12 @@ if ($hasVegan) {
 }
 $fullVariants = $hasVegan || $isPie;
 $choices = ['original'=>'Original','vegan'=>'Vegan','gluten-free'=>'Gluten-free','gluten-free-vegan'=>'Gluten-free vegan'];
-if (is_string($_GET['version'] ?? null) && isset($choices[$_GET['version'] ?? ''])) $selected = $_GET['version'];
+$requested = $_GET['version'] ?? '';
+if (!$hasVegan) {
+  unset($choices['vegan'], $choices['gluten-free']);
+  if ($requested==='gluten-free' || $selected==='gluten-free') $requested='gluten-free-vegan';
+}
+if (is_string($requested) && isset($choices[$requested])) $selected = $requested;
 $aliases += ['filo'=>'phyllo dough', 'agave'=>'agave nectar', 'colour'=>'food coloring', 'cider'=>'apple-cider vinegar cider vinegar', 'cornflour'=>'cornstarch', 'chips'=>'dairy-free semisweet chocolate chips',
              'cocoa'=>'unsweetened cocoa powder', 'oil'=>'canola oil', 'peel'=>'mixed peel', 'peanuts'=>'roasted peanuts'];
 $alternatives = ['maple'=>['agave'], 'vinegar'=>['cider'], 'milk'=>['almond','rice','oat-milk'], 'cornflour'=>['arrowroot'], 'rum'=>['bourbon']];
@@ -1743,7 +1750,10 @@ $flourParts = static function(string $id, string $section, array $recipe, array 
     return ['white-rice-flour'=>120,'sorghum-flour'=>48,'tapioca-starch'=>72,'psyllium'=>10,'water'=>70];
   }
   if ($id==='easy-apple-pie' || $section==='Fruit' || $section==='Filling') return [$grain=>$weight];
-  if (in_array($id,['coating-white-sauce','pouring-white-sauce','fritter-batter','pouring-batter'],true)) {
+  if (in_array($id,['coating-white-sauce','pouring-white-sauce','fritter-batter','pouring-batter',
+    'hot-german-dijon-potato-salad','tofu-florentine','easy-vegan-french-toast','mushroom-fondue',
+    'mushroom-gravy','fried-zucchini-sticks','hot-artichoke-spinach-dip','classic-green-bean-casserole',
+    'potatoes-au-gratin-casserole','cannellini-bean-and-corn-chowder'],true)) {
     return [$grain=>$weight*0.7,'cornflour'=>$weight*0.3];
   }
   $crumb = in_array($id,['fruit-crumble','a-different-grumble'],true)
@@ -1761,6 +1771,11 @@ $flourParts = static function(string $id, string $section, array $recipe, array 
   return $parts;
 };
 ksort($records);
+$gfProducts = [
+  'bread','breadcrumbs','filo','oats','medium-oats','oatmeal','sausages','vegan-sausages','vegetable-suet','suet-pastry',
+  'macaroni','granola','hot-dogs','fried-onions','orzo','bacon-bits','tortilla-chips','quick-and-easy-vegan-biscuits'
+];
+$gfReplacements = ['barley'=>'brown-rice','tortilla'=>'corn-tortilla','soy-sauce'=>'tamari'];
 foreach ($records as $id=>$record) $recordIds[$record[0]] = $id;
 foreach ($recipes as $rid=>$item) {
   $search[$rid] = [];
@@ -1775,6 +1790,7 @@ foreach ($recipes as $rid=>$item) {
       $keys = isset($row[6]) ? [$key] : array_merge([$key], $alternatives[$key] ?? []);
       if (isset($preparations[$key]) && (($row[3] && $row[2]>0) || in_array($key,['icing','caster-sugar','chips'],true))) $keys[] = $preparations[$key][0];
       if (isset($companion[$key])) $keys[] = $companion[$key];
+      if (isset($gfReplacements[$key])) $keys[]=$gfReplacements[$key];
       if ($key === 'single-piecrust') $keys[] = 'gluten-free-piecrust';
       $parts=$flourParts($rid,$section,$item,$row);
       if ($parts) {
@@ -1902,6 +1918,7 @@ body[data-app="recipe-box"] {
 }
 #recipes-landing .recipe-overview-row > button.book-author.susan {color:#713312}
 #recipes-landing .recipe-overview-row > button.book-author.be-ro {color:#245885}
+#recipes-landing .recipe-overview-row > button.book-author.hackett {color:#175531}
 .book-author svg {width:36px;height:38px;overflow:visible}
 .book-author .cover {fill:var(--bl-surface-card-solid)}
 .book-author:is(:hover,:focus-visible) .cover {fill:var(--bl-surface-control-solid)}
@@ -1950,6 +1967,8 @@ body[data-app="recipe-box"] {
 @container (min-width:40rem) {
   .recipe-universal-template [data-book-versions].variant-switcher {grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+.recipe-universal-template [data-book-versions].variant-switcher:has(> :nth-child(2):last-child) {grid-template-columns:repeat(2,minmax(0,1fr))}
+.recipe-universal-template [data-book-versions].variant-switcher:has(> :only-child) {grid-template-columns:1fr}
 @container (width < 40rem) {
   .book-form {width:100%}
   .book-form button {min-width:0;white-space:normal;overflow-wrap:anywhere;padding-inline:6px}
@@ -1962,7 +1981,7 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-d7f569c54bee376d"></script>
-<script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-bb254739df1a316b"></script>
+<script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-d894c5c8bc4bceb6"></script>
 <script defer src="/sitewide/js/baseline-shared.js?v=sha256-32186e94c65e4ef6"></script>
 <?php if ($detail): ?>
 <link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-de2c3b32b36847d7">
@@ -2173,7 +2192,11 @@ body[data-app="recipe-box"] {
       $variants['gum']=['xanthan',$recipe['xanthan'],$recipe['xanthan'],'tsp'];
     }
   }
-  if (in_array($key,['bread','breadcrumbs','filo','oats','medium-oats','oatmeal','sausages','vegan-sausages','vegetable-suet','suet-pastry'],true)) {
+  if (isset($gfReplacements[$key])) {
+    $replacement=$gfReplacements[$key];
+    $gfName=strtolower($records[$recordIds[$replacement]][1]);
+    $variants=['original'=>[$key,$min,$max,$unit],'adapted'=>[$replacement,$min,$max,$unit]];
+  } elseif (in_array($key,$gfProducts,true)) {
     $gfName='certified gluten-free '.($row[6] ?? strtolower($records[$recordIds[$key]][1]));
     $variants=['original'=>[$key,$min,$max,$unit],'adapted'=>[$key,$min,$max,$unit]];
   }
@@ -2341,7 +2364,13 @@ body[data-app="recipe-box"] {
 <div class="recipe-method-heading-row" data-recipe-method-header><h4 data-section="method" id="method<?= $suffix ?>">Method</h4></div>
 <?php
   $adaptation='';
-  if ($panelId==='chocolate-babka') {
+  if ($panelId==='barley-vegetable-soup') {
+    $adaptation='Check the rice after 35 minutes. Stop simmering once tender and add stock if needed.';
+  } elseif ($panelId==='white-bean-and-orzo-minestrone') {
+    $adaptation='Follow the cooking time on the gluten-free orzo packet.';
+  } elseif ($panelId==='vegan-pigs-in-a-blanket') {
+    $adaptation='Use the gluten-free vegan version of the biscuit dough. Roll each piece between sheets of baking paper.';
+  } elseif ($panelId==='chocolate-babka') {
     $adaptation='Keep the filling and streusel separate. Use the psyllium gel only in the dough. Allow one rise in the tin.';
   } elseif ($panelId==='choux-pastry') {
     $adaptation='Cook the paste over low heat until it leaves a film on the pan, then cool until just warm. Add the '.($panelKey==='original'?'beaten egg':'aquafaba mixture').' gradually until the paste falls in a thick V from a spatula. Stop before the paste becomes runny; pipe straight away.';
@@ -2451,9 +2480,15 @@ body[data-app="recipe-box"] {
       title.textContent = active.dataset.title;
     }
     const url = new URL(location.href);
+    for (const link of card.querySelectorAll('a[href*="/recipes/quick-and-easy-vegan-biscuits"]')) {
+      const target=new URL(link.href);
+      if (gf) target.searchParams.set('version','gluten-free-vegan');
+      else target.searchParams.delete('version');
+      link.href=target.href;
+    }
     if (active) url.pathname = active.dataset.path;
     url.searchParams.delete('variant');
-    if (version!=='original' && !(pie && version==='gluten-free')) url.searchParams.set('version',version);
+    if (version!=='original' && !(pie && gf)) url.searchParams.set('version',version);
     else url.searchParams.delete('version');
     if (vegan && fat) url.searchParams.set('fat',fat);
     else url.searchParams.delete('fat');
