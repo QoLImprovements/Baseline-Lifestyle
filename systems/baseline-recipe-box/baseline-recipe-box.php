@@ -1845,13 +1845,14 @@ $amountText = static function(float $n): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $slug ? $escape($records[$slug][1]) . ' · ' : '' ?><?= $detail ? $escape($recipe['title']).' · ' : ($library ? 'Ingredient Library · ' : 'Recipes · ') ?>The Recipe Cupboard · Baseline Lifestyle</title>
 <link href="/sitewide/css/baseline-themes.css?v=sha256-8c5f16de6e3950ba" rel="stylesheet"/>
-<link href="/sitewide/css/baseline-sitewide.css?v=sha256-38b01aafa5b02721" rel="stylesheet"/>
+<link href="/sitewide/css/baseline-sitewide.css?v=sha256-e864a9e65e085d05" rel="stylesheet"/>
 <link href="/sitewide/css/baseline-protected-access.css?v=sha256-eb97779ff5e7eb4c" rel="stylesheet" data-protected-access-style="true"/>
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link rel="stylesheet" href="/sitewide/css/baseline-header-canonical.css?v=sha256-adcba619868fe44d">
+<link rel="stylesheet" href="/sitewide/css/baseline-pattern.css?v=sha256-9f58d519dbd8dcc6">
 <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-4de30aaec2f14401">
-<link rel="stylesheet" href="/sitewide/css/baseline-recipes.css?v=sha256-b8fe5cfb4a3718f2">
+<link rel="stylesheet" href="/sitewide/css/baseline-recipes.css?v=sha256-d2f71c7d82c83bb7">
 <link rel="stylesheet" href="/systems/baseline-food-approach/css/baseline-food-ingredient-detail.css?v=CUPBOARD_RECORDS_1">
 <style>
 html[data-app="recipe-box"] {
@@ -1860,7 +1861,9 @@ html[data-app="recipe-box"] {
   --wheat:#f5c273;
   --ink:#111; --muted:var(--ink); --border:color-mix(in srgb,var(--ink) 45%,transparent);
   --card:var(--wheat); --card-bg:var(--card);
-  --accent:var(--ink); --accent-soft:var(--apricot);
+  --accent:var(--ink); --accent-2:var(--ink); --accent-soft:var(--apricot);
+  --link:var(--ink); --link-hover:var(--ink);
+  font-family:var(--font);
   --page-bg:linear-gradient(90deg,var(--terracotta),var(--apricot) 26%,var(--wheat) 50%,var(--apricot) 74%,var(--terracotta));
   --header-gradient:var(--page-bg);
   --homebar-bg:var(--page-bg); --homebar-border:var(--border);
@@ -1869,11 +1872,9 @@ html[data-app="recipe-box"] {
   --auth-flyout-bg:var(--banner-pill-bg);
   --shadow:0 4px 12px color-mix(in srgb,var(--ink) 12%,transparent);
 }
-body[data-app="recipe-box"] {margin:0; font-family:var(--font); background:var(--page-bg); color:var(--ink)}
-.box-sheet {border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow); padding:20px; line-height:1.6}
-.box-sheet > h1 {font:700 min(24px,var(--bl-title,24px))/1.15 var(--font-soft); margin:12px 0}
-.box-sheet a {color:var(--accent); font-weight:700}
-.box-sheet > .recipe-page {display:block; padding:0; border:0; box-shadow:none}
+body[data-app="recipe-box"] {background:var(--page-bg)}
+.box-sheet a {color:var(--link)}
+.box-sheet.recipe-page {display:block}
 body[data-app="recipe-box"] {
   --bl-surface-card-solid:var(--card);
   --bl-surface-recipe-card-solid:var(--card);
@@ -1884,13 +1885,9 @@ body[data-app="recipe-box"] {
   --bl-slider-track-solid:var(--ink); --bl-slider-thumb-solid:var(--wheat); --bl-slider-border-solid:var(--ink);
 }
 .hero .title {color:var(--ink)}
-.hero .tab {padding:10px 14px; border:1px solid var(--border); font-size:16px; font-weight:760; text-decoration:none}
 .box-sheet [id] {scroll-margin-top:16px}
 .box-sheet {--food-tab-border:var(--border); --food-tab-bg:var(--card); --food-tab-hover:var(--accent-soft); --food-surface-control:var(--accent-soft); --food-surface-subtle:var(--apricot)}
 .box-sheet .lib {display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
-.box-sheet .food-ingredient-record {background:var(--card);padding:clamp(12px,2vw,24px);border:1px solid var(--border);border-radius:var(--radius-lg)}
-.box-sheet .filter-bar {display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:20px}
-.box-sheet .filter-bar :is(select,button) {font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:9px;max-width:100%}
 
 
 @media print {html,body,.bl-scroll {position:static;height:auto;overflow:visible} .hero,.box-sheet nav,.bl-homebar {display:none}}
@@ -2002,10 +1999,10 @@ body[data-app="recipe-box"] {
 </nav>
 </header>
 <main class="wrap">
-<div class="card box-sheet">
 <?php if (!$detail): ?>
+<div class="card box-sheet">
 <?php if (!$slug): ?>
-<h1><?= $library ? 'Ingredient Library' : 'Recipes' ?></h1>
+<h2><?= $library ? 'Ingredient Library' : 'Recipes' ?></h2>
 <?php endif; ?>
 <?php if ($library): ?>
 <section id="ingredients">
@@ -2086,9 +2083,9 @@ body[data-app="recipe-box"] {
 </ul>
 </div></div></div>
 <?php endif; ?>
-
+</div>
 <?php else: ?>
-<article data-ingredient-cycles data-diet="<?= $selected ?>" data-default-fat="<?= $defaultFat ?>" data-active-fat="<?= $fat ?>" data-static-recipe-shell="1" id="<?= $recipeId ?>" class="recipe card recipe-page recipe-universal-template">
+<article data-ingredient-cycles data-diet="<?= $selected ?>" data-default-fat="<?= $defaultFat ?>" data-active-fat="<?= $fat ?>" data-static-recipe-shell="1" id="<?= $recipeId ?>" class="recipe card recipe-page recipe-universal-template box-sheet">
 <div class="book-tools print-hide">
 <button type="button" class="recipe-variant-tag" data-book-settings aria-expanded="false" aria-controls="book-settings">Settings</button>
 <button type="button" class="recipe-variant-tag" data-save-choices>Save Ingredient Selection</button>
@@ -2341,7 +2338,7 @@ body[data-app="recipe-box"] {
 <?php endforeach; endforeach; ?>
 </ul>
 <?php endforeach; ?>
-<h4 data-section="method" id="method<?= $suffix ?>">Method</h4>
+<div class="recipe-method-heading-row" data-recipe-method-header><h4 data-section="method" id="method<?= $suffix ?>">Method</h4></div>
 <?php
   $adaptation='';
   if ($panelId==='chocolate-babka') {
@@ -2482,7 +2479,6 @@ body[data-app="recipe-box"] {
 document.addEventListener('DOMContentLoaded', () => window.BASELINE_ensureContentUi(), {once:true});
 </script>
 <?php endif; ?>
-</div>
 </main>
 </div>
 <div id="book-tip" role="tooltip" hidden></div>

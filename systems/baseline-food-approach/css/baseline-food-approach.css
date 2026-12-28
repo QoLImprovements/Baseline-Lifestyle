@@ -103,8 +103,6 @@
   .avoid-item ul{ margin:0 0 0 18px; }
 
 
-  h2{ font-size:30px; font-family:var(--font-soft); letter-spacing:.2px; }
-  h3{ font-size:22px; line-height:1.2; font-family:var(--font-soft); }
   .divider{ height:1px; background:linear-gradient(90deg, rgba(200,100,50,0.16), rgba(122,74,58,0.10), rgba(215,168,108,0.14)); margin:14px 0; }
   .note{ font-size:1em; color:var(--muted); }
 
