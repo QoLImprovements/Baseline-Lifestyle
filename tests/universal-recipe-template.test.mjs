@@ -437,12 +437,44 @@ test('Food mushroom groats keeps the reviewed 325 g weight anchor and shared con
   assert.match(shared, /li\.dataset\.kitchenEstimateFromWeight === '1'/);
   assert.match(shared, /g \/ profile\.g_per_cup/);
   assert.match(shared, /mode === 'standard' \|\| mode === 'cups'/);
-  assert.match(shared, /span\.textContent = `\$\{cupText\} \$\{unitLabel\('cup', cupMax\)\}`;/);
-  assert.doesNotMatch(shared, /unitLabel\('cup', cupMax\)\} \(\$\{weightText\} g\)/);
+  const start=shared.indexOf('if(li && li.dataset && li.dataset.kitchenEstimateFromWeight');
+  const end=shared.indexOf('const display = computeDisplay(',start);
+  const scope=measurementScope();
+  Object.assign(scope,{li:{dataset:{kitchenEstimateFromWeight:'1'}},span:{},baseUnit:'g',
+    mode:'cups',baseMin:325,baseMax:325,ingredientMultiplier:1,profile:{g_per_cup:100}});
+  vm.runInContext('(function(){'+shared.slice(start,end)+'})()',scope);
+  assert.equal(scope.span.textContent,'3¼ cups');
   // Reset must still recognize the opt-in kitchen estimate; other recalculation triggers can share the query.
   assert.match(shared, /if\(q\('[^']*\[data-kitchen-estimate-from-weight="1"\][^']*', recipeEl\)\) apply\(\);/);
 });
 
+
+function measurementScope(){
+  const scope=vm.createContext({window:{}});
+  const start=shared.indexOf('    const MEAS = window.BASELINE_MEASURE_CONSTANTS');
+  const end=shared.indexOf('    function parseLeadingAmountFromText',start);
+  assert.ok(start>=0 && end>start);
+  vm.runInContext(shared.slice(start,end),scope);
+  return scope;
+}
+
+test('Computed kitchen measures use practical fractions without losing small doses',()=>{
+  const {computeDisplay}=measurementScope();
+  const show=(min,unit,multiplier=1,max=min,mode='standard')=>
+    computeDisplay({min,max,unit},{multiplier,mode}).text;
+  for(const unit of ['cup','tbsp','tsp']){
+    assert.equal(show(1.75,unit,.75),'1⅜ '+(unit==='cup'?'cups':unit));
+    assert.equal(show(1.75,unit,.5),'⅞ '+unit);
+    assert.equal(show(1/3,unit),'⅓ '+unit);
+    assert.equal(show(2/3,unit),'⅔ '+unit);
+    assert.equal(show(1.96,unit),'2 '+(unit==='cup'?'cups':unit));
+  }
+  assert.equal(show(.0625,'tsp'),'0.313 ml');
+  assert.equal(show(1/12,'tbsp'),'¼ tsp');
+  assert.equal(show(1.3125,'tsp',1,1.6),'1⅜–1⅝ tsp');
+  assert.equal(show(6.5625,'ml',1,6.5625,'cups'),'1⅜ tsp');
+  assert.equal(show(1.75,'tsp',.75,1.75,'volume'),'6.5625 ml');
+});
 
 test('Recipe measurements never render the approximation symbol', () => {
   const recipe = fs.readFileSync('systems/baseline-food-approach/recipes/mushroom-and-rosemary-oat-groats-risotto.html', 'utf8');

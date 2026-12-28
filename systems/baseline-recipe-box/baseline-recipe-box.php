@@ -2099,10 +2099,10 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-d7f569c54bee376d"></script>
 <script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-7685b0b25a98f3aa"></script>
-<script defer src="/sitewide/js/baseline-shared.js?v=sha256-93216a4f43dac991"></script>
+<script defer src="/sitewide/js/baseline-shared.js?v=sha256-e8670a41147cad63"></script>
 <?php if ($detail): ?>
-<link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-4f359a5b3eeeb6a9">
-<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-67113a20add2a6a3"></script>
+<link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-d968dc0a6be0a508">
+<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-0509ac8dfc460ae3"></script>
 <?php endif; ?>
 </head>
 <body data-app="recipe-box">
@@ -2753,7 +2753,11 @@ document.addEventListener('DOMContentLoaded', () => window.BASELINE_ensureConten
     button.setAttribute('aria-describedby',tip.id);
     const row=button.closest('li[data-ingredient-cycle]');
     tip.replaceChildren();
-    if (!row) tip.textContent=button.getAttribute('aria-label');
+    if (button.dataset.riseHeading) {
+      const heading=document.createElement('strong');
+      heading.textContent=button.dataset.riseHeading;
+      tip.append(heading,'\n'+button.dataset.riseDetail);
+    } else if (!row) tip.textContent=button.getAttribute('aria-label');
     else {
       const card=row.closest('[data-ingredient-cycles]');
       const cycle=JSON.parse(row.dataset.ingredientCycle);
@@ -2781,7 +2785,9 @@ document.addEventListener('DOMContentLoaded', () => window.BASELINE_ensureConten
     tip.hidden = false;
     tip.style.left='6px';
     const box = (button.closest('.recipe-ingredient-row') || button).getBoundingClientRect();
-    const above=box.top-12, below=innerHeight-box.bottom-12;
+    const header=document.querySelector('.bl-homebar')?.getBoundingClientRect();
+    const topEdge=header && header.top<=0 && header.bottom>0 ? header.bottom : 0;
+    const above=box.top-topEdge-12, below=innerHeight-box.bottom-12;
     tip.style.maxHeight=Math.max(48,above,below)+'px';
     tip.scrollTop=0;
     tip.style.pointerEvents=tip.scrollHeight>tip.clientHeight?'auto':'none';
