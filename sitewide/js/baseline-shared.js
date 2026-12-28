@@ -2740,6 +2740,12 @@ function parseViewStateHash(hash){
         lo = min;
         hi = max;
       }
+      // Round only the final display. Keep small doses measurable and scaling reversible.
+      if(opts.wholeGrams && target === 'g'){
+        const grams = value => value >= 1 ? Math.round(value) : Number(value.toPrecision(2));
+        lo = grams(lo);
+        hi = grams(hi);
+      }
       const quantity = renderRange(lo, hi, target);
       const label = target === 'count' ? '' : unitLabel(target, hi);
       return {quantity, label, text:label ? quantity + ' ' + label : quantity};
@@ -3970,7 +3976,8 @@ function buildControls(recipeEl){
 
           const display = computeDisplay(
             { min: baseMin, max: Number.isFinite(baseMax) ? baseMax : baseMin, unit: baseUnit },
-            { multiplier: ingredientMultiplier, mode, profile, ingredientId }
+            { multiplier: ingredientMultiplier, mode, profile, ingredientId,
+              wholeGrams: li?.matches('[data-powder-id]:is([data-ingredient="flour"],[data-ingredient="powder"])') }
           );
           if(display && display.text) span.textContent = display.text;
         });

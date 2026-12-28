@@ -47,14 +47,24 @@
   row-gap:2px;
 }
 [data-ingredient-cycles] .book-rise {
-  display:inline-flex;
+  display:flex;
+  flex:1 0 100%;
+  flex-wrap:wrap;
   align-items:center;
   gap:4px;
-  max-width:100%;
+  min-width:0;
+}
+[data-ingredient-cycles] .book-rise-note {
+  flex-basis:100%;
+  font-size:.9em;
+  line-height:1.4;
+  padding-block:.25em .5em;
+}
+[data-ingredient-cycles] .book-rise button {
+  flex:none;
 }
 [data-ingredient-cycles] .book-rise input[type="range"] {
-  width:6rem;
-  max-width:100%;
+  width:min(8rem,calc(100% - 36px));
   min-width:0;
   height:32px;
   margin:0;

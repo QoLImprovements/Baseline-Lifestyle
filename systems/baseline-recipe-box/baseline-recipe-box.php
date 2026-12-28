@@ -1963,10 +1963,10 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-d7f569c54bee376d"></script>
 <script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-bb254739df1a316b"></script>
-<script defer src="/sitewide/js/baseline-shared.js?v=sha256-32186e94c65e4ef6"></script>
+<script defer src="/sitewide/js/baseline-shared.js?v=sha256-e1b759f4fffc9215"></script>
 <?php if ($detail): ?>
-<link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-de2c3b32b36847d7">
-<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-f86eb0333d8b7796"></script>
+<link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-4f359a5b3eeeb6a9">
+<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-6918275ab5c336f1"></script>
 <?php endif; ?>
 </head>
 <body data-app="recipe-box">
@@ -2495,7 +2495,7 @@ document.addEventListener('DOMContentLoaded', () => window.BASELINE_ensureConten
     closeTip();
     current = button;
     button.setAttribute('aria-describedby',tip.id);
-    const row=button.closest('.book-rise') ? null : button.closest('li[data-ingredient-cycle]');
+    const row=button.closest('li[data-ingredient-cycle]');
     tip.replaceChildren();
     if (!row) tip.textContent=button.getAttribute('aria-label');
     else {
@@ -2524,7 +2524,7 @@ document.addEventListener('DOMContentLoaded', () => window.BASELINE_ensureConten
     }
     tip.hidden = false;
     tip.style.left='6px';
-    const box = button.getBoundingClientRect();
+    const box = (button.closest('.recipe-ingredient-row') || button).getBoundingClientRect();
     const above=box.top-12, below=innerHeight-box.bottom-12;
     tip.style.maxHeight=Math.max(48,above,below)+'px';
     tip.scrollTop=0;
@@ -2549,8 +2549,6 @@ document.addEventListener('DOMContentLoaded', () => window.BASELINE_ensureConten
     });
   }
   document.querySelectorAll('.book-author,.milk-info,.book-info').forEach(bindTip);
-  const bookCard=document.querySelector('article[data-diet]');
-  if(bookCard) bookCard.bindBookTip=bindTip;
   tip.addEventListener('pointerleave',event=>{ if(event.pointerType==='mouse') closeTip(); });
   document.addEventListener('click', closeTip);
   document.addEventListener('keydown', event => { if(event.key==='Escape') closeTip(); });
