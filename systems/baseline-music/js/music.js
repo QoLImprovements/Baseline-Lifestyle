@@ -227,7 +227,7 @@
   function show(value){
     byId('pieceTitle').textContent=piece.title;
     const credit=byId('credit');
-    credit.textContent=piece.credit || 'Baseline Music · Original hymn';
+    credit.textContent=piece.credit || 'The Music Room · Original hymn';
     if(piece.source || piece.url){
       const link=document.createElement('a');
       link.textContent=piece.credit+(piece===bell?' · Open complete score':'');

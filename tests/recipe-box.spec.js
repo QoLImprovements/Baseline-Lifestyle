@@ -32,7 +32,7 @@ test('Protected choice stays inside the mobile viewport',async ({page})=>{
     await expect(page.locator('#blProtectedChoices')).toBeHidden();
     await page.fill('#blProtectedCode','1234');
     await page.click('#blProtectedSubmit');
-    await expect(page.locator('#blProtectedChoices button')).toHaveText(['Baseline Music','The Recipe Cupboard']);
+    await expect(page.locator('#blProtectedChoices button')).toHaveText(['The Music Room','The Recipe Cupboard']);
     for(const item of await page.locator('#blProtectedChoices button').all()){
       const box=await item.boundingBox();
       expect(box.x).toBeGreaterThanOrEqual(0);
