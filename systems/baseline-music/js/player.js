@@ -12,7 +12,7 @@ window.createScorePlayer = function (reader, notation) {
   let context, output, room, bus, sources = [];
   let identity, instrument, notes, rows, marks, duration, active = [];
   let elapsed = 0, rate = 1, anchor = 0, running = false, loading = false;
-  let initialView;
+  let initialView, counting = false;
   let frame, generation = 0, audioClock = false;
 
   function setVolume() {
@@ -103,7 +103,10 @@ window.createScorePlayer = function (reader, notation) {
   const now = () => audioClock ? context.currentTime : performance.now()/1000;
   const cursor = () => running ? Math.min(duration,elapsed+Math.max(0,now()-anchor)*rate) : elapsed;
   function clearNotes() {
-    for (const mark of active) mark.el.classList.remove('sounding');
+    for (const mark of active) {
+      mark.el.classList.remove('sounding');
+      mark.halo?.remove();
+    }
     active = [];
   }
 
@@ -151,35 +154,63 @@ window.createScorePlayer = function (reader, notation) {
     if (sounding.length!==active.length || sounding.some((mark,i)=>mark!==active[i])) {
       clearNotes();
       active = sounding;
-      for (const mark of active) mark.el.classList.add('sounding');
+      for (const mark of active) {
+        const el = mark.el;
+        el.classList.add('sounding');
+        const box = el.getBBox();
+        const halo = document.createElementNS(el.namespaceURI,'rect');
+        const width = Math.max(21,box.width+9);
+        for (const [key,value] of Object.entries({
+          x:box.x+(box.width-width)/2, y:box.y-5, width, height:box.height+10,
+          rx:5, class:'note-halo','aria-hidden':'true'
+        })) halo.setAttribute(key,value);
+        el.before(halo);
+        mark.halo = halo;
+      }
     }
     if (scroll && enabled(follow) && rows.length) scrollScore(t);
   }
   function tick() {
+    if (counting) {
+      const remaining = Math.ceil(anchor-now());
+      if (remaining>0) {
+        const label = 'Starting in '+remaining;
+        if (message.textContent!==label) message.textContent=label;
+        frame=requestAnimationFrame(tick);
+        return;
+      }
+      counting=false;
+      message.textContent='';
+      play.textContent='Pause';
+    }
     const t = cursor();
     paint(t,true);
     if (t < duration) frame = requestAnimationFrame(tick);
     else {
-      pause();
+      // Let scheduled releases and the room decay finish naturally.
+      running = false;
+      sources = [];
+      bus = null;
       elapsed = 0;
       clearNotes();
-      if (enabled(repeat)) start();
+      if (enabled(repeat)) start(false);
       else play.textContent = 'Replay';
     }
   }
   function pause() {
     generation++;
     elapsed = cursor();
-    running = loading = false;
+    running = loading = counting = false;
     cancelAnimationFrame(frame);
     silence();
     play.textContent = elapsed > 0 ? 'Resume' : 'Play';
     message.textContent = '';
   }
-  async function start() {
+  async function start(prepare = true) {
     const ticket = ++generation;
     if (elapsed >= duration) elapsed = 0;
     if (!elapsed) initialView = undefined;
+    const delay = prepare && !elapsed ? 5 : 0;
     loading = true;
     play.textContent = 'Cancel';
     audioClock = enabled(sound);
@@ -191,7 +222,7 @@ window.createScorePlayer = function (reader, notation) {
         const names = [...new Set(notes.map(n=>n.sample))];
         const samples = await Promise.all([ready,...names.map(loadSample)]);
         if (ticket !== generation) return;
-        anchor = now()+.075;
+        anchor = now()+(delay || .075);
         schedule(new Map(names.map((name,i)=>[name,samples[i+1]])));
       } catch {
         if (ticket !== generation) return;
@@ -199,9 +230,14 @@ window.createScorePlayer = function (reader, notation) {
         message.textContent = 'Audio unavailable. Retry or switch Sound off for silent practice.';
         return;
       }
-    } else anchor = now();
+    } else anchor = now()+delay;
+    counting = delay>0;
+    if (counting) {
+      paint(0,true);
+      clearNotes();
+    }
     message.textContent = '';
-    play.textContent = 'Pause';
+    play.textContent = counting ? 'Cancel' : 'Pause';
     loading = false;
     running = true;
     tick();
@@ -248,6 +284,7 @@ window.createScorePlayer = function (reader, notation) {
   document.addEventListener('visibilitychange',()=>{ if (document.hidden && (running || loading)) pause(); });
 
   return {
+    pause,
     load(tune, selected, key) {
       const changed = identity !== key;
       if (changed) {
@@ -287,7 +324,7 @@ window.createScorePlayer = function (reader, notation) {
         if (el) rows.push({middle:(offset+rowEnd)/2,el});
         offset = rowEnd;
       }
-      duration = offset;
+      duration = notes.reduce((end,n)=>Math.max(end,n.end),offset);
       position.max = duration;
       play.disabled = !notes.length;
       if (changed) reset();

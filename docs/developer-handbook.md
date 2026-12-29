@@ -45,6 +45,24 @@ System folders below are relative to `systems/`; each has a primary document wit
 
 Each system's local `rules/` (or Recreation activity's `rules/`) is its detailed contract. If local rules conflict with repository-wide architecture, resolve the conflict in the designated owner before editing.
 
+### Music editions and practice playback
+
+Each title has an interactive score. The player follows the engraved bars, including written-out returns and both hands. Playing from the beginning includes five seconds of preparation, also in silent practice. Resume and automatic repeats skip preparation. Let the final notes release naturally. Check the end of each part against the source, since equal staff durations alone cannot detect a missing section.
+
+Complete historical piano editions supplement the interactive arrangements. They are continuous, zoomable, read-only pages. Keep the print view distinct from playable practice excerpts. Serve pages through the session check in `systems/baseline-music/scores.php`, deny direct HTTP access to `editions/`, and preserve the source order and dimensions in `js/hymns.js`. The following references use the PDF page numbers of the historical scans.
+
+| Score | Edition | Pages |
+| --- | --- | --- |
+| Für Elise | Nohl, 1867, IMSLP 103834 | 1–6 |
+| Largo | Juon, Simrock, 1899, IMSLP 9927 | 11–14 |
+| Morning Mood | Peters plate 7190, c. 1890, IMSLP 36764 | 3–6 |
+| Berceuse | Godowsky, 1923, IMSLP 105578 | 6–12 |
+| La Campanella | Busoni, 1911, IMSLP 5380 | 16–24 |
+| K. 545 | Mozarts Werke XX, 1878, IMSLP 56442 | 1–8 |
+| K. 265 | Mozarts Werke XXI, 1878, IMSLP 56885 | 1–8 |
+
+The interactive Bach prelude uses Bach-Gesellschaft XIV (1866), pp. 3–4, IMSLP 173661. The English Hymnal (1906), nos. 39, 107 and 450, supplies Dix, Rockingham and St Anne. The arrangements simplify note values, ornaments or accompaniment where indicated.
+
 ### Recipes and ingredients
 
 The shared digital code dialog uses numeric text entry with autocomplete disabled and password-manager ignore hints. Keep it separate from account login fields. The key comes from Home or the generated banner. Each system owns the order of its own filter options.

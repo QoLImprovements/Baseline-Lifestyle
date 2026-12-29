@@ -86,7 +86,7 @@
     if (step < 5) {
       const pair = '[' + third + fifth + ']';
       const figure = [[root,fifth,root,fifth],[root,pair,pair,pair],[root,third,fifth,third]][step-2];
-      return figure.slice(0,length/beat).map(note => note + beat).join(' ');
+      return figure.slice(0,Math.ceil(length/beat)).map((note,i) => note + Math.min(beat,length-i*beat)).join(' ');
     }
     // Keep the bass below the melody even when it descends below middle C.
     const pattern = metre === '6/8' ? [0,1,2,3,2,1] : [0,2,1,2,3,2,1,2];
@@ -120,9 +120,11 @@
     if(both) lines.push('%%score { RH | LH }','V:RH clef=treble','V:LH clef=bass');
     lines.push('K:'+key+(left?' clef=bass':''));
     const size=width<550 ? 2 : 4;
-    for(const [from,to] of sections || [[0,right.length]]){
+    const spans=sections || [[0,right.length]];
+    for(const [index,[from,to]] of spans.entries()){
       for(let i=from;i<to;i+=size){
-        const line=hand=>piece.edition[hand].slice(i,Math.min(to,i+size)).join(' | ')+' |';
+        const last=index===spans.length-1 && i+size>=to;
+        const line=hand=>piece.edition[hand].slice(i,Math.min(to,i+size)).join(' | ')+(last?' |]':' |');
         if(both) lines.push('[V:RH] '+line('right'),'[V:LH] '+line('left'));
         else lines.push(line(left?'left':'right'));
       }
@@ -224,7 +226,43 @@
     } else pick.value=slug(piece);
   }
 
+  const printButton=byId('facsimile'), pages=byId('printedPages'), zoom=byId('zoomScore');
+  function setPrint(open) {
+    printButton.hidden=!piece.print;
+    printButton.setAttribute('aria-pressed',String(open));
+    printButton.textContent='Complete piano score';
+    pages.hidden=reader.querySelector('.edition-tools').hidden=!open;
+    reader.classList.toggle('printed',open);
+    for(const el of [instrument,level,hands,byId('original')]) el.closest('label,button').hidden=open || (el===hands && !piano());
+    byId('scaleGuide').hidden=byId('levelInfo').hidden=open;
+    pages.replaceChildren();
+    pages.classList.remove('zoom');
+    zoom.setAttribute('aria-pressed','false');
+    if (!open) return;
+    player.pause();
+    const {id,credit,heights}=piece.print;
+    byId('scope').textContent='Complete piano score · '+heights.length+' pages · Read only';
+    byId('credit').textContent=credit;
+    heights.forEach((height,index)=>{
+      const img=new Image(1740,height);
+      img.alt=piece.title+' · Page '+(index+1)+' of '+heights.length;
+      img.loading=index?'lazy':'eager';
+      img.src='/systems/baseline-music/scores.php?page='+id+'-'+(index+1);
+      img.onerror=()=>{
+        const retry=document.createElement('button');
+        retry.textContent='Reload page '+(index+1);
+        retry.onclick=()=>{retry.replaceWith(img);img.src=img.src;};
+        img.replaceWith(retry);
+      };
+      pages.append(img);
+    });
+  }
+  printButton.onclick=()=>{setPrint(true);save();byId('practice').focus({preventScroll:true});};
+  byId('practice').onclick=()=>{show(Number(level.value));save();printButton.focus();};
+  zoom.onclick=()=>zoom.setAttribute('aria-pressed',String(pages.classList.toggle('zoom')));
+
   function show(value){
+    setPrint(false);
     byId('pieceTitle').textContent=piece.title;
     const credit=byId('credit');
     credit.textContent=piece.credit || 'The Music Room · Original hymn';
@@ -265,6 +303,8 @@
       if(val) url.searchParams.set(key,val);
       else url.searchParams.delete(key);
     }
+    if (pages.hidden) url.searchParams.delete('view');
+    else url.searchParams.set('view','print');
     history.pushState(history.state,'',url);
   }
   function groups(){
@@ -282,6 +322,7 @@
     const value=Number(q.get('level'));
     // Old links used adjacent numbers for textures. Preserve those selections.
     show(!q.has('scale') && piece.start ? arrangements(piece)[value-piece.start]?.value : value);
+    if(piece.print && q.get('view')==='print') setPrint(true);
     const selected=library.querySelector('[aria-current]');
     if(selected) library.scrollTop=selected.offsetTop-library.offsetTop;
   }

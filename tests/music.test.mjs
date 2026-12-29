@@ -67,3 +67,39 @@ test('No category contains a lone piece in a subcategory',()=>{
   }
   for(const [key,n] of counts) assert.ok(n>=2,key);
 });
+
+test('Restored forms retain their complete bar counts, returns and cadences',()=>{
+  const piece=name=>hymns.find(h=>h.title===name);
+  for(const [title,count] of Object.entries({
+    'Oranges and Lemons':32, 'I Hear from Heaven Today':25,
+    'The Sun Hath Gone to Rest':17, 'For the Beauty of the Earth':12,
+    'When I Survey the Wondrous Cross':13, 'O God, Our Help in Ages Past':9,
+    'Roll, Jordan, Roll':33, 'Blow Your Trumpet, Gabriel':33,
+    'Jehovah, Hallelujah':33,'Praise, Member':32,'Wrestle On, Jacob':21,
+    'The Lonesome Valley':24,'Prelude in C major':35
+  })) assert.equal(piece(title).tune.split('|').length,count,title);
+  const oranges=piece('Oranges and Lemons').tune.split('|');
+  assert.deepEqual(oranges.slice(16,24),oranges.slice(0,8));
+  assert.equal(oranges.at(-1),'c6');
+  for(const [title,count] of [['Prelude in C major',35],['Für Elise',126]]){
+    const edition=piece(title).edition;
+    for(const hand of [edition.right,edition.left]) assert.equal(hand.length,count);
+  }
+});
+
+test('Each printed edition contains all numbered pages at the declared dimensions',()=>{
+  const expected={elise:6,sonata:8,variations:8,bells:9,morning:4,largo:4,berceuse:7};
+  const seen={};
+  for(const work of [...hymns,window.bellStudy]){
+    if(!work.print) continue;
+    const {id,heights}=work.print;
+    seen[id]=heights.length;
+    heights.forEach((height,index)=>{
+      const file=readFileSync('systems/baseline-music/editions/'+id+'-'+(index+1)+'.png');
+      assert.equal(file.readUInt32BE(16),1740);
+      assert.equal(file.readUInt32BE(20),height);
+      assert.equal(file.toString('ascii',file.length-8,file.length-4),'IEND');
+    });
+  }
+  assert.deepEqual(seen,expected);
+});
