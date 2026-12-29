@@ -98,7 +98,8 @@ test('Homepage Markdown, link list and public contact match the page', (t) => {
   const graph = JSON.parse(home.split('application/ld+json">')[1].split('</script>')[0])['@graph'];
   const list = graph.find(item => item['@type'] === 'WebPage').mainEntity;
   assert.equal(list['@type'], 'ItemList');
-  const primary = sections.slice(1).filter(url => url !== root + 'baseline-music/system');
+  const primary = sections.slice(1);
+  assert.doesNotMatch(md,/baseline-music|baseline-recipe-box|Communal/);
   assert.deepEqual(list.itemListElement.map(row => row.item['@id']), primary.map(url => url + '#webpage'));
   for (const url of sections.slice(1)) assert.ok(md.includes('](' + url + ')'));
   assert.match(read('.htaccess'), /RewriteCond %\{HTTP_ACCEPT\} \^text\/markdown\$ \[NC\]\s+RewriteRule \^\$ index\/home-markdown\.php/);

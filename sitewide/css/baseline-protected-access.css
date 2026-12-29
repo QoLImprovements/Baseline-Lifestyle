@@ -312,3 +312,11 @@ html body[data-app] .bl-protected-access-status{
   html body[data-app] .bl-protected-access-dialog{padding:22px 18px!important;border-radius:20px!important}
   html body[data-app] .bl-protected-code-row{grid-template-columns:1fr!important}
 }
+
+#blProtectedAccessOverlay #blProtectedChoices[hidden],
+#blProtectedAccessOverlay #blProtectedAccessForm[hidden]{display:none!important}
+#blProtectedAccessOverlay #blProtectedChoices:not([hidden]){
+  display:grid!important;
+  grid-template-columns:1fr!important;
+  gap:12px;
+}

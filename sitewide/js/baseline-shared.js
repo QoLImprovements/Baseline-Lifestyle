@@ -5892,27 +5892,6 @@ function buildControls(recipeEl){
         container.appendChild(right);
       }
       if(!isHomePage()) ensureControl(right, 'bl-beats-toggle', BEATS_ICON_SVG, 'Binaural');
-      const communal = q('#bl-communal-toggle', right);
-      const links = q('#bl-communal-menu', right);
-      if(communal && links && !communal.dataset.bound){
-        communal.dataset.bound = '1';
-        const close = () => closePagesMenu(communal, links);
-        communal.addEventListener('click', event=>{
-          event.stopPropagation();
-          if(!links.hidden) return close();
-          closePagesMenu(q('#bl-pages-toggle'), q('.bl-pages-dd .bl-pages-menu'));
-          openPagesMenu(communal, links);
-          q('a', links)?.focus({preventScroll:true});
-        });
-        document.addEventListener('click', event=>{ if(!links.contains(event.target)) close(); });
-        document.addEventListener('keydown', event=>{
-          if(event.key === 'Escape' && !links.hidden){
-            close();
-            (isMobileViewport() ? q('#bl-mobile-actions-toggle') : communal)?.focus({preventScroll:true});
-          }
-        });
-        window.addEventListener('resize', close);
-      }
       const contact = ensureControl(right, 'bl-contact-toggle', CONTACT_ICON_SVG, 'Contact', { ariaLabel:'Contact Baseline Lifestyle' });
       const auth = ensureControl(right, 'bl-auth-toggle', AUTH_ICON_SVG, currentAuthButtonLabel());
       if(contact && auth && contact.nextSibling !== auth) right.insertBefore(contact, auth);
@@ -5983,7 +5962,6 @@ function buildControls(recipeEl){
         menu.replaceChildren();
         [
           ['bl-auth-toggle','Account'],
-          ['bl-communal-toggle','Communal'],
           ['blProtectedKey','Protected sections'],
           ['bl-contact-toggle','Contact'],
           ['bl-beats-toggle','Binaural']
@@ -6175,8 +6153,7 @@ function buildControls(recipeEl){
 
     function currentLabelFromMenu(menu){
       let currentLabel = 'Pages';
-      const current = (menu && q('a[aria-current="page"]', menu)) ||
-        q('#bl-communal-menu a[aria-current="page"]');
+      const current = menu && q('a[aria-current="page"]', menu);
       if(current) currentLabel = (current.textContent || '').trim() || currentLabel;
       return currentLabel;
     }
