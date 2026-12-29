@@ -1,2 +1,5 @@
+# This directory owns the physical URLs on LiteSpeed. Always use the
+# session-checked PHP entries, including when the request has a query string.
 RewriteEngine On
-RewriteRule ^baseline-music\.html$ /sitewide/page-shell.php?page=music [L,QSA]
+RewriteRule ^baseline-music\.html(?:/.*)?$ /systems/baseline-music/baseline-music.php [NC,L]
+RewriteRule ^js/hymns\.js(?:/.*)?$ /systems/baseline-music/scores.php [NC,L]

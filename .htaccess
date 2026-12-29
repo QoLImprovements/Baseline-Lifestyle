@@ -180,8 +180,6 @@ Options -Indexes
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteRule ^systems/baseline-music/baseline-music\.html(?:/.*)?$ systems/baseline-music/baseline-music.php [NC,L]
-  RewriteRule ^systems/baseline-music/js/hymns\.js(?:/.*)?$ systems/baseline-music/scores.php [NC,L]
   RewriteRule ^systems/baseline-recipe-box/(?:be-ro(?:-vegan)?|everything-vegan|susan-over)\.php(?:/.*)?$ - [F,NC,L]
 </IfModule>
 

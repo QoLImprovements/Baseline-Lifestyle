@@ -20,8 +20,10 @@ test('The server enforces the Cupboard grant for Music and both recipe views', t
     copyFileSync(file,join(root,file));
   }
   assert.ok(rules.includes('^baseline-music/system/?$ '+music));
-  assert.ok(rules.includes('^systems/baseline-music/js/hymns\\.js(?:/.*)?$ '+scores));
-  assert.ok(rules.includes('^systems/baseline-music/baseline-music\\.html(?:/.*)?$ '+music));
+  const local=readFileSync('systems/baseline-music/.htaccess','utf8');
+  assert.doesNotMatch(readFileSync('sitewide/page-shell.php','utf8'),/baseline-music/);
+  assert.ok(local.includes('^js/hymns\\.js(?:/.*)?$ /'+scores));
+  assert.ok(local.includes('^baseline-music\\.html(?:/.*)?$ /'+music));
   writeFileSync(join(root,'sitewide/api/config.php'),`<?php
     function bl_session_start(){
       $_SESSION=['psychology_access_until'=>time()+300,'recipe_box_access_until'=>time()+(int)getenv('TTL')];
