@@ -100,3 +100,75 @@ test('Home and Music have visible navigation before scripts run',async ({browser
     await page.close();
   }
 });
+
+test('Player follows score time, isolates hands and uses concert pitch for B♭ clarinet', async ({page})=>{
+  await page.addInitScript(()=>{
+    window.played = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args){
+      window.played.push([this.playbackRate.value,this.buffer.duration]);
+      return start.apply(this,args);
+    };
+  });
+  await page.goto(route);
+  const play = page.locator('#perform');
+  await expect(play).toBeEnabled();
+  const option = page.locator('#level option').last();
+  await expect(option).toHaveCSS('background-color','rgb(45, 16, 46)');
+  await expect(option).toHaveCSS('color','rgb(255, 228, 173)');
+  await expect(page.locator('.paper')).toHaveCSS('background-color','rgb(244, 213, 161)');
+  const perform = async ()=>{
+    await page.evaluate(()=>{ window.played = []; });
+    await play.click();
+    await expect(play).toHaveText('Pause');
+    await expect.poll(()=>page.locator('#position').evaluate(e=>e.valueAsNumber)).toBeGreaterThan(.12);
+    const played = await page.evaluate(()=>window.played);
+    expect(played.length).toBeGreaterThan(0);
+    expect(played.every(([,duration])=>duration > 6)).toBeTruthy();
+    await play.click();
+    await expect(play).toHaveText('Resume');
+    return played;
+  };
+  const both = await perform();
+  await page.selectOption('#hands','left');
+  const left = await perform();
+  await page.selectOption('#hands','right');
+  const right = await perform();
+  expect(left.length+right.length).toBe(both.length);
+  await page.selectOption('#instrument','clarinet');
+  const wind = await perform();
+  // The first sounding G3 (55) uses the F3 sample (53).
+  expect(wind[0][0]).toBeCloseTo(2**(2/12),4);
+  await page.click('#rewind');
+  await expect(play).toHaveText('Play');
+  await expect(page.locator('#position')).toHaveValue('0');
+});
+
+test('Silent practice holds the first line then scrolls continuously at the chosen speed', async ({page})=>{
+  await page.setViewportSize({width:900,height:650});
+  await page.goto(route+'?piece=silent-night');
+  await page.click('#expand');
+  await expect(page.locator('#expand')).toHaveText('Exit fullscreen');
+  await page.click('#sound');
+  await page.locator('#rate').press('End');
+  await expect(page.locator('#rateText')).toHaveText('150%');
+  await page.click('#perform');
+  const pos = () => page.locator('#position').evaluate(e=>e.valueAsNumber);
+  const y = () => page.locator('#reader').evaluate(e=>e.scrollTop);
+  await expect.poll(pos).toBeGreaterThan(.25);
+  const first = await y();
+  await expect.poll(pos).toBeGreaterThan(1.2);
+  expect(Math.abs(await y()-first)).toBeLessThanOrEqual(1);
+  await expect.poll(y,{timeout:7000}).toBeGreaterThan(first+10);
+  const moving = await y();
+  await expect.poll(y).toBeGreaterThan(moving+8);
+  await page.click('#follow');
+  const frozen = await y();
+  const before = await pos();
+  await expect.poll(pos).toBeGreaterThan(before+.4);
+  expect(await y()).toBe(frozen);
+  await page.click('#perform');
+  await expect(page.locator('#perform')).toHaveText('Resume');
+  await page.click('#rewind');
+  await expect(page.locator('#position')).toHaveValue('0');
+});
