@@ -2104,7 +2104,7 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-d7f569c54bee376d"></script>
 <script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-7685b0b25a98f3aa"></script>
-<script defer src="/sitewide/js/baseline-shared.js?v=sha256-435d132221f508a3"></script>
+<script defer src="/sitewide/js/baseline-shared.js?v=sha256-6bee0edefbf45d54"></script>
 <?php if ($detail): ?>
 <link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-b133183d8fa8f7d9">
 <script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-d2e777b639ac554b"></script>
@@ -2234,6 +2234,10 @@ foreach ($summary as $symbol=>$description): if ($symbol==='⚠') continue; ?>
 </div>
 <?php else: ?>
 <article data-ingredient-cycles data-diet="<?= $selected ?>" data-default-fat="<?= $defaultFat ?>" data-active-fat="<?= $fat ?>" data-static-recipe-shell="1" id="<?= $recipeId ?>" class="recipe card recipe-page recipe-universal-template box-sheet">
+<div class="recipe-actions print-hide">
+<a class="back-btn" href="<?= $recipePath ?>">Back To Recipes</a>
+<div class="recipe-actions-right"><button class="print-btn" type="button">Print This Recipe</button></div>
+</div>
 <div class="book-tools print-hide">
 <button type="button" class="recipe-variant-tag" data-book-settings aria-expanded="false" aria-controls="book-settings">Settings</button>
 <button type="button" class="recipe-variant-tag" data-save-choices>Save Ingredient Selection</button>
@@ -2607,6 +2611,7 @@ foreach ($summary as $symbol=>$description): if ($symbol==='⚠') continue; ?>
 (() => {
   const tabs = document.querySelector('[data-book-versions]');
   const card = tabs.closest('article');
+  card.querySelector('.print-btn').addEventListener('click',()=>window.printCard(card.id));
   const panels = Array.from(card.querySelectorAll('.variant-panel'));
   const title = card.querySelector('h1');
   const pie = <?= $isPie?'true':'false' ?>;

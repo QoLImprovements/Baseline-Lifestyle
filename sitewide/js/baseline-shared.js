@@ -5422,7 +5422,7 @@ function buildControls(recipeEl){
     }catch(_e){}
 
     // Mark the current recipe as the print target (CSS prints only this card).
-    qsa('#recipes .recipe-page.print-target').forEach(el=>el.classList.remove('print-target'));
+    qsa('.recipe-page.print-target').forEach(el=>el.classList.remove('print-target'));
     card.classList.add('print-target');
 
     document.body.classList.add('printing-recipe');
@@ -5445,7 +5445,7 @@ function buildControls(recipeEl){
     });
 
     if(visible.length === 1){
-      qsa('#recipes .recipe-page.print-target').forEach(el=>el.classList.remove('print-target'));
+      qsa('.recipe-page.print-target').forEach(el=>el.classList.remove('print-target'));
       visible[0].classList.add('print-target');
       document.body.classList.add('printing-recipe');
     }
@@ -5453,7 +5453,7 @@ function buildControls(recipeEl){
 
   window.addEventListener('afterprint', ()=>{
     document.body.classList.remove('printing-recipe');
-    qsa('#recipes .recipe-page.print-target').forEach(el=>el.classList.remove('print-target'));
+    qsa('.recipe-page.print-target').forEach(el=>el.classList.remove('print-target'));
   });
 
   
