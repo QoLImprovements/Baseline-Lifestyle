@@ -63,7 +63,7 @@ test('Every listed score renders on site for its supported instruments',async ({
   await page.goto(route);
   test.setTimeout(120000);
   await expect(page.locator('#system input[type=file],#system iframe')).toHaveCount(0);
-  expect(await page.locator('#pick option').count()).toBeGreaterThanOrEqual(61);
+  expect(await page.locator('#pick option').count()).toBeGreaterThanOrEqual(54);
   const issues = await page.evaluate(()=>{
     const warnings = [];
     const original = ABCJS.renderAbc;
@@ -71,11 +71,16 @@ test('Every listed score renders on site for its supported instruments',async ({
       const tunes = original(target,abc,options);
       const tune = tunes[0];
       if (tune.warnings || !target.querySelector('svg')) warnings.push([abc,tune.warnings]);
+      if(!abc.trimEnd().endsWith('|]')) warnings.push(['missing final bar',abc.slice(-65)]);
+      const work=window.baselineHymns.find(h=>h.title===document.getElementById('pieceTitle').textContent);
+      const expectedBars=work.parts ? work.edition.right.length : work.tune.split('|').length;
+      const actualBars=tune.lines.reduce((n,l)=>n+l.staff[0].voices[0].filter(e=>e.el_type==='bar').length,0);
+      if(actualBars!==expectedBars) warnings.push([work.title,expectedBars,actualBars]);
       const wind = document.getElementById('instrument').value === 'clarinet';
       if(wind){
         const concert=abc.match(/^K:(\S+)/m)[1];
         const written=tune.lines[0].staff[0].key;
-        const expected={C:'D',D:'E',Eb:'F',Db:'Eb',Bb:'C',E:'F#',F:'G',G:'A',A:'B'}[concert];
+        const expected={Am:'B',C:'D',D:'E',Eb:'F',Db:'Eb',Bb:'C',E:'F#',F:'G',G:'A',A:'B'}[concert];
         if(written.root+(written.acc||'')!==expected) warnings.push([concert,written,expected]);
       }
       for (const line of tune.lines) {
@@ -92,7 +97,6 @@ test('Every listed score renders on site for its supported instruments',async ({
       control.onchange();
       const pick = document.getElementById('pick');
       for (const value of [...pick.options].map(o=>o.value)) {
-        if(instrument==='clarinet' && value==='la-campanella') continue;
         pick.value = value;
         pick.onchange();
         if(!document.querySelector('#notation svg') || !document.querySelector('#transport').offsetHeight ||
@@ -199,40 +203,132 @@ test('Silent practice holds the first line then scrolls continuously at the chos
 });
 
 test('Original restores both hands and the selected score, after switching arrangements',async({page})=>{
-  await page.goto(route+'?piece=la-campanella');
-  await expect(page.locator('#level option:checked')).toHaveText('30 (Original)');
+  await page.goto(route+'?piece=fur-elise');
+  await expect(page.locator('#level option:checked')).toHaveText('18 (Original)');
   await expect(page.locator('#notation svg')).toBeVisible();
   await page.selectOption('#level','16');
   await page.selectOption('#hands','left');
   await page.click('#original');
   await expect(page.locator('#hands')).toHaveValue('both');
-  await expect(page.locator('#level')).toHaveValue('30');
+  await expect(page.locator('#level')).toHaveValue('18');
   await page.reload();
-  await expect(page.locator('#level')).toHaveValue('30');
+  await expect(page.locator('#level')).toHaveValue('18');
   await page.selectOption('#category','Classical pieces');
-  await page.selectOption('#group','Orchestral themes');
-  await page.fill('#searchMusic','Ode to Joy');
+  await page.selectOption('#group','Piano repertoire');
+  await page.fill('#searchMusic','Prelude in C major');
   await page.locator('#library button').click();
-  await expect(page.locator('#pieceTitle')).toHaveText('Ode to Joy');
+  await expect(page.locator('#pieceTitle')).toHaveText('Prelude in C major');
   await expect(page.locator('#notation svg')).toBeVisible();
   await expect(page.locator('#transport')).toBeVisible();
   await page.goBack();
   await expect(page.locator('#notation svg')).toBeVisible();
-  await expect(page.locator('#level')).toHaveValue('30');
+  await expect(page.locator('#level')).toHaveValue('18');
 });
 
-test('Printed Mozart theme and old practice links restore the intended versions',async({page})=>{
-  await page.goto(route+'?piece=ah-vous-dirai-je-maman');
-  await expect(page.locator('#level option:checked')).toHaveText('10 (Original)');
-  await expect(page.locator('#scope')).toContainText('24 bars');
-  await page.selectOption('#level','1');
-  await expect(page.locator('#scope')).toHaveText('Theme study');
+test('Withdrawn scores have no entry or fallback playback, including old links',async({page})=>{
+  await page.goto(route);
+  for(const slug of ['la-campanella','ah-vous-dirai-je-maman','ode-to-joy','largo-new-world-symphony',
+    'morning-mood','berceuse-in-d-flat-major','piano-sonata-in-c-major-k-545']){
+    await expect(page.locator('#pick option[value="'+slug+'"]')).toHaveCount(0);
+    await page.goto(route+'?piece='+slug+'&view=print');
+    await expect(page.locator('#missingScore')).toBeVisible();
+    await expect(page.locator('#reader')).toBeHidden();
+    await expect(page.locator('#printedPages img')).toHaveCount(0);
+  }
+  await page.locator('#library button').first().click();
+  await expect(page.locator('#missingScore')).toBeHidden();
+  await expect(page.locator('#notation svg')).toBeVisible();
+});
+
+test('Old practice links restore complete versions and both hands on reset',async({page})=>{
+  await page.goto(route+'?piece=fur-elise&level=5&hands=right');
+  await expect(page.locator('#level option:checked')).toHaveText('18 (Original)');
+  await expect(page.locator('#scope')).toContainText('Both repeats');
+  await page.selectOption('#level','12');
   await page.click('#original');
-  await expect(page.locator('#scope')).toContainText('24 bars');
+  await expect(page.locator('#level')).toHaveValue('18');
   await page.goto(route+'?piece=silent-night&level=9&hands=right');
   await expect(page.locator('#levelInfo')).toContainText('Melodic variation');
   await expect(page.locator('#hands')).toHaveValue('right');
   await page.click('#original');
   await expect(page.locator('#level option:checked')).toContainText('(Original)');
   await expect(page.locator('#hands')).toHaveValue('both');
+});
+
+test('Five-second preparation cancels cleanly, highlights notes and resumes immediately',async({page})=>{
+  await page.setViewportSize({width:360,height:740});
+  await page.goto(route+'?piece=silent-night');
+  await page.click('#sound');
+  const play=page.locator('#perform'), status=page.locator('#audioMessage');
+  const halo=page.locator('#notation .note-halo');
+  await play.click();
+  await expect(status).toHaveText('Starting in 5');
+  await expect(page.locator('#position')).toHaveValue('0');
+  await expect(halo).toHaveCount(0);
+  await play.click();
+  await expect(status).toBeEmpty();
+  await expect(play).toHaveText('Play');
+  const then=Date.now();
+  await play.click();
+  await expect(status).toHaveText('Starting in 1');
+  await expect(page.locator('#position')).toHaveValue('0');
+  await expect(halo.first()).toBeVisible();
+  expect(Date.now()-then).toBeGreaterThanOrEqual(4900);
+  await expect(halo).toHaveCount(2);
+  await play.click();
+  await play.click();
+  await expect(play).toHaveText('Pause',{timeout:1200});
+  await expect(status).toBeEmpty();
+  await page.click('#rewind');
+  await expect(halo).toHaveCount(0);
+});
+
+test('Full printed piano scores stay in the reader and restore the practice version',async({page})=>{
+  await page.route('**/scores.php?page=*',route=>{
+    const id=new URL(route.request().url()).searchParams.get('page');
+    if(!/^[a-z]+-[0-9]+$/.test(id)) return route.abort();
+    return route.fulfill({path:'systems/baseline-music/editions/'+id+'.png',contentType:'image/png'});
+  });
+  for(const width of [360,1280]){
+    await page.setViewportSize({width,height:760});
+    await page.goto(route+'?piece=fur-elise');
+    await page.click('#facsimile');
+    await expect(page.locator('#perform')).toBeHidden();
+    await expect(page.locator('#printedPages img')).toHaveCount(6);
+    await page.reload();
+    const last=page.locator('#printedPages img').last();
+    await last.scrollIntoViewIfNeeded();
+    await expect.poll(()=>last.evaluate(el=>el.naturalWidth)).toBe(1740);
+    await page.click('#zoomScore');
+    await expect(page.locator('#zoomScore')).toHaveAttribute('aria-pressed','true');
+    await page.click('#practice');
+    await expect(page.locator('#notation svg')).toBeVisible();
+    await expect(page.locator('#perform')).toBeEnabled();
+  }
+});
+
+test('The last bar plays through before Replay and the release is left intact',async({page})=>{
+  await page.addInitScript(()=>{
+    window.stops=[];
+    const stop=AudioBufferSourceNode.prototype.stop;
+    AudioBufferSourceNode.prototype.stop=function(...args){
+      window.stops.push(args[0]);
+      return stop.apply(this,args);
+    };
+  });
+  await page.goto(route+'?piece=prelude-in-c-major');
+  await page.locator('#position').evaluate(input=>{
+    input.value=Number(input.max)-1.2;
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new Event('change'));
+  });
+  await page.click('#perform');
+  await expect(page.locator('#perform')).toHaveText('Pause');
+  const scheduled=await page.evaluate(()=>window.stops.slice());
+  expect(scheduled.length).toBeGreaterThan(0);
+  await expect(page.locator('#perform')).toHaveText('Replay');
+  expect(await page.evaluate(()=>window.stops)).toEqual(scheduled);
+  await expect(page.locator('.note-halo')).toHaveCount(0);
+  await page.click('#perform');
+  await expect(page.locator('#audioMessage')).toHaveText('Starting in 5');
 });

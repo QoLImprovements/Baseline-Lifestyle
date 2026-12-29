@@ -42,4 +42,14 @@ test('The server enforces the Cupboard grant for Music and both recipe views', t
   }
   assert.equal(run(music,60),'score page');
   assert.equal(run(scores,60),'score data');
+  const folder='systems/baseline-music/editions';
+  assert.match(readFileSync(folder+'/.htaccess','utf8'),/^Require all denied/m);
+  mkdirSync(join(root,folder));
+  writeFileSync(join(root,folder,'bells-9.png'),'last page');
+  const plate=(page,ttl)=>execFileSync('php',['-r','$_GET["page"]=$argv[1]; require $argv[2];',page,scores],
+    {cwd:root,encoding:'utf8',env:{...process.env,TTL:String(ttl)}});
+  assert.equal(plate('bells-9',0),'403');
+  assert.equal(plate('bells-9',60),'last page');
+  assert.equal(plate('../bells-9',60),'404');
+  assert.equal(plate('bells-10',60),'404');
 });

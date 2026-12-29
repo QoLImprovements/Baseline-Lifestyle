@@ -90,11 +90,11 @@ study('All People That on Earth Do Dwell','Praise and thanksgiving','Old Hundred
   'CG GC CG FG CG CG CG FC',
   'C2 C2 B,2 A,2|G,2 C2 D2 E2|E2 E2 E2 D2|C2 F2 E2 D2|C2 D2 E2 E2|D2 C2 B,2 A,2|G2 F2 E2 D2/G2 F2 E2 C D|F2 E2 D2 C2');
 study('O God, Our Help in Ages Past','Prayer and protection','St Anne',english,82,'4/4',2,
-  '- C G C G C F G C',
-  'G,2|E2 A2 G2 C2|C2 B,2 C2 G,2|C2 G2 A2 F2|G2 B,2 C2 E2|G2 E2 F2 G2|A2 G2 F2 E2|D2 G,2 B,2 D2/D2 G,2 B,2 C D|C6',{scope:'Opening phrase · Simplified hymn study'});
+  '- FC GC CF DG FC GD FG C',
+  'G2|E2 A2 G2 c2|c2 B2 c4|G2 c2 G2 A2|^F2 G4 B2|c2 A2 d2 B2|c2 A2 B4|G2 A2 c2 d2/G2 A2 c2 de|B2 c4',{scope:'Complete verse · St Anne · No. 450'});
 study('When I Survey the Wondrous Cross','Devotion','Rockingham',english,72,'4/4',2,
-  'C G C G C F G C',
-  'C2 E2 F2 D2|C2 E2 G4|A2 G2 G2 C2|B,2 A,2 G,4|G,2 C2 D2 E2|F2 G2 A4|G2 F2 E2 D2/G2 F2 E2 C D|C8',{scope:'Opening phrase · Simplified hymn study'});
+  '- D D A G D A A D E A D D',
+  'D2|F2 G2 E2 D2-|D2 F2 A2 B2|A4 A2 d2-|d2 c2 B4|A2 A2 G2 F2|F2 E4 E2|A4 B2 c2-|c2 A2 d4|^G2 A4 G2-|G2 F2 E4|D2 D E F2 E2/D2 D2 F2 E2|D6',{key:'D',scope:'Complete verse · Rockingham · No. 107'});
 study('Abide with Me','Evening and prayer','Eventide · William Henry Monk',english,72,'4/4',3,
   'C FG C G C F G C C F D G C F G C',
   'E4 E2 D2|C4 G4|A2 G2 G2 F2|E8/E6 D E|E4 F2 G2|A4 G4|F2 E2 D2 E2|C8|G4 G2 F2|E4 F4|A2 G2 F2 E2|D8|E4 E2 D2|C4 F4|E2 D2 C2 B,2|C8');
@@ -120,91 +120,134 @@ study('God Save the King','Prayer and protection','National Anthem',english,84,'
   'C G C G C G C G C C G C F C G C',
   'C2 C2 D2|B,3 C D2|E2 E2 F2|E3 D C2|D2 C2 B,2|C6|G2 G2 G2|G3 F E2|F2 F2 F2|F3 E D2|E2 F2 E2|D2 C2 E2|F2 G2 A2|E2 D2 C2|D4 B,2/D3 E D B,|C6');
 study('For the Beauty of the Earth','Praise and thanksgiving','Dix · Conrad Kocher',english,104,'4/4',2,
-  'C F F G C F G C',
-  'C2 B,2 C2 D2|C2 F2 F4|E2 A2 B2 c2|A2 G2 G4|G2 F2 E2 D2|C2 F2 F4|E2 D2 C2 B,2/E2 D2 C2 A, B,|C8',{scope:'Opening phrase · Simplified hymn study'});
+  'GD CG CG D GD CG CG D GD G CG DG',
+  'G2 F G A2 G2/G2 F2 A2 G2|c2 c2 B4|E2 F2 G2 E2|D2 D2 D4|G2 F G A2 G2|c2 c2 B4|E2 F2 G2 E2|D2 D2 D4|B2 A2 G2 B2|d3 c B4|E2 F2 G2 c2|B2 A2 G4',{key:'G',scope:'Complete verse · Dix · No. 39 with repeat'});
 
-const classical = {category:'Classical pieces',scope:'Theme study'};
-const beethoven = ['Breitkopf & Härtel · Beethoven Werke (1860s)','https://imslp.org/wiki/Beethovens_Werke'];
-study('Ode to Joy','Orchestral themes','Ludwig van Beethoven · Symphony No. 9 · Finale',beethoven,108,'4/4',2,
-  'C G F G C G F C G C G G C G F C',
-  'E2 E2 F2 G2|G2 F2 E2 D2|C2 C2 D2 E2|E3 D D4|E2 E2 F2 G2|G2 F2 E2 D2|C2 C2 D2 E2|D3 C C4|D2 D2 E2 C2|D2 EF E2 C2|D2 EF E2 D2|C2 D2 G,4/C2 D2 G,2 B,2|E2 E2 F2 G2|G2 F2 E2 D2|C2 C2 D2 E2|D3 C C4',classical);
-// Nohl (1867), opening strain. Keep the legacy reductions at their saved levels.
-const eliseOpening={
-  value:18,key:'Am',metre:'3/8',unit:16,label:'Opening in 3/8',
-  scope:'Opening strain · Both hands · Repeat omitted',
-  right:['e ^d','e ^d e B =d c','A2 z C E A','B2 z E ^G B','c2 z E e ^d',
-    'e ^d e B =d c','A2 z C E A','B2 z E c B','A4'],
-  left:['z2','z6','A,, E, A, z3','E,, E, ^G, z3','A,, E, A, z3',
-    'z6','A,, E, A, z3','E,, E, ^G, z3','A,, E, A, z']
+const classical = {category:'Classical pieces'};
+// Nohl (1867), pp. 28–33. Write out both repeats so the player and
+// the scrolling score always advance through the same bars. This reading
+// simplifies ornaments, repeated chords and the triplet runs.
+const aMinor='A,, E, A, z3', dominant='E,, E, ^G, z3';
+const refrain=[
+  ['e ^d e B =d c','z6'],['A2 z C E A',aMinor],['B2 z E ^G B',dominant],
+  ['c2 z E e ^d',aMinor],['e ^d e B =d c','z6'],['A2 z C E A',aMinor],['B2 z E c B',dominant]
+];
+const transition=[
+  ['A2 z B c d',aMinor],['e3 G f e','C, G, C z3'],['d3 F e d','G,, G, B, z3'],
+  ['c3 E d c',aMinor],['B2 z E e z','E,, E, E z2 E'],["z e e' z2 ^d","e z ^d e z2"],
+  ['e z2 ^d e d','z ^d e z3']
+];
+const singing=[
+  ['A2 z [FAc] [GBc] [EFc]',"A,, E, A, _B, A, G,"],
+  ['c4 f3/2 e/','F, A, c A, c A,'],['e2 d2 _b3/2 a/','F, _B, d B, d B,'],
+  ['agfe dc','F, f _B, f B, f'],['_B2 A G G A','F, A, c A, c A,'],
+  ['c4 e ^d','E, G, c G, c G,'],['e3 e g B','E, G, c G, B, E'],
+  ['c4 e3/2 B/','F, d G, e G, f'],['c g A g B g','[CE]2 z2 [DF] [EG]'],
+  ["e/ g/ c'/ b/ a/ g/ f/ e/ d/ g/ f/ d/","[CEG]2 [G,B,]2 [A,C]2"],
+  ['c g A g B g','C2 z2 [EG] [DF]'],
+  ["e/ g/ c'/ b/ a/ g/ f/ e/ d/ g/ f/ d/","[CE]2 [G,B,]2 [A,C]2"],
+  ['d/ f/ e/ ^d/ e/ B/ e/ d/ e d','[^GB]2 z4'],
+  ['e3 B/ e/ ^d2','z6'],['e3 B/ e/ ^d2','z6'],['e ^d e d e d','z6']
+];
+const pedal='A,,A,,A,, A,,A,,A,,';
+const storm=[
+  ['A2 z4',pedal],['[EG_B]6',pedal],['[FAd]4 [^ce] [df]',pedal],
+  ['[^Gdf]4 [Gdf]2',pedal],['[A=ce]6',pedal],['[Fe]4 [Ed] [Dc]','[D,,D,]6'],
+  ['[C^FA]4 [CA]2','[^D,,^D,]6'],['[CA] [Ed] [Fc] [DB]2 z','[E,,E,]2 z2 [E,^G,] [E,G,]'],
+  ['[CA]6','[A,,,A,,]2 A,,A,,A,,A,,'],['[EG_B]6',pedal],['[FAd]4 [^ce] [df]',pedal],
+  ['[Aeg]4 [Aeg]2',pedal],['[Aeg]6','_B,,B,,B,, B,,B,,B,,'],
+  ['[G_e]4 [Fd] [Ec]','_B,,B,,B,, B,,B,,B,,'],['[DF_B]4 [DFB]2','B,,B,,B,, B,,B,,B,,'],
+  ['[DF^G]4 [DFG]2','=B,,B,,B,, B,,B,,B,,'],['[C=EA]4 z2','C,4 z2'],
+  ['[EA]2 z4','[E,^G,]2 z4'],
+  ['A, C E A e B','A,,,2 z2 [A,CE]2'],["A c e a e' b",'[A,CE]2 z2 [A,CE]2'],
+  ["a c' e' a' e' b",'[A,CE]2 z2 [A,CE]2'],
+  ["_b a ^g =g ^f =f",'[A,CE]2 z4'],['^e =e _e d ^c =c','z6']
+];
+const eliseBars=[['e ^d','z2'],...refrain,['A2 z2 e ^d',aMinor],...refrain,
+  ...transition,...refrain,...transition,...refrain,...singing,...refrain,...transition,
+  ...refrain,...storm,...refrain,...transition,...refrain,['A2 z2','A,,,2 z2']];
+const elise={
+  value:18,key:'Am',metre:'3/8',unit:16,label:'Complete form in 3/8',
+  scope:'Both repeats and episodes · Simplified ornaments, runs and chords',
+  right:eliseBars.map(bar=>bar[0]),left:eliseBars.map(bar=>bar[1])
 };
-study('Für Elise','Piano repertoire','Ludwig van Beethoven · WoO 59 · opening',['Ludwig Nohl · Neue Briefe Beethovens (1867)','https://imslp.org/wiki/F%C3%BCr_Elise,_WoO_59_(Beethoven,_Ludwig_van)'],66,'3/4',5,
-  '- E A E A E A E A',
-  'e ^d|e ^d e B =d c|A4 z2|B4 z2|c4 e ^d|e ^d e B =d c|A4 z2|B4 c B/B3 A c B|A4',{...classical,scope:'Opening study · A minor',edition:eliseOpening});
-// Mozarts Werke, Serie XXI, no. 6 (1878), p. 236. The two repeated
-// sections are expanded for playback. Grace notes precede the dotted figures.
-const mozartTheme = {
-  value:10,metre:'2/4',unit:16,key:'C',sections:[[0,8],[0,8],[8,24],[8,24]],
-  label:'Printed theme · Both repeats',scope:'Complete theme · 24 bars with repeats · Variations in linked score',
-  right:['c4 c4','g4 g4','a4 a4','g4 g4','f4 f4','e4 e4','d4 d3e','c8',
-    'g4 g4','f4 f4','e4 e4','d4 d4','g4 g4','f4 f4','e4 {edc}e3f','e4 d4',
-    'c4 c4','g4 g4','a4 a4','g4 g4','f4 f4','e4 e4','d4 {dcB}d3e','c8'],
-  left:['C,4 C4','E4 C4','F4 C4','E4 C4','D4 B,4','C4 A,4','F,4 G,4','C,8',
-    'E4 G,4','D4 G,4','C4 G,4','B,4 G,4','E4 G,4','D4 G,4','C4 C3D','[G,C]4 [G,B,]4',
-    'C,4 C4','E4 C4','F4 C4','E4 C4','D4 B,4','C4 A,4','F,4 G,4','C,8']
-};
-study('Ah, vous dirai-je, maman','Piano repertoire','Wolfgang Amadeus Mozart · K. 265 · Theme',['Mozarts Werke, Series XXI (1878)','https://vmirror.imslp.org/files/imglnks/usimg/b/b3/IMSLP56885-PMLP55775-Mozart_Werke_Breitkopf_Serie_21_KV265.pdf'],104,'4/4',1,
-  'C F F G C G C G C F F C',
-  'C2 C2 G2 G2|A2 A2 G4|F2 F2 E2 E2|D2 D2 C4|G2 G2 F2 F2|E2 E2 D4|G2 G2 F2 F2|E2 E2 D4/E2 E2 D2 EF|C2 C2 G2 G2|A2 A2 G4|F2 F2 E2 E2|D2 D2 C4',{...classical,edition:mozartTheme});
-study('Largo · New World Symphony','Orchestral themes','Antonín Dvořák · Symphony No. 9 · II',['Simrock (1894)','https://imslp.org/wiki/Symphony_No.9,_Op.95_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)'],66,'4/4',3,
-  'C C G C C C G C F C F G C C G C',
-  'E3 G G4|E3 D C4|D3 E G3 E|D8|E3 G G4|E3 D C4|D3 E D3 C|C8|A3 c c4|B3 G G4|A3 c B3 G|A8|E3 G G4|E3 D C4|D3 E D3 C/D3 E D2 E D|C8',classical);
-study('Morning Mood','Orchestral themes','Edvard Grieg · Peer Gynt Suite No. 1 · Op. 46',['C. F. Peters (1888)','https://imslp.org/wiki/Peer_Gynt_Suite_No.1,_Op.46_(Grieg,_Edvard)'],54,'6/8',3,
-  'C C C C C C F G',
-  'G2 E D2 C|D E D E G A|G2 E D2 C|D E D E D C|G2 E D2 C|D E D E G A|c2 A G2 E|D3 C3/D E D C3',classical);
-// BWV 846, first eight bars. The left-hand notes are released in sequence
-// here rather than sustained as overlapping voices.
-const preludeOpening={
-  value:18,key:'C',metre:'4/4',unit:16,label:'Semiquavers in both hands',
-  scope:'Bars 1–8 · Original note sequence with simplified left-hand holds',
-  right:['Gce Gce','Adf Adf','Gdf Gdf','Gce Gce','Aea Aea','^FAd FAd','Gdg Gdg','EGc EGc']
-    .map(notes=>'z2 '+notes+' z2 '+notes),
-  left:['C E','C D','B, D','C E','C E','C D','B, D','B, C']
-    .map(pair=>pair+'7 '+pair+'7')
-};
-study('Prelude in C major','Piano repertoire','Johann Sebastian Bach · BWV 846 · opening harmony',['Bach-Gesellschaft, Vol. 14 (1866)','https://imslp.org/wiki/Das_wohltemperierte_Klavier_I,_BWV_846-869_(Bach,_Johann_Sebastian)'],68,'4/4',4,
-  'C D G C A D G C',
-  'G c e G c e G c|A d f A d f A d|G d f G d f G d|G c e G c e G c|A e a A e a A e|^F A d F A d F A|G B d G B d G B|E G c E G c E G/E G c e G c E G',{...classical,scope:'Broken-chord study · opening eight bars',edition:preludeOpening});
+// Derive every part from the same sequence. Chords are ordered from
+// bass to soprano. A solo line keeps the top pitch and its written length.
+const soloLine=elise.right.map(bar=>bar.replace(/\[([^\]]+)\]/g,(_,notes)=>
+  notes.match(/[_^=]*[A-Ga-g][,']*/g).at(-1)));
+const easyLine=soloLine.map(bar=>bar
+  .replace(/([_^=]*[A-Ga-g][,']*)3\/2 [A-Ga-g]\//g,(_,pitch)=>pitch+'2')
+  .replace(/([_^=]*[A-Ga-g][,']*)\/ [_^=]*[A-Ga-g][,']*\//g,'$1'));
+const lightBass=elise.left.map(bar=>bar===pedal?'A,,3 A,,3':
+  bar.replace(/\[([^\]]+)\]/g,(_,notes)=>notes.match(/[_^=]*[A-Ga-g][,']*/)[0]));
+const phrased=soloLine.map((bar,i)=>i===1?'!p!'+bar:i===44?'!mf!'+bar:i===81?'!f!'+bar:i===104?'!p!'+bar:bar);
+window.baselineHymns.push({
+  ...classical,title:'Für Elise',group:'Piano repertoire',tempo:66,
+  credit:'Ludwig van Beethoven · WoO 59 · Ludwig Nohl, Neue Briefe Beethovens (1867)',
+  url:'https://s9.imslp.org/files/imglnks/usimg/e/ed/IMSLP103834-PMLP14377-Beethoven-WoO.059nohl1867.pdf',
+  edition:elise,
+  parts:{
+    piano:[
+      {value:12,label:'Melody and lighter bass',right:easyLine,left:lightBass},
+      {value:16,label:'Melody and full bass',right:soloLine,left:elise.left},
+      {value:18,label:elise.label,right:elise.right,left:elise.left,original:true}
+    ],
+    clarinet:[
+      {value:12,label:'Simplified runs',right:easyLine},
+      {value:14,label:'Solo melody',right:soloLine,original:true},
+      {value:16,label:'Solo melody with dynamics',right:phrased}
+    ]
+  },
+  print:{id:'elise',credit:'Ludwig Nohl · Neue Briefe Beethovens (1867), pp. 28–33',
+    heights:[1334,2722,2722,2722,2722,1742]}
+});
 
-// S.141/3, Breitkopf & Härtel 1911, ed. Busoni, plate F.L.38.
-// Opening through the initial bell figure, at sounding pitch.
-// Fingering, grace notes and articulation omitted from the practice reduction.
-window.bellStudy = {
-  title:'La Campanella', category:'Classical pieces', group:'Piano repertoire',
-  credit:'Franz Liszt · Grandes études de Paganini · S.141/3 · Busoni (1911)',
-  url:'https://s9.imslp.org/files/imglnks/usimg/d/de/IMSLP05380-Liszt_-_S141_Grandes_Etude_de_Paganini.pdf#page=16',
-  scope:'Opening study · Full score on page 16',tempo:66,
-  treble:["z4 z2 z2 [d'd'']2 [d'd'']2","[d'd'']2 z2 z2 z2 [d'd'']2 [d'd'']2",
-    "[d'd'']2 z2 [d'd'']2 [d'd'']2 z2 [d'd'']2","[d'd'']2 !fermata!z2",
-    "D d d d'' d d'' d d'' c d'' c d''","B d'' B d'' A d'' G d'' ^^F d'' G d''",
-    "A d'' D d'' d d'' e d'' d d'' c d''","B d'' B d'' A d'' G d'' ^^F d'' G d''"],
-  bass:['z2 [Dd]2 [Dd]2 [Dd]2 z2 z2','z2 [Dd]2 [Dd]2 [Dd]2 z2 z2',
-    'z2 [Dd]2 z2 z2 [Dd]2 z2','!fermata!z4','z12','[G,B,B]2 z2 z2 [B,Gd]2 z2 z2',
-    '[DA^^f]2 z2 z2 [^^FA]2 z2 z2','G2 z2 z2 [B,C^E]2 z2 z2']
+// Bach-Gesellschaft XIV (1866), pp. 3–4. Each row gives the two
+// bass entries and three upper pitches of a half-bar. Rearticulate
+// the pattern on beat three, then break it for the written cadence.
+const figures = [
+  'C E G c e','C D A d f','B, D G d f','C E G c e',
+  'C E A e a','C D ^F A d','B, D G d g','B, C E G c',
+  'A, C E G c','D, A, D ^F c','G, B, D G B','G, _B, E G ^c',
+  'F, A, D A d','F, _A, D F B','E, G, C G c','E, F, A, C F',
+  'D, F, A, C F','G,, D, G, B, F','C, E, G, C E','C, G, _B, C E',
+  'F,, F, A, C E','^F,, C, A, C _E','_A,, F, B, C D','G,, F, G, B, D',
+  'G,, E, G, C E','G,, D, G, C F','G,, D, G, B, F','G,, _E, A, C ^F',
+  'G,, =E, G, C G','G,, D, G, C F','G,, D, G, B, F','C,, C, G, _B, E'
+].map(row=>row.split(' '));
+const prelude={
+  value:18,key:'C',metre:'4/4',unit:16,label:'Complete prelude · Semiquavers',
+  scope:'All 35 bars · Simplified bass holds',
+  right: figures.map(([, ,a,b,c])=>{
+    const group=a+b+c;
+    return 'z2 '+group+' '+group+' z2 '+group+' '+group;
+  }).concat(['z2 F,A,C F C A, C z7','z2 GB df dB dBGB DFED','!fermata![EGc]16']),
+  left: figures.map(([a,b])=>a+' '+b+'7 '+a+' '+b+'7')
+    .concat(['C,, C,7 C, A, F, A, F, D, F, D,','C,, B,,7 B,,8','[C,,C,]16'])
 };
+// The slower practice line follows the same harmonic course. Raise
+// the low arpeggios one octave to keep them playable on B-flat clarinet.
+const preludeLine=figures.map(([, ,a,b,c],i)=>{
+  const notes=[a,b,c].map(n=>i<15?n:n.endsWith(',')?n.slice(0,-1):n.toLowerCase());
+  return [...notes,...notes,notes[0],notes[1]].join(' ');
+}).concat(['F A c f c A c A','G B e g e B G D/G B e g e d B D','c8']);
+study('Prelude in C major','Piano repertoire','Johann Sebastian Bach · BWV 846',['Bach-Gesellschaft, Vol. 14 (1866)','https://imslp.org/wiki/Das_wohltemperierte_Klavier_I,_BWV_846-869_(Bach,_Johann_Sebastian)'],68,'4/4',4,
+  'C D G C A D G C A D G A D D C F D G C C F D G G C G G D C G G C F G C',
+  preludeLine.join('|'),{...classical,scope:'All 35 bars · Broken-chord arrangement',edition:prelude});
 
 // Historical melodies in their printed keys. The part after / is a simpler
 // reading for early players. Chord roots and practice accompaniments are editorial.
 function reading(title,group,reference,key,metre,tempo,start,chords,tune,extra={}) {
   const category = {
-    'Children’s lullabies':'Lullabies','Adult lullabies':'Lullabies',
-    'Nursery rhymes':'Children’s music','Piano repertoire':'Classical pieces'
+    'Cradle songs':'Lullabies',
+    'Nursery rhymes':'Children’s music'
   }[group];
   study(title,group,reference[0],reference.slice(1),tempo,metre,start,chords,tune,
     {category,key,reading:true,scope:'Melody · One verse',...extra});
 }
 const hastings = page => ['Thomas Hastings', 'The Mother’s Nursery Songs (1835), p. '+page,
   'https://www.gutenberg.org/files/42612/42612-h/images/'+String(page).padStart(3,'0')+'.png'];
-const cradle='Children’s lullabies';
+const cradle='Cradle songs';
 reading('Lullaby, Lullaby',cradle,hastings(7),'G','2/4',64,1,
   'G G D G G G D G G G D G',
   'BB d2/B2 d2|BB d2|AA cc/A2 c2|B3 z|BB dd|BB d2|A2 c2|B3 z|BB dd|BB d2|A2 d2|G4',
@@ -239,42 +282,40 @@ reading('Three Blind Mice','Nursery rhymes',nursery('threeblindmice'),'D','6/8',
   'D D D D D D D D D D D D',
   'F3 E3|D3-D z2|A3 GFE/A3 G2 E|F3 z2 A|d2 d cBc/d3 c2 c|d2 A A2 A|ddd cBc/d3 c2 c|d2 A A2 A|ddd cBc|d A2 A2 F|F3 E3|D3-D z2');
 reading('Oranges and Lemons','Nursery rhymes',nursery('oranges'),'A','3/4',108,3,
-  'A A D A A D A A A D E A D A E A',
-  'e2 c2 e2|c2 A2 Bc/c2 A2 c2|d2 B2 e2|c2 A4|e2 e2 c2|c2 A2 Bc|d2 B2 e2|c2 A4|B2 G2 B2|G2 E2 FG/G2 E2 G2|A2 F2 B2|G2 E4|B2 G2 B2|E4 FG|A2 F2 B2|E6',
-  {scope:'Opening 16 bars · Before the return'});
+  'A A E A A A E A E E D E E E D E A A E A A A E A A A D D A A D A',
+  'e2 c2 e2|c2 A2 Bc/c2 A2 c2|d2 B2 e2|c2 A4|e2 e2 c2|c2 A2 Bc|d2 B2 e2|c2 A4|B2 G2 B2|G2 E2 FG/G2 E2 G2|A2 F2 B2|G2 E4|B2 G2 B2|E4 FG|A2 F2 B2|E6|e2 c2 e2|c2 A2 Bc/c2 A2 c2|d2 B2 e2|c2 A4|e2 e2 c2|c2 A2 Bc|d2 B2 e2|c2 A4|e2 c2 g2|e2 c2 de|d2 f2 c2|d4 e2|e2 c2 g2|e2 c2 de|f2 e2 d2|c6',{scope:'Complete melody · Return and coda'});
 
 const spiritual='African American spirituals';
 const seaIslands=(number,page)=>['Traditional · Allen, Ware & Garrison',
   'Slave Songs of the United States (1867), no. '+number,
   'https://vmirror.imslp.org/files/imglnks/usimg/7/75/IMSLP320887-PMLP519225-Slave_Songs_of_the_United_States_slavesongsunite00allegoog.pdf#page='+page];
 reading('Roll, Jordan, Roll',spiritual,seaIslands(1,51),'D','2/4',96,5,
-  '- D G A D G A D D D G D D D G A D',
-  'A2|d d3 d d f e/d4 d2 f2|d2 d2 d2 A B/d2 d2 d2 A2|=cc c2 B2 B2/=c4 B4|A4 F4|G4 G2 A2|F4 D2 F2|E4 C2 C2|D4 z2 F2|D3 D F2 A2/D4 F2 A2|B4 z2 B2|A3 A F2 D2/A4 F2 D2|E2 A4 F2|D3 E F2 G2/D4 F2 G2|A B A4 G G/A2 A4 G2|F F F2 E2 E2/F4 E4|D4 z2',
-  {unit:16,scope:'Verse and response · Main tune without repeats'});
+  '- D G A D G A D D D G A D G A D D D G D D D G A D D G D D D G A D',
+  'A2|d d3 d d f e/d4 d2 f2|d2 d2 d2 A B/d2 d2 d2 A2|=cc c2 B2 B2/=c4 B4|A4 F4|G4 G2 A2|F4 D2 F2|E4 C2 C2|D4 z2 A2|d d3 d d f e/d4 d2 f2|d2 d2 d2 A B/d2 d2 d2 A2|=cc c2 B2 B2/=c4 B4|A4 F4|G4 G2 A2|F4 D2 F2|E4 C2 C2|D4 z2 F2|D3 D F2 A2/D4 F2 A2|B4 z2 B2|A3 A F2 D2/A4 F2 D2|E2 A4 F2|D3 E F2 G2/D4 F2 G2|A B A4 G G/A2 A4 G2|F F F2 E2 E2/F4 E4|D4 z2 F2|D3 D F2 A2/D4 F2 A2|B4 z2 B2|A3 A F2 D2/A4 F2 D2|E2 A4 F2|D3 E F2 G2/D4 F2 G2|A B A4 G G/A2 A4 G2|F F F2 E2 E2/F4 E4|D4 z2',
+  {unit:16,scope:'Verse and response · Repeats written out'});
 reading('Jehovah, Hallelujah',spiritual,seaIslands(2,52),'F','3/4',112,2,
-  '- F F C F F F C F F F F F F C F F',
-  'A2|c2 A2 c c/c2 A2 c2|d2 B2 d2|c2 A2 A2|G4 E2|F2 F2 B d/F2 F2 d2|c2 c2 A2|B2 A2 G2|F4 C2|A2 G2 E E/A2 G2 E2|F4 G A|B2 A2 G G|E4 E2|F F F2 B d/F2 F2 d2|c c c2 A2|B B A2 G2|F4',
-  {scope:'Call and response · One pass'});
+  '- F F C F F F C F F F C F F F C F F F F F F C F F F F F F F C F F',
+  'A2|c2 A2 c c/c2 A2 c2|d2 B2 d2|c2 A2 A2|G4 E2|F2 F2 B d/F2 F2 d2|c2 c2 A2|B2 A2 G2|F4 A2|c2 A2 c c/c2 A2 c2|d2 B2 d2|c2 A2 A2|G4 E2|F2 F2 B d/F2 F2 d2|c2 c2 A2|B2 A2 G2|F4 C2|A2 G2 E E/A2 G2 E2|F4 G A|B2 A2 G G|E4 E2|F F F2 B d/F2 F2 d2|c c c2 A2|B B A2 G2|F4 C2|A2 G2 E E/A2 G2 E2|F4 G A|B2 A2 G G|E4 E2|F F F2 B d/F2 F2 d2|c c c2 A2|B B A2 G2|F4',
+  {scope:'Verse and response · Repeats written out'});
 reading('I Hear from Heaven Today',spiritual,seaIslands(3,52),'F','2/4',92,4,
-  '- F F C C F F C F',
-  'A2 c2|d6 A2|d2 c2 A2 F F/d2 c2 A2 F2|G G F2 G A2 G/G2 F2 A2 G2|G4 A2 c2|d6 c2|d2 c2 A2 F F/d2 c2 A2 F2|F F C2 D F2 F/F2 C2 D2 F2|F4',
-  {unit:16,scope:'Opening response · Rhythm study'});
+  '- F F C C F F C F F F C C F F C F F F C C F F C F',
+  'A2 c2|d6 A2|d2 c2 A2 F F/d2 c2 A2 F2|G G F2 G A2 G/G2 F2 A2 G2|G4 A2 c2|d6 f2|d2 c2 A2 F F/d2 c2 A2 F2|F F C2 D F2 F/F2 C2 D2 F2|F4 A2 c2|d6 A2|d2 c2 A2 F F/d2 c2 A2 F2|G G F2 G A2 G/G2 F2 A2 G2|G4 A2 c2|d6 f2|d2 c2 A2 F F/d2 c2 A2 F2|F F C2 D F2 F/F2 C2 D2 F2|F4 F2 GA|A2 A A A A G G/A2 A2 A2 G2|A2 F2 F2 F F|G G F2 G A2 G|G4 z2 G2|G2 G G G G F G/G2 G2 G2 G2|A2 F2 D2 F F|F F C2 D F2 F|F4',{unit:16,scope:'Response with repeat and complete verse'});
 reading('Blow Your Trumpet, Gabriel',spiritual,seaIslands(4,53),'G','2/4',106,5,
-  '- G G G G G D G G G D G D G D G G',
-  'G2|B2 B2 A2 A2|B2 B2 A3 A/B2 B2 A4|B2 B2 A2 G2|F2 G2 A2 G A/F2 G2 A2 A2|B2 B2 A2 A2|G3 E D2 F F/G4 D2 F2|G3 B A3 G/G2 B2 A2 G2|G4 z4|B3 B B2 B2/B4 B2 B2|c2 d2 z4|e4 e2 e2|=f e d2 c2 c2/=f2 d2 c4|B2 B2 A2 A2|G3 E D2 F F|G3 B A3 G|G4 z2',
-  {unit:16,scope:'Verse and refrain · Upper line without repeats'});
+  '- G G G G G D G G G G G G G D G G G D G D G D G G G D G D G D G G',
+  'G2|B2 B2 A2 A2|B2 B2 A3 A/B2 B2 A4|B2 B2 A2 G2|F2 G2 A2 G A/F2 G2 A2 A2|B2 B2 A2 A2|G3 E D2 F F/G4 D2 F2|G3 B A3 G/G2 B2 A2 G2|G4 z2 G2|B2 dd B2 A2/B2 d2 B2 A2|B2 dd A2 A2/B2 d2 A2 A2|B2 B2 A2 G2|F2 G2 A2 G A/F2 G2 A2 A2|B2 B2 A2 A2|G3 E D2 F F/G4 D2 F2|G3 B A3 G/G2 B2 A2 G2|G4 z2 z2|B3 B B2 B2/B4 B2 B2|c2 d3 z3/c2 d2 z4|e4 e2 e2|=f e d2 c c B B/=f2 d2 c2 B2|B2 B2 A2 A2|G3 E D2 F F|G3 B A3 G|G4 z2 z2|B3 B B2 B2/B4 B2 B2|c2 d3 z3/c2 d2 z4|e4 e2 e2|=f e d2 c c B B/=f2 d2 c2 B2|B2 B2 A2 A2|G3 E D2 F F|G3 B A3 G|G4 z2',
+  {unit:16,scope:'Verse and response · Repeats written out'});
 
 const evening='Evening and prayer';
 reading('Pleyel’s Hymn','Children’s hymns',hastings(43),'D','2/4',76,3,
   'D G A D D G A D D G A D D G A D',
   'c4 e4|B6 c2/B4 c4|d4 B3 c/d4 c4|c6 z2|c4 e4|B6 c2|d4 B3 c|A6 z2|B4 c4|A6 B2|G4 F4|E6 z2|c4 e4|B6 c2|d4 B3 c/d4 c4|A6 z2',{unit:16});
 reading('Now I Lay Me Down',evening,hastings(61),'A','4/4',64,2,
-  'A E A D A D A E',
+  'A E A D A D A EA',
   'A2 A2 A2 A2|B2 c B A3 B/B2 c2 A2 B2|c2 c2 c2 c2|d2 e d c3 d/d2 e2 c2 d2|e2 e2 d2 d2|c2 c2 B3 B|c B d2 B2 A2|B2 A G A4');
 reading('The Sun Hath Gone to Rest',evening,hastings(62),'Eb','6/8',54,3,
-  '- B F E E B B B E',
-  'G A|B4 G2 B4 G2|c6-c4 B2|A4 G2 F2 G2 A2/A4 G2 F4 A2|G6-G4 G A|B4 G2 B4 G2|e4 B2 e4 B2|g4 g2 f2 e2 f2/g6 f4 f2|e6-e4',
-  {unit:16,scope:'Two phrases · Repeat omitted'});
+  '- B F E E B B B E B F E E B B B E',
+  'G A|B4 G2 B4 G2|c6-c4 B2|A4 G2 F2 G2 A2/A4 G2 F4 A2|G6-G4 G A|B4 G2 B4 G2|e4 B2 e4 B2|g4 g2 f2 e2 f2/g6 f4 f2|e6-e4 G A|B4 G2 B4 G2|c6-c4 B2|A4 G2 F2 G2 A2/A4 G2 F4 A2|G6-G4 G A|B4 G2 B4 G2|e4 B2 e4 B2|g4 g2 f2 e2 f2/g6 f4 f2|e6-e4',
+  {unit:16,scope:'Both phrases · Repeat included'});
 reading('And Now the Day Is Ending',evening,hastings(66),'F','4/4',72,2,
   '- F F F C F F C F F C F C F F C F',
   'F4|A2 c2 c2 d2|c4 A2 F2|E2 F2 B2 A2|G4 F2 E2|A2 c2 c2 d2|c4 A2 G2|A2 d2 c2 =B2/A2 d2 c4|c4 c4|f2 c2 B2 A2|d4 c2 e2|f2 c2 c B A2/f2 c2 B2 A2|G4 F2 E2|A2 c2 c2 d2|c4 A2 F2|G2 B2 A2 G2|F4');
@@ -287,39 +328,24 @@ reading('Hosanna','Praise and thanksgiving',hastings(72),'D','4/4',96,3,
   'd4|B2 G2 G2 F G/B2 G2 G2 G2|A3 B A2 B2/A2 B2 A2 B2|c2 A2 B2 G2|B4 A4|d4 e3 f/d4 e4|g4 e4|d3 B G2 d2/d2 B2 G2 d2|e f g2 f2 e2|d4 d4|B2 G2 G2 D G|A3 B A2 B2|e2 d2 B2 A2|E4',
   {scope:'Upper voice · Praise hymn'});
 
-reading('Wiegenlied · Brahms’ Lullaby','Adult lullabies',
+reading('Wiegenlied · Brahms’ Lullaby',cradle,
   ['Johannes Brahms · Op. 49 No. 4','Brahms Werke XXIV (1926–27), plate J.B. 148, p. 14',
    'https://ks15.imslp.org/files/imglnks/usimg/a/a0/IMSLP81910-PMLP22223-Brahms_Werke_Band_24_Breitkopf_JB_148_Op_49_filter.pdf#page=10'],
   'Eb','3/4',72,4,'- E E E E B B B E A E B E A E B E',
   'GG|B3 G G2/B4 G2|B2 z2 GB|e2 d3 c/e2 d2 c2|c2 B2 FG|A2 F2 FG|A2 z2 FA|dc B2 d2/d2 B2 d2|e2 z2 EE|e4 c A/e4 A2|B4 G E|A2 B2 c2|B4 EE|e4 c A|B4 G E|A2 G2 F2|E4',
   {scope:'Vocal melody · One verse without grace notes'});
-const rocking='D,, A, [DF] [CG] A,2';
-reading('Berceuse in D flat major','Adult lullabies',
-  ['Frédéric Chopin · Op. 57','Godowsky edition (1923), p. 1',
-   'https://s9.imslp.org/files/imglnks/usimg/7/74/IMSLP105578-PMLP02636-Godowsky_Chopin_Berceuse.pdf#page=6'],
-  'Db','6/8',44,6,'D D D D','f3 eaf/f3 e2 f|efd cde/e2 d c2 e|A d2 ega/A d2 e2 a|bag fed/b2 g f2 d',
-  {scope:'Theme · Bars 3–6',edition:{value:19,metre:'6/8',unit:8,key:'Db',label:'Theme with rocking bass',
-    scope:'Bars 1–6 · Piano opening without pedal or fingering',right:['z6','z6','f3 eaf','efd cde','A d2 ega','bag fe[cd]'],left:Array(6).fill(rocking)}});
-reading('Piano Sonata in C major · K. 545','Piano repertoire',
-  ['Wolfgang Amadeus Mozart','Mozarts Werke XX (1878), p. 2',
-   'https://vmirror.imslp.org/files/imglnks/usimg/a/a9/IMSLP56442-PMLP01855-Mozart_Werke_Breitkopf_Serie_20_KV545.pdf#page=1'],
-  'C','4/4',106,4,'C GC FC GC','c4 e2 g2|B3 c c2 z2/B4 c2 z2|a4 g2 c2|g2 fe e2 z2/g4 e2 z2',
-  {scope:'Opening four bars · Simplified theme',edition:{value:17,metre:'4/4',unit:16,key:'C',
-    label:'Allegro · Alberti bass',scope:'Opening four bars · Both parts from the score',
-    right:['!p!(c8 e4) g4','(B6 cd c4) z4',"(a8 g4) c'4",'(g4 !trill!f2 ef e4) z4'],
-    left:['C2G2E2G2 C2G2E2G2','D2G2F2G2 C2G2E2G2','C2A2F2A2 C2G2E2G2','B,2G2D2G2 C2G2E2G2']}});
 reading('Praise, Member',spiritual,seaIslands(5,54),'G','2/4',104,4,
-  'G G G G G G D G G G G D D G D G',
-  'd4 B2 d2|ed d4 B2/e2 d2 d2 B2|G2 G2 G2 A2|B D3 D2 z2/B2 D2 D2 z2|d4 B2 d2|ed d4 c2|B2 B2 A3 A|G4 d3 c|B2 G2 G2 G A|B G3 G2 G G/B2 G2 G4|F2 D2 D2 G2|F F A2 A3 A|F2 D2 F2 A2|d4 d3 c|B2 B2 A3 G/B4 A2 G2|G4 z4',
-  {unit:16,scope:'Praise and response · Upper line study'});
+  'G G G G G G D G G G G G G G D G G G G D D G D G G G G D D G D G',
+  'd4 B2 d2|ed d4 B2/e2 d2 d2 B2|G2 G2 G2 A2|B D3 D2 z2/B2 D2 D2 z2|d4 B2 d2|ed d4 c2|B2 B2 A3 A|G4 z4|d4 B2 d2|ed d4 B2/e2 d2 d2 B2|G2 G2 G2 A2|B D3 D2 z2/B2 D2 D2 z2|d4 B2 d2|ed d4 c2|B2 B2 A3 A|G4 d3 c|B2 G2 G2 G A|B G3 G2 G G/B2 G2 G4|F2 D2 D2 G2|F F A2 A3 A|F2 D2 F2 A2|d4 d3 c|B2 B2 A3 G/B4 A2 G2|G4 d3 c|B2 G2 G2 G A|B G3 G2 G G/B2 G2 G4|F2 D2 D2 G2|F F A2 A3 A|F2 D2 F2 A2|d4 d3 c|B2 B2 A3 G/B4 A2 G2|G4 z4',
+  {unit:16,scope:'Verse and response · Repeats written out'});
 reading('Wrestle On, Jacob',spiritual,seaIslands(6,54),'Bb','2/4',98,4,
-  'B B F B F B B B F F B B',
-  'z2 F2 B2 B2|B d c B A2 B2/B2 c2 A2 B2|c3 c G2 G2/c4 G2 G2|A2 A2 B4|F6 F2|D2 F2 B2 c2|d3 B c4/d4 c4|d2 c4 z2|F6 F2|D2 F2 e2 e2|d2 d2 c2 c2|B4 z4',
-  {unit:16,scope:'Verse and response · Rhythm study'});
+  'B B F B F B B F B F B B B F F B B F F B B',
+  'z2 F2 B2 B2|B d c B A2 B2/B2 c2 A2 B2|c3 c G2 G2/c4 G2 G2|A2 A2 B4|F4 z4|z2 F2 B2 B2|B d c B A2 B2/B2 c2 A2 B2|c3 c G2 G2/c4 G2 G2|A2 A2 B4|F6 F2|D2 F2 B2 c2|d3 B c4/d4 c4|d2 c4 z2|F6 F2|D2 F2 e2 e2|d2 d2 c2 c2|B4 z4|F6 F2|D2 F2 e2 e2|d2 d2 c2 c2|B4 z4',
+  {unit:16,scope:'Verse and response · Repeats written out'});
 reading('The Lonesome Valley',spiritual,seaIslands(7,55),'A','2/4',82,5,
-  'A A A A A A E E A A E A',
-  'c4 c e3/c4 e4|c B A B B c3/c2 B2 A2 c2|A4 B2 c B/A4 B4|A2 F2 E F3|F2 F F F2 E2/F4 F2 E2|F A A4 C2|E2 E E E2 C2|E E E C3 E2|F2 F G A2 B2|c4 A2 A2|B2 A2 F2 E2|F4 z4',
-  {unit:16,scope:'Verse and response · Rhythm study'});
+  'A A A A A A A A A A E E A A E A A A E E A A E A',
+  'c4 c e3/c4 e4|c B A B B c3/c2 B2 A2 c2|A4 B2 c B/A4 B4|A2 F2 E F3|c4 c e3/c4 e4|c B A B B c3/c2 B2 A2 c2|A4 B2 c B/A4 B4|A2 F2 E F3|F2 F F F2 E2/F4 F2 E2|F A A4 C2|E2 E E E2 C2|E E E C3 E2|F2 F G A2 B2|c4 A2 A2|B2 A2 F2 E2|F4 z4|F2 F F F2 E2/F4 F2 E2|F A A4 C2|E2 E E E2 C2|E E E C3 E2|F2 F G A2 B2|c4 A2 A2|B2 A2 F2 E2|F4 z4',
+  {unit:16,scope:'Verse and response · Repeats written out'});
 reading('Children, Listen','Children’s hymns',hastings(71),'D','6/8',66,2,
   'D G A G G A D G D D A D',
   'd2 d d2 c/d3 d2 c|B2 B B2 z|A2 A A2 B|c B2 A2 z|B2 B B2 A|B c2 d2 z|e2 e d2 c|B3 A3|G3 G2 z|g2 f g e c/g3 e2 c|B3 A3|G3-G3',

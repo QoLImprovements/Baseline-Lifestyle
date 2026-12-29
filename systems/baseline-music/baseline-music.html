@@ -14,7 +14,7 @@
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-4de30aaec2f14401" data-baseline-gradient-alignment="true">
-<link href="/systems/baseline-music/css/music.css?v=sha256-89b1fa03cf581281" rel="stylesheet">
+<link href="/systems/baseline-music/css/music.css?v=sha256-25ac1e919e27147e" rel="stylesheet">
 <meta property="og:description" content="Practise hymns, spirituals, lullabies, nursery rhymes and classical music on piano or B♭ clarinet. Choose your arrangement and read either piano hand separately or both together.">
 <meta property="og:title" content="The Music Room">
 <meta property="og:type" content="website">
@@ -75,6 +75,7 @@
       <nav id="library" aria-label="Music pieces"></nav>
       <select id="pick" aria-label="Select a piece"></select>
     </aside>
+    <p id="missingScore" role="status" hidden>This piece is unavailable. Choose another piece from the music library.</p>
     <article id="reader" aria-label="Sheet music">
       <div class="music-tools">
         <label>Instrument<select id="instrument"><option value="piano">Piano</option><option value="clarinet">B♭ Clarinet</option></select></label>
@@ -82,17 +83,23 @@
         <button id="original" type="button">Original</button>
         <label>Display<select id="hands"><option value="both">Left &amp; Right Hands</option><option value="left">Left Hand Only</option><option value="right">Right Hand Only</option></select></label>
       </div>
+      <button type="button" id="facsimile" aria-pressed="false" aria-controls="printedPages" hidden>Complete piano score</button>
       <div id="levelInfo" aria-live="polite"></div>
       <details id="scaleGuide"><summary>How the 1–30 scale works</summary>
         <p>1–5 · First steps &nbsp; 6–10 · Developing &nbsp; 11–15 · Intermediate &nbsp; 16–20 · Advanced &nbsp; 21–25 · Expert &nbsp; 26–30 · Virtuoso</p>
-        <p>These are practice estimates for the available arrangements. Rhythm, leaps, tempo and hand coordination all matter. La Campanella sets the piano benchmark at 30.</p>
-        <p>Original restores the starting version and both piano hands. The description identifies a printed part, practice arrangement or excerpt. Choose a lower number for a simpler version where available. Follow the source link to compare the printed music.</p>
+        <p>These are practice estimates for the available arrangements. Rhythm, leaps, tempo and hand coordination all matter.</p>
+        <p>Original restores the starting version and both piano hands. All levels cover the complete piece or one complete pass through a song’s tune. Choose a lower number for a simpler version where available. Follow the source link to compare the printed music.</p>
       </details>
       <div id="transport" role="group" aria-label="Score player">
+        <div class="edition-tools" hidden>
+          <button type="button" id="practice">Back to player</button>
+          <button type="button" id="zoomScore" aria-pressed="false">Zoom</button>
+        </div>
         <div class="transport-row">
           <button type="button" id="perform" disabled>Play</button>
-          <button type="button" id="rewind" aria-label="Return to start" title="Return to start">↤</button>
+          <button type="button" id="rewind" aria-label="Return to start" title="Return to start"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path d="M2 3h2v14H2zm15 0v14L6 10z"/></svg></button>
           <input type="range" id="position" aria-label="Playback position" min="0" max="1" step="0.01" value="0">
+          <div id="audioMessage" role="status"></div>
           <output id="clock" aria-live="off">0:00</output>
           <button id="expand" type="button" aria-pressed="false">Fullscreen</button>
         </div>
@@ -107,12 +114,12 @@
             <input id="volume" type="range" min="0" max="100" value="72">
           </label>
         </div>
-        <div id="audioMessage" role="status"></div>
       </div>
       <div class="paper">
         <h2 id="pieceTitle" aria-live="polite">Amazing Grace</h2>
         <div id="credit"></div>
         <p id="scope"></p>
+        <div id="printedPages" class="edition-pages" hidden></div>
         <div id="notation"><noscript>Enable JavaScript to view sheet music.</noscript></div>
       </div>
     </article>
@@ -122,8 +129,8 @@
 <script defer src="/sitewide/js/baseline-protected-access.js?v=sha256-e78fb935f82da1a2"></script>
 <script defer src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script><script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script><script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script><script defer src="/sitewide/js/baseline-shared.js?v=sha256-3176ee030adb0cb0"></script>
 <script defer src="/systems/baseline-music/vendor/abcjs-basic-min.js?v=sha256-9a6ac915174d0cb0"></script>
-<script defer src="/systems/baseline-music/js/hymns.js?v=sha256-73d75e25c9824ede"></script>
-<script defer src="/systems/baseline-music/js/player.js?v=sha256-544f158cc51119f8"></script>
-<script defer src="/systems/baseline-music/js/music.js?v=sha256-f5e58d6c93c61828"></script>
+<script defer src="/systems/baseline-music/js/hymns.js?v=sha256-e7161ecefc845ef3"></script>
+<script defer src="/systems/baseline-music/js/player.js?v=sha256-ca7e38d5f224cf0b"></script>
+<script defer src="/systems/baseline-music/js/music.js?v=sha256-c1483c3a6e83e0c0"></script>
 </body>
 </html>

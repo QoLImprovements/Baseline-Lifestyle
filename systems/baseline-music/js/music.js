@@ -6,8 +6,8 @@
   const pick = byId('pick');
   const player = window.createScorePlayer(reader, notation);
   const alphabetical = new Intl.Collator('en-GB', {sensitivity:'base', numeric:true});
-  const group = byId('group'), bell = window.bellStudy;
-  const all = [...window.baselineHymns,bell].sort((a,b)=>alphabetical.compare(a.title,b.title));
+  const group = byId('group');
+  const all = [...window.baselineHymns].sort((a,b)=>alphabetical.compare(a.title,b.title));
   const normal = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const slug = h => normal(h.title).replace(/[^a-z0-9]+/g, '-');
   const family = h => h.category || 'Hymns';
@@ -18,11 +18,7 @@
   // Some tunes skip textures that do not suit their metre or character.
   const steps = h => piano() ? (h.piano || [0,1,2,3,4,5,6]) : [0,1,2];
   function arrangements(h){
-    if (h === bell) return [
-      {value:16,label:'Bell figure one octave lower'},
-      {value:23,label:'Octave leaps without doubled notes'},
-      {value:30,label:'Original register · opening study',original:true}
-    ];
+    if (h.parts) return h.parts[instrument.value];
     const wind = !piano();
     // Estimate technical demand from the written line as well as its texture.
     const pitches = h.tune.replace(/\/[^|]+/g,'').match(/[A-Ga-g],?/g) || [];
@@ -51,25 +47,6 @@
   const current = () => arrangements(piece).find(a=>a.value===Number(level.value));
   let piece;
 
-  function bellScore(width){
-    const both = hands.value==='both', left = hands.value==='left';
-    const lines = ['X:1','M:6/8','L:1/16','Q:3/8='+bell.tempo];
-    if (both) lines.push('%%score { RH | LH }','V:RH clef=treble','V:LH clef=treble');
-    lines.push('K:G#m');
-    const upper = bell.treble.map(bar=>{
-      if(level.value==='30') return bar;
-      const single = bar.replaceAll("[d'd'']","d''");
-      return level.value==='16' ? single.replaceAll("d''","d'") : single;
-    });
-    const count = width<600 ? 1 : 2;
-    for(let i=0;i<upper.length;i+=count){
-      const line = bars=>bars.slice(i,i+count).join(' | ') + (i+count>=bars.length?' |]':' |');
-      if(both) lines.push('[V:RH] '+line(upper),'[V:LH] '+line(bell.bass));
-      else lines.push(line(left?bell.bass:upper));
-    }
-    return lines.join('\n');
-  }
-
   // Root, third, fifth and octave, voiced within a single octave for one hand.
   const chords = {
     B:['B,,','D,','F,','B,'], C:['C,','E,','G,','C'], D:['D,','F,','A,','D'], E:['E,','G,','B,','E'],
@@ -86,7 +63,7 @@
     if (step < 5) {
       const pair = '[' + third + fifth + ']';
       const figure = [[root,fifth,root,fifth],[root,pair,pair,pair],[root,third,fifth,third]][step-2];
-      return figure.slice(0,length/beat).map(note => note + beat).join(' ');
+      return figure.slice(0,Math.ceil(length/beat)).map((note,i) => note + Math.min(beat,length-i*beat)).join(' ');
     }
     // Keep the bass below the melody even when it descends below middle C.
     const pattern = metre === '6/8' ? [0,1,2,3,2,1] : [0,2,1,2,3,2,1,2];
@@ -113,25 +90,24 @@
     return result.join(' ');
   }
 
-  function printedTheme(width){
-    const both=hands.value==='both', left=hands.value==='left';
-    const {metre,unit,key,sections,right}=piece.edition;
+  function editionScore(width,part){
+    const both=piano() && hands.value==='both', left=piano() && hands.value==='left';
+    const {metre,unit,key}=piece.edition;
     const lines=['X:1','M:'+metre,'L:1/'+unit,'Q:'+(metre.endsWith('/8')?'3/8':'1/4')+'='+piece.tempo];
     if(both) lines.push('%%score { RH | LH }','V:RH clef=treble','V:LH clef=bass');
     lines.push('K:'+key+(left?' clef=bass':''));
     const size=width<550 ? 2 : 4;
-    for(const [from,to] of sections || [[0,right.length]]){
-      for(let i=from;i<to;i+=size){
-        const line=hand=>piece.edition[hand].slice(i,Math.min(to,i+size)).join(' | ')+' |';
-        if(both) lines.push('[V:RH] '+line('right'),'[V:LH] '+line('left'));
-        else lines.push(line(left?'left':'right'));
-      }
+    for(let i=0;i<part.right.length;i+=size){
+      const last=i+size>=part.right.length;
+      const line=hand=>part[hand].slice(i,i+size).join(' | ')+(last?' |]':' |');
+      if(both) lines.push('[V:RH] '+line('right'),'[V:LH] '+line('left'));
+      else lines.push(line(left?'left':'right'));
     }
     return lines.join('\n');
   }
 
   function score(step, width) {
-    if(current().edition) return printedTheme(width);
+    if(piece.parts || current().edition) return editionScore(width,piece.parts ? current() : piece.edition);
     const grand = piano() && hands.value === 'both';
     const left = piano() && hands.value === 'left';
     const changes = piece.chords.split(' ');
@@ -179,7 +155,7 @@
       notation.textContent = 'Sheet music could not load. Please refresh the page.';
       return;
     }
-    const [tune] = ABCJS.renderAbc(notation, piece===bell ? bellScore(width) : score(current().step,width), {
+    const [tune] = ABCJS.renderAbc(notation, score(current().step,width), {
       staffwidth:Math.max(320,width-35),responsive:'resize',stretchlast:true,
       visualTranspose:piano()?0:2,add_classes:true,foregroundColor:'#2d102e',
       paddingright:9,paddingleft:9,paddingtop:10,paddingbottom:15
@@ -201,7 +177,7 @@
       if(category.value && family(h)!==category.value || group.value && h.group!==group.value ||
         !normal([h.title,h.group,h.credit,family(h)].join(' ')).includes(query)) continue;
       const versions=arrangements(h);
-      const range=versions[0].value+'–'+versions.at(-1).value+(h===bell?' · Piano':'');
+      const range=versions[0].value+'–'+versions.at(-1).value;
       pick.add(new Option(h.title+' · '+range,slug(h)));
       const button=document.createElement('button');
       const detail=document.createElement('small');
@@ -217,20 +193,58 @@
     }
     pick.disabled=!pick.length;
     if(!pick.length) library.textContent='No matching pieces.';
-    if(![...pick.options].some(o=>o.value===slug(piece))){
+    if(!piece || ![...pick.options].some(o=>o.value===slug(piece))){
       pick.add(new Option(pick.length?'Choose a piece':'No matching pieces',''),0);
       pick.options[0].disabled=true;
       pick.value='';
     } else pick.value=slug(piece);
   }
 
+  const printButton=byId('facsimile'), pages=byId('printedPages'), zoom=byId('zoomScore');
+  function setPrint(open) {
+    printButton.hidden=!piece.print;
+    printButton.setAttribute('aria-pressed',String(open));
+    printButton.textContent='Complete piano score';
+    pages.hidden=reader.querySelector('.edition-tools').hidden=!open;
+    reader.classList.toggle('printed',open);
+    for(const el of [instrument,level,hands,byId('original')]) el.closest('label,button').hidden=open || (el===hands && !piano());
+    byId('scaleGuide').hidden=byId('levelInfo').hidden=open;
+    pages.replaceChildren();
+    pages.classList.remove('zoom');
+    zoom.setAttribute('aria-pressed','false');
+    if (!open) return;
+    player.pause();
+    const {id,credit,heights}=piece.print;
+    byId('scope').textContent='Complete piano score · '+heights.length+' pages · Read only';
+    byId('credit').textContent=credit;
+    heights.forEach((height,index)=>{
+      const img=new Image(1740,height);
+      img.alt=piece.title+' · Page '+(index+1)+' of '+heights.length;
+      img.loading=index?'lazy':'eager';
+      img.src='/systems/baseline-music/scores.php?page='+id+'-'+(index+1);
+      img.onerror=()=>{
+        const retry=document.createElement('button');
+        retry.textContent='Reload page '+(index+1);
+        retry.onclick=()=>{retry.replaceWith(img);img.src=img.src;};
+        img.replaceWith(retry);
+      };
+      pages.append(img);
+    });
+  }
+  printButton.onclick=()=>{setPrint(true);save();byId('practice').focus({preventScroll:true});};
+  byId('practice').onclick=()=>{show(Number(level.value));save();printButton.focus();};
+  zoom.onclick=()=>zoom.setAttribute('aria-pressed',String(pages.classList.toggle('zoom')));
+
   function show(value){
+    reader.hidden=false;
+    byId('missingScore').hidden=true;
+    setPrint(false);
     byId('pieceTitle').textContent=piece.title;
     const credit=byId('credit');
     credit.textContent=piece.credit || 'The Music Room · Original hymn';
     if(piece.source || piece.url){
       const link=document.createElement('a');
-      link.textContent=piece.credit+(piece===bell?' · Open complete score':'');
+      link.textContent=piece.credit;
       link.href=piece.url || 'https://hymnary.org/hymn/'+piece.source;
       link.target='_blank';
       link.rel='noopener';
@@ -238,15 +252,13 @@
     }
     byId('scope').textContent=piece.scope || (piece.url?'Simplified hymn study':
       piece.source?'One verse · Practice arrangement':'Short original hymn');
-    instrument.disabled=piece===bell;
-    if(piece===bell) instrument.value='piano';
     hands.parentElement.hidden=!piano();
     const versions=arrangements(piece);
     const original=versions.find(a=>a.original);
     level.replaceChildren(...versions.map(a=>new Option(a.value+(a.original?' (Original)':''),a.value)));
     level.value=versions.some(a=>a.value===value)?value:original.value;
     const choice=current();
-    if(choice.edition) byId('scope').textContent=piece.edition.scope;
+    if(choice.edition || piece.parts) byId('scope').textContent=piece.edition.scope;
     else if(piece.reading) {
       const mode=choice.step===0?'Simplified practice version':
         piano() && choice.step===6?'Printed duet':piano()?'Practice accompaniment':'Clarinet arrangement';
@@ -265,6 +277,8 @@
       if(val) url.searchParams.set(key,val);
       else url.searchParams.delete(key);
     }
+    if (pages.hidden) url.searchParams.delete('view');
+    else url.searchParams.set('view','print');
     history.pushState(history.state,'',url);
   }
   function groups(){
@@ -274,14 +288,22 @@
   }
   function restore(){
     const q=new URLSearchParams(location.search);
-    piece=all.find(h=>slug(h)===q.get('piece')) || window.baselineHymns[0];
+    piece=q.get('piece') ? all.find(h=>slug(h)===q.get('piece')) : window.baselineHymns[0];
     instrument.value=q.get('instrument')==='clarinet'?'clarinet':'piano';
     hands.value=['left','right'].includes(q.get('hands'))?q.get('hands'):'both';
     category.value=search.value='';
     groups();
+    if(!piece){
+      player.pause();
+      reader.hidden=true;
+      byId('missingScore').hidden=false;
+      list();
+      return;
+    }
     const value=Number(q.get('level'));
     // Old links used adjacent numbers for textures. Preserve those selections.
     show(!q.has('scale') && piece.start ? arrangements(piece)[value-piece.start]?.value : value);
+    if(piece.print && q.get('view')==='print') setPrint(true);
     const selected=library.querySelector('[aria-current]');
     if(selected) library.scrollTop=selected.offsetTop-library.offsetTop;
   }
