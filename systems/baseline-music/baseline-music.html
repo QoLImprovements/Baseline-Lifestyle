@@ -14,7 +14,7 @@
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-4de30aaec2f14401" data-baseline-gradient-alignment="true">
-<link href="/systems/baseline-music/css/music.css?v=sha256-e9b111188f9a0484" rel="stylesheet">
+<link href="/systems/baseline-music/css/music.css?v=sha256-cc20ca349460f2c7" rel="stylesheet">
 <meta property="og:description" content="Practise hymns on piano or B♭ clarinet. Choose your arrangement and read either piano hand separately or both together.">
 <meta property="og:title" content="Baseline Music">
 <meta property="og:type" content="website">
@@ -67,19 +67,27 @@
 <main class="wrap">
   <section class="section active" id="system" aria-label="Music Pieces">
     <aside id="hymns">
-      <h2>Hymns</h2>
-      <input type="search" id="searchMusic" placeholder="Search hymns" aria-label="Search hymns">
-      <select id="category" aria-label="Hymn category"><option value="">All categories</option></select>
-      <nav id="library" aria-label="Hymns"></nav>
-      <select id="pick" aria-label="Select a hymn"></select>
+      <h2>Music library</h2>
+      <input type="search" id="searchMusic" placeholder="Search pieces or composers" aria-label="Search pieces or composers">
+      <select id="category" aria-label="Music category"><option value="">All categories</option></select>
+      <select id="group" aria-label="Composer or subcategory"><option value="">All subcategories</option></select>
+      <label class="playable"><input type="checkbox" id="playable"> Playable here only</label>
+      <nav id="library" aria-label="Music pieces"></nav>
+      <select id="pick" aria-label="Select a piece"></select>
     </aside>
     <article id="reader" aria-label="Sheet music">
       <div class="music-tools">
         <label>Instrument<select id="instrument"><option value="piano">Piano</option><option value="clarinet">B♭ Clarinet</option></select></label>
         <label>Complexity<select id="level" aria-describedby="levelInfo"></select></label>
+        <button id="original" type="button">Original</button>
         <label>Display<select id="hands"><option value="both">Left &amp; Right Hands</option><option value="left">Left Hand Only</option><option value="right">Right Hand Only</option></select></label>
       </div>
-      <div id="levelInfo"></div>
+      <div id="levelInfo" aria-live="polite"></div>
+      <details id="scaleGuide"><summary>How the 1–30 scale works</summary>
+        <p>1–5 · First steps &nbsp; 6–10 · Developing &nbsp; 11–15 · Intermediate &nbsp; 16–20 · Advanced &nbsp; 21–25 · Expert &nbsp; 26–30 · Virtuoso</p>
+        <p>These are practice estimates for the available arrangements. Rhythm, leaps, tempo and hand coordination all matter. La Campanella sets the piano benchmark at 30.</p>
+        <p>Original restores the starting score for this instrument. A study covers only the passage indicated. Hymns usually play one verse. Use Repeat for further verses.</p>
+      </details>
       <div id="transport" role="group" aria-label="Score player">
         <div class="transport-row">
           <button type="button" id="perform" disabled>Play</button>
@@ -104,6 +112,13 @@
       <div class="paper">
         <h2 id="pieceTitle" aria-live="polite">Amazing Grace</h2>
         <div id="credit"></div>
+        <p id="scope"></p>
+        <div id="personal" hidden>
+          <label>Open your own PDF <input type="file" accept="application/pdf" id="pdf"></label>
+          <p>Stays on this device for this visit. No upload or playback.</p>
+          <a id="openPdf" hidden target="_blank" rel="noopener">Open PDF in a new tab</a>
+          <iframe id="pdfView" title="Personal sheet music" hidden></iframe>
+        </div>
         <div id="notation"><noscript>Enable JavaScript to view sheet music.</noscript></div>
       </div>
     </article>
@@ -113,8 +128,8 @@
 <script defer src="/sitewide/js/baseline-protected-access.js?v=sha256-c2ab2e44b56e8de2"></script>
 <script defer src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script><script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script><script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script><script defer src="/sitewide/js/baseline-shared.js?v=sha256-dfd4218eccec6d4a"></script>
 <script defer src="/systems/baseline-music/vendor/abcjs-basic-min.js?v=sha256-9a6ac915174d0cb0"></script>
-<script defer src="/systems/baseline-music/js/hymns.js?v=sha256-83e32f51c9d96031"></script>
-<script defer src="/systems/baseline-music/js/player.js?v=sha256-544f158cc51119f8"></script>
-<script defer src="/systems/baseline-music/js/music.js?v=sha256-57dbb931d2496228"></script>
+<script defer src="/systems/baseline-music/js/hymns.js?v=sha256-7fbf4fbb2761345c"></script>
+<script defer src="/systems/baseline-music/js/player.js?v=sha256-0e3e07e443085f47"></script>
+<script defer src="/systems/baseline-music/js/music.js?v=sha256-583d3a3afcaff6fc"></script>
 </body>
 </html>

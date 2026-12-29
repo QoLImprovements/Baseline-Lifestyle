@@ -248,6 +248,7 @@ window.createScorePlayer = function (reader, notation) {
   document.addEventListener('visibilitychange',()=>{ if (document.hidden && (running || loading)) pause(); });
 
   return {
+    pause,
     load(tune, selected, key) {
       const changed = identity !== key;
       if (changed) {

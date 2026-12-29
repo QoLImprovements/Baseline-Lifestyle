@@ -44,13 +44,24 @@ body[data-app="music"]{margin:0;background:var(--page-bg);color:var(--ink);font-
 #system :is(select,input[type=search]){display:block;width:100%;box-sizing:border-box;background:var(--plum)}
 #system input[type=search]{cursor:text;margin-bottom:8px}
 #system input::placeholder{color:var(--muted)}
+#system [hidden]{display:none!important}
+#hymns :is(select,input){min-width:0}
+#group{margin-top:8px}
+.playable{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:.9rem}
+#scaleGuide{margin:0 0 8px;font-size:.9rem}
+#scaleGuide summary{cursor:pointer;color:var(--gold)}
+#scope{font-size:.92rem;margin:8px auto}
+#personal{margin:24px auto}
+#personal a{color:inherit}
+#pdf{display:block;max-width:100%;margin:10px auto}
+#pdfView{width:100%;height:70vh;border:none}
 #library{margin-top:12px;max-height:66vh;overflow:auto}
 #library button{display:block;width:100%;text-align:left;margin:4px 0;background:transparent;border-color:transparent}
 #library button:hover,#expand:hover{border-color:var(--gold)}
 #library button[aria-current]{background:var(--gold);color:var(--plum);font-weight:650}
 #library small{display:block;font-size:.8rem;opacity:.85;margin-top:3px}
 .music-tools{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
-.music-tools label{flex:1 1 auto;font-size:.9rem;color:var(--muted)}
+.music-tools label{min-width:0;flex:1 1 9rem;font-size:.9rem;color:var(--muted)}
 .music-tools select{margin-top:4px}
 #levelInfo{font-size:.9rem;color:var(--muted);padding:10px 0}
 .paper{background:var(--parchment);color:var(--plum);border-radius:8px;padding:22px 12px;text-align:center}
@@ -99,9 +110,9 @@ body[data-app="music"]{margin:0;background:var(--page-bg);color:var(--ink);font-
   .hero{display:flex;align-items:center;justify-content:space-between;padding:8px 12px}
   .hero .hero-inner,.hero .tabs{width:auto;margin:0;padding:0;border:0}
   .hero .title{font-size:clamp(18px,5.5vw,24px)}
-  #hymns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  #hymns :is(h2,nav){grid-column:1/-1;margin:0}
-  #system input[type=search]{margin:0}
+  #hymns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+  #hymns :is(h2,nav,#searchMusic,.playable){grid-column:1/-1;margin:0}
+  #system input[type=search],#group{margin:0}
   #reader,#hymns{padding:8px}
   .paper{padding:16px 4px}
   .music-tools{gap:6px}
