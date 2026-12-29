@@ -87,14 +87,14 @@ function study(title,group,name,edition,tempo,metre,start,chords,tune,extra={}) 
     tempo,metre,start,chords,tune,piano:[0,1,3,4,5,6],...extra});
 }
 study('All People That on Earth Do Dwell','Praise','Old Hundredth',english,84,'4/4',2,
-  'C GC CG C C F GC C C F CG C C FG GC C',
-  'C4 C2 B,2|A,2 G,2 C2 D2|E4 E4/E4 E2 F2|E8|E4 E2 D2|C2 F2 E2 D2|C4 C4|C8|C4 D2 E2|E2 D2 C2 A,2|B,4 C4|C8|G4 F2 E2|D2 F2 E2 D2|C4 C4|C8');
+  'CG GC CG FG CG CG CG FC',
+  'C2 C2 B,2 A,2|G,2 C2 D2 E2|E2 E2 E2 D2|C2 F2 E2 D2|C2 D2 E2 E2|D2 C2 B,2 A,2|G2 F2 E2 D2/G2 F2 E2 C D|F2 E2 D2 C2');
 study('O God, Our Help in Ages Past','Trust','St Anne',english,82,'4/4',2,
-  '- C G C C F GC G C D G E A D G C',
-  'C2|E2 A2 G2 F2|E2 D2 C2 E2|D2 C2 B,2 C2|D6 E2|F2 A2 G2 F2|E2 D2 E2 F2|G6 G2/G4 A G G2|c2 B2 A2 G2|A2 F2 E2 D2|G6 E2|E2 F2 G2 E2|A2 G2 F2 E2|D2 E2 F2 D2|E2 D2 B,2 D2|C6');
+  '- C G C G C F G C',
+  'G,2|E2 A2 G2 C2|C2 B,2 C2 G,2|C2 G2 A2 F2|G2 B,2 C2 E2|G2 E2 F2 G2|A2 G2 F2 E2|D2 G,2 B,2 D2/D2 G,2 B,2 C D|C6',{scope:'Opening phrase · Simplified hymn study'});
 study('When I Survey the Wondrous Cross','Passion','Rockingham',english,72,'4/4',2,
-  'C G C C F G C C C F GC G C F G C',
-  'C2 C2 D2 E2|G4 F4|E2 D2 C2 B,2|C8/C6 B, C|E2 E2 F2 G2|A4 G4|G2 F2 E2 D2|E8|G2 G2 A2 G2|F4 E4|D2 G2 F2 E2|D8|C2 E2 G2 A2|F4 E4|D2 C2 B,2 D2|C8');
+  'C G C G C F G C',
+  'C2 E2 F2 D2|C2 E2 G4|A2 G2 G2 C2|B,2 A,2 G,4|G,2 C2 D2 E2|F2 G2 A4|G2 F2 E2 D2/G2 F2 E2 C D|C8',{scope:'Opening phrase · Simplified hymn study'});
 study('Abide with Me','Evening','Eventide · William Henry Monk',english,72,'4/4',3,
   'C FG C G C F G C C F D G C F G C',
   'E4 E2 D2|C4 G4|A2 G2 G2 F2|E8/E6 D E|E4 F2 G2|A4 G4|F2 E2 D2 E2|C8|G4 G2 F2|E4 F4|A2 G2 F2 E2|D8|E4 E2 D2|C4 F4|E2 D2 C2 B,2|C8');
@@ -120,8 +120,8 @@ study('God Save the King','National hymns','National Anthem',english,84,'3/4',2,
   'C G C G C G C G C C G C F C G C',
   'C2 C2 D2|B,3 C D2|E2 E2 F2|E3 D C2|D2 C2 B,2|C6|G2 G2 G2|G3 F E2|F2 F2 F2|F3 E D2|E2 F2 E2|D2 C2 E2|F2 G2 A2|E2 D2 C2|D4 B,2/D3 E D B,|C6');
 study('For the Beauty of the Earth','Praise','Dix · Conrad Kocher',english,104,'4/4',2,
-  'C C F G C C F G C F GC C',
-  'G2 E2 E2 D2|C2 C2 D4|E2 F2 E2 D2|C2 B,2 C4|G2 E2 E2 D2|C2 C2 D4|E2 F2 E2 D2|C2 B,2 C4|D2 E2 F2 G2|A2 G2 F4|E2 D2 C2 B,2/E2 D2 C2 A, B,|C4 C4');
+  'C F F G C F G C',
+  'C2 B,2 C2 D2|C2 F2 F4|E2 A2 B2 c2|A2 G2 G4|G2 F2 E2 D2|C2 F2 F4|E2 D2 C2 B,2/E2 D2 C2 A, B,|C8',{scope:'Opening phrase · Simplified hymn study'});
 
 const classical = {category:'Classical pieces',scope:'Theme study'};
 const beethoven = ['Breitkopf & Härtel · Beethoven Werke (1860s)','https://imslp.org/wiki/Beethovens_Werke'];
@@ -131,9 +131,19 @@ study('Ode to Joy','Ludwig van Beethoven','Symphony No. 9 · Finale',beethoven,1
 study('Für Elise','Ludwig van Beethoven','WoO 59 · opening',['Ludwig Nohl · Neue Briefe Beethovens (1867)','https://imslp.org/wiki/F%C3%BCr_Elise,_WoO_59_(Beethoven,_Ludwig_van)'],66,'3/4',5,
   '- E A E A E A E A',
   'e ^d|e ^d e B =d c|A4 z2|B4 z2|c4 e ^d|e ^d e B =d c|A4 z2|B4 c B/B3 A c B|A4',{...classical,scope:'Opening study · A minor'});
+// Mozarts Werke, Serie XXI, no. 6 (1878), p. 236. The two repeated
+// sections are expanded for playback. Grace notes precede the dotted figures.
+const mozartTheme = {
+  right:['c4 c4','g4 g4','a4 a4','g4 g4','f4 f4','e4 e4','d4 d3e','c8',
+    'g4 g4','f4 f4','e4 e4','d4 d4','g4 g4','f4 f4','e4 {edc}e3f','e4 d4',
+    'c4 c4','g4 g4','a4 a4','g4 g4','f4 f4','e4 e4','d4 {dcB}d3e','c8'],
+  left:['C,4 C4','E4 C4','F4 C4','E4 C4','D4 B,4','C4 A,4','F,4 G,4','C,8',
+    'E4 G,4','D4 G,4','C4 G,4','B,4 G,4','E4 G,4','D4 G,4','C4 C3D','[G,C]4 [G,B,]4',
+    'C,4 C4','E4 C4','F4 C4','E4 C4','D4 B,4','C4 A,4','F,4 G,4','C,8']
+};
 study('Ah, vous dirai-je, maman','Wolfgang Amadeus Mozart','K. 265 · Theme',['Mozarts Werke, Series XXI (1878)','https://vmirror.imslp.org/files/imglnks/usimg/b/b3/IMSLP56885-PMLP55775-Mozart_Werke_Breitkopf_Serie_21_KV265.pdf'],104,'4/4',1,
   'C F F G C G C G C F F C',
-  'C2 C2 G2 G2|A2 A2 G4|F2 F2 E2 E2|D2 D2 C4|G2 G2 F2 F2|E2 E2 D4|G2 G2 F2 F2|E2 E2 D4/E2 E2 D2 EF|C2 C2 G2 G2|A2 A2 G4|F2 F2 E2 E2|D2 D2 C4',classical);
+  'C2 C2 G2 G2|A2 A2 G4|F2 F2 E2 E2|D2 D2 C4|G2 G2 F2 F2|E2 E2 D4|G2 G2 F2 F2|E2 E2 D4/E2 E2 D2 EF|C2 C2 G2 G2|A2 A2 G4|F2 F2 E2 E2|D2 D2 C4',{...classical,edition:mozartTheme});
 study('Largo · New World Symphony','Antonín Dvořák','Symphony No. 9 · II',['Simrock (1894)','https://imslp.org/wiki/Symphony_No.9,_Op.95_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)'],66,'4/4',3,
   'C C G C C C G C F C F G C C G C',
   'E3 G G4|E3 D C4|D3 E G3 E|D8|E3 G G4|E3 D C4|D3 E D3 C|C8|A3 c c4|B3 G G4|A3 c B3 G|A8|E3 G G4|E3 D C4|D3 E D3 C/D3 E D2 E D|C8',classical);
@@ -145,7 +155,7 @@ study('Prelude in C major','Johann Sebastian Bach','BWV 846 · opening harmony',
   'G c e G c e G c|A d f A d f A d|G d f G d f G d|G c e G c e G c|A e a A e a A e|^F A d F A d F A|G B d G B d G B|E G c E G c E G/E G c e G c E G',{...classical,scope:'Broken-chord study · opening eight bars'});
 
 // S.141/3, Breitkopf & Härtel 1911, ed. Busoni, plate F.L.38.
-// Opening through the first statement of the bell figure, at sounding pitch.
+// Opening through the initial bell figure, at sounding pitch.
 // Fingering, grace notes and articulation omitted from the practice reduction.
 window.bellStudy = {
   title:'La Campanella', category:'Classical pieces', group:'Franz Liszt',

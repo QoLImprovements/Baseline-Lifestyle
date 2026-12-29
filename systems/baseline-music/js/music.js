@@ -30,10 +30,12 @@
     const heights = pitches.map(n=>'CDEFGABcdefgab'.indexOf(n[0])-(n.endsWith(',')?7:0));
     const leap = Math.max(...heights.map((n,i)=>i?Math.abs(n-heights[i-1]):0));
     const difficulty = Number(h.tempo>=105)+Number(leap>=5)+Number(/\^/.test(h.tune));
-    return steps(h).map((step,i)=>({
+    const choices=steps(h).map((step,i)=>({
       value:h.start+difficulty+(wind?[0,2,4]:[0,1,3,4,6,8,10])[step],
-      label:(wind?windParts:pianoParts)[step],step,original:i===0
+      label:(wind?windParts:pianoParts)[step],step,original:i===0 && (wind || !h.edition)
     }));
+    if(!wind && h.edition) choices.push({value:10,label:'Printed theme · Both repeats',edition:true,original:true});
+    return choices.sort((a,b)=>a.value-b.value);
   }
   const current = () => arrangements(piece).find(a=>a.value===Number(level.value));
   let piece;
@@ -83,7 +85,24 @@
     }).join('');
   }
 
+  function printedTheme(width){
+    const both=hands.value==='both', left=hands.value==='left';
+    const lines=['X:1','M:2/4','L:1/16','Q:1/4='+piece.tempo];
+    if(both) lines.push('%%score { RH | LH }','V:RH clef=treble','V:LH clef=bass');
+    lines.push(left?'K:C clef=bass':'K:C');
+    const size=width<550 ? 2 : 4;
+    for(const [from,to] of [[0,8],[0,8],[8,24],[8,24]]){
+      for(let i=from;i<to;i+=size){
+        const line=hand=>piece.edition[hand].slice(i,i+size).join(' | ')+' |';
+        if(both) lines.push('[V:RH] '+line('right'),'[V:LH] '+line('left'));
+        else lines.push(line(left?'left':'right'));
+      }
+    }
+    return lines.join('\n');
+  }
+
   function score(step, width) {
+    if(current().edition) return printedTheme(width);
     const grand = piano() && hands.value === 'both';
     const left = piano() && hands.value === 'left';
     const changes = piece.chords.split(' ');
@@ -221,6 +240,7 @@
     const original=versions.find(a=>a.original);
     level.replaceChildren(...versions.map(a=>new Option(a.value+(a.original?' (Original)':''),a.value)));
     level.value=versions.some(a=>a.value===value)?value:original.value;
+    if(current().edition) byId('scope').textContent='Complete theme · 24 bars with repeats · Variations in linked score';
     byId('levelInfo').textContent=current().label+' · '+(piano()?'Piano':'B♭ clarinet')+' · '+versions[0].value+'–'+versions.at(-1).value+' of 30';
     list();
     engrave();
@@ -252,7 +272,8 @@
     const value=Number(q.get('level'));
     // Old links used adjacent numbers for textures. Preserve those selections.
     show(!q.has('scale') && piece.start ? arrangements(piece)[value-piece.start]?.value : value);
-    library.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'});
+    const selected=library.querySelector('[aria-current]');
+    if(selected) library.scrollTop=selected.offsetTop-library.offsetTop;
   }
   for(const name of [...new Set(all.map(family))].sort(alphabetical.compare)) category.add(new Option(name,name));
   pick.onchange=()=>select(all.find(h=>slug(h)===pick.value));

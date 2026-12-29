@@ -200,3 +200,19 @@ test('Original restores both hands and the selected score, with a separate readi
   await expect(page.locator('#notation svg')).toBeVisible();
   await expect(page.locator('#level')).toHaveValue('30');
 });
+
+test('Printed Mozart theme and old practice links restore the intended versions',async({page})=>{
+  await page.goto(route+'?piece=ah-vous-dirai-je-maman');
+  await expect(page.locator('#level option:checked')).toHaveText('10 (Original)');
+  await expect(page.locator('#scope')).toContainText('24 bars');
+  await page.selectOption('#level','1');
+  await expect(page.locator('#scope')).toHaveText('Theme study');
+  await page.click('#original');
+  await expect(page.locator('#scope')).toContainText('24 bars');
+  await page.goto(route+'?piece=silent-night&level=9&hands=right');
+  await expect(page.locator('#levelInfo')).toContainText('Melodic variation');
+  await expect(page.locator('#hands')).toHaveValue('right');
+  await page.click('#original');
+  await expect(page.locator('#level option:checked')).toContainText('(Original)');
+  await expect(page.locator('#hands')).toHaveValue('both');
+});

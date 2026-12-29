@@ -40,3 +40,14 @@ test('All repertoire has distinct routes and the Liszt study has matching staves
   assert.deepEqual(treble.map(count),bass.map(count));
   assert.ok(treble.every((bar,i)=>count(bar)===(i===3?4:12)));
 });
+
+test('Printed Mozart theme supplies all 24 two-beat bars for each hand',()=>{
+  const theme=hymns.find(h=>h.edition).edition;
+  for(const hand of [theme.right,theme.left]){
+    assert.equal(hand.length,24);
+    for(const bar of hand){
+      const lengths=bar.replace(/\{[^}]+\}/g,'').match(/\d+/g);
+      assert.equal(lengths.reduce((n,v)=>n+Number(v),0)+(bar.endsWith('e')||bar.endsWith('f')||bar.endsWith('D')?1:0),8,bar);
+    }
+  }
+});
