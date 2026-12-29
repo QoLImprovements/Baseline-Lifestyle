@@ -32,7 +32,7 @@ test('Protected choice stays inside the mobile viewport',async ({page})=>{
     await expect(page.locator('#blProtectedChoices')).toBeHidden();
     await page.fill('#blProtectedCode','1234');
     await page.click('#blProtectedSubmit');
-    await expect(page.locator('#blProtectedChoices button')).toHaveText(['The Music Room','The Recipe Cupboard']);
+    await expect(page.locator('#blProtectedChoices button')).toHaveText(['The Music Room','The Vibrant Kitchen']);
     for(const item of await page.locator('#blProtectedChoices button').all()){
       const box=await item.boundingBox();
       expect(box.x).toBeGreaterThanOrEqual(0);
@@ -133,6 +133,9 @@ test('Cupboard inherits shared recipe typography before scripts, after enhanceme
       await page.goto('/baseline-food-approach/recipes');
       const foodList=await read(listSelectors);
       await page.goto(cup);
+      await expect(page.locator('h1.title')).toHaveText('The Vibrant Kitchen');
+      await expect(page.locator('#bl-pages-toggle')).toContainText('The Vibrant Kitchen');
+      await expect(page).toHaveTitle('Recipes · The Vibrant Kitchen · Baseline Lifestyle');
       expect(await read(listSelectors)).toEqual(foodList);
       await expect(page.locator('.hero .tab[aria-current=page]')).toHaveText('Recipes');
       for(const tab of await page.locator('.hero .tabs a.tab').all()){

@@ -48,7 +48,7 @@ for (const name of ['food-approach', 'natural-skincare', 'fitness', 'massage', '
   });
 }
 
-test('all reading systems, including the Recipe Cupboard, share defaults at element specificity', () => {
+test('all reading systems, including the Vibrant Kitchen, share defaults at element specificity', () => {
   const scope = ':where(body[data-app="food"], body[data-app="skin"], body[data-app="fitness"], body[data-app="recipe-box"]) ';
   for (const selector of ['h2', 'h3', 'h4', 'p', ':is(ul, ol)', 'li']) {
     assert.equal(shared.split(scope + selector + ' {').length, 2, selector);
