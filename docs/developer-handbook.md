@@ -33,6 +33,7 @@ System folders below are relative to `systems/`; each has a primary document wit
 | Public family | Source owner and editing guidance |
 | --- | --- |
 | `/` | `index.html`; homepage rules in `index/rules/`, shared header/themes; preserve mirrored grey cards, approved artwork and black/white pictogram assignments. |
+| `/baseline-music/system` | Communal menu only. Piano and B♭ clarinet in systems/baseline-music. Sort categories, subcategories and titles alphabetically by default. Author ABC melody, harmony and variations in js/hymns.js. Complexity runs from 1 to 10 with piece-specific limits. Use the music browser spec to check rendering. |
 | `/baseline-food-approach/*` | `baseline-food-approach/`; parent shell, recipe index `js/baseline-food-recipe-index.js`, standalone `recipes/*.html` content bodies, `ingredients/*.html` records. The build projects the authored recipe and ingredient records into marked regions of the parent HTML. The shared router opens the existing card; no browser fetch/replacement queue. Diet Log `baseline-diet-log.js`, `baseline-diet-food-library.js`, `food-data-service.js`, `api/food_data.php`; catalogue loads on first Diet Log activation only. |
 | `/baseline-natural-skincare/*` (Personal Care) | `baseline-natural-skincare/`; recipe bodies authored exactly once inside primary HTML, stable IDs/slugs. `ingredients/` records, `skincare-recipe-*` presentation integration, `skincare-routine-*` model/catalogue and routine runtime. Saved-data endpoints in local `api/`. |
 | `/baseline-massage/*` | `baseline-massage/`; System, Library, Planner and Routines; `massage-routines.js`, `baseline-massage-persistence.js`, `massage_data.php`. Preserve shared surfaces; preferences server-side in the Massage resource. |
@@ -88,7 +89,7 @@ Read `rules/recreation-system-rules.md` and the game-specific rules. Central con
 
 - `/` is Home. The legacy Home URLs redirect to root. Every primary section has a clean route; page changes inside a system use the shared router; exact detail and subview routes must reload correctly. Where a route changes, review the root Apache rules, shared JS mapping, local system rules and static test fixture together.
 - HTML/PHP and account APIs are no-store; private data is never cached as public assets. Production CSS/JS have a one-hour browser cache and must revalidate after expiry. Versioned static assets are independent of server-side saving.
-- Register root-relative CSS and JavaScript references shared by multiple primary documents in `tools/shared-asset-versions.mjs`. The primary documents are Home and the seven system pages. The registry also covers selected single-system assets. Use `npm run assets:sync` after edits and commit the source and all changed references together. The generated cache keys come from the actual asset bytes. Preserve the existing head order and parser timing. The structure test checks shared consumers and detects new multi-page assets missing from the registry.
+- Register root-relative CSS and JavaScript references shared by multiple primary documents in `tools/shared-asset-versions.mjs`. The primary documents are Home and the eight system pages. The registry also covers selected single-system assets. Use `npm run assets:sync` after edits and commit the source and all changed references together. The generated cache keys come from the actual asset bytes. Preserve the existing head order and parser timing. The structure test checks shared consumers and detects new multi-page assets missing from the registry.
 - Dynamic imports, constructed URLs and files referenced by only one primary document are outside that multi-page test. Review loader-specific version contracts before migrating those paths. Never change API request URLs to apply static asset versioning.
 - Keep initial payloads small. The Diet Log catalogue's generated records and runtime bundles are distinct from hand-authored logic. Do not load all data for unrelated tabs; do not delete generated records to reduce the file count. It is now loaded once upon entering Diet Log; a failed catalogue refuses to become a complete input authority.
 - Baseline Realm is optional until selected. Continue isolating scene assets; do not eagerly download all scene art for simple games. Profile requests and authenticated saving must remain properly isolated.
@@ -252,7 +253,7 @@ The shared sheet owns the banner surface, filter reset and default flex
 alignment of the inner row, spacer and action group. The header sheet
 keeps positioning, ordering and viewport-specific geometry. Preserve
 the narrow grid and fullscreen exceptions. Both sheets use managed
-content keys. Run assets:sync and check the seven system pages at
+content keys. Run assets:sync and check the eight system pages at
 390, 768 and 1440 pixels before publishing header changes.
 
 ### Psychology controls

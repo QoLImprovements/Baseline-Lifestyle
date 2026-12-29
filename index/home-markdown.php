@@ -17,4 +17,12 @@ foreach ($cards as [, $path, $title, $summary]) {
         "](https://baselinelifestyle.org", $path, ")\n\n",
         html_entity_decode($summary, ENT_QUOTES | ENT_HTML5, 'UTF-8'), "\n";
 }
+preg_match_all('~<a class="communal-link" role="menuitem" href="(/[^"]+)"[^>]*>([^<]+)</a>~', $source, $communal, PREG_SET_ORDER);
+if ($communal) {
+    echo "\n## Communal\n";
+    foreach ($communal as [, $path, $title]) {
+        echo "\n- [", html_entity_decode($title, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            "](https://baselinelifestyle.org", $path, ")\n";
+    }
+}
 echo "\n[Contact Baseline Lifestyle](mailto:", $contact[1], ")\n";

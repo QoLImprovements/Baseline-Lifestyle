@@ -12,6 +12,7 @@ const staticSystemNames = [
   'baseline-food-approach',
   'baseline-recreation',
   'baseline-massage',
+  'baseline-music',
   'baseline-natural-skincare',
   'baseline-psychology'
 ];

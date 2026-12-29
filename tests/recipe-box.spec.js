@@ -23,10 +23,12 @@ test('Home Communal stays inside the viewport under the mobile header',async ({p
     await page.goto('/');
     await page.locator('#bl-mobile-actions-toggle').click();
     await page.locator('#bl-mobile-actions-menu').getByText('Communal',{exact:true}).click();
-    const link=page.locator('#bl-communal-menu a');
+    const link=page.locator('#bl-communal-menu a[href="/baseline-recipe-box/recipes"]');
     await expect(link).toBeVisible();
     const header=await page.locator('.bl-top-header').boundingBox();
-    for(const item of [page.locator('#bl-communal-menu'),link]){
+    const music=page.locator('#bl-communal-menu a[href="/baseline-music/system"]');
+    await expect(music).toBeVisible();
+    for(const item of [page.locator('#bl-communal-menu'),link,music]){
       const box=await item.boundingBox();
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x+box.width).toBeLessThanOrEqual(width);
@@ -346,8 +348,8 @@ test('recipe box allows guests and supports responsive navigation', async ({page
         await page.locator('#bl-mobile-actions-toggle').click();
         await page.locator('#bl-mobile-actions-menu').getByText('Communal',{exact:true}).click();
       }else await page.locator('#bl-communal-toggle').click();
-      await expect(page.locator('#bl-communal-menu a')).toBeVisible();
-      await expect(page.locator('#bl-communal-menu a')).toHaveAttribute('href',home);
+      await expect(page.locator('#bl-communal-menu a[href="/baseline-recipe-box/recipes"]')).toBeVisible();
+      await expect(page.locator('#bl-communal-menu a[href="/baseline-recipe-box/recipes"]')).toHaveAttribute('href',home);
       const menu = await page.locator('#bl-communal-menu').boundingBox();
       expect(menu.x).toBeGreaterThanOrEqual(0);
       expect(menu.x + menu.width).toBeLessThanOrEqual(width + 1);

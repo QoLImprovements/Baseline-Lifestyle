@@ -27,7 +27,8 @@ function dropdown(runtime, system) {
   if (system === 'baseline-recipe-box') {
     links.push({href:'/baseline-recipe-box/recipes', label:'The Recipe Cupboard'});
   }
-  const current = links.find(link => link.href === '/' + system + (system === 'baseline-recipe-box' ? '/recipes' : '/system'));
+  const current = links.find(link => link.href === '/' + system + (system === 'baseline-recipe-box' ? '/recipes' : '/system'))
+    || communalLinks.find(link => link.href === '/' + system + '/system');
   if (!current) throw new Error('Missing menu destination for ' + system);
   const rows = links.map(link =>
     `        <a class="bl-pages-link" role="menuitem" href="${link.href}"${link === current ? ' aria-current="page"' : ''}>${link.label}</a>`
@@ -42,13 +43,15 @@ ${rows.join('\n')}
 }
 
 const communalLinks = [
+  {href:'/baseline-music/system', label:'Baseline Music'},
   {href:'/baseline-recipe-box/recipes', label:'The Recipe Cupboard'}
 ];
 
 function controls(runtime, system) {
   const communal = '<button id="bl-communal-toggle" class="bl-mini-btn" type="button" aria-label="Communal" aria-expanded="false" aria-haspopup="menu" aria-controls="bl-communal-menu"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M2 20v-2c0-6 14-6 14 0v2M15 5a3 3 0 0 1 0 6m3 3q4 0 4 6"/></svg></span><span class="bl-btn-label">Communal</span></button>' +
     '<div id="bl-communal-menu" class="bl-communal-menu" role="menu" aria-label="Communal" hidden>' +
-    communalLinks.map(link=>'<a class="communal-link" role="menuitem" href="'+link.href+'">'+link.label+'</a>').join('') + '</div>';
+    communalLinks.map(link=>'<a class="communal-link" role="menuitem" href="'+link.href+'"'+
+      (link.href.startsWith('/'+system+'/') ? ' aria-current="page"' : '')+'>'+link.label+'</a>').join('') + '</div>';
   const icon = name => runtime.match(new RegExp("const BASELINE_"+name+"_ICON_SVG = '([^']+)';"))[1];
   const mobile = runtime.match(/toggle\.innerHTML = '([^'\n]+Site controls<\/span>)';/)[1];
   const button = (id,label,aria=label) =>

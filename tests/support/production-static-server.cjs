@@ -38,6 +38,7 @@ const RECREATION_ROUTE = /^\/baseline-recreation\/(?:system|games(?:\/(?:pairs|d
    Playwright must be able to refresh a virtual route directly; otherwise a
    browser reload tests a 404 instead of the production application. */
 const STATIC_ROUTE_RULES = [
+  [/^\/baseline-music\/system\/?$/, '/systems/baseline-music/baseline-music.html'],
   [/^\/$/, '/index.html'],
   [/^\/baseline-food-approach\/(?:system|recipes|ingredient-library|diet-log)\/?$/, '/systems/baseline-food-approach/baseline-food-approach.html'],
   [/^\/baseline-massage\/(?:system|library|planner|routines)\/?$/, '/systems/baseline-massage/baseline-massage.html'],
@@ -52,6 +53,7 @@ const STATIC_ROUTE_RULES = [
 ];
 
 const DEFAULT_REDIRECTS = new Map([
+  ['/baseline-music', '/baseline-music/system'],
   ['/baseline-food-approach', '/baseline-food-approach/system'],
   ['/baseline-massage', '/baseline-massage/system'],
   ['/baseline-massage/types-of-massage', '/baseline-massage/library'],
