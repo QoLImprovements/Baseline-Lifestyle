@@ -2,7 +2,8 @@
 declare(strict_types=1);
 require_once dirname(__DIR__, 3) . '/sitewide/api/resource_authority.php';
 
-bl_session_start();
+require_once dirname(__DIR__, 3) . '/sitewide/api/room_access.php';
+bl_require_room_access(true);
 $uid = bl_require_user_id();
 $path = bl_saved_user_resource_path($uid, 'cupboard-settings');
 $default = ['view'=>'original','selections'=>[]];

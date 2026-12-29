@@ -280,6 +280,10 @@ html body[data-app] .bl-protected-code-row input::placeholder{
   -webkit-text-fill-color:#d9d4cc!important;
   opacity:1!important;
 }
+#blRoomChoices:not([hidden]){display:grid;gap:12px;margin-top:18px}
+#blRoomChoices a{display:grid;place-items:center;text-align:center;text-decoration:none}
+#blRoomChoices a:is(:hover,:focus-visible){outline:3px solid #ffd26a;outline-offset:2px}
+html body[data-app] #blRoomChoices a,
 html body[data-app] .bl-protected-code-row button{
   min-height:60px!important;
   padding:0 30px!important;

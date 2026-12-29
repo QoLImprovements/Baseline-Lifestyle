@@ -29,6 +29,7 @@
       '    </div>',
       '    <p class="bl-protected-access-status" id="blProtectedAccessStatus" role="status" aria-live="polite"></p>',
       '  </form>',
+      '  <nav id="blRoomChoices" aria-label="Protected rooms" hidden></nav>',
       '</section>'
       ].join('');
       document.body.appendChild(overlay);
@@ -46,7 +47,28 @@
     const codeInput = document.getElementById('blProtectedCode');
     const submitButton = document.getElementById('blProtectedSubmit');
     const status = document.getElementById('blProtectedAccessStatus');
+    const choices = document.getElementById('blRoomChoices');
+    const title = document.getElementById('blProtectedAccessTitle');
+    const copy = document.getElementById('blProtectedAccessCopy');
+    const prompt = title.textContent;
     let lastFocus = null;
+    let request = 0;
+
+    function showRooms(rooms){
+      choices.replaceChildren();
+      for (const room of rooms) {
+        const link = document.createElement('a');
+        link.href = room.href;
+        link.textContent = room.label;
+        choices.append(link);
+      }
+      codeInput.value = '';
+      status.textContent = '';
+      form.hidden = copy.hidden = true;
+      title.textContent = 'Choose a room';
+      choices.hidden = false;
+      choices.firstElementChild.focus();
+    }
 
     function cleanLockedQuery(){
       try{
@@ -58,6 +80,9 @@
     }
     function openDialog(message){
       lastFocus = document.activeElement;
+      title.textContent = prompt;
+      choices.hidden = true;
+      form.hidden = copy.hidden = false;
       overlay.hidden = false;
       button.setAttribute('aria-expanded','true');
       document.body.classList.add('bl-protected-dialog-open');
@@ -66,6 +91,9 @@
       requestAnimationFrame(function(){ try{codeInput.focus({preventScroll:true});}catch(_error){try{codeInput.focus();}catch(__error){}} });
     }
     function closeDialog(){
+      request++;
+      choices.replaceChildren();
+      codeInput.disabled = submitButton.disabled = false;
       overlay.hidden = true;
       button.setAttribute('aria-expanded','false');
       document.body.classList.remove('bl-protected-dialog-open');
@@ -75,6 +103,7 @@
     }
     async function submitCode(event){
       event.preventDefault();
+      const ticket = ++request;
       const code = codeInput.value;
       if(!code){ status.textContent = 'Enter a digital code.'; codeInput.focus(); return; }
       submitButton.disabled = true;
@@ -85,6 +114,11 @@
           method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'unlock',code:code})
         });
         const data = await response.json().catch(function(){return {};});
+        if(ticket !== request) return;
+        if(response.ok && data.ok && Array.isArray(data.rooms) && data.rooms.length){
+          showRooms(data.rooms);
+          return;
+        }
         if(!response.ok || !data.ok || !data.redirect){
           status.textContent = data.error === 'incorrect_code' ? 'That digital code is not recognised.' :
             data.error === 'rate_limited' ? 'Too many attempts. Please wait before trying again.' :
@@ -95,11 +129,13 @@
         status.textContent = 'Opening protected section...';
         location.assign(data.redirect);
       }catch(_error){
+        if(ticket !== request) return;
         status.textContent = 'The code could not be checked. Confirm the internet connection and try again.';
       }finally{
-        submitButton.disabled = false;
-        codeInput.disabled = false;
-        if(status.textContent !== 'Opening protected section...') try{codeInput.focus();}catch(_error){}
+        if(ticket === request){
+          submitButton.disabled = codeInput.disabled = false;
+          if(!form.hidden && status.textContent !== 'Opening protected section...') codeInput.focus();
+        }
       }
     }
 
@@ -115,7 +151,7 @@
     document.addEventListener('keydown',function(event){
       if(event.key === 'Escape' && !overlay.hidden){event.preventDefault();closeDialog();}
       if(event.key === 'Tab' && !overlay.hidden){
-        const focusable = Array.from(overlay.querySelectorAll('button:not([disabled]),input:not([disabled])'));
+        const focusable = Array.from(overlay.querySelectorAll('button:not([disabled]),input:not([disabled]),a[href]')).filter(el=>!el.closest('[hidden]'));
         if(!focusable.length) return;
         const first = focusable[0], last = focusable[focusable.length - 1];
         if(event.shiftKey && document.activeElement === first){event.preventDefault();last.focus();}

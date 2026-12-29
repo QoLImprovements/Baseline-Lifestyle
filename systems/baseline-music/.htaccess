@@ -1,2 +1,3 @@
 RewriteEngine On
-RewriteRule ^baseline-music\.html$ /sitewide/page-shell.php?page=music [L,QSA]
+RewriteRule ^baseline-music\.html$ baseline-music.php [L,NC]
+RewriteRule ^js/hymns\.js$ scores.php [L,NC]

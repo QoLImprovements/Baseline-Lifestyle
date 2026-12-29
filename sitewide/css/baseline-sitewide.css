@@ -740,7 +740,7 @@ body[data-app="fitness"]{
 .bl-mini-btn,
 #bl-beats-toggle,
 #bl-auth-toggle,
-:is(.bl-pages-link,.communal-link),
+.bl-pages-link,
 .bl-system-menu a,
 .bl-flyout .bl-select-btn,
 .bl-flyout .bl-select-menu [role="option"],
@@ -764,7 +764,7 @@ body[data-app="fitness"]{
   mix-blend-mode:normal !important;
 }
 
-:is(.bl-pages-menu,.bl-communal-menu),
+.bl-pages-menu,
 .bl-system-menu{
   background: var(--banner-pill-bg) !important;
   background-image: var(--banner-pill-bg) !important;
@@ -814,7 +814,7 @@ body[data-app="skin"] .bl-system-toggle,
 body[data-app="skin"] .bl-mini-btn,
 body[data-app="skin"] #bl-beats-toggle,
 body[data-app="skin"] #bl-auth-toggle,
-body[data-app="skin"] :is(.bl-pages-link,.communal-link),
+body[data-app="skin"] .bl-pages-link,
 body[data-app="skin"] .bl-system-menu a,
 body[data-app="skin"] .bl-flyout .bl-select-btn,
 body[data-app="skin"] .bl-flyout .bl-select-menu [role="option"],
@@ -826,7 +826,7 @@ body[data-app="skin"] #bl-beats-flyout button,
 body[data-app="skin"] #bl-beats-flyout input:not([type="range"]),
 body[data-app="skin"] #bl-beats-flyout select,
 body[data-app="skin"] #bl-beats-flyout textarea,
-body[data-app="skin"] :is(.bl-pages-menu,.bl-communal-menu),
+body[data-app="skin"] .bl-pages-menu,
 body[data-app="skin"] .bl-system-menu,
 body[data-app="skin"] #bl-auth-flyout .card,
 body[data-app="skin"] #bl-beats-flyout .card,
@@ -839,8 +839,8 @@ body[data-app="skin"] .bl-flyout .bl-select-menu{
   background-color: var(--bl-flyout-control-bg-color) !important;
 }
 
-:is(.bl-pages-link,.communal-link):hover,
-:is(.bl-pages-link,.communal-link)[aria-current="page"],
+.bl-pages-link:hover,
+.bl-pages-link[aria-current="page"],
 .bl-system-menu a:hover,
 .bl-flyout .bl-mini-btn:hover,
 .bl-flyout button:hover,
@@ -849,13 +849,13 @@ body[data-app="skin"] .bl-flyout .bl-select-menu{
   filter: brightness(1.04) !important;
 }
 
-:is(.bl-pages-menu,.bl-communal-menu),
+.bl-pages-menu,
 .bl-system-menu,
 .bl-flyout .bl-select-menu{
   padding: 10px !important;
 }
 
-:is(.bl-pages-link,.communal-link),
+.bl-pages-link,
 .bl-system-menu a,
 .bl-flyout .bl-select-menu [role="option"]{
   margin: 4px 0 !important;
@@ -1543,37 +1543,28 @@ html.bl-pages-dd-ready .bl-topnav{
 }
 
 
-/* Desktop Communal uses the shared flyout coordinates from positionFlyoutToToggle. */
 .bl-pages-menu{
   position:absolute !important;
   left:0 !important;
   top:calc(100% + 10px) !important;
 }
 
-@media (max-width:900px){
-  .bl-communal-menu{
-    position:absolute !important;
-    left:0 !important;
-    top:calc(100% + 10px) !important;
-  }
-}
-
-:is(.bl-pages-menu,.bl-communal-menu){
+.bl-pages-menu{
   z-index:13030 !important;
   width:min(380px, calc(100vw - 28px)) !important;
   padding:10px !important;
   border-radius:16px !important;
 }
 
-:is(.bl-pages-menu,.bl-communal-menu):not([hidden]){
+.bl-pages-menu:not([hidden]){
   display:block !important;
 }
 
-:is(.bl-pages-menu,.bl-communal-menu)[hidden]{
+.bl-pages-menu[hidden]{
   display:none !important;
 }
 
-:is(.bl-pages-link,.communal-link){
+.bl-pages-link{
   display:flex !important;
   align-items:center !important;
   gap:10px !important;
@@ -2058,9 +2049,9 @@ body[data-app] .bl-system-toggle,
 body[data-app] #bl-beats-toggle,
 body[data-app] #bl-contact-toggle,
 body[data-app] #bl-auth-toggle,
-body[data-app] :is(.bl-pages-menu,.bl-communal-menu),
+body[data-app] .bl-pages-menu,
 body[data-app] .bl-system-menu,
-body[data-app] :is(.bl-pages-link,.communal-link),
+body[data-app] .bl-pages-link,
 body[data-app] .bl-system-menu a{
   background:var(--bl-active-page-gradient)!important;
   background-image:var(--bl-active-page-gradient)!important;
@@ -2630,7 +2621,7 @@ body[data-app="recreation"]{
     button, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
     select, textarea, summary, [role="button"], [role="tab"], [role="option"],
     .action, .btnlike, .tab, .subtab, .bl-mini-btn, .bl-pages-btn,
-    :is(.bl-pages-link,.communal-link), .bl-system-toggle, .bl-system-menu a,
+    .bl-pages-link, .bl-system-toggle, .bl-system-menu a,
     .bl-mobile-actions-item, .bl-protected-key, .bl-protected-access-close,
     .bl-select-btn, .bl-info-button, .bl-step, .bl-pill, .tag, .badge, .pill,
     .recipe-subtab, .recipe-method-choice, .oat-option, .oat-toggle,
@@ -2668,7 +2659,7 @@ body[data-app="recreation"]{
   /* Shared cards, panels, modal surfaces and the local interface components. */
   body[data-app] :where(
     .card, .panel, .recipe-page, .glide-control-explainer, .bl-auth-input-shell,
-    .bl-flyout .card, .bl-select-menu, :is(.bl-pages-menu,.bl-communal-menu), .bl-system-menu,
+    .bl-flyout .card, .bl-select-menu, .bl-pages-menu, .bl-system-menu,
     .bl-mobile-actions-menu, .bl-info-popover, .bl-protected-access-dialog,
     .bl-panel, .bl-routine-summary-section, .bl-routine-day-row,
     .bl-routine-group-order-row, .bl-v4-group-card-global, .bl-v4-group-row,
@@ -2814,7 +2805,7 @@ body[data-app="recreation"]{--bl-control-highlight:var(--recreation-copper-light
       [role="radio"], [role="switch"], :empty, :has(>svg))),
     input:is([type="button"],[type="submit"],[type="reset"]),
     .action, .btnlike, .planner-btn, .compact-action,
-    .bl-mini-btn, .bl-pages-btn, .bl-system-toggle, :is(.bl-pages-link,.communal-link),
+    .bl-mini-btn, .bl-pages-btn, .bl-system-toggle, .bl-pages-link,
     .bl-system-menu a, .bl-mobile-actions-item,
     body[data-app="home"] .bl-protected-key,
     .recipe-actions .back-btn, .recipe-actions .print-btn,
@@ -2895,7 +2886,7 @@ body[data-app="recreation"]{--bl-control-highlight:var(--recreation-copper-light
   body[data-app] :where(
     button, [role="button"], .action, .btnlike, .planner-btn, .compact-action,
     .bl-mini-btn, .bl-pages-btn, .bl-system-toggle, .bl-protected-key,
-    .bl-info-button, .bl-select-btn, .bl-step, :is(.bl-pages-link,.communal-link),
+    .bl-info-button, .bl-select-btn, .bl-step, .bl-pages-link,
     .recipe-actions .back-btn, .recipe-actions .print-btn, .recipe-info-view-link,
     .food-ingredient-actions a, .recipe-method-choice, .oat-option,
     .variant-tab, .game-control-icon, .game-toggle-btn, .game-shell-action,
@@ -2933,7 +2924,7 @@ body[data-app="recreation"]{--bl-control-highlight:var(--recreation-copper-light
   body[data-app] :where(
     button, [role="button"], .action, .btnlike, .planner-btn, .compact-action,
     .bl-mini-btn, .bl-pages-btn, .bl-system-toggle, .bl-protected-key,
-    .bl-info-button, .bl-select-btn, .bl-step, :is(.bl-pages-link,.communal-link),
+    .bl-info-button, .bl-select-btn, .bl-step, .bl-pages-link,
     .recipe-actions .back-btn, .recipe-actions .print-btn, .recipe-info-view-link,
     .food-ingredient-actions a, .recipe-method-choice, .oat-option,
     .variant-tab, .game-control-icon, .game-toggle-btn, .game-shell-action,
@@ -2964,7 +2955,7 @@ body[data-app="recreation"]{--bl-control-highlight:var(--recreation-copper-light
     .fitness-calendar-view-tabs>button, .routine-calendar-view-tabs>button,
     [role="tab"], [role="tablist"]>button, .game-toggle-btn,.tier-btn,
     .game-fullscreen-window-tabbar>button,.bl-mini-btn,.game-control-icon,
-    .action,.btnlike,.planner-btn,.compact-action,.bl-select-btn,:is(.bl-pages-link,.communal-link),
+    .action,.btnlike,.planner-btn,.compact-action,.bl-select-btn,.bl-pages-link,
     .game-shell-action,[role="button"][aria-pressed],button[aria-pressed]
   ):is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"],
     [aria-current="true"], .active, .is-active, .is-selected):not(:where(.trackcoin-item-token, .trackcoin-cup, .ruleshift-token,
