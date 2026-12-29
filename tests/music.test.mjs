@@ -15,14 +15,20 @@ test('Music has unique pieces and complete, metrical variations',()=>{
     assert.equal(changes.length,bars.length,h.title);
     assert.ok(h.start>=1 && h.start+13<=30,h.title);
     assert.ok(h.tune.includes('/'),h.title);
-    const length = h.metre==='4/4' ? 8 : 6;
+    const [beats,denominator]=h.metre.split('/').map(Number);
+    const length = beats*(h.unit||8)/denominator;
+    const duration = melody => [...melody.matchAll(/[a-gA-Gz],?(\d*)/g)]
+      .reduce((sum,m)=>sum+Number(m[1]||1),0);
+    const pickupLength = h.reading ? duration(bars[0]) : 2;
     const pickup = changes[0]==='-';
+    if(pickup) assert.ok(pickupLength>0 && pickupLength<length,h.title);
     bars.forEach((bar,i)=>{
-      assert.match(changes[i],/^(?:-|[ACDEFG]{1,2})$/);
-      const expected = pickup && i===0 ? 2 : pickup && i===bars.length-1 ? length-2 : length;
-      for(const melody of bar.split('/')){
-        const total = [...melody.matchAll(/[a-gA-Gz],?(\d*)/g)].reduce((sum,m)=>sum+Number(m[1]||1),0);
-        assert.equal(total,expected,h.title+' bar '+(i+1));
+      assert.match(changes[i],/^(?:-|[ABCDEFG]{1,2})$/);
+      const expected = pickup && i===0 ? pickupLength : pickup && i===bars.length-1 ? length-pickupLength : length;
+      const lines=bar.split('/');
+      if(h.duet) lines.push(h.duet.split('|')[i]);
+      for(const melody of lines){
+        assert.equal(duration(melody),expected,h.title+' bar '+(i+1));
       }
     });
   }
@@ -42,7 +48,7 @@ test('All repertoire has distinct routes and the Liszt study has matching staves
 });
 
 test('Printed Mozart theme supplies all 24 two-beat bars for each hand',()=>{
-  const theme=hymns.find(h=>h.edition).edition;
+  const theme=hymns.find(h=>h.title==="Ah, vous dirai-je, maman").edition;
   for(const hand of [theme.right,theme.left]){
     assert.equal(hand.length,24);
     for(const bar of hand){
@@ -50,4 +56,14 @@ test('Printed Mozart theme supplies all 24 two-beat bars for each hand',()=>{
       assert.equal(lengths.reduce((n,v)=>n+Number(v),0)+(bar.endsWith('e')||bar.endsWith('f')||bar.endsWith('D')?1:0),8,bar);
     }
   }
+});
+
+test('No category contains a lone piece in a subcategory',()=>{
+  const counts=new Map();
+  for(const h of [...hymns,window.bellStudy]){
+    const key=(h.category||'Hymns')+'/'+h.group;
+    counts.set(key,(counts.get(key)||0)+1);
+    if(h.reading) assert.match(h.url,/^https:/);
+  }
+  for(const [key,n] of counts) assert.ok(n>=2,key);
 });

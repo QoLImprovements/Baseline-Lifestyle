@@ -29,11 +29,23 @@
     const heights = pitches.map(n=>'CDEFGABcdefgab'.indexOf(n[0])-(n.endsWith(',')?7:0));
     const leap = Math.max(...heights.map((n,i)=>i?Math.abs(n-heights[i-1]):0));
     const difficulty = Number(h.tempo>=105)+Number(leap>=5)+Number(/\^/.test(h.tune));
+    if(h.reading){
+      const base=h.start+difficulty;
+      const parts=wind ? [[0,'Simplified rhythm'],[1,'Melody'],[2,'Melody with dynamics']] :
+        [[0,'Simplified rhythm with held bass'],[1,'Melody with held bass'],[2,'Open fifths'],
+         [3,'Alternating bass'],[4,'Broken chords'],[5,'Flowing quavers']];
+      const choices=parts.map(([step,label])=>({
+        step,label,value:base+[0,2,3,5,7,9][step],original:step===1 && (wind || !(h.edition || h.duet))
+      }));
+      if(!wind && h.duet) choices.push({step:6,value:base+4,label:'Both treble parts',original:true});
+      if(!wind && h.edition) choices.push({value:h.edition.value,label:h.edition.label,edition:true,original:true});
+      return choices.sort((a,b)=>a.value-b.value);
+    }
     const choices=steps(h).map((step,i)=>({
       value:h.start+difficulty+(wind?[0,2,4]:[0,1,3,4,6,8,10])[step],
       label:(wind?windParts:pianoParts)[step],step,original:i===0 && (wind || !h.edition)
     }));
-    if(!wind && h.edition) choices.push({value:10,label:'Printed theme · Both repeats',edition:true,original:true});
+    if(!wind && h.edition) choices.push({value:h.edition.value,label:h.edition.label,edition:true,original:true});
     return choices.sort((a,b)=>a.value-b.value);
   }
   const current = () => arrangements(piece).find(a=>a.value===Number(level.value));
@@ -60,7 +72,7 @@
 
   // Root, third, fifth and octave, voiced within a single octave for one hand.
   const chords = {
-    C:['C,','E,','G,','C'], D:['D,','F,','A,','D'], E:['E,','G,','B,','E'],
+    B:['B,,','D,','F,','B,'], C:['C,','E,','G,','C'], D:['D,','F,','A,','D'], E:['E,','G,','B,','E'],
     F:['F,,','A,,','C,','F,'], G:['G,,','B,,','D,','G,'], A:['A,,','C,','E,','A,']
   };
   function bass(symbol, length, step, metre, last) {
@@ -84,15 +96,33 @@
     }).join('');
   }
 
+  // Keep the original pulse even for an anacrusis or a short final bar.
+  function readingBass(symbol,length,step,last){
+    if(symbol==='-') return 'z'+length;
+    const notes=chords[symbol];
+    if(step<=1) {
+      if(length===5 || length===10) return notes[0]+(length*3/5)+'-'+notes[0]+(length*2/5);
+      return notes[0]+length;
+    }
+    if(step===2 || last) return '['+notes[0]+notes[2]+']'+length;
+    const unit=piece.unit===16?2:1;
+    const beat=step===5?unit:unit*(piece.metre==='6/8'?3:2);
+    const pattern=step===3?[0,2]:step===4?[0,1,2,1]:[0,2,1,2,0,1,2,1];
+    const result=[];
+    for(let i=0;i*beat<length;i++) result.push(notes[pattern[i%pattern.length]]+Math.min(beat,length-i*beat));
+    return result.join(' ');
+  }
+
   function printedTheme(width){
     const both=hands.value==='both', left=hands.value==='left';
-    const lines=['X:1','M:2/4','L:1/16','Q:1/4='+piece.tempo];
+    const {metre,unit,key,sections,right}=piece.edition;
+    const lines=['X:1','M:'+metre,'L:1/'+unit,'Q:'+(metre.endsWith('/8')?'3/8':'1/4')+'='+piece.tempo];
     if(both) lines.push('%%score { RH | LH }','V:RH clef=treble','V:LH clef=bass');
-    lines.push(left?'K:C clef=bass':'K:C');
+    lines.push('K:'+key+(left?' clef=bass':''));
     const size=width<550 ? 2 : 4;
-    for(const [from,to] of [[0,8],[0,8],[8,24],[8,24]]){
+    for(const [from,to] of sections || [[0,right.length]]){
       for(let i=from;i<to;i+=size){
-        const line=hand=>piece.edition[hand].slice(i,i+size).join(' | ')+' |';
+        const line=hand=>piece.edition[hand].slice(i,Math.min(to,i+size)).join(' | ')+' |';
         if(both) lines.push('[V:RH] '+line('right'),'[V:LH] '+line('left'));
         else lines.push(line(left?'left':'right'));
       }
@@ -107,17 +137,20 @@
     const changes = piece.chords.split(' ');
     const bars = piece.tune.split('|');
     const beat = piece.metre === '6/8' ? '3/8' : '1/4';
-    const lines = ['X:1','M:'+piece.metre,'L:1/8','Q:'+beat+'='+piece.tempo];
-    if (grand) lines.push('%%score { RH | LH }','V:RH clef=treble','V:LH clef=bass');
-    lines.push(left ? 'K:C clef=bass' : 'K:C');
+    const lines = ['X:1','M:'+piece.metre,'L:1/'+(piece.unit||8),'Q:'+beat+'='+piece.tempo];
+    const duet = piano() && step===6 && piece.duet ? piece.duet.split('|') : null;
+    const clef = duet ? 'treble' : 'bass';
+    if (grand) lines.push('%%score { RH | LH }','V:RH clef=treble','V:LH clef='+clef);
+    lines.push('K:'+(piece.key||'C')+(left?' clef='+clef:''));
     const upper = [], lower = [];
     const perLine = width < 470 ? 2 : width < 690 ? 3 : 4;
     bars.forEach((bar,i) => {
       const [plain, variant] = bar.split('/');
-      let melody = step === (piano() ? 6 : 2) && variant ? variant : plain;
+      const change = piece.reading ? step===0 : step===(piano()?6:2);
+      let melody = change && variant ? variant : plain;
       const last = i === bars.length-1;
       const duration = [...melody.matchAll(/[A-Ga-gz],?(\d*)/g)].reduce((n,m)=>n+Number(m[1]||1),0);
-      if (!piano() && step > 0) {
+      if (!piano() && step >= (piece.reading ? 2 : 1)) {
         const position = i - Number(changes[0] === '-');
         if (position % 4 === 0) melody = (position === 0 ? '!mp!' :
           position >= bars.length-5 ? '!p!' : '!mf!') + melody;
@@ -125,7 +158,10 @@
       }
       const end = last ? ' |]' : ' |';
       upper.push(melody + end);
-      lower.push([...changes[i]].map(chord =>
+      if(duet) lower.push(duet[i]+end);
+      else if(piece.reading) lower.push([...changes[i]].map(chord =>
+        readingBass(chord,duration/changes[i].length,step,last)).join(' ')+end);
+      else lower.push([...changes[i]].map(chord =>
         bass(chord,duration/changes[i].length,step,piece.metre,last)).join(' ') + end);
       if (last || upper.length === perLine + Number(i < perLine+1 && changes[0] === '-')) {
         if (grand) lines.push('[V:RH] '+upper.join(' '),'[V:LH] '+lower.join(' '));
@@ -209,7 +245,13 @@
     const original=versions.find(a=>a.original);
     level.replaceChildren(...versions.map(a=>new Option(a.value+(a.original?' (Original)':''),a.value)));
     level.value=versions.some(a=>a.value===value)?value:original.value;
-    if(current().edition) byId('scope').textContent='Complete theme · 24 bars with repeats · Variations in linked score';
+    const choice=current();
+    if(choice.edition) byId('scope').textContent=piece.edition.scope;
+    else if(piece.reading) {
+      const mode=choice.step===0?'Simplified practice version':
+        piano() && choice.step===6?'Printed duet':piano()?'Practice accompaniment':'Clarinet arrangement';
+      byId('scope').textContent=piece.scope+' · '+mode;
+    }
     byId('levelInfo').textContent=current().label+' · '+(piano()?'Piano':'B♭ clarinet')+' · '+versions[0].value+'–'+versions.at(-1).value+' of 30';
     list();
     engrave();
