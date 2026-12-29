@@ -38,7 +38,9 @@ for (const width of [390,820,1440]) {
     const selected=await page.locator('#level option').last().getAttribute('value');
     await page.selectOption('#level',selected);
     await page.selectOption('#hands','left');
-    await expect(page.locator('.abcjs-v1')).toHaveCount(0);
+    await expect(page.locator('.abcjs-v1.abcjs-note').first()).toBeVisible();
+    await expect(page.locator('.abcjs-v2')).toHaveCount(0);
+    await expect(page.locator('.abcjs-clef').first()).toBeVisible();
     await page.reload();
     await expect(page.locator('#level')).toHaveValue(selected);
     await expect(page.locator('#hands')).toHaveValue('left');
@@ -73,7 +75,13 @@ test('Every listed score renders on site for its supported instruments',async ({
       if (tune.warnings || !target.querySelector('svg')) warnings.push([abc,tune.warnings]);
       if(!abc.trimEnd().endsWith('|]')) warnings.push(['missing final bar',abc.slice(-65)]);
       const work=window.baselineHymns.find(h=>h.title===document.getElementById('pieceTitle').textContent);
-      const expectedBars=work.parts ? work.edition.right.length : work.tune.split('|').length;
+      const printed=work.edition && document.getElementById('instrument').value==='piano' &&
+        Number(document.getElementById('level').value)===work.edition.value;
+      const expectedBars=work.parts || printed ? work.edition.right.length : work.tune.split('|').length;
+      if(printed && work.edition.alto){
+        const tracks=tune.setUpAudio({}).tracks.filter(track=>track.some(e=>e.cmd==='note'));
+        if(tracks.length!==4) warnings.push([work.title,'audio tracks',tracks.length]);
+      }
       const actualBars=tune.lines.reduce((n,l)=>n+l.staff[0].voices[0].filter(e=>e.el_type==='bar').length,0);
       if(actualBars!==expectedBars) warnings.push([work.title,expectedBars,actualBars]);
       const wind = document.getElementById('instrument').value === 'clarinet';
@@ -85,7 +93,8 @@ test('Every listed score renders on site for its supported instruments',async ({
       }
       for (const line of tune.lines) {
         if (line.staff.length !== (wind ? 1 : 2)) warnings.push('staff count');
-        const durations = line.staff.map(staff=>staff.voices[0].filter(n=>n.el_type==='note')
+        if(printed && work.edition.alto && line.staff.some(s=>s.voices.length!==2)) warnings.push('missing harmony');
+        const durations = line.staff.flatMap(staff=>staff.voices).map(voice=>voice.filter(n=>n.el_type==='note')
           .reduce((n,note)=>n+note.duration,0));
         if (new Set(durations).size !== 1) warnings.push('unequal staves');
       }
@@ -274,7 +283,7 @@ test('Five-second preparation cancels cleanly, highlights notes and resumes imme
   await expect(page.locator('#position')).toHaveValue('0');
   await expect(halo.first()).toBeVisible();
   expect(Date.now()-then).toBeGreaterThanOrEqual(4900);
-  await expect(halo).toHaveCount(2);
+  await expect(halo).toHaveCount(4);
   await play.click();
   await play.click();
   await expect(play).toHaveText('Pause',{timeout:1200});

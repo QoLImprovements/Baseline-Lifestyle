@@ -55,7 +55,7 @@ Complete historical piano editions supplement the interactive arrangements. They
 | --- | --- | --- |
 | Für Elise | Nohl, 1867, IMSLP 103834 | 1–6 |
 
-The interactive Bach prelude uses Bach-Gesellschaft XIV (1866), pp. 3–4, IMSLP 173661. The English Hymnal (1906), nos. 39, 107 and 450, supplies Dix, Rockingham and St Anne. The arrangements simplify note values, ornaments or accompaniment where indicated.
+The interactive Bach prelude uses Bach-Gesellschaft XIV (1866), pp. 3–4, IMSLP 173661. The English Hymnal (1906), nos. 39, 107 and 450, supplies Dix, Rockingham and St Anne. For these three tunes, Jesus Loves Me (Golden Shower, 1862, pp. 68–69) and Silent Night (The Popular Hymnal, 1918, no. 318), Original piano plays one stanza of the four-part setting with the printed chorus or Amen. Dix uses the tune printed with As with Gladness and unfolds the repeat. Keep soprano and alto on the right staff, tenor and bass on the left, with independent durations and no generated accompaniment. Short bars may be joined across phrase boundaries. Practice arrangements can simplify note values, ornaments or accompaniment.
 
 ### Recipes and ingredients
 

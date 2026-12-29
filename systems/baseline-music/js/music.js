@@ -93,6 +93,24 @@
   function editionScore(width,part){
     const both=piano() && hands.value==='both', left=piano() && hands.value==='left';
     const {metre,unit,key}=piece.edition;
+    if(part.alto){
+      const upper=['right','alto'], lower=['tenor','left'];
+      const voices=both ? upper.concat(lower) : left ? lower : upper;
+      const lines=['X:1','M:'+metre,'L:1/'+unit,'Q:'+part.pulse+'='+part.tempo,
+        '%%score '+(both ? '{ (right alto) | (tenor left) }' : '('+voices.join(' ')+')'),
+        ...voices.map(v=>'V:'+v+' clef='+(upper.includes(v)?'treble':'bass')),'K:'+key];
+      const size=width<550 ? 2 : 3;
+      for(let i=0;i<part.right.length;i+=size){
+        for(const voice of voices){
+          const bars=part[voice].slice(i,i+size);
+          lines.push('[V:'+voice+'] '+bars.map((bar,j)=>{
+            const n=i+j+1;
+            return bar+(n===part.right.length?' |]':n===part.right.length-part.amenBars?' ||':' |');
+          }).join(' '));
+        }
+      }
+      return lines.join('\n');
+    }
     const lines=['X:1','M:'+metre,'L:1/'+unit,'Q:'+(metre.endsWith('/8')?'3/8':'1/4')+'='+piece.tempo];
     if(both) lines.push('%%score { RH | LH }','V:RH clef=treble','V:LH clef=bass');
     lines.push('K:'+key+(left?' clef=bass':''));

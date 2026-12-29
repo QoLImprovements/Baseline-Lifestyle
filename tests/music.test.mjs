@@ -48,7 +48,7 @@ test('All repertoire has distinct routes and a playable score',()=>{
 
 test('Every written part keeps the complete form, including pickups and final bars',()=>{
   function duration(bar){
-    const line=bar.replace(/!.*?!/g,'').replace(/\[[^\]]+\]/g,'C');
+    const line=bar.replace(/"[^"]*"/g,'').replace(/!.*?!/g,'').replace(/\[[^\]]+\]/g,'C');
     return [...line.matchAll(/[a-gA-Gz][,']*(\d*)(\/\d*)?/g)].reduce((n,[,length,divisor])=>
       n+Number(length||1)/(divisor?Number(divisor.slice(1)||2):1),0);
   }
@@ -57,11 +57,14 @@ test('Every written part keeps the complete form, including pickups and final ba
     const [beats,denominator]=metre.split('/').map(Number);
     const full=beats*unit/denominator;
     const pickup=duration(right[0])%full;
+    const amenBars=work.edition.amenBars||0;
+    const lastVerseBar=right.length-1-amenBars;
     for(const part of work.parts?Object.values(work.parts).flat():[work.edition]){
-      for(const hand of [part.right,part.left].filter(Boolean)){
+      for(const hand of [part.right,part.left,part.alto,part.tenor].filter(Boolean)){
         assert.equal(hand.length,right.length);
         hand.forEach((bar,i)=>assert.equal(duration(bar),i===0 && pickup ? pickup :
-          i===right.length-1 ? full-pickup : full,work.title+' '+(i+1)+' '+bar));
+          i===lastVerseBar ? full-pickup :
+          i>lastVerseBar && metre==='3/2' ? 8 : full,work.title+' '+(i+1)+' '+bar));
       }
     }
   }
@@ -145,9 +148,16 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
     'Wrestle On, Jacob':21
   };
   assert.deepEqual(Array.from(hymns,h=>h.title).sort(),Object.keys(expected).sort());
+  const settings=hymns.filter(h=>h.edition?.alto);
+  assert.equal(settings.length,5);
+  for(const h of settings) assert.ok(h.edition.tenor && h.edition.left);
   for(const h of hymns){
     if(h.tune) assert.equal(h.tune.split('|').length,expected[h.title],h.title);
-    if(h.edition) assert.equal(h.edition.right.length,expected[h.title],h.title);
+    if(h.edition) {
+      const printed={'Jesus Loves Me':16,'Silent Night':14,'For the Beauty of the Earth':13,
+        'O God, Our Help in Ages Past':10,'When I Survey the Wondrous Cross':18};
+      assert.equal(h.edition.right.length,printed[h.title]??expected[h.title],h.title);
+    }
   }
   const oranges=piece('Oranges and Lemons').tune.split('|');
   assert.deepEqual(oranges.slice(16,24),oranges.slice(0,8));
