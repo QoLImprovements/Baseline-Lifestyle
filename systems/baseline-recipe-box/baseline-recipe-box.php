@@ -2094,7 +2094,7 @@ body[data-app="recipe-box"] {
 #book-tip > div + div {margin-top:.5em}
 #book-tip {position:fixed;box-sizing:border-box;overflow-wrap:anywhere;overflow-y:auto;max-width:min(300px,92vw);padding:10px 14px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border);color:var(--ink);z-index:99999;pointer-events:none;font:14px/1.5 var(--font);white-space:pre-line;box-shadow:var(--shadow)}
 </style>
-<script defer src="/sitewide/js/baseline-protected-access.js?v=sha256-80b136e8903d66de"></script>
+<script defer src="/sitewide/js/baseline-protected-access.js?v=sha256-e78fb935f82da1a2"></script>
 <script defer src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script>
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>

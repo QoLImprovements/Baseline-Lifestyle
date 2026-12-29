@@ -28,7 +28,7 @@ function dropdown(runtime, system) {
     links.push({href:'/baseline-recipe-box/recipes', label:'The Recipe Cupboard'});
   }
   if (system === 'baseline-music') {
-    links.push({href:'/baseline-music/system', label:'Baseline Music'});
+    links.push({href:'/baseline-music/system', label:'The Music Room'});
   }
   const current = links.find(link => link.href === '/' + system + (system === 'baseline-recipe-box' ? '/recipes' : '/system'));
   if (!current) throw new Error('Missing menu destination for ' + system);
