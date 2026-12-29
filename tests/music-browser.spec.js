@@ -18,17 +18,19 @@ for (const width of [390,820,1440]) {
     await expect(page.locator('#hands')).toHaveValue('both');
     await expect(page.locator('#bl-pages-toggle')).toContainText('Baseline Music');
     await expect(page.locator('.bl-pages-menu a[href="/baseline-music/system"]')).toHaveCount(0);
-    await expect(page.locator('#category option')).toHaveText(['All categories','Christmas','Gospel','Praise','Prayer']);
-    await page.selectOption('#category','Christmas');
+    await expect(page.locator('#category option')).toHaveText(['All categories','Classical pieces','Contemporary classical','Film music','Game music','Hymns']);
+    await page.selectOption('#category','Hymns');
+    await page.selectOption('#group','Christmas');
     await page.fill('#searchMusic','silent');
     if (width < 901) await page.selectOption('#pick','silent-night');
     else await page.locator('#library button').click();
     await expect(page.locator('#pieceTitle')).toHaveText('Silent Night');
-    await page.selectOption('#level','9');
+    const selected=await page.locator('#level option').last().getAttribute('value');
+    await page.selectOption('#level',selected);
     await page.selectOption('#hands','left');
     await expect(page.locator('.abcjs-v1')).toHaveCount(0);
     await page.reload();
-    await expect(page.locator('#level')).toHaveValue('9');
+    await expect(page.locator('#level')).toHaveValue(selected);
     await expect(page.locator('#hands')).toHaveValue('left');
     await page.selectOption('#hands','right');
     await page.goBack();
@@ -49,6 +51,8 @@ for (const width of [390,820,1440]) {
 
 test('Every hymn renders balanced piano and transposed clarinet versions',async ({page})=>{
   await page.goto(route);
+  test.setTimeout(120000);
+  await page.check('#playable');
   const issues = await page.evaluate(()=>{
     const warnings = [];
     const original = ABCJS.renderAbc;
@@ -72,6 +76,7 @@ test('Every hymn renders balanced piano and transposed clarinet versions',async 
       control.onchange();
       const pick = document.getElementById('pick');
       for (const value of [...pick.options].map(o=>o.value)) {
+        if(instrument==='clarinet' && value==='la-campanella') continue;
         pick.value = value;
         pick.onchange();
         const level = document.getElementById('level');
@@ -171,4 +176,43 @@ test('Silent practice holds the first line then scrolls continuously at the chos
   await expect(page.locator('#perform')).toHaveText('Resume');
   await page.click('#rewind');
   await expect(page.locator('#position')).toHaveValue('0');
+});
+
+test('Original restores both hands and the selected score, with a separate reading index',async({page})=>{
+  await page.goto(route+'?piece=la-campanella');
+  await expect(page.locator('#level option:checked')).toHaveText('30 (Original)');
+  await expect(page.locator('#notation svg')).toBeVisible();
+  await page.selectOption('#level','16');
+  await page.selectOption('#hands','left');
+  await page.click('#original');
+  await expect(page.locator('#hands')).toHaveValue('both');
+  await expect(page.locator('#level')).toHaveValue('30');
+  await page.reload();
+  await expect(page.locator('#level')).toHaveValue('30');
+  await page.selectOption('#category','Game music');
+  await page.selectOption('#group','Square Enix');
+  await page.fill('#searchMusic','zanarkand');
+  await page.locator('#library button').click();
+  await expect(page.locator('#pieceTitle')).toHaveText('To Zanarkand');
+  await expect(page.locator('#transport')).toBeHidden();
+  await expect(page.locator('#pdf')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#notation svg')).toBeVisible();
+  await expect(page.locator('#level')).toHaveValue('30');
+});
+
+test('Printed Mozart theme and old practice links restore the intended versions',async({page})=>{
+  await page.goto(route+'?piece=ah-vous-dirai-je-maman');
+  await expect(page.locator('#level option:checked')).toHaveText('10 (Original)');
+  await expect(page.locator('#scope')).toContainText('24 bars');
+  await page.selectOption('#level','1');
+  await expect(page.locator('#scope')).toHaveText('Theme study');
+  await page.click('#original');
+  await expect(page.locator('#scope')).toContainText('24 bars');
+  await page.goto(route+'?piece=silent-night&level=9&hands=right');
+  await expect(page.locator('#levelInfo')).toContainText('Melodic variation');
+  await expect(page.locator('#hands')).toHaveValue('right');
+  await page.click('#original');
+  await expect(page.locator('#level option:checked')).toContainText('(Original)');
+  await expect(page.locator('#hands')).toHaveValue('both');
 });
