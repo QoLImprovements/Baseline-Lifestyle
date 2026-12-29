@@ -123,11 +123,7 @@ study('For the Beauty of the Earth','Praise and thanksgiving','Dix · Conrad Koc
   'GD CG CG D GD CG CG D GD G CG DG',
   'G2 F G A2 G2/G2 F2 A2 G2|c2 c2 B4|E2 F2 G2 E2|D2 D2 D4|G2 F G A2 G2|c2 c2 B4|E2 F2 G2 E2|D2 D2 D4|B2 A2 G2 B2|d3 c B4|E2 F2 G2 c2|B2 A2 G4',{key:'G',scope:'Complete verse · Dix · No. 39 with repeat'});
 
-const classical = {category:'Classical pieces',scope:'Theme study'};
-const beethoven = ['Breitkopf & Härtel · Beethoven Werke (1860s)','https://imslp.org/wiki/Beethovens_Werke'];
-study('Ode to Joy','Orchestral themes','Ludwig van Beethoven · Symphony No. 9 · Finale',beethoven,108,'4/4',2,
-  'C G F G C G F C G C G G C G F C',
-  'E2 E2 F2 G2|G2 F2 E2 D2|C2 C2 D2 E2|E3 D D4|E2 E2 F2 G2|G2 F2 E2 D2|C2 C2 D2 E2|D3 C C4|D2 D2 E2 C2|D2 EF E2 C2|D2 EF E2 D2|C2 D2 G,4/C2 D2 G,2 B,2|E2 E2 F2 G2|G2 F2 E2 D2|C2 C2 D2 E2|D3 C C4',classical);
+const classical = {category:'Classical pieces'};
 // Nohl (1867), pp. 28–33. Write out both repeats so the player and
 // the scrolling score always advance through the same bars. This reading
 // simplifies ornaments, repeated chords and the triplet runs.
@@ -175,30 +171,37 @@ const elise={
   scope:'Both repeats and episodes · Simplified ornaments, runs and chords',
   right:eliseBars.map(bar=>bar[0]),left:eliseBars.map(bar=>bar[1])
 };
-study('Für Elise','Piano repertoire','Ludwig van Beethoven · WoO 59',['Ludwig Nohl · Neue Briefe Beethovens (1867)','https://imslp.org/wiki/F%C3%BCr_Elise,_WoO_59_(Beethoven,_Ludwig_van)'],66,'3/4',5,
-  '- E A E A E A E A',
-  'e ^d|e ^d e B =d c|A4 z2|B4 z2|c4 e ^d|e ^d e B =d c|A4 z2|B4 c B/B3 A c B|A4',{...classical,scope:'Opening study · A minor',edition:elise});
-// Mozarts Werke, Serie XXI, no. 6 (1878), p. 236. The two repeated
-// sections are expanded for playback. Grace notes precede the dotted figures.
-const mozartTheme = {
-  value:10,metre:'2/4',unit:16,key:'C',sections:[[0,8],[0,8],[8,24],[8,24]],
-  label:'Printed theme · Both repeats',scope:'Complete theme · 24 bars with repeats · Variations in complete piano score',
-  right:['c4 c4','g4 g4','a4 a4','g4 g4','f4 f4','e4 e4','d4 d3e','c8',
-    'g4 g4','f4 f4','e4 e4','d4 d4','g4 g4','f4 f4','e4 {edc}e3f','e4 d4',
-    'c4 c4','g4 g4','a4 a4','g4 g4','f4 f4','e4 e4','d4 {dcB}d3e','c8'],
-  left:['C,4 C4','E4 C4','F4 C4','E4 C4','D4 B,4','C4 A,4','F,4 G,4','C,8',
-    'E4 G,4','D4 G,4','C4 G,4','B,4 G,4','E4 G,4','D4 G,4','C4 C3D','[G,C]4 [G,B,]4',
-    'C,4 C4','E4 C4','F4 C4','E4 C4','D4 B,4','C4 A,4','F,4 G,4','C,8']
-};
-study('Ah, vous dirai-je, maman','Piano repertoire','Wolfgang Amadeus Mozart · K. 265 · Theme',['Mozarts Werke, Series XXI (1878)','https://vmirror.imslp.org/files/imglnks/usimg/b/b3/IMSLP56885-PMLP55775-Mozart_Werke_Breitkopf_Serie_21_KV265.pdf'],104,'4/4',1,
-  'C F F G C G C G C F F C',
-  'C2 C2 G2 G2|A2 A2 G4|F2 F2 E2 E2|D2 D2 C4|G2 G2 F2 F2|E2 E2 D4|G2 G2 F2 F2|E2 E2 D4/E2 E2 D2 EF|C2 C2 G2 G2|A2 A2 G4|F2 F2 E2 E2|D2 D2 C4',{...classical,edition:mozartTheme});
-study('Largo · New World Symphony','Orchestral themes','Antonín Dvořák · Symphony No. 9 · II',['Simrock (1894)','https://imslp.org/wiki/Symphony_No.9,_Op.95_(Dvo%C5%99%C3%A1k,_Anton%C3%ADn)'],66,'4/4',3,
-  'C C G C C C G C F C F G C C G C',
-  'E3 G G4|E3 D C4|D3 E G3 E|D8|E3 G G4|E3 D C4|D3 E D3 C|C8|A3 c c4|B3 G G4|A3 c B3 G|A8|E3 G G4|E3 D C4|D3 E D3 C/D3 E D2 E D|C8',classical);
-study('Morning Mood','Orchestral themes','Edvard Grieg · Peer Gynt Suite No. 1 · Op. 46',['C. F. Peters (1888)','https://imslp.org/wiki/Peer_Gynt_Suite_No.1,_Op.46_(Grieg,_Edvard)'],54,'6/8',3,
-  'C C C C C C F GC',
-  'G2 E D2 C|D E D E G A|G2 E D2 C|D E D E D C|G2 E D2 C|D E D E G A|c2 A G2 E|D3 C3/D E D C3',classical);
+// Derive every part from the same sequence. Chords are ordered from
+// bass to soprano. A solo line keeps the top pitch and its written length.
+const soloLine=elise.right.map(bar=>bar.replace(/\[([^\]]+)\]/g,(_,notes)=>
+  notes.match(/[_^=]*[A-Ga-g][,']*/g).at(-1)));
+const easyLine=soloLine.map(bar=>bar
+  .replace(/([_^=]*[A-Ga-g][,']*)3\/2 [A-Ga-g]\//g,(_,pitch)=>pitch+'2')
+  .replace(/([_^=]*[A-Ga-g][,']*)\/ [_^=]*[A-Ga-g][,']*\//g,'$1'));
+const lightBass=elise.left.map(bar=>bar===pedal?'A,,3 A,,3':
+  bar.replace(/\[([^\]]+)\]/g,(_,notes)=>notes.match(/[_^=]*[A-Ga-g][,']*/)[0]));
+const phrased=soloLine.map((bar,i)=>i===1?'!p!'+bar:i===44?'!mf!'+bar:i===81?'!f!'+bar:i===104?'!p!'+bar:bar);
+window.baselineHymns.push({
+  ...classical,title:'Für Elise',group:'Piano repertoire',tempo:66,
+  credit:'Ludwig van Beethoven · WoO 59 · Ludwig Nohl, Neue Briefe Beethovens (1867)',
+  url:'https://s9.imslp.org/files/imglnks/usimg/e/ed/IMSLP103834-PMLP14377-Beethoven-WoO.059nohl1867.pdf',
+  edition:elise,
+  parts:{
+    piano:[
+      {value:12,label:'Melody and lighter bass',right:easyLine,left:lightBass},
+      {value:16,label:'Melody and full bass',right:soloLine,left:elise.left},
+      {value:18,label:elise.label,right:elise.right,left:elise.left,original:true}
+    ],
+    clarinet:[
+      {value:12,label:'Simplified runs',right:easyLine},
+      {value:14,label:'Solo melody',right:soloLine,original:true},
+      {value:16,label:'Solo melody with dynamics',right:phrased}
+    ]
+  },
+  print:{id:'elise',credit:'Ludwig Nohl · Neue Briefe Beethovens (1867), pp. 28–33',
+    heights:[1334,2722,2722,2722,2722,1742]}
+});
+
 // Bach-Gesellschaft XIV (1866), pp. 3–4. Each row gives the two
 // bass entries and three upper pitches of a half-bar. Rearticulate
 // the pattern on beat three, then break it for the written cadence.
@@ -232,36 +235,19 @@ study('Prelude in C major','Piano repertoire','Johann Sebastian Bach · BWV 846'
   'C D G C A D G C A D G A D D C F D G C C F D G G C G G D C G G C F G C',
   preludeLine.join('|'),{...classical,scope:'All 35 bars · Broken-chord arrangement',edition:prelude});
 
-// S.141/3, Breitkopf & Härtel 1911, ed. Busoni, plate F.L.38.
-// Opening through the initial bell figure, at sounding pitch.
-// Fingering, grace notes and articulation omitted from the practice reduction.
-window.bellStudy = {
-  title:'La Campanella', category:'Classical pieces', group:'Piano repertoire',
-  credit:'Franz Liszt · Grandes études de Paganini · S.141/3 · Busoni (1911)',
-  url:'https://s9.imslp.org/files/imglnks/usimg/d/de/IMSLP05380-Liszt_-_S141_Grandes_Etude_de_Paganini.pdf#page=16',
-  scope:'Opening study · Choose Complete piano score for the whole étude',tempo:66,
-  treble:["z4 z2 z2 [d'd'']2 [d'd'']2","[d'd'']2 z2 z2 z2 [d'd'']2 [d'd'']2",
-    "[d'd'']2 z2 [d'd'']2 [d'd'']2 z2 [d'd'']2","[d'd'']2 !fermata!z2",
-    "D d d d'' d d'' d d'' c d'' c d''","B d'' B d'' A d'' G d'' ^^F d'' G d''",
-    "A d'' D d'' d d'' e d'' d d'' c d''","B d'' B d'' A d'' G d'' ^^F d'' G d''"],
-  bass:['z2 [Dd]2 [Dd]2 [Dd]2 z2 z2','z2 [Dd]2 [Dd]2 [Dd]2 z2 z2',
-    'z2 [Dd]2 z2 z2 [Dd]2 z2','!fermata!z4','z12','[G,B,B]2 z2 z2 [B,Gd]2 z2 z2',
-    '[DA^^f]2 z2 z2 [^^FA]2 z2 z2','G2 z2 z2 [B,C^E]2 z2 z2']
-};
-
 // Historical melodies in their printed keys. The part after / is a simpler
 // reading for early players. Chord roots and practice accompaniments are editorial.
 function reading(title,group,reference,key,metre,tempo,start,chords,tune,extra={}) {
   const category = {
-    'Children’s lullabies':'Lullabies','Adult lullabies':'Lullabies',
-    'Nursery rhymes':'Children’s music','Piano repertoire':'Classical pieces'
+    'Cradle songs':'Lullabies',
+    'Nursery rhymes':'Children’s music'
   }[group];
   study(title,group,reference[0],reference.slice(1),tempo,metre,start,chords,tune,
     {category,key,reading:true,scope:'Melody · One verse',...extra});
 }
 const hastings = page => ['Thomas Hastings', 'The Mother’s Nursery Songs (1835), p. '+page,
   'https://www.gutenberg.org/files/42612/42612-h/images/'+String(page).padStart(3,'0')+'.png'];
-const cradle='Children’s lullabies';
+const cradle='Cradle songs';
 reading('Lullaby, Lullaby',cradle,hastings(7),'G','2/4',64,1,
   'G G D G G G D G G G D G',
   'BB d2/B2 d2|BB d2|AA cc/A2 c2|B3 z|BB dd|BB d2|A2 c2|B3 z|BB dd|BB d2|A2 d2|G4',
@@ -342,27 +328,12 @@ reading('Hosanna','Praise and thanksgiving',hastings(72),'D','4/4',96,3,
   'd4|B2 G2 G2 F G/B2 G2 G2 G2|A3 B A2 B2/A2 B2 A2 B2|c2 A2 B2 G2|B4 A4|d4 e3 f/d4 e4|g4 e4|d3 B G2 d2/d2 B2 G2 d2|e f g2 f2 e2|d4 d4|B2 G2 G2 D G|A3 B A2 B2|e2 d2 B2 A2|E4',
   {scope:'Upper voice · Praise hymn'});
 
-reading('Wiegenlied · Brahms’ Lullaby','Adult lullabies',
+reading('Wiegenlied · Brahms’ Lullaby',cradle,
   ['Johannes Brahms · Op. 49 No. 4','Brahms Werke XXIV (1926–27), plate J.B. 148, p. 14',
    'https://ks15.imslp.org/files/imglnks/usimg/a/a0/IMSLP81910-PMLP22223-Brahms_Werke_Band_24_Breitkopf_JB_148_Op_49_filter.pdf#page=10'],
   'Eb','3/4',72,4,'- E E E E B B B E A E B E A E B E',
   'GG|B3 G G2/B4 G2|B2 z2 GB|e2 d3 c/e2 d2 c2|c2 B2 FG|A2 F2 FG|A2 z2 FA|dc B2 d2/d2 B2 d2|e2 z2 EE|e4 c A/e4 A2|B4 G E|A2 B2 c2|B4 EE|e4 c A|B4 G E|A2 G2 F2|E4',
   {scope:'Vocal melody · One verse without grace notes'});
-const rocking='D,, A, [DF] [CG] A,2';
-reading('Berceuse in D flat major','Adult lullabies',
-  ['Frédéric Chopin · Op. 57','Godowsky edition (1923), p. 1',
-   'https://s9.imslp.org/files/imglnks/usimg/7/74/IMSLP105578-PMLP02636-Godowsky_Chopin_Berceuse.pdf#page=6'],
-  'Db','6/8',44,6,'D D D D','f3 eaf/f3 e2 f|efd cde/e2 d c2 e|A d2 ega/A d2 e2 a|bag fed/b2 g f2 d',
-  {scope:'Theme · Bars 3–6',edition:{value:19,metre:'6/8',unit:8,key:'Db',label:'Theme with rocking bass',
-    scope:'Bars 1–6 · Piano opening without pedal or fingering',right:['z6','z6','f3 eaf','efd cde','A d2 ega','bag fe[cd]'],left:Array(6).fill(rocking)}});
-reading('Piano Sonata in C major · K. 545','Piano repertoire',
-  ['Wolfgang Amadeus Mozart','Mozarts Werke XX (1878), p. 2',
-   'https://vmirror.imslp.org/files/imglnks/usimg/a/a9/IMSLP56442-PMLP01855-Mozart_Werke_Breitkopf_Serie_20_KV545.pdf#page=1'],
-  'C','4/4',106,4,'C GC FC GC','c4 e2 g2|B3 c c2 z2/B4 c2 z2|a4 g2 c2|g2 fe e2 z2/g4 e2 z2',
-  {scope:'Opening four bars · Simplified theme',edition:{value:17,metre:'4/4',unit:16,key:'C',
-    label:'Allegro · Alberti bass',scope:'Opening four bars · Both parts from the score',
-    right:['!p!(c8 e4) g4','(B6 cd c4) z4',"(a8 g4) c'4",'(g4 !trill!f2 ef e4) z4'],
-    left:['C2G2E2G2 C2G2E2G2','D2G2F2G2 C2G2E2G2','C2A2F2A2 C2G2E2G2','B,2G2D2G2 C2G2E2G2']}});
 reading('Praise, Member',spiritual,seaIslands(5,54),'G','2/4',104,4,
   'G G G G G G D G G G G G G G D G G G G D D G D G G G G D D G D G',
   'd4 B2 d2|ed d4 B2/e2 d2 d2 B2|G2 G2 G2 A2|B D3 D2 z2/B2 D2 D2 z2|d4 B2 d2|ed d4 c2|B2 B2 A3 A|G4 z4|d4 B2 d2|ed d4 B2/e2 d2 d2 B2|G2 G2 G2 A2|B D3 D2 z2/B2 D2 D2 z2|d4 B2 d2|ed d4 c2|B2 B2 A3 A|G4 d3 c|B2 G2 G2 G A|B G3 G2 G G/B2 G2 G4|F2 D2 D2 G2|F F A2 A3 A|F2 D2 F2 A2|d4 d3 c|B2 B2 A3 G/B4 A2 G2|G4 d3 c|B2 G2 G2 G A|B G3 G2 G G/B2 G2 G4|F2 D2 D2 G2|F F A2 A3 A|F2 D2 F2 A2|d4 d3 c|B2 B2 A3 G/B4 A2 G2|G4 z4',
@@ -383,18 +354,3 @@ reading('Creation','Praise and thanksgiving',hastings(41),'G','6/8',68,3,
   '- G D G G D D G G G C D G',
   'D3|G2 G G B A/G3 G2 A|G3 D3|G2 G G B A/G3 G2 A|G3 B3|A2 G2 F2|E3 z3|d2 d d g e/d3 g2 e|d3-d c B|d2 d d g e|d3-d2 c|B2 B A G A/B3 A2 A|G3',
   {scope:'Praise hymn · Rhythm study'});
-
-// Complete historical piano editions, ordered from the opening through the final bar.
-// Reserve the correct space before each protected page decodes.
-function plates(title,id,credit,heights){
-  const work = window.baselineHymns.find(h=>h.title===title) || window.bellStudy;
-  if(work.title!==title) throw Error('Unmatched piano score: '+title);
-  work.print={id,credit,heights};
-}
-plates('Für Elise','elise','Ludwig Nohl · Neue Briefe Beethovens (1867), pp. 28–33',[1334, 2722, 2722, 2722, 2722, 1742]);
-plates('Largo · New World Symphony','largo','Complete second movement · Paul Juon · Simrock (1899)',[2252, 2252, 2252, 2252]);
-plates('Morning Mood','morning','Complete first movement · Adolf Ruthardt · Peters, plate 7190 (c. 1890)',[2397, 2397, 2397, 2397]);
-plates('La Campanella','bells','Complete étude · Busoni · Breitkopf & Härtel (1911)',[2256, 2316, 2359, 2331, 2274, 2346, 2289, 2351, 2310]);
-plates('Berceuse in D flat major','berceuse','Complete Op. 57 · Godowsky (1923)',[2252, 2252, 2252, 2252, 2252, 2252, 2252]);
-plates('Piano Sonata in C major · K. 545','sonata','All three movements · Mozarts Werke XX (1878)',[2167, 2167, 2167, 2167, 2167, 2167, 2167, 2167]);
-plates('Ah, vous dirai-je, maman','variations','Theme and twelve variations · Mozarts Werke XXI (1878)',Array(8).fill(2277));
