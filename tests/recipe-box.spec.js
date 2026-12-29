@@ -1171,7 +1171,7 @@ test('Cupboard baking powder keeps the source and flour replacement independent'
         await expect(native.locator('.amt')).toHaveText('¼ tsp');
         await expect(page.locator('[data-custom]')).toBeVisible();
         await native.locator('.book-rise button').click();
-        await expect(page.getByRole('tooltip')).toContainText('Gentle · 50%');
+        await expect(page.getByRole('tooltip')).toContainText('Light · 50%');
         await page.keyboard.press('Escape');
         await expect(page.getByRole('tooltip')).toBeHidden();
       }
@@ -1183,7 +1183,9 @@ test('Cupboard baking powder keeps the source and flour replacement independent'
         await expect(mix.locator('.amt')).toHaveText('9 g');
         await mix.locator('.book-rise button').click();
         const note=page.getByRole('tooltip');
-        await expect(note).toContainText('Standard · 100%');
+        await expect(note).toContainText('Original · 100%');
+        await expect(note).toContainText('Flour swap');
+        await expect(note).not.toContainText('Original recipe');
         const box=await note.boundingBox(), row=await mix.boundingBox();
         expect(box.y+box.height<=row.y || box.y>=row.y+row.height).toBe(true);
         expect(await note.evaluate(el=>getComputedStyle(el).color)).toBe(await mix.evaluate(el=>getComputedStyle(el).color));
@@ -1212,7 +1214,7 @@ test('Cupboard baking powder keeps the source and flour replacement independent'
       expect(await page.locator('.bl-scroll').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
       await page.locator('.recipe-adjustments-toggle').click();
       await page.locator('button.reset').click();
-      await expect(slider).toHaveAttribute('aria-valuetext','Standard');
+      await expect(slider).toHaveAttribute('aria-valuetext','Original');
       await page.locator('[data-formulation="original"]').click();
       await expect(mix).toHaveCount(0);
       await expect(powder).toHaveCount(slug==='raspberry-butterflies'?1:0);
@@ -1256,6 +1258,18 @@ test('Cupboard book labels include linked ingredients and follow the active reci
     await expect(powder.locator('.amt')).toHaveText('1⅜ tsp');
     await expect(powder.locator('.amt')).toHaveAttribute('data-base-min','1.3125');
     await expect(page.locator('.recipe-method-steps:visible')).toContainText('1⅜ tsp baking powder');
+    const info=powder.locator('.book-rise button');
+    const track=await rise.boundingBox(), icon=await info.boundingBox();
+    expect(Math.abs(track.y+track.height/2-icon.y-icon.height/2)).toBeLessThan(2);
+    expect(track.width).toBeGreaterThan(50);
+    await info.click();
+    const tip=page.getByRole('tooltip');
+    await expect(tip.locator('strong')).toHaveText(['Baking powder','Moderate · 75%','Original recipe','Standard guidance']);
+    await expect(tip).toContainText('Three-quarters of the original amount');
+    await expect(tip).toContainText('1¾ tsp per 120 g of flour — 109% of the standard.');
+    await expect(tip).toContainText('2 level tsp per 150 g of plain flour');
+    await expect(tip).toContainText('Excessive amounts may cause bitterness or sinking.');
+    await page.keyboard.press('Escape');
     await rise.press('Home');
     await expect(powder.locator('.amt')).toHaveText('⅞ tsp');
     await rise.press('End');

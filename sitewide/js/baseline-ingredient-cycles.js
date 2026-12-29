@@ -262,7 +262,28 @@
       ? control.choices.find(c=>c.suggested) || control.choices[0] : control.choices[0];
     // Keep the measured source immutable. A new companion gets a fresh baseline.
     const rises = new Map();
-    const levels = ['Gentle','Moderate','Standard','Extra'];
+    // Persist the existing keys so saved settings survive display name changes.
+    const riseKeys = ['gentle','moderate','standard','extra'];
+    const levels = ['Light','Moderate','Original','Extra'];
+    function powderReference(row,base,blend){
+      if(blend) return 'The flour swap replaces self-raising flour with plain flour and baking powder at the standard ratio.';
+      const original=base.baseDisplay || base.baseMin+' '+base.baseUnit;
+      if(!row.hasAttribute('data-native-powder')) return original+' in the gluten-free blend.';
+      const group=row.parentElement;
+      const fallback=original+' in the original batch.';
+      // Only compare a single plain flour base in this ingredient group.
+      if(card.dataset.diet.startsWith('gluten-free') || base.baseUnit!=='tsp' ||
+        group.querySelector('[data-powder-blend], [data-ingredient="self-raising"], [data-ingredient="whole"]')) return fallback;
+      const flours=group.querySelectorAll('li[data-ingredient="flour"] .amt');
+      if(flours.length!==1) return fallback;
+      const flour=flours[0].dataset;
+      if(flour.baseMin!==flour.baseMax || base.baseMin!==base.baseMax) return fallback;
+      const profile=window.BASELINE_INGREDIENT_PROFILES['recipe-box'].flour;
+      const grams=Number(flour.baseMin)*({cup:profile.g_per_cup,g:1}[flour.baseUnit]);
+      if(!(grams>0)) return fallback;
+      const percent=Math.round(Number(base.baseMin)*150/(2*grams)*100);
+      return original+' per '+Math.round(grams)+' g of flour — '+percent+'% of the standard.';
+    }
     function syncRise(values){
       for(const row of rises.keys()) if(!card.contains(row) || row.dataset.ingredient!=='powder'){
         rises.get(row).host.remove();
@@ -273,8 +294,9 @@
         if(!amount || !Number(amount.dataset.baseMin)) continue;
         let entry=rises.get(row);
         if(!entry){
-          const base={...amount.dataset};
           const blend=row.dataset.powderBlend==='yes';
+          const base={...amount.dataset};
+          if(!blend && !base.baseDisplay) base.baseDisplay=amount.textContent.trim();
           const host=document.createElement('span');
           host.className='book-rise print-hide';
           const slider=document.createElement('input');
@@ -298,9 +320,14 @@
             Object.assign(amount.dataset,base,{baseMin:base.baseMin*factor,baseMax:base.baseMax*factor,
               baseDisplay:level===2 ? base.baseDisplay || '' : ''});
             info.dataset.riseHeading=label+' · '+(factor*100)+'%';
-            info.dataset.riseDetail=blend
-              ? 'Standard uses 2 level tsp of baking powder per 150 g of plain flour.'
-              : 'Standard uses the recipe’s full amount of baking powder.';
+            info.dataset.riseDetail=[
+              'Half the original amount. Expect less rise and a denser texture.',
+              'Three-quarters of the original amount, for a gentler rise.',
+              blend ? 'The full amount for the flour swap.' : 'The full amount of baking powder for this batch.',
+              'A quarter more than the original amount, for extra lift.'
+            ][level];
+            info.dataset.riseSource=blend ? 'Flour swap' : row.hasAttribute('data-native-powder') ? 'Original recipe' : 'Gluten-free blend';
+            info.dataset.riseReference=powderReference(row,base,blend);
             info.setAttribute('aria-label','Baking powder · '+info.dataset.riseHeading);
           }};
           entry.apply();
@@ -315,7 +342,7 @@
           });
         }
         if(values) {
-          const position=levels.findIndex(label=>label.toLowerCase()===values[entry.id]);
+          const position=riseKeys.indexOf(values[entry.id]);
           entry.slider.value=String(position>=0 && position<=Number(entry.slider.max)?position:2);
         }
         entry.apply();
@@ -336,7 +363,7 @@
       }
       for(const [row,entry] of rises){
         if(!row.closest('[data-recipe-variant-only][hidden]') && entry.slider.value!=='2')
-          result[entry.id]=levels[Number(entry.slider.value)].toLowerCase();
+          result[entry.id]=riseKeys[Number(entry.slider.value)];
       }
       return result;
     }
