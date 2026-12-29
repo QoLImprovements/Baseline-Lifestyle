@@ -1,51 +1,99 @@
 [data-app="music"]{
-  --page-bg:linear-gradient(90deg,#182445,#354571 50%,#182445);
-  --bl-surface-active-solid:#455b94;
-  --bl-surface-control-solid:#273d6a;
-  --ink:#fafaff;
-  --muted:#d6def8;
-  --border:#adbce0;
-  --accent:#e0e8ff;
-  --card-bg:#24345b;
-  --hero-bg:var(--page-bg);
+  color-scheme:dark;
+  --plum:#2d102e;
+  --berry:#742050;
+  --flame:#bc341d;
+  --gold:#ffcc50;
+  --parchment:#f4d5a1;
+  --page-bg:linear-gradient(90deg,var(--plum),#59133d 50%,var(--plum));
+  --header-gradient:linear-gradient(90deg,var(--plum),var(--berry),var(--flame),var(--berry),var(--plum));
+  --bl-surface-panel-solid:var(--card-bg);
+  --bl-surface-input-solid:var(--plum);
+  --bl-surface-ink:var(--ink);
+  --bl-surface-active-solid:var(--berry);
+  --bl-surface-control-solid:var(--plum);
+  --bl-slider-track-solid:#893458;
+  --bl-slider-thumb-solid:var(--gold);
+  --bl-slider-border-solid:#ec9865;
+  --ink:#ffe4ad;
+  --muted:var(--parchment);
+  --border:#d88864;
+  --accent:var(--gold);
+  --card-bg:#411333;
+  --hero-bg:var(--header-gradient);
   --homebar-bg:var(--page-bg);
-  --homebar-border:#8fa4cf;
-  --banner-pill-bg:linear-gradient(90deg,#26375e,#4b5a8c,#26375e);
-  --banner-pill-solid:#384971;
+  --homebar-border:var(--border);
+  --banner-pill-bg:linear-gradient(90deg,#531337,var(--berry),#531337);
+  --banner-pill-solid:var(--berry);
   --banner-pill-ink:var(--ink);
   --banner-pill-border:var(--border);
   --auth-flyout-bg:var(--banner-pill-bg);
-  --scroll-track:#172242;
-  --scroll-thumb:#a8b7de;
+  --scroll-track:var(--plum);
+  --scroll-thumb:#e68146;
+  --scroll-thumb-hover:var(--gold);
 }
 body[data-app="music"]{margin:0;background:var(--page-bg);color:var(--ink);font-family:var(--font)}
+#bl-beats-toggle .bl-icon-svg{fill:currentColor}
 #system.active{display:grid;grid-template-columns:minmax(225px,24%) minmax(0,1fr);gap:16px;align-items:start}
 #reader,#hymns{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:14px;min-width:0}
 #system h2{margin:0 0 10px;font-size:1.45rem}
-#system :is(button,input,select),.tabs .tab{
+#system :is(button,input[type=search],select),.tabs .tab{
   font:inherit;border:1px solid var(--border);border-radius:10px;color:var(--ink);
   background:var(--banner-pill-bg);padding:9px 10px;min-height:42px;cursor:pointer
 }
-#system :is(select,input){display:block;width:100%;box-sizing:border-box;background:#172544}
-#system input{cursor:text;margin-bottom:8px}
+#system :is(select,input[type=search]){display:block;width:100%;box-sizing:border-box;background:var(--plum)}
+#system input[type=search]{cursor:text;margin-bottom:8px}
 #system input::placeholder{color:var(--muted)}
 #library{margin-top:12px;max-height:66vh;overflow:auto}
 #library button{display:block;width:100%;text-align:left;margin:4px 0;background:transparent;border-color:transparent}
-#library button:hover,#expand:hover{border-color:white}
-#library button[aria-current]{background:#e7eeff;color:#162445;font-weight:650}
+#library button:hover,#expand:hover{border-color:var(--gold)}
+#library button[aria-current]{background:var(--gold);color:var(--plum);font-weight:650}
 #library small{display:block;font-size:.8rem;opacity:.85;margin-top:3px}
 .music-tools{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
 .music-tools label{flex:1 1 auto;font-size:.9rem;color:var(--muted)}
 .music-tools select{margin-top:4px}
 #levelInfo{font-size:.9rem;color:var(--muted);padding:10px 0}
-.paper{background:#fffefb;color:#111827;border-radius:8px;padding:22px 12px;text-align:center}
+.paper{background:var(--parchment);color:var(--plum);border-radius:8px;padding:22px 12px;text-align:center}
 #system .paper h2{font: bold clamp(22px,2.5vw,31px) var(--font-soft);margin:0 0 5px}
-#credit,#credit a{font-size:.88rem;color:#45506b}
+#credit,#credit a{font-size:.88rem;color:#6c2346}
 #notation{margin-top:12px;text-align:left;overflow:auto}
 #reader:is(:fullscreen,.expanded){position:fixed;inset:0;z-index:2147483647;overflow:auto;border:0;border-radius:0;background:var(--card-bg)}
 #system #pick{display:none}
+#system select option{background-color:var(--plum);color:var(--ink)}
+#system select option:checked{background-color:var(--gold);color:var(--plum)}
+#system :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#transport{position:sticky;top:0;background:var(--card-bg);padding:6px 0 10px;z-index:3}
+.transport-row{display:flex;align-items:center;gap:8px;font-size:.92rem}
+.transport-row input#position{flex:1;min-width:28px}
+#clock{font-variant-numeric:tabular-nums;white-space:nowrap}
+.settings{margin-top:6px;flex-wrap:wrap}
+.settings label{flex:1 1 110px;min-width:0}
+.settings input{display:block}
+#rateText{color:var(--gold)}
+#transport #perform{background:var(--gold);color:var(--plum);font-weight:700;min-width:74px}
+#transport button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:var(--berry)}
+#transport button[aria-pressed=false]:not(#expand){background:var(--plum);border-color:transparent}
+#transport button:hover{border-color:var(--gold)}
+#notation .sounding{color:#a12128;fill:#a12128}
+#notation .sounding path{fill:currentColor}
+#reader:is(:fullscreen,.expanded) #transport{top:-1px}
+@media(max-width:600px){
+  .transport-row{gap:4px;font-size:.83rem}
+  #transport button{padding:6px}
+  #transport #perform{min-width:55px}
+  .settings label{flex:1 1 40%}
+  .settings button{flex:1}
+  #clock{font-size:.75rem}
+  .transport-row:first-child{flex-wrap:wrap}
+  .transport-row input#position{min-width:44px}
+  #system #transport input[type=range]{min-height:24px}
+}
+@media(max-height:480px){
+  #transport{position:relative}
+}
 @media(max-width:900px){
-  #system.active{grid-template-columns:minmax(0,1fr);gap:10px}
+  #bl-beats-toggle .bl-icon-svg{fill:currentColor}
+#system.active{grid-template-columns:minmax(0,1fr);gap:10px}
   #library{display:none}
   #system #hymns #pick{display:block;grid-column:1/-1}
   .hero{display:flex;align-items:center;justify-content:space-between;padding:8px 12px}
@@ -53,7 +101,7 @@ body[data-app="music"]{margin:0;background:var(--page-bg);color:var(--ink);font-
   .hero .title{font-size:clamp(18px,5.5vw,24px)}
   #hymns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   #hymns :is(h2,nav){grid-column:1/-1;margin:0}
-  #system input{margin:0}
+  #system input[type=search]{margin:0}
   #reader,#hymns{padding:8px}
   .paper{padding:16px 4px}
   .music-tools{gap:6px}

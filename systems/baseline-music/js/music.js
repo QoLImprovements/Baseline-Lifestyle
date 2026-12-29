@@ -4,6 +4,7 @@
   const [library, category, search, instrument, level, hands, reader, expand, notation] =
     ['library','category','searchMusic','instrument','level','hands','reader','expand','notation'].map(byId);
   const pick = byId('pick');
+  const player = window.createScorePlayer(reader, notation);
   const alphabetical = new Intl.Collator('en-GB', {sensitivity:'base', numeric:true});
   const hymns = [...window.baselineHymns].sort((a,b) => alphabetical.compare(a.title,b.title));
   const slug = h => h.title.toLowerCase().replace(/[^a-z]+/g, '-');
@@ -84,11 +85,12 @@
       notation.textContent = 'Sheet music could not load. Please refresh the page.';
       return;
     }
-    ABCJS.renderAbc(notation, score(steps(piece)[Number(level.value)-piece.start],width), {
+    const [tune] = ABCJS.renderAbc(notation, score(steps(piece)[Number(level.value)-piece.start],width), {
       staffwidth:Math.max(320,width-35),responsive:'resize',stretchlast:true,
-      visualTranspose:piano()?0:2,add_classes:true,foregroundColor:'#151924',
+      visualTranspose:piano()?0:2,add_classes:true,foregroundColor:'#2d102e',
       paddingright:9,paddingleft:9,paddingtop:10,paddingbottom:15
     });
+    player.load(tune, instrument.value, [piece.title,instrument.value,level.value,hands.value].join('|'));
   }
 
   function list() {

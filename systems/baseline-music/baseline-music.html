@@ -14,7 +14,7 @@
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-4de30aaec2f14401" data-baseline-gradient-alignment="true">
-<link href="/systems/baseline-music/css/music.css?v=sha256-81adbecc64ea4223" rel="stylesheet">
+<link href="/systems/baseline-music/css/music.css?v=sha256-e9b111188f9a0484" rel="stylesheet">
 <meta property="og:description" content="Practise hymns on piano or B♭ clarinet. Choose your arrangement and read either piano hand separately or both together.">
 <meta property="og:title" content="Baseline Music">
 <meta property="og:type" content="website">
@@ -78,9 +78,29 @@
         <label>Instrument<select id="instrument"><option value="piano">Piano</option><option value="clarinet">B♭ Clarinet</option></select></label>
         <label>Complexity<select id="level" aria-describedby="levelInfo"></select></label>
         <label>Display<select id="hands"><option value="both">Left &amp; Right Hands</option><option value="left">Left Hand Only</option><option value="right">Right Hand Only</option></select></label>
-        <button id="expand" type="button" aria-pressed="false">Fullscreen</button>
       </div>
       <div id="levelInfo"></div>
+      <div id="transport" role="group" aria-label="Score player">
+        <div class="transport-row">
+          <button type="button" id="perform" disabled>Play</button>
+          <button type="button" id="rewind" aria-label="Return to start" title="Return to start">↤</button>
+          <input type="range" id="position" aria-label="Playback position" min="0" max="1" step="0.01" value="0">
+          <output id="clock" aria-live="off">0:00</output>
+          <button id="expand" type="button" aria-pressed="false">Fullscreen</button>
+        </div>
+        <div class="transport-row settings">
+          <button type="button" id="follow" aria-pressed="true">Auto-scroll</button>
+          <button type="button" id="repeat" aria-pressed="false">Repeat</button>
+          <button type="button" id="sound" aria-pressed="true" title="Turn sound off to practise with silent scrolling">Sound</button>
+          <label>Speed <output id="rateText" for="rate">100%</output>
+            <input id="rate" aria-label="Playback and scroll speed" type="range" min="50" max="150" step="5" value="100">
+          </label>
+          <label>Volume
+            <input id="volume" type="range" min="0" max="100" value="72">
+          </label>
+        </div>
+        <div id="audioMessage" role="status"></div>
+      </div>
       <div class="paper">
         <h2 id="pieceTitle" aria-live="polite">Amazing Grace</h2>
         <div id="credit"></div>
@@ -94,6 +114,7 @@
 <script defer src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script><script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script><script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script><script defer src="/sitewide/js/baseline-shared.js?v=sha256-dfd4218eccec6d4a"></script>
 <script defer src="/systems/baseline-music/vendor/abcjs-basic-min.js?v=sha256-9a6ac915174d0cb0"></script>
 <script defer src="/systems/baseline-music/js/hymns.js?v=sha256-83e32f51c9d96031"></script>
-<script defer src="/systems/baseline-music/js/music.js?v=sha256-a9e6946255e579d2"></script>
+<script defer src="/systems/baseline-music/js/player.js?v=sha256-544f158cc51119f8"></script>
+<script defer src="/systems/baseline-music/js/music.js?v=sha256-57dbb931d2496228"></script>
 </body>
 </html>
