@@ -173,6 +173,7 @@
       }
       function prepare(choice){
         powderPairs.delete(row);
+        if(amount) delete amount.dataset.raisingParts;
         companion?.remove();
         instruction?.remove();
         if(!choice.prep) return;
@@ -210,6 +211,8 @@
         }else if(source==='powder'){
           companion.removeAttribute('data-native-powder');
           companion.removeAttribute('data-powder-id');
+          amount.dataset.raisingParts='2';
+          second.dataset.raisingParts='5';
           powderPairs.set(row,{base,second});
         }
       }
@@ -330,8 +333,7 @@
             if(pair){
               // Utah State Extension single-acting replacement per tsp of baking powder.
               const tsp=powderTeaspoons(base);
-              dose(amount,tsp/4,'tsp');
-              dose(pair.second,tsp*5/8,'tsp');
+              for(const target of [amount,pair.second]) dose(target,tsp*Number(target.dataset.raisingParts)/8,'tsp');
             }else dose(amount,1,base.baseUnit);
             const reference=powderReference(row,base);
             const source=native ? 'original' : 'blend';

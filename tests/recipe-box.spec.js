@@ -94,7 +94,7 @@ test('Cupboard inherits shared recipe typography before scripts, after enhanceme
       step:'.recipe-method-steps > li',
       view:'.recipe-subtabs .recipe-subtab'
     };
-    const listSelectors={body:'body',heading:'main .card > h2',search:'.catalogue-search label',name:'.recipe-overview-row > a.recipe-open'};
+    const listSelectors={tab:'.hero .tabs .tab',body:'body',heading:'main .card > h2',search:'.catalogue-search label',name:'.recipe-overview-row > a.recipe-open'};
     const libSelectors={body:'body',heading:'main .card > h2',search:'.catalogue-search label',record:'.food-ingredient-record > h3'};
     const blocked=url=>url.pathname.endsWith('.js');
     const empty=route=>route.fulfill({contentType:'application/javascript',body:''});
@@ -123,10 +123,16 @@ test('Cupboard inherits shared recipe typography before scripts, after enhanceme
       const foodList=await read(listSelectors);
       await page.goto(cup);
       expect(await read(listSelectors)).toEqual(foodList);
+      await expect(page.locator('.hero .tab[aria-current=page]')).toHaveText('Recipes');
+      for(const tab of await page.locator('.hero .tabs a.tab').all()){
+        await expect(tab).toHaveCSS('text-decoration-line','none');
+        await expect(tab).toHaveCSS('align-items','center');
+      }
       await page.goto('/baseline-food-approach/ingredient-library');
       const foodLibrary=await read(libSelectors);
       await page.goto(library);
       expect(await read(libSelectors)).toEqual(foodLibrary);
+      await expect(page.locator('.hero .tab[aria-current=page]')).toHaveText('Ingredient Library');
     }
   } finally {
     fs.rmSync(root,{recursive:true,force:true});
@@ -1236,11 +1242,23 @@ test('Cupboard book labels include linked ingredients and follow the active reci
     await page.goto(home);
     const row=page.locator('.recipe-overview-row').filter({hasText:'Roasted Red Pepper Hummus'});
     await expect(row.locator('.book-badge')).toHaveText(['Ve','GF','⚠']);
+    async function checkBadgeLayout(group){
+      const diet=group.locator('[data-kind=diet]').first();
+      const warning=group.locator('.book-warnings button').last();
+      await expect(diet).toHaveCSS('color','rgb(18, 73, 36)');
+      await expect(warning).toHaveCSS('color','rgb(130, 20, 25)');
+      const bounds=await group.boundingBox();
+      const end=await warning.boundingBox();
+      expect(end.x+end.width).toBeCloseTo(bounds.x+bounds.width,0);
+      expect((await diet.boundingBox()).x).toBeLessThan(end.x);
+    }
+    await checkBadgeLayout(row.locator('.book-badges'));
     await row.locator('[data-kind=allergens]').click();
     await expect(page.locator('#book-tip')).toContainText('Sesame');
     await page.goto(home+'/roasted-red-pepper-hummus');
     await expect(page.locator('[data-book-versions] button')).toHaveText(['Original']);
     await expect(page.locator('[data-book-badges] [data-kind=allergen]')).toHaveText('Se');
+    await checkBadgeLayout(page.locator('[data-book-badges]'));
     await expect(page.locator('li[data-ingredient=garlic] .amt')).toHaveText('2');
     await page.goto(home+'/sun-dried-tomato-pesto');
     await expect(page.locator('[data-book-badges] [aria-label^="Pine nuts flagged"]')).toBeVisible();
@@ -1325,23 +1343,34 @@ test('Cupboard keeps one rise slider for the bicarbonate and cream of tartar swa
       await expect(slider).toHaveAccessibleName('Bicarbonate of soda and cream of tartar level');
       await expect(slider).toHaveAttribute('aria-valuetext','Moderate');
       await checkPair(.75);
+      if(slug==='vegan-pancakes'){
+        await expect(soda).toHaveText('⅓ tsp');
+        await expect(tartar).toHaveText('⅚ tsp');
+        const first=await row.locator('.recipe-ingredient-name').boundingBox();
+        const second=await page.locator('li[data-ingredient=tartar]:visible .recipe-ingredient-name').boundingBox();
+        const track=await slider.boundingBox();
+        expect(first.x).toBeCloseTo(second.x,0);
+        expect(track.x).toBeGreaterThan(first.x);
+        expect(track.y).toBeGreaterThan(first.y);
+        expect(track.y+track.height).toBeLessThanOrEqual(second.y);
+      }
       await row.locator('.book-rise button').click();
       await expect(page.getByRole('tooltip')).toContainText('Both amounts change together');
       await page.keyboard.press('Escape');
       await slider.press('Home');
       await checkPair(.5);
       if(slug==='vegan-pancakes'){
-        await expect(soda).toHaveText('¼ tsp');
-        await expect(tartar).toHaveText('½ tsp');
-        await expect(steps).toContainText('¼ tsp bicarbonate of soda');
-        await expect(steps).toContainText('½ tsp cream of tartar');
+        await expect(soda).toHaveText('1.1 ml');
+        await expect(tartar).toHaveText('2.75 ml');
+        await expect(steps).toContainText('1.1 ml bicarbonate of soda');
+        await expect(steps).toContainText('2.75 ml cream of tartar');
         await expect(steps).not.toContainText('baking powder');
         await page.locator('.recipe-adjustments-toggle').click();
         const batch=page.locator('input.multiplier-input');
         await batch.fill('2');
         await batch.press('Enter');
-        await expect(soda).toHaveText('½ tsp');
-        await expect(tartar).toHaveText('1⅛ tsp');
+        await expect(soda).toHaveText('2.2 ml');
+        await expect(tartar).toHaveText('5.5 ml');
         await page.locator('button.reset').click();
         await expect(slider).toHaveAttribute('aria-valuetext','Original');
         await checkPair(1);

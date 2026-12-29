@@ -1971,7 +1971,7 @@ $amountText = static function(float $n): string {
 <link href="/sitewide/css/baseline-protected-access.css?v=sha256-eb97779ff5e7eb4c" rel="stylesheet" data-protected-access-style="true"/>
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
-<link rel="stylesheet" href="/sitewide/css/baseline-header-canonical.css?v=sha256-adcba619868fe44d">
+<link rel="stylesheet" href="/sitewide/css/baseline-header-canonical.css?v=sha256-b4425a2764460193">
 <link rel="stylesheet" href="/sitewide/css/baseline-pattern.css?v=sha256-9f58d519dbd8dcc6">
 <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-4de30aaec2f14401">
 <link rel="stylesheet" href="/sitewide/css/baseline-recipes.css?v=sha256-d2f71c7d82c83bb7">
@@ -2015,11 +2015,15 @@ body[data-app="recipe-box"] {
 @media print {html,body,.bl-scroll {position:static;height:auto;overflow:visible} .hero,.box-sheet nav,.bl-homebar {display:none}}
 
 #recipes-landing .recipe-overview-row {position:relative;row-gap:2px}
-.book-badges {display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.book-badges,.book-warnings {display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.book-badges {justify-self:stretch;min-width:0}
+.book-warnings {margin-inline-start:auto;justify-content:flex-end;max-width:100%}
+.book-badges button.book-badge[data-kind="diet"] {color:#124924}
+.book-warnings button.book-badge {color:#821419}
 #recipes-landing .book-badges {grid-column:1/-1;grid-row:2;padding-inline-start:46px}
 .book-badges button.book-badge {
   display:inline-grid;place-items:center;min-width:2rem;min-height:2rem;padding:2px 5px;
-  color:inherit;font:inherit;font-size:.875rem;font-weight:600;line-height:1;
+  font:inherit;font-size:.875rem;font-weight:600;line-height:1;
   border:1px solid currentColor;border-radius:50%;background:transparent;cursor:help
 }
 .book-badges button[data-kind="check"] {border-style:dashed}
@@ -2100,10 +2104,10 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-d7f569c54bee376d"></script>
 <script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-7685b0b25a98f3aa"></script>
-<script defer src="/sitewide/js/baseline-shared.js?v=sha256-e8670a41147cad63"></script>
+<script defer src="/sitewide/js/baseline-shared.js?v=sha256-435d132221f508a3"></script>
 <?php if ($detail): ?>
-<link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-0b343bc62e724d34">
-<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-75d9101071f598bf"></script>
+<link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-b133183d8fa8f7d9">
+<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-d2e777b639ac554b"></script>
 <?php endif; ?>
 </head>
 <body data-app="recipe-box">
@@ -2215,9 +2219,11 @@ body[data-app="recipe-box"] {
 <span class="recipe-kind recipe-overview-tooltip" tabindex="0" role="img" aria-label="<?= $escape($item['type']) ?>" data-tooltip="<?= $escape($item['type']) ?>"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="/sitewide/recipe-types.svg#<?= strtolower(str_replace(' ', '-', $item['type'])) ?>"></use></svg></span>
 <span class="recipe-overview-methods" aria-label="Method options"><span class="recipe-overview-icon recipe-overview-tooltip" tabindex="0" role="img" aria-label="<?= $method ?>" data-tooltip="<?= $method ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><?= $method === 'Blend' ? '<path d="M5 3h14l-2 12H7L5 3M8 15l-2 6h12l-2-6M9 7h3M9 10h2M18 5h4v6h-4"/>' : ($method === 'Whisk' ? '<path d="M4 20l8-8m-2-2 4-5c2-3 6 1 3 3l-5 4m0 0 4-7m-4 7 7-4M4 20l2 2M3 4h6M6 1v6"/>' : ($method === 'Hob' ? '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/><circle cx="16" cy="16" r="2.5"/>' : '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M7 5.5h.1m4 0h.1m4 0h.1"/><rect x="6" y="11" width="12" height="7" rx="1"/><path d="M8 13h8"/>')) ?></svg></span></span>
 <span class="book-badges" role="group" aria-label="Original recipe">
-<?php foreach ($bookSummary($bookKeys($rid),!isset($item['options'])) as $symbol=>$description): ?>
-<button class="book-badge" type="button" data-kind="<?= $symbol==='⚠'?'allergens':'diet' ?>" aria-label="<?= $escape($description) ?>"><?= $symbol ?></button>
+<?php $summary=$bookSummary($bookKeys($rid),!isset($item['options']));
+foreach ($summary as $symbol=>$description): if ($symbol==='⚠') continue; ?>
+<button class="book-badge" type="button" data-kind="diet" aria-label="<?= $escape($description) ?>"><?= $symbol ?></button>
 <?php endforeach; ?>
+<span class="book-warnings"><button class="book-badge" type="button" data-kind="allergens" aria-label="<?= $escape($summary['⚠']) ?>">⚠</button></span>
 </span>
 <?php if (!empty($item['toTry'])): ?><strong class="recipe-overview-icon recipe-overview-tooltip" tabindex="0" role="img" aria-label="To try" data-tooltip="To try">?</strong><?php endif; ?>
 </li>
@@ -2293,7 +2299,9 @@ body[data-app="recipe-box"] {
 <?php endif; ?>
 <?php endif; ?>
 <?php foreach ($recipe['groups'] as $section=>$rows): ?>
+<?php if ($section!=='Ingredients' || count($recipe['groups'])>1): ?>
 <p class="ing-subhead"><strong><?= $escape($section) ?></strong></p>
+<?php endif; ?>
 <ul data-ingredients-list>
 <?php foreach ($rows as $row):
   [$key,$step,$min,$unit] = $row;
@@ -2661,6 +2669,8 @@ body[data-app="recipe-box"] {
       }
     }
     const fresh=document.createDocumentFragment();
+    const warnings=document.createElement('span');
+    warnings.className='book-warnings';
     function add(symbol,label,kind){
       const badge=document.createElement('button');
       badge.type='button';
@@ -2669,7 +2679,7 @@ body[data-app="recipe-box"] {
       badge.textContent=symbol;
       badge.setAttribute('aria-label',label);
       card.bindBookTip(badge);
-      fresh.append(badge);
+      (kind==='diet' ? fresh : warnings).append(badge);
     }
     if(!animal){
       if(contains.has('Egg') || contains.has('Milk') || (uncertain && !vegan)) add('V','Vegetarian','diet');
@@ -2683,7 +2693,7 @@ body[data-app="recipe-box"] {
     for(const name of contains) add(symbols[name],name+' flagged in the listed ingredients, including optional ingredients. Verify product labels and cross-contact.','allergen');
     for(const name of check) if(!contains.has(name)) add(symbols[name]+'?',name+' may be present. Verify product labels and cross-contact.','check');
     if(!contains.size && !check.size) add('⚠','No allergens flagged in recipe data. Not a complete allergen assessment; verify product labels and cross-contact.','check');
-    badges.replaceChildren(fresh);
+    badges.replaceChildren(fresh,warnings);
   }
   card.refreshBookBadges=()=>queueMicrotask(refreshBadges);
   document.addEventListener('DOMContentLoaded',refreshBadges,{once:true});
