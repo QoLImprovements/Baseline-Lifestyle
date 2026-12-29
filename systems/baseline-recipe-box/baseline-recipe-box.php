@@ -2103,7 +2103,7 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-shared.js?v=sha256-e8670a41147cad63"></script>
 <?php if ($detail): ?>
 <link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-0b343bc62e724d34">
-<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-b6df22903aec8718"></script>
+<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-75d9101071f598bf"></script>
 <?php endif; ?>
 </head>
 <body data-app="recipe-box">
@@ -2489,6 +2489,7 @@ body[data-app="recipe-box"] {
         $extra=$companion[$ingredient];
         $alt['extra']=['key'=>$extra,'label'=>strtolower($records[$recordIds[$extra]][1]),'href'=>$libraryPath.'/'.$recordIds[$extra]];
       }
+      if ($ingredient==='powder') $alt['word']='the bicarbonate and cream of tartar mixture';
       $opts=[$base,$alt];
       $cycle=['choices'=>$opts];
     }
@@ -2557,6 +2558,9 @@ body[data-app="recipe-box"] {
       'Second rise'=>'Cover and leave to rise once until puffy.'
     ];
     if (isset($adjusted[$action])) $methodHtml='<span data-recipe-variant-only="original vegan">'.$methodHtml.'</span><span data-recipe-variant-only="gluten-free gluten-free-vegan" hidden>'.$escape($adjusted[$action]).'</span>';
+  }
+  if (isset($panelWords['powder'])) {
+    $methodHtml=preg_replace('~\bbaking powder\b~i','<span data-cycle-word="powder">$0</span>',$methodHtml);
   }
   foreach ($cycles[$panelId] ?? [] as $source=>[, $phrase]) {
     if ($source==='golden-syrup' && $phrase==='syrup' && $panelKey!=='original') $phrase='golden syrup';
@@ -2762,7 +2766,9 @@ document.addEventListener('DOMContentLoaded', () => window.BASELINE_ensureConten
         block.append(heading,'\n'+detail);
         tip.append(block);
       }
-      section('Baking powder','Adjust rise and texture. Using less may reduce a bitter aftertaste.');
+      section(button.dataset.riseTitle,button.closest('[data-ingredient="soda"]')
+        ? 'Both amounts change together. Using less may reduce bitterness and give a gentler rise.'
+        : 'Adjust rise and texture. Using less may reduce a bitter aftertaste.');
       section(button.dataset.riseHeading,button.dataset.riseDetail);
       if(button.dataset.riseSource) section(button.dataset.riseSource,button.dataset.riseReference);
       if(button.dataset.riseStandard==='yes') section('Flour standard · 100%','2 level tsp per 150 g of plain flour.');
