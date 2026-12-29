@@ -282,7 +282,7 @@ Options -Indexes
   RewriteRule ^baseline-psychology/?$ /baseline-psychology/system [R=302,L]
   RewriteRule ^baseline-badminton-session/?$ /baseline-badminton-session/system [R=302,L]
   RewriteRule ^baseline-music/?$ /baseline-music/system [R=302,L]
-  RewriteRule ^baseline-music/system/?$ systems/baseline-music/baseline-music.html [L,QSA]
+  RewriteRule ^baseline-music/system/?$ systems/baseline-music/baseline-music.php [L,QSA]
   RewriteRule ^baseline-fitness/?$ /baseline-fitness/system [R=302,L]
   RewriteRule ^baseline-recreation/?$ /baseline-recreation/system [R=302,L]
   RewriteRule ^baseline-games-hub/?$ /baseline-recreation/system [R=301,L,NE]

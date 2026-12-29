@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/config.php';
+require_once __DIR__ . '/room_access.php';
 
 bl_session_start();
 bl_no_cache_headers();
@@ -17,8 +17,11 @@ function bl_protected_sections(): array {
   return [
     'recipe_box' => [
       'code_hash' => '$2y$11$4bef87ba87e8922936084O9cDnYAXBsj9mpVt/fFh9riFeXKIb8Gi',
-      'session_key' => 'recipe_box_access_until',
-      'redirect' => '/baseline-recipe-box/recipes',
+      'session_key' => BL_ROOM_SESSION_KEY,
+      'rooms' => [
+        ['label'=>'Music Room', 'href'=>'/baseline-music/system'],
+        ['label'=>'The Vibrant Kitchen', 'href'=>'/baseline-recipe-box/recipes'],
+      ],
     ],
     'baseline_psychology' => [
       // Organisational access code, not a secret credential:
@@ -98,12 +101,21 @@ foreach($configuredSections as $sectionId => $section){
   $sessionKey = (string)($section['session_key'] ?? '');
   $redirect = (string)($section['redirect'] ?? '');
   $codeHash = (string)($section['code_hash'] ?? '');
-  if($sessionKey === '' || $redirect === '') continue;
+  if($sessionKey === '' || ($redirect === '' && empty($section['rooms']))) continue;
   $matches = $codeHash !== '' ? password_verify($code, $codeHash) : hash_equals($expectedCode, $code);
   if(!$matches) continue;
 
   @session_regenerate_id(true);
   $_SESSION[$sessionKey] = time() + BL_PROTECTED_ACCESS_SECONDS;
+  if (isset($section['rooms'])) {
+    $rooms = $section['rooms'];
+    $return = (string)($_SESSION['room_return'] ?? '');
+    unset($_SESSION['room_return']);
+    foreach ($rooms as $i => $room) {
+      if (strpos($return, dirname($room['href']) . '/') === 0) $rooms[$i]['href'] = $return;
+    }
+    bl_json(['ok'=>true, 'section'=>$sectionId, 'rooms'=>$rooms]);
+  }
   bl_json([
     'ok' => true,
     'section' => $sectionId,

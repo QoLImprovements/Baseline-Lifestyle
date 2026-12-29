@@ -131,7 +131,7 @@
     byId('levelInfo').textContent = parts()[level.value-piece.start] + (piano() ? '' : ' · Written in D major for B♭ clarinet');
     byId('pieceTitle').textContent = piece.title;
     const credit = byId('credit');
-    credit.textContent = 'Baseline Music · Original hymn';
+    credit.textContent = 'Music Room · Original hymn';
     if (piece.source) {
       const link = document.createElement('a');
       link.textContent = piece.credit;

@@ -164,21 +164,23 @@ test('shared dropdown skips unavailable choices and restores keyboard focus', as
   await expect(menu).toBeHidden();
 });
 
-test('Home Communal links match the system Pages menu on hover', async ({page})=>{
-  await page.setViewportSize({width:1440,height:900});
-  async function menuStyle(route, button, item){
-    await page.goto(route);
-    await page.locator(button).click();
-    const link = page.locator(item).first();
-    await expect(link).toHaveCSS('text-decoration-line','none');
-    await link.hover();
-    await expect(link).toHaveCSS('text-decoration-line','none');
-    return link.evaluate(el=>{
-      const s = getComputedStyle(el);
-      return [s.padding, s.borderRadius, s.fontWeight, s.letterSpacing];
-    });
+test('Main menu links retain hover styling and only the key opens protected rooms', async ({page})=>{
+  await page.goto('/baseline-fitness/my-routine');
+  await page.click('#bl-pages-toggle');
+  const link = page.locator('.bl-pages-menu .bl-pages-link').first();
+  await expect(link).toHaveCSS('text-decoration-line','none');
+  await link.hover();
+  await expect(link).toHaveCSS('text-decoration-line','none');
+  for (const width of [320,355,390,768,900,1440]) {
+    await page.setViewportSize({width,height:760});
+    await page.goto('/');
+    await expect(page.locator('#bl-communal-toggle,#bl-communal-menu')).toHaveCount(0);
+    if (width <= 900) {
+      await page.click('#bl-mobile-actions-toggle');
+      await page.locator('#bl-mobile-actions-menu').getByText('Protected sections',{exact:true}).click();
+    } else await page.click('#blProtectedKey');
+    await expect(page.locator('#blProtectedCode')).toBeFocused();
+    await expect(page.locator('#blRoomChoices a')).toHaveCount(0);
+    await page.keyboard.press('Escape');
   }
-  const pages = await menuStyle('/baseline-fitness/my-routine','#bl-pages-toggle','.bl-pages-menu .bl-pages-link');
-  const communal = await menuStyle('/','#bl-communal-toggle','#bl-communal-menu .communal-link');
-  expect(communal).toEqual(pages);
 });

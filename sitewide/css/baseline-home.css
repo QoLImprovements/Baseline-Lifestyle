@@ -488,16 +488,3 @@ html[data-app="home"] .system-lane--badminton .system-pictogram svg{
     grid-auto-rows:minmax(min-content,1fr);
   }
 }
-
-/* The home controls sit in the right-hand grid cell. Keep the flyout
-   within the viewport below the measured header. */
-@media (max-width:900px){
-  html[data-app="home"] .bl-communal-menu{
-    position:fixed !important;
-    left:auto !important;
-    right:14px !important;
-    top:calc(var(--top-header-h, 88px) + 8px) !important;
-    box-sizing:border-box;
-    max-height:calc(100svh - var(--top-header-h, 88px) - 22px) !important;
-  }
-}
