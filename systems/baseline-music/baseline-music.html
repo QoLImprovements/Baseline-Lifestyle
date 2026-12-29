@@ -14,7 +14,7 @@
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-4de30aaec2f14401" data-baseline-gradient-alignment="true">
-<link href="/systems/baseline-music/css/music.css?v=sha256-cc20ca349460f2c7" rel="stylesheet">
+<link href="/systems/baseline-music/css/music.css?v=sha256-89b1fa03cf581281" rel="stylesheet">
 <meta property="og:description" content="Practise hymns on piano or B♭ clarinet. Choose your arrangement and read either piano hand separately or both together.">
 <meta property="og:title" content="Baseline Music">
 <meta property="og:type" content="website">
@@ -71,7 +71,6 @@
       <input type="search" id="searchMusic" placeholder="Search pieces or composers" aria-label="Search pieces or composers">
       <select id="category" aria-label="Music category"><option value="">All categories</option></select>
       <select id="group" aria-label="Composer or subcategory"><option value="">All subcategories</option></select>
-      <label class="playable"><input type="checkbox" id="playable"> Playable here only</label>
       <nav id="library" aria-label="Music pieces"></nav>
       <select id="pick" aria-label="Select a piece"></select>
     </aside>
@@ -113,12 +112,6 @@
         <h2 id="pieceTitle" aria-live="polite">Amazing Grace</h2>
         <div id="credit"></div>
         <p id="scope"></p>
-        <div id="personal" hidden>
-          <label>Open your own PDF <input type="file" accept="application/pdf" id="pdf"></label>
-          <p>Stays on this device for this visit. No upload or playback.</p>
-          <a id="openPdf" hidden target="_blank" rel="noopener">Open PDF in a new tab</a>
-          <iframe id="pdfView" title="Personal sheet music" hidden></iframe>
-        </div>
         <div id="notation"><noscript>Enable JavaScript to view sheet music.</noscript></div>
       </div>
     </article>
@@ -128,8 +121,8 @@
 <script defer src="/sitewide/js/baseline-protected-access.js?v=sha256-c2ab2e44b56e8de2"></script>
 <script defer src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script><script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script><script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script><script defer src="/sitewide/js/baseline-shared.js?v=sha256-dfd4218eccec6d4a"></script>
 <script defer src="/systems/baseline-music/vendor/abcjs-basic-min.js?v=sha256-9a6ac915174d0cb0"></script>
-<script defer src="/systems/baseline-music/js/hymns.js?v=sha256-c3ad85bcf9894126"></script>
-<script defer src="/systems/baseline-music/js/player.js?v=sha256-0e3e07e443085f47"></script>
-<script defer src="/systems/baseline-music/js/music.js?v=sha256-b659021f7ce1ef77"></script>
+<script defer src="/systems/baseline-music/js/hymns.js?v=sha256-2ad3fbf6be3f1f12"></script>
+<script defer src="/systems/baseline-music/js/player.js?v=sha256-544f158cc51119f8"></script>
+<script defer src="/systems/baseline-music/js/music.js?v=sha256-aa36152838f204d2"></script>
 </body>
 </html>

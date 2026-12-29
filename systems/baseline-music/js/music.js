@@ -6,12 +6,11 @@
   const pick = byId('pick');
   const player = window.createScorePlayer(reader, notation);
   const alphabetical = new Intl.Collator('en-GB', {sensitivity:'base', numeric:true});
-  const group = byId('group'), playable = byId('playable'), bell = window.bellStudy;
-  const all = [...window.baselineHymns,bell,...window.musicIndex].sort((a,b)=>alphabetical.compare(a.title,b.title));
+  const group = byId('group'), bell = window.bellStudy;
+  const all = [...window.baselineHymns,bell].sort((a,b)=>alphabetical.compare(a.title,b.title));
   const normal = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const slug = h => normal(h.title).replace(/[^a-z0-9]+/g, '-');
   const family = h => h.category || 'Hymns';
-  const canPlay = h => h === bell || !!h.tune;
   const piano = () => instrument.value === 'piano';
   const pianoParts = ['Held bass notes','Open fifths','Alternating bass and fifth',
     'Bass with paired notes','Broken chords','Flowing quavers','Melodic variation with flowing quavers'];
@@ -139,7 +138,7 @@
 
   function engrave() {
     const width = notation.clientWidth;
-    if (!piece || !canPlay(piece) || !width) return;
+    if (!piece || !width) return;
     if (!window.ABCJS) {
       notation.textContent = 'Sheet music could not load. Please refresh the page.';
       return;
@@ -164,10 +163,9 @@
     pick.replaceChildren();
     for(const h of all){
       if(category.value && family(h)!==category.value || group.value && h.group!==group.value ||
-        playable.checked && !canPlay(h) || !normal([h.title,h.group,h.credit,family(h)].join(' ')).includes(query)) continue;
-      const versions=canPlay(h)?arrangements(h):[];
-      const range=versions.length ? versions[0].value+'–'+versions.at(-1).value+(h===bell?' · Piano':'') :
-        h.url ? 'Score index' : 'Personal PDF';
+        !normal([h.title,h.group,h.credit,family(h)].join(' ')).includes(query)) continue;
+      const versions=arrangements(h);
+      const range=versions[0].value+'–'+versions.at(-1).value+(h===bell?' · Piano':'');
       pick.add(new Option(h.title+' · '+range,slug(h)));
       const button=document.createElement('button');
       const detail=document.createElement('small');
@@ -190,51 +188,22 @@
     } else pick.value=slug(piece);
   }
 
-  let documentUrl;
-  function clearPdf(){
-    if(documentUrl) URL.revokeObjectURL(documentUrl);
-    documentUrl=null;
-    byId('pdfView').removeAttribute('src');
-    byId('openPdf').removeAttribute('href');
-    byId('pdfView').hidden=byId('openPdf').hidden=true;
-  }
-  byId('pdf').onchange=event=>{
-    clearPdf();
-    const file=event.target.files[0];
-    if(!file || file.type!=='application/pdf') return;
-    documentUrl=URL.createObjectURL(file);
-    byId('pdfView').src=byId('openPdf').href=documentUrl;
-    byId('pdfView').hidden=byId('openPdf').hidden=false;
-  };
-
   function show(value){
-    clearPdf();
-    byId('pdf').value='';
-    const active=canPlay(piece);
-    for(const el of reader.querySelectorAll('.music-tools,#levelInfo,#scaleGuide,#transport,#notation')) el.hidden=!active;
-    byId('personal').hidden=active;
     byId('pieceTitle').textContent=piece.title;
     const credit=byId('credit');
     credit.textContent=piece.credit || 'Baseline Music · Original hymn';
     if(piece.source || piece.url){
       const link=document.createElement('a');
-      link.textContent=piece.credit+(piece===bell?' · Open complete score':!active?' · Open score collection':'');
+      link.textContent=piece.credit+(piece===bell?' · Open complete score':'');
       link.href=piece.url || 'https://hymnary.org/hymn/'+piece.source;
       link.target='_blank';
       link.rel='noopener';
       credit.replaceChildren(link);
     }
-    byId('scope').textContent=piece.scope || (active ?
-      (piece.url?'Simplified hymn study':piece.source?'One verse · Practice arrangement':'Short original hymn') :
-      piece.group+' · '+(piece.url?'Score index':'Personal score'));
+    byId('scope').textContent=piece.scope || (piece.url?'Simplified hymn study':
+      piece.source?'One verse · Practice arrangement':'Short original hymn');
     instrument.disabled=piece===bell;
     if(piece===bell) instrument.value='piano';
-    if(!active){
-      player.pause();
-      notation.replaceChildren();
-      list();
-      return;
-    }
     hands.parentElement.hidden=!piano();
     const versions=arrangements(piece);
     const original=versions.find(a=>a.original);
@@ -251,7 +220,7 @@
     url.searchParams.set('piece',slug(piece));
     for(const [key,val] of Object.entries({instrument:instrument.value,level:level.value,
       hands:piano()?hands.value:'',scale:'30'})){
-      if(canPlay(piece)&&val) url.searchParams.set(key,val);
+      if(val) url.searchParams.set(key,val);
       else url.searchParams.delete(key);
     }
     history.pushState(history.state,'',url);
@@ -267,7 +236,6 @@
     instrument.value=q.get('instrument')==='clarinet'?'clarinet':'piano';
     hands.value=['left','right'].includes(q.get('hands'))?q.get('hands'):'both';
     category.value=search.value='';
-    playable.checked=false;
     groups();
     const value=Number(q.get('level'));
     // Old links used adjacent numbers for textures. Preserve those selections.
@@ -278,7 +246,7 @@
   for(const name of [...new Set(all.map(family))].sort(alphabetical.compare)) category.add(new Option(name,name));
   pick.onchange=()=>select(all.find(h=>slug(h)===pick.value));
   category.onchange=()=>{groups();list();};
-  search.oninput=group.onchange=playable.onchange=list;
+  search.oninput=group.onchange=list;
   instrument.onchange=()=>{show();save();};
   level.onchange=hands.onchange=()=>{show(Number(level.value));save();};
   byId('original').onclick=()=>{hands.value='both';show();save();};
