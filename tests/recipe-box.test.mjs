@@ -36,7 +36,7 @@ test('search handles names, ingredients, no matches and reset', () => {
 
 test('Cupboard opens on recipes and ingredient links retain detail routes', () => {
   assert.doesNotMatch(source, /baseline-recipe-box\/system|mum[’']s/i);
-  assert.match(source, /The Recipe Cupboard/);
+  assert.match(source, /The Vibrant Kitchen/);
   assert.match(source, /href="\/baseline-recipe-box\/ingredient-library"/);
   assert.match(source, /'chloe-os' =>/);
   assert.doesNotMatch(source, /#ingredients/);

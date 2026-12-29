@@ -25,7 +25,7 @@ function dropdown(runtime, system) {
     links.splice(position, 0, {href:'/baseline-psychology/system', label:'Baseline Psychology'});
   }
   if (system === 'baseline-recipe-box') {
-    links.push({href:'/baseline-recipe-box/recipes', label:'The Recipe Cupboard'});
+    links.push({href:'/baseline-recipe-box/recipes', label:'The Vibrant Kitchen'});
   }
   if (system === 'baseline-music') {
     links.push({href:'/baseline-music/system', label:'The Music Room'});

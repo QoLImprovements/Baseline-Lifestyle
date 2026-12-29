@@ -19,7 +19,7 @@ for (const width of [390,820,1440]) {
     await expect(page.locator('#blProtectedChoices')).toBeHidden();
     await page.fill('#blProtectedCode','1234');
     await page.click('#blProtectedSubmit');
-    await expect(page.locator('#blProtectedChoices button')).toHaveText(['The Music Room','The Recipe Cupboard']);
+    await expect(page.locator('#blProtectedChoices button')).toHaveText(['The Music Room','The Vibrant Kitchen']);
     await page.getByRole('button',{name:'The Music Room',exact:true}).click();
     await expect(page).toHaveURL(new RegExp(route+'$'));
     await expect(page.locator('#notation svg')).toBeVisible();
