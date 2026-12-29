@@ -265,24 +265,21 @@
     // Persist the existing keys so saved settings survive display name changes.
     const riseKeys = ['gentle','moderate','standard','extra'];
     const levels = ['Light','Moderate','Original','Extra'];
-    function powderReference(row,base,blend){
-      if(blend) return 'The flour swap replaces self-raising flour with plain flour and baking powder at the standard ratio.';
-      const original=base.baseDisplay || base.baseMin+' '+base.baseUnit;
-      if(!row.hasAttribute('data-native-powder')) return original+' in the gluten-free blend.';
+    function powderReference(row,base){
+      if(!row.hasAttribute('data-native-powder')) return null;
       const group=row.parentElement;
-      const fallback=original+' in the original batch.';
       // Only compare a single plain flour base in this ingredient group.
       if(card.dataset.diet.startsWith('gluten-free') || base.baseUnit!=='tsp' ||
-        group.querySelector('[data-powder-blend], [data-ingredient="self-raising"], [data-ingredient="whole"]')) return fallback;
+        group.querySelector('[data-powder-blend], [data-ingredient="self-raising"], [data-ingredient="whole"]')) return null;
       const flours=group.querySelectorAll('li[data-ingredient="flour"] .amt');
-      if(flours.length!==1) return fallback;
+      if(flours.length!==1) return null;
       const flour=flours[0].dataset;
-      if(flour.baseMin!==flour.baseMax || base.baseMin!==base.baseMax) return fallback;
+      if(flour.baseMin!==flour.baseMax || base.baseMin!==base.baseMax) return null;
       const profile=window.BASELINE_INGREDIENT_PROFILES['recipe-box'].flour;
       const grams=Number(flour.baseMin)*({cup:profile.g_per_cup,g:1}[flour.baseUnit]);
-      if(!(grams>0)) return fallback;
-      const percent=Math.round(Number(base.baseMin)*150/(2*grams)*100);
-      return original+' per '+Math.round(grams)+' g of flour — '+percent+'% of the standard.';
+      if(!(grams>0)) return null;
+      // Apply the slider factor before rounding either percentage.
+      return {grams,percent:Number(base.baseMin)*150/(2*grams)*100};
     }
     function syncRise(values){
       for(const row of rises.keys()) if(!card.contains(row) || row.dataset.ingredient!=='powder'){
@@ -315,19 +312,30 @@
           entry={base,slider,host,id,apply(){
             const level=Number(slider.value);
             const factor=[0.5,0.75,1,1.25][level];
-            const label=levels[level];
+            const native=row.hasAttribute('data-native-powder');
+            const label=level===2 && !native ? (blend ? 'Standard' : 'Full blend') : levels[level];
             slider.setAttribute('aria-valuetext',label);
             Object.assign(amount.dataset,base,{baseMin:base.baseMin*factor,baseMax:base.baseMax*factor,
               baseDisplay:level===2 ? base.baseDisplay || '' : ''});
-            info.dataset.riseHeading=label+' · '+(factor*100)+'%';
-            info.dataset.riseDetail=[
-              'Half the original amount. Expect less rise and a denser texture.',
-              'Three-quarters of the original amount, for a gentler rise.',
-              blend ? 'The full amount for the flour swap.' : 'The full amount of baking powder for this batch.',
-              'A quarter more than the original amount, for extra lift.'
+            const reference=powderReference(row,base);
+            const source=native ? 'original' : 'blend';
+            const comparison=reference || blend ? 'standard' : source;
+            const percent=Math.round((reference?.percent ?? 100)*factor);
+            const original=base.baseDisplay || base.baseMin+' '+base.baseUnit;
+            const quantity=reference ? original+' per '+Math.round(reference.grams)+' g of flour.' : original+' per batch.';
+            const basis=blend ? 'standard' : source;
+            const detail=[
+              'Half the '+basis+' amount, for less rise.',
+              'Three-quarters of the '+basis+' amount, for a gentler rise.',
+              blend ? '2 level tsp per 150 g of plain flour.' : quantity,
+              'A quarter more than the standard amount.'
             ][level];
-            info.dataset.riseSource=blend ? 'Flour swap' : row.hasAttribute('data-native-powder') ? 'Original recipe' : 'Gluten-free blend';
-            info.dataset.riseReference=powderReference(row,base,blend);
+            info.dataset.riseHeading=level===2 && !reference
+              ? label+' · 100%' : label+' · '+percent+'% of '+comparison;
+            info.dataset.riseDetail=detail;
+            info.dataset.riseSource=level===2 || blend ? '' : native ? 'Original recipe' : 'Gluten-free blend';
+            info.dataset.riseReference=reference ? quantity+' '+Math.round(reference.percent)+'% of standard.' : quantity;
+            info.dataset.riseStandard=reference || (blend && level!==2) ? 'yes' : 'no';
             info.setAttribute('aria-label','Baking powder · '+info.dataset.riseHeading);
           }};
           entry.apply();
@@ -338,7 +346,7 @@
             edited=true;
             refresh(card);
             report();
-            status.textContent=levels[Number(slider.value)]+' — '+amount.textContent+' baking powder.';
+            status.textContent=slider.getAttribute('aria-valuetext')+' — '+amount.textContent+' baking powder.';
           });
         }
         if(values) {
