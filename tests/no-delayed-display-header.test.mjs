@@ -38,7 +38,7 @@ test('Home exposes the final single-page header and no retired view-switch state
   assert.match(html, /<span class="bl-btn-label">Account<\/span>/);
   assert.doesNotMatch(html, /baseline-voice\.css|data-baseline-voice-style/);
   assert.match(html, /class="home-systems"/);
-  assert.equal((html.match(/class="system-lane /g) || []).length, 7);
+  assert.equal((html.match(/class="system-lane /g) || []).length, 6);
   assert.doesNotMatch(html, /data-initial-home-view|id="badmintonView"|id="systemsView"|view-arrow/);
   const css = readFileSync('sitewide/css/baseline-home.css', 'utf8');
   const protectedCss = readFileSync('sitewide/css/baseline-protected-access.css', 'utf8');

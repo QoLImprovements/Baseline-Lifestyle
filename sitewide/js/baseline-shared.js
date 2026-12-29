@@ -6144,8 +6144,7 @@ function buildControls(recipeEl){
         ['/baseline-natural-skincare/system','Baseline Personal Care'],
         ['/baseline-fitness/system','Baseline Fitness'],
         ['/baseline-badminton-session/system','Baseline Badminton Session'],
-        ['/baseline-recreation/system','Baseline Recreation'],
-        ['/baseline-music/system','Baseline Music']
+        ['/baseline-recreation/system','Baseline Recreation']
       ];
       const currentFile = routePageFileFromPath(location.pathname || '');
       const out = [];
@@ -6176,7 +6175,8 @@ function buildControls(recipeEl){
 
     function currentLabelFromMenu(menu){
       let currentLabel = 'Pages';
-      const current = menu ? q('a[aria-current="page"]', menu) : null;
+      const current = (menu && q('a[aria-current="page"]', menu)) ||
+        q('#bl-communal-menu a[aria-current="page"]');
       if(current) currentLabel = (current.textContent || '').trim() || currentLabel;
       return currentLabel;
     }

@@ -11,7 +11,6 @@ import { fileURLToPath } from 'node:url';
 
 export const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 export const managedAssets = Object.freeze([
-  '/sitewide/css/baseline-home.css',
   '/systems/baseline-music/css/music.css',
   '/systems/baseline-music/js/hymns.js',
   '/systems/baseline-music/js/music.js',

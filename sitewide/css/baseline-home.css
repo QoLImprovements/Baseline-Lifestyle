@@ -3,10 +3,10 @@
    Build: INDEX_SINGLE_PAGE_SYSTEM_STRIPS_PREVIEW_20261016
 
    One owner for:
-   - all seven Baseline systems on one index page
+   - all six Baseline systems on one index page
    - dark grey Baseline header
    - darker mirrored grey index background
-   - seven full-width coloured system strips
+   - six full-width coloured system strips
    - title and description presented together on each strip
    ============================================================================ */
 
@@ -39,7 +39,6 @@
   --bad-orange:#f08b2f;
   --bad-yellow:#ffd76c;
 
-  --music-card-bg:linear-gradient(90deg,#172345,#3b5089,#554782,#3b5089,#172345);
   --recreation-deep:#3A1022;
   --recreation-rose:#8B3F5B;
   --recreation-copper:#A85D3B;
@@ -302,7 +301,6 @@ body[data-app="home"] .wrap{
   -webkit-text-fill-color:#fff;
 }
 
-.card--music{ background:var(--music-card-bg); color:white; }
 .card--recreation{ background:var(--recreation-card-bg); color:var(--recreation-ink); }
 .card--recreation :is(h2,p){
   color:#fff;
@@ -401,7 +399,7 @@ body[data-app="home"] .wrap{
   *{ animation:none !important; transition:none !important; }
 }
 
-/* HOME-FRAMED-WAYFINDING-20261202: retain the original seven mirrored card gradients. */
+/* HOME-FRAMED-WAYFINDING-20261202: retain the original six mirrored card gradients. */
 html[data-app="home"] .bl-scroll{background:linear-gradient(90deg,#252527 0%,#3c3c40 24%,#58585e 50%,#3c3c40 76%,#252527 100%);}
 html[data-app="home"] .wrap{display:flex;flex-direction:column;}
 html[data-app="home"] .home-intro{flex:0 0 auto;margin:0;padding:13px 24px 3px;color:#f4f1ec;text-align:center;font-size:clamp(14px,1.15vw,17px);line-height:1.4;}
@@ -447,7 +445,7 @@ html[data-app="home"] .bl-protected-label{font:600 13px/1.2 system-ui,sans-serif
 }
 
 /* HOME-PICTOGRAMS-20261202-2: explicit artwork, frame and card-border contrast.
-   The seven mirrored gradients, background gutters and responsive layout are unchanged. */
+   The six mirrored gradients, background gutters and responsive layout are unchanged. */
 html[data-app="home"] .system-lane--food > .card,
 html[data-app="home"] .system-lane--skin > .card,
 html[data-app="home"] .system-lane--badminton > .card{
@@ -456,7 +454,6 @@ html[data-app="home"] .system-lane--badminton > .card{
 }
 html[data-app="home"] .system-lane--massage > .card,
 html[data-app="home"] .system-lane--fitness > .card,
-html[data-app="home"] .system-lane--music > .card,
 html[data-app="home"] .system-lane--recreation > .card{
   --home-pictogram-ink:#ffffff;
   border-color:#ffffff;
@@ -482,7 +479,7 @@ html[data-app="home"] .system-lane--fitness .pictogram-athlete{
 html[data-app="home"] .system-lane--badminton .system-pictogram svg{
   stroke-width:2.5;
 }
-/* HOME-MOBILE-UNIFORM-CARDS-20261202: All seven mobile cards share the height
+/* HOME-MOBILE-UNIFORM-CARDS-20261202: All six mobile cards share the height
    of the longest card, allowing content to wrap without fixed-height clipping. */
 @media (max-width:900px){
   html[data-app="home"] .home-systems{

@@ -4,7 +4,8 @@
   const [library, category, search, instrument, level, hands, reader, expand, notation] =
     ['library','category','searchMusic','instrument','level','hands','reader','expand','notation'].map(byId);
   const pick = byId('pick');
-  const hymns = window.baselineHymns;
+  const alphabetical = new Intl.Collator('en-GB', {sensitivity:'base', numeric:true});
+  const hymns = [...window.baselineHymns].sort((a,b) => alphabetical.compare(a.title,b.title));
   const slug = h => h.title.toLowerCase().replace(/[^a-z]+/g, '-');
   const piano = () => instrument.value === 'piano';
   const pianoParts = ['Held bass notes','Open fifths','Alternating bass and fifth',
@@ -150,14 +151,15 @@
   }
   function restore() {
     const q = new URLSearchParams(location.search);
-    piece = hymns.find(h => slug(h) === q.get('piece')) || hymns[0];
+    piece = hymns.find(h => slug(h) === q.get('piece')) || window.baselineHymns[0];
     instrument.value = q.get('instrument') === 'clarinet' ? 'clarinet' : 'piano';
     hands.value = ['left','right'].includes(q.get('hands')) ? q.get('hands') : 'both';
     category.value = search.value = '';
     show(Number(q.get('level')));
   }
 
-  for (const group of new Set(hymns.map(h=>h.group))) category.add(new Option(group,group));
+  const groups = [...new Set(hymns.map(h => h.group))].sort(alphabetical.compare);
+  for (const group of groups) category.add(new Option(group,group));
   pick.onchange = () => {
     piece = hymns.find(h => slug(h) === pick.value);
     show(piece.start);

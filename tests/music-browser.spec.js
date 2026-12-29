@@ -7,10 +7,18 @@ for (const width of [390,820,1440]) {
     page.on('pageerror', error => errors.push(error.message));
     await page.setViewportSize({width,height:850});
     await page.goto('/');
-    await page.locator('.card--music').click();
+    await expect(page.locator('.card--music')).toHaveCount(0);
+    if (width <= 900) {
+      await page.click('#bl-mobile-actions-toggle');
+      await page.locator('#bl-mobile-actions-menu').getByText('Communal',{exact:true}).click();
+    } else await page.click('#bl-communal-toggle');
+    await page.locator('#bl-communal-menu a[href="/baseline-music/system"]').click();
     await expect(page).toHaveURL(new RegExp(route+'$'));
     await expect(page.locator('#notation svg')).toBeVisible();
     await expect(page.locator('#hands')).toHaveValue('both');
+    await expect(page.locator('#bl-pages-toggle')).toContainText('Baseline Music');
+    await expect(page.locator('.bl-pages-menu a[href="/baseline-music/system"]')).toHaveCount(0);
+    await expect(page.locator('#category option')).toHaveText(['All categories','Christmas','Gospel','Praise','Prayer']);
     await page.selectOption('#category','Christmas');
     await page.fill('#searchMusic','silent');
     if (width < 901) await page.selectOption('#pick','silent-night');
@@ -82,7 +90,8 @@ test('Home and Music have visible navigation before scripts run',async ({browser
   for (const width of [390,1440]) {
     const page = await browser.newPage({baseURL,javaScriptEnabled:false,viewport:{width,height:900}});
     await page.goto('/');
-    await page.locator('.card--music').click();
+    await expect(page.locator('#bl-communal-menu a[href="/baseline-music/system"]')).toHaveCount(1);
+    await page.goto(route);
     await expect(page.locator('.tab')).toHaveText('Music Pieces');
     await expect(page.locator('.tab')).toBeVisible();
     await expect(page.locator('#system')).toHaveCSS('opacity','1');

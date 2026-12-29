@@ -7,15 +7,17 @@ const read = path => readFileSync(path, 'utf8');
 const runtime = read('sitewide/js/baseline-shared.js');
 const home = read('index.html');
 const publicLinks = ['/', ...Array.from(home.matchAll(/<a class="card card--[^"]+" href="([^"]+)"/g), m => m[1])];
+const music = '/baseline-music/system';
 const privateLink = '/baseline-psychology/system';
 
 test('Home cards define the expected public destinations', () => {
   const sections = Array.from(read('sitemap.xml').matchAll(/<loc>https:\/\/baselinelifestyle\.org(\/[^/]+\/system)<\/loc>/g), m => m[1]);
-  assert.deepEqual(publicLinks.slice(1), sections);
+  assert.deepEqual([...publicLinks.slice(1), music], sections);
+  assert.ok(!publicLinks.includes(music));
   assert.ok(!publicLinks.includes(privateLink));
 });
 
-for (const current of [...publicLinks, privateLink]) {
+for (const current of [...publicLinks, privateLink, music]) {
   const system = current.split('/')[1];
   const file = system ? 'systems/' + system + '/' + system + '.html' : 'index.html';
   test('Shared banner and controls for ' + current, () => {
@@ -28,6 +30,8 @@ for (const current of [...publicLinks, privateLink]) {
     assert.equal(page.includes('id="bl-beats-toggle"'), Boolean(system));
     assert.equal(page.includes('id="bl-voice-toggle"'), system === 'baseline-fitness');
     const links = Array.from(page.matchAll(/<a class="bl-pages-link" role="menuitem" href="([^"]+)"([^>]*)>([^<]+)<\/a>/g));
+    const communal = [...page.matchAll(/<a class="communal-link" role="menuitem" href="([^"]+)"([^>]*)>([^<]+)<\/a>/g)];
+    assert.deepEqual(communal.map(m=>m[1]),[music,'/baseline-recipe-box/recipes']);
     const destinations = links.map(m=>m[1]);
     if (!system) {
       assert.deepEqual(destinations, []);
@@ -35,7 +39,7 @@ for (const current of [...publicLinks, privateLink]) {
     } else {
       assert.deepEqual(destinations.filter(href=>href!==privateLink), publicLinks);
       assert.equal(destinations.includes(privateLink), current===privateLink);
-      const active = links.filter(m=>m[2].includes('aria-current="page"'));
+      const active = [...links,...communal].filter(m=>m[2].includes('aria-current="page"'));
       assert.deepEqual(active.map(m=>m[1]), [current]);
       assert.ok(page.includes('class="bl-pages-label">'+active[0][3]+'</span>'));
     }
