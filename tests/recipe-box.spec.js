@@ -1297,3 +1297,72 @@ test('Cupboard book labels include linked ingredients and follow the active reci
     await expect(dough).toHaveAttribute('href',home+'/quick-and-easy-vegan-biscuits');
   } finally { fs.rmSync(root,{recursive:true,force:true}); }
 });
+
+test('Cupboard keeps one rise slider for the bicarbonate and cream of tartar swap',async({page})=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'cupboard-pair-'));
+  try {
+    const render=prepareRecipeBoxFixture(root);
+    await page.setViewportSize({width:355,height:800});
+    for(const slug of ['vegan-pancakes','quick-and-easy-vegan-biscuits','lemon-poppy-seed-muffins']){
+      const pathName='/baseline-recipe-box/recipes/'+slug;
+      const html=render(pathName,300);
+      await page.route('**'+pathName,route=>route.fulfill({contentType:'text/html',body:html}));
+      await page.goto(pathName);
+      const row=page.locator('li[data-native-powder]:visible');
+      const cycle=row.locator('.ingredient-cycle');
+      const slider=row.getByRole('slider');
+      const soda=row.locator('.amt');
+      const tartar=page.locator('li[data-ingredient="tartar"]:visible .amt');
+      const steps=page.locator('.recipe-method-steps:visible');
+      const amount=slug==='vegan-pancakes'?1.75:slug==='quick-and-easy-vegan-biscuits'?3:1;
+      const checkPair=async factor=>{
+        await expect(soda).toHaveAttribute('data-base-min',String(amount*factor/4));
+        await expect(tartar).toHaveAttribute('data-base-min',String(amount*factor*5/8));
+        await expect(page.locator('.book-rise:visible')).toHaveCount(1);
+      };
+      await slider.press('ArrowLeft');
+      await cycle.click();
+      await expect(slider).toHaveAccessibleName('Bicarbonate of soda and cream of tartar level');
+      await expect(slider).toHaveAttribute('aria-valuetext','Moderate');
+      await checkPair(.75);
+      await row.locator('.book-rise button').click();
+      await expect(page.getByRole('tooltip')).toContainText('Both amounts change together');
+      await page.keyboard.press('Escape');
+      await slider.press('Home');
+      await checkPair(.5);
+      if(slug==='vegan-pancakes'){
+        await expect(soda).toHaveText('¼ tsp');
+        await expect(tartar).toHaveText('½ tsp');
+        await expect(steps).toContainText('¼ tsp bicarbonate of soda');
+        await expect(steps).toContainText('½ tsp cream of tartar');
+        await expect(steps).not.toContainText('baking powder');
+        await page.locator('.recipe-adjustments-toggle').click();
+        const batch=page.locator('input.multiplier-input');
+        await batch.fill('2');
+        await batch.press('Enter');
+        await expect(soda).toHaveText('½ tsp');
+        await expect(tartar).toHaveText('1⅛ tsp');
+        await page.locator('button.reset').click();
+        await expect(slider).toHaveAttribute('aria-valuetext','Original');
+        await checkPair(1);
+        await slider.press('Home');
+      }
+      if(slug==='lemon-poppy-seed-muffins'){
+        const separate=page.locator('li[data-ingredient="soda"]:not([data-native-powder]):visible');
+        await expect(separate.locator('.amt')).toHaveText('½ tsp');
+        await expect(separate.getByRole('slider')).toHaveCount(0);
+      }
+      await cycle.click();
+      await expect(tartar).toHaveCount(0);
+      await expect(slider).toHaveAttribute('aria-valuetext','Light');
+      await expect(slider).toHaveAccessibleName('Baking powder level');
+      await cycle.click();
+      await checkPair(.5);
+      await slider.press('End');
+      await checkPair(1);
+      await page.locator('[data-formulation="original"]').click();
+      await expect(tartar).toHaveCount(0);
+      await expect(row).toHaveAttribute('data-ingredient','powder');
+    }
+  } finally { fs.rmSync(root,{recursive:true,force:true}); }
+});

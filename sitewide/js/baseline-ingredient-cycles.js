@@ -121,6 +121,9 @@
     if (card.dataset.ingredientCycles === 'nut-butter') bindButter(card, status);
     if (card.dataset.ingredientCycles === 'cashew') bindCashews(card, status);
     if (card.dataset.ingredientCycles === 'fragrance') bindFragrance(card, status);
+    // Only link the two rows created by an explicit baking powder swap.
+    const powderPairs = new WeakMap();
+    const powderTeaspoons = base => base.baseUnit==='tbsp' ? 3 : 1;
     const groups = new Map();
     const controls = [];
     let changed = () => {};
@@ -169,6 +172,7 @@
         target.textContent=Number(min.toFixed(3))+' '+unit;
       }
       function prepare(choice){
+        powderPairs.delete(row);
         companion?.remove();
         instruction?.remove();
         if(!choice.prep) return;
@@ -203,10 +207,10 @@
           const powder=window.BASELINE_INGREDIENT_PROFILES['recipe-box'].powder.g_per_ml*10;
           setQuantity(amount,low*150/(150+powder),high*150/(150+powder),'g');
           setQuantity(second,low*powder/(150+powder),high*powder/(150+powder),'g');
-        }else{
-          // Utah State Extension single-acting replacement per tsp of baking powder.
-          setQuantity(amount,base.baseMin/4,base.baseMax/4,'tsp');
-          setQuantity(second,base.baseMin*5/8,base.baseMax*5/8,'tsp');
+        }else if(source==='powder'){
+          companion.removeAttribute('data-native-powder');
+          companion.removeAttribute('data-powder-id');
+          powderPairs.set(row,{base,second});
         }
       }
       let index = 0;
@@ -269,7 +273,7 @@
       if(!row.hasAttribute('data-native-powder')) return null;
       const group=row.parentElement;
       // Only compare a single plain flour base in this ingredient group.
-      if(card.dataset.diet.startsWith('gluten-free') || base.baseUnit!=='tsp' ||
+      if(card.dataset.diet.startsWith('gluten-free') || !['tsp','tbsp'].includes(base.baseUnit) ||
         group.querySelector('[data-powder-blend], [data-ingredient="self-raising"], [data-ingredient="whole"]')) return null;
       const flours=group.querySelectorAll('li[data-ingredient="flour"] .amt');
       if(flours.length!==1) return null;
@@ -279,20 +283,20 @@
       const grams=Number(flour.baseMin)*({cup:profile.g_per_cup,g:1}[flour.baseUnit]);
       if(!(grams>0)) return null;
       // Apply the slider factor before rounding either percentage.
-      return {grams,percent:Number(base.baseMin)*150/(2*grams)*100};
+      return {grams,percent:Number(base.baseMin)*powderTeaspoons(base)*150/(2*grams)*100};
     }
     function syncRise(values){
-      for(const row of rises.keys()) if(!card.contains(row) || row.dataset.ingredient!=='powder'){
+      for(const row of rises.keys()) if(!card.contains(row) || (row.dataset.ingredient!=='powder' && !powderPairs.has(row))){
         rises.get(row).host.remove();
         rises.delete(row);
       }
-      for(const row of card.querySelectorAll('li[data-ingredient="powder"]')){
+      for(const row of card.querySelectorAll('li[data-ingredient="powder"],li[data-native-powder]')){
         const amount=row.querySelector('.amt');
         if(!amount || !Number(amount.dataset.baseMin)) continue;
         let entry=rises.get(row);
         if(!entry){
           const blend=row.dataset.powderBlend==='yes';
-          const base={...amount.dataset};
+          const base={...(powderPairs.get(row)?.base || amount.dataset)};
           if(!blend && !base.baseDisplay) base.baseDisplay=amount.textContent.trim();
           const host=document.createElement('span');
           host.className='book-rise print-hide';
@@ -302,7 +306,6 @@
           slider.step='1';
           slider.max=blend && !row.parentElement.querySelector('li[data-native-powder]') ? '3' : '2';
           slider.value='2';
-          slider.setAttribute('aria-label',blend?'Baking powder in plain flour blend':'Baking powder level');
           const info=document.createElement('button');
           info.type='button';
           info.className='book-info';
@@ -315,8 +318,21 @@
             const native=row.hasAttribute('data-native-powder');
             const label=level===2 && !native ? (blend ? 'Standard' : 'Full blend') : levels[level];
             slider.setAttribute('aria-valuetext',label);
-            Object.assign(amount.dataset,base,{baseMin:base.baseMin*factor,baseMax:base.baseMax*factor,
-              baseDisplay:level===2 ? base.baseDisplay || '' : ''});
+            const pair=powderPairs.get(row);
+            const title=pair ? 'Bicarbonate of soda and cream of tartar' : 'Baking powder';
+            slider.setAttribute('aria-label',blend?'Baking powder in plain flour blend':title+' level');
+            // Start from the original dose on every change. The shared renderer
+            // applies the batch multiplier and rounds only the displayed values.
+            function dose(target,ratio,unit){
+              Object.assign(target.dataset,{baseMin:base.baseMin*factor*ratio,baseMax:base.baseMax*factor*ratio,
+                baseUnit:unit,baseDisplay:!pair && level===2 ? base.baseDisplay || '' : ''});
+            }
+            if(pair){
+              // Utah State Extension single-acting replacement per tsp of baking powder.
+              const tsp=powderTeaspoons(base);
+              dose(amount,tsp/4,'tsp');
+              dose(pair.second,tsp*5/8,'tsp');
+            }else dose(amount,1,base.baseUnit);
             const reference=powderReference(row,base);
             const source=native ? 'original' : 'blend';
             const comparison=reference || blend ? 'standard' : source;
@@ -332,11 +348,13 @@
             ][level];
             info.dataset.riseHeading=level===2 && !reference
               ? label+' · 100%' : label+' · '+percent+'% of '+comparison;
-            info.dataset.riseDetail=detail;
+            info.dataset.riseTitle=title;
+            info.dataset.riseDetail=pair && level===2 ? 'Replaces '+original+' of baking powder in the original batch.' : detail;
             info.dataset.riseSource=level===2 || blend ? '' : native ? 'Original recipe' : 'Gluten-free blend';
             info.dataset.riseReference=reference ? quantity+' '+Math.round(reference.percent)+'% of standard.' : quantity;
             info.dataset.riseStandard=reference || (blend && level!==2) ? 'yes' : 'no';
-            info.setAttribute('aria-label','Baking powder · '+info.dataset.riseHeading);
+            if(pair && level!==2) info.dataset.riseSource='Original baking powder';
+            info.setAttribute('aria-label',title+' · '+info.dataset.riseHeading);
           }};
           entry.apply();
           card.bindBookTip(info);
@@ -346,7 +364,9 @@
             edited=true;
             refresh(card);
             report();
-            status.textContent=slider.getAttribute('aria-valuetext')+' — '+amount.textContent+' baking powder.';
+            const pair=powderPairs.get(row);
+            status.textContent=slider.getAttribute('aria-valuetext')+' — '+amount.textContent+
+              (pair ? ' bicarbonate of soda and '+pair.second.textContent+' cream of tartar.' : ' baking powder.');
           });
         }
         if(values) {
