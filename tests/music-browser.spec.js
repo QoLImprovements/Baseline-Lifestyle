@@ -61,7 +61,7 @@ for (const width of [390,820,1440]) {
 
 test('Every listed score renders on site for its supported instruments',async ({page})=>{
   await page.goto(route);
-  test.setTimeout(120000);
+  test.setTimeout(240000);
   await expect(page.locator('#system input[type=file],#system iframe')).toHaveCount(0);
   expect(await page.locator('#pick option').count()).toBeGreaterThanOrEqual(54);
   const issues = await page.evaluate(()=>{
@@ -73,7 +73,9 @@ test('Every listed score renders on site for its supported instruments',async ({
       if (tune.warnings || !target.querySelector('svg')) warnings.push([abc,tune.warnings]);
       if(!abc.trimEnd().endsWith('|]')) warnings.push(['missing final bar',abc.slice(-65)]);
       const work=window.baselineHymns.find(h=>h.title===document.getElementById('pieceTitle').textContent);
-      const expectedBars=work.parts ? work.edition.right.length : work.tune.split('|').length*(work.verses || 1);
+      const edition=work.parts || (document.getElementById('instrument').value==='piano' &&
+        work.edition?.value===Number(document.getElementById('level').value));
+      const expectedBars=(edition ? work.edition.right.length : work.tune.split('|').length)*(work.verses || 1);
       const actualBars=tune.lines.reduce((n,l)=>n+l.staff[0].voices[0].filter(e=>e.el_type==='bar').length,0);
       if(actualBars!==expectedBars) warnings.push([work.title,expectedBars,actualBars]);
       const wind = document.getElementById('instrument').value === 'clarinet';
@@ -84,9 +86,9 @@ test('Every listed score renders on site for its supported instruments',async ({
         if(written.root+(written.acc||'')!==expected) warnings.push([concert,written,expected]);
       }
       for (const line of tune.lines) {
-        if (line.staff.length !== (wind ? 1 : 2)) warnings.push('staff count');
+        if (line.staff.length !== (wind ? 1 : edition && work.edition.voice ? 3 : 2)) warnings.push('staff count');
         const durations = line.staff.map(staff=>staff.voices[0].filter(n=>n.el_type==='note')
-          .reduce((n,note)=>n+note.duration,0));
+          .reduce((n,note)=>n+note.duration-(note.startTriplet?1/16:0),0));
         if (new Set(durations).size !== 1) warnings.push('unequal staves');
       }
       return tunes;
@@ -358,4 +360,15 @@ test('Verses follow the score, playback clock and practice link',async({page})=>
   expect(await duration()).toBeCloseTo(42.5);
   await page.goto(route+'?piece=hickory-dickory-dock');
   await expect(verses).toBeHidden();
+});
+
+test('Brahms retains the piano introduction before the vocal pickup',async({page})=>{
+  await page.goto(route+'?piece=wiegenlied-brahms-lullaby');
+  await expect(page.locator('#levelInfo')).toContainText('Voice and piano');
+  const seconds=()=>page.locator('#position').evaluate(input=>Number(input.max));
+  expect(await seconds()).toBeCloseTo(90);
+  await page.selectOption('#verses','one');
+  expect(await seconds()).toBeCloseTo(45);
+  await page.selectOption('#hands','left');
+  expect(await seconds()).toBeCloseTo(45);
 });

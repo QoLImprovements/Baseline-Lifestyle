@@ -51,6 +51,8 @@ Every supported instrument and level must play the complete musical form. For a 
 
 For strophic songs, store one complete verse with its internal repeats written out. Set `verses` only for a checked stanza count. Engrave all verses by default and keep `verses=one` for single-verse practice. The separate Repeat button loops the selected form. Counts follow [The Southern Harmony, no. 8](https://hymnary.org/hymn/SH1835/8), [The Baby’s Opera, Lavender’s Blue](https://www.gutenberg.org/files/25418/25418-h/images/lavender.jpg) and the texts alongside the cited pages in [The Mother’s Nursery Songs](https://www.gutenberg.org/files/42612/42612-h/42612-h.htm). In Hastings, retain the two short pickups on p. 41 and the repeated first phrase on p. 72.
 
+Use `stanzas` for the text selection when it differs from the linked music. Keep the source parts in `edition`. An optional `voice` staff joins the two keyboard staves in the combined view. An explicit `beat` may override the compound pulse. Check that every staff covers the same time, including rests before a vocal entrance, and that triplets advance the cursor in performed time. Compare the bar inventory in `tests/music.test.mjs` with the edition before changing the totals.
+
 Complete historical piano editions supplement the interactive arrangements. They are continuous, zoomable, read-only pages. Keep the print view distinct from playable arrangements. Serve pages through the session check in `systems/baseline-music/scores.php`, deny direct HTTP access to `editions/`, and preserve the source order and dimensions in `js/hymns.js`. The following references use the PDF page numbers of the historical scans.
 
 | Score | Edition | Pages |

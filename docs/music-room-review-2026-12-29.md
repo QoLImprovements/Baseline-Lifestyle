@@ -6,7 +6,18 @@ The playable original is the reference for release. Easier levels may simplify i
 
 The browser, asset, PHP and Node jobs passed in [Website checks](https://github.com/QoLImprovements/Baseline-Lifestyle/actions/runs/52633496296). These tests check behaviour and internal consistency. A tune-index match below covers only the initial scale degrees, ignoring rhythm and octave. Differences can reflect variants. Historical references are comparison targets and some full scores remain unverified.
 
-## Catalogue
+## Follow-up changes on the PR
+
+The catalogue below is the comparison record for 6886459. The following changes supersede its descriptions of playback.
+
+- 37 entries now specify stanza totals. Text selections and tune sources can differ. The text selection appears alongside the verse count when supplied. Playing all verses repeats the written musical setting, including its internal returns. No extra passes are chosen by a duration target.
+- [The First Nowell](https://www.gutenberg.org/files/72492/72492-h/images/firstnowell.jpg) and [Good King Wenceslas](https://www.gutenberg.org/files/72492/72492-h/images/wenceslas_music.jpg) now use Walter and Broadwood (1922), with 25 and 17 segments respectively. The accompanying practice bass is generated.
+- Wrestle On, Jacob has 24 segments including the response from the next page. Gabriel has second-time changes. Check the boundaries of responses against each text before release.
+- The combined Brahms setting includes the piano pickup, two introductory measures and separate vocal line. Five Crane settings now have keyboard parts. Hastings pp. 9, 61 and 62 have second treble lines and pp. 69 and 71 have three parts.
+- The Bach bass holds the first note under the second. The Beethoven score includes triplets, ornaments and revised chords. Review the precise pitches, ties, ornaments and octave placement against the facsimiles.
+- The practice arrangements remain reductions. The additional parts and text counts still require comparison with the named editions before treating the whole catalogue as an exact reproduction.
+
+## Catalogue at 6886459
 
 Bar counts are stored segments before verse expansion, counting pickups and short final bars separately. The verse column records explicit playback counts. A dash means the player uses the supplied form once.
 

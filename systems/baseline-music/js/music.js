@@ -94,18 +94,26 @@
 
   function editionScore(width,part){
     const both=piano() && hands.value==='both', left=piano() && hands.value==='left';
-    const {metre,unit,key}=piece.edition;
-    const lines=['X:1','M:'+metre,'L:1/'+unit,'Q:'+(metre.endsWith('/8')?'3/8':'1/4')+'='+piece.tempo];
-    if(both) lines.push('%%score { RH | LH }','V:RH clef=treble','V:LH clef=bass');
-    lines.push('K:'+key+(left?' clef=bass':''));
+    const {metre,unit,key,leftClef='bass'}=piece.edition;
+    const lines=['X:1','M:'+metre,'L:1/'+unit,'Q:'+(piece.edition.beat || (metre.endsWith('/8')?'3/8':'1/4'))+'='+piece.tempo];
+    // Voice and piano editions include the vocal staff in the combined view.
+    const parts=both ? (part.voice?['voice','right','left']:['right','left']) : [left?'left':'right'];
+    const names={voice:'VO',right:'RH',left:'LH'};
+    if(both) {
+      lines.push('%%score '+(part.voice?'VO ':'')+'{ RH | LH }');
+      for(const name of parts) lines.push('V:'+names[name]+' clef='+(name==='left'?leftClef:'treble'));
+    }
+    lines.push('K:'+key+(left?' clef='+leftClef:''));
+    const headerLength=lines.length;
     const size=width<550 ? 2 : 4;
     for(let i=0;i<part.right.length;i+=size){
       const last=i+size>=part.right.length;
-      const line=hand=>part[hand].slice(i,i+size).join(' | ')+(last?' |]':' |');
-      if(both) lines.push('[V:RH] '+line('right'),'[V:LH] '+line('left'));
-      else lines.push(line(left?'left':'right'));
+      for(const name of parts){
+        const line=part[name].slice(i,i+size).join(' | ')+(last?' |]':' |');
+        lines.push((both?'[V:'+names[name]+'] ':'')+line);
+      }
     }
-    return lines.join('\n');
+    return expandVerses(lines,headerLength);
   }
 
   function score(step, width) {
@@ -148,13 +156,17 @@
         upper.length = lower.length = 0;
       }
     });
+    return expandVerses(lines,headerLength);
+  }
+
+  function expandVerses(lines,headerLength){
     // Expand the engraved music so audio, seeking and follow use the same timeline.
     const count=verseCount();
     if(count>1){
       const body=lines.splice(headerLength);
       for(let v=1;v<=count;v++){
         const copy=body.slice();
-        copy[0]=copy[0].replace(/^(\[V:RH\] )?/,(_,voice)=>(voice || '')+'"^Verse '+v+'"');
+        copy[0]=copy[0].replace(/^(\[V:[A-Z]+\] )?/,(_,voice)=>(voice || '')+'"^Verse '+v+'"');
         for(const line of copy) lines.push(v<count ? line.replace(/\|\]$/,'||') : line);
       }
     }
@@ -264,7 +276,7 @@
       link.rel='noopener';
       credit.replaceChildren(link);
     }
-    byId('scope').textContent=piece.scope || (piece.url?'Simplified hymn study':
+    byId('scope').textContent=piece.scope || (piece.url?'Practice arrangement':
       piece.source?'One verse · Practice arrangement':'Short original hymn');
     hands.parentElement.hidden=!piano();
     verses.parentElement.hidden=!piece.verses;
@@ -283,7 +295,8 @@
     if(piece.verses){
       const scope=byId('scope');
       const label=verseCount()===1 ? 'One verse' : 'All '+verseCount()+' verses';
-      scope.textContent=label+' · '+scope.textContent.replace(/One verse · | · One verse/,'');
+      const detail=scope.textContent.replace(/One verse · | · One verse/,'');
+      scope.textContent=[label,piece.stanzas,detail].filter(Boolean).join(' · ');
     }
     byId('levelInfo').textContent=current().label+' · '+(piano()?'Piano':'B♭ clarinet')+' · '+versions[0].value+'–'+versions.at(-1).value+' of 30';
     list();

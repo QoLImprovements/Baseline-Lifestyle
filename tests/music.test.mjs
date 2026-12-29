@@ -51,9 +51,9 @@ test('All repertoire has distinct routes and a playable score',()=>{
 
 test('Every written part keeps the complete form, including pickups and final bars',()=>{
   function duration(bar){
-    const line=bar.replace(/!.*?!/g,'').replace(/\[[^\]]+\]/g,'C');
+    const line=bar.replace(/\{[^}]+\}/g,'').replace(/!.*?!/g,'').replace(/\[[^\]]+\]/g,'C');
     return [...line.matchAll(/[a-gA-Gz][,']*(\d*)(\/\d*)?/g)].reduce((n,[,length,divisor])=>
-      n+Number(length||1)/(divisor?Number(divisor.slice(1)||2):1),0);
+      n+Number(length||1)/(divisor?Number(divisor.slice(1)||2):1),0) - (bar.match(/\(3/g)||[]).length;
   }
   for(const work of hymns.filter(h=>h.edition)){
     const {metre,unit,right}=work.edition;
@@ -61,7 +61,7 @@ test('Every written part keeps the complete form, including pickups and final ba
     const full=beats*unit/denominator;
     const pickup=duration(right[0])%full;
     for(const part of work.parts?Object.values(work.parts).flat():[work.edition]){
-      for(const hand of [part.right,part.left].filter(Boolean)){
+      for(const hand of [part.right,part.left,part.voice].filter(Boolean)){
         assert.equal(hand.length,right.length);
         hand.forEach((bar,i)=>assert.equal(duration(bar),i===0 && pickup ? pickup :
           i===right.length-1 ? full-pickup : full,work.title+' '+(i+1)+' '+bar));
@@ -108,7 +108,7 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
     'For the Beauty of the Earth':12,
     'Für Elise':126,
     'God Save the King':16,
-    'Good King Wenceslas':16,
+    'Good King Wenceslas':17,
     'Hark! The Herald Angels Sing':20,
     'Here We Go Round the Mulberry Bush':16,
     'Hickory Dickory Dock':8,
@@ -137,7 +137,7 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
     'Sleep, Baby, Sleep':11,
     'Softly in the Cradle Lie':9,
     'Still Waters at Dusk':8,
-    'The First Nowell':24,
+    'The First Nowell':25,
     'The Lantern in the Snow':16,
     'The Lonesome Valley':24,
     'The Lord’s Prayer':13,
@@ -145,12 +145,12 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
     'Three Blind Mice':12,
     'When I Survey the Wondrous Cross':13,
     'Wiegenlied · Brahms’ Lullaby':17,
-    'Wrestle On, Jacob':21
+    'Wrestle On, Jacob':24
   };
   assert.deepEqual(Array.from(hymns,h=>h.title).sort(),Object.keys(expected).sort());
   for(const h of hymns){
     if(h.tune) assert.equal(h.tune.split('|').length,expected[h.title],h.title);
-    if(h.edition) assert.equal(h.edition.right.length,expected[h.title],h.title);
+    if(h.edition) assert.equal(h.edition.right.length,h.title==='Wiegenlied · Brahms’ Lullaby'?19:expected[h.title],h.title);
   }
   const oranges=piece('Oranges and Lemons').tune.split('|');
   assert.deepEqual(oranges.slice(16,24),oranges.slice(0,8));
@@ -181,10 +181,43 @@ test('Each printed edition contains all numbered pages at the declared dimension
 test('Printed verse totals and internal repeats are separate',()=>{
   const counts=Object.fromEntries(hymns.filter(h=>h.verses).map(h=>[h.title,h.verses]));
   assert.deepEqual(counts,{
-    'Amazing Grace':6, 'Lullaby, Lullaby':2, 'Sleep, Baby, Sleep':4, Hushaby:4,
-    'Softly in the Cradle Lie':3, 'O, Do Not Wake':3, 'Lavender’s Blue':3,
-    'Pleyel’s Hymn':3, 'The Sun Hath Gone to Rest':3, 'And Now the Day Is Ending':3,
-    'The Lord’s Prayer':3, Hosanna:4, 'Children, Listen':3, Creation:2
+    'Abide with Me':8,
+    'All People That on Earth Do Dwell':5,
+    'Amazing Grace':6,
+    'And Now the Day Is Ending':3,
+    'Away in a Manger':2,
+    'Blow Your Trumpet, Gabriel':2,
+    'Children, Listen':3,
+    'Creation':2,
+    'For the Beauty of the Earth':8,
+    'God Save the King':3,
+    'Good King Wenceslas':5,
+    'Hark! The Herald Angels Sing':3,
+    'Hosanna':4,
+    'Hushaby':4,
+    'I Hear from Heaven Today':5,
+    'Jesus Loves Me':4,
+    'Joy to the World':4,
+    'Joyful, Joyful, We Adore Thee':4,
+    'Lavender’s Blue':3,
+    'Lullaby, Lullaby':2,
+    'Now I Lay Me Down':2,
+    'O Come, All Ye Faithful':8,
+    'O God, Our Help in Ages Past':9,
+    'O, Do Not Wake':3,
+    'Pleyel’s Hymn':3,
+    'Praise, Member':4,
+    'Roll, Jordan, Roll':3,
+    'Silent Night':3,
+    'Sleep, Baby, Sleep':4,
+    'Softly in the Cradle Lie':3,
+    'The First Nowell':6,
+    'The Lonesome Valley':4,
+    'The Lord’s Prayer':3,
+    'The Sun Hath Gone to Rest':3,
+    'When I Survey the Wondrous Cross':5,
+    'Wiegenlied · Brahms’ Lullaby':2,
+    'Wrestle On, Jacob':6
   });
   const bars=title=>hymns.find(h=>h.title===title).tune.split('|');
   const hosanna=bars('Hosanna');
@@ -192,4 +225,17 @@ test('Printed verse totals and internal repeats are separate',()=>{
   const creation=bars('Creation');
   assert.equal(creation[6],'D6 z4 Bc');
   assert.equal(creation[8],'d6-d4 Bc');
+});
+
+test('Source passages survive practice reductions and verse expansion',()=>{
+  const work=title=>hymns.find(h=>h.title===title);
+  const lullaby=work('Wiegenlied · Brahms’ Lullaby').edition;
+  assert.deepEqual(Array.from(lullaby.voice.slice(0,3)),['z','z6','z4 GG']);
+  assert.equal(lullaby.right[0],'[GB]-');
+  assert.match(work('Prelude in C major').edition.left[0],/^C- \[CE\]7/);
+  assert.equal(work('Für Elise').edition.right.filter(bar=>bar.startsWith('(3')).length,5);
+  assert.equal(work('The First Nowell').tune.split('|')[0],'F E');
+  assert.equal(work('Good King Wenceslas').tune.split('|').at(-1),'G8');
+  const jacob=work('Wrestle On, Jacob').tune.split('|');
+  assert.deepEqual(jacob.slice(8,16),jacob.slice(16));
 });

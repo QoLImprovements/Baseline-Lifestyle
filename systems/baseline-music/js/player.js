@@ -312,10 +312,12 @@ window.createScorePlayer = function (reader, notation) {
         const el = systems[rows.length];
 
         for (const staff of line.staff) {
-          let start = offset;
+          let start = offset, multiplier = 1;
           for (const n of staff.voices[0]) {
             if (n.el_type!=='note') continue;
-            const end = start+n.duration*seconds;
+            if (n.startTriplet) multiplier = n.tripletMultiplier;
+            const end = start+n.duration*seconds*multiplier;
+            if (n.endTriplet) multiplier = 1;
             if (n.pitches) marks.push({start,end,el:n.abselem.elemset[0]});
             start = end;
           }
