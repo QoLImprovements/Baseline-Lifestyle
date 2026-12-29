@@ -3,6 +3,8 @@
   const byId = id => document.getElementById(id);
   const [library, category, search, instrument, level, hands, reader, expand, notation] =
     ['library','category','searchMusic','instrument','level','hands','reader','expand','notation'].map(byId);
+  const verses = byId('verses');
+  const verseCount = () => verses.value==='one' ? 1 : (piece.verses || 1);
   const pick = byId('pick');
   const player = window.createScorePlayer(reader, notation);
   const alphabetical = new Intl.Collator('en-GB', {sensitivity:'base', numeric:true});
@@ -118,6 +120,7 @@
     const clef = duet ? 'treble' : 'bass';
     if (grand) lines.push('%%score { RH | LH }','V:RH clef=treble','V:LH clef='+clef);
     lines.push('K:'+(piece.key||'C')+(left?' clef='+clef:''));
+    const headerLength = lines.length;
     const upper = [], lower = [];
     const perLine = width < 470 ? 2 : width < 690 ? 3 : 4;
     bars.forEach((bar,i) => {
@@ -145,6 +148,16 @@
         upper.length = lower.length = 0;
       }
     });
+    // Expand the engraved music so audio, seeking and follow use the same timeline.
+    const count=verseCount();
+    if(count>1){
+      const body=lines.splice(headerLength);
+      for(let v=1;v<=count;v++){
+        const copy=body.slice();
+        copy[0]=copy[0].replace(/^(\[V:RH\] )?/,(_,voice)=>(voice || '')+'"^Verse '+v+'"');
+        for(const line of copy) lines.push(v<count ? line.replace(/\|\]$/,'||') : line);
+      }
+    }
     return lines.join('\n');
   }
 
@@ -160,11 +173,12 @@
       visualTranspose:piano()?0:2,add_classes:true,foregroundColor:'#2d102e',
       paddingright:9,paddingleft:9,paddingtop:10,paddingbottom:15
     });
-    player.load(tune, instrument.value, [piece.title,instrument.value,level.value,hands.value].join('|'));
+    player.load(tune, instrument.value, [piece.title,instrument.value,level.value,hands.value,verseCount()].join('|'));
   }
 
   function select(h){
     piece=h;
+    verses.value='all';
     hands.value='both';
     show();
     save();
@@ -253,6 +267,8 @@
     byId('scope').textContent=piece.scope || (piece.url?'Simplified hymn study':
       piece.source?'One verse · Practice arrangement':'Short original hymn');
     hands.parentElement.hidden=!piano();
+    verses.parentElement.hidden=!piece.verses;
+    if(piece.verses) verses.options[0].textContent='All '+piece.verses+' verses';
     const versions=arrangements(piece);
     const original=versions.find(a=>a.original);
     level.replaceChildren(...versions.map(a=>new Option(a.value+(a.original?' (Original)':''),a.value)));
@@ -264,6 +280,11 @@
         piano() && choice.step===6?'Printed duet':piano()?'Practice accompaniment':'Clarinet arrangement';
       byId('scope').textContent=piece.scope+' · '+mode;
     }
+    if(piece.verses){
+      const scope=byId('scope');
+      const label=verseCount()===1 ? 'One verse' : 'All '+verseCount()+' verses';
+      scope.textContent=label+' · '+scope.textContent.replace(/One verse · | · One verse/,'');
+    }
     byId('levelInfo').textContent=current().label+' · '+(piano()?'Piano':'B♭ clarinet')+' · '+versions[0].value+'–'+versions.at(-1).value+' of 30';
     list();
     engrave();
@@ -273,7 +294,7 @@
     const url=new URL(location.href);
     url.searchParams.set('piece',slug(piece));
     for(const [key,val] of Object.entries({instrument:instrument.value,level:level.value,
-      hands:piano()?hands.value:'',scale:'30'})){
+      verses:piece.verses && verses.value==='one'?'one':'',hands:piano()?hands.value:'',scale:'30'})){
       if(val) url.searchParams.set(key,val);
       else url.searchParams.delete(key);
     }
@@ -291,6 +312,7 @@
     piece=q.get('piece') ? all.find(h=>slug(h)===q.get('piece')) : window.baselineHymns[0];
     instrument.value=q.get('instrument')==='clarinet'?'clarinet':'piano';
     hands.value=['left','right'].includes(q.get('hands'))?q.get('hands'):'both';
+    verses.value=piece?.verses && q.get('verses')==='one'?'one':'all';
     category.value=search.value='';
     groups();
     if(!piece){
@@ -312,8 +334,8 @@
   category.onchange=()=>{groups();list();};
   search.oninput=group.onchange=list;
   instrument.onchange=()=>{show();save();};
-  level.onchange=hands.onchange=()=>{show(Number(level.value));save();};
-  byId('original').onclick=()=>{hands.value='both';show();save();};
+  verses.onchange=level.onchange=hands.onchange=()=>{show(Number(level.value));save();};
+  byId('original').onclick=()=>{hands.value='both';verses.value='all';show();save();};
   window.addEventListener('popstate',restore);
   function fullscreenState() {
     const active = document.fullscreenElement === reader || reader.classList.contains('expanded');

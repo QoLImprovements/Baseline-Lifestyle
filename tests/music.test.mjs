@@ -25,7 +25,10 @@ test('Music has unique pieces and complete, metrical variations',()=>{
     if(pickup) assert.ok(pickupLength>0 && pickupLength<length,h.title);
     bars.forEach((bar,i)=>{
       assert.match(changes[i],/^(?:-|[ABCDEFG]{1,2})$/);
-      const expected = pickup && i===0 ? pickupLength : pickup && i===bars.length-1 ? length-pickupLength : length;
+      // Hastings p. 72 restarts with a half-bar pickup after each full cadence.
+      const restart = h.title==='Hosanna' && (i===5 || i===10);
+      assert.equal(changes[i]==='-',(pickup && i===0) || restart,h.title);
+      const expected = (pickup && i===0) || restart ? pickupLength : pickup && i===bars.length-1 ? length-pickupLength : length;
       const lines=bar.split('/');
       if(h.duet) lines.push(h.duet.split('|')[i]);
       for(const melody of lines){
@@ -109,7 +112,7 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
     'Hark! The Herald Angels Sing':20,
     'Here We Go Round the Mulberry Bush':16,
     'Hickory Dickory Dock':8,
-    'Hosanna':14,
+    'Hosanna':19,
     'Hushaby':9,
     'I Hear from Heaven Today':25,
     'Jehovah, Hallelujah':33,
@@ -138,7 +141,7 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
     'The Lantern in the Snow':16,
     'The Lonesome Valley':24,
     'The Lord’s Prayer':13,
-    'The Sun Hath Gone to Rest':17,
+    'The Sun Hath Gone to Rest':9,
     'Three Blind Mice':12,
     'When I Survey the Wondrous Cross':13,
     'Wiegenlied · Brahms’ Lullaby':17,
@@ -173,4 +176,20 @@ test('Each printed edition contains all numbered pages at the declared dimension
     });
   }
   assert.deepEqual(seen,expected);
+});
+
+test('Printed verse totals and internal repeats are separate',()=>{
+  const counts=Object.fromEntries(hymns.filter(h=>h.verses).map(h=>[h.title,h.verses]));
+  assert.deepEqual(counts,{
+    'Amazing Grace':6, 'Lullaby, Lullaby':2, 'Sleep, Baby, Sleep':4, Hushaby:4,
+    'Softly in the Cradle Lie':3, 'O, Do Not Wake':3, 'Lavender’s Blue':3,
+    'Pleyel’s Hymn':3, 'The Sun Hath Gone to Rest':3, 'And Now the Day Is Ending':3,
+    'The Lord’s Prayer':3, Hosanna:4, 'Children, Listen':3, Creation:2
+  });
+  const bars=title=>hymns.find(h=>h.title===title).tune.split('|');
+  const hosanna=bars('Hosanna');
+  assert.deepEqual(hosanna.slice(0,5),hosanna.slice(5,10));
+  const creation=bars('Creation');
+  assert.equal(creation[6],'D6 z4 Bc');
+  assert.equal(creation[8],'d6-d4 Bc');
 });

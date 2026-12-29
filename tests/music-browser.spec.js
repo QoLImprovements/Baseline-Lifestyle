@@ -73,7 +73,7 @@ test('Every listed score renders on site for its supported instruments',async ({
       if (tune.warnings || !target.querySelector('svg')) warnings.push([abc,tune.warnings]);
       if(!abc.trimEnd().endsWith('|]')) warnings.push(['missing final bar',abc.slice(-65)]);
       const work=window.baselineHymns.find(h=>h.title===document.getElementById('pieceTitle').textContent);
-      const expectedBars=work.parts ? work.edition.right.length : work.tune.split('|').length;
+      const expectedBars=work.parts ? work.edition.right.length : work.tune.split('|').length*(work.verses || 1);
       const actualBars=tune.lines.reduce((n,l)=>n+l.staff[0].voices[0].filter(e=>e.el_type==='bar').length,0);
       if(actualBars!==expectedBars) warnings.push([work.title,expectedBars,actualBars]);
       const wind = document.getElementById('instrument').value === 'clarinet';
@@ -331,4 +331,31 @@ test('The last bar plays through before Replay and the release is left intact',a
   await expect(page.locator('.note-halo')).toHaveCount(0);
   await page.click('#perform');
   await expect(page.locator('#audioMessage')).toHaveText('Starting in 5');
+});
+
+test('Verses follow the score, playback clock and practice link',async({page})=>{
+  await page.goto(route+'?piece=lavender-s-blue');
+  const verses=page.locator('#verses');
+  const duration=()=>page.locator('#position').evaluate(input=>Number(input.max));
+  await expect(verses).toHaveValue('all');
+  await expect(page.locator('#scope')).toContainText('All 3 verses');
+  expect(await duration()).toBeCloseTo(3*24*60/84);
+  await verses.selectOption('one');
+  await expect(page).toHaveURL(/verses=one/);
+  expect(await duration()).toBeCloseTo(24*60/84);
+  await page.reload();
+  await expect(verses).toHaveValue('one');
+  await page.selectOption('#instrument','clarinet');
+  expect(await duration()).toBeCloseTo(24*60/84);
+  await page.click('#original');
+  await expect(verses).toHaveValue('all');
+  expect(await duration()).toBeCloseTo(3*24*60/84);
+  await page.goBack();
+  await expect(verses).toHaveValue('one');
+  await page.goto(route+'?piece=hosanna');
+  expect(await duration()).toBeCloseTo(170);
+  await verses.selectOption('one');
+  expect(await duration()).toBeCloseTo(42.5);
+  await page.goto(route+'?piece=hickory-dickory-dock');
+  await expect(verses).toBeHidden();
 });

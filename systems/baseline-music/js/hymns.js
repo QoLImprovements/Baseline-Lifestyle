@@ -3,7 +3,7 @@
 // until the clarinet transposition at engraving time. Levels are local to Music.
 window.baselineHymns = [
   {
-    title: 'Amazing Grace', group: 'Devotion', tempo: 76, metre: '3/4', start: 2,
+    title: 'Amazing Grace', verses: 6, group: 'Devotion', tempo: 76, metre: '3/4', start: 2,
     credit: 'New Britain · The Southern Harmony (1854), no. 8', source: 'SH1835/8',
     chords: '- C C C C F C C G C C C C F G C C',
     tune: 'G,2|C4 E C|E4 D2|C4 A,2|G,4 G,2|C4 E C|E4 D E|G6/G4 A G|G4 E2|G4 E G|c4 G2|E4 E C|E4 D2/E3 F D2|C4 A,2|G,4 G,2|C6-/C3 D E D|C4'
@@ -251,26 +251,26 @@ const cradle='Cradle songs';
 reading('Lullaby, Lullaby',cradle,hastings(7),'G','2/4',64,1,
   'G G D G G G D G G G D G',
   'BB d2/B2 d2|BB d2|AA cc/A2 c2|B3 z|BB dd|BB d2|A2 c2|B3 z|BB dd|BB d2|A2 d2|G4',
-  {duet:'GG B2|GG B2|FF AA|G3 z|GG BB|GG B2|F2 A2|G3 z|GG BB|GG B2|F2 F2|G4'});
+  {verses:2,duet:'GG B2|GG B2|FF AA|G3 z|GG BB|GG B2|F2 A2|G3 z|GG BB|GG B2|F2 F2|G4'});
 reading('Sleep, Baby, Sleep',cradle,hastings(8),'A','2/4',62,2,
   'A A A A A E A E A E A',
   'c2 ee/c2 e2|c2 z2|c2 ee/c2 e2|c2 z2|cc ee|dd cB/d2 B2|cc ee|dd cB/d2 B2|c4|e3 e|c4',
-  {duet:'A2 cc|A2 z2|A2 cc|A2 z2|AA cc|BB AG|AA cc|BB AG|A4|G3 G|A4'});
+  {verses:4,duet:'A2 cc|A2 z2|A2 cc|A2 z2|AA cc|BB AG|AA cc|BB AG|A4|G3 G|A4'});
 reading('Hushaby',cradle,hastings(9),'G','6/8',46,3,
   'G D G G G D G G G',
-  'B3A G2 B3A G2/B4 G2 B4 G2|A2 c4 F2 A4|G6-G4 z2|d4 B2 d4 B2|g3f e2 d4 z2/g4 e2 d4 z2|d4 G2 d2 c2 B2|G6-G4 z2|D4 D2 G2 B2 A2|G6-G6',{unit:16});
+  'B3A G2 B3A G2/B4 G2 B4 G2|A2 c4 F2 A4|G6-G4 z2|d4 B2 d4 B2|g3f e2 d4 z2/g4 e2 d4 z2|d4 G2 d2 c2 B2|G6-G4 z2|D4 D2 G2 B2 A2|G6-G6',{verses:4,unit:16});
 reading('Softly in the Cradle Lie',cradle,hastings(11),'A','6/8',50,3,
   'A E A E A E A E A',
-  'B4 G2 E4 B2|ed c4 B4 G2/e2 c4 B4 G2|A4 B2 c4 B2|B3A G2 F4 z2/B4 G2 F4 z2|B4 G2 E4 F2|G4 ^A2 B4 z2/G6 B4 z2|c4 d2 e2 c2 A2|G6 F6|E6 E6',{unit:16});
+  'B4 G2 E4 B2|ed c4 B4 G2/e2 c4 B4 G2|A4 B2 c4 B2|B3A G2 F4 z2/B4 G2 F4 z2|B4 G2 E4 F2|G4 ^A2 B4 z2/G6 B4 z2|c4 d2 e2 c2 A2|G6 F6|E6 E6',{verses:3,unit:16});
 reading('O, Do Not Wake',cradle,hastings(12),'C','6/8',48,2,
   '- C C F C C G C G F C C',
-  'G|c2 c cB c/c3 B2 c|d2 B G2 E|F2 F AG F/F3 A2 F|E3 D2 G|c2 c cB c|d2 B G2 f|e2 e g f2|d3 c3|A3 G2 G|c e2 d c2|c3-c2');
+  'G|c2 c cB c/c3 B2 c|d2 B G2 E|F2 F AG F/F3 A2 F|E3 D2 G|c2 c cB c|d2 B G2 f|e2 e g f2|d3 c3|A3 G2 G|c e2 d c2|c3-c2',{verses:3});
 const nursery=name=>['Traditional','The Baby’s Opera (1877) · Walter Crane',
   'https://www.gutenberg.org/files/25418/25418-h/images/'+name+'.jpg'];
 reading('Lavender’s Blue','Nursery rhymes',nursery('lavender'),'G','3/4',84,1,
   'G G D D G G D G',
   'G2 d2 d2|d2 c B A G/d2 c2 B2|G2 e2 e2|e6|G2 d2 d2|d2 c B A G/d2 c2 B2|B2 A2 G2|G6',
-  {scope:'Melody · Note values doubled'});
+  {verses:3,scope:'Melody · Note values doubled'});
 reading('Here We Go Round the Mulberry Bush','Nursery rhymes',nursery('mulberrymusic'),'E','6/8',84,3,
   'E E F B E E B E A E B E A B B E',
   'EEE E2 G/E3 E2 G|B2 G E2 E|FFF F2 G/F3 F2 G|F2 D B,3|EEE E2 G|B2 G E2 G|FGF EDC/F3 E2 C|B,3 B,2 z|FFF F2 G|F2 D B,3|BBB B2 c|B2 G E3|FFG A2 B|c2 d e2 c|BcB AGF/B3 A2 F|E3 E2 z',
@@ -308,25 +308,25 @@ reading('Blow Your Trumpet, Gabriel',spiritual,seaIslands(4,53),'G','2/4',106,5,
 const evening='Evening and prayer';
 reading('Pleyel’s Hymn','Children’s hymns',hastings(43),'D','2/4',76,3,
   'D G A D D G A D D G A D D G A D',
-  'c4 e4|B6 c2/B4 c4|d4 B3 c/d4 c4|c6 z2|c4 e4|B6 c2|d4 B3 c|A6 z2|B4 c4|A6 B2|G4 F4|E6 z2|c4 e4|B6 c2|d4 B3 c/d4 c4|A6 z2',{unit:16});
+  'c4 e4|B6 c2/B4 c4|d4 B3 c/d4 c4|c6 z2|c4 e4|B6 c2|d4 B3 c|A6 z2|B4 c4|A6 B2|G4 F4|E6 z2|c4 e4|B6 c2|d4 B3 c/d4 c4|A6 z2',{verses:3,unit:16});
 reading('Now I Lay Me Down',evening,hastings(61),'A','4/4',64,2,
   'A E A D A D A EA',
   'A2 A2 A2 A2|B2 c B A3 B/B2 c2 A2 B2|c2 c2 c2 c2|d2 e d c3 d/d2 e2 c2 d2|e2 e2 d2 d2|c2 c2 B3 B|c B d2 B2 A2|B2 A G A4');
 reading('The Sun Hath Gone to Rest',evening,hastings(62),'Eb','6/8',54,3,
-  '- B F E E B B B E B F E E B B B E',
-  'G A|B4 G2 B4 G2|c6-c4 B2|A4 G2 F2 G2 A2/A4 G2 F4 A2|G6-G4 G A|B4 G2 B4 G2|e4 B2 e4 B2|g4 g2 f2 e2 f2/g6 f4 f2|e6-e4 G A|B4 G2 B4 G2|c6-c4 B2|A4 G2 F2 G2 A2/A4 G2 F4 A2|G6-G4 G A|B4 G2 B4 G2|e4 B2 e4 B2|g4 g2 f2 e2 f2/g6 f4 f2|e6-e4',
-  {unit:16,scope:'Both phrases · Repeat included'});
+  '- B F E E B B B E',
+  'G A|B4 G2 B4 G2|c6-c4 B2|A4 G2 F2 G2 A2/A4 G2 F4 A2|G6-G4 G A|B4 G2 B4 G2|e4 B2 e4 B2|g4 g2 f2 e2 f2/g6 f4 f2|e6-e4',
+  {unit:16,verses:3,scope:'Both phrases'});
 reading('And Now the Day Is Ending',evening,hastings(66),'F','4/4',72,2,
   '- F F F C F F C F F C F C F F C F',
-  'F4|A2 c2 c2 d2|c4 A2 F2|E2 F2 B2 A2|G4 F2 E2|A2 c2 c2 d2|c4 A2 G2|A2 d2 c2 =B2/A2 d2 c4|c4 c4|f2 c2 B2 A2|d4 c2 e2|f2 c2 c B A2/f2 c2 B2 A2|G4 F2 E2|A2 c2 c2 d2|c4 A2 F2|G2 B2 A2 G2|F4');
+  'F4|A2 c2 c2 d2|c4 A2 F2|E2 F2 B2 A2|G4 F2 E2|A2 c2 c2 d2|c4 A2 G2|A2 d2 c2 =B2/A2 d2 c4|c4 c4|f2 c2 B2 A2|d4 c2 e2|f2 c2 c B A2/f2 c2 B2 A2|G4 F2 E2|A2 c2 c2 d2|c4 A2 F2|G2 B2 A2 G2|F4',{verses:3});
 reading('The Lord’s Prayer','Devotion',hastings(69),'C','3/4',74,3,
   '- C C G C D G C C C C G C',
   'G4|G4 E4 G4|G4 E4 c3 d/G4 E4 c4|c4 B3 c c4/c4 B4 c4|d6 c2 B4/d4 c4 B4|A4 c4 ^F4|G8 G4|G4 C4 c4|c4 G4 e2 d2/c4 G4 e4|c4 e4 f4|g6 e2 c4/g4 e4 c4|d6 c2 d4|c8',
-  {unit:16,scope:'Upper voice · Prayer setting'});
+  {verses:3,unit:16,scope:'Upper voice · Prayer setting'});
 reading('Hosanna','Praise and thanksgiving',hastings(72),'D','4/4',96,3,
-  '- D D D A D G D A D D G A D',
-  'd4|B2 G2 G2 F G/B2 G2 G2 G2|A3 B A2 B2/A2 B2 A2 B2|c2 A2 B2 G2|B4 A4|d4 e3 f/d4 e4|g4 e4|d3 B G2 d2/d2 B2 G2 d2|e f g2 f2 e2|d4 d4|B2 G2 G2 D G|A3 B A2 B2|e2 d2 B2 A2|E4',
-  {scope:'Upper voice · Praise hymn'});
+  '- D D D A - D D D A - G D A D D G A D',
+  'd4|B2 G2 G2 F G/B2 G2 G2 G2|A3 B A2 B2/A2 B2 A2 B2|c2 A2 B2 G2|B4 A4|d4|B2 G2 G2 F G/B2 G2 G2 G2|A3 B A2 B2/A2 B2 A2 B2|c2 A2 B2 G2|B4 A4|d4|e3 f g2 e2/e4 g2 e2|d3 B G2 d2/d2 B2 G2 d2|e f g2 f2 e2|d4 d4|B2 G2 G2 F G|A3 B A2 B2|e2 d2 B2 A2|E4',
+  {verses:4,scope:'Upper voice · First phrase repeated'});
 
 reading('Wiegenlied · Brahms’ Lullaby',cradle,
   ['Johannes Brahms · Op. 49 No. 4','Brahms Werke XXIV (1926–27), plate J.B. 148, p. 14',
@@ -349,8 +349,8 @@ reading('The Lonesome Valley',spiritual,seaIslands(7,55),'A','2/4',82,5,
 reading('Children, Listen','Children’s hymns',hastings(71),'D','6/8',66,2,
   'D G A G G A D G D D A D',
   'd2 d d2 c/d3 d2 c|B2 B B2 z|A2 A A2 B|c B2 A2 z|B2 B B2 A|B c2 d2 z|e2 e d2 c|B3 A3|G3 G2 z|g2 f g e c/g3 e2 c|B3 A3|G3-G3',
-  {scope:'Upper voice · One verse'});
+  {verses:3,scope:'Upper voice · One verse'});
 reading('Creation','Praise and thanksgiving',hastings(41),'G','6/8',68,3,
   '- G D G G D D G G G C D G',
-  'D3|G2 G G B A/G3 G2 A|G3 D3|G2 G G B A/G3 G2 A|G3 B3|A2 G2 F2|E3 z3|d2 d d g e/d3 g2 e|d3-d c B|d2 d d g e|d3-d2 c|B2 B A G A/B3 A2 A|G3',
-  {scope:'Praise hymn · Rhythm study'});
+  'D6|G4 G2 G2 B2 A2/G6 G4 A2|G6 D6|G4 G2 G2 B2 A2/G6 G4 A2|G6 B6|A4 G4 F2 E2/A4 G4 F4|D6 z4 Bc|d4 d2 d2 g2 e2/d6 g4 e2|d6-d4 Bc|d4 d2 d2 g2 e2|d6-d2 c4|B4 B2 A2 G2 A2/B6 A4 A2|G6',
+  {unit:16,verses:2,scope:'Praise hymn'});
