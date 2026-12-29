@@ -29,11 +29,11 @@ test('Music has unique pieces and complete, metrical variations',()=>{
 });
 
 test('All repertoire has distinct routes and the Liszt study has matching staves',()=>{
-  const all=[...hymns,window.bellStudy,...window.musicIndex];
+  const all=[...hymns,window.bellStudy];
   const slug=h=>h.title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
   assert.equal(new Set(all.map(slug)).size,all.length);
   assert.ok(hymns.filter(h=>!h.category).length>=26);
-  assert.ok(window.musicIndex.every(h=>h.credit && h.category && !h.tune));
+  assert.ok(all.every(h=>h.tune || (h.treble?.length && h.bass?.length)));
   const count=bar=>[...bar.replace(/!.*?!/g,'').replace(/\[[^\]]+\]/g,'C').matchAll(/[a-gA-Gz][,']*(\d*)/g)]
     .reduce((sum,m)=>sum+Number(m[1]||1),0);
   const {treble,bass}=window.bellStudy;

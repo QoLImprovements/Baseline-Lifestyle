@@ -18,7 +18,7 @@ for (const width of [390,820,1440]) {
     await expect(page.locator('#hands')).toHaveValue('both');
     await expect(page.locator('#bl-pages-toggle')).toContainText('Baseline Music');
     await expect(page.locator('.bl-pages-menu a[href="/baseline-music/system"]')).toHaveCount(0);
-    await expect(page.locator('#category option')).toHaveText(['All categories','Classical pieces','Contemporary classical','Film music','Game music','Hymns']);
+    await expect(page.locator('#category option')).toHaveText(['All categories','Classical pieces','Hymns']);
     await page.selectOption('#category','Hymns');
     await page.selectOption('#group','Christmas');
     await page.fill('#searchMusic','silent');
@@ -49,10 +49,11 @@ for (const width of [390,820,1440]) {
   });
 }
 
-test('Every hymn renders balanced piano and transposed clarinet versions',async ({page})=>{
+test('Every listed score renders on site for its supported instruments',async ({page})=>{
   await page.goto(route);
   test.setTimeout(120000);
-  await page.check('#playable');
+  await expect(page.locator('#system input[type=file],#system iframe')).toHaveCount(0);
+  expect(await page.locator('#pick option').count()).toBeGreaterThanOrEqual(33);
   const issues = await page.evaluate(()=>{
     const warnings = [];
     const original = ABCJS.renderAbc;
@@ -79,6 +80,8 @@ test('Every hymn renders balanced piano and transposed clarinet versions',async 
         if(instrument==='clarinet' && value==='la-campanella') continue;
         pick.value = value;
         pick.onchange();
+        if(!document.querySelector('#notation svg') || !document.querySelector('#transport').offsetHeight ||
+           !document.querySelector('#level option')) warnings.push(['missing in-page score',value]);
         const level = document.getElementById('level');
         for (const number of [...level.options].map(o=>o.value)) {
           level.value = number;
@@ -178,7 +181,7 @@ test('Silent practice holds the first line then scrolls continuously at the chos
   await expect(page.locator('#position')).toHaveValue('0');
 });
 
-test('Original restores both hands and the selected score, with a separate reading index',async({page})=>{
+test('Original restores both hands and the selected score, after switching arrangements',async({page})=>{
   await page.goto(route+'?piece=la-campanella');
   await expect(page.locator('#level option:checked')).toHaveText('30 (Original)');
   await expect(page.locator('#notation svg')).toBeVisible();
@@ -189,13 +192,13 @@ test('Original restores both hands and the selected score, with a separate readi
   await expect(page.locator('#level')).toHaveValue('30');
   await page.reload();
   await expect(page.locator('#level')).toHaveValue('30');
-  await page.selectOption('#category','Game music');
-  await page.selectOption('#group','Square Enix');
-  await page.fill('#searchMusic','zanarkand');
+  await page.selectOption('#category','Classical pieces');
+  await page.selectOption('#group','Ludwig van Beethoven');
+  await page.fill('#searchMusic','Ode to Joy');
   await page.locator('#library button').click();
-  await expect(page.locator('#pieceTitle')).toHaveText('To Zanarkand');
-  await expect(page.locator('#transport')).toBeHidden();
-  await expect(page.locator('#pdf')).toBeVisible();
+  await expect(page.locator('#pieceTitle')).toHaveText('Ode to Joy');
+  await expect(page.locator('#notation svg')).toBeVisible();
+  await expect(page.locator('#transport')).toBeVisible();
   await page.goBack();
   await expect(page.locator('#notation svg')).toBeVisible();
   await expect(page.locator('#level')).toHaveValue('30');
