@@ -1256,8 +1256,13 @@ test('Cupboard book labels include linked ingredients and follow the active reci
     async function checkBadgeLayout(group){
       const diet=group.locator('[data-kind=diet]').first();
       const warning=group.locator('.book-warnings button').last();
-      await expect(diet).toHaveCSS('color','rgb(18, 73, 36)');
-      await expect(warning).toHaveCSS('color','rgb(130, 20, 25)');
+      await expect(diet).toHaveCSS('background-color','rgb(17, 99, 53)');
+      await expect(warning).toHaveCSS('background-color','rgb(161, 32, 40)');
+      for(const badge of [diet,warning]){
+        await expect(badge).toHaveCSS('color','rgb(255, 255, 255)');
+        await expect(badge).toHaveCSS('font-weight','800');
+      }
+      await expect(warning).toBeVisible();
       const bounds=await group.boundingBox();
       const end=await warning.boundingBox();
       expect(end.x+end.width).toBeCloseTo(bounds.x+bounds.width,0);
