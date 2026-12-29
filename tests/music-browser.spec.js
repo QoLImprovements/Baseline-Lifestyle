@@ -8,16 +8,24 @@ for (const width of [390,820,1440]) {
     await page.setViewportSize({width,height:850});
     await page.goto('/');
     await expect(page.locator('.card--music')).toHaveCount(0);
-    if (width <= 900) {
+    await expect(page.locator('#bl-communal-toggle,#bl-communal-menu')).toHaveCount(0);
+    await page.route('**/sitewide/api/protected_access.php', req=>req.fulfill({json:{
+      ok:true,section:'recipe_box',redirect:'/baseline-recipe-box/recipes'
+    }}));
+    if(width<=900){
       await page.click('#bl-mobile-actions-toggle');
-      await page.locator('#bl-mobile-actions-menu').getByText('Communal',{exact:true}).click();
-    } else await page.click('#bl-communal-toggle');
-    await page.locator('#bl-communal-menu a[href="/baseline-music/system"]').click();
+      await page.locator('#bl-mobile-actions-menu').getByText('Protected sections',{exact:true}).click();
+    } else await page.click('#blProtectedKey');
+    await expect(page.locator('#blProtectedChoices')).toBeHidden();
+    await page.fill('#blProtectedCode','1234');
+    await page.click('#blProtectedSubmit');
+    await expect(page.locator('#blProtectedChoices button')).toHaveText(['Baseline Music','The Recipe Cupboard']);
+    await page.getByRole('button',{name:'Baseline Music',exact:true}).click();
     await expect(page).toHaveURL(new RegExp(route+'$'));
     await expect(page.locator('#notation svg')).toBeVisible();
     await expect(page.locator('#hands')).toHaveValue('both');
     await expect(page.locator('#bl-pages-toggle')).toContainText('Baseline Music');
-    await expect(page.locator('.bl-pages-menu a[href="/baseline-music/system"]')).toHaveCount(0);
+    await expect(page.locator('.bl-pages-menu a[href="/baseline-music/system"]')).toHaveCount(1);
     await expect(page.locator('#category option')).toHaveText(['All categories','Children’s music','Classical pieces','Contemporary','Hymns','Lullabies']);
     await page.selectOption('#category','Hymns');
     await page.selectOption('#group','Christmas');
@@ -105,7 +113,7 @@ test('Home and Music have visible navigation before scripts run',async ({browser
   for (const width of [390,1440]) {
     const page = await browser.newPage({baseURL,javaScriptEnabled:false,viewport:{width,height:900}});
     await page.goto('/');
-    await expect(page.locator('#bl-communal-menu a[href="/baseline-music/system"]')).toHaveCount(1);
+    await expect(page.locator('#bl-communal-menu,a[href="/baseline-music/system"]')).toHaveCount(0);
     await page.goto(route);
     await expect(page.locator('.tab')).toHaveText('Music Pieces');
     await expect(page.locator('.tab')).toBeVisible();

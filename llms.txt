@@ -1,17 +1,16 @@
 # Baseline Lifestyle
 
-> Guides and interactive tools for food, body care, physical activity, recreation and music.
+> Guides and interactive tools for food, body care, physical activity and recreation.
 
 ## Public pages
 
-- [Baseline Lifestyle](https://baselinelifestyle.org/): Explore vegan and gluten-free recipes, massage techniques, personal care, fitness plans, badminton sessions, games, puzzles and sheet music.
+- [Baseline Lifestyle](https://baselinelifestyle.org/): Explore vegan and gluten-free recipes, massage techniques, personal care, fitness plans, badminton sessions, games and puzzles.
 - [Baseline Food Approach](https://baselinelifestyle.org/baseline-food-approach/system): Browse vegan and gluten-free recipes and ingredient guides, and track meals in the diet log.
 - [Baseline Massage](https://baselinelifestyle.org/baseline-massage/system): Explore massage techniques and build a personalised massage plan.
 - [Baseline Personal Care](https://baselinelifestyle.org/baseline-natural-skincare/system): Explore barrier-first skincare, ingredient profiles, personal care recipes and routines.
 - [Baseline Fitness](https://baselinelifestyle.org/baseline-fitness/system): Build and track a fitness plan with bodyweight exercises, cardio and sports.
 - [Baseline Badminton Session](https://baselinelifestyle.org/baseline-badminton-session/system): Plan badminton sessions, balance courts, record results and track player and pair ratings.
 - [Baseline Recreation](https://baselinelifestyle.org/baseline-recreation/system): Explore games, puzzles and interactive explanations of concepts such as the Stroop effect.
-- [Baseline Music](https://baselinelifestyle.org/baseline-music/system): Practise hymns on piano or B♭ clarinet. Choose your arrangement and read either piano hand separately or both together.
 
 ## Food ingredients
 

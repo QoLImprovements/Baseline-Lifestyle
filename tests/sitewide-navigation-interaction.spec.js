@@ -164,7 +164,7 @@ test('shared dropdown skips unavailable choices and restores keyboard focus', as
   await expect(menu).toBeHidden();
 });
 
-test('Home Communal links match the system Pages menu on hover', async ({page})=>{
+test('Public Pages menus match on hover', async ({page})=>{
   await page.setViewportSize({width:1440,height:900});
   async function menuStyle(route, button, item){
     await page.goto(route);
@@ -179,6 +179,6 @@ test('Home Communal links match the system Pages menu on hover', async ({page})=
     });
   }
   const pages = await menuStyle('/baseline-fitness/my-routine','#bl-pages-toggle','.bl-pages-menu .bl-pages-link');
-  const communal = await menuStyle('/','#bl-communal-toggle','#bl-communal-menu .communal-link');
-  expect(communal).toEqual(pages);
+  const other = await menuStyle('/baseline-massage/system','#bl-pages-toggle','.bl-pages-menu .bl-pages-link');
+  expect(other).toEqual(pages);
 });

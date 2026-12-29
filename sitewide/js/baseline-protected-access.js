@@ -46,7 +46,30 @@
     const codeInput = document.getElementById('blProtectedCode');
     const submitButton = document.getElementById('blProtectedSubmit');
     const status = document.getElementById('blProtectedAccessStatus');
+    const copy = document.getElementById('blProtectedAccessCopy');
+    const prompt = copy.textContent;
+    const choices = document.createElement('div');
+    choices.className = 'bl-protected-code-row';
+    choices.id = 'blProtectedChoices';
+    choices.hidden = true;
+    form.after(choices);
     let lastFocus = null;
+
+    function chooseSection(cupboard){
+      codeInput.value = '';
+      status.textContent = '';
+      form.hidden = true;
+      copy.textContent = 'Choose a protected section.';
+      for(const [title, path] of [['Baseline Music','/baseline-music/system'],['The Recipe Cupboard',cupboard]]){
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.textContent = title;
+        item.onclick = () => location.assign(path);
+        choices.appendChild(item);
+      }
+      choices.hidden = false;
+      choices.firstElementChild.focus();
+    }
 
     function cleanLockedQuery(){
       try{
@@ -67,6 +90,10 @@
     }
     function closeDialog(){
       overlay.hidden = true;
+      choices.replaceChildren();
+      choices.hidden = true;
+      copy.textContent = prompt;
+      form.hidden = false;
       button.setAttribute('aria-expanded','false');
       document.body.classList.remove('bl-protected-dialog-open');
       status.textContent = '';
@@ -76,6 +103,7 @@
     async function submitCode(event){
       event.preventDefault();
       const code = codeInput.value;
+      if(submitButton.disabled || form.hidden) return;
       if(!code){ status.textContent = 'Enter a digital code.'; codeInput.focus(); return; }
       submitButton.disabled = true;
       codeInput.disabled = true;
@@ -85,11 +113,16 @@
           method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'unlock',code:code})
         });
         const data = await response.json().catch(function(){return {};});
+        if(overlay.hidden) return;
         if(!response.ok || !data.ok || !data.redirect){
           status.textContent = data.error === 'incorrect_code' ? 'That digital code is not recognised.' :
             data.error === 'rate_limited' ? 'Too many attempts. Please wait before trying again.' :
             'The protected section could not be opened. Please try again.';
           codeInput.value = '';
+          return;
+        }
+        if(data.section === 'recipe_box'){
+          chooseSection(data.redirect);
           return;
         }
         status.textContent = 'Opening protected section...';
@@ -99,7 +132,7 @@
       }finally{
         submitButton.disabled = false;
         codeInput.disabled = false;
-        if(status.textContent !== 'Opening protected section...') try{codeInput.focus();}catch(_error){}
+        if(!overlay.hidden && !form.hidden && status.textContent !== 'Opening protected section...') try{codeInput.focus();}catch(_error){}
       }
     }
 
@@ -115,7 +148,7 @@
     document.addEventListener('keydown',function(event){
       if(event.key === 'Escape' && !overlay.hidden){event.preventDefault();closeDialog();}
       if(event.key === 'Tab' && !overlay.hidden){
-        const focusable = Array.from(overlay.querySelectorAll('button:not([disabled]),input:not([disabled])'));
+        const focusable = Array.from(overlay.querySelectorAll('button:not([disabled]),input:not([disabled])')).filter(el=>!el.closest('[hidden]'));
         if(!focusable.length) return;
         const first = focusable[0], last = focusable[focusable.length - 1];
         if(event.shiftKey && document.activeElement === first){event.preventDefault();last.focus();}

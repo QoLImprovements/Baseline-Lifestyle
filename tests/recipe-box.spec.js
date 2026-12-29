@@ -17,25 +17,30 @@ function checkSpoonLabels(html) {
   }
 }
 
-test('Home Communal stays inside the viewport under the mobile header',async ({page})=>{
+test('Protected choice stays inside the mobile viewport',async ({page})=>{
   for(const width of [320,355,390,768,900]){
     await page.setViewportSize({width,height:760});
     await page.goto('/');
-    await page.locator('#bl-mobile-actions-toggle').click();
-    await page.locator('#bl-mobile-actions-menu').getByText('Communal',{exact:true}).click();
-    const link=page.locator('#bl-communal-menu a[href="/baseline-recipe-box/recipes"]');
-    await expect(link).toBeVisible();
-    const header=await page.locator('.bl-top-header').boundingBox();
-    const music=page.locator('#bl-communal-menu a[href="/baseline-music/system"]');
-    await expect(music).toBeVisible();
-    for(const item of [page.locator('#bl-communal-menu'),link,music]){
+    await expect(page.locator('#bl-communal-toggle,#bl-communal-menu')).toHaveCount(0);
+    await page.route('**/sitewide/api/protected_access.php', req=>req.fulfill({json:{
+      ok:true,section:'recipe_box',redirect:'/baseline-recipe-box/recipes'
+    }}));
+    if(width<=900){
+      await page.click('#bl-mobile-actions-toggle');
+      await page.locator('#bl-mobile-actions-menu').getByText('Protected sections',{exact:true}).click();
+    } else await page.click('#blProtectedKey');
+    await expect(page.locator('#blProtectedChoices')).toBeHidden();
+    await page.fill('#blProtectedCode','1234');
+    await page.click('#blProtectedSubmit');
+    await expect(page.locator('#blProtectedChoices button')).toHaveText(['Baseline Music','The Recipe Cupboard']);
+    for(const item of await page.locator('#blProtectedChoices button').all()){
       const box=await item.boundingBox();
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x+box.width).toBeLessThanOrEqual(width);
-      expect(box.y).toBeGreaterThanOrEqual(header.y+header.height-1);
       expect(box.y+box.height).toBeLessThanOrEqual(760);
     }
-    await expect(link).toHaveAttribute('href','/baseline-recipe-box/recipes');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#blProtectedChoices button')).toHaveCount(0);
   }
 });
 
@@ -52,10 +57,12 @@ function prepareRecipeBoxFixture(root) {
     const hackett=path.join(path.dirname(file),'everything-vegan.php');
     fs.copyFileSync(hackett,path.join(root,hackett));
     fs.mkdirSync(path.join(root,'sitewide/api'), {recursive:true});
+    const guard='sitewide/api/cupboard_music_access.php';
+    fs.copyFileSync(guard,path.join(root,guard));
     fs.writeFileSync(path.join(root,'sitewide/api/config.php'), `<?php
       function bl_no_cache_headers(){}
       function bl_session_start(){
-        $_SESSION = [];
+        $_SESSION = ['recipe_box_access_until'=>time()+(int)getenv('TTL')];
         $_SERVER['REQUEST_URI'] = getenv('ROUTE');
         parse_str(parse_url(getenv('ROUTE'),PHP_URL_QUERY) ?? '', $_GET);
       }`);
@@ -143,7 +150,7 @@ test('Cupboard inherits shared recipe typography before scripts, after enhanceme
   }
 });
 
-test('recipe box allows guests and supports responsive navigation', async ({page}) => {
+test('recipe box requires access and supports responsive navigation', async ({page}) => {
   test.setTimeout(480000);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'recipe-box-'));
   try {
@@ -286,7 +293,7 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     }
     expect(render(library+'/unknown',300)).toBe('');
     for (const route of [home,library,library+'?filter=chloe-os',...versions,...links.map(link=>link[1]),library+'?filter=sugar-cookies',...records.map(record=>record[1])]) {
-      expect(render(route,-1)).toContain('The Recipe Cupboard');
+      expect(render(route,-1)).toBe('');
       const body = recordPages.get(route) || render(route,300);
       await page.route('**'+route, request => request.fulfill({contentType:'text/html', body}));
     }
@@ -344,21 +351,9 @@ test('recipe box allows guests and supports responsive navigation', async ({page
     for(const width of [1280,360]){
       await page.setViewportSize({width,height:800});
       await page.goto(home);
-      if(width<900){
-        await page.locator('#bl-mobile-actions-toggle').click();
-        await page.locator('#bl-mobile-actions-menu').getByText('Communal',{exact:true}).click();
-      }else await page.locator('#bl-communal-toggle').click();
-      await expect(page.locator('#bl-communal-menu a[href="/baseline-recipe-box/recipes"]')).toBeVisible();
-      await expect(page.locator('#bl-communal-menu a[href="/baseline-recipe-box/recipes"]')).toHaveAttribute('href',home);
-      const menu = await page.locator('#bl-communal-menu').boundingBox();
-      expect(menu.x).toBeGreaterThanOrEqual(0);
-      expect(menu.x + menu.width).toBeLessThanOrEqual(width + 1);
-      if(width > 900){
-        const button = await page.locator('#bl-communal-toggle').boundingBox();
-        expect(Math.abs(menu.x + menu.width - button.x - button.width)).toBeLessThan(2);
-        expect(menu.y).toBeGreaterThanOrEqual(button.y + button.height);
-        expect(menu.y - button.y - button.height).toBeLessThan(16);
-      }
+      await expect(page.locator('#bl-communal-toggle,#bl-communal-menu')).toHaveCount(0);
+      await page.locator('#bl-pages-toggle').click();
+      await expect(page.locator('.bl-pages-menu a[aria-current="page"]')).toHaveAttribute('href',home);
     }
     const cycle = key => page.locator('li[data-ingredient="'+key+'"]:visible .ingredient-cycle');
     await page.setViewportSize({width:375,height:800});

@@ -1,0 +1,43 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,readFileSync,rmSync,copyFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,dirname} from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {requirePhp} from './support/php-prerequisite.mjs';
+
+test('The server enforces the Cupboard grant for Music and both recipe views', t=>{
+  if(!requirePhp(t)) return;
+  const root=mkdtempSync(join(tmpdir(),'protected-sites-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const music='systems/baseline-music/baseline-music.php';
+  const scores='systems/baseline-music/scores.php';
+  const recipes='systems/baseline-recipe-box/baseline-recipe-box.php';
+  const settings='systems/baseline-recipe-box/api/settings.php';
+  const rules=readFileSync('.htaccess','utf8');
+  for(const file of [music,scores,recipes,settings,'sitewide/api/cupboard_music_access.php']){
+    mkdirSync(dirname(join(root,file)),{recursive:true});
+    copyFileSync(file,join(root,file));
+  }
+  assert.ok(rules.includes('^baseline-music/system/?$ '+music));
+  assert.ok(rules.includes('^systems/baseline-music/js/hymns\\.js(?:/.*)?$ '+scores));
+  assert.ok(rules.includes('^systems/baseline-music/baseline-music\\.html(?:/.*)?$ '+music));
+  writeFileSync(join(root,'sitewide/api/config.php'),`<?php
+    function bl_session_start(){
+      $_SESSION=['psychology_access_until'=>time()+300,'recipe_box_access_until'=>time()+(int)getenv('TTL')];
+      register_shutdown_function(function(){echo http_response_code();});
+    }
+    function bl_no_cache_headers(){}
+  `);
+  writeFileSync(join(root,'sitewide/api/resource_authority.php'),"<?php require_once __DIR__.'/config.php';");
+  writeFileSync(join(root,'systems/baseline-music/baseline-music.html'),'score page');
+  mkdirSync(join(root,'systems/baseline-music/js'));
+  writeFileSync(join(root,'systems/baseline-music/js/hymns.js'),'score data');
+  const run=(file,ttl)=>execFileSync('php',[file],{cwd:root,encoding:'utf8',env:{...process.env,TTL:String(ttl)}});
+  for(const ttl of [-10,0]){
+    for(const page of [music,recipes]) assert.equal(run(page,ttl),'302');
+    for(const resource of [scores,settings]) assert.equal(run(resource,ttl),'403');
+  }
+  assert.equal(run(music,60),'score page');
+  assert.equal(run(scores,60),'score data');
+});

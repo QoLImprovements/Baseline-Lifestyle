@@ -178,6 +178,13 @@ Options -Indexes
 # Fixes ERR_TOO_MANY_REDIRECTS after moving main HTML files into section folders.
 # Cause: internal clean-route rewrites were being caught by the nested static-file recovery redirects.
 
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^systems/baseline-music/baseline-music\.html(?:/.*)?$ systems/baseline-music/baseline-music.php [NC,L]
+  RewriteRule ^systems/baseline-music/js/hymns\.js(?:/.*)?$ systems/baseline-music/scores.php [NC,L]
+  RewriteRule ^systems/baseline-recipe-box/(?:be-ro(?:-vegan)?|everything-vegan|susan-over)\.php(?:/.*)?$ - [F,NC,L]
+</IfModule>
+
 # BASELINE-PSYCHOLOGY-PROTECTED-SOURCE-20261016
 # The clean Psychology routes are session-guarded through PHP. Do not allow
 # direct browser requests to bypass that guard by loading the source HTML.
@@ -282,7 +289,7 @@ Options -Indexes
   RewriteRule ^baseline-psychology/?$ /baseline-psychology/system [R=302,L]
   RewriteRule ^baseline-badminton-session/?$ /baseline-badminton-session/system [R=302,L]
   RewriteRule ^baseline-music/?$ /baseline-music/system [R=302,L]
-  RewriteRule ^baseline-music/system/?$ systems/baseline-music/baseline-music.html [L,QSA]
+  RewriteRule ^baseline-music/system/?$ systems/baseline-music/baseline-music.php [L,QSA]
   RewriteRule ^baseline-fitness/?$ /baseline-fitness/system [R=302,L]
   RewriteRule ^baseline-recreation/?$ /baseline-recreation/system [R=302,L]
   RewriteRule ^baseline-games-hub/?$ /baseline-recreation/system [R=301,L,NE]

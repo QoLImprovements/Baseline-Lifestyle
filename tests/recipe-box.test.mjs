@@ -6,11 +6,12 @@ import { renderBanner } from '../sitewide/templates/banner.mjs';
 
 const path = 'systems/baseline-recipe-box/baseline-recipe-box.php';
 const source = fs.readFileSync(path, 'utf8');
-test('recipe box uses the shared banner and opens without a personal access code', () => {
+test('recipe box uses the shared banner and requires the shared protected grant', () => {
   const runtime = fs.readFileSync('sitewide/js/baseline-shared.js', 'utf8');
   assert.equal(renderBanner(source, runtime, path), source);
   const guard = source.split('<!doctype')[0];
-  assert.doesNotMatch(guard, /recipe_box_access_until|protected=locked/);
+  assert.match(guard, /bl_require_cupboard_music_access\(\)/);
+  assert.doesNotMatch(source,/bl-communal/);
   assert.doesNotMatch(guard, /psychology_access_until/);
 });
 
