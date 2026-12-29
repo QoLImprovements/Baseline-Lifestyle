@@ -125,7 +125,7 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
     'Now I Lay Me Down':8,
     'O Come, All Ye Faithful':21,
     'O God, Our Help in Ages Past':9,
-    'O, Do Not Wake':12,
+    'O, Do Not Wake':11,
     'Open Gates':16,
     'Oranges and Lemons':32,
     'Pleyel’s Hymn':16,
@@ -236,6 +236,10 @@ test('Source passages survive practice reductions and verse expansion',()=>{
   assert.equal(work('Für Elise').edition.right.filter(bar=>bar.startsWith('(3')).length,5);
   assert.equal(work('The First Nowell').tune.split('|')[0],'F E');
   assert.equal(work('Good King Wenceslas').tune.split('|').at(-1),'G8');
+  const valley=work('The Lonesome Valley').tune.split('|');
+  assert.equal(valley[7],'A2 F2 E F2 A');
+  assert.equal(valley[15],'F4 z3 A');
+  assert.ok(work('O, Do Not Wake').tune.endsWith('c3 A3|G2 G c e d|c3-c2'));
   const jacob=work('Wrestle On, Jacob').tune.split('|');
   assert.deepEqual(jacob.slice(8,16),jacob.slice(16));
 });

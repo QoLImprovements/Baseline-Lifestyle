@@ -12,10 +12,12 @@ The catalogue below is the comparison record for 6886459. The following changes 
 
 - 37 entries now specify stanza totals. Text selections and tune sources can differ. The text selection appears alongside the verse count when supplied. Playing all verses repeats the written musical setting, including its internal returns. No extra passes are chosen by a duration target.
 - [The First Nowell](https://www.gutenberg.org/files/72492/72492-h/images/firstnowell.jpg) and [Good King Wenceslas](https://www.gutenberg.org/files/72492/72492-h/images/wenceslas_music.jpg) now use Walter and Broadwood (1922), with 25 and 17 segments respectively. The accompanying practice bass is generated.
-- Wrestle On, Jacob has 24 segments including the response from the next page. Gabriel has second-time changes. Check the boundaries of responses against each text before release.
-- The combined Brahms setting includes the piano pickup, two introductory measures and separate vocal line. Five Crane settings now have keyboard parts. Hastings pp. 9, 61 and 62 have second treble lines and pp. 69 and 71 have three parts.
+- Wrestle On, Jacob has 24 segments including the response from the next page. Gabriel has second-time changes. The Lonesome Valley now leads into both traversals of its second strain with a pickup. Check the boundaries of responses against each text before release.
+- The combined Brahms setting includes the piano pickup, two introductory measures and separate vocal line. Five Crane settings now have keyboard parts. Hastings pp. 9, 61 and 62 have second treble lines and pp. 69 and 71 have three parts. The corrected ending of O, Do Not Wake takes the setting to 11 segments including the pickup.
 - The Bach bass holds the first note under the second. The Beethoven score includes triplets, ornaments and revised chords. Review the precise pitches, ties, ornaments and octave placement against the facsimiles.
 - The practice arrangements remain reductions. The additional parts and text counts still require comparison with the named editions before treating the whole catalogue as an exact reproduction.
+
+The local ABCJS check covered 6,021 combinations of level, instrument, hand, width and verse selection. It checked parsing, bar counts, performed duration and note overruns. It cannot check pitches or authenticate the edition.
 
 ## Catalogue at 6886459
 
