@@ -222,6 +222,14 @@ body{
   scrollbar-width: none;
 }
 .hero .tabs::-webkit-scrollbar{ display:none; }
+.hero .tabs a.tab{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-decoration:none;
+  cursor:pointer;
+  outline-offset:-3px;
+}
 .hero .tabs .tab{
   flex: 0 0 auto;
   white-space: nowrap;

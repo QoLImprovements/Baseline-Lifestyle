@@ -54,6 +54,11 @@
   gap:4px;
   min-width:0;
 }
+[data-ingredient-cycles] li[data-native-powder][data-ingredient="soda"] .book-rise {
+  box-sizing:border-box;
+  padding-inline-start:min(1rem,8%);
+  margin-block-start:.35em;
+}
 [data-ingredient-cycles] .book-rise button {
   flex:none;
 }

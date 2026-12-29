@@ -2740,6 +2740,27 @@ function parseViewStateHash(hash){
       return {quantity, label, text:quantity + ' ' + label};
     }
 
+    // The single-acting swap has two parts soda to five parts cream of tartar
+    // by volume. Round one shared part after scaling, never the two spoons separately.
+    function raisingDisplay(lo, hi, parts, mode){
+      // Normalise floating-point noise before comparing spoon or metric ties.
+      const part = value => Number((value / parts).toPrecision(12));
+      const spoon = value => {
+        const soda = part(value) * 2;
+        const quarter = Math.round(soda * 4) / 4;
+        const third = Math.round(soda * 3) / 3;
+        const nearest = Math.abs(quarter-soda) <= Math.abs(third-soda) ? quarter : third;
+        return Math.abs(nearest-soda) <= soda * .05 ? nearest / 2 : null;
+      };
+      const low = spoon(lo), high = spoon(hi);
+      if(mode !== 'volume' && low !== null && high !== null){
+        return renderRange(low * parts, high * parts, 'tsp') + ' tsp';
+      }
+      // Use millilitres when a spoon pair would change the dose by over 5%.
+      const metric = value => Number((part(value) * MEAS.ml_per_tsp).toPrecision(2)) * parts;
+      return renderRange(metric(lo), metric(hi), 'ml') + ' ml';
+    }
+
     function computeDisplay(base, opts){
       const { multiplier, mode, profile } = opts;
       const unit = canonicalUnit(base.unit);
@@ -3984,6 +4005,12 @@ function buildControls(recipeEl){
           }
           if(mode === 'standard' && ingredientMultiplier === 1 && span.dataset.baseDisplay){
             span.textContent = span.dataset.baseDisplay;
+            return;
+          }
+          const parts = Number(span.dataset.raisingParts);
+          if(parts && baseUnit === 'tsp' && mode !== 'weight'){
+            span.textContent = raisingDisplay(baseMin * ingredientMultiplier,
+              (Number.isFinite(baseMax) ? baseMax : baseMin) * ingredientMultiplier, parts, mode);
             return;
           }
           const profile = getProfile(ingredientId);
@@ -5395,7 +5422,7 @@ function buildControls(recipeEl){
     }catch(_e){}
 
     // Mark the current recipe as the print target (CSS prints only this card).
-    qsa('#recipes .recipe-page.print-target').forEach(el=>el.classList.remove('print-target'));
+    qsa('.recipe-page.print-target').forEach(el=>el.classList.remove('print-target'));
     card.classList.add('print-target');
 
     document.body.classList.add('printing-recipe');
@@ -5418,7 +5445,7 @@ function buildControls(recipeEl){
     });
 
     if(visible.length === 1){
-      qsa('#recipes .recipe-page.print-target').forEach(el=>el.classList.remove('print-target'));
+      qsa('.recipe-page.print-target').forEach(el=>el.classList.remove('print-target'));
       visible[0].classList.add('print-target');
       document.body.classList.add('printing-recipe');
     }
@@ -5426,7 +5453,7 @@ function buildControls(recipeEl){
 
   window.addEventListener('afterprint', ()=>{
     document.body.classList.remove('printing-recipe');
-    qsa('#recipes .recipe-page.print-target').forEach(el=>el.classList.remove('print-target'));
+    qsa('.recipe-page.print-target').forEach(el=>el.classList.remove('print-target'));
   });
 
   

@@ -524,3 +524,21 @@ test('shared ingredient labels keep the canonical linked name and move condition
   assert.match(shared,/formatRecipeIngredientLink\(a,title \|\| a\.textContent\)/);
   assert.match(shared,/formatRecipeIngredientLink\(oatLink,label\)/);
 });
+
+test('Paired raising agents keep two to five by volume across batch sizes',()=>{
+  const {raisingDisplay,parseSingleQty}=measurementScope();
+  for(const mode of ['standard','cups','volume']){
+    for(let n=1;n<=800;n++){
+      const part=n/1024;
+      const read=parts=>{
+        const v=part*parts;
+        const [amount,unit]=raisingDisplay(v,v,parts,mode).split(' ');
+        assert.ok(!amount.includes('/'));
+        return parseSingleQty(amount)*(unit==='ml'?1:5);
+      };
+      const soda=read(2);
+      assert.ok(Math.abs(read(5)-soda*2.5)<1e-8);
+      assert.ok(Math.abs(soda/(part*10)-1)<=.050001);
+    }
+  }
+});
