@@ -2018,16 +2018,16 @@ body[data-app="recipe-box"] {
 .book-badges,.book-warnings {display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .book-badges {justify-self:stretch;min-width:0}
 .book-warnings {margin-inline-start:auto;justify-content:flex-end;max-width:100%}
-.book-badges button.book-badge[data-kind="diet"] {color:#124924}
-.book-warnings button.book-badge {color:#821419}
+.book-badges button.book-badge[data-kind="diet"] {--badge-fill:#116335}
+.book-warnings button.book-badge {--badge-fill:#a12028}
 #recipes-landing .book-badges {grid-column:1/-1;grid-row:2;padding-inline-start:46px}
 .book-badges button.book-badge {
   display:inline-grid;place-items:center;min-width:2rem;min-height:2rem;padding:2px 5px;
-  font:inherit;font-size:.875rem;font-weight:600;line-height:1;
-  border:1px solid currentColor;border-radius:50%;background:transparent;cursor:help
+  font:inherit;font-size:1.0625rem;font-weight:800;line-height:1;
+  border:2px solid var(--badge-fill);color:white;background:var(--badge-fill);cursor:help
 }
-.book-badges button[data-kind="check"] {border-style:dashed}
-.book-badges button:is(:hover,:focus-visible) {background:var(--bl-surface-control-solid)}
+.book-badges button[data-kind="check"] {border:2px dashed white;outline:1px solid var(--badge-fill)}
+.book-badges button:is(:hover,:focus-visible) {outline:2px solid var(--ink);outline-offset:2px}
 #recipes-landing .recipe-overview-row > a.recipe-open {padding-inline-start:46px;min-height:40px;display:flex;align-items:center}
 #recipes-landing .recipe-overview-row > button.book-author {
   position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:1;
