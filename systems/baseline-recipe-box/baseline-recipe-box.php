@@ -2104,7 +2104,7 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
 <script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-d7f569c54bee376d"></script>
 <script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-7685b0b25a98f3aa"></script>
-<script defer src="/sitewide/js/baseline-shared.js?v=sha256-6bee0edefbf45d54"></script>
+<script defer src="/sitewide/js/baseline-shared.js?v=sha256-e340991f3900d58b"></script>
 <?php if ($detail): ?>
 <link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-b133183d8fa8f7d9">
 <script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-d2e777b639ac554b"></script>
@@ -2124,6 +2124,7 @@ body[data-app="recipe-box"] {
         <a class="bl-pages-link" role="menuitem" href="/baseline-fitness/system">Baseline Fitness</a>
         <a class="bl-pages-link" role="menuitem" href="/baseline-badminton-session/system">Baseline Badminton Session</a>
         <a class="bl-pages-link" role="menuitem" href="/baseline-recreation/system">Baseline Recreation</a>
+        <a class="bl-pages-link" role="menuitem" href="/baseline-music/system">Baseline Music</a>
         <a class="bl-pages-link" role="menuitem" href="/baseline-recipe-box/recipes" aria-current="page">The Recipe Cupboard</a>
       </div>
     </div>

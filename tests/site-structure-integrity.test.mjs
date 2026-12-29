@@ -12,6 +12,7 @@ const staticSystemNames = [
   'baseline-food-approach',
   'baseline-recreation',
   'baseline-massage',
+  'baseline-music',
   'baseline-natural-skincare',
   'baseline-psychology'
 ];
@@ -210,7 +211,7 @@ test('database schemas are versioned instead of rebuilt on every API request', (
 });
 
 
-test('home index uses one six-strip system layout with the agreed order and copy', () => {
+test('home index uses one seven-strip system layout with the agreed order and copy', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(root, 'sitewide/css/baseline-home.css'), 'utf8');
   const themes = fs.readFileSync(path.join(root, 'sitewide/css/baseline-themes.css'), 'utf8');
@@ -221,7 +222,8 @@ test('home index uses one six-strip system layout with the agreed order and copy
     ['Baseline Personal Care', 'Natural products and recipes for the body and appearance.'],
     ['Baseline Fitness', 'Structured physical training covering calisthenics, cardio, flexibility and sport.'],
     ['Baseline Badminton Session', 'Organised play with generated matchups and alterations prioritising balanced competition.'],
-    ['Baseline Recreation', 'Dedicated space for restoration, cognitive challenge and linked progression.']
+    ['Baseline Recreation', 'Dedicated space for restoration, cognitive challenge and linked progression.'],
+    ['Baseline Music', 'Sheet music for piano and clarinet with arrangements of varying complexity.']
   ];
 
   let previous = -1;
@@ -232,7 +234,7 @@ test('home index uses one six-strip system layout with the agreed order and copy
     previous = position;
   }
 
-  assert.equal((html.match(/class="system-lane /g) || []).length, 6);
+  assert.equal((html.match(/class="system-lane /g) || []).length, 7);
   for (const obsolete of ['home-panels','home-panel--play','view-arrow','toBadmintonView','toSystemsView','blEmbed','blEmbedFrame','baselineHomeView']) {
     assert.equal(html.includes(obsolete), false, `obsolete index view-switching markup remains: ${obsolete}`);
     assert.equal(css.includes(obsolete), false, `obsolete index view-switching CSS remains: ${obsolete}`);

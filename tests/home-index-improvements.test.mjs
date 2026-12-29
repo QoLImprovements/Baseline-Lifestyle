@@ -3,17 +3,17 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
-test('index has six accessible framed destinations with distinct pictograms', () => {
+test('index has seven accessible framed destinations with distinct pictograms', () => {
  const html = read('index.html'), css = read('sitewide/css/baseline-home.css');
- assert.equal((html.match(/class="system-pictogram"/g)||[]).length, 6);
- for(const route of ['food-approach','massage','natural-skincare','fitness','badminton-session','recreation']) assert.match(html,new RegExp('href="/baseline-'+route+'/system"'));
+ assert.equal((html.match(/class="system-pictogram"/g)||[]).length, 7);
+ for(const route of ['food-approach','massage','natural-skincare','fitness','badminton-session','recreation','music']) assert.match(html,new RegExp('href="/baseline-'+route+'/system"'));
  assert.doesNotMatch(html,/class="home-intro"/);
- assert.equal((html.match(/class="system-pictogram system-pictogram--mirror"/g)||[]).length,6);
+ assert.equal((html.match(/class="system-pictogram system-pictogram--mirror"/g)||[]).length,7);
  assert.doesNotMatch(html,/class="system-separator"/);
  assert.match(html,/class="bl-protected-label"/);
 
  assert.match(css,/#58585e 50%/);
- for(const gradient of ['--food-card-bg','--massage-card-bg','--skin-card-bg','--fitness-card-bg','--badminton-card-bg','--recreation-card-bg']) assert.ok(css.includes(gradient));
+ for(const gradient of ['--food-card-bg','--massage-card-bg','--skin-card-bg','--fitness-card-bg','--badminton-card-bg','--recreation-card-bg','--music-card-bg']) assert.ok(css.includes(gradient));
 });
 
 test('static assets cache without caching account data', () => {
@@ -23,7 +23,7 @@ test('static assets cache without caching account data', () => {
  assert.match(ht,/ExpiresByType text\/css "access plus 1 hour"/);
  assert.match(ht,/webp\|ico\|woff2/);
  assert.match(read('robots.txt'),/Sitemap: https:\/\/baselinelifestyle.org\/sitemap.xml/);
- for(const route of ['food-approach','massage','natural-skincare','fitness','badminton-session','recreation']) assert.ok(read('sitemap.xml').includes('/baseline-'+route+'/system'));
+ for(const route of ['food-approach','massage','natural-skincare','fitness','badminton-session','recreation','music']) assert.ok(read('sitemap.xml').includes('/baseline-'+route+'/system'));
 });
 
 test('noncritical scripts are deferred in dependency order', () => {
@@ -32,11 +32,11 @@ test('noncritical scripts are deferred in dependency order', () => {
 });
 
 
-test('homepage icons use six distinct, recognisable SVGs and explicit high-contrast colours', () => {
+test('homepage icons use seven distinct, recognisable SVGs and explicit high-contrast colours', () => {
  const html = read('index.html'), css = read('sitewide/css/baseline-home.css');
  const matches = [...html.matchAll(/<section class="system-lane system-lane--([a-z]+)"[\s\S]*?<span class="system-pictogram" aria-hidden="true">([\s\S]*?)<\/span>/g)];
- assert.equal(matches.length, 6);
- const expected = ['food','massage','skin','fitness','badminton','recreation'];
+ assert.equal(matches.length, 7);
+ const expected = ['food','massage','skin','fitness','badminton','recreation','music'];
  assert.deepEqual(matches.map(m => m[1]), expected);
  for (const [,name,svg] of matches) {
   assert.match(svg, new RegExp('data-pictogram="' + name + '"'));
@@ -60,7 +60,7 @@ test('homepage icons use six distinct, recognisable SVGs and explicit high-contr
  assert.match(html, /baseline-home\.css\?v=[^"\x27\s&]+/);
 });
 
-test('all six home cards mirror their existing artwork around centred copy', () => {
+test('all seven home cards mirror their existing artwork around centred copy', () => {
  const html=read('index.html'), css=read('sitewide/css/baseline-home.css');
  for(const block of html.matchAll(/<section class="system-lane system-lane--([a-z]+)"([\s\S]*?)<\/section>/g)){
    const icons=[...block[2].matchAll(/<span class="system-pictogram(?: system-pictogram--mirror)?" aria-hidden="true">([\s\S]*?)<\/span>/g)];

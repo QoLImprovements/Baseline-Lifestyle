@@ -7,7 +7,8 @@ const systems = [
   ['skin', '#000000'],
   ['fitness', '#ffffff'],
   ['badminton', '#000000'],
-  ['recreation', '#ffffff']
+  ['recreation', '#ffffff'],
+  ['music', '#ffffff']
 ];
 
 for (const viewport of [
@@ -20,7 +21,7 @@ for (const viewport of [
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
     await expect(page.locator('.home-intro')).toHaveCount(0);
-    await expect(page.locator('.system-lane')).toHaveCount(6);
+    await expect(page.locator('.system-lane')).toHaveCount(7);
     await expect(page.locator('#blProtectedKey')).toHaveCount(1);
     await expect(page.locator('#bl-auth-toggle')).toHaveCount(1);
 
@@ -67,7 +68,7 @@ for (const viewport of [
           clientHeight: card.clientHeight
         }))
       );
-      expect(sizes).toHaveLength(6);
+      expect(sizes).toHaveLength(7);
       const heights = sizes.map(size => size.height);
       expect(Math.max(...heights) - Math.min(...heights), viewport.name + ' uniform system card heights').toBeLessThanOrEqual(1);
       for (const size of sizes) {

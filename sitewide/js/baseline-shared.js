@@ -373,6 +373,7 @@
     'baseline-natural-skincare.html': { base:'/baseline-natural-skincare', defaultTab:'system', tabs:{ system:'system', recipes:'recipes', ingredients:'ingredient-library', support:'skin-support-system', routine:'my-routine' } },
     'baseline-psychology.html': { base:'/baseline-psychology', defaultTab:'system', tabs:{ system:'system', paralinguistics:'paralinguistics' } },
     'baseline-badminton-session.html': { base:'/baseline-badminton-session', defaultTab:'system', tabs:{ system:'system', gameplan:'game-plan', standings:'ratings-standings', roster:'players-pairs', history:'session-history' } },
+    'baseline-music.html': { base:'/baseline-music', defaultTab:'system', tabs:{system:'system'} },
     'baseline-fitness.html': { base:'/baseline-fitness', defaultTab:'system', tabs:{ system:'system', routine:'my-plan', library:'library', achievements:'achievements', 'my-plan':'my-plan', 'my-routine':'my-plan', 'my-body':'my-body' } }
   });
   const BASELINE_CLEAN_PAGE_LINKS = Object.freeze({
@@ -382,6 +383,7 @@
     'baseline-natural-skincare.html':'/baseline-natural-skincare/system',
     'baseline-psychology.html':'/baseline-psychology/system',
     'baseline-badminton-session.html':'/baseline-badminton-session/system',
+    'baseline-music.html':'/baseline-music/system',
     'baseline-fitness.html':'/baseline-fitness/system',
     'baseline-recreation.html':'/baseline-recreation/system'
   });
@@ -393,6 +395,7 @@
     if(/\/baseline-natural-skincare(?:\/|$)/.test(path)) return 'baseline-natural-skincare.html';
     if(/\/baseline-psychology(?:\/|$)/.test(path)) return 'baseline-psychology.html';
     if(/\/baseline-badminton-session(?:\/|$)/.test(path)) return 'baseline-badminton-session.html';
+    if(/\/baseline-music(?:\/|$)/.test(path)) return 'baseline-music.html';
     if(/\/baseline-fitness(?:\/|$)/.test(path)) return 'baseline-fitness.html';
     if(/\/baseline-recreation(?:\/|$)/.test(path)) return 'baseline-recreation.html';
     return (path.split('/').pop() || 'index.html').toLowerCase();
@@ -6141,7 +6144,8 @@ function buildControls(recipeEl){
         ['/baseline-natural-skincare/system','Baseline Personal Care'],
         ['/baseline-fitness/system','Baseline Fitness'],
         ['/baseline-badminton-session/system','Baseline Badminton Session'],
-        ['/baseline-recreation/system','Baseline Recreation']
+        ['/baseline-recreation/system','Baseline Recreation'],
+        ['/baseline-music/system','Baseline Music']
       ];
       const currentFile = routePageFileFromPath(location.pathname || '');
       const out = [];
@@ -7938,6 +7942,7 @@ function setupRecipeFavourites(){
             ownedSubviewQuery =
               (routePageFile === 'baseline-massage.html' && (routeParams.has('planner-mode') || routeParams.has('library-category') || routeParams.has('massage-plan'))) ||
               (routePageFile === 'baseline-food-approach.html' && (routeParams.has('view') || routeParams.has('date'))) ||
+              routePageFile === 'baseline-music.html' ||
               (routePageFile === 'baseline-badminton-session.html' && routeParams.has('gameplan-view')) ||
               (routePageFile === 'baseline-psychology.html' && routeParams.has('psych-view'));
           }catch(_e){}
