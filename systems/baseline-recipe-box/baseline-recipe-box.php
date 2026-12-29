@@ -2091,6 +2091,7 @@ body[data-app="recipe-box"] {
 /* Keep control glyphs out of the ingredient text copied into method tags. */
 .milk-info::before,.book-info::before {content:"ⓘ"}
 .milk-info,.book-info {width:32px;height:32px;font-size:18px;background:transparent;color:inherit;border:0;padding:0;cursor:pointer}
+#book-tip > div + div {margin-top:.5em}
 #book-tip {position:fixed;box-sizing:border-box;overflow-wrap:anywhere;overflow-y:auto;max-width:min(300px,92vw);padding:10px 14px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border);color:var(--ink);z-index:99999;pointer-events:none;font:14px/1.5 var(--font);white-space:pre-line;box-shadow:var(--shadow)}
 </style>
 <script defer src="/sitewide/js/baseline-protected-access.js?v=sha256-c2ab2e44b56e8de2"></script>
@@ -2101,8 +2102,8 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-7685b0b25a98f3aa"></script>
 <script defer src="/sitewide/js/baseline-shared.js?v=sha256-e8670a41147cad63"></script>
 <?php if ($detail): ?>
-<link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-d968dc0a6be0a508">
-<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-0509ac8dfc460ae3"></script>
+<link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-0b343bc62e724d34">
+<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-3e6187413956c390"></script>
 <?php endif; ?>
 </head>
 <body data-app="recipe-box">
@@ -2754,9 +2755,20 @@ document.addEventListener('DOMContentLoaded', () => window.BASELINE_ensureConten
     const row=button.closest('li[data-ingredient-cycle]');
     tip.replaceChildren();
     if (button.dataset.riseHeading) {
-      const heading=document.createElement('strong');
-      heading.textContent=button.dataset.riseHeading;
-      tip.append(heading,'\n'+button.dataset.riseDetail);
+      function section(title,detail){
+        const block=document.createElement('div');
+        const heading=document.createElement('strong');
+        heading.textContent=title;
+        block.append(heading,'\n'+detail);
+        tip.append(block);
+      }
+      section('Baking powder','Adjust the rise and texture of your bake. Using less may help if you’re sensitive to the bitter aftertaste of raising agents.');
+      section(button.dataset.riseHeading,button.dataset.riseDetail);
+      section(button.dataset.riseSource,button.dataset.riseReference);
+      section('Standard guidance','2 level tsp per 150 g of plain flour for a self-raising flour blend.');
+      const warning=document.createElement('div');
+      warning.textContent='Excessive amounts may cause bitterness or sinking.';
+      tip.append(warning);
     } else if (!row) tip.textContent=button.getAttribute('aria-label');
     else {
       const card=row.closest('[data-ingredient-cycles]');
