@@ -1,5 +1,5 @@
 {
-  "catalogueSha256": "dde98ce71d2de721a6bb73526a445d2afbebf35a2aded4eb745c08ba8a5b5163",
+  "catalogueSha256": "79545679c6ba416bdf2faa93c81fbe1bf6d5d28ba0565c36d4cc9fb197792ddb",
   "pages": [],
   "scores": [
     {
@@ -43,6 +43,69 @@
       "bars": 32,
       "ending": "(ed) cB !tenuto!c4",
       "sha256": "489e2d0bc477092948bcb390cd380913d2f8f133db912464f653bbd4f876d28f"
+    },
+    {
+      "title": "The First Nowell · No. 36",
+      "bars": 25,
+      "ending": "E4",
+      "sha256": "43640bfb27f64e98398bcfcd8fcad44e366c25b0299c42c9fa59b726e9db3d79",
+      "source": "English third mode melody · John Stainer · No. 36 · six stanzas and refrain · supplied photo 24 in filename order"
+    },
+    {
+      "title": "Forest Green · No. 32",
+      "bars": 17,
+      "ending": "F6",
+      "sha256": "bf6c955acd7951685583db1aacafe115fb5861390bf26959f4e81ca03953586b",
+      "source": "English traditional melody · R. V. W. · Forest Green · No. 32 · DCM · supplied photo 25 in filename order"
+    },
+    {
+      "title": "Winchester Old · No. 42",
+      "bars": 9,
+      "ending": "F6",
+      "sha256": "c8c455a502f34aad43c0a5b0252c390699add62edfac3757372046d33455461b",
+      "source": "Thomas Este’s Psalter · 1592 · Winchester Old · No. 42 · CM · supplied photo 26 in filename order"
+    },
+    {
+      "title": "Here Yet Awhile, Lord, Thou Art Sleeping",
+      "bars": 14,
+      "ending": "!fermata!!pp!C6",
+      "sha256": "91d9d1704ecff2cd4571a0d75e62e6574d9053004e87e28ffd045f04ecf11ecd",
+      "source": "J. S. Bach · St. Matthew Passion, No. 14 · Very slow and flowing · No. 14 · supplied photo 17 in filename order"
+    },
+    {
+      "title": "Minuet · Serenade for Wind",
+      "bars": 25,
+      "ending": "G4",
+      "sha256": "d75d9a01aada325de85b756553ee1c6a87474b990ad487cfe07a154430baf361",
+      "source": "W. A. Mozart · No. 3 · Tempo di minuetto · No. 3 · supplied photo 12 in filename order"
+    },
+    {
+      "title": "Theme · Concerto for Oboe and Strings",
+      "bars": 33,
+      "ending": "[B,G]6",
+      "sha256": "2faad203b8e5fac589ba85e596f18f86559ec1d4e911fec10ca68d8398043a63",
+      "source": "Corelli · No. 2 · Allegretto · first section repeated and D.S. · supplied photo 14 in filename order"
+    },
+    {
+      "title": "Minuet · Allegretto",
+      "bars": 37,
+      "ending": "(g2 g) z",
+      "sha256": "b4e416297749f1b1beb01811c1761b2f1257241c5e618edccd41a1d3d3ba34f1",
+      "source": "Boccherini · No. 6 · Allegretto · repeat and da capo · supplied photo 11 in filename order"
+    },
+    {
+      "title": "Chorale · St. Matthew Passion",
+      "bars": 17,
+      "ending": "!>)!E6)",
+      "sha256": "dfbaf93b58a93c263af28e43cc14da88cb144552f530396a523297b9a3918296",
+      "source": "J. S. Bach · No. 13 · Very slow and sustained · No. 13 · supplied photo 17 in filename order"
+    },
+    {
+      "title": "Berceuse de Jocelyn",
+      "bars": 29,
+      "ending": "!pp![ca]4 !fermata![af']4)",
+      "sha256": "64ab72f5d35530fcdb8024b659af5f788628758852a9041b9689603040ceda7f",
+      "source": "B. Godard · The Golden Lullaby, No. 12 · Andantino and Andante flowing · supplied photo 16 in filename order"
     }
   ]
 }

@@ -547,6 +547,8 @@ hymnal('Hark! The Herald Angels Sing','EH1906/24','G','4/4','1/4',92,21,'Mendels
 
 // Archive reductions awaiting full transcription. Offline tests only.
 (()=>{
+  // Compact quarter-note bass lines, with explicit lengths for longer notes.
+  const beats=s=>s.split(' ').map(bar=>bar.replace(/([_=^]?[A-Ga-gz],?)(\d*)/g,(_,n,d)=>n+2*(Number(d)||1))).join('|');
   function add(title,credit,key,metre,tempo,melody,bass,lyrics,category='Classical'){
     const right=melody.split('|'), left=bass.split('|');
     const plain=right.map(s=>s.replace(/!.*?!/g,'').replace(/[()]/g,''));
@@ -576,55 +578,6 @@ hymnal('Hark! The Herald Angels Sing','EH1906/24','G','4/4','1/4',92,21,'Mendels
     });
   }
 
-  const nowell='C3 D EF|G4 AB|c2 B2 A2|G4 AB|c2 B2 A2|G2 A2 B2|c2 G2 F2|E4';
-  const chorus='No- *|well, * No- *|well, No- *|well, No-|well, *|Born is the|King * of|Is- * ra-|el.';
-  const stanzas=[
-    'The *|first * No- *|well the *|an- * gel|did say *|Was~to cer-tain|poor shep-herds|in fields as~they|lay; In *|fields * where *|they lay, *|keep- * ing|their sheep, *|On a cold|win-ter’s night|that was so|deep.',
-    'They *|look- * èd *|up and *|saw * a|star, * *|Shin-ing in|the east, be-|yond * them|far: And *|to * the *|earth it *|gave * great|light, * *|And so it|con-tin-ued|both day and|night:',
-    'And *|by * the *|light of *|that * same|star, * *|Three Wise Men|came * from|coun- * try|far; To *|seek * for *|a king *|was * their|in-tent, *|And to fol-|low the star|where-so-ever~it|went:',
-    'This *|star * drew *|nigh to *|the * north-|west; * *|O’er Beth-le-|hem * it|took * its|rest, And *|there * it *|did both *|stop * and|stay * *|Right o-ver|the place where|Je- * sus|lay:',
-    'Then *|en- * tered *|in those *|Wise * Men|three, * *|Fell rev-er-|ent-ly up-|on * their|knee, And *|of- * fered *|there in *|his * pre-|sence * *|Both gold and|myrrh * and|frank-in- *|cense:',
-    'Then *|let * us *|all with *|one * ac-|cord, * *|Sing prais-es|to our heav-|en-ly *|Lord, That *|hath * made *|heav-en and|earth * of|naught, * *|And with his|blood * man-|kind * hath|bought:'
-  ];
-  add('The First Nowell · No. 36','English third mode melody · John Stainer','C','3/4',92,
-    'ED|'+nowell+' ED|'+nowell+' ED|C3 D EF|G4 cB|A4 A2|G4 G2|c2 B2 A2|G2 A2 B2|c2 B2 A2|G4',
-    'C,2|F,4 A,2|G,4 E2|F2 E2 D2|B,4 CD|E2 C2 D2|E2 F2 E2|D2 E2 C2|G,4 C,2|F,4 A,2|G,4 E2|F2 E2 D2|B,4 CD|E2 C2 D2|C2 D2 B,2|E2 F2 G,2|C4 G,2|C4 A,2|B,4 C2|D4 D2|E4 A2|G2 F2 E2|B4 D2|E2 F2 G,2|C4',
-    stanzas.map(s=>(s+' '+chorus).split('|')),'Hymns');
-
-  // Compact quarter-note bass lines, with explicit lengths for longer notes.
-  const beats=s=>s.split(' ').map(bar=>bar.replace(/([_=^]?[A-Ga-gz],?)(\d*)/g,(_,n,d)=>n+2*(Number(d)||1))).join('|');
-  add('Forest Green · No. 32','English traditional melody · R. V. W.','F','4/4',92,
-    'C2|F2 F2 F2 G2|AG AB c2 A2|B2 AG F2 G2|F6 FG|F2 F2 F2 G2|AG AB c2 A2|B2 AG F2 G2|F6 FG|c3 d cB AG|FG AB c2 A2|F2 G2 A2 F2|C6 C2|F2 F2 F2 G2|AG AB c2 A2|B2 AG F2 G2|F6',
-    beats('E FAGE FDA,D G,A,BC D3D FAGE FDA,D G,A,BC D3D A,BCD FDBC A,F,B,D D3E FAGE FDA,D G,A,DC F3'),null,'Hymns');
-
-  add('Winchester Old · No. 42','Thomas Este’s Psalter · 1592','F','4/4',82,
-    'F2|A3 A G2 F2|B2 A2 G2 F2|G2 c2 B2 =B2|c6 A2|d3 c B2 A2|G2 F2 E2 A2|G2 F2 G2 E2|F6',
-    beats('F EA,CB, B,B,EB, DFEE C3F D2DE CDB,F CDB,C F3'),null,'Hymns');
-
-  add('Here Yet Awhile, Lord, Thou Art Sleeping','J. S. Bach · St. Matthew Passion, No. 14','Eb','3/4',58,
-    'e f/ g/ fe dc|=B6|_B c/ _d/ dc cB|B/ A/ G A4|G2 f4|fe dc A2|AF Gc BA|G2 F B cA|=A B B d ec|=A2 B _b ag|ef cA GF|E3 f ec|=B c GE DC|!fermata!C6',
-    'C2 C2 C2|CA FD =B,G,|C2 C2 C2|F,2 F,2 F,2|=B,G, B,D G=B|c2 C2 C2|D2 D2 A,2|B, B, B, z z2|B,2 B,2 B,2|B,3 D EF|G2 G,A, B,2|C3 G, =A,=B,|C2 C,F, G,2|C6',undefined,'Hymns');
-
-  add('Minuet · Serenade for Wind','W. A. Mozart · No. 3','C','3/4',100,
-    'G2|c2 c2 G2|d2 d2 G2|d2 c2 ed|c2 B2 f2|c2 c2 d2|A2 A2 c2|B2 dB cA|G2 z2 D2|G2 G2 ^F2|G2 G2 d2|G2 G2 A3/ A/|G2 z2 G2|c2 c2 G2|d2 d2 G2|e2 d2 fe|e2 d2 g2|c2 c2 e2|A2 A2 c2|B2 dB cA|G2 z2 D2|G2 G2 A2|G2 G2 d2|G2 G2 A3/ B/|G4',
-    beats('z c2z B2z cAD G2z CCz CCz D2D Gzz GDD G2z D2D Gzz c2z B2z cAD G2z C2z CCz D2D Gzz A2D G2z D2D')+'|G2 G,2');
-
-  const corelli='GF GA BA GF|E6 E2|AG AB cB AG|F6 ';
-  const continuo='G6 B,2|CB, CD ED CB,|C4 A,2 A,2|DC DE FE FD';
-  add('Theme · Concerto for Oboe and Strings','Corelli · No. 2','G','4/4',102,
-    'D2|G2 D2 G2 D2|A6 D2|B2 GA BA GB|A4 z2 D2|B2 D2 B2 AG|A2 BG GF ED|G2 F2 E/ F/ E/ F/ ED|D4 z2 D2|'+corelli+'z2|d2 G2 c2 BA|B2 D2 G4|GA FD B,2 ED|G6 D2|'+corelli.trim(),
-    'z2|G2 z2 G2 z2|D2 E2 F2 z2|G4 G4|D2 E2 F2 z2|G2 z2 G2 z2|D2 z2 BA GF|E2 FG A2 A2|D4 z2 z2|'+continuo+'|B,4 D2 z2|G4 G2 B,2|C2 c2 D2 D2|G2 D2 G,2 z2|'+continuo.slice(0,-3));
-
-  const dance="a c2 e2 f|fe e2 d/ c/ d/ e/|d G2 d2 f|ed d2 g3/ e/|f^d ed g3/ e/|fd dc' b3/ g/|ag c a f e/ f/|e2 e z ";
-  const danceBass='CE cE cE|GE GE GE|GE GE GE|AE AE z2|D d Ad ^Dd|D d Ad ^Dd|F z C z D2|GA F z ';
-  add('Minuet · Allegretto','Boccherini · No. 6','C','3/4',108,
-    "d'/ c'/ d'/ e'/|"+dance+"dB|d4 c3/ G/|B4 _e3/ G/|d4 c3/ A/|G2 z2 a/ g/ a/ b/|c' c2 e2 g|gf f2 e/ d/ e/ f/|e G2 d2 f|ed d2 e3/ B/|dc cc g3/ d/|dc cc g3/ d/|ec Gf d c/ d/|c2 c z d'/ c'/ d'/ e'/|"+dance.trim(),
-    'z2|'+danceBass+'z2|gG gG _eG|dG dG cG|fG fG _eG|BG c2 z2|CG cG cG|BG BG BG|BG BG BG|CG CG FD|Gg eg Gg|Gg eg Gg|c z F z G2|c z C z z2|'+danceBass.trim());
-
-  add('Chorale · St. Matthew Passion','J. S. Bach · No. 13','C','4/4',56,
-    'E2|A2 B2 A2 G2|F4 G2 c2|d2 c d/ e/ c2 cB|A6 G2|A2 G2 F2 E2|D4 G2 B2|c2 B c/ d/ B2 BA|A4 z2 d2|dc B2 =c2 d2|c4 B2 G2|A2 G2 B A G2|E6 =c2|de f2 e2 d2|A4 c2 G2|A2 G2 F2 AG|E6',
-    beats('A, FCAF FGC^D A,DA,^D A,3F FCDB, FGC^D A,DA,^D A,2zC ^FF_FA, =F2DD =B,CEG A,3^F GAGG C2GC G,ADC C3'),null,'Hymns');
-
   const pasture="g a/ b/ g/ a/ g/ d/ f e/ f/ g/ e/ d/ B/|";
   add('In Peace Your Sheep May Graze','J. S. Bach · No. 11','G','4/4',74,
     'd c/ d/ e d/ e/ f g a b|e e/ c/ e e/ c/ e g g b|'+pasture+
@@ -634,14 +587,6 @@ hymnal('Hark! The Herald Angels Sing','EH1906/24','G','4/4','1/4',92,21,'Mendels
   add('Andante · Violin Concerto, Op. 64','Mendelssohn · No. 21','C','6/8',54,
     'e3 edB|g3 e3|edc BGd|c3 c2 z|Gce d2 B/ G/|Gce d2 A/ F/|EAc e2 c/ B/|AcG d2 G|e3 edB|g3 e3|edc BGd|d3 c3|Ace ^d2 d/ B/|Ace g2 f/ c/|Ace g3|aaa agf|ecA c2 B|c3 ^c3-|c3 ^d3|ec_A gec|Bcd A2 G/ A/|c2 c ^c2 c|d2 d ^d3|ec_A gec|ded A G c/ B/|G/ A/ G A2 A2|A6',
     'CEG FDB,|A,^C^D CEC|C_BB D2 B,|CEG CG,C|CEC CEC|cEC GEG|C3 _B,B,B,|FA2 G2 z|CEG FDB,|A,^C^D CEC|C_BB D2 B,|A,F^G FF^F|DFF A,FF|DFF D_B2|F3 FAE|^D3 =D2 A|C2 F EF2|CEG A,FE|DFD B,GF|C2 C F3|D^AD EDC|CEG A,FE|DFD B,GF|C2 C F3|D^AD EDC|C3 C3|C6');
-
-  // The slow introduction changes to F and common time at the double bar.
-  const flowing='[M:4/4][K:F]';
-  add('Berceuse de Jocelyn','B. Godard · The Golden Lullaby, No. 12','C','3/4',78,
-    'e6|e2 e2 d2|e6|e2 c2 d2|A3 B c2|B3 c d2|c3 d e2|Bd cd cd|Bd cd cd|Be cd Bc|cd AB _BA|FG GA Bc|e6-|e6|'+flowing+
-    'A2 cA Bc dc|e8|ed ^c d ed _c B|A4 G3 ^G|A2 cA Bc ed|f4 f4|a4 g2 fd|cA ed c3 E|F6 c2|z2 c2 z2 g2|z2 f4 f2|e4 A2 c2|d4 g3 f|f2 z2 Ac fa|a4 !fermata!f4',
-    'A,6|D4 D2|A,6|D2 B,2 C2|D2 C2 E2|G2 E2 D2|F2 C2 E2|G2 c2 F2|G2 c2 F2|G2 cB AG|FE FE F2|D4 D2|C6-|C6|'+flowing+
-    'FA cA GA cA|FA c2 FB d2|FA c2 _BA dc|=Bd f2 ce c2|FA fc Ac ec|Ac f2 Bc f2|=Bd fd B4|c4 C G c2|AC F2 A,F A2|G,C A2 CE c2|F,4 D4|A,4 z4|B,4 C3 F|FA cf z4|F2 F,2 F4');
 
   add('If with All Your Hearts Ye Truly Seek Him','Mendelssohn · Elijah, No. 10','C','3/4',82,
     'A4 e2|d4 c2|B3 B cA|GE z4|FG AB cA|G2 E2 z2|d2 c2 A2|G4 z2|G4 e2|d4 c2|B3 B cA|GE z4|AA GF E^D|^F2 G2 z2|e2 d2 c2|B4 c2|c2 ^F2 AG|G4 z2|c2 z2 A^F|^G A B2 cG|B2 cc cB|AG ^FF AG|E2 ^D2 z2|c2 z2 Bc|BA z4|c2 z2 Bc|B6-|A4 z2|G4 e2|d4 c2|B3 B cA|GE z4|FG AB cA|G2 E2 z2|c2 dc BA|A6|Gf ed cB|A4 G2|G2 AB c3/ d/|e6|!fermata!c6',

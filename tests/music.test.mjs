@@ -17,7 +17,16 @@ test('Only complete reviewed versions and their approved pages ship',()=>{
   assert.deepEqual(works.map(h=>h.title),['Valse lente, Op. 33','Before Your majesty I stand',
     'Jesu, My Joy','Silent night · No. 597',
     "Away in a Manger · No. 18",
-    "The Beginners’ March"]);
+    "The Beginners’ March",
+    "The First Nowell · No. 36",
+    "Forest Green · No. 32",
+    "Winchester Old · No. 42",
+    "Here Yet Awhile, Lord, Thou Art Sleeping",
+    "Minuet · Serenade for Wind",
+    "Theme · Concerto for Oboe and Strings",
+    "Minuet · Allegretto",
+    "Chorale · St. Matthew Passion",
+    "Berceuse de Jocelyn"]);
   assert.deepEqual(works.map(h=>h.title),review.scores.map(h=>h.title));
   const pages=[];
   for(const [index,h] of works.entries()){
@@ -92,7 +101,7 @@ test('All repertoire has distinct routes and a playable score',()=>{
 test('Every written part keeps the complete form, including pickups and final bars',()=>{
   function duration(bar){
     const line=bar.replace(/\[M:[^\]]+\]/g,'').replace(/\[K:[^\]]+\]/g,'').replace(/"[^"]*"/g,'').replace(/\{[^}]+\}/g,'').replace(/!.*?!/g,'').replace(/\[[^\]]+\]/g,'C');
-    return [...line.matchAll(/[a-gA-Gz][,']*(\d*)(\/\d*)?/g)].reduce((n,[,length,divisor])=>
+    return [...line.matchAll(/[a-gA-Gzx][,']*(\d*)(\/\d*)?/g)].reduce((n,[,length,divisor])=>
       n+Number(length||1)/(divisor?Number(divisor.slice(1)||2):1),0) - (bar.match(/\(3/g)||[]).length;
   }
   for(const work of hymns.filter(h=>h.edition)){
@@ -106,7 +115,7 @@ test('Every written part keeps the complete form, including pickups and final ba
       for(const bar of Object.values(work.edition.firstEnding)) assert.equal(duration(bar),full-pickup);
     }
     for(const part of work.parts?Object.values(work.parts).flat():[work.edition]){
-      for(const hand of [part.right,part.left,part.voice,part.alto,part.tenor].filter(Boolean)){
+      for(const hand of [part.right,part.left,part.voice,part.descant,part.alto,part.tenor].filter(Boolean)){
         assert.equal(hand.length,right.length);
         hand.forEach((bar,i)=>assert.equal(duration(bar),i===0 && pickup ? pickup :
           i===lastVerseBar && !part.firstEnding ? lengthAt(i)-pickup :
@@ -150,8 +159,8 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
     "Here Yet Awhile, Lord, Thou Art Sleeping":14,
     "The Beginners’ March":32,
     "Minuet · Serenade for Wind":25,
-    "Theme · Concerto for Oboe and Strings":21,
-    "Minuet · Allegretto":29,
+    "Theme · Concerto for Oboe and Strings":33,
+    "Minuet · Allegretto":37,
     "Chorale · St. Matthew Passion":17,
     "In Peace Your Sheep May Graze":21,
     "Andante · Violin Concerto, Op. 64":27,
@@ -363,7 +372,7 @@ test('Hymn 597 has its own four-part setting and three verses',()=>{
 
 test('Words stay on the melody through line and verse changes',()=>{
   const songs=published.baselineHymns.filter(h=>h.lyrics);
-  assert.equal(songs.length,3);
+  assert.equal(songs.length,4);
   for(const h of songs){
     assert.equal(h.lyrics.length,h.verses||1);
     for(const part of Object.values(h.parts).flat()){
