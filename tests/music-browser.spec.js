@@ -169,9 +169,18 @@ async function checkLevels(page,count){
       }
       for (const line of tune.lines) {
         if (line.staff.length !== (wind ? 1 : edition && work.edition.voice ? 3 : 2)) warnings.push('staff count');
-        const durations = line.staff.flatMap(staff=>staff.voices).map(voice=>voice.filter(n=>n.el_type==='note')
-          .reduce((n,note)=>n+note.duration-(note.startTriplet?1/16:0),0));
-        if (new Set(durations).size !== 1) warnings.push('unequal staves');
+        const durations = line.staff.flatMap(staff=>staff.voices).map(voice=>{
+          let scale=1, total=0;
+          for(const note of voice){
+            if(note.el_type!=='note') continue;
+            if(note.startTriplet) scale=note.tripletMultiplier;
+            total+=note.duration*scale;
+            if(note.endTriplet) scale=1;
+          }
+          return total;
+        });
+        if(durations.some(n=>!Number.isFinite(n) || Math.abs(n-durations[0])>1e-9))
+          warnings.push(['unequal staves',work.title,durations]);
       }
       return tunes;
     };
