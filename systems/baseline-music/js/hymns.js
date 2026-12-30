@@ -441,3 +441,106 @@ function printedParts(title,value,scope,right,left,options={}){
     'B2 B B2 A|G2 G G2 z|F2 F F2 G|A G2 F2 z|G2 G G2 F|G A2 B2 z|c2 c B2 A|G3 F3|G3 G2 z|G2 G G2 A|G3 F3|G3-G3',
     'G,2 G, G,2 D,|G,2 G, G,2 z|D,2 D, D,2 G,,|D,2 D, D,2 z|G,2 G, G,2 D,|G,2 G, G,2 z|C,2 C, B,,2 C,|D,3 D,3|G,3 G,2 z|B,,2 B,, C,2 C,|D,3 D,3|G,3-G,3');
 }
+// Printed hymn settings. Keep the four lines independent so sustained
+// notes survive passing notes in other voices. One traversal per stanza.
+function hymnal(title,source,key,metre,pulse,tempo,value,scope,voices,firstEnding) {
+  const work=window.baselineHymns.find(h=>h.title===title);
+  const [right,alto,tenor,left]=voices.map(line=>line?.split('|'));
+  const ending=right.findIndex(bar=>bar.includes('"^Amen"'));
+  work.url='https://hymnary.org/hymn/'+source;
+  work.edition={right,alto,tenor,left,firstEnding,key,metre,pulse,tempo,value,scope,
+    amenBars:ending<0?0:right.length-ending,
+    unit:pulse==='1/2'?4:8,label:tenor?'Four-part hymn setting':'Three-part hymn setting'};
+}
+
+// Golden Shower, printed pp. 68–69. The soft final repeat is optional.
+hymnal('Jesus Loves Me','BGSS1862/68','Eb','2/4','1/4',76,15,'Verse and chorus · Golden Shower (1862), pp. 68–69',[
+  'B G G F|G B B2|c c d c|c B B2|B G G F|G B B2|c c B E|G F E2|B2 G B|c d3|B2 G E|G F3|B2 G B|c !fermata!d2 c|B E G3/2 F/|E4',
+  'G E E D|E G G2|A A c A|A G G2|G E E D|E G G2|A A G E|E D E2|G2 E G|A c3|G2 G E|E D3|G2 E G|A c2 A|G E E3/2 D/|E4',
+  'B, B, B, B,|B, B, B,2|A, A, A, A,|A, B, B,2|B, B, B, B,|B, B, B,2|A, A, B, G,|B, A, G,2|B,2 B, E|E E3|E2 G, E,|B, B,3|B,2 B, E|E E2 E|E G, B,3/2 A,/|G,4',
+  'E, E, E, B,,|E, E, E,2|A,, A,, A,, C,|E, E, E,2|E, E, E, B,,|E, E, E,2|A,, C, E, E,|B,, B,, E,2|E,2 E, E,|A,, A,,3|E,2 G, E,|B,, B,,3|E,2 E, E,|A, A,,2 A,,|E, E, B,,3/2 B,,/|E,4'
+]);
+
+// The Popular Hymnal, no. 318. The two Amen measures follow the double bar.
+hymnal('Silent Night','PH1918/318','C','6/8','3/8',52,16,'Verse and Amen · The Popular Hymnal (1918), no. 318',[
+  'G3/2A/ G E3|G3/2A/ G E3|d2 d B3|c2 c G3|A2 A (c3/2 B/) A|G3/2A/ G E3|A2 A (c3/2 B/) A|G3/2A/ G E3|d2 d (f3/2 d/) B|(c3 e3)|"^rall."(c G) E G3/2 F/ D|C6|"^Amen"F6|E6',
+  'E3/2F/ E C3|E3/2F/ E C3|F2 F F3|E2 E E3|F2 F A3/2 G/ F|E3/2F/ E C3|C2 F A3/2 G/ F|E3/2F/ E C3|F2 F D3/2 F/ F|E3 G3|E E C B,3/2 B,/ B,|C6|C6|C6',
+  'C2 C G,3|C2 C G,3|B,2 B, D3|C2 G, C3|C2 C A,3/2 B,/ C|C2 C G,3|F,2 A, A,3/2 B,/ C|C2 C G,3|B,2 B, B,3/2 B,/ D|C3 C3|G, G, G, G,3/2 G,/ F,|E,6|A,6|G,6',
+  'C,2 C, C,3|C,2 C, C,3|G,2 G, G,3|C,2 C, C,3|C,2 C, C,3/2 C,/ C,|C,2 C, C,3|F,2 F, F,3/2 G,/ A,|C2 C C,3|G,2 G, G,3/2 G,/ G,|C,3 C,3|C, C, C, G,,3/2 G,,/ G,,|C,6|[F,,F,]6|C,6'
+]);
+
+// The English Hymnal, no. 39 prints Dix with “As with gladness”.
+// Unfold its repeated first four bars in both notation and playback.
+hymnal('For the Beauty of the Earth','EH1906/39','G','4/4','1/4',96,17,'Dix · Repeated strain and Amen · The English Hymnal (1906), no. 39',[
+  'G2 F G A2 G2|c2 c2 B4|E2 F2 G2 E2|D2 D2 D4|B2 A2 G2 B2|d3 c B4|E2 F2 G2 c2|B2 A2 G4|"^Amen"G4 G4',
+  'D2 D2 D2 D2|C2 D2 D4|E2 D2 D2 C2|B,2 A,2 B,4|D2 D2 D2 D2|D2 D2 D4|E2 D2 D2 C2|D3 C B,4|C4 B,4',
+  'B,2 C B, A,2 B,2|G,2 A,2 G,4|G,2 A,2 G,2 G,2|G,2 F,2 G,4|G,2 D C B,2 G,2|A,2 F,2 G,4|G,2 A,2 G,2 G,2|G,2 F,2 G,4|E,4 D,4',
+  'G,2 A, G, F,2 G,2|F,2 G,2 G,4|C,2 C,2 B,,2 C,2|D,2 D,2 G,,4|G,2 F,2 G,2 G,2|F,2 D,2 G,4|C,2 C,2 B,,2 E,2|D,2 D,2 G,,4|C,4 G,,4'
+].map(line=>line.split('|').slice(0,4).join('|')+'|'+line));
+
+// Join the complementary short bars at phrase boundaries under a regular pulse.
+hymnal('O God, Our Help in Ages Past','EH1906/450','C','4/2','1/2',50,18,'St Anne · Verse and Amen · The English Hymnal (1906), no. 450',[
+  'G2|E2 A2 G2 c2|c2 B2 c2 G2|c2 G2 A2 ^F2|!fermata!G6 B2|c2 A2 d2 B2|c2 A2 B2 =G2|A2 c2 d2 B2|!fermata!c6|"^Amen"F4 E4',
+  'C2|C2 C D E2 E2|D2 D2 E2 E2|E2 E2 E2 D2|D6 D2|E2 C2 F2 D2|C2 A2 ^G2 =G2|F2 E2 D2 D2|E6|C4 C4',
+  'E,2|G,2 A, B, C2 C2|A,2 G,2 G,2 C2|C2 B,2 C2 A,2|B,6 G,2|G,2 A,2 A,2 B,2|E3 D B,2 C2|F,2 G,2 A,2 G,2|G,6|A,4 G,4',
+  'C,2|C,2 F,2 E,2 A,2|F,2 G,2 C,2 C,2|A,,2 E,2 C,2 D,2|G,,6 G,2|C,2 F,2 D,2 G,2|A,2 F,2 E,2 E,2|D,2 C,2 F,2 G,2|C,6|F,4 C,4'
+]);
+
+hymnal('When I Survey the Wondrous Cross','EH1906/107','D','3/2','1/2',63,20,'Rockingham · Verse and Amen · The English Hymnal (1906), no. 107',[
+  'D2|F2 G2 E2|D4 F2|A4 B2|A2 F2 A2|d2 G2 c2|B2 E2 A2|A2 G2 F2|F2 E2 E2|A2 E2 B2|c4 A2|d2 F2 ^G2|A4 D2|G4 F2|E4 D2|D E F2 E2|D4|"^Amen"D4 D4',
+  'D2|D4 C2|D4 D2|D4 D2|D E F2 E2|D2 G3 F|F2 E2 F2|C4 D2|D2 C2 C B,|A,2 E2 E D|C E A =G F E|D4 D2|C4 D C|B,3 C D2|B,4 B,2|A,2 D2 C2|D4|B,4 A,4',
+  'F,2|A,2 B,2 A, G,|F,4 A,2|A,4 G,2|A,2 F, G, A,2|A,2 G,2 A,2|B,2 C2 D2|A,4 A,2|A,2 A,2 E, D,|C, E, A,2 ^G,2|A,4 A, G,|F,2 B,2 B,2|A,3 G, F,2|G,2 B,2 A,2|G,3 F, E,2|F, G, A,2 A, G,|F,4|G,4 F,4',
+  'D,2|D,2 G,,2 A,,2|D,4 D,2|F,4 G,2|F,2 D,2 C,2|B,,4 A,,2|G,,2 G,2 F,2|E,4 D,2|A,,2 A,,2 A,,2|A,,2 C,2 E,2|A,4 A,,2|B,,4 E,2|A,,4 B,,2|[E,,E,]4 F,,2|G,,4 ^G,,2|A,,4 A,,2|D,4|G,,4 D,4'
+]);
+
+// The Southern Harmony prints the tune in the middle staff. Expand the
+// first ending before each new stanza and reserve the long close for the last.
+hymnal('Amazing Grace','SH1835/8','C','3/4','1/4',76,16,'New Britain · The Southern Harmony, no. 8 · Melody in the middle part',[
+  'c2|e4 e2|g4 g2|e4 e2|d4 d2|e4 c e|g4 f e|d4 d2|c4 c2|e4 g2|e4 e d|c4 c2|G4 c2|e4 d2|e6',
+  'G2|c4 e c|e4 d2|c4 A2|G4 G2|c4 e c|e4 d e|g4 d e|g4 e d|c4 A G|c4 A G|G4 G2|c4 e c|e4 d2|c6',
+  null,
+  'C,2|C,4 G,2|E,4 G,2|C,4 E,2|G,4 G,2|C,4 G, A,|C4 A,2|G,4 G,2|C4 A,2|G,4 E,2|G,4 E, D,|C,4 C,2|C,4 E, G,|A,4 G,2|C,6'
+],{right:'d4',alto:'c4',left:'C,4'});
+
+hymnal('Joyful, Joyful, We Adore Thee','G1916/30','G','4/4','1/4',108,16,'Hymn to Joy · Gloria (1916), no. 30',[
+  'B2 B2 c2 d2|d2 c2 B2 A2|G2 G2 A2 B2|B3 A A4|B2 B2 c2 d2|d2 c2 B2 A2|G2 G2 A2 B2|A3 G G4|A2 A2 B2 G2|A2 Bc B2 G2|A2 Bc B2 A2|G2 A2 D4|B2 B2 c2 d2|d2 c2 B2 A2|G2 G2 A2 B2|A3 G G4|"^Amen"G4 G4',
+  'D2 D2 D2 D2|D2 D2 D2 E2|D2 D2 E2 D2|D3 D D4|D2 D2 E2 =F2|=F2 E2 E2 E2|D2 D2 F2 G2|F3 D D4|D2 D2 D2 G2|F2 D2 D2 D2|F2 G2 F2 ^E2|E2 ^C2 D4|D2 D2 E2 =F2|=F2 E2 E2 E2|D2 D2 F2 G2|F3 D D4|E4 D4',
+  'G,2 G,2 A, G, B,2|B,2 A,2 G,2 F,2|G,2 G,2 F,2 G,2|G,3 F, F,4|G,2 G,2 G,2 A, G,|B,2 C2 D2 C2|B,2 B,2 C2 D2|C3 B, B,4|F,2 F,2 G,2 B,2|D2 G, A, G,2 B,2|D2 B, A, B,2 B,2|B,2 A,2 F,4|G,2 G,2 G,2 A, G,|B,2 C2 D2 C2|B,2 B,2 C2 D2|C3 B, B,4|C4 B,4',
+  'G,2 G,2 G,2 G,2|D,2 D,2 D,2 C,2|B,,2 B,,2 A,,2 G,,2|D,3 D, D,4|G,,2 G,2 G,2 G,2|C,2 C,2 C,2 C,2|D,2 D,2 D,2 D,2|D,3 G,, G,,4|D,2 D,2 D,2 D,2|D,2 D,2 D,2 D,2|D,2 D,2 ^D,2 B,,2|E,2 A,,2 D,4|G,,2 G,2 G,2 G,2|C,2 C,2 C,2 C,2|D,2 D,2 D,2 D,2|D,3 G,, G,,4|C,4 G,,4'
+]);
+
+hymnal('All People That on Earth Do Dwell','EH1906/365','G','4/2','1/2',66,17,'Old Hundredth · First setting · The English Hymnal (1906), no. 365',[
+  'G4 G2 F2|E2 D2 G4|A4 !fermata!B4|B4 B2 B2|A2 G2 c4|B4 !fermata!A4|G4 A2 B2|A2 G2 E4|F4 !fermata!G4|d4 B2 G2|A2 c2 B4|A4 G4|"^Amen"G4 G4',
+  'D4 D2 D2|B,2 B,2 B,4|D4 D4|D4 D2 D2|D2 B,2 E4|D4 D4|G4 D2 D2|D2 D2 C4|C4 D4|D4 D3 ^C|D2 E2 D4|D2 C2 B,4|C4 B,4',
+  'B,4 B,2 A,2|G,2 F,2 G,4|F,4 G,4|G,4 G,2 G,2|F,2 G,2 G,4|G,4 F,4|B,4 A,2 G,2|F,2 G,2 G,4|A,4 B,4|A,4 G,2 G,2|F,2 E,2 G,4|F,4 G,4|E,4 D,4',
+  '[G,,G,]4 G,2 D,2|E,2 B,,2 E,4|D,4 G,,4|G,4 G,2 G,2|D,2 E,2 C,4|G,,4 D,4|E,4 F,2 G,2|D,2 B,,2 C,4|A,,4 G,,4|F,4 G,2 E,2|D,2 A,,2 B,,2 C,2|D,4 G,,4|C,4 G,,4'
+]);
+
+hymnal('God Save the King','EH1906/560','G','3/2','1/2',56,17,'National Anthem · The English Hymnal (1906), no. 560',[
+  'G2 G2 A2|F3 G A2|B2 B2 c2|B3 A G2|A2 G2 F2|G6|d2 d2 d2|d3 c B2|c2 c2 c2|c3 B A2|B2 c B A G|B3 c d2|e d B2 A2|G6|"^Amen"G4 G4',
+  'D2 D2 E2|D3 ^C D2|G2 G2 A2|G3 F G2|E2 D2 D2|D6|G2 G2 G2|G3 F G2|F2 A2 F2|F3 G F2|G2 F G D2|G3 F G2|G A G2 F2|G6|E4 D4',
+  'B,2 G,2 C2|A,3 A, A,2|D2 E2 E2|D3 C B,2|C2 B,2 A,2|B,6|B,2 D2 B,2|B,3 A, G,2|D2 D2 D2|D3 D D2|D2 D2 D2|D3 C B,2|C E D2 D C|B,6|C4 B,4',
+  'G,2 B,,2 C,2|D,3 E, F,2|G,2 E,2 C,2|D,3 ^D, E,2|C,2 D,2 D,2|G,,6|G,,2 B,,2 D,2|G,3 D, G,2|D,2 F,2 A,2|D,3 G, D,2|G,2 A, G, F, E,|D, C, B,, A,, G,,2|C,2 D,2 D,2|G,,6|C,4 G,,4'
+]);
+
+hymnal('Abide with Me','EH1906/363','Eb','4/2','1/2',66,18,'Eventide · The English Hymnal (1906), no. 363',[
+  'G4 G2 F2|E4 B4|c2 B2 B2 A2|G8|G4 A2 B2|c4 B4|A2 F2 G2 =A2|B8|G4 G2 F2|E4 B4|B2 A2 A2 G2|F8|F4 G2 A2|G2 F2 E2 A2|G4 F4|E8|"^Amen"E4 E4',
+  'E4 D2 D2|E4 E4|E2 D2 E2 F2|E8|E4 E2 E2|E4 E4|E2 F2 E2 E2|D8|E4 D2 D2|E4 E4|E2 E2 =E2 E2|F8|D4 E2 D2|E2 D2 E2 F2|E4 D4|E8|C4 B,4',
+  'B,4 B,2 A,2|G,4 E,4|E,2 B,2 B,2 B,2|B,8|B,2 D,2 A,2 G,2|A,4 G,4|C2 B,2 B,2 E,2|F,8|G,2 A,2 B,2 A,2|G,4 E2 D2|C2 C2 C2 B,2|A,8|B,2 A,2 B,2 B,2|B,2 A,2 G,2 C2|B,4 A,4|G,8|A,4 G,4',
+  'E,4 B,,2 B,,2|C,4 G,,4|A,,2 B,,2 C,2 D,2|E,8|E,2 D,2 C,2 B,,2|A,,4 E,4|F,2 D,2 E,2 C,2|B,,8|E,4 B,,2 B,,2|C,4 G,,4|A,,3 B,, C,2 C,2|F,8|B,2 A,2 G,2 F,2|E,2 B,,2 C,2 A,,2|B,,4 B,,4|E,8|A,,4 E,4'
+]);
+
+hymnal('O Come, All Ye Faithful','EH1906/614','G','4/4','1/4',72,20,'Adeste Fideles · Verse and refrain · The English Hymnal (1906), no. 614',[
+  'G2|G4 D2 G2|A4 D4|B2 A2 B2 c2|B4 A2 G2|G4 F2 E2|F2 G2 A2 B2|F4 E3 D|D6 z2|d4 c2 B2|c4 B4|A2 B2 G2 A2|F4 D2 G2|G2 F2 G2 A2|G4 D2 B2|B2 A2 B2 c2|B4 A2 B2|c2 B2 A2 G2|F4 G2 c2|B4 A3 G|G6|"^Amen"G4 G4',
+  'D2|D4 D2 D2|E4 D4|D2 D2 D2 E2|D4 D2 B,2|B,2 ^C2 D2 C2|D4 D2 D2|D4 ^C3 D|D6 z2|D4 E F G2|G2 F2 G4|D2 D2 E2 E2|D4 D2 z2|D8-|D6 D2|D2 D2 D2 D2|D4 D2 G2|F2 G2 D2 D ^C|D4 D2 E2|D4 D3 B,|B,6|C4 B,4',
+  'B,2|B,4 B,2 B,2|C4 A,4|G,2 A,2 G,2 G,2|G,4 F,2 G,2|G,4 A,2 A,2|A,2 G,2 F,2 D,2|A,4 G,3 F,|F,6 z2|B,4 C2 D2|C4 D4|D2 E2 B,2 C2|A,4 F,2 B,2|B,2 A,2 B,2 C2|B,6 G,2|G,2 F,2 G,2 A,2|G,4 F,2 D2|D2 D2 A,2 A,2|A,4 G,4|G,4 F,3 G,|G,6|E,4 D,4',
+  'G,2|G,4 G,2 G,2|G,4 F,4|G,2 F,2 G,2 C,2|D,4 D,2 E,2|E,4 D,2 A,,2|D,2 B,,2 F,,2 G,,2|A,,4 A,,3 D,|D,6 z2|B,4 A,2 G,2|A,4 G,4|F,2 G,2 E,2 C,2|D,4 D,2 G,,2|G,,8-|G,,8|z8|z6 G,2|A,2 G,2 F,2 E,2|D,2 C,2 B,,2 C,2|D,4 D,3 G,,|G,,6|C,4 G,,4'
+]);
+
+// Combine the pairs of two-beat phrase endings and upbeats in common time.
+hymnal('Hark! The Herald Angels Sing','EH1906/24','G','4/4','1/4',92,21,'Mendelssohn · The English Hymnal (1906), no. 24',[
+  'D2 G2 G3 F|G2 B2 B2 A2|d2 d2 d3 c|B2 A2 B4|D2 G2 G3 F|G2 B2 B2 A2|d2 A2 A3 F|F2 E2 D4|d2 d2 d2 G2|c2 B2 B2 A2|d2 d2 d2 G2|c2 B2 B2 A2|e2 e2 e2 d2|c2 B2 A4|A2 Bc d3 G|G2 A2 B4|e3 e e2 d2|c2 B2 A4|A2 Bc d3 G|G2 A2 G4|"^Amen"G4 G4',
+  'D2 D2 D3 D|D2 G2 G2 F2|G2 F2 E2 A2|G2 F2 G4|D2 D2 D3 C|B,2 G2 G4|F2 E2 F3 D|D2 ^C2 D4|D2 D2 D2 G2|A2 G2 G2 F2|D2 D2 D2 G2|A2 G2 G2 F2|c2 c2 c2 B2|A2 ^G2 F4|F2 F2 G3 D|D2 F2 G4|c3 c c2 B2|A2 ^G2 F4|D2 [DG]2 [DG]3 [B,D]|D2 [DF]2 D4|E4 D4',
+  'B,2 B,2 B,3 A,|G,2 D2 D4|D2 D2 E2 E2|D2 D2 D4|B,2 B,2 B,3 A,|G,2 D2 E4|D2 E2 A,3 A,|B,2 G,2 F,4|D2 D2 D2 D2|D2 D2 D4|D2 D2 D2 D2|D2 D2 D4|E2 E2 E2 =F2|E2 C2 B,4|D2 D C D3 B,|B,2 D2 D4|[CE]3 [CE] [CE]2 D2|C2 A,2 C4|D2 C2 B,3 G,|B,2 C2 B,4|C4 B,4',
+  'G,2 G,2 G,3 D,|B,,2 G,,2 D,4|B,,2 B,,2 C,2 C,2|D,2 D,2 G,,4|G,2 G,2 G,3 D,|E,2 D,2 ^C,3 A,,|B,,2 C,2 D,3 F,,|G,,2 A,,2 D,4|D2 D2 D2 B,2|F,2 G,2 D,4|D2 D2 D2 B,2|F,2 G,2 D,4|C,2 C,2 C,2 D,2|E,2 E,2 A,4|D2 C2 B,3 G,|D,2 D,2 G,4|C,4 C,3 B,|A,2 ^G,2 A,2 =G,2|F,2 C2 B,3 G,|D,2 D,2 G,4|C,4 G,,4'
+]);

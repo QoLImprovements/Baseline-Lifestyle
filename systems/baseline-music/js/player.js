@@ -311,9 +311,9 @@ window.createScorePlayer = function (reader, notation) {
         let rowEnd = offset;
         const el = systems[rows.length];
 
-        for (const staff of line.staff) {
+        for (const voice of line.staff.flatMap(staff=>staff.voices)) {
           let start = offset, multiplier = 1;
-          for (const n of staff.voices[0]) {
+          for (const n of voice) {
             if (n.el_type!=='note') continue;
             if (n.startTriplet) multiplier = n.tripletMultiplier;
             const end = start+n.duration*seconds*multiplier;

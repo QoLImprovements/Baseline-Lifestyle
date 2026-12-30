@@ -59,7 +59,7 @@ Complete historical piano editions supplement the interactive arrangements. They
 | --- | --- | --- |
 | Für Elise | Nohl, 1867, IMSLP 103834 | 1–6 |
 
-The interactive Bach prelude uses Bach-Gesellschaft XIV (1866), pp. 3–4, IMSLP 173661. The English Hymnal (1906), nos. 39, 107 and 450, supplies Dix, Rockingham and St Anne. The arrangements simplify note values, ornaments or accompaniment where indicated.
+The interactive Bach prelude uses Bach-Gesellschaft XIV (1866), pp. 3–4, IMSLP 173661. The English Hymnal (1906), nos. 24, 39, 107, 363, 365, 450, 560 and 614, supplies eight settings. For multi-voice hymns, keep the two upper lines on the treble staff and the remaining one or two lines on the bass staff. Use the first ending before subsequent stanzas and the final ending or Amen only once, after the last selected stanza. Text above the music needs an ABC placement prefix so the player cannot interpret it as a chord symbol. The arrangements simplify note values, ornaments or accompaniment where indicated.
 
 ### Recipes and ingredients
 

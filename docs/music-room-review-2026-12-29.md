@@ -19,6 +19,21 @@ The catalogue below is the comparison record for 6886459. The following changes 
 
 The local ABCJS check covered 6,021 combinations of level, instrument, hand, width and verse selection. It checked parsing, bar counts, performed duration and note overruns. It cannot check pitches or authenticate the edition.
 
+## Hymnal follow-up to df28f42
+
+The following instrumental readings replace generated backing at Original piano. The earlier catalogue rows remain a record of the earlier revision.
+
+| Score | Printed source | Playback |
+| --- | --- | --- |
+| Amazing Grace | [Southern Harmony, New Britain](https://hymnary.org/hymn/SH1835/8) | Three parts, tune in the middle, short returning ending and long final close |
+| Jesus Loves Me | [Golden Shower, pp. 68–69](https://hymnary.org/hymn/BGSS1862/68) | E-flat, 2/4, four parts with chorus after every stanza |
+| Joyful, Joyful, We Adore Thee | [Gloria, no. 30](https://hymnary.org/hymn/G1916/30) | G major, four parts and Amen |
+| Silent Night | [Popular Hymnal, no. 318](https://hymnary.org/hymn/PH1918/318) | 6/8, four parts and two closing Amen bars |
+| Hark! The Herald Angels Sing, Dix, Rockingham, Eventide | English Hymnal, [24](https://hymnary.org/hymn/EH1906/24), [39](https://hymnary.org/hymn/EH1906/39), [107](https://hymnary.org/hymn/EH1906/107), [363](https://hymnary.org/hymn/EH1906/363) | Four parts, with the first four measures of Dix repeated inside each stanza |
+| Old Hundredth, St Anne, God Save the King, Adeste Fideles | English Hymnal, [365](https://hymnary.org/hymn/EH1906/365), [450](https://hymnary.org/hymn/EH1906/450), [560](https://hymnary.org/hymn/EH1906/560), [614](https://hymnary.org/hymn/EH1906/614) | Main four-part readings with the Amen at the end of the selection |
+
+Keep the text counts selected on this branch. For example Silent Night uses three Young stanzas with the music on a page showing four, and Dix uses the Pierpoint text count with a tune printed under As with Gladness. These are keyboard readings. Complementary partial measures may share a bar. Verse-specific choir unison, separate organ pedals, optional alternative harmonisations, the optional soft chorus reprise and expressive tempo changes are not performed separately. Check inner pitches, ties and voice leading by ear and against the scans before claiming note-for-note fidelity. The broader catalogue checks above still apply.
+
 ## Catalogue at 6886459
 
 Bar counts are stored segments before verse expansion, counting pickups and short final bars separately. The verse column records explicit playback counts. A dash means the player uses the supplied form once.

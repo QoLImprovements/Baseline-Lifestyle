@@ -38,7 +38,8 @@ for (const width of [390,820,1440]) {
     const selected=await page.locator('#level option').last().getAttribute('value');
     await page.selectOption('#level',selected);
     await page.selectOption('#hands','left');
-    await expect(page.locator('.abcjs-v1')).toHaveCount(0);
+    await expect(page.locator('.abcjs-v1.abcjs-note').first()).toBeVisible();
+    await expect(page.locator('.abcjs-v2')).toHaveCount(0);
     await page.reload();
     await expect(page.locator('#level')).toHaveValue(selected);
     await expect(page.locator('#hands')).toHaveValue('left');
@@ -75,7 +76,13 @@ test('Every listed score renders on site for its supported instruments',async ({
       const work=window.baselineHymns.find(h=>h.title===document.getElementById('pieceTitle').textContent);
       const edition=work.parts || (document.getElementById('instrument').value==='piano' &&
         work.edition?.value===Number(document.getElementById('level').value));
-      const expectedBars=(edition ? work.edition.right.length : work.tune.split('|').length)*(work.verses || 1);
+      const ending=edition ? work.edition.amenBars||0 : 0;
+      const bars=edition ? work.edition.right.length : work.tune.split('|').length;
+      const expectedBars=(bars-ending)*(work.verses||1)+ending;
+      if(edition && work.edition.alto){
+        const tracks=tune.setUpAudio({}).tracks.filter(track=>track.some(e=>e.cmd==='note'));
+        if(tracks.length!==(work.edition.tenor?4:3)) warnings.push([work.title,'audio tracks',tracks.length]);
+      }
       const actualBars=tune.lines.reduce((n,l)=>n+l.staff[0].voices[0].filter(e=>e.el_type==='bar').length,0);
       if(actualBars!==expectedBars) warnings.push([work.title,expectedBars,actualBars]);
       const wind = document.getElementById('instrument').value === 'clarinet';
@@ -87,7 +94,7 @@ test('Every listed score renders on site for its supported instruments',async ({
       }
       for (const line of tune.lines) {
         if (line.staff.length !== (wind ? 1 : edition && work.edition.voice ? 3 : 2)) warnings.push('staff count');
-        const durations = line.staff.map(staff=>staff.voices[0].filter(n=>n.el_type==='note')
+        const durations = line.staff.flatMap(staff=>staff.voices).map(voice=>voice.filter(n=>n.el_type==='note')
           .reduce((n,note)=>n+note.duration-(note.startTriplet?1/16:0),0));
         if (new Set(durations).size !== 1) warnings.push('unequal staves');
       }
@@ -144,7 +151,8 @@ test('Player follows score time, isolates hands and uses concert pitch for B♭ 
   await page.goto(route);
   const play = page.locator('#perform');
   await expect(play).toBeEnabled();
-  const option = page.locator('#level option').last();
+  const option = page.locator('#level option:not(:checked)').last();
+  await expect(page.locator('#level option:checked')).toHaveCSS('background-color','rgb(255, 204, 80)');
   await expect(option).toHaveCSS('background-color','rgb(45, 16, 46)');
   await expect(option).toHaveCSS('color','rgb(255, 228, 173)');
   await expect(page.locator('.paper')).toHaveCSS('background-color','rgb(244, 213, 161)');
@@ -276,7 +284,7 @@ test('Five-second preparation cancels cleanly, highlights notes and resumes imme
   await expect(page.locator('#position')).toHaveValue('0');
   await expect(halo.first()).toBeVisible();
   expect(Date.now()-then).toBeGreaterThanOrEqual(4900);
-  await expect(halo).toHaveCount(2);
+  await expect(halo).toHaveCount(4);
   await play.click();
   await play.click();
   await expect(play).toHaveText('Pause',{timeout:1200});
@@ -371,4 +379,21 @@ test('Brahms retains the piano introduction before the vocal pickup',async({page
   expect(await seconds()).toBeCloseTo(45);
   await page.selectOption('#hands','left');
   expect(await seconds()).toBeCloseTo(45);
+});
+
+test('Hymn endings play once after the selected verses',async({page})=>{
+  for(const [slug,beats,close,tempo,count] of [
+    ['silent-night',24,4,52,3],['amazing-grace',42,1,76,6],
+    ['jesus-loves-me',32,0,76,4],['for-the-beauty-of-the-earth',48,4,96,8]
+  ]){
+    await page.goto(route+'?piece='+slug);
+    const seconds=()=>page.locator('#position').evaluate(input=>Number(input.max));
+    expect(await seconds(),slug).toBeCloseTo((beats*count+close)*60/tempo);
+    await page.selectOption('#verses','one');
+    expect(await seconds(),slug).toBeCloseTo((beats+close)*60/tempo);
+    for(const hand of ['left','right']){
+      await page.selectOption('#hands',hand);
+      expect(await seconds(),slug+' '+hand).toBeCloseTo((beats+close)*60/tempo);
+    }
+  }
 });

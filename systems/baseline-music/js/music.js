@@ -95,6 +95,30 @@
   function editionScore(width,part){
     const both=piano() && hands.value==='both', left=piano() && hands.value==='left';
     const {metre,unit,key,leftClef='bass'}=piece.edition;
+    if(part.alto){
+      const upper=['right','alto'], lower=part.tenor?['tenor','left']:['left'];
+      const voices=both ? upper.concat(lower) : left ? lower : upper;
+      const lines=['X:1','M:'+metre,'L:1/'+unit,'Q:'+part.pulse+'='+part.tempo,
+        '%%score '+(both ? '{ (right alto) | ('+lower.join(' ')+') }' : '('+voices.join(' ')+')'),
+        ...voices.map(v=>'V:'+v+' clef='+(upper.includes(v)?'treble':'bass')),'K:'+key];
+      const size=width<550 ? 2 : 3;
+      const count=verseCount(), body=part.right.length-part.amenBars;
+      for(let v=1;v<=count;v++){
+        const length=v===count ? part.right.length : body;
+        for(let i=0;i<length;i+=size){
+          for(const voice of voices){
+            const bars=part[voice].slice(i,Math.min(i+size,length));
+            const label=count>1 && i===0 && voice===voices[0] ? '"^Verse '+v+'"' : '';
+            lines.push('[V:'+voice+'] '+label+bars.map((bar,j)=>{
+              const n=i+j+1;
+              if(n===body && v<count && part.firstEnding) bar=part.firstEnding[voice];
+              return bar+(v===count && n===length?' |]':n===body?' ||':' |');
+            }).join(' '));
+          }
+        }
+      }
+      return lines.join('\n');
+    }
     const lines=['X:1','M:'+metre,'L:1/'+unit,'Q:'+(piece.edition.beat || (metre.endsWith('/8')?'3/8':'1/4'))+'='+piece.tempo];
     // Voice and piano editions include the vocal staff in the combined view.
     const parts=both ? (part.voice?['voice','right','left']:['right','left']) : [left?'left':'right'];
