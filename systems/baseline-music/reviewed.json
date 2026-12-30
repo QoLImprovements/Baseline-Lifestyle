@@ -1,5 +1,5 @@
 {
-  "catalogueSha256": "399a3e7958d36e229c62bba93a5aaf5497d24e9e22090c91613a79c0a290ddc5",
+  "catalogueSha256": "c4cb706a061b6c793235624f04e291087c9837307c92020998a7eb26418a4a08",
   "pages": [],
   "scores": [
     {
@@ -14,154 +14,35 @@
       "source": "Ian Townend, no. 32, Psalm 93:1–2, supplied photograph. Bars 1–16 twice, then 1–12 and 17–22.",
       "bars": 50,
       "ending": "A8",
-      "sha256": "a9726b9503954dd4a411242dd4f1dcfd582916c7800ca5a835af1b296687a512"
+      "sha256": "32a4ba3e46cf14ae4380238ace780555018b2ecb34df4b25c4ddac76794aa36b"
     },
     {
       "title": "Jesu, My Joy",
       "source": "J. S. Bach, Cantata 147, arranged by Lynn Palmer, H.F. & Co. 726 (1954), supplied pp. 2–3. Bars 1–23, 9–23, 24–44.",
       "bars": 59,
       "ending": "!fermata![B,G]6",
-      "sha256": "082d91d3669b82cbbea74a8b8ce008a34dbb8ffdbc624ae998110a9fa3218be4"
+      "sha256": "68e43c41f88698c133cc6bcf0fec7e6d9050d65732d9c29b0c620b1f5a867bf3"
     },
     {
       "title": "Silent night · No. 597",
       "source": "Franz Gruber, Stille Nacht, No. 597, supplied hymn sheet in B flat, 6/4, three verses.",
       "bars": 12,
       "ending": "B,6- B,6",
-      "sha256": "b88b91c6d641b95ac7f90aec7028ef7bb32646c74546decaafd57e68299cac45"
+      "sha256": "8aec1c4c29d2a3f9ca8bae3858d402f69f69a74f37586df397295fe80d159c21"
     },
     {
       "title": "Away in a Manger · No. 18",
-      "source": "No. 18 · Christmas carol · archive.zip, photo 32 in filename order · practice reduction",
+      "source": "Away in a Manger, p. 18, supplied photo 130306879. Pickup and 16 measures, one printed stanza.",
       "bars": 17,
       "ending": "F4",
-      "sha256": "9b60a7c549bf26fe125546d0ca476ca02de221694291c33e4533fb100bcb6a53"
-    },
-    {
-      "title": "The First Nowell · No. 36",
-      "source": "English third mode melody · John Stainer · archive.zip, photo 24 in filename order · practice reduction",
-      "bars": 25,
-      "ending": "G4",
-      "sha256": "b84c6ed7704151fd9c5624a41c383d23dd27ac5158ff494fbfb942e58be28f43"
-    },
-    {
-      "title": "Forest Green · No. 32",
-      "source": "English traditional melody · R. V. W. · archive.zip, photo 25 in filename order · practice reduction",
-      "bars": 17,
-      "ending": "F6",
-      "sha256": "e90570e08f123def630264d678002581721599259425f3120aadf87b92c618c8"
-    },
-    {
-      "title": "Winchester Old · No. 42",
-      "source": "Thomas Este’s Psalter · 1592 · archive.zip, photo 31 in filename order · practice reduction",
-      "bars": 9,
-      "ending": "F6",
-      "sha256": "7252b8d5b076a52814684e2e2405f6697bcedce6227d4a00e2da0a971cc8be67"
-    },
-    {
-      "title": "Here Yet Awhile, Lord, Thou Art Sleeping",
-      "source": "J. S. Bach · St. Matthew Passion, No. 14 · archive.zip, photo 17 in filename order · practice reduction",
-      "bars": 14,
-      "ending": "!fermata!C6",
-      "sha256": "b9de78526bef3dfc4394a954c2de1bc932a3c084ef2ffbc18a9cd4745f564857"
+      "sha256": "8cd1bdcda79e32e7aaa20b1b32a21dc87a307e0282847e25afa3792db9c219b3"
     },
     {
       "title": "The Beginners’ March",
-      "source": "Eleanor Franklin Pike · No. 4 · archive.zip, photo 13 in filename order · practice reduction",
+      "source": "Eleanor Franklin Pike, The Beginners’ March, no. 4, p. 7, supplied photo 125123922. First and second endings performed in sequence.",
       "bars": 32,
-      "ending": "ed cB c4",
-      "sha256": "bc53fe565a0b59a43c1ff8303d4d3d31bd33d96788fc63b573ed586bf851ad1a"
-    },
-    {
-      "title": "Minuet · Serenade for Wind",
-      "source": "W. A. Mozart · No. 3 · archive.zip, photo 12 in filename order · practice reduction",
-      "bars": 25,
-      "ending": "G4",
-      "sha256": "4c89e39a9ac6ad3f90a53b2500b80ec58d9c1df141d3de52094c7d37540fd002"
-    },
-    {
-      "title": "Theme · Concerto for Oboe and Strings",
-      "source": "Corelli · No. 2 · archive.zip, photo 14 in filename order · practice reduction",
-      "bars": 21,
-      "ending": "F6",
-      "sha256": "5ae935573b728564caf510576c282413c53a98102d6998dc7c2a42cfcea31705"
-    },
-    {
-      "title": "Minuet · Allegretto",
-      "source": "Boccherini · No. 6 · archive.zip, photo 11 in filename order · practice reduction",
-      "bars": 29,
-      "ending": "e2 e z",
-      "sha256": "2a231de5e14b663988188a48d682799e86a21535ac7fd25fa3f5f013e06f4e95"
-    },
-    {
-      "title": "Chorale · St. Matthew Passion",
-      "source": "J. S. Bach · No. 13 · archive.zip, photo 17 in filename order · practice reduction",
-      "bars": 17,
-      "ending": "E6",
-      "sha256": "ff29d0363147fd7ea7f2eed9ab9f45f376d74f7d9ab3e12d4af1693a4bba6d0c"
-    },
-    {
-      "title": "In Peace Your Sheep May Graze",
-      "source": "J. S. Bach · No. 11 · archive.zip, photo 15 in filename order · practice reduction",
-      "bars": 21,
-      "ending": "G8",
-      "sha256": "b977ae55a984845811f721eea32f958e797e0060b2ceba06fc40c82ca9ae988e"
-    },
-    {
-      "title": "Andante · Violin Concerto, Op. 64",
-      "source": "Mendelssohn · No. 21 · archive.zip, photo 22 in filename order · practice reduction",
-      "bars": 27,
-      "ending": "A6",
-      "sha256": "be777a8493c0bbff2bb0992854a0163b14785d67d3d4176328234a483cef5cec"
-    },
-    {
-      "title": "Berceuse de Jocelyn",
-      "source": "B. Godard · The Golden Lullaby, No. 12 · archive.zip, photo 16 in filename order · practice reduction",
-      "bars": 29,
-      "ending": "a4 !fermata!f4",
-      "sha256": "513a074e98574029654bddaa120d65d2b90d43ba715e12d69ddb9ef868be8c2e"
-    },
-    {
-      "title": "If with All Your Hearts Ye Truly Seek Him",
-      "source": "Mendelssohn · Elijah, No. 10 · archive.zip, photo 8 in filename order · practice reduction",
-      "bars": 41,
-      "ending": "!fermata!c6",
-      "sha256": "e3b71c4706b2acc6d33335f8fd9efcb90da6b7dc179939c418b0a741c93cb6f6"
-    },
-    {
-      "title": "Romance · Eine kleine Nachtmusik",
-      "source": "W. A. Mozart · No. 16 · archive.zip, photo 20 in filename order · practice reduction",
-      "bars": 24,
-      "ending": "e4 c2 z2",
-      "sha256": "5a961fccccc49366646cdeb1f218d79a0926059e1c52f94c5e903dac592c70fd"
-    },
-    {
-      "title": "Serenade · Quartet in F",
-      "source": "Haydn · No. 7 · archive.zip, photo 18–19 in filename order · practice reduction",
-      "bars": 34,
-      "ending": "c4 !fermata!c2",
-      "sha256": "d718dae04a3520aa73cd5f1f3c6baf7756bb1633a029a03bd8f262966d4e3af1"
-    },
-    {
-      "title": "Gavotte · Gluck–Brahms",
-      "source": "Gluck · Brahms · pp. 24–25 · archive.zip, photo 21 in filename order · practice reduction",
-      "bars": 67,
-      "ending": "G4",
-      "sha256": "3af0c34b46010afef965017e7fa355efe5459bf29db30cec34e1fc7f84fc5a69"
-    },
-    {
-      "title": "O Rest in the Lord",
-      "source": "Mendelssohn · Elijah, No. 8 · archive.zip, photo 9 in filename order · practice reduction",
-      "bars": 61,
-      "ending": "!fermata!c6",
-      "sha256": "b326a186619bce76b255b462ab72a3eeeb71d9bae569b898ebc19e5cc0ce7654"
-    },
-    {
-      "title": "Where’er You Walk",
-      "source": "G. F. Handel · Semele, No. 7 · archive.zip, photo 10 in filename order · practice reduction",
-      "bars": 76,
-      "ending": "!fermata!G8",
-      "sha256": "0a6f255517dcfd5ac5ab7dfc937bdf57ab6195e24fcb19b2a9a8cd343d5b1266"
+      "ending": "(ed) cB !tenuto!c4",
+      "sha256": "84365a37a69cf23b07d6ac6096a29e511d414f52336b907c5c0bf766c1f81094"
     }
   ]
 }

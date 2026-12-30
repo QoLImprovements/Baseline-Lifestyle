@@ -349,7 +349,9 @@
     if(piece.verses) verses.options[0].textContent='All '+piece.verses+' verses';
     const versions=arrangements(piece);
     const original=versions.find(a=>a.original);
-    level.replaceChildren(...versions.map(a=>new Option(a.value+(a.original?' (Original)':''),a.value)));
+    const baseline=piece.edition?.reduction || !piano() ? 'Default' : 'Original';
+    byId('original').textContent=baseline==='Default'?'Reset':baseline;
+    level.replaceChildren(...versions.map(a=>new Option(a.value+(a.original?' ('+baseline+')':''),a.value)));
     level.value=versions.some(a=>a.value===value)?value:original.value;
     const choice=current();
     if(choice.edition || piece.parts) byId('scope').textContent=choice.scope || piece.edition.scope;

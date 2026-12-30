@@ -17,24 +17,7 @@ test('Only complete reviewed versions and their approved pages ship',()=>{
   assert.deepEqual(works.map(h=>h.title),['Valse lente, Op. 33','Before Your majesty I stand',
     'Jesu, My Joy','Silent night · No. 597',
     "Away in a Manger · No. 18",
-    "The First Nowell · No. 36",
-    "Forest Green · No. 32",
-    "Winchester Old · No. 42",
-    "Here Yet Awhile, Lord, Thou Art Sleeping",
-    "The Beginners’ March",
-    "Minuet · Serenade for Wind",
-    "Theme · Concerto for Oboe and Strings",
-    "Minuet · Allegretto",
-    "Chorale · St. Matthew Passion",
-    "In Peace Your Sheep May Graze",
-    "Andante · Violin Concerto, Op. 64",
-    "Berceuse de Jocelyn",
-    "If with All Your Hearts Ye Truly Seek Him",
-    "Romance · Eine kleine Nachtmusik",
-    "Serenade · Quartet in F",
-    "Gavotte · Gluck–Brahms",
-    "O Rest in the Lord",
-    "Where’er You Walk"]);
+    "The Beginners’ March"]);
   assert.deepEqual(works.map(h=>h.title),review.scores.map(h=>h.title));
   const pages=[];
   for(const [index,h] of works.entries()){
@@ -47,6 +30,15 @@ test('Only complete reviewed versions and their approved pages ship',()=>{
     if(h.print) h.print.heights.forEach((_,i)=>pages.push(h.print.id+'-'+(i+1)));
   }
   assert.deepEqual(pages,review.pages);
+});
+
+test("Sacred arrangements appear under Hymns",()=>{
+  const categories=new Map(hymns.map(h=>[h.title,h.category]));
+  for(const title of ["Jesu, My Joy","Here Yet Awhile, Lord, Thou Art Sleeping",
+    "Chorale · St. Matthew Passion","If with All Your Hearts Ye Truly Seek Him","O Rest in the Lord"]) {
+    assert.equal(categories.get(title),"Hymns",title);
+  }
+  assert.equal(categories.get("In Peace Your Sheep May Graze"),"Classical");
 });
 
 // Keep regression coverage for non-published forms in an isolated test library.
@@ -344,7 +336,7 @@ test('Townend takes the first ending twice, then the six-bar final ending',()=>{
   }
   assert.deepEqual(Array.from(right.slice(-4)),['A8-','A8-','A8-','A8']);
   assert.equal(alto.at(-1),'[CE]8');
-  assert.equal(left.at(-1),'A,8');
+  assert.equal(left.at(-1),'A,,8');
   assert.equal(work.parts.piano.find(p=>p.original).alto,alto);
 });
 
@@ -357,7 +349,7 @@ test('Palmer repeats bars 9–23 in both hands and retains the final chord',()=>
     }
   }
   assert.equal(work.edition.right.at(-1),'!fermata![B,G]6');
-  assert.equal(work.edition.left.at(-1),'!fermata!G,6');
+  assert.equal(work.edition.left.at(-1),'!fermata!G,,6');
 });
 
 test('Hymn 597 has its own four-part setting and three verses',()=>{
@@ -371,7 +363,7 @@ test('Hymn 597 has its own four-part setting and three verses',()=>{
 
 test('Words stay on the melody through line and verse changes',()=>{
   const songs=published.baselineHymns.filter(h=>h.lyrics);
-  assert.equal(songs.length,4);
+  assert.equal(songs.length,3);
   for(const h of songs){
     assert.equal(h.lyrics.length,h.verses||1);
     for(const part of Object.values(h.parts).flat()){
@@ -387,4 +379,19 @@ test('Words stay on the melody through line and verse changes',()=>{
       }
     }
   }
+});
+
+test('Bass and inner voices keep their printed registers through clef changes',()=>{
+  const [waltz,townend,palmer,night,carol,march]=published.baselineHymns.map(h=>h.edition);
+  assert.equal(waltz.left[0],'B,,2 [F,B,]2 z2');
+  assert.equal(townend.left[0],'A,,2 E,2 A,2 E,2');
+  assert.equal(palmer.left[0],'G,,2 G,2 E,2');
+  assert.equal(palmer.left[45],'[K:G clef=treble][A,C]4 [B,D]2');
+  assert.equal(palmer.left[48],'[K:G clef=bass]C2 C2 C,2');
+  assert.equal(night.tenor[0],'B,4 B,2 F,6');
+  assert.equal(night.left[0],'B,,4 B,,2 B,,6');
+  assert.equal(carol.left[1],'A,4 B,C');
+  assert.equal(carol.left[7],'B,4 =B,2');
+  assert.equal(march.left[3],'D,2 D,2 (G,=F,E,D,)');
+  assert.equal(march.left[7],'G,4 z4');
 });

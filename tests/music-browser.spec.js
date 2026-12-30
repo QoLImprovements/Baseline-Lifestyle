@@ -4,6 +4,12 @@ const review=require('../systems/baseline-music/reviewed.json');
 const route = '/baseline-music/system';
 
 async function expectMusicBackground(page) {
+  const ink = selector => page.locator(selector).evaluate(el => getComputedStyle(el).fill);
+  expect(await ink("#bl-beats-toggle svg")).toBe(await ink("#bl-contact-toggle svg"));
+  const selected = page.locator('#instrument option:checked');
+  await expect(selected).toHaveCSS('background-image','none');
+  await expect(selected).toHaveCSS('background-color','rgb(255, 204, 80)');
+  await expect(selected).toHaveCSS('color','rgb(45, 16, 46)');
   const gradient = selector => page.locator(selector).evaluate(el => getComputedStyle(el).backgroundImage);
   const header = await gradient('.hero');
   expect(header).toMatch(/^linear-gradient\(90deg,/);
@@ -116,7 +122,7 @@ test('Removed scores cannot be selected through old links',async({page})=>{
   const window={baselineHymns:[]};
   require('node:vm').runInNewContext(readFileSync('tests/support/withdrawn-music.js','utf8'),{window});
   const slugs=window.baselineHymns.map(h=>h.title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-'));
-  expect(slugs).toHaveLength(54);
+  expect(slugs).toHaveLength(71);
   const blocked=await page.evaluate(slugs=>slugs.every(slug=>{
     history.replaceState(null,'','?piece='+slug+'&view=print');
     dispatchEvent(new PopStateEvent('popstate'));
