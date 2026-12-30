@@ -52,6 +52,7 @@ for (const width of [390,820,1440]) {
     if (width < 901) await page.selectOption('#pick','the-lantern-in-the-snow');
     else await page.locator('#library button').click();
     await expect(page.locator('#pieceTitle')).toHaveText('The Lantern in the Snow');
+    if(width<=900) await page.click('#controlsToggle');
     const selected=await page.locator('#level option').last().getAttribute('value');
     await page.selectOption('#level',selected);
     await page.selectOption('#hands','left');
@@ -61,6 +62,7 @@ for (const width of [390,820,1440]) {
     await expectMusicBackground(page);
     await expect(page.locator('#level')).toHaveValue(selected);
     await expect(page.locator('#hands')).toHaveValue('left');
+    if(width<=900) await page.click('#controlsToggle');
     await page.selectOption('#hands','right');
     await page.goBack();
     await expect(page.locator('#hands')).toHaveValue('left');
@@ -272,8 +274,10 @@ test('Silent practice holds the first line then scrolls continuously at the chos
   await page.goto(route+'?piece=silent-night');
   await page.click('#expand');
   await expect(page.locator('#expand')).toHaveText('Exit fullscreen');
+  await page.click('#controlsToggle');
   await page.click('#sound');
   await page.locator('#rate').press('End');
+  await page.click('#controlsToggle');
   await expect(page.locator('#rateText')).toHaveText('150%');
   await page.click('#perform');
   const pos = () => page.locator('#position').evaluate(e=>e.valueAsNumber);
@@ -337,7 +341,9 @@ test('Old practice links restore complete versions and both hands on reset',asyn
 test('Five-second preparation cancels cleanly, highlights notes and resumes immediately',async({page})=>{
   await page.setViewportSize({width:360,height:740});
   await page.goto(route+'?piece=silent-night');
+  await page.click('#controlsToggle');
   await page.click('#sound');
+  await page.click('#controlsToggle');
   const play=page.locator('#perform'), status=page.locator('#audioMessage');
   const halo=page.locator('#notation .note-halo');
   await play.click();
@@ -371,6 +377,7 @@ test('Full printed piano scores stay in the reader and restore the practice vers
   for(const width of [360,1280]){
     await page.setViewportSize({width,height:760});
     await page.goto(route+'?piece=fur-elise');
+    if(width<=900) await page.click('#controlsToggle');
     await page.click('#facsimile');
     await expect(page.locator('#perform')).toBeHidden();
     await expect(page.locator('#printedPages img')).toHaveCount(6);
@@ -505,3 +512,37 @@ test('Merikanto plays both repeats and the coda in each piano view',async({page}
   expect(left[95]).toEqual([34,41,46]);
   expect(Number(await page.locator('#position').getAttribute('max'))).toBeCloseTo(96*3*60/104,4);
 });
+
+for(const width of [320,390,820]){
+  test('Compact player keeps music visible and settings usable at '+width,async({page})=>{
+    await page.setViewportSize({width,height:780});
+    await page.goto(route+'?piece=raise-a-song-at-daybreak');
+    const toggle=page.getByRole('button',{name:'Settings',exact:true});
+    const panel=page.locator('#scoreOptions');
+    const paper=page.locator('.paper');
+    await expect(panel).toBeHidden();
+    await expect(page.locator('#notation svg')).toBeVisible();
+    expect((await paper.boundingBox()).y).toBeLessThan(520);
+    await toggle.click();
+    await page.selectOption('#level','12');
+    await page.selectOption('#hands','left');
+    await page.click('#original');
+    await expect(page.locator('#hands')).toHaveValue('both');
+    await expect(page.locator('#level option:checked')).toContainText('Original');
+    for(const id of ['instrument','level','hands','original','follow']){
+      expect((await page.locator('#'+id).boundingBox()).height).toBeLessThanOrEqual(48);
+    }
+    await page.locator('#rate').press('End');
+    await page.click('#expand');
+    await expect(panel).toBeHidden();
+    await expect(page.locator('#expand')).toHaveAttribute('aria-pressed','true');
+    expect((await paper.boundingBox()).y).toBeLessThan(110);
+    await toggle.click();
+    await expect(page.locator('#rateText')).toHaveText('150%');
+    expect(await panel.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    await toggle.click();
+    await page.click('#expand');
+    await expect(page.locator('#expand')).toHaveAttribute('aria-pressed','false');
+    await expect(page.locator('#perform')).toBeEnabled();
+  });
+}
