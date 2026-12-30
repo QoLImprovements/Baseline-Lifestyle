@@ -518,7 +518,7 @@ test('Merikanto plays both repeats and the coda in each piano view',async({page}
 for(const width of [320,390,820]){
   test('Compact player keeps music visible and settings usable at '+width,async({page})=>{
     await page.setViewportSize({width,height:780});
-    await page.goto(route+'?piece=raise-a-song-at-daybreak');
+    await page.goto(route+'?piece=valse-lente-op-33');
     const toggle=page.getByRole('button',{name:'Settings',exact:true});
     const panel=page.locator('#scoreOptions');
     const paper=page.locator('.paper');
@@ -526,7 +526,7 @@ for(const width of [320,390,820]){
     await expect(page.locator('#notation svg')).toBeVisible();
     expect((await paper.boundingBox()).y).toBeLessThan(520);
     await toggle.click();
-    await page.selectOption('#level','12');
+    await page.selectOption('#level','10');
     await page.selectOption('#hands','left');
     await page.click('#original');
     await expect(page.locator('#hands')).toHaveValue('both');
@@ -556,7 +556,7 @@ test('Fallback fullscreen keeps mobile controls reachable through rotation and r
   await page.click('#expand');
   await expect(page.locator('#reader')).toHaveClass(/expanded/);
   await page.click('#controlsToggle');
-  await page.selectOption('#level','12');
+  await page.selectOption('#level','10');
   await page.setViewportSize({width:780,height:360});
   await page.click('#original');
   await expect(page.locator('#level option:checked')).toContainText('Original');
