@@ -1750,7 +1750,7 @@ $allow(['fruit-crumble','almond-biscuits','chocolate-biscuits','shortbread-finge
 $allow(['a-different-grumble','healthy-apricot-slices'], 'sorghum-flour', ['white-rice-flour']);
 $recommended['fruit-crumble']['white-rice-flour']='sorghum-flour';
 
-// Return each measured component once, before batch scaling. Cupboard cups are 240 ml.
+// Return each measured component once, before batch scaling. Family Kitchen cups are 240 ml.
 $flourParts = static function(string $id, string $section, array $recipe, array $row): array {
   [$key, , $amount, $unit] = $row;
   if (!in_array($key,['flour','self-raising','whole'],true) || $id==='single-piecrust') return [];
@@ -1961,28 +1961,28 @@ $amountText = static function(float $n): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= $slug ? $escape($records[$slug][1]) . ' · ' : '' ?><?= $detail ? $escape($recipe['title']).' · ' : ($library ? 'Ingredient Library · ' : 'Recipes · ') ?>The Recipe Cupboard · Baseline Lifestyle</title>
+<title><?= $slug ? $escape($records[$slug][1]) . ' · ' : '' ?><?= $detail ? $escape($recipe['title']).' · ' : ($library ? 'Ingredient Library · ' : 'Recipes · ') ?>The Family Kitchen · Baseline Lifestyle</title>
 <link href="/sitewide/css/baseline-themes.css?v=sha256-8c5f16de6e3950ba" rel="stylesheet"/>
 <link href="/sitewide/css/baseline-sitewide.css?v=sha256-d1d6e0b391ac7376" rel="stylesheet"/>
-<link href="/sitewide/css/baseline-protected-access.css?v=sha256-fdffc55d195ed1fa" rel="stylesheet" data-protected-access-style="true"/>
+<link href="/sitewide/css/baseline-protected-access.css?v=sha256-e0c9578a228e2663" rel="stylesheet" data-protected-access-style="true"/>
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link rel="stylesheet" href="/sitewide/css/baseline-header-canonical.css?v=sha256-33adc17d6020d28f">
 <link rel="stylesheet" href="/sitewide/css/baseline-pattern.css?v=sha256-9f58d519dbd8dcc6">
 <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-4de30aaec2f14401">
-<link rel="stylesheet" href="/sitewide/css/baseline-recipes.css?v=sha256-d2f71c7d82c83bb7">
+<link rel="stylesheet" href="/sitewide/css/baseline-recipes.css?v=sha256-3c39ec8294d14cbb">
 <link rel="stylesheet" href="/systems/baseline-food-approach/css/baseline-food-ingredient-detail.css?v=CUPBOARD_RECORDS_1">
 <style>
 html[data-app="recipe-box"] {
-  --terracotta:#c97149;
-  --apricot:#ed995c;
-  --wheat:#f5c273;
-  --ink:#111; --muted:var(--ink); --border:color-mix(in srgb,var(--ink) 45%,transparent);
+  --terracotta:var(--bl-kitchen-terracotta);
+  --apricot:var(--bl-kitchen-apricot);
+  --wheat:var(--bl-kitchen-wheat);
+  --ink:var(--bl-kitchen-ink); --muted:var(--ink); --border:var(--bl-kitchen-border);
   --card:var(--wheat); --card-bg:var(--card);
   --accent:var(--ink); --accent-2:var(--ink); --accent-soft:var(--apricot);
   --link:var(--ink); --link-hover:var(--ink);
   font-family:var(--font);
-  --page-bg:linear-gradient(90deg,var(--terracotta),var(--apricot) 26%,var(--wheat) 50%,var(--apricot) 74%,var(--terracotta));
+  --page-bg:var(--bl-kitchen-button);
   --header-gradient:var(--page-bg);
   --homebar-bg:var(--page-bg); --homebar-border:var(--border);
   --banner-pill-bg:var(--page-bg);
@@ -2094,7 +2094,7 @@ body[data-app="recipe-box"] {
 #book-tip > div + div {margin-top:.5em}
 #book-tip {position:fixed;box-sizing:border-box;overflow-wrap:anywhere;overflow-y:auto;max-width:min(300px,92vw);padding:10px 14px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border);color:var(--ink);z-index:99999;pointer-events:none;font:14px/1.5 var(--font);white-space:pre-line;box-shadow:var(--shadow)}
 </style>
-<script defer src="/sitewide/js/baseline-protected-access.js?v=sha256-e78fb935f82da1a2"></script>
+<script defer src="/sitewide/js/baseline-protected-access.js?v=sha256-a9bb98129969a009"></script>
 <script defer src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script>
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
@@ -2111,7 +2111,7 @@ body[data-app="recipe-box"] {
 <div class="bl-homebar" role="navigation" aria-label="BaselineLifestyle">
   <div class="bl-homebar-inner">
     <div class="bl-pages-dd">
-      <button class="bl-mini-btn bl-pages-btn" id="bl-pages-toggle" type="button" aria-haspopup="menu" aria-expanded="false"><span class="bl-pages-label">The Recipe Cupboard</span><span class="bl-pages-caret" aria-hidden="true">▾</span></button>
+      <button class="bl-mini-btn bl-pages-btn" id="bl-pages-toggle" type="button" aria-haspopup="menu" aria-expanded="false"><span class="bl-pages-label">The Family Kitchen</span><span class="bl-pages-caret" aria-hidden="true">▾</span></button>
       <div class="bl-pages-menu" role="menu" hidden>
         <a class="bl-pages-link" role="menuitem" href="/">Home</a>
         <a class="bl-pages-link" role="menuitem" href="/baseline-food-approach/system">Baseline Food Approach</a>
@@ -2120,7 +2120,7 @@ body[data-app="recipe-box"] {
         <a class="bl-pages-link" role="menuitem" href="/baseline-fitness/system">Baseline Fitness</a>
         <a class="bl-pages-link" role="menuitem" href="/baseline-badminton-session/system">Baseline Badminton Session</a>
         <a class="bl-pages-link" role="menuitem" href="/baseline-recreation/system">Baseline Recreation</a>
-        <a class="bl-pages-link" role="menuitem" href="/baseline-recipe-box/recipes" aria-current="page">The Recipe Cupboard</a>
+        <a class="bl-pages-link" role="menuitem" href="/baseline-recipe-box/recipes" aria-current="page">The Family Kitchen</a>
       </div>
     </div>
     <button id="blProtectedKey" class="bl-protected-key" type="button" aria-haspopup="dialog" aria-controls="blProtectedAccessOverlay" aria-expanded="false" aria-label="Open protected sections" title="Protected sections"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4.2"></circle><path d="M12.2 12H22M18 12v3M15 12v2"></path></svg></button><div class="bl-homebar-spacer" aria-hidden="true"></div><div class="bl-homebar-right" aria-label="Site controls"><button id="bl-beats-toggle" class="bl-mini-btn" type="button" aria-label="Binaural" aria-expanded="false"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0v5a3 3 0 0 1-3 3h-1a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h2v-.2a6 6 0 0 0-12 0v.2h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H7a3 3 0 0 1-3-3v-5z"/></svg></span><span class="bl-btn-label">Binaural</span></button><button id="bl-contact-toggle" class="bl-mini-btn" type="button" aria-label="Contact Baseline Lifestyle" aria-expanded="false"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M3.5 5.5h17v13h-17z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m4.5 7 7.5 6 7.5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bl-btn-label">Contact</span></button><button id="bl-auth-toggle" class="bl-mini-btn" type="button" aria-label="Account" aria-expanded="false"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M12 12.2a4.4 4.4 0 1 0 0-8.8 4.4 4.4 0 0 0 0 8.8z"/><path d="M4.8 21a7.2 7.2 0 0 1 14.4 0H4.8z"/></svg></span><span class="bl-btn-label">Account</span></button><div class="bl-mobile-actions"><button type="button" id="bl-mobile-actions-toggle" class="bl-mini-btn bl-mobile-actions-toggle" aria-label="Open site controls" aria-haspopup="menu" aria-expanded="false" aria-controls="bl-mobile-actions-menu"><span class="bl-btn-icon" aria-hidden="true"><svg class="bl-icon-svg" viewBox="0 0 24 24" focusable="false"><path d="m6.5 9 5.5 5.5L17.5 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bl-btn-label">Site controls</span></button><div id="bl-mobile-actions-menu" class="bl-mobile-actions-menu" role="menu" hidden></div></div></div>
@@ -2129,7 +2129,7 @@ body[data-app="recipe-box"] {
 <!-- END GENERATED SITE BANNER -->
 <div class="bl-scroll">
 <header class="hero" id="top">
-<div class="hero-inner"><div><h1 class="title">The Recipe Cupboard</h1></div></div>
+<div class="hero-inner"><div><h1 class="title">The Family Kitchen</h1></div></div>
 <nav class="tabs" aria-label="Primary navigation tabs">
 <a class="tab<?= !$library ? ' active' : '' ?>" href="/baseline-recipe-box/recipes"<?= !$library ? ' aria-current="page"' : '' ?>>Recipes</a>
 <a class="tab<?= $library ? ' active' : '' ?>" href="/baseline-recipe-box/ingredient-library"<?= $library ? ' aria-current="page"' : '' ?>>Ingredient Library</a>
@@ -2407,7 +2407,7 @@ foreach ($summary as $symbol=>$description): if ($symbol==='⚠') continue; ?>
           $choice['tip']=$records[$recordIds[$id]][5].' Beat while soft but still solid. Chill briefly if it starts to melt.';
         }
         if ($index && $id === 'coconut-oil' && in_array($ingredient,['butter','margarine'],true)) {
-          // The cupboard measures a cup of margarine as 226 g.
+          // The Family Kitchen measures a cup of margarine as 226 g.
           $grams = $low * ($measure === 'cup' ? 226 : 1) * 0.8;
           $choice['grams'] = $grams;
           $choice['label'] = (in_array($panelId, ['healthy-apricot-slices','strawberry-shortbread-hearts','lemon-thyme-tea-cookies',

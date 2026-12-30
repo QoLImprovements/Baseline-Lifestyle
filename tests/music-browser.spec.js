@@ -3,6 +3,17 @@ const {readFileSync}=require('node:fs');
 const review=require('../systems/baseline-music/reviewed.json');
 const route = '/baseline-music/system';
 
+async function expectMusicBackground(page) {
+  const gradient = selector => page.locator(selector).evaluate(el => getComputedStyle(el).backgroundImage);
+  const header = await gradient('.hero');
+  expect(header).toMatch(/^linear-gradient\(90deg,/);
+  expect(await gradient('.bl-homebar')).toBe(header);
+  expect(await gradient('body')).toBe(header);
+  for (const selector of ['.tabs .tab', '#bl-pages-toggle', '.bl-pages-menu', '#category', '#reader', '#hymns']) {
+    expect(await gradient(selector)).not.toBe(header);
+  }
+}
+
 for (const width of [390,820,1440]) {
   test('Music library, practice controls and history at ' + width, async ({page}) => {
     const errors = [];
@@ -21,10 +32,11 @@ for (const width of [390,820,1440]) {
     await expect(page.locator('#blProtectedChoices')).toBeHidden();
     await page.fill('#blProtectedCode','1234');
     await page.click('#blProtectedSubmit');
-    await expect(page.locator('#blProtectedChoices button')).toHaveText(['The Music Room','The Recipe Cupboard']);
+    await expect(page.locator('#blProtectedChoices button')).toHaveText(['The Music Room','The Family Kitchen']);
     await page.getByRole('button',{name:'The Music Room',exact:true}).click();
     await expect(page).toHaveURL(new RegExp(route+'$'));
     await expect(page.locator('#notation svg')).toBeVisible();
+    await expectMusicBackground(page);
     await expect(page.locator('#hands')).toHaveValue('both');
     await expect(page.locator('#bl-pages-toggle')).toContainText('The Music Room');
     await expect(page).toHaveTitle('The Music Room');
@@ -43,6 +55,7 @@ for (const width of [390,820,1440]) {
     await expect(page.locator('.abcjs-v1')).toHaveCount(0);
     await expect(page.locator('.abcjs-v2')).toHaveCount(0);
     await page.reload();
+    await expectMusicBackground(page);
     await expect(page.locator('#level')).toHaveValue(selected);
     await expect(page.locator('#hands')).toHaveValue('left');
     await page.selectOption('#hands','right');
