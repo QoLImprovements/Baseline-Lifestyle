@@ -14,7 +14,8 @@ const review=JSON.parse(readFileSync('systems/baseline-music/reviewed.json','utf
 test('Only complete reviewed versions and their approved pages ship',()=>{
   assert.equal(hash(source),review.catalogueSha256);
   const works=Array.from(published.baselineHymns);
-  assert.deepEqual(works.map(h=>h.title),['Valse lente, Op. 33','Before Your majesty I stand']);
+  assert.deepEqual(works.map(h=>h.title),['Valse lente, Op. 33','Before Your majesty I stand',
+    'Jesu, My Joy','Silent night · No. 597']);
   assert.deepEqual(works.map(h=>h.title),review.scores.map(h=>h.title));
   const pages=[];
   for(const [index,h] of works.entries()){
@@ -128,6 +129,8 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
   const expected={
     'Valse lente, Op. 33':96,
     'Before Your majesty I stand':50,
+    'Jesu, My Joy':59,
+    'Silent night · No. 597':12,
     'A Shelter in the Rain':16,
     'Abide with Me':16,
     'All People That on Earth Do Dwell':8,
@@ -254,6 +257,7 @@ test('Printed verse totals and internal repeats are separate',()=>{
     'Praise, Member':4,
     'Roll, Jordan, Roll':3,
     'Silent Night':3,
+    'Silent night · No. 597':3,
     'Sleep, Baby, Sleep':4,
     'Softly in the Cradle Lie':3,
     'The First Nowell':6,
@@ -302,4 +306,25 @@ test('Townend takes the first ending twice, then the six-bar final ending',()=>{
   assert.equal(alto.at(-1),'[CE]8');
   assert.equal(left.at(-1),'A,8');
   assert.equal(work.parts.piano.find(p=>p.original).alto,alto);
+});
+
+test('Palmer repeats bars 9–23 in both hands and retains the final chord',()=>{
+  const work=published.baselineHymns.find(h=>h.title==='Jesu, My Joy');
+  for(const part of Object.values(work.parts).flat()){
+    for(const line of [part.right,part.left].filter(Boolean)){
+      assert.equal(line.length,59);
+      assert.deepEqual(line.slice(8,23),line.slice(23,38));
+    }
+  }
+  assert.equal(work.edition.right.at(-1),'!fermata![B,G]6');
+  assert.equal(work.edition.left.at(-1),'!fermata!G,6');
+});
+
+test('Hymn 597 has its own four-part setting and three verses',()=>{
+  const work=published.baselineHymns.find(h=>h.title==='Silent night · No. 597');
+  assert.equal(work.edition.key,'Bb');
+  assert.equal(work.edition.metre,'6/4');
+  assert.equal(work.verses,3);
+  for(const voice of ['right','alto','tenor','left']) assert.equal(work.edition[voice].length,12);
+  assert.equal(work.edition.right.at(-1),'B,6- B,6');
 });
