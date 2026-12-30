@@ -1,5 +1,5 @@
 {
-  "catalogueSha256": "e3e1f24d011d2b7c72abb4ae6c87a0f33fe006936034865859292205f563ea1f",
+  "catalogueSha256": "399a3e7958d36e229c62bba93a5aaf5497d24e9e22090c91613a79c0a290ddc5",
   "pages": [],
   "scores": [
     {
@@ -145,9 +145,9 @@
     {
       "title": "Gavotte · Gluck–Brahms",
       "source": "Gluck · Brahms · pp. 24–25 · archive.zip, photo 21 in filename order · practice reduction",
-      "bars": 57,
+      "bars": 67,
       "ending": "G4",
-      "sha256": "457b0b1be8b72965f2fd0bad24851ccf3ffd8aa73705c7babb1630abfef9ed7e"
+      "sha256": "3af0c34b46010afef965017e7fa355efe5459bf29db30cec34e1fc7f84fc5a69"
     },
     {
       "title": "O Rest in the Lord",

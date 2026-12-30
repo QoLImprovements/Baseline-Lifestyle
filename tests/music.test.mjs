@@ -167,7 +167,7 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
     "If with All Your Hearts Ye Truly Seek Him":41,
     "Romance · Eine kleine Nachtmusik":24,
     "Serenade · Quartet in F":34,
-    "Gavotte · Gluck–Brahms":57,
+    "Gavotte · Gluck–Brahms":67,
     "O Rest in the Lord":61,
     "Where’er You Walk":76,
     'A Shelter in the Rain':16,
@@ -367,4 +367,24 @@ test('Hymn 597 has its own four-part setting and three verses',()=>{
   assert.equal(work.verses,3);
   for(const voice of ['right','alto','tenor','left']) assert.equal(work.edition[voice].length,12);
   assert.equal(work.edition.right.at(-1),'B,6- B,6');
+});
+
+test('Words stay on the melody through line and verse changes',()=>{
+  const songs=published.baselineHymns.filter(h=>h.lyrics);
+  assert.equal(songs.length,4);
+  for(const h of songs){
+    assert.equal(h.lyrics.length,h.verses||1);
+    for(const part of Object.values(h.parts).flat()){
+      if(part.noLyrics) continue;
+      for(const verse of part.lyrics||h.lyrics){
+        assert.equal(verse.length,part.right.length);
+        verse.forEach((words,i)=>{
+          if(!words) return;
+          const music=part.right[i].replace(/"[^"]*"|![^!]*!/g,'');
+          assert.equal(words.split(/[ -]/).filter(Boolean).length,(music.match(/[A-Ga-g]/g)||[]).length,
+            h.title+' bar '+(i+1)+' '+words);
+        });
+      }
+    }
+  }
 });

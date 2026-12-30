@@ -352,11 +352,15 @@ window.baselineHymns = [];
     'z2|'+beats('CECE CECE CEG,2 CCCz CEG,E CECz CECE EFEF CEG,2 CCCz CEG,E CECz CEAE A,E^Fd GcEz DG^C2')+
     '|DFAF _E4|DFAF _E^CGC|DFAD A2 z2|Gd fg dg fg|DABF GDFG|DABE DGDA|DAGB G4|'+beats('CECE EFEF CEG,E CCCz CECE CECE CEG,E CEG,E')+'|CEFG EFGF|c2 G2 C2');
 
-  const gavotte='BG GG|Bd cB G2 G2|B2 A B cB dc|B2 AG dc BA|G2 B2 d2 g2|Bd ed B2 B2|B2 de fd ga|g2 f2 ed c^A|B4 BA BB|dg fd B2 B2|B2 BB cB dc|B2 AG dc BA|c2 A2 cB cd|dg fd e2 d2|d2 ga bg a2|f2 ed cB A^F|G4 Bd ga|bc\' ba bg c\'a|b2 ag fe dc|B4 GG Be|fa gg g2 g2|g2 fe fb af|e2 dc BA GF|G4';
-  const bassG='GB GCGE GzGG D2DD G2GD GzGG GzGG D2DD D2GD GzGG GzGG D2DD G2GD GzGG GzGG D2DD G2DD G2GG D2DD G2DD G2GG D2DD DGDG G2';
+  // Both halves of the minor strain are printed on p. 25. Take the
+  // repeat before the link back to the opening and stop at Fine.
+  const gavotte="GF GA|Bd cB G2 G2|B2 AB cB dc|B2 AG dc BA|G2 E2 G2 D2|Bd cB B2 B2|B2 de fd ga|g2 f2 ed c^A|d4 BA Bc|dg fe d2 d2|B2 AB cB dc|B2 AG dc BA|B2 G2 BA Bc|dg fe d2 d2|d2 ga bg a2|f2 ed cB A^F|d4 fa bc'|d'e' d'c' b g d'b|c'b ag f b c'a|b a gf e d cB|a4 BB de|fa gf e2 e2|e2 cd ec ec|d2 cB AG FE|G4";
+  const bassG=beats('GB GCGE GzGG D2DD G2GD GzGG GzGG D2DD D2GD GzGG GzGG D2DD G2GD GzGG GzGG D2DD G2DD G2GG D2DD G2GG D2GD GzGG GzGG D2DD G2');
+  const middle="g2 g2|^f2 z2 g2 d2|g2 z2 d2 B2|e4 d4|B2 G2 g2 e2|c4 d2 A2|B2 z2 d2 B2|e2 z2 A2 z2|B2 z2 ";
+  const middleBass='G2 B2|D2 G2 D2 G2|G2 B2 G2 B2|C2 G2 D2 F2|G2 B2 G2 B2|C2 G2 F2 A2|B2 F2 B2 F2|B2 F2 D2 F2|B2 F2 ';
   add('Gavotte · Gluck–Brahms','Gluck · Brahms · pp. 24–25','G','4/4',90,
-    gavotte+' [K:Bb]g2 g2|^f2 z2 g2 d2|g2 z2 d2 B2|e4 d4|B2 G2 c\'2 a2|f4 g2 c2|d2 z2 f2 d2|g2 z2 A2 z2|B2 z2 c\'2 a2|d\'2 b2 g2 ^f2|g4 [K:G]'+gavotte,
-    beats(bassG)+' [K:Bb]G2 B2|D2 G2 D2 G2|G2 B2 G2 B2|C2 G2 D2 F2|G2 B2 G2 B2|C2 G2 F2 A2|B2 F2 B2 F2|B2 F2 D2 F2|B2 F2 G2 F2|C2 E2 G2 D2|G4 [K:G]'+beats(bassG));
+    gavotte+' [K:Bb]'+middle+middle+'g2 e2|a2 f2 g2 ^f2|g4 [K:G]'+gavotte,
+    bassG+' [K:Bb]'+middleBass+middleBass+'G2 F2|C2 E2 G2 D2|G4 [K:G]'+bassG);
 
   add('O Rest in the Lord','Mendelssohn · Elijah, No. 8','C','4/4',72,
     'C2|D4 E2 D2|C6 C2|G2 A2 B2 c2|G2 F2 G2 A2|G4 F2 E2|F2 A4 A2|G4 c2 c2|c4 B2 z2|G2 F2 F3 E|E4 z2 A2|G2 E2 F3 E|E6 EE|E2 c2 B2 A2|G4 G4|E6 E2|E4 z2 E2|D2 F2 ^F2 G2|B2 ^F2 G2 A2|B2 c2 B2 A2|^G6 A2|B2 G2 ^F2 G2|c4 B4|B2 c2 ^A2 B2|E6 E2|^A2 B2 c2 e2|e4 ^A2 B2|^c2 d2 e2 g2|g6 A2|g4 a2 ^g2|B6 E2|G2 G2 ^F3 E|E4 E4|G2 G2 ^F3 E|E4 z2 C2|D4 E2 D2|C6 C2|G2 A2 B2 c2|G2 F2 E2 F2|E4 F2 E2|E4 G2 G2|_B4 A2 G2|A4 A4|c4 A2 G2|A2 E2 G2 F2|E4 E3 A|G z B2 B2 c2|f4 e2 d2|c2 G2 A2 F2|E6 D2|C4 z2 C2|E4 F2 D2|G4 z2 C2|E4 F2 D2|G6 B2|c8|c4 E2 A2|E4 E4|C6 D2|C2 EF GA c2|!fermata!c6',

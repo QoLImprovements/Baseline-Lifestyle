@@ -595,6 +595,12 @@ test('Touch playback produces audio, queues a short window and stops refilling o
       return connect.apply(this,arguments);
     };
   });
+  let dropped=false;
+  await page.route('**/notes/piano-*.mp3',route=>{
+    if(dropped) return route.continue();
+    dropped=true;
+    return route.abort();
+  });
   await page.goto(route+'?piece=away-in-a-manger-no-18');
   await expect(page.locator('#notation')).toContainText('crib');
   await expect(page.locator('#notation')).toContainText('hay');
@@ -605,6 +611,7 @@ test('Touch playback produces audio, queues a short window and stops refilling o
   });
   await page.tap('#perform');
   await expect(page.locator('#perform')).toHaveText('Pause');
+  expect(dropped).toBe(true);
   const initial=await page.evaluate(()=>window.starts.length);
   expect(initial).toBeGreaterThan(0);
   await expect.poll(()=>page.evaluate(()=>{

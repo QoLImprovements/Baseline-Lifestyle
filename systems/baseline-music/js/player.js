@@ -119,8 +119,9 @@ window.createScorePlayer = function (reader, notation) {
 
     function queue(n,when,length) {
       const source = context.createBufferSource();
-      source.buffer = bank.get(n.sample);
-      source.playbackRate.value = 2**((n.pitch-n.root)/12);
+      const sample=bank.get(n.sample);
+      source.buffer = sample.buffer;
+      source.playbackRate.value = 2**((n.pitch-sample.root)/12);
       if (wind && source.buffer.duration>5.8) {
         source.loop = true;
         source.loopStart = 1.5;
@@ -272,10 +273,13 @@ window.createScorePlayer = function (reader, notation) {
         message.textContent = 'Preparing '+instrument+'…';
         const names = [...new Set(notes.map(n=>n.sample))];
         const bank=new Map();
+        const missing=[];
         async function worker(){
           while (names.length && ticket===generation) {
             const name=names.shift();
-            bank.set(name,await loadSample(name));
+            try {
+              bank.set(name,{buffer:await loadSample(name),root:Number(name.split('-')[1])});
+            } catch { missing.push(name); }
           }
         }
         let timeout;
@@ -287,6 +291,14 @@ window.createScorePlayer = function (reader, notation) {
         } finally { clearTimeout(timeout); }
         if (ticket !== generation) return;
         if (context.state!=='running') throw Error('Audio suspended');
+        // A missing sample can use a nearby note of the same instrument.
+        // Transpose from its actual root and retry the missing file next play.
+        if (!bank.size) throw Error('No samples');
+        const available=[...bank.values()];
+        for (const name of missing) {
+          const pitch=Number(name.split('-')[1]);
+          bank.set(name,available.reduce((a,b)=>Math.abs(pitch-a.root)<=Math.abs(pitch-b.root)?a:b));
+        }
         anchor = now()+(delay || .12);
         schedule(bank);
       } catch {
@@ -363,7 +375,7 @@ window.createScorePlayer = function (reader, notation) {
       notes = audio.tracks.flatMap((track,i) => track.filter(n => n.cmd==='note').map(n => {
         const root = roots[instrument].reduce((a,b) => Math.abs(n.pitch-a)<=Math.abs(n.pitch-b) ? a : b);
         return {start:n.start*seconds,end:(n.start+n.duration)*seconds,pitch:n.pitch,
-          velocity:n.volume || 80,bass:i>0,root,sample:instrument+'-'+root};
+          velocity:n.volume || 80,bass:i>0,sample:instrument+'-'+root};
       })).sort((a,b)=>a.start-b.start);
       clearNotes();
       marks = [];
