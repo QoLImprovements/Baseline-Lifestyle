@@ -1,4 +1,4 @@
-/* Food and Recipe Cupboard ingredient record pages and hydrated library cards. */
+/* Food and Family Kitchen ingredient record pages and hydrated library cards. */
 body:is([data-app="food"],[data-app="recipe-box"]) .food-ingredient-shell{
   width:min(1120px, calc(100% - 48px));
   margin:0 auto;

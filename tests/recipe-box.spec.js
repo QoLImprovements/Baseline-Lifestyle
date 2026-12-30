@@ -32,9 +32,9 @@ test('Protected choice stays inside the mobile viewport',async ({page})=>{
     await expect(page.locator('#blProtectedChoices')).toBeHidden();
     await page.fill('#blProtectedCode','1234');
     await page.click('#blProtectedSubmit');
-    await expect(page.locator('#blProtectedChoices button')).toHaveText(['The Music Room','The Recipe Cupboard']);
+    await expect(page.locator('#blProtectedChoices button')).toHaveText(['The Music Room','The Family Kitchen']);
     const music=page.getByRole('button',{name:'The Music Room',exact:true});
-    const kitchen=page.getByRole('button',{name:'The Recipe Cupboard',exact:true});
+    const kitchen=page.getByRole('button',{name:'The Family Kitchen',exact:true});
     await expect(music).toHaveCSS('background-image',/rgb\(116, 32, 80\)/);
     await expect(music).toHaveCSS('color','rgb(255, 228, 173)');
     await expect(kitchen).toHaveCSS('background-image',/rgb\(245, 194, 115\)/);
@@ -81,7 +81,7 @@ function prepareRecipeBoxFixture(root) {
     return render;
 }
 
-test('Cupboard inherits shared recipe typography before scripts, after enhancement and refresh', async ({page})=>{
+test('Family Kitchen inherits shared recipe typography before scripts, after enhancement and refresh', async ({page})=>{
   test.setTimeout(90000);
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'recipe-box-type-'));
   try {
@@ -898,7 +898,7 @@ test('recipe box requires access and supports responsive navigation', async ({pa
       await glutenFree.click();
       await expect(glutenFree).toHaveAttribute('aria-selected','true');
       await expect(flour).toBeHidden();
-      // 2½ Cupboard cups of plain flour give 300 g across the three components.
+      // 2½ Family Kitchen cups of plain flour give 300 g across the three components.
       for(const [key, grams] of [['white-rice-flour',180],['cornflour',75],['tapioca-starch',45]]) {
         await expect(page.locator('li[data-ingredient="'+key+'"]:visible .amt')).toHaveText(grams+' g');
       }
@@ -1172,7 +1172,7 @@ for (const app of ['baseline-food-approach','baseline-natural-skincare']) {
     await expect(rows).toHaveCount(total);
   });
 }
-test('Cupboard baking powder keeps the source and flour replacement independent',async({page})=>{
+test('Family Kitchen baking powder keeps the source and flour replacement independent',async({page})=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'cupboard-rise-'));
   try {
     const render=prepareRecipeBoxFixture(root);
@@ -1244,7 +1244,7 @@ test('Cupboard baking powder keeps the source and flour replacement independent'
   } finally { fs.rmSync(root,{recursive:true,force:true}); }
 });
 
-test('Cupboard book labels include linked ingredients and follow the active recipe',async({page})=>{
+test('Family Kitchen book labels include linked ingredients and follow the active recipe',async({page})=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'cupboard-labels-'));
   try{
     const render=prepareRecipeBoxFixture(root);
@@ -1336,7 +1336,7 @@ test('Cupboard book labels include linked ingredients and follow the active reci
   } finally { fs.rmSync(root,{recursive:true,force:true}); }
 });
 
-test('Cupboard keeps one rise slider for the bicarbonate and cream of tartar swap',async({page})=>{
+test('Family Kitchen keeps one rise slider for the bicarbonate and cream of tartar swap',async({page})=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'cupboard-pair-'));
   try {
     const render=prepareRecipeBoxFixture(root);

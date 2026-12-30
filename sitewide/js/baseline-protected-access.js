@@ -60,7 +60,7 @@
       status.textContent = '';
       form.hidden = true;
       copy.textContent = 'Choose a protected section.';
-      for(const [section,title,path] of [['music','The Music Room','/baseline-music/system'],['recipe-box','The Recipe Cupboard',cupboard]]){
+      for(const [section,title,path] of [['music','The Music Room','/baseline-music/system'],['recipe-box','The Family Kitchen',cupboard]]){
         const item = document.createElement('button');
         item.type = 'button';
         item.dataset.section = section;
