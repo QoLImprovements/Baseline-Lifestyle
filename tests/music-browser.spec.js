@@ -137,7 +137,9 @@ async function checkLevels(page,count){
       const tunes = original(target,abc,options);
       const tune = tunes[0];
       if (tune.warnings || !target.querySelector('svg')) warnings.push([abc,tune.warnings]);
-      if(!abc.trimEnd().endsWith('|]')) warnings.push(['missing final bar',abc.slice(-65)]);
+      // ABC lyric rows follow the notes, including the closing barline.
+      const music=abc.split('\n').filter(line=>!line.startsWith('w:')).join('\n').trimEnd();
+      if(!music.endsWith('|]')) warnings.push(['missing final bar',music.slice(-65)]);
       const work=window.baselineHymns.find(h=>h.title===document.getElementById('pieceTitle').textContent);
       const edition=work.parts || (document.getElementById('instrument').value==='piano' &&
         work.edition?.value===Number(document.getElementById('level').value));
