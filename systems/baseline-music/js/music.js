@@ -132,12 +132,13 @@
       if (row) lines.push('w: '+row);
     }
     const lines=[];
-    if(part.alto){
-      const upper=['right','alto'], lower=part.tenor?['tenor','left']:['left'];
-      const voices=both ? upper.concat(lower) : left ? lower : upper;
+    if(part.alto || part.tenor){
+      const upper=part.alto?['right','alto']:['right'], lower=part.tenor?['tenor','left']:['left'];
+      const voices=both ? upper.concat(lower) : left ? lower : upper.slice();
+      if(part.descant && !left) voices.unshift('descant');
       lines.push('X:1','M:'+metre,'L:1/'+unit,'Q:'+part.pulse+'='+part.tempo,
-        '%%score '+(both ? '{ (right alto) | ('+lower.join(' ')+') }' : '('+voices.join(' ')+')'),
-        ...voices.map(v=>'V:'+v+' clef='+(upper.includes(v)?'treble':'bass')),'K:'+key);
+        '%%score '+(part.descant && !left?'descant ':'')+(both ? '{ ('+upper.join(' ')+') | ('+lower.join(' ')+') }' : '('+(left ? lower : upper).join(' ')+')'),
+        ...voices.map(v=>'V:'+v+' clef='+(lower.includes(v)?leftClef:'treble')),'K:'+key);
       const size=width<550 ? 2 : 3;
       const count=verseCount(), body=part.right.length-part.amenBars;
       for(let v=1;v<=count;v++){
@@ -349,7 +350,9 @@
     if(piece.verses) verses.options[0].textContent='All '+piece.verses+' verses';
     const versions=arrangements(piece);
     const original=versions.find(a=>a.original);
-    level.replaceChildren(...versions.map(a=>new Option(a.value+(a.original?' (Original)':''),a.value)));
+    const baseline=piece.edition?.reduction || !piano() ? 'Default' : 'Original';
+    byId('original').textContent=baseline==='Default'?'Reset':baseline;
+    level.replaceChildren(...versions.map(a=>new Option(a.value+(a.original?' ('+baseline+')':''),a.value)));
     level.value=versions.some(a=>a.value===value)?value:original.value;
     const choice=current();
     if(choice.edition || piece.parts) byId('scope').textContent=choice.scope || piece.edition.scope;

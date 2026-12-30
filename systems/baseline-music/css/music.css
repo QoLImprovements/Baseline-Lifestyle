@@ -43,7 +43,7 @@ body[data-app="music"] :is(button,.bl-pages-menu a):is(:hover,:focus-visible,[ar
   outline-offset:-3px;
 }
 body[data-app="music"]{margin:0;background:var(--page-bg);color:var(--ink);font-family:var(--font)}
-#bl-beats-toggle .bl-icon-svg{fill:currentColor}
+body[data-app="music"] #bl-beats-toggle .bl-btn-icon{color:var(--ink)}
 #system.active{display:grid;grid-template-columns:minmax(225px,24%) minmax(0,1fr);gap:16px;align-items:start}
 #reader,#hymns{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:14px;min-width:0}
 #system h2{margin:0 0 10px;font-size:1.45rem}
@@ -80,20 +80,26 @@ body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none
   #system select,#system select::picker(select){appearance:base-select}
   #system select{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
   #system select::picker-icon{flex:none}
-  #system select::picker(select),#system select option{
-    background-image:var(--header-gradient);
+  #system select::picker(select){
+    background:var(--plum);
     color:var(--ink);
     border:1px solid var(--border);
-    padding:8px;
+    border-radius:10px;
+    padding:4px;
+    max-width:calc(100vw - 16px);
   }
-  #system select option:is(:checked,:hover,:focus-visible){
-    outline:2px solid var(--gold);
-    outline-offset:-3px;
-    color:var(--ink);
+  #system select option{
+    padding:9px 12px;
+    min-height:44px;
+    border-radius:6px;
+    white-space:normal;
+    overflow-wrap:anywhere;
   }
+  #system select option:not(:checked):is(:hover,:focus-visible){background:var(--berry)}
+  #system select option:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
 }
-#system select option{background-color:var(--plum);color:var(--ink)}
-#system select option:checked{background-color:var(--gold);color:var(--plum)}
+#system select option{background:var(--plum);color:var(--ink)}
+#system select option:checked{background:var(--gold);color:var(--plum);font-weight:700}
 #system :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #transport{position:sticky;top:0;background:var(--card-bg);padding:6px 0 10px;z-index:3}
 .transport-row{display:flex;align-items:center;gap:8px;font-size:.92rem}
@@ -127,7 +133,8 @@ body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none
 #expand svg,#expand[aria-pressed=false] path:last-child,#expand[aria-pressed=true] path:first-child{display:none}
 #reader.printed #scoreOptions{display:none}
 @media(max-width:900px){
-  #system.active{grid-template-columns:minmax(0,1fr);gap:10px}
+  body[data-app="music"] #bl-beats-toggle .bl-btn-icon{color:var(--ink)}
+#system.active{grid-template-columns:minmax(0,1fr);gap:10px}
   #library{display:none}
   #system #hymns #pick{display:flex;grid-column:1/-1}
   .hero{display:flex;align-items:center;justify-content:space-between;padding:8px 12px}

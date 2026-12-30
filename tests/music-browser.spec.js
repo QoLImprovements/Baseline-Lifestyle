@@ -4,6 +4,12 @@ const review=require('../systems/baseline-music/reviewed.json');
 const route = '/baseline-music/system';
 
 async function expectMusicBackground(page) {
+  const ink = selector => page.locator(selector).evaluate(el => getComputedStyle(el).fill);
+  expect(await ink("#bl-beats-toggle svg")).toBe(await ink("#bl-contact-toggle svg"));
+  const selected = page.locator('#instrument option:checked');
+  await expect(selected).toHaveCSS('background-image','none');
+  await expect(selected).toHaveCSS('background-color','rgb(255, 204, 80)');
+  await expect(selected).toHaveCSS('color','rgb(45, 16, 46)');
   const gradient = selector => page.locator(selector).evaluate(el => getComputedStyle(el).backgroundImage);
   const header = await gradient('.hero');
   expect(header).toMatch(/^linear-gradient\(90deg,/);
@@ -156,9 +162,9 @@ async function checkLevels(page,count){
       }
       const active=work.parts?.[document.getElementById('instrument').value]
         .find(part=>part.value===Number(document.getElementById('level').value)) || work.edition;
-      if(edition && active.alto){
+      if(edition && (active.alto || active.tenor)){
         const tracks=tune.setUpAudio({}).tracks.filter(track=>track.some(e=>e.cmd==='note'));
-        if(tracks.length!==(active.tenor?4:3)) warnings.push([work.title,'audio tracks',tracks.length]);
+        if(tracks.length!==(2+Number(!!active.alto)+Number(!!active.tenor)+Number(!!active.descant))) warnings.push([work.title,'audio tracks',tracks.length]);
       }
       const actualBars=tune.lines.reduce((n,l)=>n+l.staff[0].voices[0].filter(e=>e.el_type==='bar').length,0);
       if(actualBars!==expectedBars) warnings.push([work.title,expectedBars,actualBars]);
@@ -170,7 +176,7 @@ async function checkLevels(page,count){
         if(written.root+(written.acc||'')!==expected) warnings.push([concert,written,expected]);
       }
       for (const line of tune.lines) {
-        if (line.staff.length !== (wind ? 1 : edition && work.edition.voice ? 3 : 2)) warnings.push('staff count');
+        if (line.staff.length !== (wind ? 1 : edition && (work.edition.voice || active.descant) ? 3 : 2)) warnings.push('staff count');
         const durations = line.staff.flatMap(staff=>staff.voices).map(voice=>{
           let scale=1, total=0;
           for(const note of voice){
