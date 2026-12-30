@@ -74,6 +74,7 @@ body[data-app="music"]{margin:0;background:var(--page-bg);color:var(--ink);font-
 #credit,#credit a{font-size:.88rem;color:#6c2346}
 #notation{margin-top:12px;text-align:left;overflow:auto}
 #reader:is(:fullscreen,.expanded){position:fixed;inset:0;z-index:2147483647;overflow:auto;border:0;border-radius:0;background:var(--card-bg)}
+body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none!important}
 #system #pick{display:none}
 @supports (appearance:base-select){
   #system select,#system select::picker(select){appearance:base-select}

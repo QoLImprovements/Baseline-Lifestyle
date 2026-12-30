@@ -548,3 +548,20 @@ for(const width of [320,390,820]){
     await expect(page.locator('#perform')).toBeEnabled();
   });
 }
+
+test('Fallback fullscreen keeps mobile controls reachable through rotation and restores navigation',async({page})=>{
+  await page.addInitScript(()=>{Element.prototype.requestFullscreen=undefined;});
+  await page.setViewportSize({width:360,height:780});
+  await page.goto(route);
+  await page.click('#expand');
+  await expect(page.locator('#reader')).toHaveClass(/expanded/);
+  await page.click('#controlsToggle');
+  await page.selectOption('#level','12');
+  await page.setViewportSize({width:780,height:360});
+  await page.click('#original');
+  await expect(page.locator('#level option:checked')).toContainText('Original');
+  await page.click('#controlsToggle');
+  await page.click('#expand');
+  await expect(page.locator('.bl-homebar')).toBeVisible();
+  await expect(page.locator('#reader')).not.toHaveClass(/expanded/);
+});
