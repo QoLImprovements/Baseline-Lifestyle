@@ -232,6 +232,11 @@ body .card:focus-visible{
   background:linear-gradient(180deg, var(--accent-2, var(--accent, #7a4a3a)), var(--accent, #7a4a3a));
 }
 
+.bl-select-menu [role="group"] > strong{
+  display:block;
+  padding:10px 12px 6px;
+  font-weight:700;
+}
 .bl-select-menu [role="option"]{
   display:block;
   width:100%;
@@ -2978,7 +2983,7 @@ body[data-app="recreation"]{--bl-control-highlight:var(--recreation-copper-light
   ):is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"],
     [aria-current="true"], .active, .is-active, .is-selected){
     background-color:var(--bl-control-selected-fill,var(--bl-surface-active-solid,var(--accent)))!important;
-    background-image:none!important;
+    background-image:var(--bl-control-selected-image,none)!important;
     color:var(--bl-control-selected-ink,var(--bl-surface-active-ink,var(--bl-surface-ink,var(--ink))))!important;
     -webkit-text-fill-color:currentColor!important;
   }

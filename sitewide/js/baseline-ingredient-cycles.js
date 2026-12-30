@@ -123,6 +123,7 @@
     if (card.dataset.ingredientCycles === 'fragrance') bindFragrance(card, status);
     // Only link the two rows created by an explicit baking powder swap.
     const powderPairs = new WeakMap();
+    const blends = new WeakMap();
     const powderTeaspoons = base => base.baseUnit==='tbsp' ? 3 : 1;
     const groups = new Map();
     const controls = [];
@@ -174,6 +175,8 @@
       function prepare(choice){
         powderPairs.delete(row);
         if(amount) delete amount.dataset.raisingParts;
+        if(companion?.dataset.powderBlend) delete amount.blendParts;
+        powderPairs.get(companion)?.second.closest('li').remove();
         companion?.remove();
         instruction?.remove();
         if(!choice.prep) return;
@@ -208,6 +211,43 @@
           const powder=window.BASELINE_INGREDIENT_PROFILES['recipe-box'].powder.g_per_ml*10;
           setQuantity(amount,low*150/(150+powder),high*150/(150+powder),'g');
           setQuantity(second,low*powder/(150+powder),high*powder/(150+powder),'g');
+          // This compound ingredient owns its own dose, independent of any
+          // additional baking powder or soda called for by the recipe.
+          const powderRow=companion;
+          const blend={low,high,flour:amount};
+          blends.set(powderRow,blend);
+          const swap=cycleButton(link.closest('.recipe-ingredient-name'),'Swap baking powder for bicarbonate of soda and cream of tartar',()=>{
+            blend.select(!powderPairs.has(powderRow));
+            changed();
+            refresh(card);
+            status.textContent=instruction.textContent;
+          });
+          blend.select=usePair=>{
+            const previous=powderPairs.get(powderRow);
+            if(!!previous===usePair) return;
+            if(usePair){
+              const acid=powderRow.cloneNode(true);
+              acid.removeAttribute('data-powder-blend');
+              acid.removeAttribute('data-powder-id');
+              acid.dataset.blendAcid='';
+              acid.querySelectorAll('button,.book-rise').forEach(el=>el.remove());
+              const acidLink=acid.querySelector('a.ing-link');
+              acid.dataset.ingredient=acidLink.dataset.ingredient='tartar';
+              acidLink.href=choice.raising.tartar;
+              acidLink.textContent='cream of tartar';
+              powderRow.after(acid);
+              powderPairs.set(powderRow,{second:acid.querySelector('.amt')});
+            }else{
+              previous.second.closest('li').remove();
+              powderPairs.delete(powderRow);
+            }
+            powderRow.dataset.ingredient=link.dataset.ingredient=usePair?'soda':'powder';
+            link.href=usePair?choice.raising.soda:extra.href;
+            link.textContent=usePair?'bicarbonate of soda':extra.label;
+            swap.title=usePair?'Swap bicarbonate of soda and cream of tartar for baking powder':'Swap baking powder for bicarbonate of soda and cream of tartar';
+            swap.setAttribute('aria-label',swap.title);
+            instruction.textContent=usePair?'Sift the bicarbonate of soda, cream of tartar and plain flour together twice. Bake promptly once wet.':choice.prep;
+          };
         }else if(source==='powder'){
           companion.removeAttribute('data-native-powder');
           companion.removeAttribute('data-powder-id');
@@ -293,7 +333,7 @@
         rises.get(row).host.remove();
         rises.delete(row);
       }
-      for(const row of card.querySelectorAll('li[data-ingredient="powder"],li[data-native-powder]')){
+      for(const row of card.querySelectorAll('li[data-ingredient="powder"],li[data-native-powder],li[data-powder-blend]')){
         const amount=row.querySelector('.amt');
         if(!amount || !Number(amount.dataset.baseMin)) continue;
         let entry=rises.get(row);
@@ -330,7 +370,22 @@
               Object.assign(target.dataset,{baseMin:base.baseMin*factor*ratio,baseMax:base.baseMax*factor*ratio,
                 baseUnit:unit,baseDisplay:!pair && level===2 ? base.baseDisplay || '' : ''});
             }
-            if(pair){
+            const mix=blends.get(row);
+            if(mix){
+              const profiles=window.BASELINE_INGREDIENT_PROFILES['recipe-box'];
+              const density=profiles.powder.g_per_ml;
+              const soda=profiles.soda.g_per_ml*2/(8*density);
+              const acid=profiles.tartar.g_per_ml*5/(8*density);
+              dose(amount,pair?soda:1,'g');
+              if(pair) dose(pair.second,acid,'g');
+              mix.flour.blendParts=pair?[amount,pair.second]:[amount];
+              const ratio=pair?soda+acid:1;
+              Object.assign(mix.flour.dataset,{
+                baseMin:mix.low-base.baseMin*factor*ratio,
+                baseMax:mix.high-base.baseMax*factor*ratio,
+                baseDisplay:''
+              });
+            }else if(pair){
               // Utah State Extension single-acting replacement per tsp of baking powder.
               const tsp=powderTeaspoons(base);
               for(const target of [amount,pair.second]) dose(target,tsp*Number(target.dataset.raisingParts)/8,'tsp');
@@ -352,10 +407,11 @@
               ? label+' · 100%' : label+' · '+percent+'% of '+comparison;
             info.dataset.riseTitle=title;
             info.dataset.riseDetail=pair && level===2 ? 'Replaces '+original+' of baking powder in the original batch.' : detail;
+            if(pair && blend) info.dataset.riseDetail='Single-acting replacement. Sift both ingredients into the flour and bake promptly once wet.';
             info.dataset.riseSource=level===2 || blend ? '' : native ? 'Original recipe' : 'Gluten-free blend';
             info.dataset.riseReference=reference ? quantity+' '+Math.round(reference.percent)+'% of standard.' : quantity;
             info.dataset.riseStandard=reference || (blend && level!==2) ? 'yes' : 'no';
-            if(pair && level!==2) info.dataset.riseSource='Original baking powder';
+            if(pair && !blend && level!==2) info.dataset.riseSource='Original baking powder';
             info.setAttribute('aria-label',title+' · '+info.dataset.riseHeading);
           }};
           entry.apply();
@@ -372,6 +428,7 @@
           });
         }
         if(values) {
+          blends.get(row)?.select(values['swap-'+entry.id]==='soda-tartar');
           const position=riseKeys.indexOf(values[entry.id]);
           entry.slider.value=String(position>=0 && position<=Number(entry.slider.max)?position:2);
         }
@@ -392,7 +449,9 @@
           result[control.source]=control.current();
       }
       for(const [row,entry] of rises){
-        if(!row.closest('[data-recipe-variant-only][hidden]') && entry.slider.value!=='2')
+        if(row.closest('[data-recipe-variant-only][hidden]')) continue;
+        if(blends.has(row) && powderPairs.has(row)) result['swap-'+entry.id]='soda-tartar';
+        if(entry.slider.value!=='2')
           result[entry.id]=riseKeys[Number(entry.slider.value)];
       }
       return result;

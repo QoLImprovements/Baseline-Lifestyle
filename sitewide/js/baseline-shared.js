@@ -17,6 +17,19 @@
 
   // ---------------------------
   // Utilities
+  // Let the existing search/combobox finish its action before dismissing the IME.
+  function finishSearch(event){
+    const field=event.target;
+    if(!(field instanceof HTMLInputElement) || event.isComposing || event.keyCode===229 ||
+       !field.matches('input[type="search"],input[role="searchbox"],input[enterkeyhint="search"],input#exSearch,input[type="text"][id*="search" i],input[placeholder^="Search" i]')) return;
+    if(event.type==='keydown' && !['Enter','Search','Done','Go'].includes(event.key)) return;
+    if(event.type==='beforeinput' && !['insertLineBreak','insertParagraph'].includes(event.inputType)) return;
+    if(event.type==='search' && !field.value) return; // native clear button
+    if(!window.matchMedia('(any-pointer: coarse)').matches && !navigator.maxTouchPoints) return;
+    window.setTimeout(()=>{ if(document.activeElement===field) field.blur(); },0);
+  }
+  for(const kind of ['keydown','beforeinput','search']) document.addEventListener(kind,finishSearch,true);
+
   // ---------------------------
   const q  = (sel, root=document) => root.querySelector(sel);
   const qsa = (sel, root=document) => Array.from(root.querySelectorAll(sel));
@@ -959,6 +972,7 @@
     function buildMenu(){
       menu.innerHTML = '';
       const opts = Array.from(selectEl.options || []);
+      const groups = new Map();
       opts.forEach(o=>{
         if(o.hidden || o.getAttribute('hidden') !== null || (o.disabled && String(o.value || '') === '') || (String(o.value || '') === '' && !String(o.textContent || '').trim())) return;
         const item = document.createElement('button');
@@ -1011,7 +1025,21 @@
           }
         });
 
-        menu.appendChild(item);
+        const group=o.closest('optgroup');
+        if(!group){ menu.appendChild(item); return; }
+        if(group.hidden) return;
+        if(!groups.has(group)){
+          const section=document.createElement('div');
+          section.setAttribute('role','group');
+          section.setAttribute('aria-label',group.label);
+          const heading=document.createElement('strong');
+          heading.textContent=group.label;
+          heading.setAttribute('aria-hidden','true');
+          section.append(heading);
+          groups.set(group,section);
+          menu.append(section);
+        }
+        groups.get(group).append(item);
       });
     }
 
@@ -2764,6 +2792,11 @@ function parseViewStateHash(hash){
       return renderRange(metric(lo), metric(hi), 'ml') + ' ml';
     }
 
+    function blendGrams(value,paired){
+      if(value<1) return Number(value.toPrecision(2));
+      return paired?Number(value.toFixed(2)):Math.round(value);
+    }
+
     function computeDisplay(base, opts){
       const { multiplier, mode, profile } = opts;
       const unit = canonicalUnit(base.unit);
@@ -2791,9 +2824,18 @@ function parseViewStateHash(hash){
       }
       // Round only the final display. Keep small doses measurable and scaling reversible.
       if(opts.wholeGrams && target === 'g'){
-        const grams = value => value >= 1 ? Math.round(value) : Number(value.toPrecision(2));
-        lo = grams(lo);
-        hi = grams(hi);
+        // Allocate display rounding to the flour after scaling the raising agents.
+        // Preserve the full-precision inputs for batch edits and conversions.
+        const grams=(value,key)=>{
+          const parts=opts.blendParts;
+          if(!parts) return blendGrams(value,opts.paired);
+          const doses=parts.map(part=>Number(part.dataset[key])*multiplier);
+          const total=doses.reduce((sum,dose)=>sum+dose,value);
+          const used=doses.reduce((sum,dose)=>sum+blendGrams(dose,parts.length===2),0);
+          return Number((Number(total.toPrecision(10))-used).toPrecision(10));
+        };
+        lo = grams(lo,'baseMin');
+        hi = grams(hi,'baseMax');
       }
       if(['cup','tbsp','tsp'].includes(target)) return kitchenDisplay(lo, hi, target);
       const quantity = renderRange(lo, hi, target);
@@ -4035,7 +4077,9 @@ function buildControls(recipeEl){
           const display = computeDisplay(
             { min: baseMin, max: Number.isFinite(baseMax) ? baseMax : baseMin, unit: baseUnit },
             { multiplier: ingredientMultiplier, mode, profile, ingredientId,
-              wholeGrams: li?.matches('[data-powder-id]:is([data-ingredient="flour"],[data-ingredient="powder"])') }
+              blendParts:span.blendParts,
+              paired:li?.matches('[data-powder-blend][data-ingredient="soda"],[data-blend-acid]'),
+              wholeGrams:li?.matches('[data-powder-id]:is([data-ingredient="flour"],[data-ingredient="powder"]),[data-powder-blend],[data-blend-acid]') }
           );
           if(display && display.text) span.textContent = display.text;
         });
@@ -7842,7 +7886,11 @@ function setupRecipeFavourites(){
 
     // The Cupboard serves complete documents. Leave their paths and section
     // anchors to the browser instead of creating a synthetic System tab.
-    if(document.documentElement.dataset.app === 'recipe-box') return;
+    if(document.documentElement.dataset.app === 'recipe-box'){
+      const tools=q('.recipe-tools');
+      if(tools) enhanceAllSelects(tools);
+      return;
+    }
 
     // Seed the first history entry so the browser Back button returns to the prior in-page view (not the index).
 

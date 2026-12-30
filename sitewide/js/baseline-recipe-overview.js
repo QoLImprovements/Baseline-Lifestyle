@@ -335,8 +335,10 @@
       if(group.childElementCount)select.append(group);
     }
     const author=row=>row.dataset.author || '';
-    options('Author','author:',rows.map(author));
-    options('Recipe type','type:',rows.map(type));
+    const placeholder=select.querySelector('option[value=""]');
+    if(placeholder) placeholder.hidden=placeholder.disabled=true;
+    options('By Author','author:',rows.map(author));
+    options(document.body.dataset.app==='skin'?'Recipe type':'Food type','type:',rows.map(type));
     options('Preparation','method:',rows.flatMap(methods));
     if(rows.some(trial))select.add(new Option('To try','trial'));
     window.BASELINE_refreshEnhancedSelect?.(select);

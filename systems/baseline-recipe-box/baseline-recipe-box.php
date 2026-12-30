@@ -1963,8 +1963,8 @@ $amountText = static function(float $n): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $slug ? $escape($records[$slug][1]) . ' · ' : '' ?><?= $detail ? $escape($recipe['title']).' · ' : ($library ? 'Ingredient Library · ' : 'Recipes · ') ?>The Family Kitchen · Baseline Lifestyle</title>
 <link href="/sitewide/css/baseline-themes.css?v=sha256-8c5f16de6e3950ba" rel="stylesheet"/>
-<link href="/sitewide/css/baseline-sitewide.css?v=sha256-d1d6e0b391ac7376" rel="stylesheet"/>
-<link href="/sitewide/css/baseline-protected-access.css?v=sha256-e0c9578a228e2663" rel="stylesheet" data-protected-access-style="true"/>
+<link href="/sitewide/css/baseline-sitewide.css?v=sha256-6929adf87a37c5d4" rel="stylesheet"/>
+<link href="/sitewide/css/baseline-protected-access.css?v=sha256-b9d41581575e7fd2" rel="stylesheet" data-protected-access-style="true"/>
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link rel="stylesheet" href="/sitewide/css/baseline-header-canonical.css?v=sha256-33adc17d6020d28f">
@@ -2098,12 +2098,12 @@ body[data-app="recipe-box"] {
 <script defer src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script>
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
-<script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-d7f569c54bee376d"></script>
+<script defer src="/sitewide/js/baseline-recipe-overview.js?v=sha256-71bf348457c86c1d"></script>
 <script defer src="/sitewide/js/baseline-ingredient-profiles.js?v=sha256-7685b0b25a98f3aa"></script>
-<script defer src="/sitewide/js/baseline-shared.js?v=sha256-3176ee030adb0cb0"></script>
+<script defer src="/sitewide/js/baseline-shared.js?v=sha256-b2a4f822d347ee4d"></script>
 <?php if ($detail): ?>
 <link rel="stylesheet" href="/sitewide/css/baseline-ingredient-cycles.css?v=sha256-b133183d8fa8f7d9">
-<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-d2e777b639ac554b"></script>
+<script defer src="/sitewide/js/baseline-ingredient-cycles.js?v=sha256-fed719e51e6923ba"></script>
 <?php endif; ?>
 </head>
 <body data-app="recipe-box">
@@ -2496,6 +2496,9 @@ foreach ($summary as $symbol=>$description): if ($symbol==='⚠') continue; ?>
       if (isset($companion[$ingredient])) {
         $extra=$companion[$ingredient];
         $alt['extra']=['key'=>$extra,'label'=>strtolower($records[$recordIds[$extra]][1]),'href'=>$libraryPath.'/'.$recordIds[$extra]];
+      }
+      if ($ingredient==='self-raising') {
+        $alt['raising']=['soda'=>$libraryPath.'/'.$recordIds['soda'],'tartar'=>$libraryPath.'/'.$recordIds['tartar']];
       }
       if ($ingredient==='powder') $alt['word']='the bicarbonate and cream of tartar mixture';
       $opts=[$base,$alt];

@@ -530,43 +530,19 @@ function createDragGhost(pieceId) {
   return ghost;
 }
 
-function distanceToRect(clientX, clientY, rect) {
-  const dx = clientX < rect.left ? rect.left - clientX : (clientX > rect.right ? clientX - rect.right : 0);
-  const dy = clientY < rect.top ? rect.top - clientY : (clientY > rect.bottom ? clientY - rect.bottom : 0);
-  return Math.hypot(dx, dy);
-}
-
 function positionDragGhost(ghost, clientX, clientY, anchor, grip = dragState) {
   if (!ghost) return;
   const active=run();
   const piece=active && grip ? shapeById(active.tray[grip.index]) : null;
   const bounds=piece ? boundsForShape(piece) : {rows:1,cols:1};
-  const board = document.querySelector('#blockGridGameCard [data-block-board]');
-  const sourceCell=Math.max(1,Number(grip?.sourceCellSize)||18);
-  const sourceGap=Math.max(0,Number(grip?.sourceGap)||3);
-  let cellSize=sourceCell;
-  let gap=sourceGap;
-  let blend=0;
-
-  const first=board?.querySelector('[data-block-cell="0:0"]');
-  const right=board?.querySelector('[data-block-cell="0:1"]');
-  if(board && first){
-    const boardRect=board.getBoundingClientRect();
-    const firstRect=first.getBoundingClientRect();
-    const rightRect=right?.getBoundingClientRect();
-    const boardCell=Math.max(1,firstRect.width);
-    const boardGap=rightRect ? Math.max(0,rightRect.left-firstRect.right) : sourceGap;
-    const distance=distanceToRect(clientX,clientY,boardRect);
-    // Morph continuously during the final approach rather than jumping when
-    // the pointer crosses from the tray/card region into the board.
-    blend=anchor ? 1 : Math.max(0,Math.min(1,1-(distance/120)));
-    cellSize=sourceCell+((boardCell-sourceCell)*blend);
-    gap=sourceGap+((boardGap-sourceGap)*blend);
-  }
-
+  // Only the snapped cells may be board-sized. Outside the grid retain
+  // the tray scale so a long piece cannot grow across the tray on approach.
+  const cellSize=Math.max(1,Number(grip?.sourceCellSize)||18);
+  const gap=Math.max(0,Number(grip?.sourceGap) || 0);
+  ghost.style.visibility=anchor?'hidden':'visible';
   ghost.style.setProperty('--drag-cell',cellSize.toFixed(2)+'px');
   ghost.style.setProperty('--drag-gap',gap.toFixed(2)+'px');
-  ghost.classList.toggle('is-over-board',blend>.55);
+
 
   const grabCol=Math.max(0,Math.min(bounds.cols-1,Number(grip?.grabCol)||0));
   const grabRow=Math.max(0,Math.min(bounds.rows-1,Number(grip?.grabRow)||0));
@@ -686,7 +662,7 @@ function placeSelected(row, col) {
   if (!result) {
     boardMotion.invalid = true;
     statusMessage = 'That piece overlaps blocks already on the board.';
-    previewAnchor = { row:contained.row, col:contained.col };
+    previewAnchor = null;
     renderGame();
     return false;
   }
@@ -929,11 +905,6 @@ function blockDragScrollStep(){
   const scroller=document.getElementById('blockGridPanel');
   if(!dragState || !dragState.moved || !scroller?.classList.contains('is-mobile-game-root') || !blockDragScrollVelocity) return;
   scroller.scrollTop += blockDragScrollVelocity;
-  const anchor=boardAnchorFromPointer(dragState.lastX,dragState.lastY,dragState);
-  if((!anchor && previewAnchor) || (anchor && (!previewAnchor || anchor.row!==previewAnchor.row || anchor.col!==previewAnchor.col))){
-    previewAnchor=anchor;
-    paintPreview();
-  }
   blockDragScrollFrame=window.requestAnimationFrame(blockDragScrollStep);
 }
 function updateBlockDragAutoScroll(y){
@@ -961,12 +932,28 @@ function handlePointerMove(event) {
   if (!dragState.moved) return;
   event.preventDefault();
   updateBlockDragAutoScroll(event.clientY);
-  const anchor = boardAnchorFromPointer(event.clientX, event.clientY, dragState);
-  positionDragGhost(dragState.ghost, event.clientX, event.clientY, anchor, dragState);
-  if ((!anchor && previewAnchor) || (anchor && (!previewAnchor || previewAnchor.row !== anchor.row || previewAnchor.col !== anchor.col))) {
-    previewAnchor = anchor;
+  refreshDragPosition();
+}
+
+function refreshDragPosition(){
+  if(!dragState?.moved) return;
+  const {ghost,lastX,lastY}=dragState;
+  const anchor=boardAnchorFromPointer(lastX,lastY,dragState);
+  positionDragGhost(ghost,lastX,lastY,anchor,dragState);
+  if(anchor?.row!==previewAnchor?.row || anchor?.col!==previewAnchor?.col){
+    previewAnchor=anchor;
     paintPreview();
   }
+}
+
+function cancelDrag(event){
+  const active=dragState || specialDragState;
+  if(!active || (event.pointerId!=null && event.pointerId!==active.pointerId)) return;
+  destroyDragGhost();
+  dragState=null;
+  destroySpecialDrag();
+  previewAnchor=null;
+  paintPreview();
 }
 
 function handlePointerUp(event) {
@@ -1066,7 +1053,11 @@ function init() {
   document.addEventListener('pointermove', handlePointerMove);
   document.addEventListener('pointerup', handlePointerUp);
   document.addEventListener('dragstart', event => { if(event.target instanceof Element && event.target.closest('#blockGridPanel')) event.preventDefault(); });
-  document.addEventListener('pointercancel', () => { destroyDragGhost(); dragState = null; destroySpecialDrag(); previewAnchor = null; paintPreview(); });
+  document.addEventListener('pointercancel',cancelDrag);
+  document.addEventListener('lostpointercapture',cancelDrag);
+  window.addEventListener('blur',cancelDrag);
+  window.addEventListener('scroll',refreshDragPosition,{capture:true,passive:true});
+  window.addEventListener('resize',refreshDragPosition);
   document.addEventListener('keydown', handleKeydown);
   document.addEventListener('fullscreenchange', render);
   document.addEventListener('baseline:game-storage', event => {

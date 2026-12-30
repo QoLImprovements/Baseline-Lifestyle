@@ -719,6 +719,11 @@ test('Block Grid shows one preview and drops the held square under the pointer',
   // Grab near one corner and release near the opposite corner of the target.
   await page.mouse.move(from.x+from.width*.15,from.y+from.height*.15);
   await page.mouse.down();
+  const board=await card.locator('[data-block-board]').boundingBox();
+  const ghost=page.locator('.block-grid-drag-ghost');
+  await page.mouse.move(to.x,board.y+board.height+4);
+  await expect(ghost).toBeVisible();
+  expect((await ghost.locator('.is-filled').first().boundingBox()).width).toBeCloseTo(from.width,0);
   await page.mouse.move(to.x+to.width*.85,to.y+to.height*.85);
   await expect(target).toHaveClass(/is-preview-valid/);
   await expect(page.locator('.block-grid-drag-ghost')).toBeHidden();
