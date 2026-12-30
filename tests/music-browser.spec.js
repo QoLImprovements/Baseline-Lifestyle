@@ -9,7 +9,10 @@ async function expectMusicBackground(page) {
   expect(header).toMatch(/^linear-gradient\(90deg,/);
   expect(await gradient('.bl-homebar')).toBe(header);
   expect(await gradient('body')).toBe(header);
-  for (const selector of ['.tabs .tab', '#bl-pages-toggle', '.bl-pages-menu', '#category', '#reader', '#hymns']) {
+  for (const selector of ['.tabs .tab', '#bl-pages-toggle', '.bl-pages-menu', '#category', '#perform', '#expand']) {
+    expect(await gradient(selector)).toBe(header);
+  }
+  for(const selector of ['#reader','#hymns']) {
     expect(await gradient(selector)).not.toBe(header);
   }
 }

@@ -285,7 +285,9 @@ html body[data-app] .bl-protected-code-row input::placeholder{
   --bl-music-berry:#742050;
   --bl-music-ink:#ffe4ad;
   --bl-music-border:#d88864;
-  --bl-music-button:linear-gradient(90deg,#531337,var(--bl-music-berry),#531337);
+  --bl-music-plum:#2d102e;
+  --bl-music-flame:#bc341d;
+  --bl-music-button:linear-gradient(90deg,var(--bl-music-plum),var(--bl-music-berry),var(--bl-music-flame),var(--bl-music-berry),var(--bl-music-plum));
   --bl-kitchen-terracotta:#c97149;
   --bl-kitchen-apricot:#ed995c;
   --bl-kitchen-wheat:#f5c273;

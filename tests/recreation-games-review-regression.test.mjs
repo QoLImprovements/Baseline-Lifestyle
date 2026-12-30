@@ -451,7 +451,7 @@ test('Block Grid lands from the exact grabbed piece cell and exposes charged spe
   assert.match(blockCss,/\.block-grid-tray\{[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
   assert.match(blockCss,/--block-piece-mini-cell:clamp\(12px,2\.05vw,18px\)/);
   assert.match(blockGrid,/sourceCellSize[\s\S]*?createDragGhost\(pieceId\)[\s\S]*?positionDragGhost\(ghost,event\.clientX,event\.clientY,null,dragState\)/);
-  assert.match(blockGrid,/blend=anchor \? 1 : Math\.max\(0,Math\.min\(1,1-\(distance\/120\)\)\)/);
+  assert.match(blockGrid,/const cellSize=Math\.max\(1,Number\(grip\?\.sourceCellSize\)/);
   assert.match(blockGrid,/createSpecialDragGhost\(type\)[\s\S]*?paintSpecialPreview/);
   assert.match(blockGrid,/specialMode\s*===\s*['"]rows['"][\s\S]*?clearSpecialRows\(coords\.row\)/);
   assert.match(blockCss,/\.block-grid-cell\.is-special-preview/);

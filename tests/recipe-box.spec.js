@@ -791,6 +791,9 @@ test('recipe box requires access and supports responsive navigation', async ({pa
       await page.locator('.hero .tabs .tab').first().click();
       const search = page.locator('#recipeSearch');
       const authorFilter=page.locator('select.recipe-filter');
+      await expect(authorFilter.locator('optgroup').first()).toHaveAttribute('label','By Author');
+      await expect(authorFilter.locator('optgroup').nth(1)).toHaveAttribute('label','Food type');
+      await expect(authorFilter.locator('option[value=""]')).toHaveAttribute('hidden','');
       for(const [name,count] of [['Jolinda Hackett with Lorena Novak Bull, RD',42],['Chloe Coscarelli',40],['Susan Over',18],['Be-Ro',83]]){
         await authorFilter.selectOption('author:'+name,{force:true});
         await expect(page.locator('.recipe-open:visible')).toHaveCount(count);
@@ -1216,6 +1219,7 @@ test('Family Kitchen baking powder keeps the source and flour replacement indepe
         await expect(note).toContainText('Extra · 125% of standard');
         await page.keyboard.press('Escape');
         await expect(mix.locator('.amt')).toHaveText('11 g');
+        await expect(page.locator('li[data-ingredient="flour"]:visible .amt')).toHaveText('164 g');
         const steps=page.locator('.recipe-method-steps:visible');
         await expect(steps).toContainText('11 g baking powder');
         await expect(steps).not.toContainText(/ⓘ|% of standard|This slider/);
@@ -1414,4 +1418,80 @@ test('Family Kitchen keeps one rise slider for the bicarbonate and cream of tart
       await expect(row).toHaveAttribute('data-ingredient','powder');
     }
   } finally { fs.rmSync(root,{recursive:true,force:true}); }
+});
+
+test('Cookie flour conserves mass across both raising choices and every dose',async({page})=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'cookie-blend-'));
+  try{
+    const url='/baseline-recipe-box/recipes/be-ro-chocolate-chip-cookies';
+    const body=prepareRecipeBoxFixture(root)(url,300);
+    await page.route('**'+url,r=>r.fulfill({contentType:'text/html',body}));
+    await page.goto(url);
+    const flour=page.locator('li[data-ingredient="self-raising"]:visible .ingredient-cycle');
+    await flour.click();
+    const mix=page.locator('li[data-powder-blend]:visible');
+    const slider=mix.getByRole('slider');
+    const swap=mix.locator('.ingredient-cycle');
+    const amounts=page.locator('li:is([data-ingredient="flour"],[data-powder-blend],[data-ingredient="tartar"]):visible .amt');
+    await expect(amounts).toHaveText(['166 g','9 g']);
+    for(const pair of [true,false]){
+      await swap.click();
+      await expect(amounts).toHaveCount(pair?3:2);
+      for(const key of ['Home','ArrowRight','ArrowRight','End']){
+        await slider.press(key);
+        expect(await amounts.evaluateAll(nodes=>nodes.reduce((s,x)=>s+Number(x.dataset.baseMin),0))).toBeCloseTo(175,8);
+        expect((await amounts.allTextContents()).reduce((s,x)=>s+parseFloat(x),0)).toBeCloseTo(175,6);
+      }
+    }
+    await swap.click();
+    await page.locator('.recipe-adjustments-toggle').click();
+    const batch=page.locator('input.multiplier-input');
+    await batch.fill('2');
+    await batch.press('Enter');
+    expect((await amounts.allTextContents()).reduce((s,x)=>s+parseFloat(x),0)).toBeCloseTo(350,6);
+    await page.locator('li[data-ingredient="flour"]:visible .ingredient-cycle').click();
+    await expect(flour).toBeVisible();
+    await expect(amounts).toHaveCount(0);
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test('Enhanced recipe filters retain category labels and a single clear action',async({page})=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'filter-groups-'));
+  // Exercise the desktop path even in headless shells with no pointing device.
+  await page.addInitScript(()=>{
+    const media=window.matchMedia.bind(window);
+    window.matchMedia=q=>q==='(hover: hover) and (pointer: fine)'?media('all'):media(q);
+  });
+  try{
+    const url='/baseline-recipe-box/recipes';
+    const body=prepareRecipeBoxFixture(root)(url,300);
+    await page.route('**'+url,r=>r.fulfill({contentType:'text/html',body}));
+    await page.goto(url);
+    await page.locator('.recipe-filter .bl-select-btn').click();
+    const menu=page.locator('.bl-select-menu:visible');
+    await expect(menu.getByRole('option',{name:'Filter',exact:true})).toHaveCount(0);
+    await expect(menu.getByRole('group',{name:'Food type'})).toBeVisible();
+    await menu.getByRole('group',{name:'By Author'}).getByRole('option',{name:'Be-Ro'}).click();
+    await expect(page.locator('.recipe-open:visible')).toHaveCount(83);
+    await expect(menu).toBeHidden();
+    await page.locator('.recipe-clear').click();
+    await expect(page.locator('.recipe-open:visible')).toHaveCount(183);
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test('Touch confirmation dismisses searches while preserving typed text and composition',async({browser,baseURL})=>{
+  const page=await browser.newPage({baseURL,hasTouch:true,viewport:{width:390,height:820}});
+  try{
+    for(const [route,id] of [['/baseline-food-approach/recipes','recipeSearch'],['/baseline-natural-skincare/ingredient-library','ingredientSearch'],['/baseline-music/system','searchMusic']]){
+      await page.goto(route);
+      const field=page.locator('#'+id);
+      await field.fill('a');
+      await field.dispatchEvent('keydown',{key:'Enter',isComposing:true});
+      await field.evaluate(()=>new Promise(resolve=>setTimeout(resolve,10)));
+      await expect(field).toBeFocused();
+      await field.press('Enter');
+      await expect(field).not.toBeFocused();
+      await expect(field).toHaveValue('a');
+    }
+  }finally{await page.close();}
 });
