@@ -3,8 +3,36 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
+import {createHash} from 'node:crypto';
+
+const hash=data=>createHash('sha256').update(data).digest('hex');
+const published={};
+const source=readFileSync('systems/baseline-music/js/hymns.js','utf8');
+runInNewContext(source,{window:published});
+const review=JSON.parse(readFileSync('systems/baseline-music/reviewed.json','utf8'));
+
+test('Only complete reviewed versions and their approved pages ship',()=>{
+  assert.equal(hash(source),review.catalogueSha256);
+  const works=Array.from(published.baselineHymns);
+  assert.ok(works.length>0);
+  assert.deepEqual(works.map(h=>h.title),review.scores.map(h=>h.title));
+  const pages=[];
+  for(const [index,h] of works.entries()){
+    const record=review.scores[index];
+    assert.ok(record.source?.trim(),h.title);
+    assert.equal(hash(JSON.stringify(h)),record.sha256,h.title+' needs fresh review');
+    const bars=h.edition?.right || h.tune.split('|');
+    assert.equal(bars.length,record.bars,h.title);
+    assert.equal(bars.at(-1),record.ending,h.title);
+    if(h.print) h.print.heights.forEach((_,i)=>pages.push(h.print.id+'-'+(i+1)));
+  }
+  assert.deepEqual(pages,review.pages);
+});
+
+// Keep regression coverage for non-published forms in an isolated test library.
 const window = {};
 runInNewContext(readFileSync('systems/baseline-music/js/hymns.js','utf8'),{window});
+runInNewContext(readFileSync('tests/support/withdrawn-music.js','utf8'),{window});
 const hymns = window.baselineHymns;
 
 test('Music has unique pieces and complete, metrical variations',()=>{
@@ -25,7 +53,10 @@ test('Music has unique pieces and complete, metrical variations',()=>{
     if(pickup) assert.ok(pickupLength>0 && pickupLength<length,h.title);
     bars.forEach((bar,i)=>{
       assert.match(changes[i],/^(?:-|[ABCDEFG]{1,2})$/);
-      const expected = pickup && i===0 ? pickupLength : pickup && i===bars.length-1 ? length-pickupLength : length;
+      // Hastings p. 72 restarts with a half-bar pickup after each full cadence.
+      const restart = h.title==='Hosanna' && (i===5 || i===10);
+      assert.equal(changes[i]==='-',(pickup && i===0) || restart,h.title);
+      const expected = (pickup && i===0) || restart ? pickupLength : pickup && i===bars.length-1 ? length-pickupLength : length;
       const lines=bar.split('/');
       if(h.duet) lines.push(h.duet.split('|')[i]);
       for(const melody of lines){
@@ -48,20 +79,25 @@ test('All repertoire has distinct routes and a playable score',()=>{
 
 test('Every written part keeps the complete form, including pickups and final bars',()=>{
   function duration(bar){
-    const line=bar.replace(/!.*?!/g,'').replace(/\[[^\]]+\]/g,'C');
+    const line=bar.replace(/"[^"]*"/g,'').replace(/\{[^}]+\}/g,'').replace(/!.*?!/g,'').replace(/\[[^\]]+\]/g,'C');
     return [...line.matchAll(/[a-gA-Gz][,']*(\d*)(\/\d*)?/g)].reduce((n,[,length,divisor])=>
-      n+Number(length||1)/(divisor?Number(divisor.slice(1)||2):1),0);
+      n+Number(length||1)/(divisor?Number(divisor.slice(1)||2):1),0) - (bar.match(/\(3/g)||[]).length;
   }
   for(const work of hymns.filter(h=>h.edition)){
     const {metre,unit,right}=work.edition;
     const [beats,denominator]=metre.split('/').map(Number);
     const full=beats*unit/denominator;
     const pickup=duration(right[0])%full;
+    const lastVerseBar=right.length-1-(work.edition.amenBars||0);
+    if(work.edition.firstEnding) {
+      for(const bar of Object.values(work.edition.firstEnding)) assert.equal(duration(bar),full-pickup);
+    }
     for(const part of work.parts?Object.values(work.parts).flat():[work.edition]){
-      for(const hand of [part.right,part.left].filter(Boolean)){
+      for(const hand of [part.right,part.left,part.voice,part.alto,part.tenor].filter(Boolean)){
         assert.equal(hand.length,right.length);
         hand.forEach((bar,i)=>assert.equal(duration(bar),i===0 && pickup ? pickup :
-          i===right.length-1 ? full-pickup : full,work.title+' '+(i+1)+' '+bar));
+          i===lastVerseBar && !part.firstEnding ? full-pickup :
+          i>lastVerseBar && metre==='3/2' ? 8 : full,work.title+' '+(i+1)+' '+bar));
       }
     }
   }
@@ -74,9 +110,9 @@ test('Every written part keeps the complete form, including pickups and final ba
   }
 });
 
-test('No category contains a lone piece in a subcategory',()=>{
+for(const [name,library] of [['published',published.baselineHymns],['regression',hymns]]) test(name+' subcategories contain at least two titles',()=>{
   const counts=new Map();
-  for(const h of hymns){
+  for(const h of library){
     const key=(h.category||'Hymns')+'/'+h.group;
     counts.set(key,(counts.get(key)||0)+1);
     if(h.reading) assert.match(h.url,/^https:/);
@@ -105,11 +141,11 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
     'For the Beauty of the Earth':12,
     'Für Elise':126,
     'God Save the King':16,
-    'Good King Wenceslas':16,
+    'Good King Wenceslas':17,
     'Hark! The Herald Angels Sing':20,
     'Here We Go Round the Mulberry Bush':16,
     'Hickory Dickory Dock':8,
-    'Hosanna':14,
+    'Hosanna':19,
     'Hushaby':9,
     'I Hear from Heaven Today':25,
     'Jehovah, Hallelujah':33,
@@ -122,7 +158,7 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
     'Now I Lay Me Down':8,
     'O Come, All Ye Faithful':21,
     'O God, Our Help in Ages Past':9,
-    'O, Do Not Wake':12,
+    'O, Do Not Wake':11,
     'Open Gates':16,
     'Oranges and Lemons':32,
     'Pleyel’s Hymn':16,
@@ -134,20 +170,29 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
     'Sleep, Baby, Sleep':11,
     'Softly in the Cradle Lie':9,
     'Still Waters at Dusk':8,
-    'The First Nowell':24,
+    'The First Nowell':25,
     'The Lantern in the Snow':16,
     'The Lonesome Valley':24,
     'The Lord’s Prayer':13,
-    'The Sun Hath Gone to Rest':17,
+    'The Sun Hath Gone to Rest':9,
     'Three Blind Mice':12,
     'When I Survey the Wondrous Cross':13,
     'Wiegenlied · Brahms’ Lullaby':17,
-    'Wrestle On, Jacob':21
+    'Wrestle On, Jacob':24
   };
   assert.deepEqual(Array.from(hymns,h=>h.title).sort(),Object.keys(expected).sort());
+  const printed={'Jesus Loves Me':16,'Silent Night':14,'For the Beauty of the Earth':13,
+    'O God, Our Help in Ages Past':10,'When I Survey the Wondrous Cross':18,
+    'Amazing Grace':15,'Joyful, Joyful, We Adore Thee':17,'Abide with Me':17,
+    'All People That on Earth Do Dwell':13,'God Save the King':15,
+    'Hark! The Herald Angels Sing':21,'O Come, All Ye Faithful':22};
+  for(const title of Object.keys(printed)){
+    const setting=piece(title).edition;
+    assert.ok(setting.alto && setting.left && (title==='Amazing Grace'||setting.tenor),title);
+  }
   for(const h of hymns){
     if(h.tune) assert.equal(h.tune.split('|').length,expected[h.title],h.title);
-    if(h.edition) assert.equal(h.edition.right.length,expected[h.title],h.title);
+    if(h.edition) assert.equal(h.edition.right.length,h.title==='Wiegenlied · Brahms’ Lullaby'?19:printed[h.title]??expected[h.title],h.title);
   }
   const oranges=piece('Oranges and Lemons').tune.split('|');
   assert.deepEqual(oranges.slice(16,24),oranges.slice(0,8));
@@ -173,4 +218,70 @@ test('Each printed edition contains all numbered pages at the declared dimension
     });
   }
   assert.deepEqual(seen,expected);
+});
+
+test('Printed verse totals and internal repeats are separate',()=>{
+  const counts=Object.fromEntries(hymns.filter(h=>h.verses).map(h=>[h.title,h.verses]));
+  assert.deepEqual(counts,{
+    'Abide with Me':8,
+    'All People That on Earth Do Dwell':5,
+    'Amazing Grace':6,
+    'And Now the Day Is Ending':3,
+    'Away in a Manger':2,
+    'Blow Your Trumpet, Gabriel':2,
+    'Children, Listen':3,
+    'Creation':2,
+    'For the Beauty of the Earth':8,
+    'God Save the King':3,
+    'Good King Wenceslas':5,
+    'Hark! The Herald Angels Sing':3,
+    'Hosanna':4,
+    'Hushaby':4,
+    'I Hear from Heaven Today':5,
+    'Jesus Loves Me':4,
+    'Joy to the World':4,
+    'Joyful, Joyful, We Adore Thee':4,
+    'Lavender’s Blue':3,
+    'Lullaby, Lullaby':2,
+    'Now I Lay Me Down':2,
+    'O Come, All Ye Faithful':8,
+    'O God, Our Help in Ages Past':9,
+    'O, Do Not Wake':3,
+    'Pleyel’s Hymn':3,
+    'Praise, Member':4,
+    'Roll, Jordan, Roll':3,
+    'Silent Night':3,
+    'Sleep, Baby, Sleep':4,
+    'Softly in the Cradle Lie':3,
+    'The First Nowell':6,
+    'The Lonesome Valley':4,
+    'The Lord’s Prayer':3,
+    'The Sun Hath Gone to Rest':3,
+    'When I Survey the Wondrous Cross':5,
+    'Wiegenlied · Brahms’ Lullaby':2,
+    'Wrestle On, Jacob':6
+  });
+  const bars=title=>hymns.find(h=>h.title===title).tune.split('|');
+  const hosanna=bars('Hosanna');
+  assert.deepEqual(hosanna.slice(0,5),hosanna.slice(5,10));
+  const creation=bars('Creation');
+  assert.equal(creation[6],'D6 z4 Bc');
+  assert.equal(creation[8],'d6-d4 Bc');
+});
+
+test('Source passages survive practice reductions and verse expansion',()=>{
+  const work=title=>hymns.find(h=>h.title===title);
+  const lullaby=work('Wiegenlied · Brahms’ Lullaby').edition;
+  assert.deepEqual(Array.from(lullaby.voice.slice(0,3)),['z','z6','z4 GG']);
+  assert.equal(lullaby.right[0],'[GB]-');
+  assert.match(work('Prelude in C major').edition.left[0],/^C- \[CE\]7/);
+  assert.equal(work('Für Elise').edition.right.filter(bar=>bar.startsWith('(3')).length,5);
+  assert.equal(work('The First Nowell').tune.split('|')[0],'F E');
+  assert.equal(work('Good King Wenceslas').tune.split('|').at(-1),'G8');
+  const valley=work('The Lonesome Valley').tune.split('|');
+  assert.equal(valley[7],'A2 F2 E F2 A');
+  assert.equal(valley[15],'F4 z3 A');
+  assert.ok(work('O, Do Not Wake').tune.endsWith('c3 A3|G2 G c e d|c3-c2'));
+  const jacob=work('Wrestle On, Jacob').tune.split('|');
+  assert.deepEqual(jacob.slice(8,16),jacob.slice(16));
 });

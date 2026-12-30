@@ -47,7 +47,17 @@ Each system's local `rules/` (or Recreation activity's `rules/`) is its detailed
 
 ### Music editions and practice playback
 
+Publish complete sheet music only. Withhold the entire title if any section, part, verse, repeat, transition or ending is missing or unverified. Do the same for a title already in the library if a gap is discovered. Keep unfinished material outside the site. The offline cases in `tests/support/withdrawn-music.js` are regression inputs only.
+
+Before adding or changing a score, compare all parts against the complete named edition or the original authored composition. Check the full form in notation and playback, including each instrument and level, and record the evidence in the review. A generated bass cannot replace a missing original part. After review, update `systems/baseline-music/reviewed.json` with the source, bar count, ending and SHA-256 of each reviewed record (JSON.stringify), approved print page IDs and SHA-256 of the exact catalogue bytes. Deploy it with the score file. Never regenerate approvals as part of asset sync. The server rejects unmatched catalogue files and unlisted print pages. Tests enforce the reviewed versions. Musical verification still requires the source comparison.
+
 Every supported instrument and level must play the complete musical form. For a strophic song include a full verse, refrain and written returns. Check the opening, intervening sections, repeats and final cadence against a named source before adding or restoring a piece. A theme alone cannot stand in for the complete work, even with a full scan. The player follows the engraved bars, including written-out returns and both hands. Playing from the beginning includes five seconds of preparation, also in silent practice. Resume and automatic repeats skip preparation. Let the final notes release naturally. Check the end of each part against the source, since equal staff durations alone cannot detect a missing section.
+
+The historical examples below describe offline regression cases. They confer no approval for publication.
+
+For strophic songs, store one complete verse with its internal repeats written out. Set `verses` only for a checked stanza count. Engrave all verses by default and keep `verses=one` for single-verse practice. The separate Repeat button loops the selected form. Counts follow [The Southern Harmony, no. 8](https://hymnary.org/hymn/SH1835/8), [The Baby’s Opera, Lavender’s Blue](https://www.gutenberg.org/files/25418/25418-h/images/lavender.jpg) and the texts alongside the cited pages in [The Mother’s Nursery Songs](https://www.gutenberg.org/files/42612/42612-h/42612-h.htm). In Hastings, retain the two short pickups on p. 41 and the repeated first phrase on p. 72.
+
+Use `stanzas` for the text selection when it differs from the linked music. Keep the source parts in `edition`. An optional `voice` staff joins the two keyboard staves in the combined view. An explicit `beat` may override the compound pulse. Check that every staff covers the same time, including rests before a vocal entrance, and that triplets advance the cursor in performed time. Compare the bar inventory in `tests/music.test.mjs` with the edition before changing the totals.
 
 Complete historical piano editions supplement the interactive arrangements. They are continuous, zoomable, read-only pages. Keep the print view distinct from playable arrangements. Serve pages through the session check in `systems/baseline-music/scores.php`, deny direct HTTP access to `editions/`, and preserve the source order and dimensions in `js/hymns.js`. The following references use the PDF page numbers of the historical scans.
 
@@ -55,7 +65,7 @@ Complete historical piano editions supplement the interactive arrangements. They
 | --- | --- | --- |
 | Für Elise | Nohl, 1867, IMSLP 103834 | 1–6 |
 
-The interactive Bach prelude uses Bach-Gesellschaft XIV (1866), pp. 3–4, IMSLP 173661. The English Hymnal (1906), nos. 39, 107 and 450, supplies Dix, Rockingham and St Anne. The arrangements simplify note values, ornaments or accompaniment where indicated.
+The interactive Bach prelude uses Bach-Gesellschaft XIV (1866), pp. 3–4, IMSLP 173661. The English Hymnal (1906), nos. 24, 39, 107, 363, 365, 450, 560 and 614, supplies eight settings. For multi-voice hymns, keep the two upper lines on the treble staff and the remaining one or two lines on the bass staff. Use the first ending before subsequent stanzas and the final ending or Amen only once, after the last selected stanza. Text above the music needs an ABC placement prefix so the player cannot interpret it as a chord symbol. The arrangements simplify note values, ornaments or accompaniment where indicated.
 
 ### Recipes and ingredients
 
