@@ -56,7 +56,10 @@ test('line of sight and attack ranges are derived from map geometry', () => {
   const state = createInitialState();
   const mara = state.units.find((unit) => unit.id === 'mara');
   assert.equal(hasLineOfSight(state, mara, { x: 2, y: 5 }), false);
-  assert.ok(attackRange(state, 'mara').every((tile) => Math.abs(tile.x - mara.x) + Math.abs(tile.y - mara.y) <= 3));
+  const tiles = attackRange(state, 'mara');
+  assert.ok(tiles.some(tile => tile.x === 5 && tile.y === 6), 'open tile at maximum range');
+  assert.ok(!tiles.some(tile => tile.x === 2 && tile.y === 5), 'tile behind the obstruction');
+  assert.ok(tiles.every((tile) => Math.abs(tile.x - mara.x) + Math.abs(tile.y - mara.y) <= 3));
 });
 
 test('combat grants experience and capture completes the opening mission', () => {
