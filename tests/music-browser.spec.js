@@ -289,7 +289,9 @@ test('Silent practice holds the first line then scrolls continuously at the chos
   await expect.poll(y,{timeout:7000}).toBeGreaterThan(first+10);
   const moving = await y();
   await expect.poll(y).toBeGreaterThan(moving+8);
+  await page.click('#controlsToggle');
   await page.click('#follow');
+  await page.click('#controlsToggle');
   const frozen = await y();
   const before = await pos();
   await expect.poll(pos).toBeGreaterThan(before+.4);
