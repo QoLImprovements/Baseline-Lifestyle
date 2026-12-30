@@ -15,7 +15,26 @@ test('Only complete reviewed versions and their approved pages ship',()=>{
   assert.equal(hash(source),review.catalogueSha256);
   const works=Array.from(published.baselineHymns);
   assert.deepEqual(works.map(h=>h.title),['Valse lente, Op. 33','Before Your majesty I stand',
-    'Jesu, My Joy','Silent night · No. 597']);
+    'Jesu, My Joy','Silent night · No. 597',
+    "Away in a Manger · No. 18",
+    "The First Nowell · No. 36",
+    "Forest Green · No. 32",
+    "Winchester Old · No. 42",
+    "Here Yet Awhile, Lord, Thou Art Sleeping",
+    "The Beginners’ March",
+    "Minuet · Serenade for Wind",
+    "Theme · Concerto for Oboe and Strings",
+    "Minuet · Allegretto",
+    "Chorale · St. Matthew Passion",
+    "In Peace Your Sheep May Graze",
+    "Andante · Violin Concerto, Op. 64",
+    "Berceuse de Jocelyn",
+    "If with All Your Hearts Ye Truly Seek Him",
+    "Romance · Eine kleine Nachtmusik",
+    "Serenade · Quartet in F",
+    "Gavotte · Gluck–Brahms",
+    "O Rest in the Lord",
+    "Where’er You Walk"]);
   assert.deepEqual(works.map(h=>h.title),review.scores.map(h=>h.title));
   const pages=[];
   for(const [index,h] of works.entries()){
@@ -80,7 +99,7 @@ test('All repertoire has distinct routes and a playable score',()=>{
 
 test('Every written part keeps the complete form, including pickups and final bars',()=>{
   function duration(bar){
-    const line=bar.replace(/\[K:[^\]]+\]/g,'').replace(/"[^"]*"/g,'').replace(/\{[^}]+\}/g,'').replace(/!.*?!/g,'').replace(/\[[^\]]+\]/g,'C');
+    const line=bar.replace(/\[M:[^\]]+\]/g,'').replace(/\[K:[^\]]+\]/g,'').replace(/"[^"]*"/g,'').replace(/\{[^}]+\}/g,'').replace(/!.*?!/g,'').replace(/\[[^\]]+\]/g,'C');
     return [...line.matchAll(/[a-gA-Gz][,']*(\d*)(\/\d*)?/g)].reduce((n,[,length,divisor])=>
       n+Number(length||1)/(divisor?Number(divisor.slice(1)||2):1),0) - (bar.match(/\(3/g)||[]).length;
   }
@@ -88,6 +107,7 @@ test('Every written part keeps the complete form, including pickups and final ba
     const {metre,unit,right}=work.edition;
     const [beats,denominator]=metre.split('/').map(Number);
     const full=beats*unit/denominator;
+    const lengthAt=i=>work.title==='Berceuse de Jocelyn' && i>=14 ? 8 : full;
     const pickup=duration(right[0])%full;
     const lastVerseBar=right.length-1-(work.edition.amenBars||0);
     if(work.edition.firstEnding) {
@@ -97,8 +117,8 @@ test('Every written part keeps the complete form, including pickups and final ba
       for(const hand of [part.right,part.left,part.voice,part.alto,part.tenor].filter(Boolean)){
         assert.equal(hand.length,right.length);
         hand.forEach((bar,i)=>assert.equal(duration(bar),i===0 && pickup ? pickup :
-          i===lastVerseBar && !part.firstEnding ? full-pickup :
-          i>lastVerseBar && metre==='3/2' ? 8 : full,work.title+' '+(i+1)+' '+bar));
+          i===lastVerseBar && !part.firstEnding ? lengthAt(i)-pickup :
+          i>lastVerseBar && metre==='3/2' ? 8 : lengthAt(i),work.title+' '+(i+1)+' '+bar));
       }
     }
   }
@@ -131,6 +151,25 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
     'Before Your majesty I stand':50,
     'Jesu, My Joy':59,
     'Silent night · No. 597':12,
+    "Away in a Manger · No. 18":17,
+    "The First Nowell · No. 36":25,
+    "Forest Green · No. 32":17,
+    "Winchester Old · No. 42":9,
+    "Here Yet Awhile, Lord, Thou Art Sleeping":14,
+    "The Beginners’ March":32,
+    "Minuet · Serenade for Wind":25,
+    "Theme · Concerto for Oboe and Strings":21,
+    "Minuet · Allegretto":29,
+    "Chorale · St. Matthew Passion":17,
+    "In Peace Your Sheep May Graze":21,
+    "Andante · Violin Concerto, Op. 64":27,
+    "Berceuse de Jocelyn":29,
+    "If with All Your Hearts Ye Truly Seek Him":41,
+    "Romance · Eine kleine Nachtmusik":24,
+    "Serenade · Quartet in F":34,
+    "Gavotte · Gluck–Brahms":67,
+    "O Rest in the Lord":61,
+    "Where’er You Walk":76,
     'A Shelter in the Rain':16,
     'Abide with Me':16,
     'All People That on Earth Do Dwell':8,
@@ -261,6 +300,7 @@ test('Printed verse totals and internal repeats are separate',()=>{
     'Sleep, Baby, Sleep':4,
     'Softly in the Cradle Lie':3,
     'The First Nowell':6,
+    'The First Nowell · No. 36':6,
     'The Lonesome Valley':4,
     'The Lord’s Prayer':3,
     'The Sun Hath Gone to Rest':3,
@@ -327,4 +367,24 @@ test('Hymn 597 has its own four-part setting and three verses',()=>{
   assert.equal(work.verses,3);
   for(const voice of ['right','alto','tenor','left']) assert.equal(work.edition[voice].length,12);
   assert.equal(work.edition.right.at(-1),'B,6- B,6');
+});
+
+test('Words stay on the melody through line and verse changes',()=>{
+  const songs=published.baselineHymns.filter(h=>h.lyrics);
+  assert.equal(songs.length,4);
+  for(const h of songs){
+    assert.equal(h.lyrics.length,h.verses||1);
+    for(const part of Object.values(h.parts).flat()){
+      if(part.noLyrics) continue;
+      for(const verse of part.lyrics||h.lyrics){
+        assert.equal(verse.length,part.right.length);
+        verse.forEach((words,i)=>{
+          if(!words) return;
+          const music=part.right[i].replace(/"[^"]*"|![^!]*!/g,'');
+          assert.equal(words.split(/[ -]/).filter(Boolean).length,(music.match(/[A-Ga-g]/g)||[]).length,
+            h.title+' bar '+(i+1)+' '+words);
+        });
+      }
+    }
+  }
 });

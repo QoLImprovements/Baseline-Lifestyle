@@ -9,7 +9,9 @@ window.createScorePlayer = function (reader, notation) {
   const toggle = el => el.setAttribute('aria-pressed',String(!enabled(el)));
   const roots = {piano:[41,45,49,53,57,61,65,69,73,77], clarinet:[53,58,62,65,70,74,77]};
   const buffers = new Map();
-  let context, output, room, bus, sources = [];
+  let context, output, room, bus, timer;
+  const sources = new Set();
+  const mobile = navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches;
   let identity, instrument, notes, rows, marks, duration, active = [];
   let elapsed = 0, rate = 1, anchor = 0, running = false, loading = false;
   let initialView, counting = false;
@@ -19,13 +21,23 @@ window.createScorePlayer = function (reader, notation) {
     if (context) output.gain.setTargetAtTime((volume.value/100)**1.5,context.currentTime,.015);
   }
   function createSpace() {
-    context = new AudioContext();
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+    try { context = new Audio({latencyHint:'playback'}); }
+    catch { context = new Audio(); }
+    context.onstatechange = () => {
+      if (running && audioClock && context.state !== 'running') {
+        pause();
+        message.textContent = 'Audio interrupted. Tap to continue.';
+      }
+    };
     output = context.createGain();
     const limit = context.createDynamicsCompressor();
     limit.threshold.value = -10;
     limit.ratio.value = 5;
     output.connect(limit).connect(context.destination);
     setVolume();
+    if (mobile) return;
     // Short, diffuse stereo reflections leave space between successive attacks.
     const impulse = context.createBuffer(2,Math.round(context.sampleRate*1.25),context.sampleRate);
     for (let channel=0; channel<2; channel++) {
@@ -47,7 +59,22 @@ window.createScorePlayer = function (reader, notation) {
         .then(response => {
           if (!response.ok) throw Error('Sample unavailable');
           return response.arrayBuffer();
-        }).then(bytes => context.decodeAudioData(bytes))
+        }).then(bytes => new Promise((resolve,reject)=>context.decodeAudioData(bytes,resolve,reject)))
+        .then(buffer => {
+          // Blend into the material immediately preceding the loop start.
+          if (name.startsWith('clarinet-') && buffer.duration>5.8) {
+            const samples=t=>Math.round(buffer.sampleRate*t);
+            const span=samples(.03), end=samples(5.8), start=samples(1.5);
+            for (let ch=0; ch<buffer.numberOfChannels; ch++) {
+              const data=buffer.getChannelData(ch);
+              for (let i=1;i<=span;i++) {
+                const mix=i/span;
+                data[end-i]=mix*data[end-i]+(1-mix)*data[start-i];
+              }
+            }
+          }
+          return buffer;
+        })
         .catch(error => { buffers.delete(name); throw error; });
       buffers.set(name,request);
     }
@@ -55,11 +82,13 @@ window.createScorePlayer = function (reader, notation) {
   }
 
   function silence() {
+    clearInterval(timer);
     if (!bus) return;
     const end = context.currentTime+.035;
+    bus.gain.setValueAtTime(bus.gain.value,context.currentTime);
     bus.gain.linearRampToValueAtTime(0,end);
     for (const source of sources) source.stop(end);
-    sources = [];
+    sources.clear();
     bus = null;
   }
 
@@ -67,23 +96,44 @@ window.createScorePlayer = function (reader, notation) {
     const wind = instrument === 'clarinet';
     bus = context.createGain();
     bus.connect(output);
-    bus.connect(room);
-    for (const n of notes) {
-      if (n.end <= elapsed) continue;
-      const when = anchor+Math.max(0,n.start-elapsed)/rate;
-      const length = (n.end-Math.max(n.start,elapsed))/rate;
+    if (room) bus.connect(room);
+    bus.gain.value = mobile ? .72 : 1;
+    let index=0, through=0;
+    function fill() {
+      const clock=context.currentTime;
+      if (clock+.9 < through) return;
+      through=Math.max(anchor,clock)+1.8;
+      while (index<notes.length) {
+        const n=notes[index];
+        const start=anchor+(n.start-elapsed)/rate;
+        if (start>through) break;
+        index++;
+        const when=Math.max(anchor,start,clock+.005);
+        const length=anchor+(n.end-elapsed)/rate-when;
+        if (length>.005) queue(n,when,length);
+      }
+      if (index===notes.length) clearInterval(timer);
+    }
+    timer=setInterval(fill,120);
+    fill();
+
+    function queue(n,when,length) {
       const source = context.createBufferSource();
-      source.buffer = bank.get(n.sample);
-      source.playbackRate.value = 2**((n.pitch-n.root)/12);
-      if (wind) {
+      const sample=bank.get(n.sample);
+      source.buffer = sample.buffer;
+      source.playbackRate.value = 2**((n.pitch-sample.root)/12);
+      if (wind && source.buffer.duration>5.8) {
         source.loop = true;
         source.loopStart = 1.5;
         source.loopEnd = 5.8;
       }
       const envelope = context.createGain();
-      const pan = context.createStereoPanner();
-      pan.pan.value = wind ? 0 : Math.max(-.32, Math.min(.32, (n.pitch-60)*.015));
-      source.connect(envelope).connect(pan).connect(bus);
+      source.connect(envelope);
+      if (!mobile && !wind && context.createStereoPanner) {
+        const pan=context.createStereoPanner();
+        pan.pan.value=Math.max(-.32,Math.min(.32,(n.pitch-60)*.015));
+        envelope.connect(pan).connect(bus);
+      } else envelope.connect(bus);
       const gain = envelope.gain;
       const peak = (wind ? .57 : n.bass ? .29 : .46) * Math.min(1.2,n.velocity/90);
       const attack = Math.min(length*.22,wind ? .035 : .004);
@@ -95,7 +145,8 @@ window.createScorePlayer = function (reader, notation) {
       gain.exponentialRampToValueAtTime(.0001,end);
       source.start(when);
       source.stop(end+.01);
-      sources.push(source);
+      sources.add(source);
+      source.onended=()=>{ sources.delete(source); source.disconnect(); };
     }
   }
 
@@ -189,7 +240,8 @@ window.createScorePlayer = function (reader, notation) {
     else {
       // Let scheduled releases and the room decay finish naturally.
       running = false;
-      sources = [];
+      clearInterval(timer);
+      sources.clear();
       bus = null;
       elapsed = 0;
       clearNotes();
@@ -216,14 +268,39 @@ window.createScorePlayer = function (reader, notation) {
     audioClock = enabled(sound);
     if (audioClock) {
       try {
-        if (!context) createSpace();
+        if (!context || context.state==='closed') createSpace();
         const ready = context.resume();
         message.textContent = 'Preparing '+instrument+'…';
         const names = [...new Set(notes.map(n=>n.sample))];
-        const samples = await Promise.all([ready,...names.map(loadSample)]);
+        const bank=new Map();
+        const missing=[];
+        async function worker(){
+          while (names.length && ticket===generation) {
+            const name=names.shift();
+            try {
+              bank.set(name,{buffer:await loadSample(name),root:Number(name.split('-')[1])});
+            } catch { missing.push(name); }
+          }
+        }
+        let timeout;
+        try {
+          await Promise.race([
+            Promise.all([ready,...Array.from({length:mobile ? 2 : 5},worker)]),
+            new Promise((_,reject)=>{ timeout=setTimeout(()=>reject(Error('Audio timeout')),30000); })
+          ]);
+        } finally { clearTimeout(timeout); }
         if (ticket !== generation) return;
-        anchor = now()+(delay || .075);
-        schedule(new Map(names.map((name,i)=>[name,samples[i+1]])));
+        if (context.state!=='running') throw Error('Audio suspended');
+        // A missing sample can use a nearby note of the same instrument.
+        // Transpose from its actual root and retry the missing file next play.
+        if (!bank.size) throw Error('No samples');
+        const available=[...bank.values()];
+        for (const name of missing) {
+          const pitch=Number(name.split('-')[1]);
+          bank.set(name,available.reduce((a,b)=>Math.abs(pitch-a.root)<=Math.abs(pitch-b.root)?a:b));
+        }
+        anchor = now()+(delay || .12);
+        schedule(bank);
       } catch {
         if (ticket !== generation) return;
         pause();
@@ -298,8 +375,8 @@ window.createScorePlayer = function (reader, notation) {
       notes = audio.tracks.flatMap((track,i) => track.filter(n => n.cmd==='note').map(n => {
         const root = roots[instrument].reduce((a,b) => Math.abs(n.pitch-a)<=Math.abs(n.pitch-b) ? a : b);
         return {start:n.start*seconds,end:(n.start+n.duration)*seconds,pitch:n.pitch,
-          velocity:n.volume || 80,bass:i>0,root,sample:instrument+'-'+root};
-      }));
+          velocity:n.volume || 80,bass:i>0,sample:instrument+'-'+root};
+      })).sort((a,b)=>a.start-b.start);
       clearNotes();
       marks = [];
       rows = [];
