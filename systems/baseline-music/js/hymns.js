@@ -71,3 +71,48 @@ window.baselineHymns = [];
     }
   });
 })();
+
+/* No. 32, supplied score. Keep the independent treble voices and the
+   written bass. Bars 13–16 close passes one and two, 17–22 close pass three. */
+(()=>{
+  const form=(body,repeat,ending)=>{
+    const verse=body.split('|'), turn=repeat.split('|');
+    return [...verse,...turn,...verse,...turn,...verse,...ending.split('|')];
+  };
+  const right=form(
+    'z3 A A2 B2|c2 B2 A2 G2|F8-|F8|z3 G G2 A2|B2 A2 G2 F2|E8-|E8|z3 F G2 A2|A2 G2 F2 E2|D8-|D8',
+    'z2 F2 F2 F2|F2 F2 G2 A2|B8-|B8',
+    'z2 G2 G2 A2|B2 B2 (c B2) A|A8-|A8-|A8-|A8'
+  );
+  const alto=form(
+    'C3 C C2 D2|E2 D2 C2 B,2|[A,D]3 A, A,2 B,2|C2 D2 [CE]2 [DF]2|[DF]4 [DE]2 [DE]2|[DE]2 [DE]2 [DE]2 D2|[A,C]4 [B,D]2 [B,D]2|[A,C]2 D2 C2 B,2|A,3 A, A,2 B,2|C2 B,2 A,2 C2|B,6 [CE]2|[B,D]2 [CE]2 [B,D]2 [CE]2',
+    '[DF]2 D2 D2 D2|D2 D2 D2 [DF]2|[DFA]6 [DEA]2|[DEG]6 D2',
+    '[DE]2 [DE]2 [DE]2 [DF]2|[DG]2 [DG]2 [EG] [DG]3|[DF]6 [DF]2|[B,D]4 [DF]4|[CE]8-|[CE]8'
+  );
+  const left=form(
+    'A,2 E2 A2 E2|A,2 E2 A2 E2|D,2 A,2 D2 A,2|D,4 A,2 D2|E,2 B,2 E2 B,2|E,4 E4|A,3 E A4|A,4 A,4|F,2 C2 F2 C2|F,4 F4|B,3 F B2 F2|B,4 B,4',
+    'D4 D,4|D4 D4|E,3 B, E2 B,2|E,3 B, E2 B,2',
+    'E4 E,4|E4 E,4|A,4 A,4|A,4 A,4|A,8-|A,8'
+  );
+  const simple=right.map(bar=>bar.replace(/^z3 ([A-G]) /,(_,note)=>'z2 '+note+'2 ').replace('B2 B2 (c B2) A','B2 B2 B2 A2'));
+  const bass=left.map(bar=>bar.match(/^[A-G],?/)[0]+'8'+(bar.endsWith('-')?'-':''));
+  const marked=right.map((bar,i)=>({0:'"^Majestically"',16:'"^2"',32:'"^3"',44:'"^Final ending"'}[i]||'')+bar);
+  const tempo=60, pulse='1/2', scope='Majestically · 3 passes · 50 bars';
+  const full={right,alto,left,pulse,tempo,amenBars:0};
+  window.baselineHymns.push({
+    title:'Before Your majesty I stand',credit:'Ian Townend · Psalm 93:1–2',category:'Hymns',tempo,
+    edition:{metre:'2/2',unit:8,key:'A',beat:pulse,scope,...full},
+    parts:{
+      piano:[
+        {value:6,label:'Simplified melody and sustained bass',right:simple,left:bass},
+        {value:10,label:'Melody and written bass',right,left},
+        {value:16,label:'Full piano score',original:true,...full}
+      ],
+      clarinet:[
+        {value:5,label:'Simplified rhythm',right:simple},
+        {value:8,label:'Melody',right},
+        {value:9,label:'Melody with rehearsal marks',original:true,right:marked}
+      ]
+    }
+  });
+})();

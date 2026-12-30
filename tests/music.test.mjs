@@ -14,7 +14,7 @@ const review=JSON.parse(readFileSync('systems/baseline-music/reviewed.json','utf
 test('Only complete reviewed versions and their approved pages ship',()=>{
   assert.equal(hash(source),review.catalogueSha256);
   const works=Array.from(published.baselineHymns);
-  assert.deepEqual(works.map(h=>h.title),['Valse lente, Op. 33']);
+  assert.deepEqual(works.map(h=>h.title),['Valse lente, Op. 33','Before Your majesty I stand']);
   assert.deepEqual(works.map(h=>h.title),review.scores.map(h=>h.title));
   const pages=[];
   for(const [index,h] of works.entries()){
@@ -127,6 +127,7 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
   // Check new entries against the score before updating this inventory.
   const expected={
     'Valse lente, Op. 33':96,
+    'Before Your majesty I stand':50,
     'A Shelter in the Rain':16,
     'Abide with Me':16,
     'All People That on Earth Do Dwell':8,
@@ -286,4 +287,19 @@ test('Source passages survive practice reductions and verse expansion',()=>{
   assert.ok(work('O, Do Not Wake').tune.endsWith('c3 A3|G2 G c e d|c3-c2'));
   const jacob=work('Wrestle On, Jacob').tune.split('|');
   assert.deepEqual(jacob.slice(8,16),jacob.slice(16));
+});
+
+test('Townend takes the first ending twice, then the six-bar final ending',()=>{
+  const work=published.baselineHymns.find(h=>h.title==='Before Your majesty I stand');
+  const {right,alto,left}=work.edition;
+  for(const line of [right,alto,left]){
+    assert.deepEqual(line.slice(0,16),line.slice(16,32));
+    assert.deepEqual(line.slice(0,12),line.slice(32,44));
+    assert.notDeepEqual(line.slice(12,16),line.slice(44,48));
+    assert.equal(line.length,50);
+  }
+  assert.deepEqual(Array.from(right.slice(-4)),['A8-','A8-','A8-','A8']);
+  assert.equal(alto.at(-1),'[CE]8');
+  assert.equal(left.at(-1),'A,8');
+  assert.equal(work.parts.piano.find(p=>p.original).alto,alto);
 });

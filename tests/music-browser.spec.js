@@ -45,7 +45,7 @@ for (const width of [390,820,1440]) {
     await expect(page).toHaveTitle('The Music Room');
     await expect(page.locator('h1.title')).toHaveText('The Music Room');
     await expect(page.locator('.bl-pages-menu a[href="/baseline-music/system"]')).toHaveCount(1);
-    await expect(page.locator('#category option')).toHaveText(['All categories','Classical']);
+    await expect(page.locator('#category option')).toHaveText(['All categories','Classical','Hymns']);
     await page.selectOption('#category','Classical');
     await expect(page.locator('#group option')).toHaveText(['All subcategories']);
     await page.fill('#searchMusic','valse');
@@ -152,9 +152,11 @@ async function checkLevels(page,count){
         if(duration!==expected || tracks.length!==(document.getElementById('instrument').value==='piano'?2:1))
           warnings.push([work.title,'incomplete playback',duration,tracks.length]);
       }
-      if(edition && work.edition.alto){
+      const active=work.parts?.[document.getElementById('instrument').value]
+        .find(part=>part.value===Number(document.getElementById('level').value)) || work.edition;
+      if(edition && active.alto){
         const tracks=tune.setUpAudio({}).tracks.filter(track=>track.some(e=>e.cmd==='note'));
-        if(tracks.length!==(work.edition.tenor?4:3)) warnings.push([work.title,'audio tracks',tracks.length]);
+        if(tracks.length!==(active.tenor?4:3)) warnings.push([work.title,'audio tracks',tracks.length]);
       }
       const actualBars=tune.lines.reduce((n,l)=>n+l.staff[0].voices[0].filter(e=>e.el_type==='bar').length,0);
       if(actualBars!==expectedBars) warnings.push([work.title,expectedBars,actualBars]);
@@ -222,7 +224,7 @@ test.describe('Offline score fixtures',()=>{
 
   test('All regression scores render for both instruments',async({page})=>{
     await page.goto(route);
-    await checkLevels(page,55);
+    await checkLevels(page,56);
   });
 
 test('Player follows score time, isolates hands and uses concert pitch for B♭ clarinet', async ({page})=>{
