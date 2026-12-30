@@ -31,6 +31,7 @@ try{
   $db = null;
 
   $report = bl_secure_export_sqlite_copy($source, $output);
+  baseline_contract_assert_clean_export($report);
   $path = $output . '/Shared/Badminton/badminton.json';
   baseline_contract_assert(is_file($path), 'canonical badminton file missing');
   baseline_contract_assert(!is_file($output . '/Shared/badminton-session.json'), 'flattened badminton path was written');
