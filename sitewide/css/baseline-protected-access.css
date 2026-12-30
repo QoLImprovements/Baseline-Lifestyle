@@ -280,15 +280,41 @@ html body[data-app] .bl-protected-code-row input::placeholder{
   -webkit-text-fill-color:#d9d4cc!important;
   opacity:1!important;
 }
+/* Destination buttons and their sections share the same banner palettes. */
+:root{
+  --bl-music-berry:#742050;
+  --bl-music-ink:#ffe4ad;
+  --bl-music-border:#d88864;
+  --bl-music-button:linear-gradient(90deg,#531337,var(--bl-music-berry),#531337);
+  --bl-kitchen-terracotta:#c97149;
+  --bl-kitchen-apricot:#ed995c;
+  --bl-kitchen-wheat:#f5c273;
+  --bl-kitchen-ink:#111;
+  --bl-kitchen-border:color-mix(in srgb,var(--bl-kitchen-ink) 45%,transparent);
+  --bl-kitchen-button:linear-gradient(90deg,var(--bl-kitchen-terracotta),var(--bl-kitchen-apricot) 26%,var(--bl-kitchen-wheat) 50%,var(--bl-kitchen-apricot) 74%,var(--bl-kitchen-terracotta));
+}
+#blProtectedChoices [data-section="music"]{
+  --choice-bg:var(--bl-music-button);
+  --choice-ink:var(--bl-music-ink);
+  --choice-border:var(--bl-music-border);
+}
+#blProtectedChoices [data-section="recipe-box"]{
+  --choice-bg:var(--bl-kitchen-button);
+  --choice-ink:var(--bl-kitchen-ink);
+  --choice-border:var(--bl-kitchen-border);
+}
+#blProtectedChoices button:focus-visible{
+  outline:2px solid #ffd26a;
+  outline-offset:3px;
+}
 html body[data-app] .bl-protected-code-row button{
   min-height:60px!important;
   padding:0 30px!important;
-  border:3px solid #d4d0c9!important;
+  border:3px solid var(--choice-border,#d4d0c9)!important;
   border-radius:17px!important;
-  background:linear-gradient(180deg,#4d4c52 0%,#29282c 100%)!important;
-  background-image:linear-gradient(180deg,#4d4c52 0%,#29282c 100%)!important;
-  color:#fffaf2!important;
-  -webkit-text-fill-color:#fffaf2!important;
+  background:var(--choice-bg,linear-gradient(180deg,#4d4c52 0%,#29282c 100%))!important;
+  color:var(--choice-ink,#fffaf2)!important;
+  -webkit-text-fill-color:var(--choice-ink,#fffaf2)!important;
   font-size:17px!important;
   font-weight:900!important;
   box-shadow:0 10px 24px rgba(0,0,0,.18)!important;

@@ -1,7 +1,7 @@
 [data-app="music"]{
   color-scheme:dark;
   --plum:#2d102e;
-  --berry:#742050;
+  --berry:var(--bl-music-berry);
   --flame:#bc341d;
   --gold:#ffcc50;
   --parchment:#f4d5a1;
@@ -15,15 +15,15 @@
   --bl-slider-track-solid:#893458;
   --bl-slider-thumb-solid:var(--gold);
   --bl-slider-border-solid:#ec9865;
-  --ink:#ffe4ad;
+  --ink:var(--bl-music-ink);
   --muted:var(--parchment);
-  --border:#d88864;
+  --border:var(--bl-music-border);
   --accent:var(--gold);
   --card-bg:#411333;
   --hero-bg:var(--header-gradient);
   --homebar-bg:var(--page-bg);
   --homebar-border:var(--border);
-  --banner-pill-bg:linear-gradient(90deg,#531337,var(--berry),#531337);
+  --banner-pill-bg:var(--bl-music-button);
   --banner-pill-solid:var(--berry);
   --banner-pill-ink:var(--ink);
   --banner-pill-border:var(--border);

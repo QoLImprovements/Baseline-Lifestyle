@@ -18,7 +18,7 @@ function checkSpoonLabels(html) {
 }
 
 test('Protected choice stays inside the mobile viewport',async ({page})=>{
-  for(const width of [320,355,390,768,900]){
+  for(const width of [320,355,390,768,900,1440]){
     await page.setViewportSize({width,height:760});
     await page.goto('/');
     await expect(page.locator('#bl-communal-toggle,#bl-communal-menu')).toHaveCount(0);
@@ -33,6 +33,15 @@ test('Protected choice stays inside the mobile viewport',async ({page})=>{
     await page.fill('#blProtectedCode','1234');
     await page.click('#blProtectedSubmit');
     await expect(page.locator('#blProtectedChoices button')).toHaveText(['The Music Room','The Recipe Cupboard']);
+    const music=page.getByRole('button',{name:'The Music Room',exact:true});
+    const kitchen=page.getByRole('button',{name:'The Recipe Cupboard',exact:true});
+    await expect(music).toHaveCSS('background-image',/rgb\(116, 32, 80\)/);
+    await expect(music).toHaveCSS('color','rgb(255, 228, 173)');
+    await expect(kitchen).toHaveCSS('background-image',/rgb\(245, 194, 115\)/);
+    await expect(kitchen).toHaveCSS('color','rgb(17, 17, 17)');
+    await expect(music).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(kitchen).toBeFocused();
     for(const item of await page.locator('#blProtectedChoices button').all()){
       const box=await item.boundingBox();
       expect(box.x).toBeGreaterThanOrEqual(0);

@@ -1964,7 +1964,7 @@ $amountText = static function(float $n): string {
 <title><?= $slug ? $escape($records[$slug][1]) . ' · ' : '' ?><?= $detail ? $escape($recipe['title']).' · ' : ($library ? 'Ingredient Library · ' : 'Recipes · ') ?>The Recipe Cupboard · Baseline Lifestyle</title>
 <link href="/sitewide/css/baseline-themes.css?v=sha256-8c5f16de6e3950ba" rel="stylesheet"/>
 <link href="/sitewide/css/baseline-sitewide.css?v=sha256-d1d6e0b391ac7376" rel="stylesheet"/>
-<link href="/sitewide/css/baseline-protected-access.css?v=sha256-fdffc55d195ed1fa" rel="stylesheet" data-protected-access-style="true"/>
+<link href="/sitewide/css/baseline-protected-access.css?v=sha256-e0c9578a228e2663" rel="stylesheet" data-protected-access-style="true"/>
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link rel="stylesheet" href="/sitewide/css/baseline-header-canonical.css?v=sha256-33adc17d6020d28f">
@@ -1974,15 +1974,15 @@ $amountText = static function(float $n): string {
 <link rel="stylesheet" href="/systems/baseline-food-approach/css/baseline-food-ingredient-detail.css?v=CUPBOARD_RECORDS_1">
 <style>
 html[data-app="recipe-box"] {
-  --terracotta:#c97149;
-  --apricot:#ed995c;
-  --wheat:#f5c273;
-  --ink:#111; --muted:var(--ink); --border:color-mix(in srgb,var(--ink) 45%,transparent);
+  --terracotta:var(--bl-kitchen-terracotta);
+  --apricot:var(--bl-kitchen-apricot);
+  --wheat:var(--bl-kitchen-wheat);
+  --ink:var(--bl-kitchen-ink); --muted:var(--ink); --border:var(--bl-kitchen-border);
   --card:var(--wheat); --card-bg:var(--card);
   --accent:var(--ink); --accent-2:var(--ink); --accent-soft:var(--apricot);
   --link:var(--ink); --link-hover:var(--ink);
   font-family:var(--font);
-  --page-bg:linear-gradient(90deg,var(--terracotta),var(--apricot) 26%,var(--wheat) 50%,var(--apricot) 74%,var(--terracotta));
+  --page-bg:var(--bl-kitchen-button);
   --header-gradient:var(--page-bg);
   --homebar-bg:var(--page-bg); --homebar-border:var(--border);
   --banner-pill-bg:var(--page-bg);
@@ -2094,7 +2094,7 @@ body[data-app="recipe-box"] {
 #book-tip > div + div {margin-top:.5em}
 #book-tip {position:fixed;box-sizing:border-box;overflow-wrap:anywhere;overflow-y:auto;max-width:min(300px,92vw);padding:10px 14px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border);color:var(--ink);z-index:99999;pointer-events:none;font:14px/1.5 var(--font);white-space:pre-line;box-shadow:var(--shadow)}
 </style>
-<script defer src="/sitewide/js/baseline-protected-access.js?v=sha256-e78fb935f82da1a2"></script>
+<script defer src="/sitewide/js/baseline-protected-access.js?v=sha256-4508d17a79a31e30"></script>
 <script defer src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script>
 <script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script>
 <script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script>
