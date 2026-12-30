@@ -79,7 +79,7 @@ test('All repertoire has distinct routes and a playable score',()=>{
 
 test('Every written part keeps the complete form, including pickups and final bars',()=>{
   function duration(bar){
-    const line=bar.replace(/"[^"]*"/g,'').replace(/\{[^}]+\}/g,'').replace(/!.*?!/g,'').replace(/\[[^\]]+\]/g,'C');
+    const line=bar.replace(/\[K:[^\]]+\]/g,'').replace(/"[^"]*"/g,'').replace(/\{[^}]+\}/g,'').replace(/!.*?!/g,'').replace(/\[[^\]]+\]/g,'C');
     return [...line.matchAll(/[a-gA-Gz][,']*(\d*)(\/\d*)?/g)].reduce((n,[,length,divisor])=>
       n+Number(length||1)/(divisor?Number(divisor.slice(1)||2):1),0) - (bar.match(/\(3/g)||[]).length;
   }
@@ -113,9 +113,10 @@ test('Every written part keeps the complete form, including pickups and final ba
 for(const [name,library] of [['published',published.baselineHymns],['regression',hymns]]) test(name+' subcategories contain at least two titles',()=>{
   const counts=new Map();
   for(const h of library){
+    if(h.reading) assert.match(h.url,/^https:/);
+    if(!h.group){assert.ok(h.category);continue;}
     const key=(h.category||'Hymns')+'/'+h.group;
     counts.set(key,(counts.get(key)||0)+1);
-    if(h.reading) assert.match(h.url,/^https:/);
   }
   for(const [key,n] of counts) assert.ok(n>=2,key);
 });
@@ -125,6 +126,7 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
   // Count the pickup and closing part-bar separately and include all returns.
   // Check new entries against the score before updating this inventory.
   const expected={
+    'Valse lente, Op. 33':96,
     'A Shelter in the Rain':16,
     'Abide with Me':16,
     'All People That on Earth Do Dwell':8,

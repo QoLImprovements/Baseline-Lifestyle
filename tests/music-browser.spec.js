@@ -45,7 +45,7 @@ for (const width of [390,820,1440]) {
     await expect(page).toHaveTitle('The Music Room');
     await expect(page.locator('h1.title')).toHaveText('The Music Room');
     await expect(page.locator('.bl-pages-menu a[href="/baseline-music/system"]')).toHaveCount(1);
-    await expect(page.locator('#category option')).toHaveText(['All categories','Contemporary','Hymns']);
+    await expect(page.locator('#category option')).toHaveText(['All categories','Classical','Contemporary','Hymns']);
     await page.selectOption('#category','Hymns');
     await page.selectOption('#group','Christmas');
     await page.fill('#searchMusic','lantern');
@@ -220,7 +220,7 @@ test.describe('Offline score fixtures',()=>{
 
   test('All regression scores render for both instruments',async({page})=>{
     await page.goto(route);
-    await checkLevels(page,54);
+    await checkLevels(page,55);
   });
 
 test('Player follows score time, isolates hands and uses concert pitch for B♭ clarinet', async ({page})=>{
@@ -467,4 +467,41 @@ test('Hymn endings play once after the selected verses',async({page})=>{
   }
 });
 
+});
+
+test('Merikanto plays both repeats and the coda in each piano view',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(route+'?piece=valse-lente-op-33');
+  await expect(page.locator('#pieceTitle')).toHaveText('Valse lente, Op. 33');
+  const views=await page.evaluate(()=>{
+    const render=ABCJS.renderAbc;
+    let tracks;
+    ABCJS.renderAbc=(...args)=>{
+      const tunes=render(...args);
+      tracks=tunes[0].setUpAudio({}).tracks.map(track=>{
+        const bars=Array.from({length:96},()=>[]);
+        for(const event of track) if(event.cmd==='note') bars[Math.floor(event.start/.75)].push(event.pitch);
+        return bars;
+      });
+      return tunes;
+    };
+    const hands=document.getElementById('hands');
+    return ['right','left','both'].map(value=>{
+      hands.value=value;
+      hands.dispatchEvent(new Event('change'));
+      return tracks;
+    });
+  });
+  const [[right],[left],both]=views;
+  expect(both).toEqual([right,left]);
+  for(const hand of both){
+    expect(hand.slice(0,16)).toEqual(hand.slice(16,32));
+    expect(hand.slice(32,60)).toEqual(hand.slice(60,88));
+    expect(hand[91]).toEqual([]);
+  }
+  expect(left[0]).toEqual([46,53,58]);
+  expect(right[40]).toEqual([80,67,71,69,72,70,74]);
+  expect(right[95]).toEqual([62,70,74]);
+  expect(left[95]).toEqual([34,41,46]);
+  expect(Number(await page.locator('#position').getAttribute('max'))).toBeCloseTo(96*3*60/104,4);
 });
