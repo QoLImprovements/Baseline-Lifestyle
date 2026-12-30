@@ -525,8 +525,10 @@ test('Jigsaw uses server-saved 200 percent minimum zoom, coherent music controls
   assert.match(html,/id="weightCoherenceFullscreenBtn"[^>]*aria-keyshortcuts="Alt\+F"/);
   assert.match(html,/id="weightCoherenceToolbarSettingsBtn"[^>]*aria-keyshortcuts="Alt\+S"/);
   assert.match(jigsawCss,/\.weight-coherence-hotkey\{[\s\S]*?clip-path:inset\(50%\)!important/);
-  assert.ok(html.indexOf('id="weightCoherenceLiveXp"') < html.indexOf('id="weightCoherenceWorkspace"'));
-  assert.ok(html.indexOf('id="weightCoherenceStatus"') > html.indexOf('class="weight-coherence-board-shell"'));
+  const xp = html.indexOf('id="weightCoherenceLiveXp"');
+  const board = html.indexOf('class="weight-coherence-board-shell"');
+  assert.ok(xp >= 0 && xp < html.indexOf('id="weightCoherenceWorkspace"'));
+  assert.ok(board >= 0 && board < html.indexOf('id="weightCoherenceStatus"'));
   assert.match(jigsaw,/setAttribute\('data-tooltip',tooltip\.replace/);
   assert.match(html,/data-jigsaw-panel="game"[^>]*>Puzzle<\/button>/);
   assert.doesNotMatch(html,/data-jigsaw-panel="game"[^>]*>Game<\/button>/);

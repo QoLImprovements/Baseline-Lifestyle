@@ -106,7 +106,7 @@ test('Homepage Markdown, link list and public contact match the page', (t) => {
 });
 
 test('Food routes retain the complete app body and describe only the requested recipe', (t) => {
-  if (!requirePhp(t)) return;
+  if (!requirePhp(t, ['dom'])) return;
   const source = read('systems/baseline-food-approach/baseline-food-approach.html');
   const script = 'sitewide/recipe-page.php';
   const recipes = urls.filter(url => url.startsWith(food + 'recipes/'));
@@ -137,7 +137,7 @@ test('Food routes retain the complete app body and describe only the requested r
 });
 
 test('Personal Care keeps its full parent, options and guidance without food schema', (t) => {
-  if (!requirePhp(t)) return;
+  if (!requirePhp(t, ['dom'])) return;
   const source = read('systems/baseline-natural-skincare/baseline-natural-skincare.html');
   const prefix = root + 'baseline-natural-skincare/recipes/';
   const records = [...source.matchAll(/<div class="recipe card [^>]*data-recipe-slug="([^"]+)"[^>]*>[\s\S]*?<h3>([^<]+)<\/h3>/g)];

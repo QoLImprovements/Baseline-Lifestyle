@@ -7,7 +7,8 @@ import { managedAssets, repoRoot, syncSharedAssets, versionedAssetUrl } from '..
 
 test('every managed shared asset is current across all runtime consumers', () => {
   const result = syncSharedAssets(repoRoot);
-  assert.deepEqual(result.changes, []);
+  assert.deepEqual(result.changes, [], 'run npm run assets:sync after managed asset edits');
+  for (const asset of managedAssets) assert.ok(result.counts.get(asset) > 0, asset);
   assert.equal(result.counts.size, managedAssets.length);
 });
 

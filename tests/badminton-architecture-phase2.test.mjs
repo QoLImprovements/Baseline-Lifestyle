@@ -389,12 +389,15 @@ test("Badminton render failure diagnostics never instruct users to clear browser
 test("Badminton server auth is authoritative for moderator/admin score permission", () => {
   const start = source.indexOf("function serverAuthIsLoggedIn");
   const end = source.indexOf("function currentUserCanEditPlayerPrefs", start);
+  assert.ok(start >= 0 && end > start);
   const authBlock = source.slice(start, end);
   assert.match(authBlock, /lastServerAuth\.logged_in/);
   assert.match(authBlock, /lastServerAuth\.is_developer \|\| lastServerAuth\.is_badminton_admin/);
   const managerStart = authBlock.indexOf("function currentUserIsManager");
+  assert.ok(managerStart >= 0);
   const managerBlock = authBlock.slice(managerStart);
   assert.ok(
+    managerBlock.includes("if(currentUserIsModerator()) return true;") &&
     managerBlock.indexOf("if(currentUserIsModerator()) return true;") <
       managerBlock.indexOf("auth\.authed !== true"),
     "server-authoritative moderator/admin check must run before generic sitewide auth gating"
@@ -415,8 +418,10 @@ test("Players & Pairs retains real account metadata behind canonical login label
   assert.match(rosterSource, /player\.loginEmail = nextLogin/);
   const buildStart = rosterSource.indexOf("function buildLoginOptions");
   const buildEnd = rosterSource.indexOf("function loadLoginOptions", buildStart);
+  assert.ok(buildStart >= 0 && buildEnd > buildStart);
   const buildBlock = rosterSource.slice(buildStart, buildEnd);
   assert.ok(
+    buildBlock.includes("loginOptions.forEach") &&
     buildBlock.indexOf("loginOptions.forEach") < buildBlock.indexOf("if(!map[canonicalModeratorKey])"),
     "real login records must be considered before the PeterBW fallback alias"
   );
