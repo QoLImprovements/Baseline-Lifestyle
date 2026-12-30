@@ -122,7 +122,7 @@ test('Removed scores cannot be selected through old links',async({page})=>{
   const window={baselineHymns:[]};
   require('node:vm').runInNewContext(readFileSync('tests/support/withdrawn-music.js','utf8'),{window});
   const slugs=window.baselineHymns.map(h=>h.title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-'));
-  expect(slugs).toHaveLength(62);
+  expect(slugs).toHaveLength(54);
   const blocked=await page.evaluate(slugs=>slugs.every(slug=>{
     history.replaceState(null,'','?piece='+slug+'&view=print');
     dispatchEvent(new PopStateEvent('popstate'));

@@ -26,7 +26,15 @@ test('Only complete reviewed versions and their approved pages ship',()=>{
     "Theme · Concerto for Oboe and Strings",
     "Minuet · Allegretto",
     "Chorale · St. Matthew Passion",
-    "Berceuse de Jocelyn"]);
+    "Berceuse de Jocelyn",
+    "If with All Your Hearts Ye Truly Seek Him",
+    "Andante · Violin Concerto, Op. 64",
+    "Gavotte · Gluck–Brahms",
+    "Serenade · Quartet in F",
+    "Romance · Eine kleine Nachtmusik",
+    "In Peace Your Sheep May Graze",
+    "O Rest in the Lord",
+    "Where’er You Walk"]);
   assert.deepEqual(works.map(h=>h.title),review.scores.map(h=>h.title));
   const pages=[];
   for(const [index,h] of works.entries()){
@@ -101,8 +109,14 @@ test('All repertoire has distinct routes and a playable score',()=>{
 test('Every written part keeps the complete form, including pickups and final bars',()=>{
   function duration(bar){
     const line=bar.replace(/\[M:[^\]]+\]/g,'').replace(/\[K:[^\]]+\]/g,'').replace(/"[^"]*"/g,'').replace(/\{[^}]+\}/g,'').replace(/!.*?!/g,'').replace(/\[[^\]]+\]/g,'C');
-    return [...line.matchAll(/[a-gA-Gzx][,']*(\d*)(\/\d*)?/g)].reduce((n,[,length,divisor])=>
-      n+Number(length||1)/(divisor?Number(divisor.slice(1)||2):1),0) - (bar.match(/\(3/g)||[]).length;
+    let sixths=0, remaining=0;
+    for(const [token,n,d] of line.matchAll(/\(3|[a-gA-Gzx][,']*(\d*)(\/\d*)?/g)){
+      if(token==='(3'){remaining=3;continue;}
+      sixths+=(remaining ? 4 : 6)*Number(n||1)/(d ? Number(d.slice(1)||2) : 1);
+      if(remaining) remaining--;
+    }
+    assert.equal(remaining,0,'incomplete triplet in '+bar);
+    return sixths/6;
   }
   for(const work of hymns.filter(h=>h.edition)){
     const {metre,unit,right}=work.edition;
@@ -170,7 +184,7 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
     "Serenade · Quartet in F":34,
     "Gavotte · Gluck–Brahms":67,
     "O Rest in the Lord":61,
-    "Where’er You Walk":76,
+    "Where’er You Walk":72,
     'A Shelter in the Rain':16,
     'Abide with Me':16,
     'All People That on Earth Do Dwell':8,
@@ -403,4 +417,31 @@ test('Bass and inner voices keep their printed registers through clef changes',(
   assert.equal(carol.left[7],'B,4 =B,2');
   assert.equal(march.left[3],'D,2 D,2 (G,=F,E,D,)');
   assert.equal(march.left[7],'G,4 z4');
+});
+
+test('Photographed keyboard settings preserve their printed returns and voice changes',()=>{
+  const get=title=>published.baselineHymns.find(h=>h.title===title);
+  const gavotte=get('Gavotte · Gluck–Brahms').edition;
+  for(const line of [gavotte.right,gavotte.left]){
+    assert.match(line[24],/\[K:Bb\]/);
+    assert.deepEqual(line.slice(25,32),line.slice(33,40));
+    assert.ok(line[42].endsWith('[K:G]'+line[0]));
+    assert.deepEqual(line.slice(43,66),line.slice(1,24));
+    assert.equal(line[66],line[24].split(' [K:Bb]')[0]);
+  }
+  const quartet=get('Serenade · Quartet in F').edition;
+  assert.equal(quartet.leftClef,'treble');
+  assert.deepEqual(Array.from(quartet.tenor,(bar,i)=>bar.includes('clef=')?i+1:null).filter(Boolean),[15,25,34]);
+  const pastorale=get('In Peace Your Sheep May Graze');
+  for(const part of Object.values(pastorale.parts).flat()){
+    for(const i of [2,3,18,19]){
+      if(part.noLyrics) assert.match(part.right[i],/8$/);
+      else assert.equal(part.right[i].split('(3').length,3);
+    }
+  }
+  const semele=get('Where’er You Walk').edition;
+  for(const line of [semele.right,semele.alto,semele.left]){
+    assert.deepEqual(line.slice(1,27),line.slice(40,66));
+  }
+  assert.match(semele.right.at(-1),/!fermata!/);
 });

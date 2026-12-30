@@ -294,7 +294,7 @@ window.baselineHymns = [];
     const full={right,left};
     if(inner || lower) Object.assign(full,{alto:inner ? bars(inner) : undefined,pulse,tempo,amenBars:0});
     if(lower) full.tenor=bars(lower);
-    const strip=s=>s.replace(/\{[^}]*\}/g,"").replace(/"[^"]*"|![^!]+!|[().]/g,'');
+    const strip=s=>s.replace(/\{[^}]*\}/g,"").replace(/"[^"]*"|![^!]+!|\((?!3)|[).]/g,'');
     const notes=/[_=^]?[A-Ga-g][,']*/g;
     const melody=right.map(s=>s.replace(/\[([^\]]+)\]/g,(chord,body)=>
       body.includes(':') ? chord : body.match(notes).at(-1)));
@@ -302,9 +302,13 @@ window.baselineHymns = [];
     const guide=line=>line.map((s,i)=>{
       const directives=s.match(/\[[KM]:[^\]]+\]/g)?.join('')||'';
       const note=strip(s).replace(/\[[KM]:[^\]]+\]/g,'').match(notes)?.[0]||'z';
-      const duration=Array.from(simple[i].replace(/\[[KM]:[^\]]+\]/g,'')
+      const rhythm=simple[i].replace(/\[[KM]:[^\]]+\]/g,'');
+      // Three equal quavers or semiquavers occupy two of their written units.
+      const duration=Array.from(rhythm
         .matchAll(/[A-Ga-gzx][,']*(\d*)(\/?)/g),([,n,slash])=>Number(n||1)/(slash?2:1))
-        .reduce((a,b)=>a+b,0);
+        .reduce((a,b)=>a+b,0) -
+        Array.from(rhythm.matchAll(/\(3[_=^]?[A-Ga-gzx][,']*(\/?)/g),m=>m[1]?0.5:1)
+          .reduce((a,b)=>a+b,0);
       return directives+note+duration;
     });
     const slow=guide(simple), foundation=guide(left);
@@ -411,4 +415,183 @@ window.baselineHymns = [];
     'A6|F2 A2 F2|A6|F2 D2 E2|F2 D2 E2|G2 E2 F2|A2 F2 G2|B2 c2 A2|B2 c2 A2|B2 cA BG|AF GE F2|D4 D2|C6-|!fermata!C6|[M:4/4][K:F clef=bass]'+
     'F,C FC G,B, EB,|(A,C F2) (B,D F2)|A,C F2 _B,D FD|=B,D F2 CE C2|F,C GC G,B, EB,|A,C F2 B,D F2|=B,D FD B,4|C4 C,G, B,2|(A,C, F,2) (A,,F, A,2)|(G,,C, B,2) (C,B, C2)|[F,,C,]4 [D,A,]4|[A,,E,]4 z4|[B,,F,]4 !fermata![C,E,]3 F,|F,A, CF z4|[F,C]2 F,,2 !fermata![F,C]4');
   window.baselineHymns.at(-1).edition.leftClef='treble';
+
+  // Bar numbers include the pickup. A second stem can continue while the
+  // other voice moves. Invisible rests keep these voices aligned.
+  function inner(count, length, entries, pickup=0){
+    return Array.from({length:count},(_,i)=>entries[i+1] ||
+      'x'+(i===0 && pickup ? pickup : i===count-1 ? length-pickup : length)).join('|');
+  }
+
+  // Elijah, p. 15. The recitative is included in the keyboard setting.
+  score('If with All Your Hearts Ye Truly Seek Him','Mendelssohn · Elijah, No. 10','C','3/4',82,'Hymns','Recitative · cantabile e legato',
+    '!mf!(!1!G4 !5!e2|!4!d4 c2|B3 !2!B (!3!c!1!A)|(!3!G2 !1!E2) z2|!>(!(GA) (Bc) (dc)|c2 B2 !>)!z2|d2 c2 A2|G4) z2|'+
+    '((G4 e2)|d4 c2|B3 B (cA)|G2 E2) z2|!f!(!tenuto!c!tenuto!c BA !1!G!2!^F|!>(!^F2 G2) !>)!z2|(!tenuto!e2 !tenuto!d2 !tenuto!c2|B4) (c2|c2 ^F2 (AG)|G4) z2|'+
+    '!mf!(!5!c2 z2 !<(!(B^G)|!<)!!>(!(^G2 A) !>)!(e dB))|(!4!B2 !5!c) (c cB|AG ^FF AF|!>(!E2 ^D2) !>)!z2|(!4!c2 z2 "^cresc."Bc|(B2 A2)) z2|(!tenuto!c2 z2 Bc|"^rit."!>(!B6|!fermata!A4) !>)!z2|'+
+    '!pp!"^a tempo"((G4 e2)|d4 c2|B3 B cA|!>(!(G2 E2)) !>)!z2|!mf!(!1!(GA) !<(!(Bc) (dc)|!<)!c2 B2 z2|d2 (ed) (cB)|c6)|!f!((Gf) (ed) (cB)|c4 A2)|!<(!(G2 AB !<)!!>(!d3/ c/|[Ec]6- !>)!|!fermata![Ec]6)',
+    'C,E, G,C- C2|F,A, C F- F2|G,B, D F- F2|C,3 G, C2|E,4 [F,A,]2|G,2 G,2 z2|[F,A,]6|G,6|'+
+    'C C, E, C- C2|F,A, C F- F2|G,B, D F- F2|C,3 (G, C2)|[A,,E,]2 [B,,^D,]4|([B,,^D,]2 E,2) z2|G,2 ^F,2 E,2|^D,4 E,2|=D,4 [D,C]2|[G,B,]4 z2|'+
+    '!1!!5![E,C]2 z2 (B,^G,)|(^G,2 A,2) G,2|^G,2 A,2 z2|A,4 A,2|[B,,-G,]2 [B,,^F,]2 z2|[B,,^D,^F,]6|[B,,^D,^F,]6|[B,,^D,^F,]6|[B,,^D,^F,]6-|!fermata![B,,D,F,]4 z2|'+
+    'C,E, G,C- C2|F,A, D F- F2|G,B, D F- F2|C,E, G,C- C2|E,4 [F,A,]2|G,2 G,2 z2|F,2 F,2 G,2|A,6|[B,,G,]4 [F,G,]2|[E,G,]2 F,2 ^F,2|(G,4 [G,,G,]2)|[C,G,]6-|!fermata![C,G,]6',
+    inner(41,6,{39:'G4 G2'}),
+    inner(41,6,{5:'C4 x2',8:'B,2 C2 D2',33:'C4 x2',35:'A,4 x2',36:'A,2 B,2 "^rall."A,2',38:'x2 A,4'}));
+
+  // Op. 64, p. 28. Keep the overlapping dotted beats and final grace group.
+  const violinOpening='(!3!e3 !4!f!2!d!1!B|!5!a3 !4!g3|g) (fe dAf|(e3 d2)) z';
+  const violinBass='!5!C,3 z3|!5!C,3 C,3|C,3 F,3|G,3 G,2 F,';
+  const violinInner='!5!C,!3!G,!1!C !2!A,!3!F,!4!D,|C,!4!^D,!3!^F, E,CG,|C,_B,B, A,3|G,CE z B,2';
+  score('Andante · Violin Concerto, Op. 64','Mendelssohn · No. 21','C','6/8',54,'Classical','Legatissimo · No. 21',
+    violinOpening+'|(Gce d2 (B/A/|Gce d2) B/A/|Gce g2 "^dim."e/d/|cAg e2) (G|'+
+    '!p!e3 fdB|a3 g3|gfe dAf|f3 e3)|"^cresc."(Adf [^ce]2 c/A/|Adf a2 g/c/|cfa c\'3)|'+
+    '!f!(c\'c\'c\' (c\'b)a|"^dim."gec e2 d|!p!c3) !accent!(^c3-|c3 ^d3|e2 !f!g- gfe|def c3/ B/ e/ d/|c2) c !mf!(!tenuto!^c2 c|d2) d (^d3|e2 g- gfe|def "^rit."c3/ B/ !5!e/ !4!d/|{/Bcd}c3 [Ec]3-)|!fermata![Ec]6',
+    violinBass+'|E,3 F,3|CE,G, F,G,B,|E,3- E,3|F,3 G,2 z|!5!C,3 z3|!5!C,3 C,3|C,3 F,2 D,|B,,A,^G, A,A,=G,|'+
+    '[C,F,]A,A, A,,A,G,|!tenuto![D,F,]A,[F,A,] !tenuto![C,E,]!tenuto!_B,2|[C,F,]3 F,2 E,|[^D,B,]3 =D,3|[D,C]2 [D,F,] E,2 [E,G,]|C,3 A,,3|D,A,F, B,,B,A,|'+
+    '[C,G,]2 [C,E,] F,3|F,^C,D, G,G,F,|[C,E,]G,E, A,,A,G,|D,A,F, B,,B,A,|[C,G,]2 E, F,3|F,^C,D, G,G,[G,,G,]|"_Ped."[C,G,]3 [C,G,]3|!fermata![C,G,]6',
+    inner(27,6,{20:'cc_B A3',24:'e c_B A3',25:'A3 G3'}),
+    violinInner+'|E,G,G, F,G,B,|x6|C3 _B,CC|A,C2 B,2 x|'+violinInner.split('|').slice(0,3).join('|')+
+    '|x6|x6|x6|x3 z A,2|x3 z z G,|x6|CA,F, A,,A,G,|x6|x6|x6|x6|x6|x6|x6|x6|x6');
+
+  // Gluck–Brahms, pp. 24–25. Join complementary half-bars at the
+  // double bars, then return in G major and finish at Fine.
+  const gavotte='!p!!<(!(!3!B!2!A) !1!B!2!c|dg .f.e !<)!!>(!.[Bd]2 .[Bd]2|!>)!!tenuto![Bd]2 .B.c (dB ed)|c2 .B.A (dc) .B.A|'+
+    '(B2 G2) (BA) Bc|(dg) .f.e (.d2 .d2)|d2 (ga bg) .d\'.b|a2 .g.f (fe) .d.^c|'+
+    'd4 !p!(BA) .B.c|(dg) .f.e (.[Bd]2 .[Bd]2)|!tenuto![Bd]2 .B.c (dB ed)|c2 .B.A (dc) .B.A|'+
+    '!accent!(B2 G2) (BA) .B.c|(dg) .f.e (.d2 .d2)|d2 (ga bg) d\'b|a2 .g.f (fe) .d.^c|'+
+    'd4 !p!"^dolce"(da c\'a|bb gf gd bg|ag fe da c\'a|ba gf "^rit."gd bg|!fermata!b4) (BA) .B.c|'+
+    '(dg) fe .d2 .d2|!tenuto!d2 (Bc dB ed)|!tenuto!d2 .c.B (BA) !tenuto!G!tenuto!F|G4';
+  const gBass='G,F, G,A,|[G,B,]2 z2 G,,B,, D,G,|G,,2 z2 G,2 G,2|F,4 [D,F,]2 [D,F,]2|'+
+    'G,4 (G,F,) G,A,|[G,B,]2 z2 G,,B,, D,G,|G,,2 z2 [G,B,]2 [G,B,]2|[F,D]2 z2 A,2 A,2|'+
+    '[D,F,A,]4 G,F, G,A,|[G,B,]2 z2 G,,B,, D,G,|G,,2 z2 G,2 G,2|F,4 [D,F,]2 [D,F,]2|'+
+    'G,4 (G,F,) G,A,|[G,B,]2 z2 G,,B,, D,G,|G,,2 z2 [G,B,]2 [G,B,]2|[F,D]2 z2 A,2 A,2|'+
+    '[D,F,A,]4 [D,F,]2 [D,F,]2|!tenuto![D,G,]4 .[E,A,]2 .[E,A,]2|!tenuto![D,F,]4 .[D,F,]2 .[D,F,]2|[D,G,]4 [B,,G,]2 [B,,G,]2|'+
+    '!fermata![D,F,]4 G,F, G,A,|[G,B,]2 z2 G,,B,, D,G,|G,,2 z2 [D,G,]2 [D,G,]2|[D,F,]2 z2 [D,C]2 z2|[G,B,]4';
+  const minor='!p!(!4!.b2 .g2)|!tenuto!^f2 z2 (!3!.f2 .d2)|g2 z2 (.d2 .B2)|e4 d4|'+
+    '(B2 G2) (b2 g2|e4) (.f2 .c2)|d2 z2 (.f2 .d2)|g2 z2 A2 z2|B2 z2';
+  const minorBass='G,B, DB,|D,A, CA, D,A, CA,|G,B, DB, G,B, DB,|C,G, CG, D,^F, CF,|'+
+    'G,B, DB, G,B, DB,|C,G, CG, F,A, EA,|B,D B,F, D,F, B,D|E,B, EB, F,D FD|B,D B,A,';
+  score('Gavotte · Gluck–Brahms','Gluck · Brahms · pp. 24–25','G','4/4',90,'Classical','Gavotte · repeat and D.C. al Fine',
+    gavotte+' [K:Bb]'+minor+' '+minor+' (b2 g2)|c\'2 a2 .g2 .^f2|g4 [K:G]'+gavotte,
+    gBass+' [K:Bb]'+minorBass+' '+minorBass+' G,F, DB,|C,E, CE, .[D,B,]2 .[D,A,]2|[G,B,]4 [K:G]'+gBass);
+
+  // Quartet in F, pp. 19–20. The lower stave begins and returns in treble.
+  const cBar='[CE]2 G2 [CE]2 G2', fBar='[CF]2 A2 [CF]2 A2';
+  const cClose='[CE]2 [CE]2 [CE]2 z2';
+  const light='(agfe) (edcB)';
+  score('Serenade · Quartet in F','Haydn · No. 15','C','4/4',88,'Classical','Andante cantabile · Lightly',
+    '!p!"^cantabile"!3!e3/ f/|(!5!g!3!e !1!c4) (!3!ge|af c4) !3!f!5!a|'+light+'|(Bc G4) g3/ g/|'+
+    '(g a/g/) .f.e (ed) .c.B|(B2 c2) z2 (e3/ f/|ge c4) (ge|af c4) (fa)|'+light+'|'+
+    '(d/c/B/c/) G4 g3/ g/|(g a/g/) .f.e edcB|(c2 c2) z2 (c3/ d/|ec ge d4)|'+
+    '(dc ec A3) (c|Bd !tenuto!d4) (dc|BA !tenuto!A4) BG|[^Fd]4 [Gc]_B AG|[^Fe]3 [FA] ([Gc]_B AG)|'+
+    '(G2 ^F2) z2 (d2|d\'2) d\'3/ d\'/ c\'_b a g|[d^f]2 c\'3/ c\'/ [fc\']4|=b2 ab c\'a g^f|g2 G3/ G/ !fermata!G2 (e3/ f/|'+
+    'ge c4) (ge|af c4) fa|'+light+'|(Bc) G4 g3/ g/|(ag) .f.e (gf) .e.d|(ec\') !accent!c\'4 (ef)|'+
+    '(ag) .f.e (fd) .c.B|!<(!c3 (e !<)!(gf) .d.B|c3) (e/g/ gf dB|([FB]4 !fermata![Ec]2))',
+    ['z2',cBar,fBar,'[CE]2 G2 [G,F]4',cClose,'[CE]2 G2 G,2 F2',cClose,cBar,fBar,'[CE]2 G2 [G,F]4',cClose,
+      '[CE]2 G2 G,2 F2','[CE]2 [CG]2 [CE]2 z2','[CE]2 G2 [B,D]2 G2','[G,E]2 G2 [K:C clef=bass]^F,2 D2',
+      '[G,B,]2 D2 G,2 z2','[C,E,]2 A,2 [^C,E,]4','D,A, DA, [_E,C]4','D,4 _E,4','D,4 C2 z2',
+      'G,D _B,D G,D _B,D','A,D CD D,D A,D','G,D B,D C,C E,C','G,D B,D !fermata![G,B,]2 z2',
+      '[K:C clef=treble]'+cBar,fBar,'[CE]2 G2 G,2 F2',cClose,'C4 D4','C4 C4','C4 G,2 F2','C4 G,4','C4 x4','[K:C clef=bass]C2 G,2 !fermata!C,2'].join('|'),
+    null,inner(34,8,{19:'x A,D A, x G,^C G,',20:'x G,C G, x4',
+      29:'E2 G2 F2 G2',30:'E2 G2 E2 G2',31:'E2 G2 x4',
+      32:'E2 G2- G2 F2',33:'EG EG DF DF'},2));
+  window.baselineHymns.at(-1).edition.leftClef='treble';
+  const quartet=window.baselineHymns.at(-1);
+  // ABCJS takes staff clef changes from its first voice.
+  const clefs=quartet.edition.tenor;
+  clefs[14]='x4 [K:C clef=bass]x4';
+  clefs[24]='[K:C clef=treble]x8';
+  clefs[33]='[K:C clef=bass]x6';
+  quartet.edition.left=quartet.parts.piano.at(-1).left=quartet.edition.left.map(s=>s.replace(/\[K:C clef=[a-z]+\]/g,''));
+
+  // Eine kleine Nachtmusik, p. 21. Chord pairs have a single stem.
+  const answer='!2!e3 !4!g f!1!d fa|g3/ e/ g) z ';
+  const broken='CG,C E DB,D F';
+  score('Romance · Eine kleine Nachtmusik','W. A. Mozart · No. 16','C','4/4',80,'Classical','Andante · No. 16',
+    '!p!(!3!!tenuto!e2 z2 !tenuto!e2 z2|'+answer+'[ac\'] !accent!([bd\']2 [gb])|[fa] !accent!([fa]2 [eg]) ([eg][df]) ([df][ce])|'+
+    '([ea]3/ f/) e z !f!!tenuto!f z !tenuto!f z|('+answer+'(d\'g) (ge)|'+
+    '(da g/f/e/d/ c2) (e/d/c/d/|c2) z2 (^c/d/f/e/ ^d/e/g/f/)|'+
+    '(f2 a3/ g/ !tenuto!g2) (f/e/d/c/|[ce]2[Bd]) z (^c/d/f/e/ ^d/e/g/f/|'+
+    '!tenuto!"^cresc."f2 b3/ c\'/ !tenuto!c\'2) (b/a/g/^f/)|!f!(g/a/g/^f/ "^dim."g/^g/b/=f/) !p!e z .e z|'+
+    '(e3 g fd fa|g3/ e/ g) z (g c\' b f)|([ce]g) ([Af]a) c2 ([Ae]/d/c/d/|c2) z2 !f!_b2 z2|a2 z2 c\'2 z2|'+
+    '!p!(c2 d/c/B/c/ [Ge]2 [Fd]3/ [Ec]/|!mp!"^dolce"[Ec]4) !tenuto!e z !tenuto!e z|'+
+    '(e3 g fd fb|b2 d\') z (!tenuto!e2 e2)|"^poco rall."(e3 g) fd gB|[FBd]4 [EGc]2 z2',
+    '!tenuto!C2 z2 !tenuto!C2 z2|'+broken+'|[CE]2 [CE] z C2 C2|C2 C2 B,2 C2|'+
+    '[G,C]2 [G,B,] z CG, CG,|'+broken+'|[CE]2 [CE] z [E,G,C]2 [E,G,C]2|[F,A,D]2 [F,A,D]2 [G,CE]2 [G,B,F]2|'+
+    '[CE]2 [CE]2 z4|[B,D]G,[B,D]G, [CE]G,G G,|G2 G z z4|[B,D]G,[DF]G, [CE]G,D2|[G,B,]2 z2 CG,CG,|'+
+    '^CG,C G, DG,DG,|[CE]G,[CE]G, E2 D2|C2 F,2 G,2 G,2|[E,C]2 z2 [E,C]2 z2|[F,C]2 z2 [^F,E]2 z2|'+
+    '[G,F]4 [G,B,]4|C,G,C G, CG,CG,|CG,C E DB,D G|GE[CE] z CG,CG,|CG,C E [G,D]4|!tenuto!C z !tenuto!G, z C,2 z2');
+
+  // Andante Pastorale, p. 16. Triplets here occupy one quaver.
+  const turn16="g (3g/a/b/ g/b/a/d/";
+  score('In Peace Your Sheep May Graze','J. S. Bach · No. 11','G','4/4',74,'Classical','Andante Pastorale · slow and peaceful',
+    '!p!"_gracioso"!4!!2![Bd] ([Bd]/B/ [Bd] [Bd]/B/) ([Bd][ce]) ([ce][eg])|'+
+    '[Ac] (c/A/ [Ac] c/A/) ([Ac]f) ([cf]a)|!mf!!tenuto!'+turn16+' !p!'+turn16+'|'+
+    "!mf!g (3b/c'/d'/ b/g/a/f/ !p!g (3[GB]/c/d/ B/!1!G/!4!A/!2!F/|"+
+    '!mf!"_cantabile"!tenuto!G2 !tenuto!B!tenuto!A !tenuto!A3 (B|[Ac]2 [ce]d [GB]2 AG|BG FE A3 B|'+
+    '[DF]2 [^CE]3/ D/ D4)|D2 (=FE E3) (^F|G2 BA F2) ED|!tenuto!d2 ed d!tenuto!B !tenuto!A!tenuto!G|'+
+    '!tenuto!d2 ed d!tenuto!B !tenuto!A!tenuto!G|(c3 d BA GA|F3 G) G ([Bd]/B/ [Bd]) (d/B/|'+
+    '[Bd])[ce] ([ce][eg]) e c BA|[Gd]3 [Ge] [GB]2 [FA]3/ G/|G ([Bd]/B/ [Bd]) [Bd]/B/ ([Bd][ce]) [ce][eg]|'+
+    '[Ac] (c/A/ [Ac]) (c/A/) ([Ac]f) ([cf]a)|!tenuto!'+turn16+' '+turn16+'|'+
+    '"^rall."g (3b/c\'/d\'/ b/g/a/f/ !fermata!g (3[GB]/c/d/ B/G/A/F/|!pp!!fermata![B,G]8',
+    'G,2 G,2 G,2 G,2|G,2 G,2 G,2 G,2|G,G, F,F, E,E, D,D,|E,E, D,D, E,C, D,D,|'+
+    'B,[G,B,] G,G, [G,C][G,C] [G,C][A,D]|[F,D][F,D] [F,D][F,D] [G,D][G,D] [G,^D]2|'+
+    '[G,E][G,E] [G,B,][G,B,] [G,^C][G,C] [F,D][G,D]|A,A, A,,A,, [D,F,][D,F,] =C,C,|'+
+    'B,,B,, G,,G,, C,C, B,,B,,|A,,A,, A,,A,, D,D, C,C,|[B,,G,][B,,G,] [C,G,][B,,G,] [B,,G,]!tenuto!D !tenuto!C!tenuto!B,|'+
+    '[G,B,][G,B,] [G,C][G,B,] [G,B,]!tenuto!D !tenuto!C!tenuto!B,|[G,D][G,D] DD G,A, B,C|DD D,D, G,G, !accent!=F G,|'+
+    '!accent!E G, G,G, C A, DC|B,B, B,C DD D,D,|G,G, x G, G,G, G,G,|x G, G,G, G,G, G,G,|'+
+    '[G,B,]G, F,F, E,E, D,D,|E,E, D,D, !fermata!E,E, D,D,|!fermata![G,,D,]8',
+    null,inner(21,8,{17:'x2 !tenuto!=F2 !tenuto!E2 !tenuto!D2',18:'!tenuto!D2 z2 !tenuto!D2 z2'}));
+
+  // Elijah, pp. 12–13. The two stems in the right hand often cross.
+  const restTheme='(E4 F2 D2|C6) (C2|A2 A2 B2 c2|G4 G2) A2|G4 F2 E2';
+  const restInner='C4 B,4|x8|F4 F4|F2 (D2 E2) z2|^C4- C4';
+  const restBass='[C,G,]4 [D,G,]4|[C,E,]2 E,2 G,2 z2|F,4 G,2 A,2|B,4 C2 z2';
+  score('O Rest in the Lord','Mendelssohn · Elijah, No. 8','C','4/4',72,'Hymns','Andantino · crotchet = 72',
+    '!pp!(!1!C2|'+restTheme.slice(1)+'|F2 A4 A2|G4 c2 c2|c4 B2 A2|G2 E2 F3 E|[CE]4 z2 (A2|G2 E2 F3 E|'+
+    'E6) (EE|E2 c2 B2 A2|G2 G4) (A2|E6 E2|C4) z2 "^cresc."E2|D2 G2 ^F2 (G2|'+
+    'c4 c4|B2) B2 A2 G2|[^D^F]6 [DF]2|[EG]2 E2 ^D2 E2|G4 (G4-|G2) G2 ^F2 E2|'+
+    '^D6 (E2|^F2 G2 A2 c2|B4 ^D2) E2|^F2 G2 A2 c2|B6 !p!B,2|G4 A2 ^F2|'+
+    'B6 E2|(G2 G2 ^F3 E|E6 E2|G2 G2 ^F3 E|E4) z2 !pp!(!1!C2|'+
+    restTheme.slice(1)+'|E4 G2 G2|"_cresc."(_B4 A2 G2|G4 A4)|!ff!([Fd]4 [Fc]2 [FB]2|c2 E2 G2 F2|'+
+    'E4 E3) !4!G|"^cresc."[CG] z !tenuto!c2 !tenuto!B2 !tenuto!c2|!ff!f4 e2 d2|c2 E2 G2 F2|E6 D2|'+
+    'C4 z2 !p!(C2|E4 F2 D2|G4) z2 (C2|E4 F2 D2|[EG]6 G2)|'+
+    '!ff!([Fc]8)|"_rit. e dim."[Ec]4 D2 A2|(!tenuto![B,EG]4 !tenuto![A,EG]4|D6 E2)|!fermata!!1!C2 (!2!E2 !1!G2 (3!3!Bcd|!fermata![Cc]6)',
+    'z2|'+restBass+'|A,8|A,2 F,2 D,2 C,2|B,,2 G,2 A,,4|G,,6 z2|G,,4 G,,4|C,2 G,,2 C,2 z2|A,,4 A,,4|'+
+    '[C,G,]6 [B,,^G,]2|[A,,A,]4 [B,,^G,]4|[C,G,]2 [F,G,]2 [D,F,]2 F,2|G,4 [G,,F,]4|[C,E,]4 z4|z2 B,2 A,2 G,2|'+
+    '^F,2 ^D,2 E,2 =D,2|C,4 C,4|B,,6 z2|B,,2 G,2 ^F,2 E,2|^D,4 E,2 =D,2|C,4 A,,4|'+
+    'B,,6 z2|B,2 A,2 ^G,2 F,2|^D,2 ^C,2 B,,2 C,2|^D,2 E,2 ^F,2 E,2|^D,2 ^C,2 B,,2 z2|E,4 [C,E,]4|'+
+    '[G,,E,]4 [A,,E,]4|[B,,E,]4 [B,,^D,]4|C,6 A,,2|A,,8|A,,4 z4|'+restBass+'|[A,,E,]4 D,2 ^C,2|'+
+    '[A,,E,]4 E,2 z2|C,4 D,2 E,2|[E,_B,]4 [F,A,]4|[A,C]8|A,4 G,4|'+
+    'G,4 F,4|[E,G,] z E,2 D,2 C,2|[B,,G,]4 [C,G,]2 [D,G,]2|[E,G,]4 [F,A,]4|G,,8|'+
+    '[C,E,]4 z4|C,4 C,4|[C,E,]6 z2|C,8|C,6 z2|[F,A,]4 (E,2 D,2)|D,4 [F,A,]4|"_Ped."G,4 "_Ped."G,,4|"_Ped."[G,,F,]8|"_Ped."!fermata![C,E,]8|!fermata!C,,6',
+    'x2|'+restInner+'|D4 D2 z2|F4 F2 F2|F4 z4|B,4 B,4|x8|B,4 B,4|'+
+    'C6 x D|C4 ^D4|E2 C2 C2 C2|C6 C2|x8|x8|G2 ^F2 G2 F2|E4 x4|x8|x8|x8|x4 C4|'+
+    'A,6 z2|x8|x8|x8|x8|C4 D4|B,6 C2|C4 C4|C6 C2|B,4 B,4|C4 x4|'+restInner+'|'+
+    '^C4 E2 z2|C8|C4 C4|x8|E4 C4|C4 C3 C|x8|G4 G2 G2|G4 C4|C4 B,2 B,2|'+
+    'x8|x8|x8|x8|x8|x8|x8|x8|A,8|x8|x6',
+    inner(61,8,{50:'E,6 D,2',52:'_B,4 A,4',53:'G,2 G,2 _B,2 z2',54:'_B,4 A,2 _A,2',55:'G,2 G,2 _B,2 z2'},2));
+
+  // Semele, pp. 10–11. The return rewrites the opening turn and
+  // the inner voice at the cadence. There are six systems on each page.
+  const walk=[
+    'B6 d2|c2 B2 A2 G2|F6) z2|(G4 B2 AG|A6) (d2|'+
+    'B2 A2 G2 F2|[^CE]8)|G4 G2 FE|F2 !tenuto!B2 A2 !tenuto!d2|F4 E3 F|D4 z4|'+
+    '!mp!(d4 c3 B|c6) (A2|F2 D2 c2 BA|B4) z4|(d4 G3 =F|E6) .c2|'+
+    '"^cresc."(.c2 .B2) B2 (AG)|(FE) D2 z G FG|(AG) F2 z B AB|(cB A2- A2) z2|'+
+    '!f!"^rit."(d4 (cB) (AG)|F6) e2|(d2 G2) E2 (c2|B4 A3 G|G6) z2',
+    'E6 z2|x8|x8|D4 D4|x8|D6 D2|x8|^C4 C4|D4 D2 G2|D4 ^C3 D|x8|'+
+    'x8|x8|x8|x8|D4 D3 =F|C6 x2|E4 E4|D2 x6|x8|x8|G4 x4|x8|x8|D4 D4|x8',
+    'G,2 D,2 G,2 F,2|E,2 D,2 C,2 B,,2|D,2 E,2 F,2 z2|F,2 D,2 G,2 D,2|F,2 E,2 F,2 z2|'+
+    'G,4 E,2 D,2|A,,2 B,,2 ^C,2 A,,2|E,4 A,,4|D,2 G,2 F,2 G,,2|A,,4 A,4|[D,F,]4 z4|'+
+    'G,,2 D,2 F,2 G,2|D,2 E,2 F,2 z2|D,4 [D,F,]4|G,4 D,2 C,2|[B,,G,]4 [B,,G,]4|[C,G,]6 z2|'+
+    '!tenuto!A,,2 !tenuto!B,,2 !tenuto!C,4|D,4 B,,4|[D,F,]4 G,4|[D,F,]4 !tenuto!D,2 !tenuto!C,2|[B,,G,]4 [C,G,]4|[C,D,A,]6 z2|[B,,G,]4 [C,G,]4|[D,G,]4 [D,F,]4|[G,B,]6 z2'
+  ];
+  const returns=(part,start,bridge,reprise,end)=>[start,walk[part],bridge,reprise,walk[part],end].join('|');
+  score('Where’er You Walk','G. F. Handel · Semele, No. 7','G','4/4',72,'Classical','Andante cantabile · Semele',
+    returns(0,'!mf!(!2!G4 A3 !3!B/c/',
+      '!p!(B4 c3 B/A/|B6) (!tenuto!B2|!tenuto!A2 !tenuto!G2 !tenuto!F2 !tenuto!E2)|^d6 (F2|B6 A2|GF E4 B2)|(e6 d2|cB A4 d2)|c2 B2 A2 ^G2|A2 =F2 E2 [Fd]2|[Ec]4 [EB]3 A|[CA]4 z4',
+      '!mf!(!2!G4 A3 !3!B/c/','!f!(G4 A3 B/c/|B6) "^dim."g2|f2 B2 A2 e2|!p!d6 c2|!pp!"^rit."B3 A A3 G|!fermata![B,G]8'),
+    returns(2,'[G,B,]4 [F,A,]4',
+      '[E,G,]4 [E,F,]4|[E,G,]6 !tenuto!B,2|C4 C4|B,2 F,2 B,,2 z2|B,,2 ^C,2 ^D,2 B,,2|E,2 F,2 G,2 z2|F,2 F,2 ^G,2 E,2|A,2 B,2 C2 z2|D2 C2 B,2 A,2|A,2 D,2 E,2 [D,A,]2|[E,A,]4 [E,^G,]3 A,|[A,,E,A,]4 z4',
+      '[G,B,]4 [F,A,]4','[G,B,]2 A,,2 B,,2 C,2|F,2 E,2 F,2 z2|D,4 C,4|G,,4 D,,4|G,,2 C,2 D,2 D,,2|!fermata![G,,D,]8'),
+    returns(1,'D4 D4','E4 E4|E6 x2|x8|[B,^D]6 x2|x8|x8|E6 E2|E6 z2|x8|x8|x8|x8','D4 D4','x8|x8|x8|x8|x8|x8'));
 })();

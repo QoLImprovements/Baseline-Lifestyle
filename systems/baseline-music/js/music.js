@@ -138,7 +138,7 @@
       if(part.descant && !left) voices.unshift('descant');
       lines.push('X:1','M:'+metre,'L:1/'+unit,'Q:'+part.pulse+'='+part.tempo,
         '%%score '+(part.descant && !left?'descant ':'')+(both ? '{ ('+upper.join(' ')+') | ('+lower.join(' ')+') }' : '('+(left ? lower : upper).join(' ')+')'),
-        ...voices.map(v=>'V:'+v+' clef='+(lower.includes(v)?'bass':'treble')),'K:'+key);
+        ...voices.map(v=>'V:'+v+' clef='+(lower.includes(v)?leftClef:'treble')),'K:'+key);
       const size=width<550 ? 2 : 3;
       const count=verseCount(), body=part.right.length-part.amenBars;
       for(let v=1;v<=count;v++){

@@ -1,5 +1,5 @@
 {
-  "catalogueSha256": "79545679c6ba416bdf2faa93c81fbe1bf6d5d28ba0565c36d4cc9fb197792ddb",
+  "catalogueSha256": "952043eb86744cee63f9a7a7c1376d5c85bc027c061234b7b4dcbbef0c66746b",
   "pages": [],
   "scores": [
     {
@@ -106,6 +106,62 @@
       "ending": "!pp![ca]4 !fermata![af']4)",
       "sha256": "64ab72f5d35530fcdb8024b659af5f788628758852a9041b9689603040ceda7f",
       "source": "B. Godard · The Golden Lullaby, No. 12 · Andantino and Andante flowing · supplied photo 16 in filename order"
+    },
+    {
+      "title": "If with All Your Hearts Ye Truly Seek Him",
+      "bars": 41,
+      "ending": "!fermata![Ec]6)",
+      "sha256": "aac66ecdaf93db768448c638178147e743431472ad838c848d847092e30444b3",
+      "source": "Mendelssohn · Elijah, No. 10 · Recitative · cantabile e legato · supplied photo 8 · p. 15 (filename order)"
+    },
+    {
+      "title": "Andante · Violin Concerto, Op. 64",
+      "bars": 27,
+      "ending": "!fermata![Ec]6",
+      "sha256": "4e62050b75f6435311d92f7238b981ed00e1e5aed3ae1342b920fe96a3c5fb8b",
+      "source": "Mendelssohn · No. 21 · Legatissimo · No. 21 · supplied photo 23 (also 22) · p. 28 (filename order)"
+    },
+    {
+      "title": "Gavotte · Gluck–Brahms",
+      "bars": 67,
+      "ending": "G4",
+      "sha256": "b90d55777da4122254685f9ad2347d7fc347b13d905a9d665fe8e96d686f1e72",
+      "source": "Gluck · Brahms · pp. 24–25 · Gavotte · repeat and D.C. al Fine · supplied photo 21 · pp. 24–25 (filename order)"
+    },
+    {
+      "title": "Serenade · Quartet in F",
+      "bars": 34,
+      "ending": "([FB]4 !fermata![Ec]2))",
+      "sha256": "13e84bea3bb3ca167d1e708d8130b37b6bd90b7fd5ba60967958c0fd792a5de1",
+      "source": "Haydn · No. 15 · Andante cantabile · Lightly · supplied photo 18–19 · pp. 19–20 (filename order)"
+    },
+    {
+      "title": "Romance · Eine kleine Nachtmusik",
+      "bars": 24,
+      "ending": "[FBd]4 [EGc]2 z2",
+      "sha256": "c8c40eac3a2dce8f0c789917ecc5312f9da0bd9f5ab7a413e05b1671adfc84c9",
+      "source": "W. A. Mozart · No. 16 · Andante · No. 16 · supplied photo 20 · p. 21 (filename order)"
+    },
+    {
+      "title": "In Peace Your Sheep May Graze",
+      "bars": 21,
+      "ending": "!pp!!fermata![B,G]8",
+      "sha256": "7a47263c4b63a833e02cf972705bab7706b109bbe63f96ff9c1973b114c5c57d",
+      "source": "J. S. Bach · No. 11 · Andante Pastorale · slow and peaceful · supplied photo 15 · p. 16 (filename order)"
+    },
+    {
+      "title": "O Rest in the Lord",
+      "bars": 61,
+      "ending": "!fermata![Cc]6)",
+      "sha256": "176ed6f0f2c0b467a5ee5ac725dfd095403a9bf6ec0b234988954f1e5311d371",
+      "source": "Mendelssohn · Elijah, No. 8 · Andantino · crotchet = 72 · supplied photo 9 · pp. 12–13 (filename order)"
+    },
+    {
+      "title": "Where’er You Walk",
+      "bars": 72,
+      "ending": "!fermata![B,G]8",
+      "sha256": "526139bd2bdd6af2bd46c97c5a30020beab155f0cb9ea979482d28419f5e3ab8",
+      "source": "G. F. Handel · Semele, No. 7 · Andante cantabile · Semele · supplied photo 10 · pp. 10–11 (filename order)"
     }
   ]
 }
