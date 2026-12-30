@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,readFileSync,rmSync,copyFileSync,mkdirSync,writeFileSync} from 'node:fs';
@@ -35,6 +36,9 @@ test('The server enforces the Cupboard grant for Music and both recipe views', t
   writeFileSync(join(root,'systems/baseline-music/baseline-music.html'),'score page');
   mkdirSync(join(root,'systems/baseline-music/js'));
   writeFileSync(join(root,'systems/baseline-music/js/hymns.js'),'score data');
+  writeFileSync(join(root,'systems/baseline-music/reviewed.json'),JSON.stringify({
+    catalogueSha256:createHash('sha256').update('score data').digest('hex'),pages:['bells-9']
+  }));
   const run=(file,ttl)=>execFileSync('php',[file],{cwd:root,encoding:'utf8',env:{...process.env,TTL:String(ttl)}});
   for(const ttl of [-10,0]){
     for(const page of [music,recipes]) assert.equal(run(page,ttl),'302');
@@ -51,5 +55,9 @@ test('The server enforces the Cupboard grant for Music and both recipe views', t
   assert.equal(plate('bells-9',0),'403');
   assert.equal(plate('bells-9',60),'last page');
   assert.equal(plate('../bells-9',60),'404');
+  writeFileSync(join(root,folder,'bells-10.png'),'unreviewed page');
   assert.equal(plate('bells-10',60),'404');
+  writeFileSync(join(root,'systems/baseline-music/js/hymns.js'),'modified score data');
+  assert.equal(run(scores,60),'503');
+  assert.equal(plate('bells-9',60),'503');
 });

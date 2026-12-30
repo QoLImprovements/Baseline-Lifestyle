@@ -1,6 +1,14 @@
 # The Music Room release review · 29 December 2026
 
-**Hold release.** Reviewed all 54 catalogue entries in [6886459](https://github.com/QoLImprovements/Baseline-Lifestyle/commit/6886459fde755813f10172923f7cde708f5cc29b). The ten site originals match their [first committed music](https://github.com/QoLImprovements/Baseline-Lifestyle/blob/0761ad06e885810ccfb587dfc591bcc0c06986cc/systems/baseline-music/js/hymns.js). The other 44 are historical settings. They include known differences and unresolved comparisons. This review does not certify any of those 44 as an exact edition.
+## Publication decision · 30 December 2026
+
+The published catalogue contains only ten site originals. Compared each with the [first authored scores](https://github.com/QoLImprovements/Baseline-Lifestyle/blob/0761ad06e885810ccfb587dfc591bcc0c06986cc/systems/baseline-music/js/hymns.js). Their complete tunes, variations, chord sequences, metres, tempos and piano options match. Nine have 16 measures. Still Waters at Dusk has eight. Each retains its written final measure. The version inventory is in [reviewed.json](../systems/baseline-music/reviewed.json).
+
+All 44 historical settings from the earlier review are withdrawn pending full verification. That includes the twelve subsequent hymn readings. Their tests remain offline. No historical print pages are approved. This supersedes the release hold for the ten originals only.
+
+## Earlier assessment
+
+Reviewed all 54 catalogue entries in [6886459](https://github.com/QoLImprovements/Baseline-Lifestyle/commit/6886459fde755813f10172923f7cde708f5cc29b). The ten site originals match their [first committed music](https://github.com/QoLImprovements/Baseline-Lifestyle/blob/0761ad06e885810ccfb587dfc591bcc0c06986cc/systems/baseline-music/js/hymns.js). The other 44 are historical settings. They include known differences and unresolved comparisons. This review does not certify any of those 44 as an exact edition.
 
 The playable original is the reference for release. Easier levels may simplify it. A printed facsimile does not establish what plays. For a strophic song, distinguish numbered verses from repeats within a verse, alternate endings and optional variants. Do not multiply an entire arrangement by a stanza count until those boundaries are known.
 

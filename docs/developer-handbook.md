@@ -47,7 +47,13 @@ Each system's local `rules/` (or Recreation activity's `rules/`) is its detailed
 
 ### Music editions and practice playback
 
+Publish complete sheet music only. Withhold the entire title if any section, part, verse, repeat, transition or ending is missing or unverified. Do the same for a title already in the library if a gap is discovered. Keep unfinished material outside the site. The offline cases in `tests/support/withdrawn-music.js` are regression inputs only.
+
+Before adding or changing a score, compare all parts against the complete named edition or the original authored composition. Check the full form in notation and playback, including each instrument and level, and record the evidence in the review. A generated bass cannot replace a missing original part. After review, update `systems/baseline-music/reviewed.json` with the source, bar count, ending and SHA-256 of each reviewed record (JSON.stringify), approved print page IDs and SHA-256 of the exact catalogue bytes. Deploy it with the score file. Never regenerate approvals as part of asset sync. The server rejects unmatched catalogue files and unlisted print pages. Tests enforce the reviewed versions. Musical verification still requires the source comparison.
+
 Every supported instrument and level must play the complete musical form. For a strophic song include a full verse, refrain and written returns. Check the opening, intervening sections, repeats and final cadence against a named source before adding or restoring a piece. A theme alone cannot stand in for the complete work, even with a full scan. The player follows the engraved bars, including written-out returns and both hands. Playing from the beginning includes five seconds of preparation, also in silent practice. Resume and automatic repeats skip preparation. Let the final notes release naturally. Check the end of each part against the source, since equal staff durations alone cannot detect a missing section.
+
+The historical examples below describe offline regression cases. They confer no approval for publication.
 
 For strophic songs, store one complete verse with its internal repeats written out. Set `verses` only for a checked stanza count. Engrave all verses by default and keep `verses=one` for single-verse practice. The separate Repeat button loops the selected form. Counts follow [The Southern Harmony, no. 8](https://hymnary.org/hymn/SH1835/8), [The Baby’s Opera, Lavender’s Blue](https://www.gutenberg.org/files/25418/25418-h/images/lavender.jpg) and the texts alongside the cited pages in [The Mother’s Nursery Songs](https://www.gutenberg.org/files/42612/42612-h/42612-h.htm). In Hastings, retain the two short pickups on p. 41 and the repeated first phrase on p. 72.
 

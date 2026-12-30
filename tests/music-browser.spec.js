@@ -1,4 +1,6 @@
 const { test, expect } = require('@playwright/test');
+const {readFileSync}=require('node:fs');
+const review=require('../systems/baseline-music/reviewed.json');
 const route = '/baseline-music/system';
 
 for (const width of [390,820,1440]) {
@@ -28,17 +30,17 @@ for (const width of [390,820,1440]) {
     await expect(page).toHaveTitle('The Music Room');
     await expect(page.locator('h1.title')).toHaveText('The Music Room');
     await expect(page.locator('.bl-pages-menu a[href="/baseline-music/system"]')).toHaveCount(1);
-    await expect(page.locator('#category option')).toHaveText(['All categories','Children’s music','Classical pieces','Contemporary','Hymns','Lullabies']);
+    await expect(page.locator('#category option')).toHaveText(['All categories','Contemporary','Hymns']);
     await page.selectOption('#category','Hymns');
     await page.selectOption('#group','Christmas');
-    await page.fill('#searchMusic','silent');
-    if (width < 901) await page.selectOption('#pick','silent-night');
+    await page.fill('#searchMusic','lantern');
+    if (width < 901) await page.selectOption('#pick','the-lantern-in-the-snow');
     else await page.locator('#library button').click();
-    await expect(page.locator('#pieceTitle')).toHaveText('Silent Night');
+    await expect(page.locator('#pieceTitle')).toHaveText('The Lantern in the Snow');
     const selected=await page.locator('#level option').last().getAttribute('value');
     await page.selectOption('#level',selected);
     await page.selectOption('#hands','left');
-    await expect(page.locator('.abcjs-v1.abcjs-note').first()).toBeVisible();
+    await expect(page.locator('.abcjs-v1')).toHaveCount(0);
     await expect(page.locator('.abcjs-v2')).toHaveCount(0);
     await page.reload();
     await expect(page.locator('#level')).toHaveValue(selected);
@@ -60,11 +62,56 @@ for (const width of [390,820,1440]) {
   });
 }
 
-test('Every listed score renders on site for its supported instruments',async ({page})=>{
+test('Withdrawn scores have no entry or fallback playback, including old links',async({page})=>{
   await page.goto(route);
+  for(const slug of ['la-campanella','ah-vous-dirai-je-maman','ode-to-joy','largo-new-world-symphony',
+    'morning-mood','berceuse-in-d-flat-major','piano-sonata-in-c-major-k-545']){
+    await expect(page.locator('#pick option[value="'+slug+'"]')).toHaveCount(0);
+    await page.goto(route+'?piece='+slug+'&view=print');
+    await expect(page.locator('#missingScore')).toBeVisible();
+    await expect(page.locator('#reader')).toBeHidden();
+    await expect(page.locator('#printedPages img')).toHaveCount(0);
+  }
+  await page.locator('#library button').first().click();
+  await expect(page.locator('#missingScore')).toBeHidden();
+  await expect(page.locator('#notation svg')).toBeVisible();
+});
+
+test('A rejected score file leaves no playable fallback',async({page})=>{
+  await page.route('**/systems/baseline-music/js/hymns.js*',r=>r.fulfill({status:503,body:''}));
+  await page.goto(route);
+  await expect(page.locator('#missingScore')).toContainText('library is unavailable');
+  await expect(page.locator('#reader')).toBeHidden();
+  await expect(page.locator('#library button')).toHaveCount(0);
+});
+
+test('The published catalogue contains exactly the reviewed scores and renders every level',async({page})=>{
+  await page.goto(route);
+  const titles=await page.evaluate(()=>window.baselineHymns.map(h=>h.title));
+  expect(titles).toEqual(review.scores.map(item=>item.title));
+  await expect(page.locator('#pick option')).toHaveCount(titles.length);
+  await checkLevels(page,titles.length);
+});
+
+test('Removed scores cannot be selected through old links',async({page})=>{
+  await page.goto(route);
+  const window={baselineHymns:[]};
+  require('node:vm').runInNewContext(readFileSync('tests/support/withdrawn-music.js','utf8'),{window});
+  const slugs=window.baselineHymns.map(h=>h.title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-'));
+  expect(slugs).toHaveLength(44);
+  const blocked=await page.evaluate(slugs=>slugs.every(slug=>{
+    history.replaceState(null,'','?piece='+slug+'&view=print');
+    dispatchEvent(new PopStateEvent('popstate'));
+    return !document.querySelector('#missingScore').hidden && document.querySelector('#reader').hidden &&
+      !document.querySelector('#printedPages img') && ![...document.querySelector('#pick').options].some(o=>o.value===slug);
+  }),slugs);
+  expect(blocked).toBe(true);
+});
+
+async function checkLevels(page,count){
   test.setTimeout(240000);
   await expect(page.locator('#system input[type=file],#system iframe')).toHaveCount(0);
-  expect(await page.locator('#pick option').count()).toBeGreaterThanOrEqual(54);
+  expect(await page.locator('#pick option').count()).toBe(count);
   const issues = await page.evaluate(()=>{
     const warnings = [];
     const original = ABCJS.renderAbc;
@@ -79,6 +126,14 @@ test('Every listed score renders on site for its supported instruments',async ({
       const ending=edition ? work.edition.amenBars||0 : 0;
       const bars=edition ? work.edition.right.length : work.tune.split('|').length;
       const expectedBars=(bars-ending)*(work.verses||1)+ending;
+      if(!edition && !work.verses && !work.credit){
+        const tracks=tune.setUpAudio({}).tracks.filter(track=>track.some(e=>e.cmd==='note'));
+        const expected=work.tune.split('|').length*Number(work.metre.split('/')[0])/Number(work.metre.split('/')[1]);
+        const duration=tune.lines.flatMap(line=>line.staff[0].voices[0])
+          .filter(e=>e.el_type==='note').reduce((total,e)=>total+e.duration,0);
+        if(duration!==expected || tracks.length!==(document.getElementById('instrument').value==='piano'?2:1))
+          warnings.push([work.title,'incomplete playback',duration,tracks.length]);
+      }
       if(edition && work.edition.alto){
         const tracks=tune.setUpAudio({}).tracks.filter(track=>track.some(e=>e.cmd==='note'));
         if(tracks.length!==(work.edition.tenor?4:3)) warnings.push([work.title,'audio tracks',tracks.length]);
@@ -122,7 +177,7 @@ test('Every listed score renders on site for its supported instruments',async ({
     return warnings.slice(0,2);
   });
   expect(issues).toEqual([]);
-});
+}
 
 test('Home and Music have visible navigation before scripts run',async ({browser,baseURL})=>{
   for (const width of [390,1440]) {
@@ -138,6 +193,19 @@ test('Home and Music have visible navigation before scripts run',async ({browser
     await page.close();
   }
 });
+
+// Exercise historical score features without shipping test material to readers.
+test.describe('Offline score fixtures',()=>{
+  test.beforeEach(async({page})=>{
+    const body=['systems/baseline-music/js/hymns.js','tests/support/withdrawn-music.js']
+      .map(file=>readFileSync(file,'utf8')).join('\n');
+    await page.route('**/systems/baseline-music/js/hymns.js*',req=>req.fulfill({body,contentType:'application/javascript'}));
+  });
+
+  test('All regression scores render for both instruments',async({page})=>{
+    await page.goto(route);
+    await checkLevels(page,54);
+  });
 
 test('Player follows score time, isolates hands and uses concert pitch for B♭ clarinet', async ({page})=>{
   await page.addInitScript(()=>{
@@ -233,21 +301,6 @@ test('Original restores both hands and the selected score, after switching arran
   await page.goBack();
   await expect(page.locator('#notation svg')).toBeVisible();
   await expect(page.locator('#level')).toHaveValue('18');
-});
-
-test('Withdrawn scores have no entry or fallback playback, including old links',async({page})=>{
-  await page.goto(route);
-  for(const slug of ['la-campanella','ah-vous-dirai-je-maman','ode-to-joy','largo-new-world-symphony',
-    'morning-mood','berceuse-in-d-flat-major','piano-sonata-in-c-major-k-545']){
-    await expect(page.locator('#pick option[value="'+slug+'"]')).toHaveCount(0);
-    await page.goto(route+'?piece='+slug+'&view=print');
-    await expect(page.locator('#missingScore')).toBeVisible();
-    await expect(page.locator('#reader')).toBeHidden();
-    await expect(page.locator('#printedPages img')).toHaveCount(0);
-  }
-  await page.locator('#library button').first().click();
-  await expect(page.locator('#missingScore')).toBeHidden();
-  await expect(page.locator('#notation svg')).toBeVisible();
 });
 
 test('Old practice links restore complete versions and both hands on reset',async({page})=>{
@@ -396,4 +449,6 @@ test('Hymn endings play once after the selected verses',async({page})=>{
       expect(await seconds(),slug+' '+hand).toBeCloseTo((beats+close)*60/tempo);
     }
   }
+});
+
 });

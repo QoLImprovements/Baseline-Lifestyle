@@ -3,8 +3,36 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
+import {createHash} from 'node:crypto';
+
+const hash=data=>createHash('sha256').update(data).digest('hex');
+const published={};
+const source=readFileSync('systems/baseline-music/js/hymns.js','utf8');
+runInNewContext(source,{window:published});
+const review=JSON.parse(readFileSync('systems/baseline-music/reviewed.json','utf8'));
+
+test('Only complete reviewed versions and their approved pages ship',()=>{
+  assert.equal(hash(source),review.catalogueSha256);
+  const works=Array.from(published.baselineHymns);
+  assert.ok(works.length>0);
+  assert.deepEqual(works.map(h=>h.title),review.scores.map(h=>h.title));
+  const pages=[];
+  for(const [index,h] of works.entries()){
+    const record=review.scores[index];
+    assert.ok(record.source?.trim(),h.title);
+    assert.equal(hash(JSON.stringify(h)),record.sha256,h.title+' needs fresh review');
+    const bars=h.edition?.right || h.tune.split('|');
+    assert.equal(bars.length,record.bars,h.title);
+    assert.equal(bars.at(-1),record.ending,h.title);
+    if(h.print) h.print.heights.forEach((_,i)=>pages.push(h.print.id+'-'+(i+1)));
+  }
+  assert.deepEqual(pages,review.pages);
+});
+
+// Keep regression coverage for non-published forms in an isolated test library.
 const window = {};
 runInNewContext(readFileSync('systems/baseline-music/js/hymns.js','utf8'),{window});
+runInNewContext(readFileSync('tests/support/withdrawn-music.js','utf8'),{window});
 const hymns = window.baselineHymns;
 
 test('Music has unique pieces and complete, metrical variations',()=>{
@@ -82,9 +110,9 @@ test('Every written part keeps the complete form, including pickups and final ba
   }
 });
 
-test('No category contains a lone piece in a subcategory',()=>{
+for(const [name,library] of [['published',published.baselineHymns],['regression',hymns]]) test(name+' subcategories contain at least two titles',()=>{
   const counts=new Map();
-  for(const h of hymns){
+  for(const h of library){
     const key=(h.category||'Hymns')+'/'+h.group;
     counts.set(key,(counts.get(key)||0)+1);
     if(h.reading) assert.match(h.url,/^https:/);

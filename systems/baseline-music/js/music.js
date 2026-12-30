@@ -6,6 +6,14 @@
   const verses = byId('verses');
   const verseCount = () => verses.value==='one' ? 1 : (piece.verses || 1);
   const pick = byId('pick');
+  if(!Array.isArray(window.baselineHymns) || !window.baselineHymns.length){
+    reader.hidden=true;
+    byId('hymns').hidden=true;
+    const message=byId('missingScore');
+    message.textContent='The music library is unavailable. Please try again later.';
+    message.hidden=false;
+    return;
+  }
   const player = window.createScorePlayer(reader, notation);
   const alphabetical = new Intl.Collator('en-GB', {sensitivity:'base', numeric:true});
   const group = byId('group');
