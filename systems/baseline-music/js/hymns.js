@@ -273,7 +273,7 @@ window.baselineHymns = [];
     '(D2 DE) F2 D2|ED .E.F (G2 E2)|(DE F2) (EF G2)|(^FG AB) G2 z2|.C2 .E2 .G2 .c2|'+
     '(BA) (GF) E2 D2|(EF) G2 (AB) c2|(ed) (cB) !tenuto!c4|(cd e2) (dB G2)|(AB c2) G4|'+
     '(FA) (GF) (EA) c2|(BA) (^GA) B4|(cd e2) (B^G E2)|(FG A2) E4|'+
-    '(ed) .c.B (GA) .c.d|(BA) .G.^F (G2 B2)|!mf!c4 c4|(BA) (GF) (E2 D2)|E4 .G2 .c2|'+
+    '(ed) .c.B (AB) .c.d|(cB) .A.^G (A2 B2)|!mf!c4 c4|(BA) (GF) (E2 D2)|E4 .G2 .c2|'+
     '(dc) (BA) B4|!p!(cd c2) A2 A2|!crescendo(!(de) (dc) (Bc) !crescendo)!d2|(GA) .B.c (AB) .c.d|(ed) cB !tenuto!c4',
     bass+'D,2 D,2 (G,=F,E,D,)|'+bass+'G,4 z4|'+
     'G,4 G,4|C,2 .C,.D, E,2 C,2|G,2 z2 G,2 z2|.D,2 .D,2 (G,=F,) (E,D,)|C,4 C,2 .E,2|'+

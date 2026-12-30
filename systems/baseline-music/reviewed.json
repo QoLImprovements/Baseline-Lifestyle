@@ -1,5 +1,5 @@
 {
-  "catalogueSha256": "c4cb706a061b6c793235624f04e291087c9837307c92020998a7eb26418a4a08",
+  "catalogueSha256": "dde98ce71d2de721a6bb73526a445d2afbebf35a2aded4eb745c08ba8a5b5163",
   "pages": [],
   "scores": [
     {
@@ -42,7 +42,7 @@
       "source": "Eleanor Franklin Pike, The Beginners’ March, no. 4, p. 7, supplied photo 125123922. First and second endings performed in sequence.",
       "bars": 32,
       "ending": "(ed) cB !tenuto!c4",
-      "sha256": "84365a37a69cf23b07d6ac6096a29e511d414f52336b907c5c0bf766c1f81094"
+      "sha256": "489e2d0bc477092948bcb390cd380913d2f8f133db912464f653bbd4f876d28f"
     }
   ]
 }
