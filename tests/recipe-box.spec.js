@@ -163,7 +163,15 @@ test('recipe box requires access and supports responsive navigation', async ({pa
   test.setTimeout(480000);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'recipe-box-'));
   try {
-    const render = prepareRecipeBoxFixture(root);
+    const renderFixture = prepareRecipeBoxFixture(root);
+    // This test has one immutable PHP fixture. Reuse authorised HTML only
+    // for the identical path and query. Always exercise expired access in PHP.
+    const authorised = new Map();
+    const render = (route, ttl) => {
+      if (ttl !== 300) return renderFixture(route, ttl);
+      if (!authorised.has(route)) authorised.set(route, renderFixture(route, ttl));
+      return authorised.get(route);
+    };
     const home = '/baseline-recipe-box/recipes';
     const detail = '/baseline-recipe-box/recipes/chloe-os';
     const library = '/baseline-recipe-box/ingredient-library';
