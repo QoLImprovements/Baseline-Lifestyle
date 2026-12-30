@@ -1,4 +1,4 @@
-const { expectCardGeometry } = require('./support/browser-fixtures.cjs');
+const { expectHomeCard } = require('./support/browser-fixtures.cjs');
 const { test, expect } = require('@playwright/test');
 
 const systems = [
@@ -26,37 +26,10 @@ for (const viewport of [
 
     for (const [system, hex] of systems) {
       const card = page.locator('.system-lane--' + system + ' > .card');
-      const frame = card.locator('.system-pictogram');
-      const svg = frame.locator('svg');
-      await expect(frame).toHaveCount(2);
       await expect(card.locator('.system-separator')).toHaveCount(0);
-      for(const icon of await svg.all()){
-        await expect(icon).toBeVisible();
-        await expect(icon).toHaveAttribute('data-pictogram', system);
-      }
-      await expect(card).toHaveCount(1);
-
-      const visual = await card.evaluate(element => {
-        const pictogram = element.querySelector('.system-pictogram');
-        const svgElement = pictogram.querySelector('svg');
-        const rect = svgElement.getBoundingClientRect();
-        return {
-          cardBorder: getComputedStyle(element).borderTopColor,
-          frameBorder: getComputedStyle(pictogram).borderTopColor,
-          iconStroke: getComputedStyle(svgElement).stroke,
-          width: rect.width,
-          height: rect.height,
-          background: getComputedStyle(element).backgroundImage
-        };
-      });
       const rgb = hex === '#ffffff' ? 'rgb(255, 255, 255)' : 'rgb(0, 0, 0)';
-      expect(visual.cardBorder, system + ' card border').toBe(rgb);
-      expect(visual.frameBorder, system + ' pictogram frame').toBe(rgb);
-      expect(visual.iconStroke, system + ' pictogram stroke').toBe(rgb);
-      expect(visual.width).toBeGreaterThan(20);
-      expect(visual.height).toBeGreaterThan(20);
-      expect(visual.background).toContain('linear-gradient');
-      await expectCardGeometry(card);
+      await expectHomeCard(card, system, rgb);
+      await expect(card).toHaveCSS('background-image', /linear-gradient/);
     }
 
     if (viewport.width <= 900) {

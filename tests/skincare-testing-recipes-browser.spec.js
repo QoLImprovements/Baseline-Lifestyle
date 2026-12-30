@@ -58,6 +58,7 @@ async function expectScentVariance(page) {
   await expect(lavender).toHaveAttribute('aria-selected','false');
   await expect.poll(() => new URL(page.url()).searchParams.get('variant')).toBe('unscented');
   await expect(card.locator('[data-recipe-variant-only="lavender"]:visible')).toHaveCount(0);
+  await expect(rows).toHaveCount(3);
   for (const row of await rows.all()) await expect(row).toHaveAttribute('hidden','');
   await expect(card.locator('a[data-ingredient="ing-shea"]')).toBeVisible();
   await unscented.press('ArrowRight');
