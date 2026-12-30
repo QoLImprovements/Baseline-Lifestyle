@@ -233,7 +233,7 @@ test.describe('Offline score fixtures',()=>{
 
   test('All regression scores render for both instruments',async({page})=>{
     await page.goto(route);
-    await checkLevels(page,58);
+    await checkLevels(page,77);
   });
 
 test('Player follows score time, isolates hands and uses concert pitch for B♭ clarinet', async ({page})=>{
@@ -575,4 +575,49 @@ test('Fallback fullscreen keeps mobile controls reachable through rotation and r
   await page.click('#expand');
   await expect(page.locator('.bl-homebar')).toBeVisible();
   await expect(page.locator('#reader')).not.toHaveClass(/expanded/);
+});
+
+test('Touch playback produces audio, queues a short window and stops refilling on pause',async({browser,baseURL})=>{
+  const page=await browser.newPage({baseURL,hasTouch:true,viewport:{width:390,height:844}});
+  await page.addInitScript(()=>{
+    window.starts=[];
+    const start=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(when){
+      window.starts.push(when-this.context.currentTime);
+      return start.apply(this,arguments);
+    };
+    const connect=AudioNode.prototype.connect;
+    AudioNode.prototype.connect=function(dest){
+      if(dest instanceof AudioDestinationNode){
+        window.meter=this.context.createAnalyser();
+        connect.call(this,window.meter);
+      }
+      return connect.apply(this,arguments);
+    };
+  });
+  await page.goto(route+'?piece=away-in-a-manger-no-18');
+  await expect(page.locator('#notation')).toContainText('crib');
+  await expect(page.locator('#notation')).toContainText('hay');
+  await page.locator('#position').evaluate(input=>{
+    input.value=1;
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new Event('change'));
+  });
+  await page.tap('#perform');
+  await expect(page.locator('#perform')).toHaveText('Pause');
+  const initial=await page.evaluate(()=>window.starts.length);
+  expect(initial).toBeGreaterThan(0);
+  await expect.poll(()=>page.evaluate(()=>{
+    const samples=new Float32Array(window.meter.fftSize);
+    window.meter.getFloatTimeDomainData(samples);
+    return samples.some(x=>Math.abs(x)>.0001);
+  })).toBe(true);
+  await expect.poll(()=>page.evaluate(()=>window.starts.length)).toBeGreaterThan(initial);
+  await page.tap('#perform');
+  await expect(page.locator('#perform')).toHaveText('Resume');
+  const starts=await page.evaluate(()=>window.starts);
+  expect(Math.max(...starts)).toBeLessThan(2.1);
+  await page.waitForTimeout(1200);
+  expect(await page.evaluate(()=>window.starts)).toEqual(starts);
+  await page.close();
 });
