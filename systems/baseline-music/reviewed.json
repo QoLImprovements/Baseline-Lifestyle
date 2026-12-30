@@ -1,5 +1,5 @@
 {
-  "catalogueSha256": "a7e4c2c6bf9e69197a487f52fc80af35a3957c5428c9eee3d55da3a32f6d39d4",
+  "catalogueSha256": "f8abcccfefe229293874c96c1c8e14e52b695c063fa68474cf4490ef29ab1c38",
   "pages": [],
   "scores": [
     {
@@ -8,6 +8,13 @@
       "bars": 96,
       "ending": "!fermata![DBd]6",
       "sha256": "ade6826dfc83c99d3fed4c9ffb96d16781d4727b919f629f223d305abfffb047"
+    },
+    {
+      "title": "Before Your majesty I stand",
+      "source": "Ian Townend, no. 32, Psalm 93:1–2, supplied photograph. Bars 1–16 twice, then 1–12 and 17–22.",
+      "bars": 50,
+      "ending": "A8",
+      "sha256": "77ecb7e2c1b6110a471336c6ebd75f227e441b63563d91c85ff4b2246ba78a96"
     }
   ]
 }
