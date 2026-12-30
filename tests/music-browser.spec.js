@@ -45,13 +45,13 @@ for (const width of [390,820,1440]) {
     await expect(page).toHaveTitle('The Music Room');
     await expect(page.locator('h1.title')).toHaveText('The Music Room');
     await expect(page.locator('.bl-pages-menu a[href="/baseline-music/system"]')).toHaveCount(1);
-    await expect(page.locator('#category option')).toHaveText(['All categories','Classical','Contemporary','Hymns']);
-    await page.selectOption('#category','Hymns');
-    await page.selectOption('#group','Christmas');
-    await page.fill('#searchMusic','lantern');
-    if (width < 901) await page.selectOption('#pick','the-lantern-in-the-snow');
+    await expect(page.locator('#category option')).toHaveText(['All categories','Classical']);
+    await page.selectOption('#category','Classical');
+    await expect(page.locator('#group option')).toHaveText(['All subcategories']);
+    await page.fill('#searchMusic','valse');
+    if (width < 901) await page.selectOption('#pick','valse-lente-op-33');
     else await page.locator('#library button').click();
-    await expect(page.locator('#pieceTitle')).toHaveText('The Lantern in the Snow');
+    await expect(page.locator('#pieceTitle')).toHaveText('Valse lente, Op. 33');
     if(width<=900) await page.click('#controlsToggle');
     const selected=await page.locator('#level option').last().getAttribute('value');
     await page.selectOption('#level',selected);
@@ -116,7 +116,7 @@ test('Removed scores cannot be selected through old links',async({page})=>{
   const window={baselineHymns:[]};
   require('node:vm').runInNewContext(readFileSync('tests/support/withdrawn-music.js','utf8'),{window});
   const slugs=window.baselineHymns.map(h=>h.title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-'));
-  expect(slugs).toHaveLength(44);
+  expect(slugs).toHaveLength(54);
   const blocked=await page.evaluate(slugs=>slugs.every(slug=>{
     history.replaceState(null,'','?piece='+slug+'&view=print');
     dispatchEvent(new PopStateEvent('popstate'));
@@ -518,7 +518,7 @@ test('Merikanto plays both repeats and the coda in each piano view',async({page}
 for(const width of [320,390,820]){
   test('Compact player keeps music visible and settings usable at '+width,async({page})=>{
     await page.setViewportSize({width,height:780});
-    await page.goto(route+'?piece=raise-a-song-at-daybreak');
+    await page.goto(route+'?piece=valse-lente-op-33');
     const toggle=page.getByRole('button',{name:'Settings',exact:true});
     const panel=page.locator('#scoreOptions');
     const paper=page.locator('.paper');
@@ -526,7 +526,7 @@ for(const width of [320,390,820]){
     await expect(page.locator('#notation svg')).toBeVisible();
     expect((await paper.boundingBox()).y).toBeLessThan(520);
     await toggle.click();
-    await page.selectOption('#level','12');
+    await page.selectOption('#level','10');
     await page.selectOption('#hands','left');
     await page.click('#original');
     await expect(page.locator('#hands')).toHaveValue('both');
@@ -556,7 +556,7 @@ test('Fallback fullscreen keeps mobile controls reachable through rotation and r
   await page.click('#expand');
   await expect(page.locator('#reader')).toHaveClass(/expanded/);
   await page.click('#controlsToggle');
-  await page.selectOption('#level','12');
+  await page.selectOption('#level','10');
   await page.setViewportSize({width:780,height:360});
   await page.click('#original');
   await expect(page.locator('#level option:checked')).toContainText('Original');

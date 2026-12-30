@@ -1,77 +1,7 @@
 {
-  "catalogueSha256": "842c1a1d7975de8bacac5f843456f869a9629de834890eb5e66c2513c2f95eac",
+  "catalogueSha256": "a7e4c2c6bf9e69197a487f52fc80af35a3957c5428c9eee3d55da3a32f6d39d4",
   "pages": [],
   "scores": [
-    {
-      "title": "Raise a Song at Daybreak",
-      "source": "0761ad06e885810ccfb587dfc591bcc0c06986cc",
-      "bars": 16,
-      "ending": "C8",
-      "sha256": "fc6a63f86dc4aa6e1f8c2e5af32ca0b810cff156a5d830b9ff023f970ecf7c32"
-    },
-    {
-      "title": "Carry the Light",
-      "source": "0761ad06e885810ccfb587dfc591bcc0c06986cc",
-      "bars": 16,
-      "ending": "C8",
-      "sha256": "74f25f7dfc3ca84e35b333522eb5773046314c7477c9d2b3cd88cc5b007ca650"
-    },
-    {
-      "title": "Morning at the River",
-      "source": "0761ad06e885810ccfb587dfc591bcc0c06986cc",
-      "bars": 16,
-      "ending": "C6",
-      "sha256": "4403f7f74ff2105a49b6e2d1dee756637f6a31d087f3f04404bff689e6cc257d"
-    },
-    {
-      "title": "Bells Across the Valley",
-      "source": "0761ad06e885810ccfb587dfc591bcc0c06986cc",
-      "bars": 16,
-      "ending": "c6",
-      "sha256": "b9a333a5a8b4155d3d611050a8c3105705ab6f557d2a4a35a33a1ea1e83a5d7d"
-    },
-    {
-      "title": "The Lantern in the Snow",
-      "source": "0761ad06e885810ccfb587dfc591bcc0c06986cc",
-      "bars": 16,
-      "ending": "C6",
-      "sha256": "2e850734b37d186e3c0e31de82a53ac636dde57b5c1ffc4ad6705d23e655414c"
-    },
-    {
-      "title": "All the Hills Shall Sing",
-      "source": "0761ad06e885810ccfb587dfc591bcc0c06986cc",
-      "bars": 16,
-      "ending": "C8",
-      "sha256": "720d3f375cbb86d164ccfd35ce7f050b3663522b0211dac9433abbd1ca4ac09e"
-    },
-    {
-      "title": "Open Gates",
-      "source": "0761ad06e885810ccfb587dfc591bcc0c06986cc",
-      "bars": 16,
-      "ending": "C6",
-      "sha256": "226015ae404e56c7d4a3d0981d700b03867d3f71268466070ba19da8354b6be9"
-    },
-    {
-      "title": "Still Waters at Dusk",
-      "source": "0761ad06e885810ccfb587dfc591bcc0c06986cc",
-      "bars": 8,
-      "ending": "C8",
-      "sha256": "6aee021e20bb44ed35cc1ae31f8718aa5361d36341fc4793d39bfbbe7fe40c01"
-    },
-    {
-      "title": "A Shelter in the Rain",
-      "source": "0761ad06e885810ccfb587dfc591bcc0c06986cc",
-      "bars": 16,
-      "ending": "A6",
-      "sha256": "3bfa986cc57ee25788e05bfe29ac1c79f5c07681f73bd46e57d48fdffe6bc672"
-    },
-    {
-      "title": "Evening Benediction",
-      "source": "0761ad06e885810ccfb587dfc591bcc0c06986cc",
-      "bars": 16,
-      "ending": "C6",
-      "sha256": "b9339305f05b8c3b9ea75ac34d6fcf7ea1691b031999990c90aa8b1241182480"
-    },
     {
       "title": "Valse lente, Op. 33",
       "source": "Oskar Merikanto, Valse lente, Op. 33, ABRSM AB 3818 (2016), B:2, pages 12–13, supplied photographs",

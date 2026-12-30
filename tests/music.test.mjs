@@ -14,7 +14,7 @@ const review=JSON.parse(readFileSync('systems/baseline-music/reviewed.json','utf
 test('Only complete reviewed versions and their approved pages ship',()=>{
   assert.equal(hash(source),review.catalogueSha256);
   const works=Array.from(published.baselineHymns);
-  assert.ok(works.length>0);
+  assert.deepEqual(works.map(h=>h.title),['Valse lente, Op. 33']);
   assert.deepEqual(works.map(h=>h.title),review.scores.map(h=>h.title));
   const pages=[];
   for(const [index,h] of works.entries()){
