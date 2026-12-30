@@ -68,7 +68,7 @@ try{
   @chmod($snapshot, 0600);
 
   $export = bl_secure_export_sqlite_copy($snapshot, $saved);
-  baseline_contract_assert(($export['invalid'] ?? []) === [], 'fixture export invalid');
+  baseline_contract_assert_clean_export($export);
 
   $settings = [
     'database'=>['value'=>$active,'source'=>'process'],

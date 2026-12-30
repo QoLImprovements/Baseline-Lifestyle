@@ -38,6 +38,7 @@ try{
 
   $beforeHash = hash_file('sha256', $source);
   $first = bl_secure_export_sqlite_copy($source, $output);
+  baseline_contract_assert_clean_export($first);
   baseline_contract_assert(hash_file('sha256', $source) === $beforeHash, 'source database changed');
   baseline_contract_assert(($first['counts']['accounts'] ?? 0) === 1, 'account count failed');
   baseline_contract_assert(($first['counts']['gameFiles'] ?? 0) === 3, 'game file count failed');
@@ -119,7 +120,7 @@ try{
   $rejected = bl_verify_sqlite_export($source, $output);
   baseline_contract_assert($rejected['ok'] === false, 'tampered export was accepted');
 
-  bl_secure_export_sqlite_copy($source, $output);
+  baseline_contract_assert_clean_export(bl_secure_export_sqlite_copy($source, $output));
   baseline_contract_assert(bl_verify_sqlite_export($source, $output)['ok'] === true, 'clean rerun did not restore validity');
 
   $db = new PDO('sqlite:' . $source, null, null, [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);

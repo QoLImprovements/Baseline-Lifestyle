@@ -144,7 +144,9 @@ test('Family Kitchen inherits shared recipe typography before scripts, after enh
       await page.goto(cup);
       expect(await read(listSelectors)).toEqual(foodList);
       await expect(page.locator('.hero .tab[aria-current=page]')).toHaveText('Recipes');
-      for(const tab of await page.locator('.hero .tabs a.tab').all()){
+      const tabs = page.locator('.hero .tabs a.tab');
+      await expect(tabs).toHaveText(['Recipes', 'Ingredient Library']);
+      for(const tab of await tabs.all()){
         await expect(tab).toHaveCSS('text-decoration-line','none');
         await expect(tab).toHaveCSS('align-items','center');
       }

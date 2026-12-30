@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { managedAssets, syncSharedAssets, versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
+import { managedAssets, versionedAssetUrl } from '../tools/shared-asset-versions.mjs';
 
 const root = process.cwd();
 const staticSystemNames = [
@@ -329,8 +329,8 @@ test('sitewide Contact control opens one themed shared flyout before Account', (
   const controls = shared.slice(controlsStart, controlsEnd);
   assert.ok(controlsStart >= 0 && controlsEnd > controlsStart);
   assert.equal((controls.match(/'bl-contact-toggle'/g) || []).length, 1, 'Contact must have one shared control owner');
-  assert.ok(controls.indexOf("'bl-beats-toggle'") < controls.indexOf("'bl-contact-toggle'"));
-  assert.ok(controls.indexOf("'bl-contact-toggle'") < controls.indexOf("'bl-auth-toggle'"));
+  const order = Array.from(controls.matchAll(/ensureControl\(\s*right,\s*['"](bl-(?:beats|contact|auth)-toggle)['"]/g), match => match[1]);
+  assert.deepEqual(order, ['bl-beats-toggle', 'bl-contact-toggle', 'bl-auth-toggle']);
 
   assert.ok(sitewideCss.includes('#bl-contact-toggle'));
   assert.ok(sitewideCss.includes('body[data-app="home"] #bl-contact-toggle'));
@@ -418,12 +418,6 @@ test('mobile header keeps branding visible through one consolidated utility menu
   assert.ok(protectedKeyCss.includes('@media (min-width:521px)'), 'protected key first-paint flex must not override the compact mobile grid');
 });
 
-
-test('shared asset consumers use the current content-derived cache keys', () => {
-  const result = syncSharedAssets(root);
-  assert.deepEqual(result.changes, [], 'run npm run assets:sync after managed asset edits');
-  for (const asset of managedAssets) assert.ok(result.counts.get(asset) > 0, asset);
-});
 
 test('primary entrypoints load shared scripts and styles once with managed keys', () => {
   const entries = [

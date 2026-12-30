@@ -94,7 +94,24 @@ function waitForGameSave(page, app, selectedGame) {
   });
 }
 
-async function expectCardGeometry(card) {
+async function expectHomeCard(card, system, colour) {
+  await expect(card).toHaveCount(1);
+  await expect(card).toBeVisible();
+  await expect(card).toHaveCSS('border-top-color', colour);
+  const frames = card.locator('.system-pictogram');
+  await expect(frames).toHaveCount(2);
+  for (const frame of await frames.all()) {
+    await expect(frame).toHaveCSS('border-top-color', colour);
+    const icon = frame.locator('svg');
+    await expect(icon).toHaveCount(1);
+    await expect(icon).toBeVisible();
+    await expect(icon).toHaveAttribute('data-pictogram', system);
+    await expect(icon).toHaveCSS('stroke', colour);
+    const bounds = await icon.boundingBox();
+    expect(bounds.width).toBeGreaterThan(20);
+    expect(bounds.height).toBeGreaterThan(20);
+  }
+
   const positions=await card.evaluate(el=>{
     const [left,right]=el.querySelectorAll('.system-pictogram');
     const title=el.querySelector('h2').getBoundingClientRect();
@@ -148,4 +165,4 @@ async function expectAdjustmentKeys(card) {
   await expect(panel).toBeHidden();
 }
 
-module.exports = { expectAdjustmentKeys, expectCatalogue, expectCardGeometry, fulfillJson, blockExternalScripts, openStaticRoute, chooseExercise, saveTwoSessionPlan, openFitnessPlanCard, installFocusedGameProfiles, installGameStorage, waitForGameSave };
+module.exports = { expectAdjustmentKeys, expectCatalogue, expectHomeCard, fulfillJson, blockExternalScripts, openStaticRoute, chooseExercise, saveTwoSessionPlan, openFitnessPlanCard, installFocusedGameProfiles, installGameStorage, waitForGameSave };

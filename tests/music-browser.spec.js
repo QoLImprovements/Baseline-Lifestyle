@@ -249,6 +249,11 @@ test('Player follows score time, isolates hands and uses concert pitch for B♭ 
     window.played = [];
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args){
+      // Capture the opening batch before later scheduler ticks can add notes.
+      // The position poll can resolve at different times for each hand.
+      if (!window.played.length) {
+        queueMicrotask(() => { window.opening = window.played.slice(); });
+      }
       window.played.push([this.playbackRate.value,this.buffer.duration]);
       return start.apply(this,args);
     };
@@ -262,23 +267,25 @@ test('Player follows score time, isolates hands and uses concert pitch for B♭ 
   await expect(option).toHaveCSS('color','rgb(255, 228, 173)');
   await expect(page.locator('.paper')).toHaveCSS('background-color','rgb(244, 213, 161)');
   const perform = async ()=>{
-    await page.evaluate(()=>{ window.played = []; });
+    await page.evaluate(()=>{ window.played = []; window.opening = []; });
     await play.click();
     await expect(play).toHaveText('Pause');
     await expect.poll(()=>page.locator('#position').evaluate(e=>e.valueAsNumber)).toBeGreaterThan(.12);
-    const played = await page.evaluate(()=>window.played);
+    const {played, opening} = await page.evaluate(()=>({played:window.played, opening:window.opening}));
     expect(played.length).toBeGreaterThan(0);
     expect(played.every(([,duration])=>duration > 6)).toBeTruthy();
     await play.click();
     await expect(play).toHaveText('Resume');
-    return played;
+    expect(opening.length).toBeGreaterThan(0);
+    return opening;
   };
   const both = await perform();
   await page.selectOption('#hands','left');
   const left = await perform();
   await page.selectOption('#hands','right');
   const right = await perform();
-  expect(left.length+right.length).toBe(both.length);
+  const bySample = (a,b) => a[0]-b[0] || a[1]-b[1];
+  expect([...left,...right].sort(bySample)).toEqual(both.sort(bySample));
   await page.selectOption('#instrument','clarinet');
   const wind = await perform();
   // The first sounding G3 (55) uses the F3 sample (53).

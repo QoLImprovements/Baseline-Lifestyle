@@ -56,8 +56,8 @@ try{
 
   $sourceHash = hash_file('sha256', $source);
   $report = bl_secure_export_sqlite_copy($source, $saved);
+  baseline_contract_assert_clean_export($report);
   bl_migration_export_skincare_from_copy($source, $saved);
-  baseline_contract_assert(($report['invalid'] ?? []) === [], 'fixture export invalid');
   $verified = bl_verify_saved_data_cutover($source, $saved);
   baseline_contract_assert($verified['ok'] === true, 'clean Saved Data did not verify: ' . json_encode($verified['errors']));
 

@@ -14,7 +14,7 @@ For outstanding work, consult the [dated website audit](docs/website-audit-20261
 
 ## Local development
 
-Requirements: Git, Node.js 24 (matches CI), npm, PHP CLI with SQLite/PDO for PHP contract checks, Chromium/Playwright for browser checks. A real PHP-enabled Apache/LiteSpeed environment is required for full backend integration.
+Requirements: Git, Node.js 24 (matches CI), npm, PHP CLI with SQLite/PDO for PHP contract checks and DOM for recipe rendering tests, Chromium/Playwright for browser checks. A real PHP-enabled Apache/LiteSpeed environment is required for full backend integration.
 
 ```sh
 git clone https://github.com/QoLImprovements/Baseline-Lifestyle.git

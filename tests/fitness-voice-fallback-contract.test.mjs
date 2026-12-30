@@ -21,8 +21,6 @@ test('Voice settings stay fully on-screen above the workout without changing the
   const interfaceCss = read('systems/baseline-fitness/css/baseline-fitness-voice-interface.css');
   const fixesCss = read('sitewide/css/baseline-ui-fixes.css');
   const voice = read('systems/baseline-fitness/js/baseline-fitness-voice.js');
-  const html = read('systems/baseline-fitness/baseline-fitness.html');
-
   assert.match(interfaceCss, /caret-color:transparent!important/);
   assert.doesNotMatch(interfaceCss, /voice-workout-active \.bl-homebar/);
   assert.match(fixesCss, /#bl-voice-flyout\.bl-flyout:not\(\[hidden\]\)/);
@@ -34,28 +32,24 @@ test('Voice settings stay fully on-screen above the workout without changing the
   assert.match(fixesCss, /\.bl-voice-settings-card\{[\s\S]*?overflow:visible!important/);
   assert.doesNotMatch(voice, /translate\(-50%,-50%\)/);
   assert.doesNotMatch(voice, /z-index:14050/);
+});
 
+test('Fitness voice assets are versioned and UI fixes follow the voice interface', () => {
+  const html = read('systems/baseline-fitness/baseline-fitness.html');
   assert.match(html, /baseline-fitness-voice-interface\.css\?v=[^"\x27\s&]+/);
   assert.ok(html.includes(versionedAssetUrl('/sitewide/css/baseline-ui-fixes.css')));
   assert.match(html, /baseline-fitness-voice\.js\?v=[^"\x27\s&]+/);
+  assert.ok(html.includes(versionedAssetUrl('/sitewide/js/baseline-protected-access.js')));
+  assert.match(html, /baseline-voice\.js\?v=[^"\x27\s&]+/);
 
   const interfaceIndex = html.indexOf('baseline-fitness-voice-interface.css');
   const fixesIndex = html.indexOf('baseline-ui-fixes.css');
   assert.ok(interfaceIndex >= 0 && fixesIndex > interfaceIndex, 'Final UI fixes must load after the Fitness voice interface');
 });
 
-test('Fitness voice assets use fresh cache keys', () => {
-  const html = read('systems/baseline-fitness/baseline-fitness.html');
-  assert.match(html, /baseline-fitness-voice-interface\.css\?v=[^"\x27\s&]+/);
-  assert.ok(html.includes(versionedAssetUrl('/sitewide/css/baseline-ui-fixes.css')));
-  assert.match(html, /baseline-fitness-voice\.js\?v=[^"\x27\s&]+/);
-  assert.ok(html.includes(versionedAssetUrl('/sitewide/js/baseline-protected-access.js')));
-});
-
 test('Voice settings use concise fitness copy, aligned controls and Save and Close behaviour', () => {
   const sharedVoice = read('sitewide/js/baseline-voice.js');
   const fixesCss = read('sitewide/css/baseline-ui-fixes.css');
-  const html = read('systems/baseline-fitness/baseline-fitness.html');
 
   assert.match(sharedVoice, /Voice settings for workouts\./);
   assert.match(sharedVoice, />Enable Voice Control</);
@@ -69,6 +63,4 @@ test('Voice settings use concise fitness copy, aligned controls and Save and Clo
   assert.match(fixesCss, /\.bl-voice-primary-grid\{/);
   assert.match(fixesCss, /#bl-voice-close\.bl-voice-close-icon/);
   assert.match(fixesCss, /grid-template-columns:repeat\(3,max-content\)!important/);
-  assert.ok(html.includes(versionedAssetUrl('/sitewide/css/baseline-ui-fixes.css')));
-  assert.match(html, /baseline-voice\.js\?v=[^"\x27\s&]+/);
 });

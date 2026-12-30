@@ -91,10 +91,10 @@ test('group creation shell is static and group Settings own schedule directly',(
 });
 
 test('Routine Plan group header is title count Settings then collapse control',() => {
-  assert.match(sitewide,/routine-group-count/);
-  assert.ok(sitewide.indexOf('data-plan-group-settings') < sitewide.indexOf('data-plan-group-collapse'));
-  assert.match(sitewide,/Settings/);
-  assert.match(sitewide,/Expand group/);
+  const headers = Array.from(sitewide.matchAll(/<div class="routine-plan-group-head[^"]*">[\s\S]*?<\/span>\s*<\/div>/g), match => match[0]);
+  const header = headers.find(markup => markup.includes('data-plan-group-collapse'));
+  assert.ok(header, 'A collapsible group must have a header');
+  assert.match(header, /<h3>.*?<\/h3>.*?routine-group-count.*?data-plan-group-settings.*?Settings.*?data-plan-group-collapse.*?Expand group/s);
 });
 
 test('calendar shell is static and canonical controller supplies Week Month behaviour',() => {

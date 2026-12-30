@@ -35,6 +35,7 @@ try{
   $db = null;
 
   $report = bl_secure_export_sqlite_copy($source, $output);
+  baseline_contract_assert_clean_export($report);
   $path = $output . '/Users/000007/voice.json';
   baseline_contract_assert(is_file($path), 'voice file missing');
   baseline_contract_assert(!is_dir($output . '/Migration Report'), 'migration metadata entered Saved Data');
@@ -66,6 +67,7 @@ try{
   $db = null;
 
   $review = bl_secure_export_sqlite_copy($source, $output);
+  baseline_contract_assert_clean_export($review);
   $normalised = baseline_contract_read_json($path);
   baseline_contract_assert(($normalised['data']['enabled'] ?? false) === true, 'boolean normalisation failed');
   baseline_contract_assert(($normalised['data']['language'] ?? '') === 'en-GB', 'language default failed');
