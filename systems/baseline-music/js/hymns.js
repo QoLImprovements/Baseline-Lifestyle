@@ -116,3 +116,95 @@ window.baselineHymns = [];
     }
   });
 })();
+
+// Lynn Palmer, H.F. & Co. 726, pp. 2–3. The repeat starts after the bass solo.
+(()=>{
+  const turn='(3BGA (3Bdc (3ced', rise='(3dgf (3gdB (3GAB';
+  const fall='(3cde (3dcB (3ABG', arch='(3FGA (3DFA (3cBA';
+  const close='(3Edc (3BAG (3DGF';
+  const treble=[
+    '"^Moderato"!p!(3zGA (3Bdc (3ced',rise,fall,arch,
+    turn,rise,close,'G6',
+    '!mf!B4 c2','d4 d2','c4 B2','!p!(3ADE (3FAG (3AcB','(3cAF (3DFA (3cBA',
+    turn,rise,close,'(3GBA (3Bdc (3ced',
+    rise,fall,arch,turn,
+    rise,close,'(3GBd (3gdB (3GB^c','(3dDE (3FA^G (3GBA',
+    '(3AcB (3cAE (3CDE','(3=Fdc (3dB^G (3E^FG','(3AcB (3ced (3d=fe','(3ea^g (3aec (3ABc',
+    '(3=fed (3cBA (3EA^G','!mf!(3Ace a z z2','(3zcd (3eg=f (3g_ba',"(3ac'=b (3c'a=f (3def",
+    '(3eg=f (3gec "^dim."(3GA_B','(3Ac=B (3cA=F (3DEF','(3ECD (3EG^F (3GBA',
+    '!mp!'+turn,rise,fall,arch,
+    '!p!'+turn,rise,'"^rit."(3Edc (3BAG (3D-[DG][B,F]','!fermata![B,G]6'
+  ];
+  const low=[
+    'G,2 G2 E2','B,2 E2 E,2','A,2 B,2 C2','D2 F2 D2',
+    'G2 E2 C2','B,2 E2 D2','C2 ^C2 D2','(3G,B,D (3GDB, (3G,B,D',
+    'G2 F2 E2','F2 E2 D2','E2 F2 G2','D2 D4','D,2 D2 D2',
+    'G2 F2 E2','B,4 !mf!B2','(3ABc B2 A2','G4 !p!E2',
+    'B,2 E2 E,2','A,2 B,2 C2','D2 F2 D2','G2 E2 C2',
+    'B,2 E2 D2','C2 ^C2 D2','G4 z2','A4 B2',
+    'c6','B2- (3Bcd B2','A2 A2 D2','C2 =F2 E2',
+    'D2 ^D2 E2','[K:G clef=treble][A,C]4 [B,D]2','[CE]4 [CE]2','D2- (3DE=F D2',
+    '[K:G clef=bass]c2 c2 C2','=F2 D2 G2','C2 z2 D2',
+    'G2 F2 E2','B,2 E2 E,2','A,2 B,2 C2','D2 F2 D2',
+    'G2 E2 C2','B,2 E2 D2','C2 ^C2 D2','!fermata!G,6'
+  ];
+  const played=bars=>[...bars.slice(0,23),...bars.slice(8,23),...bars.slice(23)];
+  const right=played(treble), left=played(low);
+  const single=treble.slice();
+  single[42]='"^rit."'+close;
+  single[43]='!fermata!G6';
+  const wind=played(single);
+  const plain=wind.map(bar=>bar.replace(/"[^"]*"|![^!]+!/g,''));
+  const beats=plain.map(bar=>bar.replace(/\(3([_=^]?[A-Ga-gz][,']?)(?:[_=^]?[A-Ga-gz][,']?){2}/g,(_,note)=>note+'2'));
+  const scope='Moderato · 44 written bars · 59 with repeat';
+  window.baselineHymns.push({
+    title:'Jesu, My Joy',credit:'J. S. Bach · Cantata 147 · Arr. Lynn Palmer',category:'Classical',tempo:84,
+    edition:{metre:'3/4',unit:8,key:'G',scope,right,left},
+    parts:{
+      piano:[
+        {value:8,label:'Main beats with written bass',right:beats,left},
+        {value:13,label:'Triplets and bass',right:plain,left},
+        {value:17,label:'Piano arrangement',original:true,right,left}
+      ],
+      clarinet:[
+        {value:5,label:'Main beats',right:beats},
+        {value:12,label:'Triplets',right:plain},
+        {value:14,label:'Treble line with expression',original:true,right:wind}
+      ]
+    }
+  });
+})();
+
+// No. 597 in B flat, 6/4. Keep all four lines independent for the piano.
+(()=>{
+  const phrase='(F3 G) F2 D6', response='G4 GG (B3 A) G2';
+  const right=[phrase,phrase,'c4 c2 A6','B4 B2 F6',response,phrase,response,phrase,
+    'c3 c c2 d3 B A2','(B6 d6)','B3 F D2 F3 E C2','B,6- B,6'];
+  const harmony='(D3 E) D2 B,6';
+  const alto=[harmony,harmony,'C4 C2 E6','D4 D2 D6','E4 EE (G3 F) E2',harmony,
+    'B,4 EE (G3 F) E2',harmony,'F3 F F2 G3 G F2','F6- F6','B,3 B, B,2 A,3 A, A,2','z12'];
+  const tenor=['B4 B2 F6','B4 B2 F6','A4 A2 c6','B4 B2 B6','B4 BB e3 e B2','B4 B2 F6',
+    'G4 BB e4 B2','B3 B B2 F6','A3 A A2 c3 c d2','(d6 B6)','D3 D E2 B,3 B, D2','D6- D6'];
+  const bass='B,4 B,2 B,6';
+  const left=[bass,bass,'F4 F2 F6','B,4 B,2 z6','E4 EE E3 E E2',bass,
+    'E4 EE E4 E2','B,3 B, B,2 B,6','F3 F F2 F3 F F2','(B6 B,6)','F,3 F, F,2 F,3 F, F,2','B,6- B,6'];
+  const simple=right.map(bar=>bar.replace(/[()]/g,'').replace(/([A-Ga-g])3 [A-Ga-g] /g,(_,note)=>note+'4 ').replace('G4 GG','G4 G2'));
+  const plain=right.map(bar=>bar.replace(/[()]/g,''));
+  const tempo=80,full={right,alto,tenor,left,amenBars:0,pulse:'1/4',tempo};
+  window.baselineHymns.push({
+    title:'Silent night · No. 597',credit:'Franz Gruber · Stille Nacht',category:'Hymns',tempo,verses:3,
+    edition:{metre:'6/4',unit:8,key:'Bb',scope:'No. 597 · 12 bars per verse',...full},
+    parts:{
+      piano:[
+        {value:5,label:'Simplified melody and bass',right:simple,left},
+        {value:9,label:'Melody and bass',right,left},
+        {value:14,label:'Four-part setting',original:true,...full}
+      ],
+      clarinet:[
+        {value:4,label:'Simplified rhythm',right:simple},
+        {value:7,label:'Melody',right:plain},
+        {value:8,label:'Melody with phrasing',original:true,right}
+      ]
+    }
+  });
+})();

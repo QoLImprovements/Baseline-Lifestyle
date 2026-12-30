@@ -1,5 +1,5 @@
 {
-  "catalogueSha256": "f8abcccfefe229293874c96c1c8e14e52b695c063fa68474cf4490ef29ab1c38",
+  "catalogueSha256": "b2a2925e8f1d76835dab6cd17327c1d0a267385168d6608163738c1a3093b14b",
   "pages": [],
   "scores": [
     {
@@ -15,6 +15,20 @@
       "bars": 50,
       "ending": "A8",
       "sha256": "77ecb7e2c1b6110a471336c6ebd75f227e441b63563d91c85ff4b2246ba78a96"
+    },
+    {
+      "title": "Jesu, My Joy",
+      "source": "J. S. Bach, Cantata 147, arranged by Lynn Palmer, H.F. & Co. 726 (1954), supplied pp. 2–3. Bars 1–23, 9–23, 24–44.",
+      "bars": 59,
+      "ending": "!fermata![B,G]6",
+      "sha256": "082d91d3669b82cbbea74a8b8ce008a34dbb8ffdbc624ae998110a9fa3218be4"
+    },
+    {
+      "title": "Silent night · No. 597",
+      "source": "Franz Gruber, Stille Nacht, No. 597, supplied hymn sheet in B flat, 6/4, three verses.",
+      "bars": 12,
+      "ending": "B,6- B,6",
+      "sha256": "67141c93162b272e495c3e29c1702c447654c3ae7f3a1faeabd9377d8b5df62c"
     }
   ]
 }
