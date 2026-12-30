@@ -5,7 +5,7 @@
   --flame:#bc341d;
   --gold:#ffcc50;
   --parchment:#f4d5a1;
-  --page-bg:linear-gradient(90deg,var(--plum),#59133d 50%,var(--plum));
+  --page-bg:var(--header-gradient);
   --header-gradient:linear-gradient(90deg,var(--plum),var(--berry),var(--flame),var(--berry),var(--plum));
   --bl-surface-panel-solid:var(--card-bg);
   --bl-surface-input-solid:var(--plum);
