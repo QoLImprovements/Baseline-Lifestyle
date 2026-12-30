@@ -239,7 +239,7 @@
       pick.add(new Option(h.title+' · '+range,slug(h)));
       const button=document.createElement('button');
       const detail=document.createElement('small');
-      detail.textContent=h.group+' · '+range;
+      detail.textContent=(h.group || family(h))+' · '+range;
       button.append(h.title,detail);
       if(piece===h) button.setAttribute('aria-current','true');
       button.onclick=()=>{
@@ -318,7 +318,7 @@
     level.replaceChildren(...versions.map(a=>new Option(a.value+(a.original?' (Original)':''),a.value)));
     level.value=versions.some(a=>a.value===value)?value:original.value;
     const choice=current();
-    if(choice.edition || piece.parts) byId('scope').textContent=piece.edition.scope;
+    if(choice.edition || piece.parts) byId('scope').textContent=choice.scope || piece.edition.scope;
     else if(piece.reading) {
       const mode=choice.step===0?'Simplified practice version':
         piano() && choice.step===6?'Printed duet':piano()?'Practice accompaniment':'Clarinet arrangement';
@@ -350,7 +350,7 @@
   function groups(){
     group.replaceChildren(new Option('All subcategories',''));
     const subset=all.filter(h=>!category.value || family(h)===category.value);
-    for(const g of [...new Set(subset.map(h=>h.group))].sort(alphabetical.compare)) group.add(new Option(g,g));
+    for(const g of [...new Set(subset.map(h=>h.group).filter(Boolean))].sort(alphabetical.compare)) group.add(new Option(g,g));
   }
   function restore(){
     const q=new URLSearchParams(location.search);

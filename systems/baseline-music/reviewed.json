@@ -1,5 +1,5 @@
 {
-  "catalogueSha256": "7e36ee7d023c2670ffa5d072d31bf65420ae1e6ce60e9fcae4d1a60786984109",
+  "catalogueSha256": "842c1a1d7975de8bacac5f843456f869a9629de834890eb5e66c2513c2f95eac",
   "pages": [],
   "scores": [
     {
@@ -71,6 +71,13 @@
       "bars": 16,
       "ending": "C6",
       "sha256": "b9339305f05b8c3b9ea75ac34d6fcf7ea1691b031999990c90aa8b1241182480"
+    },
+    {
+      "title": "Valse lente, Op. 33",
+      "source": "Oskar Merikanto, Valse lente, Op. 33, ABRSM AB 3818 (2016), B:2, pages 12–13, supplied photographs",
+      "bars": 96,
+      "ending": "!fermata![DBd]6",
+      "sha256": "ade6826dfc83c99d3fed4c9ffb96d16781d4727b919f629f223d305abfffb047"
     }
   ]
 }
