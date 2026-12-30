@@ -14,6 +14,28 @@
     message.hidden=false;
     return;
   }
+  // Keep one set of fields and event handlers when rotating or resizing.
+  const compact=matchMedia('(max-width:900px)');
+  const toggle=byId('controlsToggle'), options=byId('scoreOptions');
+  const playback=byId('playbackOptions'), transport=byId('transport');
+  function settings(open){
+    toggle.setAttribute('aria-expanded',String(open));
+    options.hidden=compact.matches && !open;
+  }
+  function arrangeControls(){
+    toggle.hidden=!compact.matches;
+    if(compact.matches){
+      transport.append(options);
+      options.append(playback);
+    }else{
+      transport.append(playback);
+      transport.before(options);
+    }
+    settings(false);
+  }
+  arrangeControls();
+  compact.addEventListener('change',arrangeControls);
+  toggle.onclick=()=>settings(options.hidden);
   const player = window.createScorePlayer(reader, notation);
   const alphabetical = new Intl.Collator('en-GB', {sensitivity:'base', numeric:true});
   const group = byId('group');
@@ -384,7 +406,11 @@
   window.addEventListener('popstate',restore);
   function fullscreenState() {
     const active = document.fullscreenElement === reader || reader.classList.contains('expanded');
-    expand.textContent = active ? 'Exit fullscreen' : 'Fullscreen';
+    const label=active ? 'Exit fullscreen' : 'Fullscreen';
+    expand.querySelector('span').textContent=label;
+    expand.setAttribute('aria-label',label);
+    expand.title=label;
+    if(active) settings(false);
     expand.setAttribute('aria-pressed',String(active));
   }
   expand.onclick = async () => {

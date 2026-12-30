@@ -51,7 +51,7 @@ body[data-app="music"]{margin:0;background:var(--page-bg);color:var(--ink);font-
   font:inherit;border:1px solid var(--border);border-radius:10px;color:var(--ink);
   background:var(--banner-pill-bg);padding:9px 10px;min-height:42px;cursor:pointer
 }
-#system :is(select,input[type=search]){display:block;width:100%;box-sizing:border-box}
+#system :is(select,input[type=search]){width:100%;box-sizing:border-box}
 #system input[type=search]{cursor:text;margin-bottom:8px}
 #system input::placeholder{color:var(--muted)}
 #system [hidden]{display:none!important}
@@ -74,9 +74,12 @@ body[data-app="music"]{margin:0;background:var(--page-bg);color:var(--ink);font-
 #credit,#credit a{font-size:.88rem;color:#6c2346}
 #notation{margin-top:12px;text-align:left;overflow:auto}
 #reader:is(:fullscreen,.expanded){position:fixed;inset:0;z-index:2147483647;overflow:auto;border:0;border-radius:0;background:var(--card-bg)}
+body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none!important}
 #system #pick{display:none}
 @supports (appearance:base-select){
   #system select,#system select::picker(select){appearance:base-select}
+  #system select{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+  #system select::picker-icon{flex:none}
   #system select::picker(select),#system select option{
     background-image:var(--header-gradient);
     color:var(--ink);
@@ -121,43 +124,56 @@ body[data-app="music"]{margin:0;background:var(--page-bg);color:var(--ink);font-
 #reader.printed .edition-tools{display:flex;align-items:center;gap:6px}
 #notation .sounding path{fill:currentColor}
 #reader:is(:fullscreen,.expanded) #transport{top:-1px}
-@media(max-width:600px){
-  .transport-row{gap:4px;font-size:.83rem}
-  #transport .transport-row:not(.settings){display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center}
-  #transport #position{grid-column:1/-1;width:100%;margin:0}
-  #transport #clock,#transport #audioMessage{text-align:center}
-  #reader.printed #transport .transport-row:not(.settings){display:flex}
-  #transport #audioMessage:not(:empty){font-size:.8rem}
-  #system #transport button{padding:6px;font-size:.85rem}
-  #transport #perform{min-width:55px}
-  .settings label{flex:1 1 40%}
-  .settings button{flex:1}
-  #clock{font-size:.75rem}
-  .transport-row{flex-wrap:wrap}
-  .transport-row input#position{order:5;flex-basis:100%;min-width:44px}
-  .transport-row #expand{margin-left:auto}
-  #transport:has(#audioMessage:not(:empty)) #position{display:block;visibility:hidden}
-  #system #rewind{min-width:32px}
-  #system #transport #perform{width:62px}
-  #system #transport #clock{font-size:clamp(10px,3.3vw,13px)}
-  #system #transport input[type=range]{min-height:24px}
-}
-@media(max-height:480px){
-  #transport{position:relative}
-}
+#expand svg,#expand[aria-pressed=false] path:last-child,#expand[aria-pressed=true] path:first-child{display:none}
+#reader.printed #scoreOptions{display:none}
 @media(max-width:900px){
-  #bl-beats-toggle .bl-icon-svg{fill:currentColor}
-#system.active{grid-template-columns:minmax(0,1fr);gap:10px}
+  #system.active{grid-template-columns:minmax(0,1fr);gap:10px}
   #library{display:none}
-  #system #hymns #pick{display:block;grid-column:1/-1}
+  #system #hymns #pick{display:flex;grid-column:1/-1}
   .hero{display:flex;align-items:center;justify-content:space-between;padding:8px 12px}
   .hero .hero-inner,.hero .tabs{width:auto;margin:0;padding:0;border:0}
   .hero .title{font-size:clamp(18px,5.5vw,24px)}
-  #hymns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+  #hymns{display:grid;grid-template-columns:44% minmax(0,1fr);gap:6px}
   #hymns :is(h2,nav,#searchMusic){grid-column:1/-1;margin:0}
   #system input[type=search],#group{margin:0}
-  #hymns #category,#hymns #group{grid-column:1/-1}
+  #system #hymns :is(select,input){padding:6px;font-size:.875rem}
+  #system #hymns #searchMusic{font-size:16px}
   #reader,#hymns{padding:8px}
-  .paper{padding:16px 4px}
+  .paper{padding:10px 4px}
+  #system .paper h2{font-size:1.2rem;margin-bottom:2px}
+  #scope,#notation{margin:4px auto 0}
+  #transport{padding:4px 0}
+  #reader>#scoreOptions,#transport>#playbackOptions{display:none}
+  #transport .transport-row{gap:5px;font-size:.85rem}
+  #system #transport button{padding:6px;white-space:nowrap;min-width:42px}
+  #system #transport #perform{min-width:68px}
+  #transport :is(#controlsToggle,#expand){display:grid;place-items:center}
+  #controlsToggle[aria-expanded=true]{outline:2px solid var(--gold);outline-offset:-3px}
+  #reader.printed #controlsToggle{display:none}
+  #scoreOptions{max-height:calc(100dvh - 112px);overflow:auto;overscroll-behavior:contain;padding:6px 2px}
   .music-tools{gap:6px}
+  #system .music-tools select{padding:6px;min-height:44px}
+  #levelInfo{padding:6px 0}
+  #playbackOptions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  #playbackOptions button{grid-column:span 2}
+  #playbackOptions label{grid-column:span 3}
+  #playbackOptions input{width:100%;margin:0}
+}
+@media(max-width:600px){
+  #transport .transport-row:not(.settings){display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto}
+  #transport #position{grid-column:1/-1;grid-row:2;width:100%;margin:0;min-height:24px}
+  #transport:has(#audioMessage:not(:empty)) #position{display:block;visibility:hidden}
+  #transport :is(#clock,#audioMessage){text-align:center;font-size:clamp(11px,3.4vw,13px)}
+  #system #transport #perform{min-width:60px}
+  #expand span{display:none}
+  #expand svg{display:block}
+  #reader.printed #transport .transport-row:not(.settings){display:flex}
+  .music-tools{display:grid;grid-template-columns:minmax(0,1fr) 43%}
+  .music-tools label:has(#hands),.music-tools label:has(#verses){grid-column:1}
+  .music-tools #original{grid-column:2;grid-row:2}
+  .music-tools:has(label:not([hidden]) #verses) label:has(#hands),
+  .music-tools:has(label[hidden] #hands):has(label[hidden] #verses) #original{grid-column:1/-1}
+  #system :is(.music-tools,#hymns) select{font-size:clamp(13px,3.85vw,14px);gap:4px}
+  #system #playbackOptions button{padding:4px 2px;font-size:clamp(12px,3.6vw,14px)}
+  #system #transport input[type=range]{min-height:24px}
 }
