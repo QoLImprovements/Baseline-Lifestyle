@@ -464,10 +464,15 @@ test('Active game content stays inside the fullscreen workspace',async({page})=>
       'block-grid':'.block-grid-piece-cell.is-filled',
       'colour-sort':'.colour-sort-segment'
     };
-    const cue=await root.locator(cueSelectors[route]).first().evaluate(el=>{
+    // Sequence previews replace the cue nodes. Resolve and measure the current
+    // node in the same browser task so a detached SVG cannot report zero size.
+    const selector=cueSelectors[route];
+    await expect(root.locator(selector).first()).toBeAttached();
+    const cue=await root.evaluate((panel,selector)=>{
+      const el=panel.querySelector(selector);
       const r=el.getBoundingClientRect(),parent=el.parentElement.getBoundingClientRect(),cs=getComputedStyle(el);
       return {width:r.width,height:r.height,font:parseFloat(cs.fontSize),parentWidth:parent.width,parentHeight:parent.height};
-    });
+    },selector);
     console.log('ACTIVE ARTWORK',route,JSON.stringify(cue));
     if(route==='detect-the-word')expect(cue.font).toBeGreaterThanOrEqual(cue.width*.4);
     if(route==='make-the-number')expect(cue.font).toBeGreaterThanOrEqual(24);

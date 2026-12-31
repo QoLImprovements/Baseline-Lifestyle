@@ -131,6 +131,8 @@ test('map movement advances the visible party and encounter pressure', () => {
 
 test('ATB command execution resolves a battle and applies progression rewards', () => {
   const state = engineModule.createInitialState(67890);
+  const participants = state.party.map(member => member.id);
+  assert.ok(participants.length > 0);
   engineModule.startBattle(state, ['galesprout'], 'random');
   state.battle.enemies[0].hp = 1;
   state.battle.activeActorIndex = 0;
@@ -141,6 +143,7 @@ test('ATB command execution resolves a battle and applies progression rewards', 
   assert.ok(rewards.xp > 0);
   assert.ok(rewards.coins > 0);
   assert.equal(state.battle.victory, true);
+  assert.deepEqual(state.party.map(member => member.id), participants);
   assert.ok(state.party.every((member) => member.xp > 0 || member.level > 1));
   engineModule.finishBattle(state);
   assert.equal(state.battle, null);

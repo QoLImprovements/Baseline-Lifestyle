@@ -264,19 +264,26 @@ test('fullscreen, audio controls and reduced-motion state are wired', async ({ b
   await expect(page.locator('html')).toHaveAttribute('data-realm-reduced-motion', 'true');
   await page.locator('#realmSettingsBtn').click();
   await expect(page.locator('#realmSettingsBtn')).toHaveAttribute('aria-expanded', 'true');
+  const mute = page.locator('#realmSettingsPanel [data-realm-audio-mute]');
+  const initial = await mute.getAttribute('aria-pressed');
+  expect(initial).toMatch(/^(true|false)$/);
+  for (const muted of [initial !== 'true', initial === 'true']) {
+    await mute.click();
+    await expect(mute).toHaveAttribute('aria-pressed', String(muted));
+    await expect(mute).toHaveText(muted ? 'Off' : 'On');
+    await expect(page.locator('html')).toHaveAttribute('data-realm-muted', String(muted));
+  }
   await page.locator('[data-realm-settings-close]').click();
   await expect(page.locator('#realmSettingsBtn')).toHaveAttribute('aria-expanded', 'false');
 
   const supported = await page.evaluate(() => document.fullscreenEnabled);
   if (supported) {
     await page.locator('#realmFullscreenBtn').click();
-    await page.waitForTimeout(200);
-    const entered = await page.evaluate(() => document.fullscreenElement?.id === 'realmSceneFrame');
-    if (entered) {
-      const box = await page.locator('#realmSceneFrame').boundingBox();
-      expect(Math.abs(box.width - 1280)).toBeLessThan(2);
-      expect(Math.abs(box.height - 720)).toBeLessThan(2);
-    }
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement?.id)).toBe('realmSceneFrame');
+    const box = await page.locator('#realmSceneFrame').boundingBox();
+    expect(box).not.toBeNull();
+    expect(Math.abs(box.width - 1280)).toBeLessThan(2);
+    expect(Math.abs(box.height - 720)).toBeLessThan(2);
   }
   const performance = await page.evaluate(() => globalThis.BaselineRealmHost.performanceReport());
   expect(performance.budget).toMatchObject({ startupMs: 2200, interactionMs: 80, frameMs: 18, transferBytes: 7000000 });
