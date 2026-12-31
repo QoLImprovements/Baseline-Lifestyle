@@ -172,9 +172,12 @@
     if(!state && storageReady) beginPuzzle();
   });
 
-  function jigsawXpNeeded(level){
-    const value=Math.max(1,Math.round(Number(level)||1));
-    return 60+((value-1)*35)+((value-1)*(value-1)*4);
+  function sharedRank(){
+    return registry.sharedProgress(gameStorage(),APP,progression);
+  }
+
+  function publicProgress(){
+    return {...JSON.parse(JSON.stringify(progression||defaultJigsawProgress())),...sharedRank()};
   }
 
   function defaultJigsawProgress(){
@@ -196,7 +199,7 @@
     const out=defaultJigsawProgress();
     out.level=Math.max(1,Math.round(Number(source.level)||1));
     out.xp=Math.max(0,Math.round(Number(source.xp)||0));
-    out.totalXpEarned=Math.max(0,Math.round(Number(source.totalXpEarned)||0));
+    out.totalXpEarned=registry.earnedXp(source);
     out.completions=Math.max(0,Math.round(Number(source.completions)||0));
     out.totalPiecesCompleted=Math.max(0,Math.round(Number(source.totalPiecesCompleted)||0));
     out.bestTimes={};
@@ -229,30 +232,27 @@
   function awardJigsawXp(amount){
     if(!progression) progression=defaultJigsawProgress();
     let gain=Math.max(0,Math.round(Number(amount)||0));
+    const before=sharedRank().level;
     progression.totalXpEarned+=gain;
-    progression.xp+=gain;
-    let levels=0;
-    while(progression.xp>=jigsawXpNeeded(progression.level)){
-      progression.xp-=jigsawXpNeeded(progression.level);
-      progression.level+=1;
-      levels+=1;
-    }
+    // Keep per-artwork save fields compatible with existing saves.
+    const local=registry.rankFromXp(progression.totalXpEarned);
+    progression.level=local.level;
+    progression.xp=local.xp;
     progression.realmPassivePct=jigsawRealmPassivePct(progression);
     progression.lastXpAward=gain;
-    return levels;
+    return sharedRank().level-before;
   }
 
   function jigsawRealmContribution(){
     const storage=gameStorage();
     let combinedScore=0;
     let totalCompletions=0;
-    let highestLevel=1;
+    const level=sharedRank().level;
     JIGSAW_PROFILE_APPS.forEach(function(app){
       let source=null;
       try{ source=storage?.getProfile?.(app); }catch(_error){}
       const activeSource=app===APP&&progression?progression:(source&&source.progression?source.progression:source);
       const p=normaliseJigsawProgress(activeSource);
-      highestLevel=Math.max(highestLevel,p.level);
       totalCompletions+=p.completions;
       combinedScore+=(Math.max(0,p.level-1)*0.08)+(Math.min(20,p.completions)*0.02);
     });
@@ -261,7 +261,7 @@
     if(totalCompletions>=10) traits.push('Jigsaws: Patient Assembly');
     if(totalCompletions>=30) traits.push('Jigsaws: Sustained Reconstruction');
     return {
-      level:highestLevel,
+      level,
       completions:totalCompletions,
       passiveEfficiencyMult:1+(pct/100),
       passivePct:pct,
@@ -273,7 +273,7 @@
     const detail={
       app:APP,
       puzzleId:String(activePuzzle&&activePuzzle.id||''),
-      profile:progression?JSON.parse(JSON.stringify(progression)):defaultJigsawProgress(),
+      profile:publicProgress(),
       contribution:jigsawRealmContribution()
     };
     try{document.dispatchEvent(new CustomEvent('baseline:jigsaw-progress',{detail:detail}));}catch(_error){}
@@ -306,12 +306,13 @@
   function renderJigsawLiveXp(){
     if(!refs.liveXp) return;
     if(!progression) progression=defaultJigsawProgress();
-    const needed=jigsawXpNeeded(progression.level);
-    const pct=Math.min(100,(progression.xp/Math.max(1,needed))*100);
+    const shared=sharedRank();
+    const needed=shared.needed;
+    const pct=Math.min(100,(shared.xp/Math.max(1,needed))*100);
     refs.liveXp.innerHTML=
-      '<strong>Player Rank '+progression.level+'</strong>' +
-      '<div class="game-live-xp__bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+needed+'" aria-valuenow="'+progression.xp+'" aria-label="'+escapeHtml(activePuzzle.title||'Jigsaw')+' experience"><span style="width:'+pct+'%"></span></div>' +
-      '<span>'+progression.xp+' / '+needed+' XP</span>';
+      '<strong>Player Rank '+shared.level+'</strong>' +
+      '<div class="game-live-xp__bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+needed+'" aria-valuenow="'+shared.xp+'" aria-label="Jigsaws experience"><span style="width:'+pct+'%"></span></div>' +
+      '<span>'+shared.xp+' / '+needed+' XP</span>';
   }
 
   function renderJigsawProgress(){
@@ -319,9 +320,10 @@
     if(!progression) progression=defaultJigsawProgress();
     progression.realmPassivePct=jigsawRealmPassivePct(progression);
 
-    const needed=jigsawXpNeeded(progression.level);
-    const pct=Math.min(100,(progression.xp/Math.max(1,needed))*100);
-    const remaining=Math.max(0,needed-progression.xp);
+    const shared=sharedRank();
+    const needed=shared.needed;
+    const pct=Math.min(100,(shared.xp/Math.max(1,needed))*100);
+    const remaining=Math.max(0,needed-shared.xp);
     const difficulty=state?state.difficulty:selectedDifficulty;
     const best=progression.bestTimes[String(difficulty)];
     const aggregate=allJigsawProgress();
@@ -334,9 +336,9 @@
 
     refs.progress.innerHTML=
       '<section class="coherent-progress-overview">' +
-        '<div class="coherent-progress-heading"><div><span class="coherent-progress-kicker">'+escapeHtml(activePuzzle.title||'Jigsaw')+'</span><strong>Player Rank '+progression.level+'</strong></div><div class="coherent-progress-next">'+remaining+' XP to Player Rank '+(progression.level+1)+'</div></div>' +
-        '<div class="coherent-progress-xp-meta"><span>'+progression.xp+' / '+needed+' XP</span><span>'+Math.round(pct)+'%</span></div>' +
-        '<div class="coherent-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+needed+'" aria-valuenow="'+progression.xp+'"><span style="width:'+pct+'%"></span></div>' +
+        '<div class="coherent-progress-heading"><div><span class="coherent-progress-kicker">Jigsaws</span><strong>Player Rank '+shared.level+'</strong></div><div class="coherent-progress-next">'+remaining+' XP to Player Rank '+(shared.level+1)+'</div></div>' +
+        '<div class="coherent-progress-xp-meta"><span>'+shared.xp+' / '+needed+' XP</span><span>'+Math.round(pct)+'%</span></div>' +
+        '<div class="coherent-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+needed+'" aria-valuenow="'+shared.xp+'"><span style="width:'+pct+'%"></span></div>' +
       '</section>' +
       '<div class="coherent-progress-grid">' +
         '<div class="coherent-progress-stat"><span>This artwork completed</span><strong>'+progression.completions+'</strong></div>' +
@@ -388,7 +390,7 @@
   }
 
   globalThis.BaselineJigsawProgress=Object.freeze({
-    getProfile:function(){return progression?JSON.parse(JSON.stringify(progression)):defaultJigsawProgress();},
+    getProfile:publicProgress,
     getRealmContribution:function(){return jigsawRealmContribution();},
     getActiveApp:function(){return APP;}
   });
@@ -2380,7 +2382,9 @@
     hydrateJigsawZoom();
     // A save acknowledgement must not restore the puzzle and trigger another Realm save.
     if(authChanged && image.src){
+      loadJigsawProgress();
       if(!restoreState() && !state && imageReady) beginPuzzle();
+      renderJigsawProgress();
     }
   });
 

@@ -151,12 +151,46 @@
     })
   ]);
 
+  // Each save owns only the XP earned on that board. Derive the rank once
+  // from lifetime contributions so switching artwork cannot duplicate XP.
+  function earnedXp(profile){
+    const p=profile?.progression||profile||{};
+    const total=Math.round(Number(p.totalXpEarned));
+    if(Number.isSafeInteger(total)&&total>0) return total;
+    // Older profiles can contain just a level and the remainder for that level.
+    const n=Math.max(0,Math.round(Number(p.level)||1)-1);
+    const previous=60*n+35*n*(n-1)/2+4*n*(n-1)*(2*n-1)/6;
+    const value=previous+Math.max(0,Math.round(Number(p.xp)||0));
+    return Number.isSafeInteger(value)?value:0;
+  }
+
+  function rankFromXp(totalXpEarned){
+    if(!Number.isSafeInteger(totalXpEarned)||totalXpEarned<0) totalXpEarned=0;
+    let xp=totalXpEarned, level=1, needed=60;
+    while(xp>=needed){
+      xp-=needed;
+      level++;
+      needed=60+35*(level-1)+4*(level-1)**2;
+    }
+    return {level,xp,needed,totalXpEarned};
+  }
+
+  function sharedProgress(storage=window.BaselineGameStorage,activeApp,current){
+    let total=0;
+    for(const item of JIGSAWS){
+      if(item.app===activeApp&&current) total+=earnedXp(current);
+      else total+=earnedXp(storage?.getProfile?.(item.app));
+    }
+    return rankFromXp(total);
+  }
+
   function findJigsaw(id){
     const key=String(id||'').trim().toLowerCase();
     return JIGSAWS.find(function(item){ return item.id===key; }) || null;
   }
 
   window.BaselinePuzzlesRegistry=Object.freeze({
+    earnedXp,rankFromXp,sharedProgress,
     types:TYPES,
     jigsaws:JIGSAWS,
     findJigsaw:findJigsaw
