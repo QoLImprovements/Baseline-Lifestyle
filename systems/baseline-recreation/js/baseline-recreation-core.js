@@ -1772,9 +1772,10 @@ const BASELINE_RECREATION_BUILD = 'RECREATION_FULLSCREEN_WINDOW_TABS_20261025_1'
   function renderJigsawSummary(){
     const entries=window.BaselinePuzzlesRegistry?.jigsaws||[];
     if(!entries.length) return '';
-    return '<details class="game-summary-details" data-summary="jigsaws"><summary><span>Jigsaws</span><span class="inline-note">'+entries.length+' artworks</span></summary><div class="game-summary-body">'+entries.map(function(entry){
+    const shared=window.BaselinePuzzlesRegistry.sharedProgress(serverStorageAuthority());
+    return '<details class="game-summary-details" data-summary="jigsaws"><summary><span>Jigsaws</span><span class="inline-note">Rank '+shared.level+' · '+entries.length+' artworks</span></summary><div class="game-summary-body">'+entries.map(function(entry){
       const profile=serverStorageAuthority()?.getProfile?.(entry.app)||{}, p=profile.progression||profile;
-      return '<div class="game-summary-row"><span>'+escapeHtml(entry.title)+'</span><span>Rank '+Math.max(1,Number(p.level)||1)+' · '+Math.max(0,Number(p.completions)||0)+' completed</span></div>';
+      return '<div class="game-summary-row"><span>'+escapeHtml(entry.title)+'</span><span>'+Math.max(0,Number(p.completions)||0)+' completed</span></div>';
     }).join('')+'</div></details>';
   }
   // Only private values and progress depend on the resolved game profiles.

@@ -181,3 +181,31 @@ test('Jigsaws type uses a neutral jigsaw icon rather than choosing one puzzle ar
   assert.match(registry, /preview:'\/systems\/baseline-recreation\/puzzles\/shared\/art\/jigsaws\.svg\?v=[^"\x27\s&]+'/);
   assert.doesNotMatch(registry, /id:'jigsaws'[\s\S]{0,300}preview:'\/systems\/baseline-recreation\/puzzles\/the-weight-of-coherence\/art\//);
 });
+
+test('Jigsaw XP combines all boards once, including an unsaved completion and legacy saves', () => {
+  const window = {};
+  runInNewContext(registry, {window});
+  const {sharedProgress, jigsaws} = window.BaselinePuzzlesRegistry;
+  const saves = {
+    misunderstoodlove: {progression:{totalXpEarned:30}},
+    zebrajigsaw: {level:1,xp:30},
+    crossnumber: {totalXpEarned:900}
+  };
+  const storage = {getProfile: app => saves[app]};
+  const initial = sharedProgress(storage);
+  assert.equal(initial.level, 2);
+  assert.equal(initial.xp, 0);
+  assert.equal(initial.needed, 99);
+  const completed = {totalXpEarned:100};
+  const pending = sharedProgress(storage, 'misunderstoodlove', completed);
+  assert.equal(pending.totalXpEarned, 130);
+  assert.equal(pending.xp, 70);
+  saves.misunderstoodlove.progression = completed;
+  for (const {app} of jigsaws) {
+    assert.deepEqual(sharedProgress(storage, app, saves[app]?.progression || saves[app] || {}), pending);
+  }
+  saves.zebrajigsaw = {level:2, xp:9};
+  assert.equal(sharedProgress(storage).level, 3);
+  assert.equal(sharedProgress(storage).xp, 10);
+  assert.equal(sharedProgress({getProfile: () => null}).level, 1);
+});

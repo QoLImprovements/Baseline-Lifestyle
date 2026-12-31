@@ -77,25 +77,8 @@
     });
   }
 
-  function jigsawProgress(item){
-    try{
-      const stored=window.BaselineGameStorage?.getProfile?.(item.app);
-      const source=stored&&stored.progression&&typeof stored.progression==='object'?stored.progression:(stored||{});
-      const level=Math.max(1,Math.round(Number(source.level)||1));
-      const xp=Math.max(0,Math.round(Number(source.xp)||0));
-      const completions=Math.max(0,Math.round(Number(source.completions)||0));
-      const needed=60+((level-1)*35)+((level-1)*(level-1)*4);
-      return {level:level,xp:xp,needed:needed,completions:completions};
-    }catch(_error){
-      return {level:1,xp:0,needed:60,completions:0};
-    }
-  }
-
   function puzzleTypeRank(id){
-    if(id==='jigsaws'){
-      // Jigsaws have separate profiles: show the highest earned jigsaw rank, never an invented shared total.
-      return Math.max(1,...registry.jigsaws.map(function(item){return jigsawProgress(item).level;}));
-    }
+    if(id==='jigsaws') return registry.sharedProgress().level;
     const stored=window.BaselineGameStorage?.getProfile?.(id) || {};
     const source=stored.progression&&typeof stored.progression==='object'?stored.progression:stored;
     return Math.max(1,Math.round(Number(source.level)||1));
@@ -128,7 +111,8 @@
   }
 
   function renderJigsaws(){
-    const ranks=new Map(registry.jigsaws.map(item=>[item.id,jigsawProgress(item).level]));
+    const level=puzzleTypeRank('jigsaws');
+    const ranks=new Map(registry.jigsaws.map(item=>[item.id,level]));
     const signature=JSON.stringify([...ranks]);
     if(signature===renderedJigsawRanks) return;
     renderedJigsawRanks=signature;
