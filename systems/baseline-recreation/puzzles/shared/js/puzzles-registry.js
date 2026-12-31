@@ -90,6 +90,18 @@
       description:'Bagheera recognises Bhoot’s vulnerability, yet believes deeply in his capacity to grow. His approach is direct, uncompromising and, at times, forceful. He understands that the jungle will make no allowances for Bhoot’s differences and seeks to prepare him for its demands.\n\nHe challenges Bhoot, directing his efforts towards what he can manage whilst progressively developing his capabilities.\n\nBaloo and the wolf pack intervene. In their desire to protect Bhoot from discomfort and adversity, they place a barrier between him and Bagheera. Their affection is genuine, yet their expectations of Bhoot are limited.\n\nCaught between these conflicting expressions of love, Bhoot hesitates, his paw suspended mid-step.\n\nWhat the others perceive as harshness is, for Bagheera, an expression of profound affection, responsibility and belief in Bhoot’s potential. His tenderness gives purpose to his fierceness.\n\nKnowing Bhoot’s eventual fate, we are left with a painful question.\n\nIn protecting Bhoot from the demands of his development, did they inadvertently leave him more vulnerable to the dangers of his environment?'
     }),
     Object.freeze({
+      id:'the-price-of-preserving-peace',
+      group:'Symbolic',
+      title:'The Price of Preserving Peace',
+      app:'preservingpeace',
+      image:'/systems/baseline-recreation/puzzles/the-price-of-preserving-peace/art/the-price-of-preserving-peace.webp?v=cee5a085d5d24993',
+      width:1672,
+      height:941,
+      alt:'Bhoot leaps after a blue butterfly in the sunlight. In the shadows, Baloo holds Bagheera back as two wolves confront him. A tiger watches through the leaves.',
+      libraryDescription:'Bhoot chases butterflies in a sunlit clearing. At the forest edge, Baloo and the wolves turn on Bagheera. What has caught his attention?',
+      description:'Bhoot plays amongst the butterflies, captivated by the beauty of his surroundings and the pleasure of the present moment. Blissfully unaware of the danger lurking amongst the foliage, he experiences the world as peaceful and inviting.\n\nBagheera sees what the others have overlooked. His awareness of the danger compels him to act. His demeanour changes, his muscles tense and his teeth become exposed. His affection for Bhoot finds expression through fierceness.\n\nDisturbed by the intensity of his behaviour, Baloo and the wolves intervene. Their attention becomes increasingly occupied by Bagheera’s reaction, whilst the circumstances provoking it remain unexamined.\n\nIn their pursuit of emotional comfort, they attempt to restrain the very individual confronting the threat to their tranquillity.\n\nThe tiger remains concealed. The danger remains present. Only the response to it is being suppressed.\n\nThere is a profound irony in how readily we can condemn those who disturb our sense of peace, whilst benefiting from their willingness to confront the realities we would prefer to ignore.\n\nBhoot can afford to be blissfully unaware precisely because Bagheera cannot.'
+    }),
+    Object.freeze({
       id:'black-panther',
       group:'Animals',
       title:'Black Panther',

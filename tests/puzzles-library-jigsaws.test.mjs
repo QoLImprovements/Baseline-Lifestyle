@@ -59,7 +59,7 @@ test('jigsaw categories and titles are alphabetically ordered', () => {
   assert.match(library, /a\.title\.localeCompare\(b\.title,'en',\{sensitivity:'base'\}\)/);
 });
 
-test('Jigsaws are grouped into Animals and Symbolic collections with eleven artworks', () => {
+test('Jigsaws are grouped into Animals and Symbolic collections with twelve artworks', () => {
   assert.match(registry, /group:'Symbolic'/);
   assert.match(registry, /group:'Animals'/);
   assert.doesNotMatch(registry, /Psychological & Symbolic/);
@@ -208,4 +208,27 @@ test('Jigsaw XP combines all boards once, including an unsaved completion and le
   assert.equal(sharedProgress(storage).level, 3);
   assert.equal(sharedProgress(storage).xp, 10);
   assert.equal(sharedProgress({getProfile: () => null}).level, 1);
+});
+
+test('The Price of Preserving Peace has its own board and contributes to shared Jigsaw XP', () => {
+  const window = {};
+  runInNewContext(registry, {window});
+  const {findJigsaw, jigsaws, sharedProgress} = window.BaselinePuzzlesRegistry;
+  const puzzle = findJigsaw('the-price-of-preserving-peace');
+  assert.equal(puzzle.title, 'The Price of Preserving Peace');
+  assert.equal(puzzle.group, 'Symbolic');
+  assert.equal(puzzle.description.split('\n\n').length, 7);
+  assert.equal(puzzle.app, 'preservingpeace');
+  assert.equal(jigsaws.filter(item => item.app === puzzle.app).length, 1);
+  const art = fs.readFileSync(puzzle.image.slice(1).split('?')[0]);
+  assert.equal(crypto.createHash('sha256').update(art).digest('hex'), 'cee5a085d5d24993d02166c079ed6003cd01de34cbcbc2c369dd38eb47f46326');
+  assert.deepEqual([puzzle.width, puzzle.height], [1672, 941]);
+  assert.ok(read('sitewide/api/saved_data.php').includes("'preservingpeace' => 'the-price-of-preserving-peace.json'"));
+  for (const file of ['systems/baseline-recreation/js/games-registry.js', 'systems/baseline-recreation/js/baseline-recreation-guard.js', 'systems/baseline-recreation/api/games_data.php']) {
+    assert.ok(read(file).includes("'preservingpeace'"), file);
+  }
+  const saves = {preservingpeace:{progression:{totalXpEarned:30}}, misunderstoodlove:{progression:{totalXpEarned:30}}};
+  const shared = sharedProgress({getProfile: app => saves[app]});
+  assert.equal(shared.totalXpEarned, 60);
+  assert.equal(shared.level, 2);
 });
