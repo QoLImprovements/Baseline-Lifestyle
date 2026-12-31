@@ -146,6 +146,7 @@ function bl_saved_game_files(): array {
     'bearjigsaw' => 'bear.json',
     'foxjigsaw' => 'fox.json',
     'elephantsjigsaw' => 'elephants.json',
+    'preservingpeace' => 'the-price-of-preserving-peace.json',
     'misunderstoodlove' => 'the-tragedy-of-misunderstood-love.json',
     'zebrajigsaw' => 'zebras.json',
     'weight-of-coherence' => 'weight-of-coherence.json',
