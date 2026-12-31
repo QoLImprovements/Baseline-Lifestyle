@@ -78,6 +78,18 @@
       description:'The luminous moon sees into the depths of darkness, recognising hidden vulnerability through perception, understanding and compassion. Its gentle radiance embodies nurturing, protection and comfort, bringing warmth to what others may overlook. There is an awareness beyond the overpowering judgements of society, beyond those who did not listen and those who questioned with a hidden agenda. It understands that every situation and every story has roots. Through that awareness comes a deeper compassion and a quieter truth: Ultimately, it\'s not your fault. You are more than the blame placed upon you.'
     }),
     Object.freeze({
+      id:'the-tragedy-of-misunderstood-love',
+      group:'Symbolic',
+      title:'The Tragedy of Misunderstood Love',
+      app:'misunderstoodlove',
+      image:'/systems/baseline-recreation/puzzles/the-tragedy-of-misunderstood-love/art/the-tragedy-of-misunderstood-love.webp?v=0f4e0a9f6d23619b',
+      width:1672,
+      height:941,
+      alt:'Bagheera rests a paw on a stepping stone. Bhoot raises his white paw as Baloo stands between them and two wolves close around the cub.',
+      libraryDescription:'Bagheera shows Bhoot how to cross the stream. As Baloo and the wolves intervene, the cub pauses with one paw raised.',
+      description:'Bagheera recognises Bhoot’s vulnerability, yet believes deeply in his capacity to grow. His approach is direct, uncompromising and, at times, forceful. He understands that the jungle will make no allowances for Bhoot’s differences and seeks to prepare him for its demands.\n\nHe challenges Bhoot, directing his efforts towards what he can manage whilst progressively developing his capabilities.\n\nBaloo and the wolf pack intervene. In their desire to protect Bhoot from discomfort and adversity, they place a barrier between him and Bagheera. Their affection is genuine, yet their expectations of Bhoot are limited.\n\nCaught between these conflicting expressions of love, Bhoot hesitates, his paw suspended mid-step.\n\nWhat the others perceive as harshness is, for Bagheera, an expression of profound affection, responsibility and belief in Bhoot’s potential. His tenderness gives purpose to his fierceness.\n\nKnowing Bhoot’s eventual fate, we are left with a painful question.\n\nIn protecting Bhoot from the demands of his development, did they inadvertently leave him more vulnerable to the dangers of his environment?'
+    }),
+    Object.freeze({
       id:'black-panther',
       group:'Animals',
       title:'Black Panther',

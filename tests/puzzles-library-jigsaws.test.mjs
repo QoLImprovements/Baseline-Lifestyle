@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 
 const read = relative => fs.readFileSync(relative, 'utf8');
@@ -30,6 +31,27 @@ test('Puzzles opens as a type library with Jigsaws as a nested selection', () =>
   assert.match(core, /BaselinePuzzlesLibrary\.showOverview\(\)/);
 });
 
+test('The Tragedy of Misunderstood Love has its own symbolic jigsaw and save profile', () => {
+  const window = {};
+  runInNewContext(registry, {window});
+  const {findJigsaw, jigsaws} = window.BaselinePuzzlesRegistry;
+  const puzzle = findJigsaw('the-tragedy-of-misunderstood-love');
+  assert.equal(puzzle.group, 'Symbolic');
+  assert.equal(puzzle.title, 'The Tragedy of Misunderstood Love');
+  assert.equal(puzzle.app, 'misunderstoodlove');
+  assert.equal(jigsaws.filter(item => item.app === puzzle.app).length, 1);
+  assert.equal(puzzle.description.split('\n\n').length, 7);
+  assert.match(puzzle.description, /forceful\./);
+  assert.match(puzzle.description, /environment\?$/);
+  const art = fs.readFileSync(puzzle.image.slice(1).split('?')[0]);
+  assert.equal(crypto.createHash('sha256').update(art).digest('hex'), '0f4e0a9f6d23619bb3756a1a3d608350c8aa509670a1af3aa365b376769b90fd');
+  assert.deepEqual([puzzle.width, puzzle.height], [1672, 941]);
+  assert.ok(read('sitewide/api/saved_data.php').includes("'misunderstoodlove' => 'the-tragedy-of-misunderstood-love.json'"));
+  for (const file of ['systems/baseline-recreation/js/games-registry.js', 'systems/baseline-recreation/js/baseline-recreation-guard.js', 'systems/baseline-recreation/api/games_data.php']) {
+    assert.ok(read(file).includes("'misunderstoodlove'"), file);
+  }
+});
+
 test('jigsaw categories and titles are alphabetically ordered', () => {
   assert.match(library, /groups\.sort\(function\(a,b\)/);
   assert.match(library, /a\.name\.localeCompare\(b\.name,'en',\{sensitivity:'base'\}\)/);
@@ -37,7 +59,7 @@ test('jigsaw categories and titles are alphabetically ordered', () => {
   assert.match(library, /a\.title\.localeCompare\(b\.title,'en',\{sensitivity:'base'\}\)/);
 });
 
-test('Jigsaws are grouped into Animals and Symbolic collections with ten artworks', () => {
+test('Jigsaws are grouped into Animals and Symbolic collections with eleven artworks', () => {
   assert.match(registry, /group:'Symbolic'/);
   assert.match(registry, /group:'Animals'/);
   assert.doesNotMatch(registry, /Psychological & Symbolic/);
