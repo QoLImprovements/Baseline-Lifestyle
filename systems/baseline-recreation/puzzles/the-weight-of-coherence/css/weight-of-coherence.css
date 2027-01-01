@@ -1086,7 +1086,7 @@ body.weight-coherence-pseudo-fullscreen #weightCoherencePuzzle{
     min-height:55px!important;padding:3px!important;
   }
   #weightCoherencePuzzle .weight-coherence-piece-canvas{
-    max-width:55px!important;max-height:55px!important;
+    max-width:min(100%,55px)!important;max-height:49px!important;
   }
   #weightCoherencePuzzle .weight-coherence-sort-shell{
     display:grid!important;grid-template-rows:auto minmax(0,1fr)!important;
@@ -1157,7 +1157,7 @@ body.weight-coherence-pseudo-fullscreen #weightCoherencePuzzle{
   #weightCoherencePuzzle .weight-coherence-workspace.is-pseudo-fullscreen.is-mobile-fullscreen-portrait{
     box-sizing:border-box!important;
     display:grid!important;grid-template-columns:minmax(0,1fr)!important;
-    grid-template-rows:auto minmax(0,1fr) minmax(174px,29%)!important;
+    grid-template-rows:auto minmax(0,1fr) minmax(252px,30%)!important;
     grid-template-areas:"toolbar" "stage" "tray"!important;
     height:100dvh!important;width:100vw!important;
     gap:5px!important;padding:max(5px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left))!important;
@@ -1201,8 +1201,11 @@ body.weight-coherence-pseudo-fullscreen #weightCoherencePuzzle{
   #weightCoherencePuzzle .weight-coherence-workspace.is-mobile-fullscreen-landscape .weight-coherence-tray-shell{
     grid-template-rows:minmax(0,1fr) auto!important;overflow:hidden!important;
   }
+  #weightCoherencePuzzle .weight-coherence-workspace.is-mobile-fullscreen-landscape .weight-coherence-toolbar{
+    display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;gap:6px!important;
+  }
   #weightCoherencePuzzle .weight-coherence-workspace.is-mobile-fullscreen-landscape .weight-coherence-tray{
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:50px!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:55px!important;
   }
   #weightCoherencePuzzle .weight-coherence-workspace.is-mobile-fullscreen-landscape .weight-coherence-sort-tray{
     grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:50px!important;

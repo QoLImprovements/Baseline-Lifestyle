@@ -817,7 +817,7 @@
     const parkedCount=state.sortBins.reduce(function(total,bin){ return total + bin.length; },0);
     const totalRemaining=Math.max(0,state.difficulty-state.placed.size);
     refs.trayMeta.textContent=ids.length
-      ? 'Main tray ' + (state.page+1) + ' of ' + pageCount + ' · ' + ids.length.toLocaleString('en-GB') + ' unsorted · ' + parkedCount.toLocaleString('en-GB') + ' parked'
+      ? 'Main tray ' + (state.page+1) + ' of ' + pageCount + ' · ' + ids.length.toLocaleString('en-GB') + ' unsorted' + (mobileLike()?'':' · ' + parkedCount.toLocaleString('en-GB') + ' parked')
       : (totalRemaining ? 'Main tray empty · ' + parkedCount.toLocaleString('en-GB') + ' parked' : 'All pieces placed');
     refs.prev.disabled=state.page<=0;
     refs.next.disabled=state.page>=pageCount-1;

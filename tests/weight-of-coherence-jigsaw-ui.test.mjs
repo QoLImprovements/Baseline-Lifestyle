@@ -43,7 +43,7 @@ test('all non-fullscreen jigsaw interactions preserve the actual Baseline scroll
 
 test('rejected drag drops stay at the board and highlight the returned tray piece', () => {
   assert.match(js, /let returnHighlightPieceId = null/);
-  assert.match(js, /Math\.hypot\(dx,dy\)>\(dragState\.pointerType==='touch'\?16:5\)/);
+  assert.match(js, /Math\.hypot\(dx,dy\)>\(dragState\.pointerType==='touch'\?4:5\)/);
   assert.match(js, /dragState\.moved=true;[\s\S]*?interactionScrollSnapshot=null;/);
   assert.match(js, /returnHighlightPieceId=id;[\s\S]*?selectedPieceId=null;[\s\S]*?syncSelectedPieceClasses\(\);[\s\S]*?Its tray piece is highlighted/);
   assert.match(js, /root\.classList\.add\('is-wrong-drop'\);[\s\S]*?restorePageScroll\(scrollSnapshot\);[\s\S]*?return false;/);
@@ -175,7 +175,8 @@ test('Zoom remains available on the board and tray pieces while View is enabled'
 
 test('jigsaw information button opens an in-workspace how-to and hotkey dialog', () => {
   assert.match(html, /id="weightCoherenceHelpBtn"[^>]*aria-controls="weightCoherenceHelpDialog"/);
-  assert.match(html, /id="weightCoherenceHelpDialog"[\s\S]*?How to play & hotkeys/);
+  assert.match(html, /id="weightCoherenceHelpDialog"[\s\S]*?How to play<\/h3>/);
+  assert.match(css, /\.weight-coherence-help-grid kbd,[\s\S]*?display:none!important/);
   assert.match(html, /<kbd>Z<\/kbd>[\s\S]*?<kbd>− \/ \+<\/kbd>[\s\S]*?<kbd>V<\/kbd>[\s\S]*?<kbd>G<\/kbd>[\s\S]*?<kbd>S<\/kbd>[\s\S]*?<kbd>Alt\+M<\/kbd>[\s\S]*?<kbd>Alt\+S<\/kbd>[\s\S]*?<kbd>Alt\+F<\/kbd>[\s\S]*?<kbd>← \/ →<\/kbd>/);
   assert.match(js, /help:document\.getElementById\('weightCoherenceHelpBtn'\)/);
   assert.match(js, /helpDialog:document\.getElementById\('weightCoherenceHelpDialog'\)/);
@@ -208,9 +209,10 @@ test('jigsaw controls use compact icons and one settings authority', () => {
   assert.doesNotMatch(css, /\.weight-coherence-actions\{display:grid/);
 });
 
-test('jigsaw tray navigation exposes left and right arrow hotkeys', () => {
-  assert.match(html, /id="weightCoherencePrevBtn"[\s\S]*?aria-keyshortcuts="ArrowLeft"[\s\S]*?Previous Tray \[←\]/);
-  assert.match(html, /id="weightCoherenceNextBtn"[\s\S]*?aria-keyshortcuts="ArrowRight"[\s\S]*?Next Tray \[→\]/);
+test('jigsaw tray navigation exposes arrow hotkeys and hides their hints on touch', () => {
+  assert.match(css, /@media\(max-width:760px\),\(pointer:coarse\)\{\s*#weightCoherencePuzzle \.jigsaw-key-hint,[\s\S]*?display:none!important/);
+  assert.match(html, /id="weightCoherencePrevBtn"[\s\S]*?aria-keyshortcuts="ArrowLeft"[\s\S]*?Previous Tray<span class="jigsaw-key-hint"> \[←\]/);
+  assert.match(html, /id="weightCoherenceNextBtn"[\s\S]*?aria-keyshortcuts="ArrowRight"[\s\S]*?Next Tray<span class="jigsaw-key-hint"> \[→\]/);
   assert.match(js, /if\(key==='arrowleft'\)[\s\S]*?previousTray\(\)/);
   assert.match(js, /if\(key==='arrowright'\)[\s\S]*?nextTray\(\)/);
 });
