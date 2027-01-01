@@ -241,7 +241,7 @@ test.describe('Offline score fixtures',()=>{
 
   test('All regression scores render for both instruments',async({page})=>{
     await page.goto(route);
-    await checkLevels(page,77);
+    await checkLevels(page,78);
   });
 
 test('Player follows score time, isolates hands and uses concert pitch for B♭ clarinet', async ({page})=>{
