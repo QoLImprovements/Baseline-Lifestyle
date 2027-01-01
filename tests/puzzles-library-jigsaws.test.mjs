@@ -40,7 +40,7 @@ test('The Tragedy of Misunderstood Love has its own symbolic jigsaw and save pro
   assert.equal(puzzle.title, 'The Tragedy of Misunderstood Love');
   assert.equal(puzzle.app, 'misunderstoodlove');
   assert.equal(jigsaws.filter(item => item.app === puzzle.app).length, 1);
-  assert.equal(puzzle.description.split('\n\n').length, 7);
+  assert.equal(puzzle.description.split('\n\n').length, 6);
   assert.match(puzzle.description, /forceful\./);
   assert.match(puzzle.description, /environment\?$/);
   const art = fs.readFileSync(puzzle.image.slice(1).split('?')[0]);
@@ -59,7 +59,7 @@ test('jigsaw categories and titles are alphabetically ordered', () => {
   assert.match(library, /a\.title\.localeCompare\(b\.title,'en',\{sensitivity:'base'\}\)/);
 });
 
-test('Jigsaws are grouped into Animals and Symbolic collections with twelve artworks', () => {
+test('Jigsaws are grouped into Animals and Symbolic collections with thirteen artworks', () => {
   assert.match(registry, /group:'Symbolic'/);
   assert.match(registry, /group:'Animals'/);
   assert.doesNotMatch(registry, /Psychological & Symbolic/);
@@ -230,5 +230,33 @@ test('The Price of Preserving Peace has its own board and contributes to shared 
   const saves = {preservingpeace:{progression:{totalXpEarned:30}}, misunderstoodlove:{progression:{totalXpEarned:30}}};
   const shared = sharedProgress({getProfile: app => saves[app]});
   assert.equal(shared.totalXpEarned, 60);
+  assert.equal(shared.level, 2);
+});
+
+test('The Making of Shere Khan shares XP and the three jungle artworks use the revised cub descriptions', () => {
+  const window = {};
+  runInNewContext(registry, {window});
+  const {findJigsaw, jigsaws, sharedProgress} = window.BaselinePuzzlesRegistry;
+  const puzzle = findJigsaw('the-making-of-shere-khan');
+  assert.equal(puzzle.title, 'The Making of Shere Khan');
+  assert.equal(puzzle.group, 'Symbolic');
+  assert.equal(puzzle.description.split('\n\n').at(-1).split('\n').length, 4);
+  assert.equal(puzzle.app, 'makingofsherekhan');
+  assert.equal(jigsaws.filter(item => item.app === puzzle.app).length, 1);
+  const art = fs.readFileSync(puzzle.image.slice(1).split('?')[0]);
+  assert.equal(crypto.createHash('sha256').update(art).digest('hex'), '8a48e052b9f9dd08ba4dcb9247968c1b8d674a06d1c511d1cecf8de77e4d423b');
+  assert.deepEqual([puzzle.width, puzzle.height], [1672, 941]);
+  assert.ok(read('sitewide/api/saved_data.php').includes("'makingofsherekhan' => 'the-making-of-shere-khan.json'"));
+  for (const file of ['systems/baseline-recreation/js/games-registry.js', 'systems/baseline-recreation/js/baseline-recreation-guard.js', 'systems/baseline-recreation/api/games_data.php']) {
+    assert.ok(read(file).includes("'makingofsherekhan'"), file);
+  }
+  const saves = {};
+  for (const item of [puzzle, findJigsaw('the-tragedy-of-misunderstood-love'), findJigsaw('the-price-of-preserving-peace')]) {
+    assert.match(item.description, /white wolf cub/);
+    assert.doesNotMatch([item.alt, item.description, item.libraryDescription].join(' '), /Bhoot|innocen/i);
+    saves[item.app] = {progression:{totalXpEarned:30}};
+  }
+  const shared = sharedProgress({getProfile: app => saves[app]});
+  assert.equal(shared.totalXpEarned, 90);
   assert.equal(shared.level, 2);
 });
