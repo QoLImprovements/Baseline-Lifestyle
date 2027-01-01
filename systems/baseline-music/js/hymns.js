@@ -595,3 +595,82 @@ window.baselineHymns = [];
       '[G,B,]4 [F,A,]4','[G,B,]2 A,,2 B,,2 C,2|F,2 E,2 F,2 z2|D,4 C,4|G,,4 D,,4|G,,2 C,2 D,2 D,,2|!fermata![G,,D,]8'),
     returns(1,'D4 D4','E4 E4|E6 x2|x8|[B,^D]6 x2|x8|x8|E6 E2|E6 z2|x8|x8|x8|x8','D4 D4','x8|x8|x8|x8|x8|x8'));
 })();
+
+// Waterways · supplied piano part, Chester Music Ltd (2012), pp. 1–3.
+(()=>{
+  const rest=n=>Array(n).fill('z8');
+  const right=[...rest(7),'"^Vln. I"D4 D4','G8-','G8',...rest(14),
+    'z ABc c2 BA','!mf!G8-','G8','z ABc c2 BA','A/2G3/2- G6-','G8',
+    'z ABc e2 dc','B8-','B4','z ABc d2 c2','c/2B3/2- B6-','B4',
+    'A,A,A,A, EEEE-','E4','A,A,A,A, CCCC-','C4'];
+  const left=[...rest(10),
+    '!mf!A,A,A,A, CCCC-','C8','A,A,A,A, CCCC','G,G,G,G,- G,4-','G,8',
+    'A,A,A,A, CCCC-','C8','A,A,A,A, EEEE','G,G,G,G,- G,4-','G,8',
+    '!mp!"^cresc."A,A,A,A, EEEE-','E8','A,A,A,A, CCCC-','C8'];
+  const oct=n=>n==='A'?'[A,,A,]':'['+n+',,,'+n+',,]';
+  const pair=(a,b,tie=true)=>oct(a)+'4 '+oct(b)+'4'+(tie?'-':'');
+  const four=n=>n.repeat(4);
+  const pulse=(first,chord)=>first+chord.repeat(3)+' '+four(chord);
+  for(const low of [false,true]){
+    const a=low?oct('F'):'F,,',b=low?oct('D'):'A,,';
+    const spread=a+'[C,A,]'.repeat(3)+' '+b+(low?'[A,E]':'[E,C]').repeat(3);
+    const chord='[G,E]';
+    const figure=[spread,pulse(low?oct('E'):'E,,',chord),four(chord)+(low?'':' '+four(chord))];
+    left.push(...figure,...figure);
+  }
+  left.push(pair('D','C'),oct('C')+'4',pair('D','E'),oct('E')+'4');
+  const alto=Array(40).fill('x8');
+  // 41–52. Each upper quaver spans a demisemiquaver and dotted semiquaver.
+  for(const [a,b] of [['A,','G,'],['A,','G,'],['B,','A,'],['B,','A,']]){
+    const beat=(a+'/4'+b+'3/4').repeat(2);
+    right.push('EEEE EEEE','EEEE EEEE','EEEE');
+    alto.push(Array(4).fill(beat).join(' '),Array(4).fill(beat).join(' '),beat+' '+beat);
+  }
+  for(let i=0;i<2;i++) left.push(pair('F','A',false),oct('E')+'8-',oct('E')+'4',
+    pair('F','D',false),oct('E')+'8-',oct('E')+'4');
+  // 53–66. Hold the upper pitch across the bar while the lower chord continues.
+  function chords(first,lower,top,duration){
+    right.push(four(first)+' '+top.repeat(4)+'-',top+duration);
+    alto.push('x4 '+four(lower),four(lower)+(duration===8?' '+four(lower):''));
+  }
+  for(let i=0;i<2;i++){
+    chords('[A,DF]','[B,EG]','B',4);
+    chords('[G,CEG]','[A,DF]','A',4);
+    left.push(pair('D','E'),oct('E')+'4',pair('C','D'),oct('D')+'4');
+  }
+  chords('[A,CEA]','[B,EG]','B',8);
+  chords('[A,CEA]','[G,B,E]','G',8);
+  right.push(four('[F,A,DF]')+' '+four('[A,CEA]'),'G8');
+  alto.push('x8',four('[G,B,E]')+' '+four('[G,B,E]'));
+  right.push(four('[F,A,DF]')+' '+four('[A,CEA]'),'[G,CEG]8-','[G,CEG]8');
+  alto.push('x8','x8','x8');
+  left.push(pair('F','E'),oct('E')+'8',pair('F','E'),oct('E')+'8',
+    pair('D','F',false),oct('E')+'8',pair('D','A',false),oct('E')+'8-',oct('E')+'8');
+  const short=[33,36,38,40,43,46,49,52,54,56,58,60];
+  for(const n of short){
+    if(n<=40) alto[n-1]='x4';
+    for(const staff of [right,left]){
+      staff[n-1]='[M:2/4]'+staff[n-1];
+      staff[n]='[M:4/4]'+staff[n];
+    }
+  }
+  const scope='69 bars · Seven bars of rest, then violin cue at bar 8 · Piano enters at bar 11';
+  const tempo=64;
+  const melody=right.map((bar,i)=>i>=10 && i<24 ? left[i] :
+    bar.replace(/\[([A-Ga-g,]+)\]/g,(_,notes)=>notes.match(/[A-Ga-g],*/g).at(-1)));
+  const simple=melody.map(bar=>bar.replace(/([Ac])\/2([GB])3\/2- /,(_,first,second)=>second+'2- '));
+  const edition={metre:'4/4',key:'Ab',unit:8,right,alto,left,tempo,pulse:'1/4',amenBars:0,scope};
+  window.baselineHymns.push({
+    title:'Waterways',credit:'Ludovico Einaudi · Chester Music Ltd, 2012',category:'Contemporary',tempo,edition,
+    parts:{
+      piano:[
+        {value:12,label:'Upper line and bass',right:melody.map((bar,i)=>i>=10 && i<24?'z8':bar),left},
+        {...edition,value:21,label:'Full piano part with violin cue',original:true}
+      ],
+      clarinet:[
+        {value:8,label:'Simplified rhythm',right:simple,scope:'69 bars · Cue and piano melody'},
+        {value:11,label:'Melody',right:melody,scope:'69 bars · Cue and piano melody',original:true}
+      ]
+    }
+  });
+})();

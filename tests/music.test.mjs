@@ -34,7 +34,7 @@ test('Only complete reviewed versions and their approved pages ship',()=>{
     "Romance · Eine kleine Nachtmusik",
     "In Peace Your Sheep May Graze",
     "O Rest in the Lord",
-    "Where’er You Walk"]);
+    "Where’er You Walk","Waterways"]);
   assert.deepEqual(works.map(h=>h.title),review.scores.map(h=>h.title));
   const pages=[];
   for(const [index,h] of works.entries()){
@@ -122,7 +122,8 @@ test('Every written part keeps the complete form, including pickups and final ba
     const {metre,unit,right}=work.edition;
     const [beats,denominator]=metre.split('/').map(Number);
     const full=beats*unit/denominator;
-    const lengthAt=i=>work.title==='Berceuse de Jocelyn' && i>=14 ? 8 : full;
+    const lengthAt=i=>work.title==='Waterways' && [33,36,38,40,43,46,49,52,54,56,58,60].includes(i+1) ? 4 :
+      work.title==='Berceuse de Jocelyn' && i>=14 ? 8 : full;
     const pickup=duration(right[0])%full;
     const lastVerseBar=right.length-1-(work.edition.amenBars||0);
     if(work.edition.firstEnding) {
@@ -185,6 +186,7 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
     "Gavotte · Gluck–Brahms":67,
     "O Rest in the Lord":61,
     "Where’er You Walk":72,
+    Waterways:69,
     'A Shelter in the Rain':16,
     'Abide with Me':16,
     'All People That on Earth Do Dwell':8,
@@ -444,4 +446,22 @@ test('Photographed keyboard settings preserve their printed returns and voice ch
     assert.deepEqual(line.slice(1,27),line.slice(40,66));
   }
   assert.match(semele.right.at(-1),/!fermata!/);
+});
+
+test('Waterways retains the cue, alternating metres, inner pulse and sustained ending',()=>{
+  const piece=published.baselineHymns.find(h=>h.title==='Waterways');
+  const {right,alto,left}=piece.edition;
+  assert.equal(piece.tempo,64);
+  assert.ok(right.slice(0,7).every(bar=>bar==='z8'));
+  assert.match(right[7],/Vln\. I/);
+  assert.ok(left.slice(0,10).every(bar=>bar==='z8'));
+  assert.equal((alto[40].match(/A,\/4/g)||[]).length,8);
+  for(const part of Object.values(piece.parts).flat()){
+    for(const staff of [part.right,part.left].filter(Boolean)){
+      assert.deepEqual(Array.from(staff,(bar,i)=>bar.includes('[M:2/4]')?i+1:null).filter(Boolean),
+        [33,36,38,40,43,46,49,52,54,56,58,60]);
+    }
+  }
+  assert.equal(right[67],right[68]+'-');
+  assert.equal(left[67],left[68]+'-');
 });
