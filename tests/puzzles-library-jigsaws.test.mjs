@@ -145,12 +145,12 @@ test('jigsaw library does not persist a last-opened selection highlight', () => 
   assert.match(library, /if\(view!=='player'\) activeJigsaw='';/);
 });
 
-test('library blurbs and opened-puzzle descriptions are deliberately distinct', () => {
+test('the poster uses the full story in preference to the shorter catalogue blurb', () => {
   assert.match(registry, /libraryDescription:'Holding an unfinished structure together under competing forces/);
   assert.match(registry, /description:'The unfinished structure is not complete/);
   assert.match(registry, /libraryDescription:'Words cross an unequal chamber but never arrive/);
   assert.match(registry, /description:'A man speaks upward across an unequal chamber/);
-  assert.match(library, /item\.libraryDescription\|\|item\.description/);
+  assert.match(library, /item\.description\|\|item\.libraryDescription/);
   assert.doesNotMatch(registry, /\b(?:a lone figure|A figure tries)\b/);
 });
 
@@ -266,6 +266,7 @@ test('Poster navigation is separate from selection and the story starts closed',
   assert.match(html, /data-jigsaw-id="">Select<\/button>/);
   assert.match(html, /<details class="weight-coherence-copy jigsaw-story" id="weightCoherenceStory">\s*<summary>Story<\/summary>/);
   assert.match(library, /poster\.src=item\.image/);
+  assert.match(html, /id="jigsawPosterImage"[\s\S]*?data-jigsaw-id="">Select<\/button>\s*<p data-poster-description>/);
   assert.match(libraryCss, /#jigsawPosterImage\{[^}]*object-fit:contain/);
   assert.match(libraryCss, /@media\(max-width:760px\)[^{]*\{[^@]*rotate\(90deg\)/);
   const positions=[1,0];
