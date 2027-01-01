@@ -1,5 +1,5 @@
 {
-  "catalogueSha256": "952043eb86744cee63f9a7a7c1376d5c85bc027c061234b7b4dcbbef0c66746b",
+  "catalogueSha256": "cedc71e26c3a7b03c99f5c9c452ec78ef50880360dbf6788acb0abe9d633d2cb",
   "pages": [],
   "scores": [
     {
@@ -162,6 +162,13 @@
       "ending": "!fermata![B,G]8",
       "sha256": "526139bd2bdd6af2bd46c97c5a30020beab155f0cb9ea979482d28419f5e3ab8",
       "source": "G. F. Handel · Semele, No. 7 · Andante cantabile · Semele · supplied photo 10 · pp. 10–11 (filename order)"
+    },
+    {
+      "title": "Way Maker",
+      "source": "Way Maker · Sean Kim, Seed No. 31 (2019), supplied photographs pp. 1–4",
+      "bars": 63,
+      "ending": "!p!\"^rubato\"g/a/e/A/ \"^morendo\"D/E/A/d/ e/a/d'/e'/ a'/d''/e''/a''/- !fermata!a''6",
+      "sha256": "60fc24fa65e35b165e84e18966184f06470ac7a5398504370ddd7951fa599820"
     }
   ]
 }
