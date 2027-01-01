@@ -1,14 +1,14 @@
 /* The Weight of Coherence jigsaw — isolated puzzle module */
 #puzzles .puzzle-library-card{overflow:hidden}
-#weightCoherencePuzzle{display:grid;gap:18px}
-.weight-coherence-intro{display:grid;grid-template-columns:minmax(180px,280px) minmax(0,1fr);gap:20px;align-items:center;padding:16px;border:1px solid rgba(var(--recreation-copper-light-rgb),.22);border-radius:18px;background:linear-gradient(145deg,rgba(var(--recreation-burgundy-rgb),.86),rgba(var(--recreation-rose-rgb),.58))}
-.weight-coherence-art{display:block;width:100%;aspect-ratio:var(--weight-coherence-aspect,1122 / 1402);object-fit:cover;border-radius:14px;border:1px solid rgba(var(--recreation-copper-light-rgb),.22);box-shadow:0 16px 34px rgba(0,0,0,.28)}
+#weightCoherencePuzzle{display:grid;gap:10px}
+.weight-coherence-intro{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;justify-items:center;padding:clamp(6px,1.5vw,16px);border:1px solid rgba(var(--recreation-copper-light-rgb),.22);border-radius:18px;background:linear-gradient(145deg,rgba(var(--recreation-burgundy-rgb),.86),rgba(var(--recreation-rose-rgb),.58))}
+.weight-coherence-art{display:block;width:auto;height:auto;max-width:100%;max-height:75vh;max-height:75svh;object-fit:contain;border-radius:14px;border:1px solid rgba(var(--recreation-copper-light-rgb),.22);box-shadow:0 16px 34px rgba(0,0,0,.28)}
 .weight-coherence-copy{display:grid;gap:8px;align-content:center;user-select:text;-webkit-user-select:text;cursor:text}
-.weight-coherence-copy h3,.weight-coherence-copy p{user-select:text;-webkit-user-select:text}
-.weight-coherence-copy h3{margin:0;background:none;color:var(--recreation-ink);-webkit-text-fill-color:var(--recreation-ink);font-size:clamp(1.35rem,2.4vw,2rem)}
-.weight-coherence-copy p{margin:0;white-space:pre-line;color:rgba(var(--recreation-ink-rgb),.78);-webkit-text-fill-color:rgba(var(--recreation-ink-rgb),.78);line-height:1.55}
+.weight-coherence-copy h2,.weight-coherence-copy p{user-select:text;-webkit-user-select:text}
+.weight-coherence-copy h2{margin:0;background:none;color:var(--recreation-ink);-webkit-text-fill-color:var(--recreation-ink);font-size:clamp(1.35rem,2.4vw,2rem)}
+.weight-coherence-copy p{max-width:70ch;margin:0 auto 1rem;white-space:pre-line;color:rgba(var(--recreation-ink-rgb),.78);-webkit-text-fill-color:rgba(var(--recreation-ink-rgb),.78);line-height:1.55}
 
-.weight-coherence-launch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border:1px solid rgba(var(--recreation-copper-light-rgb),.18);border-radius:16px;background:rgba(var(--recreation-burgundy-rgb),.46)}
+.weight-coherence-launch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:5px 10px;border:1px solid rgba(var(--recreation-copper-light-rgb),.18);border-radius:16px;background:rgba(var(--recreation-burgundy-rgb),.46)}
 .weight-coherence-launch-copy{display:grid;gap:3px;min-width:0}
 .weight-coherence-launch-copy strong{font-size:1rem}
 .weight-coherence-launch-actions{display:flex;align-items:center;gap:8px}
@@ -114,8 +114,6 @@ html[data-app="recreation"] body[data-app="recreation"] #weightCoherencePuzzle.i
 @keyframes weightCoherenceWrong{0%,100%{transform:translateX(0)}35%{transform:translateX(-5px)}70%{transform:translateX(5px)}}
 
 @media(max-width:760px){
-  .weight-coherence-intro{grid-template-columns:minmax(0,1fr)}
-  .weight-coherence-art{width:min(72vw,300px);justify-self:center}
   .weight-coherence-launch-row{align-items:stretch}
   .weight-coherence-launch-actions{width:100%}
   .weight-coherence-launch-actions #weightCoherenceStartBtn{flex:1}
@@ -429,9 +427,6 @@ body.weight-coherence-pseudo-fullscreen #weightCoherencePuzzle{
 /* Jigsaw progression is completion-XP only: no tier or skill-tree UI.
    The Game tab shows only the compact live XP strip. Detailed progress lives
    exclusively in the Progress tab. */
-#weightCoherencePuzzle .jigsaw-tab-row{
-  margin:10px 0 8px;
-}
 #weightCoherencePuzzle .jigsaw-live-xp{
   display:grid;
   grid-template-columns:auto minmax(120px,1fr) auto;
@@ -439,7 +434,7 @@ body.weight-coherence-pseudo-fullscreen #weightCoherencePuzzle{
   gap:10px;
   width:100%;
   padding:8px 11px;
-  margin:0 0 10px;
+  margin:0;
   border:1px solid rgba(var(--recreation-copper-light-rgb),.18);
   border-radius:12px;
   background:rgba(var(--recreation-burgundy-rgb),.28);
@@ -469,6 +464,10 @@ body.weight-coherence-pseudo-fullscreen #weightCoherencePuzzle{
   background:linear-gradient(90deg,#5571ce,#8da5f2);
 }
 
+#weightCoherencePuzzle>.weight-coherence-intro[hidden],
+#weightCoherencePuzzle>.jigsaw-live-xp[hidden],
+#weightCoherencePuzzle.is-artwork-panel>.weight-coherence-launch-row,
+#weightCoherencePuzzle.is-artwork-panel>.weight-coherence-workspace,
 #weightCoherencePuzzle.is-progress-panel>.weight-coherence-launch-row,
 #weightCoherencePuzzle.is-progress-panel>.weight-coherence-workspace{
   display:none!important;
@@ -665,7 +664,8 @@ body.weight-coherence-pseudo-fullscreen #weightCoherencePuzzle{
   box-sizing:border-box;
   overflow:visible!important;
   padding:4px 5px 6px!important;
-  margin:6px -5px 4px!important;
+  margin:0 -5px!important;
+  flex-wrap:wrap;
 }
 #weightCoherencePuzzle .jigsaw-tab-row .game-toggle-btn{
   margin:2px!important;

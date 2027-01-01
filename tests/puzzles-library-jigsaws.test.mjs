@@ -125,8 +125,8 @@ test('Puzzles and Jigsaws use the Burgundy Rose Copper Recreation visual languag
   assert.match(libraryCss, /--recreation-copper-light-rgb/);
   assert.match(libraryCss, /color:var\(--recreation-ink\)/);
   assert.doesNotMatch(libraryCss, /#080D22|#1E2759|#4656A6|rgba\(176,190,255/);
-  assert.match(playerCss, /\.weight-coherence-copy h3\{[^}]*color:var\(--recreation-ink\)/);
-  assert.match(playerCss, /\.weight-coherence-copy h3\{[^}]*background:none/);
+  assert.match(playerCss, /\.weight-coherence-copy h2\{[^}]*color:var\(--recreation-ink\)/);
+  assert.match(playerCss, /\.weight-coherence-copy h2\{[^}]*background:none/);
   assert.doesNotMatch(playerCss, /#080D22|#1E2759|#4656A6|rgba\(126,145,255/);
 });
 
@@ -259,4 +259,13 @@ test('The Making of Shere Khan shares XP and the three jungle artworks use the r
   const shared = sharedProgress({getProfile: app => saves[app]});
   assert.equal(shared.totalXpEarned, 90);
   assert.equal(shared.level, 2);
+});
+
+test('Jigsaws open on the puzzle with the full artwork and commentary in a separate panel', () => {
+  assert.match(html, /data-jigsaw-panel="game" aria-expanded="true"/);
+  assert.match(html, /data-jigsaw-panel="artwork" aria-controls="weightCoherenceArtworkPanel" aria-expanded="false"/);
+  assert.match(html, /id="weightCoherenceArtworkPanel" hidden>\s*<img [^>]+id="weightCoherenceArt"[\s\S]*?id="weightCoherenceDescription"/);
+  assert.match(playerCss, /\.weight-coherence-art\{[^}]*object-fit:contain/);
+  const normalise = runInNewContext('(' + player.match(/function jigsawPanelName\(panel\)\{[^}]+\}/)[0] + ')');
+  assert.deepEqual([null,'unknown','game','artwork','progress'].map(normalise), ['game','game','game','artwork','progress']);
 });

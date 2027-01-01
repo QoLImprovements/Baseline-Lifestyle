@@ -106,6 +106,7 @@
     tabRow:document.getElementById('weightCoherenceTabRow'),
     tabButtons:Array.from(root.querySelectorAll('[data-jigsaw-panel]')),
     liveXp:document.getElementById('weightCoherenceLiveXp'),
+    artworkPanel:document.getElementById('weightCoherenceArtworkPanel'),
     progressPanel:document.getElementById('weightCoherenceProgressPanel'),
     progress:document.getElementById('weightCoherenceProgress')
   };
@@ -148,10 +149,14 @@
   let zoomKeyHeld = false;
   let pseudoFullscreen = false;
   let suppressBoardClickUntil = 0;
+  function jigsawPanelName(panel){
+    return panel==='progress'||panel==='artwork' ? panel : 'game';
+  }
+
   let activeJigsawPanel = (function(){
     try{
       const params=new URLSearchParams(window.location.search||'');
-      return params.get('jigsaw-panel')==='progress' ? 'progress' : 'game';
+      return jigsawPanelName(params.get('jigsaw-panel'));
     }catch(_error){ return 'game'; }
   })();
   const pinchPointers = new Map();
@@ -361,7 +366,7 @@
   function writeJigsawPanelRoute(){
     try{
       const url=new URL(window.location.href);
-      if(activeJigsawPanel==='progress') url.searchParams.set('jigsaw-panel','progress');
+      if(activeJigsawPanel!=='game') url.searchParams.set('jigsaw-panel',activeJigsawPanel);
       else url.searchParams.delete('jigsaw-panel');
       const next=url.pathname+(url.searchParams.toString()?'?'+url.searchParams.toString():'')+url.hash;
       window.history.replaceState(Object.assign({},window.history.state||{},{jigsawPanel:activeJigsawPanel}),'',next);
@@ -369,9 +374,11 @@
   }
 
   function setJigsawPanel(panel,writeRoute){
-    const next=panel==='progress'?'progress':'game';
+    const next=jigsawPanelName(panel);
     activeJigsawPanel=next;
     root.classList.toggle('is-progress-panel',next==='progress');
+    root.classList.toggle('is-artwork-panel',next==='artwork');
+    refs.artworkPanel.hidden=next!=='artwork';
     if(refs.progressPanel) refs.progressPanel.hidden=next!=='progress';
     if(refs.liveXp) refs.liveXp.hidden=next!=='game';
     refs.tabButtons.forEach(function(button){
@@ -379,10 +386,10 @@
       button.classList.toggle('is-active',active);
       button.setAttribute('aria-expanded',String(active));
     });
-    if(next==='progress'){
+    if(next!=='game'){
       closeSettings();
       if(refs.helpDialog?.open) refs.helpDialog.close();
-      renderJigsawProgress();
+      if(next==='progress') renderJigsawProgress();
     }else{
       renderJigsawLiveXp();
     }
@@ -1999,7 +2006,7 @@
     const section=root.closest('.section');
     const dialogOpen=!!(refs.settingsDialog?.open || refs.helpDialog?.open);
     const playerVisible=!refs.playerCard || (!refs.playerCard.hidden && refs.playerCard.getClientRects().length>0);
-    return !!state && playerVisible && !refs.workspace.hidden && !dialogOpen && (!section || section.classList.contains('active'));
+    return activeJigsawPanel==='game' && !!state && playerVisible && !refs.workspace.hidden && !dialogOpen && (!section || section.classList.contains('active'));
   }
 
   function editableTarget(target){
@@ -2272,7 +2279,7 @@
   window.addEventListener('popstate',function(){
     try{
       const params=new URLSearchParams(window.location.search||'');
-      setJigsawPanel(params.get('jigsaw-panel')==='progress'?'progress':'game',false);
+      setJigsawPanel(params.get('jigsaw-panel'),false);
     }catch(_error){}
   });
 

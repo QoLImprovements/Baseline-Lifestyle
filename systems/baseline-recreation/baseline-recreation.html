@@ -112,7 +112,7 @@ These Markdown rules are a human reference point, not live runtime config.
 <link href="/systems/baseline-recreation/css/recreation-theme.css?v=sha256-b3db32fc12e9afca" rel="stylesheet" data-recreation-theme="true"/>
 <link href="/systems/baseline-recreation/puzzles/shared/css/puzzles-library.css?v=RECREATION_PALETTE_20261022_2" rel="stylesheet"/>
 <link href="/systems/baseline-recreation/puzzles/crossnumber/css/crossnumber.css?v=RECREATION_UNIFIED_20261104_1" rel="stylesheet"/>
-<link href="/systems/baseline-recreation/puzzles/the-weight-of-coherence/css/weight-of-coherence.css?v=sha256-5682bb31cf4d0292" rel="stylesheet"/>
+<link href="/systems/baseline-recreation/puzzles/the-weight-of-coherence/css/weight-of-coherence.css?v=sha256-a7617adba22ca264" rel="stylesheet"/>
 <link href="/systems/baseline-recreation/concepts/shared/css/concepts.css?v=CONCEPTS_TEMPLATE_20261022_1" rel="stylesheet"/>
 <link href="/systems/baseline-recreation/concepts/stroop-effect/css/stroop-effect.css?v=RECREATION_AUDIT_20261216_1" rel="stylesheet"/>
 <!-- Baseline Realm canonical presentation. Shared shell first, destination owners next, mobile geometry last. -->
@@ -485,25 +485,24 @@ These Markdown rules are a human reference point, not live runtime config.
       <section class="card puzzle-library-card" id="jigsawPlayerCard" hidden>
         <div class="puzzle-library-toolbar">
           <div class="header-row">
-            <div>
-              <h2>Jigsaw</h2>
-              <p class="note">Build the selected artwork piece by piece.</p>
+            <div class="weight-coherence-copy">
+              <h2 id="weightCoherenceTitle">The Weight of Coherence</h2>
             </div>
           </div>
           <button class="action secondary" data-puzzles-back="jigsaws" type="button">Back To Jigsaws</button>
         </div>
         <article id="weightCoherencePuzzle" aria-labelledby="weightCoherenceTitle">
-          <div class="weight-coherence-intro">
-            <img loading="lazy" class="weight-coherence-art" id="weightCoherenceArt" src="/systems/baseline-recreation/puzzles/the-weight-of-coherence/art/the-weight-of-coherence.png?v=WEIGHT_OF_COHERENCE_FULL_20261016_2" alt="The Weight of Coherence — a symbolic person holding an unfinished structure amid green, red and blue light."/>
-            <div class="weight-coherence-copy">
-              <h3 id="weightCoherenceTitle">The Weight of Coherence</h3>
-              <p id="weightCoherenceDescription">The unfinished structure is not complete, yet it must still be carried forward. Its strength depends on different parts remaining in relationship rather than pulling apart. The weight lies in sustaining that integrity while continuing to build.</p>
-            </div>
-          </div>
-
           <div class="game-toggle-row trackcoin-tab-row jigsaw-tab-row" id="weightCoherenceTabRow" aria-label="Jigsaw panels">
             <button class="action ghost game-toggle-btn is-active" data-jigsaw-panel="game" aria-expanded="true" type="button">Puzzle</button>
+            <button class="action ghost game-toggle-btn" data-jigsaw-panel="artwork" aria-controls="weightCoherenceArtworkPanel" aria-expanded="false" type="button">Artwork</button>
             <button class="action ghost game-toggle-btn" data-jigsaw-panel="progress" aria-expanded="false" type="button">Progress</button>
+          </div>
+
+          <div class="weight-coherence-intro" id="weightCoherenceArtworkPanel" hidden>
+            <img loading="lazy" class="weight-coherence-art" id="weightCoherenceArt" src="/systems/baseline-recreation/puzzles/the-weight-of-coherence/art/the-weight-of-coherence.png?v=WEIGHT_OF_COHERENCE_FULL_20261016_2" alt="The Weight of Coherence — a symbolic person holding an unfinished structure amid green, red and blue light."/>
+            <div class="weight-coherence-copy">
+              <p id="weightCoherenceDescription">The unfinished structure is not complete, yet it must still be carried forward. Its strength depends on different parts remaining in relationship rather than pulling apart. The weight lies in sustaining that integrity while continuing to build.</p>
+            </div>
           </div>
 
           <div class="game-live-xp jigsaw-live-xp" id="weightCoherenceLiveXp" data-live-xp="jigsaw" aria-label="Current Jigsaw experience"></div>
@@ -521,7 +520,6 @@ These Markdown rules are a human reference point, not live runtime config.
           <div class="weight-coherence-launch-row">
             <div class="weight-coherence-launch-copy">
               <strong id="weightCoherenceSelectionLabel">100 pieces</strong>
-              <span class="inline-note">The jigsaw starts immediately or resumes your saved progress. Piece count and restart controls are kept in Puzzle Settings.</span>
             </div>
             <div class="weight-coherence-launch-actions">
               <button class="action ghost weight-coherence-icon-action weight-coherence-settings-trigger" id="weightCoherenceSetupSettingsBtn" type="button" aria-label="Open puzzle settings" aria-controls="weightCoherenceSettingsDialog" aria-expanded="false" title="Puzzle settings">
@@ -1172,7 +1170,7 @@ These Markdown rules are a human reference point, not live runtime config.
 <script src="/systems/baseline-recreation/puzzles/shared/js/puzzles-registry.js?v=sha256-0e04638c093577ef"></script>
 <script src="/systems/baseline-recreation/puzzles/shared/js/puzzles-library.js?v=sha256-643026577609a76c"></script>
 <script src="/systems/baseline-recreation/puzzles/crossnumber/js/crossnumber.js?v=RECREATION_STATUS_20261220_1"></script>
-<script src="/systems/baseline-recreation/puzzles/the-weight-of-coherence/js/weight-of-coherence.js?v=sha256-7e5eb325ee4ef48b"></script>
+<script src="/systems/baseline-recreation/puzzles/the-weight-of-coherence/js/weight-of-coherence.js?v=sha256-54ce2c91f17b5478"></script>
 <!-- Preload independently owned game modules. Each remains isolated, so one optional game cannot disable the Recreation shell or another game. -->
 <script type="module" src="/systems/baseline-recreation/games/path-recall/js/path-recall.js?v=sha256-4939f5135821faeb"></script>
 <script type="module" src="/systems/baseline-recreation/games/combat-sequence/js/combat-sequence.js?v=sha256-96b3bac3aa1d34c0"></script>
