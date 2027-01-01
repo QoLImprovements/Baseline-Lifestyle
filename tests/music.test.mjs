@@ -34,7 +34,7 @@ test('Only complete reviewed versions and their approved pages ship',()=>{
     "Romance · Eine kleine Nachtmusik",
     "In Peace Your Sheep May Graze",
     "O Rest in the Lord",
-    "Where’er You Walk"]);
+    "Where’er You Walk","Way Maker"]);
   assert.deepEqual(works.map(h=>h.title),review.scores.map(h=>h.title));
   const pages=[];
   for(const [index,h] of works.entries()){
@@ -122,7 +122,9 @@ test('Every written part keeps the complete form, including pickups and final ba
     const {metre,unit,right}=work.edition;
     const [beats,denominator]=metre.split('/').map(Number);
     const full=beats*unit/denominator;
-    const lengthAt=i=>work.title==='Berceuse de Jocelyn' && i>=14 ? 8 : full;
+    const lengthAt=i=>work.title==='Way Maker' && i===41 ? 4 :
+      work.title==='Way Maker' && i===62 ? 14 :
+      work.title==='Berceuse de Jocelyn' && i>=14 ? 8 : full;
     const pickup=duration(right[0])%full;
     const lastVerseBar=right.length-1-(work.edition.amenBars||0);
     if(work.edition.firstEnding) {
@@ -185,6 +187,7 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
     "Gavotte · Gluck–Brahms":67,
     "O Rest in the Lord":61,
     "Where’er You Walk":72,
+    "Way Maker":63,
     'A Shelter in the Rain':16,
     'Abide with Me':16,
     'All People That on Earth Do Dwell':8,
@@ -444,4 +447,23 @@ test('Photographed keyboard settings preserve their printed returns and voice ch
     assert.deepEqual(line.slice(1,27),line.slice(40,66));
   }
   assert.match(semele.right.at(-1),/!fermata!/);
+});
+
+test('Way Maker keeps the short transition, key change and closing flourish',()=>{
+  const work=published.baselineHymns.find(h=>h.title==='Way Maker');
+  assert.equal(work.category,'Hymns');
+  assert.equal(work.tempo,58);
+  const {right,alto,tenor,left}=work.edition;
+  assert.equal(right[0],'z8');
+  assert.match(left[0],/sempre cantabile/);
+  for(const levels of Object.values(work.parts)) assert.equal(levels.length,3);
+  for(const part of Object.values(work.parts).flat()){
+    assert.match(part.right[41],/\[M:2\/4\]/);
+    assert.match(part.right[42],/\[M:4\/4\]\[K:A\]/);
+    assert.match(part.right.at(-1),/6$/);
+  }
+  assert.equal(alto[41],'A2 FA');
+  assert.match(tenor[42],/K:A clef=bass/);
+  assert.match(right.at(-1),/!fermata!a''6$/);
+  assert.equal(tenor.at(-1),'D,,8 x6');
 });

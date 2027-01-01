@@ -595,3 +595,126 @@ window.baselineHymns = [];
       '[G,B,]4 [F,A,]4','[G,B,]2 A,,2 B,,2 C,2|F,2 E,2 F,2 z2|D,4 C,4|G,,4 D,,4|G,,2 C,2 D,2 D,,2|!fermata![G,,D,]8'),
     returns(1,'D4 D4','E4 E4|E6 x2|x8|[B,^D]6 x2|x8|x8|E6 E2|E6 z2|x8|x8|x8|x8','D4 D4','x8|x8|x8|x8|x8|x8'));
 })();
+
+// Way Maker · Seed No. 31, Sean Kim's piano arrangement (2019), supplied pages 1–4.
+(()=>{
+  const phrase='e4 e e/e/- e d-',answer='d B3 z G/d/- d G/A/-',echo='A4 z G/B/- B A/G/-';
+  const response='[Ag][Bg][Ag][Gd] [Bg][Bg]/[ca]/ ba';
+  const refrain='[fa][gb][fa]2 [Bg][ca][db][Bg]';
+  const high='[Gg][Aa][Bb][Gg]',higher="[Aa][Bb][cc'][Aa]";
+  const entry='z G/d/- d G/A/-';
+  const right=[
+    // 1–16
+    'z8','z4 z Bde-',phrase,answer,echo,'G E3 z Bde-',phrase,answer,
+    echo,'GE "^dim."E4 EG-','"^più"!p!GGGD (3GGG GD','GGGD G G/A/ BA-',
+    'AB A2 GABG','E4 z !mp![DB][Fd][Ge]-','[Ge]4 e e/e/- e d-','[D-Gd][DB]3 '+entry,
+    // 17–29
+    '[DA]4 z G/B/- B A/G/-','G E3 z [Bg][Af][Ge]-',
+    '[Ge]4 [Ge][Af]/[Bg]/- [Bg][ca]-','[ca][Gd]3 z g/d\'/- d\' g/a/-',
+    '[da]4 z [Bg]/[ca]/ (3[db][ca][Bg]','[Af][Bg][Af][Gd] {A}[DB]d AG-',
+    '!p!z ggd (3ggg gd',response,refrain,
+    "[Ge]2 z !mp!e'/f'/ g'f'd'a-", 'aggd "^poco a poco cresc."(3ggg gd',response,refrain,
+    // 30–42
+    '!mf![Ge]4 '+high,'!arpeggio![EGce]4 '+high,'!arpeggio![DGAd]4 '+high+'/a/',
+    '!accent![Aea]/[Afa]3/2- [Afa]2 '+high,"!arpeggio![EGBe]4 \"^rit.\"!accent!g'f'd'a-",
+    '"^a tempo"!p!a g/g/ (3ggg (3ggg gd-','d g/g/ (3ggd g g/a/ ba-',
+    'a/g/g/a/ b3/2g/ g/a/b ge-', "e/g/g/a/ b3/2g/ g/a/b \"^riten.\"c'b-",
+    '"^a tempo"!p!b[Bg][Bg][Gd] (3[Bg][Bg][Bg] [Bg][Gd]',response,refrain,
+    '[M:2/4]"^rit."e4-',
+    // 43–55
+    '[M:4/4][K:A]!fermata![Ge]4 !p!c2 B2-','"^a tempo"BAAE (3AAA AE',
+    'AAAE A A/B/ cB-','Bc B2 [CA][DB][Ec][CA]',
+    "[A,F]2 z !mf!!accent!f'/g'/ a'g'e'b-", 'baae (3aaa ae',
+    "[Ba][ca][Ba][Ae] \"^cresc.\"[ca][ca]/[db]/ c'b",
+    "[gb][ac'][gb]2 [ca][db][ec'][ca]",'!f![Af]4 '+higher,
+    "!arpeggio![FAdf]4 "+higher,"!arpeggio![EABe]4 "+higher+'/b/',
+    '!accent![Bfb]/[Bgb]3/2- [Bgb]2 '+higher,'!arpeggio![FBcf]4 "^rit."x [Ec][Ge][Af]-',
+    // 56–63. The unmetered final flourish ends with a dotted, held note.
+    '"^a tempo"!mp![Af]4 f f/f/- f e-','[E-Ae][Ec]3 z A/e/- e A/B/-',
+    '[EB]4 z A/c/- c B/A/-','A F3 z [ca][Bg][Af]-',
+    '[Af]4 [Af][Bg]/[ca]/- [ca][db]-',"[db][Ae]3 z a/e'/- e' a/b/-",
+    '[ea]4 "^rit."z [ca]/[db]/ [ec\']/[db]/[ca]/[Bg]/',
+    `!p!"^rubato"g/a/e/A/ "^morendo"D/E/A/d/ e/a/d'/e'/ a'/d''/e''/a''/- !fermata!a''6`
+  ];
+  const blank=()=>Array(63).fill('x8');
+  const alto=blank(),tenor=blank();
+  for(const [n,bar] of Object.entries({
+    16:'x6 z/D3/2-',20:'x6 z/d3/2-',23:'G2 G2 G2 G2',24:'x6 d e/f/-',
+    27:'z2 G2 G2 G2',28:'x6 d e/f/-',40:'x6 d e/f/-',42:'A2 FA',
+    44:'E8',46:'E4 x4',48:'z2 A2 A2 A2',49:'x6 e f/g/-',
+    57:'x6 z/E3/2-',61:'x6 z/e3/2-',63:'A2 x12'
+  })) alto[n-1]=bar;
+  tenor[41]='[M:2/4]x4';
+  tenor[42]='[M:4/4][K:A clef=bass]x8';
+  tenor[54]='x2 z2 E,,/C,/E,/C/ E2';
+  tenor[62]='D,,8 x6';
+  const repeated='G,2 G,2 G,2',c='[C,G,]2 '+repeated,b='[B,,G,]2 '+repeated,
+    d='[D,G,A,]2 '+repeated,e='[E,G,B,]2 '+repeated,
+    full='[C,G,CD]2 '+repeated,low='[B,,G,A,]2 '+repeated;
+  const chord='[G,A,D]2 ',lift=chord.repeat(3).trim();
+  const wave='E,,/B,,/E,/F,/ G,/B,/E/B,/ EFGE';
+  const pulse=notes=>('['+notes+']D').repeat(2);
+  const left=[
+    '!p!"^sempre cantabile"G,2 '+repeated,'G,2 '+repeated,c,b,d,e,c,b,
+    d,e,'[C,G,]8','[B,,G,A,]8','[D,G,A,]8','[E,G,B,]8',full,low,
+    d,e,full,low,d,'[E,G,B,]2 G,2 [D,G,A,]2 G,2',full,low,
+    '[D,G,A,]2 '+lift,'[E,B,E]2 z E/F/ GFDA,','[C,,,C,,]2 [G,CD]2 [G,CD]2 [G,CD]2',
+    '[B,,,B,,]2 '+lift,'[D,,D,]2 '+lift,
+    wave,'C,,/G,,/C,/D,/ E,/G,/C/D/ EFGE','B,,/G,,/D,/G,/ A,/D/G,/A,/ EFGE',
+    'D,,/A,,/D,/E,/ F,/A,/D EFGE','E,,/B,,/E,/F,/ G,/B,/E/F/ GFDA,',
+    ...['G,C','G,B,','F,A,'].map(notes=>pulse(notes)+' '+pulse(notes)),
+    pulse('E,G,')+' [E,G,]D[D,G,]D',
+    ...['C,G,','B,,G,','D,G,A,'].map(notes=>pulse(notes)+' '+pulse(notes)),
+    pulse('E,B,'),
+    '!fermata![D,A,D]4 z4','[D,A,D]8','[C,A,B,]8','[E,A,B,]8',
+    '[F,,F,]2 z F/G/ AGEB,','[D,,,D,,]2 [A,DE]2 [A,DE]2 [A,DE]2',
+    '[C,,C,]2 [A,B,E]2 [A,B,E]2 [A,B,E]2','[E,,,E,,]2 [A,B,E]2 [A,B,E]2 [A,B,E]2',
+    'F,,, F,,/C,/ F,/G,/A,/C/ FGAF','D,,/A,,/D,/E,/ F,/A,/D/E/ FGAF',
+    'C,,/A,,/E,/A,/ B,/E/A,/B,/ FGAF','E,,/B,,/E,/F,/ G,/B,/E FGAF',
+    'F,,/C,/F,/B,/ C/F/-[B,F-]/[CF-]/ [^A,F] x3',
+    '[D,A,DE]2 A,2 A,2 A,2','[C,A,B,]2 A,2 A,2 A,2','[E,A,B,]2 A,2 A,2 A,2',
+    '[F,A,C]2 A,2 A,2 A,2','[D,A,DE]2 A,2 A,2 A,2','[C,A,B,]2 A,2 A,2 A,2',
+    '[E,A,B,]2 A,2 A,2 A,2','x/A,,/E,/A,/ x12'
+  ];
+
+  const tempo=58,scope='Sean Kim · Seed No. 31 · All four pages, including the closing flourish';
+  const edition={right,alto,tenor,left,metre:'4/4',unit:8,key:'G',tempo,pulse:'1/4',amenBars:0,scope};
+  const melody=right.map(bar=>bar.replace(/!arpeggio!/g,'').replace(/\[([A-Ga-g,'-]+)\]/g,
+    (_,notes)=>notes.match(/[A-Ga-g][,']*/g).at(-1)));
+  // Bring the piano's high ornaments into the clarinet's playing range.
+  const wind=melody.map((bar,i)=>{
+    const line=bar.replace('e4-','e4').replace(/([a-g])'+/g,'$1');
+    // ABCJS can carry an extra sharp onto concert A and D after the inline key change.
+    const seen=new Set();
+    return i<42?line:line.replace(/"[^"]+"|![^!]+!|\[[^\]]+\]|[AaDd]/g,n=>{
+      if(n.length!==1 || seen.has(n)) return n;
+      seen.add(n);
+      return '='+n;
+    });
+  });
+  const plain=wind.map(bar=>bar.replace(/![^!]+!|"[^"]+"|\{[^}]+\}/g,''));
+  const sustained=left.map((bar,i)=>{
+    if(i===62) return 'D,,8 x6';
+    const first=bar.replace(/![^!]+!|"[^"]+"/g,'').match(/[A-G][,]*/)[0];
+    if(i===41) return '[M:2/4]'+first+'4';
+    return (i===42?'[M:4/4][K:A clef=bass]':'')+first+'8';
+  });
+  const simplified=plain.map(bar=>bar.replace(/\(3(=?)([A-Ga-g])\2\2/g,(_,sign,note)=>sign+note+'2')
+    .replace(/\(3ggd/g,'g2').replace(/\(3bag/g,'bg'));
+  window.baselineHymns.push({
+    title:'Way Maker',credit:'Leeland Mooring, Jack Mooring, Kyle Lee and Casey Moore · Arr. Sean Kim',
+    category:'Hymns',tempo,edition,
+    parts:{
+      piano:[
+        {value:10,label:'Melody and sustained bass',right:melody,left:sustained},
+        {value:14,label:'Melody and accompaniment',right:melody,left,tenor,tempo,pulse:'1/4',amenBars:0},
+        {...edition,value:22,label:'Solo piano',original:true}
+      ],
+      clarinet:[
+        {value:9,label:'Simplified rhythm',right:simplified,scope:'Melody with reduced triplets'},
+        {value:12,label:'Melody',right:plain,scope:'Melody from the piano arrangement'},
+        {value:14,label:'Melody with expression',right:wind,original:true,scope:'Melody from the piano arrangement'}
+      ]
+    }
+  });
+})();
