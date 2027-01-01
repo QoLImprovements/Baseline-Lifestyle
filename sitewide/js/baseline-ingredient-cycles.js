@@ -101,6 +101,34 @@
     });
   }
 
+  function bindStarch(card, row, status) {
+    const link = row.querySelector('a.ing-link[data-ingredient="ing-tapioca-starch"]');
+    const grams = Number(row.dataset.cornflourGrams);
+    if (!link || !(grams > 0)) return;
+    const phrases = Array.from(card.querySelectorAll('[data-cornflour-text]'), node => [node,node.textContent]);
+    // Scaling enhances plain quantities after this script runs. Read the
+    // original batch weight once, never the currently scaled display.
+    let original;
+    let corn = false;
+    const button = cycleButton(link.closest('.recipe-ingredient-name'), 'Swap Tapioca Starch for Cornflour', () => {
+      const amount = row.querySelector('.amt');
+      if (!amount) return;
+      original ??= Number(amount.dataset.baseMin);
+      corn = !corn;
+      const id = corn ? 'ing-cornflour' : 'ing-tapioca-starch';
+      const weight = corn ? grams : original;
+      row.dataset.ingredient = link.dataset.ingredient = id;
+      Object.assign(amount.dataset, {ingredient:id, baseMin:weight, baseMax:weight, baseUnit:'g', baseDisplay:weight + ' g'});
+      link.textContent = corn ? 'Cornflour' : 'Tapioca Starch';
+      link.href = '/baseline-food-approach/ingredient-library/' + id.slice(4);
+      for (const [node,initial] of phrases) node.textContent = corn ? node.dataset.cornflourText : initial;
+      button.title = corn ? 'Swap Cornflour for Tapioca Starch' : 'Swap Tapioca Starch for Cornflour';
+      button.setAttribute('aria-label',button.title);
+      refresh(card);
+      status.textContent = amount.textContent + ' ' + link.textContent + ' selected.';
+    });
+  }
+
   function bindFragrance(card, status) {
     const lavender = card.querySelector('li[data-recipe-variant-only="lavender"] .recipe-ingredient-name');
     const unscented = card.querySelector('span[data-recipe-variant-only="unscented"]');
@@ -118,6 +146,8 @@
     status.className = 'ingredient-cycle-status print-hide';
     status.setAttribute('role', 'status');
     card.append(status);
+    const starch = card.querySelector('li[data-cornflour-grams]');
+    if (starch) bindStarch(card, starch, status);
     if (card.dataset.ingredientCycles === 'nut-butter') bindButter(card, status);
     if (card.dataset.ingredientCycles === 'cashew') bindCashews(card, status);
     if (card.dataset.ingredientCycles === 'fragrance') bindFragrance(card, status);

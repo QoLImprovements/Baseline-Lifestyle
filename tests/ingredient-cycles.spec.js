@@ -85,3 +85,42 @@ test('Blended sauces retain the weighed dry cashew amount and switch preparation
     await expect(row.locator('a.ing-link')).toHaveText('Cashews');
   }
 });
+
+for(const [slug,id,original,alternate] of [
+  ['creamy-maris-piper-peanut-potato-bake','r13',10,5],
+  ['mung-bean-and-peanut-vegetable-hotpot','r12',40,20]
+]){
+  test('Cornflour scales independently of nut butter in '+slug,async({page})=>{
+    await page.goto(food+slug);
+    const card=page.locator('#'+id);
+    const row=card.locator('li[data-cornflour-grams]');
+    const cycle=row.locator('.ingredient-cycle');
+    const amount=row.locator('.amt');
+    await expect(amount).toHaveText(original+' g');
+    await cycle.click();
+    await expect(amount).toHaveText(alternate+' g');
+    await expect(row.locator('a')).toHaveAttribute('href','/baseline-food-approach/ingredient-library/cornflour');
+    await expect(card.locator('.recipe-method-steps:visible').first()).toContainText('cornflour');
+    if (id==='r12') {
+      await card.locator('[data-recipe-method-choice="slow-cooker"]').click();
+      await expect(card.locator('#r12-method-slow-cooker')).toContainText('cornflour');
+      await expect(card.locator('#r12-method-slow-cooker')).toContainText('Switch to HIGH');
+    }
+    await card.locator('.recipe-ingredient-name:has(a[data-ingredient="ing-peanut-butter"]) .ingredient-cycle').click();
+    await expect(amount).toHaveText(alternate+' g');
+    await card.locator('.recipe-adjustments-toggle').click();
+    const batch=card.locator('.recipe-control-row--batch input');
+    await batch.fill('2');
+    await card.locator('button.batch-apply').click();
+    await expect(amount).toHaveText(alternate*2+' g');
+    await cycle.press('Enter');
+    await expect(amount).toHaveText(original*2+' g');
+    await expect(card.locator('.recipe-method-steps:visible').first()).toContainText('tapioca starch');
+    await cycle.click();
+    await batch.fill('1');
+    await card.locator('button.batch-apply').click();
+    await expect(amount).toHaveText(alternate+' g');
+    await row.locator('a').click();
+    await expect(page.locator('#ing-cornflour')).toBeVisible();
+  });
+}

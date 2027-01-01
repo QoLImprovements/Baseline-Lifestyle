@@ -52,8 +52,10 @@ test('recipe overview, registry and linked ingredient records remain consistent'
   assert.ok(food.includes(entry.href));
   const choices = recipe.match(/data-butter-options="([^"]+)"/)[1].split(' ');
   assert.deepEqual(choices, ['peanut','almond','cashew','macadamia']);
+  assert.match(recipe,/data-cornflour-grams="5"/);
+  assert.ok(entry.ingredients.includes('ing-cornflour'));
   for (const ingredientId of entry.ingredients) {
-    if (choices.slice(1).some(key=>'ing-'+key+'-butter'===ingredientId)) {
+    if (ingredientId === 'ing-cornflour' || choices.slice(1).some(key=>'ing-'+key+'-butter'===ingredientId)) {
       const file = 'systems/baseline-food-approach/ingredients/'+ingredientId.slice(4)+'.html';
       assert.ok(fs.readFileSync(file,'utf8').includes('id="'+ingredientId+'"'),ingredientId+' alternative record');
       continue;
