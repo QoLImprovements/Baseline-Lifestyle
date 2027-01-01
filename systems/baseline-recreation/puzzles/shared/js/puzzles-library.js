@@ -17,7 +17,12 @@
   let activeView='overview';
   let activeJigsaw='';
   let renderedTypeRanks='';
-  let renderedJigsawRanks='';
+  let collectionIndex=0;
+  const positions=[];
+  const gallery=refs.jigsawsList;
+  const collections=gallery.querySelector('[data-jigsaw-collections]');
+  const poster=gallery.querySelector('#jigsawPosterImage');
+  const select=gallery.querySelector('button[data-jigsaw-id]');
 
   function ownsPuzzleRoute(){
     try{
@@ -110,19 +115,7 @@
     }).join('');
   }
 
-  function renderJigsaws(){
-    const level=puzzleTypeRank('jigsaws');
-    const ranks=new Map(registry.jigsaws.map(item=>[item.id,level]));
-    const signature=JSON.stringify([...ranks]);
-    if(signature===renderedJigsawRanks) return;
-    renderedJigsawRanks=signature;
-    if(refs.jigsawsList.querySelector('[data-puzzle-jigsaw-rank]')){
-      refs.jigsawsList.querySelectorAll('[data-puzzle-jigsaw-rank]').forEach(node=>{
-        const text='Player Rank '+ranks.get(node.dataset.puzzleJigsawRank);
-        if(node.textContent!==text) node.textContent=text;
-      });
-      return;
-    }
+  function buildCollections(){
     const groups=[];
     registry.jigsaws.forEach(function(item){
       let group=groups.find(function(entry){return entry.name===item.group;});
@@ -139,20 +132,60 @@
         return a.title.localeCompare(b.title,'en',{sensitivity:'base'});
       });
     });
-    refs.jigsawsList.innerHTML=groups.map(function(group){
-      return '<div class="puzzle-library-group">' + escapeHtml(group.name) + '</div>' +
-        group.items.map(function(item){
-          return '<div class="puzzle-library-row-wrap">' +
-            '<div class="puzzle-library-row recreation-catalogue-row">' +
-              '<img class="puzzle-library-art recreation-catalogue-art" src="' + escapeHtml(item.image) + '" alt="" decoding="async" loading="lazy"/>' +
-              '<div class="puzzle-library-copy recreation-catalogue-copy"><h3>' + escapeHtml(item.title) + '</h3><p>' + escapeHtml(item.libraryDescription||item.description) + '</p></div>' +
-              '<div class="puzzle-library-meta recreation-catalogue-rank"><strong data-puzzle-jigsaw-rank="' + escapeHtml(item.id) + '">Player Rank ' + ranks.get(item.id) + '</strong></div>' +
-              '<button class="action ghost recreation-catalogue-open" data-jigsaw-id="' + escapeHtml(item.id) + '" aria-label="Open '+escapeHtml(item.title)+'" type="button">Open</button>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-    }).join('');
+    return groups;
   }
+
+  const groups=buildCollections();
+  collections.innerHTML=groups.map(function(group,index){
+    positions.push(0);
+    return '<button type="button" class="action ghost game-toggle-btn" data-collection="'+index+'">'+escapeHtml(group.name)+'</button>';
+  }).join('');
+
+  function renderJigsaws(){
+    gallery.querySelector('[data-puzzle-jigsaw-rank]').textContent='Player Rank '+puzzleTypeRank('jigsaws');
+  }
+
+  function showPoster(){
+    const group=groups[collectionIndex];
+    const index=positions[collectionIndex];
+    const item=group.items[index];
+    collections.querySelectorAll('button').forEach(function(button,i){
+      button.classList.toggle('is-active',i===collectionIndex);
+      button.setAttribute('aria-pressed',String(i===collectionIndex));
+    });
+    gallery.querySelectorAll('[data-poster-step]').forEach(button=>{button.disabled=group.items.length<2;});
+    poster.alt=item.alt||item.title;
+    poster.src=item.image;
+    gallery.querySelector('[data-poster-position]').textContent=(index+1)+' of '+group.items.length;
+    gallery.querySelector('[data-poster-title]').textContent=item.title;
+    gallery.querySelector('[data-poster-description]').textContent=item.libraryDescription||item.description;
+    select.setAttribute('data-jigsaw-id',item.id);
+    select.setAttribute('aria-label','Select '+item.title);
+  }
+
+  function stepPoster(step){
+    const count=groups[collectionIndex].items.length;
+    positions[collectionIndex]=(positions[collectionIndex]+step+count)%count;
+    showPoster();
+  }
+
+  gallery.addEventListener('click',function(event){
+    const category=event.target.closest('[data-collection]');
+    if(category){
+      collectionIndex=Number(category.dataset.collection);
+      showPoster();
+    }
+    const arrow=event.target.closest('[data-poster-step]');
+    if(arrow) stepPoster(Number(arrow.dataset.posterStep));
+  });
+
+  gallery.addEventListener('keydown',function(event){
+    if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey) return;
+    const keys=window.matchMedia('(max-width:760px)').matches?['ArrowUp','ArrowDown']:['ArrowLeft','ArrowRight'];
+    if(!keys.includes(event.key)) return;
+    event.preventDefault();
+    stepPoster(event.key===keys[0]?-1:1);
+  });
 
   function syncMusicForView(view){
     const music=window.BaselineGamesMusic;
@@ -163,6 +196,14 @@
   }
 
   function showView(view,historyMode){
+    if(view==='jigsaws'){
+      if(activeJigsaw){
+        const puzzle=registry.findJigsaw(activeJigsaw);
+        collectionIndex=groups.findIndex(group=>group.name===puzzle.group);
+        positions[collectionIndex]=groups[collectionIndex].items.findIndex(item=>item.id===puzzle.id);
+      }
+      showPoster();
+    }
     activeView=view;
     if(view!=='player') activeJigsaw='';
     syncMusicForView(view);
@@ -172,6 +213,7 @@
     refs.player.hidden=view!=='player';
     if(view==='crossnumber') document.dispatchEvent(new CustomEvent('baseline:crossnumber-open'));
     if(historyMode) writeRoute(view,activeJigsaw,historyMode);
+    if(view==='jigsaws'&&historyMode==='push') refs.jigsaws.scrollIntoView({block:'start'});
   }
 
   function openJigsaw(id){
@@ -223,7 +265,7 @@
 
   window.addEventListener('popstate',function(){
     const next=routeState();
-    activeJigsaw=next.jigsaw||'';
+    if(next.view!=='jigsaws') activeJigsaw=next.jigsaw||'';
     if(next.view==='player'&&activeJigsaw){
       const puzzle=registry.findJigsaw(activeJigsaw);
       if(puzzle) document.dispatchEvent(new CustomEvent('baseline:jigsaw-select',{detail:{puzzle:puzzle}}));

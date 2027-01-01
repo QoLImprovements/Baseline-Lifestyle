@@ -355,7 +355,13 @@ test('Opening the default jigsaw from the catalogue starts and saves a playable 
   });
   await page.goto('/baseline-recreation/puzzles/jigsaws');
   expect(profiles.weightcoherence).toBeUndefined();
-  await page.locator('#jigsawsList button[data-jigsaw-id="weight-of-coherence"]').click();
+  const gallery=page.locator('#jigsawsList');
+  await gallery.getByRole('button',{name:'Symbolic',exact:true}).click();
+  // Browse backwards from the first poster, wrapping to the final title.
+  await gallery.locator('[data-poster-step="-1"]').click();
+  await expect(gallery.locator('[data-poster-title]')).toHaveText('The Weight of Coherence');
+  expect(profiles.weightcoherence).toBeUndefined();
+  await gallery.locator('button[data-jigsaw-id="weight-of-coherence"]').click();
   await expect.poll(()=>profiles.weightcoherence?.started).toBe(true);
   const board=profiles.weightcoherence;
   expect(board.order.length).toBeGreaterThan(0);
