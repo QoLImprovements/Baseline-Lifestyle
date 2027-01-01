@@ -172,6 +172,90 @@
       alt:'A zebra and its foal move across a grassy track as other zebras graze and watch from nearby ground in daylight.',
       libraryDescription:'An adult zebra and its foal cross open grassland while other zebras graze nearby, highlighting the herd\'s social bonds, vigilance and shared protection.',
       description:'A zebra and its foal move together along a sunlit track as other members of their herd spread across the surrounding grassland. Zebras rely on social relationships and collective vigilance: adults help detect danger, and foals benefit from staying near experienced herd members. The scene captures ordinary movement and alertness within a shared habitat.'
+    }),
+    Object.freeze({
+      id:'kaieteur-falls',
+      group:'Landscapes',
+      title:'Kaieteur Falls — Guyana',
+      app:'kaieteurjigsaw',
+      image:'/systems/baseline-recreation/puzzles/kaieteur-falls/art/kaieteur-falls.webp?v=3478f9d629e44f7f',
+      width:1536,
+      height:1024,
+      alt:'An amber river winds through rainforest and plunges over a broad cliff into white spray.',
+      libraryDescription:'The Potaro River winds across the forest before dropping over the edge of the plateau.',
+      description:'Seen from above, the bends of the Potaro look almost still. At the lip of Kaieteur Falls in Guyana, the dark water turns gold and then white. Spray drifts back into the shadows of the rock beneath the falls.'
+    }),
+    Object.freeze({
+      id:'purling-brook-falls',
+      group:'Landscapes',
+      title:'Purling Brook Falls — Australia',
+      app:'purlingbrookjigsaw',
+      image:'/systems/baseline-recreation/puzzles/purling-brook-falls/art/purling-brook-falls.webp?v=8d6a94b495914369',
+      width:1536,
+      height:1024,
+      alt:'A narrow white waterfall drops from a wooded cliff beside a sunlit tree fern.',
+      libraryDescription:'A slender stream drops from the rim of a rainforest gorge in Queensland.',
+      description:'At Purling Brook Falls in Springbrook National Park, the stream clears a projecting shelf of rock. The narrow fall gives a sense of the height of the cliff. Beyond it, each ridge of forest fades a little further into blue.'
+    }),
+    Object.freeze({
+      id:'khao-sok',
+      group:'Landscapes',
+      title:'Khao Sok — Thailand',
+      app:'khaosokjigsaw',
+      image:'/systems/baseline-recreation/puzzles/khao-sok/art/khao-sok.webp?v=d4f39b71cadbd6b8',
+      width:1536,
+      height:1024,
+      alt:'Steep limestone peaks covered in trees rise above rippling green water.',
+      libraryDescription:'Sunlight catches the exposed limestone above Cheow Lan Lake in southern Thailand.',
+      description:'On Cheow Lan Lake in Khao Sok National Park, trees take root on narrow ledges high above the water. Pale streaks of limestone run down to the shore, where their reflections break into small patches of gold and green.'
+    }),
+    Object.freeze({
+      id:'itaimbezinho-canyon',
+      group:'Landscapes',
+      title:'Itaimbezinho Canyon — Brazil',
+      app:'itaimbezinhojigsaw',
+      image:'/systems/baseline-recreation/puzzles/itaimbezinho-canyon/art/itaimbezinho-canyon.webp?v=6f96d01ac4b97c45',
+      width:1536,
+      height:1024,
+      alt:'Sunlit cliffs and a shaded wall frame a silver river far below grassy rims dotted with araucarias.',
+      libraryDescription:'A river traces the bottom of Itaimbezinho Canyon between two steep walls of rock.',
+      description:'At the edge of the plateau in southern Brazil, open grassland ends abruptly. Araucaria trees rise above the rim while dense forest covers the lower slopes. From this height, only short stretches of the river catch the light.'
+    }),
+    Object.freeze({
+      id:'manawaiopuna-falls',
+      group:'Landscapes',
+      title:'Manawaiopuna Falls — Hawaii',
+      app:'manawaiopunajigsaw',
+      image:'/systems/baseline-recreation/puzzles/manawaiopuna-falls/art/manawaiopuna-falls.webp?v=682299578c974d73',
+      width:1536,
+      height:1024,
+      alt:'White cascades divide around dark rock above a stream lined with mossy boulders and ferns.',
+      libraryDescription:'Water tumbles down a volcanic cliff into a shaded stream on Kauaʻi.',
+      description:'At Manawaiopuna Falls on Kauaʻi, water fans out as it meets the uneven rock face. Below the spray, the stream winds between mossy boulders. Sunlight reaches the clearing through a break in the forest.'
+    }),
+    Object.freeze({
+      id:'haew-suwat',
+      group:'Landscapes',
+      title:'Haew Suwat — Thailand',
+      app:'haewsuwatjigsaw',
+      image:'/systems/baseline-recreation/puzzles/haew-suwat/art/haew-suwat.webp?v=e62d9c8300daf2be',
+      width:1536,
+      height:1024,
+      alt:'An arching tree frames a broad white waterfall and a green pool edged with dark stones.',
+      libraryDescription:'A spreading branch frames the waterfall and pool in Khao Yai National Park.',
+      description:'In the forest of Khao Yai, water spills over a broad rock shelf at Haew Suwat. The overhang casts a deep shadow beside the cascade. Across the pool, the white foam disperses into ripples among reflections of the canopy.'
+    }),
+    Object.freeze({
+      id:'itaimbezinho-canyon-in-mist',
+      group:'Landscapes',
+      title:'Itaimbezinho Canyon in Mist — Brazil',
+      app:'itaimbezinhomistjigsaw',
+      image:'/systems/baseline-recreation/puzzles/itaimbezinho-canyon-in-mist/art/itaimbezinho-canyon-in-mist.webp?v=a726efc7734afa48',
+      width:1536,
+      height:1024,
+      alt:'Bands of pale mist cross forested cliffs above a winding river in warm morning light.',
+      libraryDescription:'Low cloud drifts between the cliffs of Itaimbezinho Canyon in southern Brazil.',
+      description:'Mist crosses the gorge in uneven bands, hiding parts of the cliffs and revealing the river below. The araucarias stand clear along the skyline. On the near rim, the first light picks out the tips of the grasses.'
     })
   ]);
 
