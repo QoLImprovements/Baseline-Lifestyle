@@ -693,15 +693,25 @@ window.baselineHymns = [];
     });
   });
   const plain=wind.map(bar=>bar.replace(/![^!]+!|"[^"]+"|\{[^}]+\}/g,''));
+  const sustained=left.map((bar,i)=>{
+    if(i===62) return 'D,,8 x6';
+    const first=bar.replace(/![^!]+!|"[^"]+"/g,'').match(/[A-G][,]*/)[0];
+    if(i===41) return '[M:2/4]'+first+'4';
+    return (i===42?'[M:4/4][K:A clef=bass]':'')+first+'8';
+  });
+  const simplified=plain.map(bar=>bar.replace(/\(3(=?)([A-Ga-g])\2\2/g,(_,sign,note)=>sign+note+'2')
+    .replace(/\(3ggd/g,'g2').replace(/\(3bag/g,'bg'));
   window.baselineHymns.push({
     title:'Way Maker',credit:'Leeland Mooring, Jack Mooring, Kyle Lee and Casey Moore · Arr. Sean Kim',
     category:'Hymns',tempo,edition,
     parts:{
       piano:[
+        {value:10,label:'Melody and sustained bass',right:melody,left:sustained},
         {value:14,label:'Melody and accompaniment',right:melody,left,tenor,tempo,pulse:'1/4',amenBars:0},
         {...edition,value:22,label:'Solo piano',original:true}
       ],
       clarinet:[
+        {value:9,label:'Simplified rhythm',right:simplified,scope:'Melody with reduced triplets'},
         {value:12,label:'Melody',right:plain,scope:'Melody from the piano arrangement'},
         {value:14,label:'Melody with expression',right:wind,original:true,scope:'Melody from the piano arrangement'}
       ]

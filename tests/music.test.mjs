@@ -456,6 +456,7 @@ test('Way Maker keeps the short transition, key change and closing flourish',()=
   const {right,alto,tenor,left}=work.edition;
   assert.equal(right[0],'z8');
   assert.match(left[0],/sempre cantabile/);
+  for(const levels of Object.values(work.parts)) assert.equal(levels.length,3);
   for(const part of Object.values(work.parts).flat()){
     assert.match(part.right[41],/\[M:2\/4\]/);
     assert.match(part.right[42],/\[M:4\/4\]\[K:A\]/);
