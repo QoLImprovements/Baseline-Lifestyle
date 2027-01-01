@@ -276,3 +276,12 @@ test('Poster navigation is separate from selection and the story starts closed',
   step(1);
   assert.deepEqual(positions,[1,0]);
 });
+
+test('Touch sorting targets follow the main pieces and dragging preserves the pickup offset', () => {
+  assert.match(html, /data-jigsaw-tray-panel="main"[\s\S]*id="weightCoherenceMobileSortHost"[\s\S]*data-jigsaw-tray-tab="sort-0"/);
+  const move=player.slice(player.indexOf('function onDragMove('),player.indexOf('refs.difficultyButtons.forEach',player.indexOf('function onDragMove(')));
+  assert.match(move, /moveDragGhost\(dragState.ghost,dx,dy\)/);
+  assert.doesNotMatch(move, /syncMobileTrayTabs/);
+  assert.match(player, /setPointerCapture/);
+  assert.match(player, /Tap View again/);
+});

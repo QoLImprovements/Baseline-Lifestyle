@@ -110,7 +110,9 @@ html[data-app="recreation"] body[data-app="recreation"] #weightCoherencePuzzle.i
 .weight-coherence-piece.is-return-highlight .weight-coherence-piece-canvas{filter:drop-shadow(0 0 2px rgba(var(--recreation-ink-rgb),.98)) drop-shadow(0 0 8px rgba(var(--recreation-copper-light-rgb),.98)) drop-shadow(0 5px 5px rgba(0,0,0,.28))!important}
 .weight-coherence-piece-canvas{display:block;max-width:84px;max-height:84px;width:auto;height:auto;filter:drop-shadow(0 5px 5px rgba(0,0,0,.28))}
 .weight-coherence-piece-placeholder{display:block;width:56px;height:56px;border-radius:12px;background:rgba(var(--recreation-copper-light-rgb),.07)}
-.weight-coherence-drag-ghost{position:fixed;z-index:99999;pointer-events:none;transform:translate(-50%,-50%) scale(1.06);filter:drop-shadow(0 12px 12px rgba(0,0,0,.46));opacity:.97}
+.weight-coherence-drag-ghost{position:fixed;z-index:99999;pointer-events:none;will-change:transform}
+.weight-coherence-piece.is-dragging canvas{opacity:0}
+.jigsaw-piece-count{font:inherit;color:inherit;cursor:pointer}
 #weightCoherencePuzzle.is-wrong-drop .weight-coherence-board-wrap{animation:weightCoherenceWrong .22s ease}
 @keyframes weightCoherenceWrong{0%,100%{transform:translateX(0)}35%{transform:translateX(-5px)}70%{transform:translateX(5px)}}
 
@@ -1061,7 +1063,7 @@ body.weight-coherence-pseudo-fullscreen #weightCoherencePuzzle{
     grid-template-rows:minmax(0,1fr) auto!important;
   }
   #weightCoherencePuzzle .weight-coherence-tray-shell{
-    display:grid!important;grid-template-rows:auto minmax(0,1fr)!important;
+    display:grid!important;grid-template-rows:minmax(0,1fr) auto!important;
     gap:6px!important;min-width:0;
   }
   #weightCoherencePuzzle .weight-coherence-main-tray-panel{
@@ -1197,7 +1199,7 @@ body.weight-coherence-pseudo-fullscreen #weightCoherencePuzzle{
     height:100%!important;overflow:hidden!important;
   }
   #weightCoherencePuzzle .weight-coherence-workspace.is-mobile-fullscreen-landscape .weight-coherence-tray-shell{
-    grid-template-rows:auto minmax(0,1fr)!important;overflow:hidden!important;
+    grid-template-rows:minmax(0,1fr) auto!important;overflow:hidden!important;
   }
   #weightCoherencePuzzle .weight-coherence-workspace.is-mobile-fullscreen-landscape .weight-coherence-tray{
     grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:50px!important;
@@ -1217,4 +1219,33 @@ body.weight-coherence-pseudo-fullscreen #weightCoherencePuzzle{
   #weightCoherencePuzzle [data-jigsaw-tray-tab]{
     touch-action:none;
   }
+}
+
+@media(max-width:760px),(pointer:coarse){
+  #weightCoherencePuzzle .jigsaw-key-hint,
+  #weightCoherencePuzzle .weight-coherence-launch-row,
+  #weightCoherencePuzzle .jigsaw-piece-count>span:first-child,
+  #weightCoherencePuzzle .weight-coherence-help-grid kbd,
+  #weightCoherencePuzzle .weight-coherence-help-row:first-child{display:none!important}
+  #weightCoherencePuzzle .weight-coherence-help-row{grid-template-columns:1fr}
+  #weightCoherencePuzzle .weight-coherence-stats{
+    display:grid!important;grid-template-columns:auto minmax(94px,1fr) minmax(54px,auto);align-items:center;
+    width:100%;gap:4px!important;font-variant-numeric:tabular-nums;
+  }
+  #weightCoherencePuzzle .weight-coherence-stats .stat-pill{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:2px;min-width:0;padding:3px 5px!important;font-size:12px;line-height:1.2;
+  }
+  #weightCoherencePuzzle .weight-coherence-stats div.stat-pill{
+    border:0!important;background:none!important;box-shadow:none!important;
+  }
+  #weightCoherencePuzzle .weight-coherence-stats .stat-pill span{font-size:13px;white-space:nowrap}
+  #weightCoherencePuzzle .jigsaw-piece-count{min-height:40px}
+  #weightCoherencePuzzle .jigsaw-piece-count::after{content:"Change";font-size:11px}
+  #weightCoherencePuzzle .weight-coherence-piece:hover{transform:none}
+  #weightCoherencePuzzle .weight-coherence-mobile-tray-tabs .action{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    font-size:12px!important;min-height:40px!important;padding:3px 1px!important;
+  }
+  .jigsaw-sort-total{font-size:11px;font-variant-numeric:tabular-nums}
 }

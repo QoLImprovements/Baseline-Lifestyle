@@ -112,7 +112,7 @@ These Markdown rules are a human reference point, not live runtime config.
 <link href="/systems/baseline-recreation/css/recreation-theme.css?v=sha256-b3db32fc12e9afca" rel="stylesheet" data-recreation-theme="true"/>
 <link href="/systems/baseline-recreation/puzzles/shared/css/puzzles-library.css?v=sha256-e8b56086203ca9c2" rel="stylesheet"/>
 <link href="/systems/baseline-recreation/puzzles/crossnumber/css/crossnumber.css?v=RECREATION_UNIFIED_20261104_1" rel="stylesheet"/>
-<link href="/systems/baseline-recreation/puzzles/the-weight-of-coherence/css/weight-of-coherence.css?v=sha256-bf80582ced99800a" rel="stylesheet"/>
+<link href="/systems/baseline-recreation/puzzles/the-weight-of-coherence/css/weight-of-coherence.css?v=sha256-e32785024490c912" rel="stylesheet"/>
 <link href="/systems/baseline-recreation/concepts/shared/css/concepts.css?v=CONCEPTS_TEMPLATE_20261022_1" rel="stylesheet"/>
 <link href="/systems/baseline-recreation/concepts/stroop-effect/css/stroop-effect.css?v=RECREATION_AUDIT_20261216_1" rel="stylesheet"/>
 <!-- Baseline Realm canonical presentation. Shared shell first, destination owners next, mobile geometry last. -->
@@ -582,7 +582,7 @@ These Markdown rules are a human reference point, not live runtime config.
           <div class="weight-coherence-workspace" id="weightCoherenceWorkspace" hidden>
             <div class="weight-coherence-toolbar">
               <div class="weight-coherence-stats">
-                <div class="stat-pill">Difficulty <span id="weightCoherenceDifficultyLabel">100 pieces</span></div>
+                <button class="stat-pill jigsaw-piece-count" type="button" aria-haspopup="dialog" aria-controls="weightCoherenceSettingsDialog"><span>Difficulty</span> <span id="weightCoherenceDifficultyLabel">100 pieces</span></button>
                 <div class="stat-pill">Placed <span id="weightCoherencePlaced">0 / 100</span></div>
                 <div class="stat-pill">Time <span id="weightCoherenceTimer">00:00</span></div>
               </div>
@@ -614,7 +614,7 @@ These Markdown rules are a human reference point, not live runtime config.
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4M16 4h4v4M20 16v4h-4M8 20H4v-4"/></svg>
                   <kbd class="weight-coherence-hotkey">Alt+F</kbd>
                 </button>
-                <button class="action ghost weight-coherence-icon-action weight-coherence-info-action" id="weightCoherenceHelpBtn" type="button" aria-label="How to play and hotkeys" aria-controls="weightCoherenceHelpDialog" aria-expanded="false" title="How to play & hotkeys">
+                <button class="action ghost weight-coherence-icon-action weight-coherence-info-action" id="weightCoherenceHelpBtn" type="button" aria-label="How to play" aria-controls="weightCoherenceHelpDialog" aria-expanded="false" title="How to play">
                   <span class="weight-coherence-info-glyph" aria-hidden="true">i</span>
                 </button>
                 <button class="action ghost weight-coherence-icon-action weight-coherence-settings-trigger" id="weightCoherenceToolbarSettingsBtn" type="button" aria-keyshortcuts="Alt+S" aria-label="Open puzzle settings (Alt+S)" aria-controls="weightCoherenceSettingsDialog" aria-expanded="false" title="Puzzle settings · Alt+S">
@@ -629,7 +629,7 @@ These Markdown rules are a human reference point, not live runtime config.
               <form method="dialog" class="weight-coherence-settings-card">
                 <div class="weight-coherence-settings-head">
                   <div>
-                    <h3 id="weightCoherenceHelpTitle">How to play & hotkeys</h3>
+                    <h3 id="weightCoherenceHelpTitle">How to play</h3>
                     <span class="inline-note">The jigsaw starts immediately or resumes your saved progress. Change the piece count or restart in Puzzle Settings. Zoom also works while View is on.</span>
                   </div>
                   <button class="action ghost weight-coherence-icon-action weight-coherence-settings-close" value="close" aria-label="Close jigsaw help" title="Close help" type="submit">
@@ -640,7 +640,7 @@ These Markdown rules are a human reference point, not live runtime config.
                   <strong>Playing</strong>
                   <p>Drag pieces from the Main Tray or Sort trays onto the jigsaw. Correct pieces lock into place; a wrong drop leaves the piece available to try again. Drag pieces into Sort 1–4 to organise them, or back into the Main Tray.</p>
                 </div>
-                <div class="weight-coherence-help-grid" aria-label="Jigsaw hotkeys">
+                <div class="weight-coherence-help-grid" aria-label="Jigsaw controls">
                   <div class="weight-coherence-help-row"><kbd>Z</kbd><div><strong>Zoom</strong><span>Hover a tray piece and press Z to enlarge the entire jigsaw piece above the workspace while its tray card stays fixed. Keep that piece open, then hold Z over the jigsaw for the circular board magnifier so you can compare both at once; release Z to close only the board magnifier. Zoom works on the board and tray pieces while View is enabled.</span></div></div>
                   <div class="weight-coherence-help-row"><kbd>− / +</kbd><div><strong>Magnification</strong><span>Set one inspection level from 200% to 1000%. Tray-piece Zoom enlarges the complete irregular piece without enlarging its tray card; board Zoom continues to use the circular magnifier.</span></div></div>
                   <div class="weight-coherence-help-row"><kbd>V</kbd><div><strong>View</strong><span>Toggle the full-colour artwork. Piece movement pauses while View is on, but Zoom remains available.</span></div></div>
@@ -653,7 +653,7 @@ These Markdown rules are a human reference point, not live runtime config.
                 </div>
                 <div class="weight-coherence-help-section">
                   <strong>Touch</strong>
-                  <p>On supported touch devices, use two fingers on the board for temporary pinch inspection zoom.</p>
+                  <p>Tap a piece, then its place on the board, or drag it there. Drag down to Sort 1–4 to file a piece. Tap a tray to browse it. Tap the piece count to change difficulty. Use two fingers on the board to inspect it.</p>
                 </div>
               </form>
             </dialog>
@@ -697,24 +697,24 @@ These Markdown rules are a human reference point, not live runtime config.
             </div>
 
             <div class="weight-coherence-tray-shell">
-              <div class="weight-coherence-mobile-tray-tabs" role="tablist" aria-label="Jigsaw piece trays">
-                <button class="action ghost is-active" role="tab" data-jigsaw-tray-tab="main" aria-selected="true" type="button">Main Tray</button>
-                <button class="action ghost" role="tab" data-jigsaw-tray-tab="sort-0" aria-selected="false" type="button">Sort 1</button>
-                <button class="action ghost" role="tab" data-jigsaw-tray-tab="sort-1" aria-selected="false" type="button">Sort 2</button>
-                <button class="action ghost" role="tab" data-jigsaw-tray-tab="sort-2" aria-selected="false" type="button">Sort 3</button>
-                <button class="action ghost" role="tab" data-jigsaw-tray-tab="sort-3" aria-selected="false" type="button">Sort 4</button>
-              </div>
               <div class="weight-coherence-main-tray-panel" data-jigsaw-tray-panel="main">
                 <div class="weight-coherence-tray-head">
                 <span class="inline-note" id="weightCoherenceTrayMeta"></span>
                 <div class="weight-coherence-tray-nav">
-                  <button class="action ghost" id="weightCoherencePrevBtn" type="button" aria-keyshortcuts="ArrowLeft" title="Previous tray · Left arrow" disabled>Previous Tray [←]</button>
-                  <button class="action ghost" id="weightCoherenceNextBtn" type="button" aria-keyshortcuts="ArrowRight" title="Next tray · Right arrow" disabled>Next Tray [→]</button>
+                  <button class="action ghost" id="weightCoherencePrevBtn" type="button" aria-keyshortcuts="ArrowLeft" title="Previous tray · Left arrow" disabled>Previous Tray<span class="jigsaw-key-hint"> [←]</span></button>
+                  <button class="action ghost" id="weightCoherenceNextBtn" type="button" aria-keyshortcuts="ArrowRight" title="Next tray · Right arrow" disabled>Next Tray<span class="jigsaw-key-hint"> [→]</span></button>
                 </div>
               </div>
                 <div class="weight-coherence-tray" id="weightCoherenceTray" aria-label="Unplaced jigsaw pieces"></div>
               </div>
               <div class="weight-coherence-mobile-sort-host" id="weightCoherenceMobileSortHost"></div>
+              <div class="weight-coherence-mobile-tray-tabs" role="tablist" aria-label="Jigsaw piece trays">
+                <button class="action ghost is-active" role="tab" data-jigsaw-tray-tab="main" aria-selected="true" type="button" aria-label="Main tray">Main</button>
+                <button class="action ghost" role="tab" data-jigsaw-tray-tab="sort-0" aria-selected="false" type="button">Sort 1<span class="jigsaw-sort-total">0</span></button>
+                <button class="action ghost" role="tab" data-jigsaw-tray-tab="sort-1" aria-selected="false" type="button">Sort 2<span class="jigsaw-sort-total">0</span></button>
+                <button class="action ghost" role="tab" data-jigsaw-tray-tab="sort-2" aria-selected="false" type="button">Sort 3<span class="jigsaw-sort-total">0</span></button>
+                <button class="action ghost" role="tab" data-jigsaw-tray-tab="sort-3" aria-selected="false" type="button">Sort 4<span class="jigsaw-sort-total">0</span></button>
+              </div>
             </div>
           </div>
         </article>
@@ -1183,7 +1183,7 @@ These Markdown rules are a human reference point, not live runtime config.
 <script src="/systems/baseline-recreation/puzzles/shared/js/puzzles-registry.js?v=sha256-0e04638c093577ef"></script>
 <script src="/systems/baseline-recreation/puzzles/shared/js/puzzles-library.js?v=sha256-a29acc69e527759d"></script>
 <script src="/systems/baseline-recreation/puzzles/crossnumber/js/crossnumber.js?v=RECREATION_STATUS_20261220_1"></script>
-<script src="/systems/baseline-recreation/puzzles/the-weight-of-coherence/js/weight-of-coherence.js?v=sha256-2ab34be00d8c1584"></script>
+<script src="/systems/baseline-recreation/puzzles/the-weight-of-coherence/js/weight-of-coherence.js?v=sha256-0f40584cce542324"></script>
 <!-- Preload independently owned game modules. Each remains isolated, so one optional game cannot disable the Recreation shell or another game. -->
 <script type="module" src="/systems/baseline-recreation/games/path-recall/js/path-recall.js?v=sha256-4939f5135821faeb"></script>
 <script type="module" src="/systems/baseline-recreation/games/combat-sequence/js/combat-sequence.js?v=sha256-96b3bac3aa1d34c0"></script>

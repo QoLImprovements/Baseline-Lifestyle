@@ -115,6 +115,21 @@
     if(tooltip) control.setAttribute('data-tooltip',tooltip.replace(/\s+[·—]\s+/g,' · '));
   });
 
+  const shortcutControls=Array.from(root.querySelectorAll('[aria-keyshortcuts][title]')).map(button=>({
+    button,title:button.title,label:button.getAttribute('aria-label')
+  }));
+  function syncShortcutHints(){
+    const touch=mobileLike();
+    shortcutControls.forEach(function({button,title,label}){
+      if(button===refs.preview || button===refs.view || button===refs.fullscreen || button===refs.zoomToggle) return;
+      button.title=touch?title.split(' · ')[0]:title;
+      button.dataset.tooltip=button.title;
+      if(label) button.setAttribute('aria-label',touch?label.replace(/ \([^)]+\)$/,''):label);
+    });
+  }
+  syncShortcutHints();
+  window.addEventListener('resize',syncShortcutHints);
+
   const ctx = refs.board.getContext('2d');
   const placedCanvas = document.createElement('canvas');
   placedCanvas.width = BOARD_WIDTH;
@@ -728,6 +743,8 @@
       const ids=state && Array.isArray(state.sortBins?.[index]) ? state.sortBins[index] : [];
       const count=refs.sortCounts.find(function(node){ return Number(node.dataset.sortCount)===index; });
       if(count) count.textContent=String(ids.length);
+      const total=root.querySelector('[data-jigsaw-tray-tab="sort-'+index+'"] .jigsaw-sort-total');
+      if(total) total.textContent=String(ids.length);
       if(!state || !state.started || !imageReady) return;
       ids.forEach(function(id){
         if(state.placed.has(id)) return;
@@ -1265,12 +1282,12 @@
     if(!state || !Number.isInteger(id)) return false;
     const scrollSnapshot=pageScrollSnapshot();
     if(viewOn){
-      setStatus('View is on. Press V to return to the puzzle before placing pieces.','warning');
+      setStatus(mobileLike()?'Tap View again to resume placing pieces.':'View is on. Press V to return to the puzzle before placing pieces.','warning');
       restorePageScroll(scrollSnapshot);
       return false;
     }
     if(state.preview){
-      setStatus('Hide the guide [G] before placing a piece.','warning');
+      setStatus(mobileLike()?'Tap Guide to hide it before placing a piece.':'Hide the guide [G] before placing a piece.','warning');
       restorePageScroll(scrollSnapshot);
       return false;
     }
@@ -1305,7 +1322,7 @@
     return false;
   }
 
-  function makeDragGhost(pieceButton,event){
+  function makeDragGhost(pieceButton){
     const source=pieceButton.querySelector('canvas');
     const ghost=document.createElement('canvas');
     ghost.width=source.width;
@@ -1313,20 +1330,21 @@
     ghost.getContext('2d').drawImage(source,0,0);
     ghost.className='weight-coherence-drag-ghost';
     const rect=source.getBoundingClientRect();
-    ghost.style.width=Math.max(44,rect.width)+'px';
-    ghost.style.height=Math.max(44,rect.height)+'px';
+    ghost.style.width=rect.width+'px';
+    ghost.style.height=rect.height+'px';
+    ghost.style.left=rect.left+'px';
+    ghost.style.top=rect.top+'px';
+    pieceButton.classList.add('is-dragging');
     const fullscreenHost=document.fullscreenElement;
     const ghostHost=fullscreenHost && (fullscreenHost===refs.workspace || fullscreenHost.contains(refs.workspace))
       ? fullscreenHost
       : (pseudoFullscreen ? refs.workspace : document.body);
     ghostHost.appendChild(ghost);
-    moveDragGhost(ghost,event.clientX,event.clientY);
     return ghost;
   }
 
   function moveDragGhost(ghost,x,y){
-    ghost.style.left=x+'px';
-    ghost.style.top=y+'px';
+    ghost.style.transform='translate3d('+x+'px,'+y+'px,0)';
   }
 
   function hoveredMobileTrayTabAt(x,y){
@@ -1339,12 +1357,13 @@
     mobileTrayTabs.forEach(function(tab){tab.classList.remove('is-drag-hover');});
   }
   function endDrag(event){
-    if(!dragState) return;
+    if(!dragState || (event && event.pointerId!==dragState.pointerId)) return;
     const drag=dragState;
     dragState=null;
     window.removeEventListener('pointermove',onDragMove,true);
     window.removeEventListener('pointerup',endDrag,true);
     window.removeEventListener('pointercancel',cancelDrag,true);
+    drag.button.classList.remove('is-dragging');
     if(drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
     clearDragTrayTabHighlight();
     if(drag.moved){
@@ -1371,8 +1390,6 @@
       const view=trayTab.dataset.jigsawTrayTab;
       if(view==='main') movePieceToMainTray(drag.id);
       else if(/^sort-[0-3]$/.test(view)) movePieceToSortBin(drag.id,Number(view.slice(5)));
-      activeMobileTray=view;
-      syncMobileTrayTabs();
       return;
     }
     const sortTarget=target?.closest?.('[data-jigsaw-sort-tray]');
@@ -1395,32 +1412,28 @@
     window.removeEventListener('pointermove',onDragMove,true);
     window.removeEventListener('pointerup',endDrag,true);
     window.removeEventListener('pointercancel',cancelDrag,true);
+    drag.button.classList.remove('is-dragging');
     if(drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
     clearDragTrayTabHighlight();
   }
 
   function onDragMove(event){
-    if(!dragState) return;
+    if(!dragState || event.pointerId!==dragState.pointerId) return;
     const dx=event.clientX-dragState.startX, dy=event.clientY-dragState.startY;
-    if(!dragState.moved && Math.hypot(dx,dy)>(dragState.pointerType==='touch'?16:5)){
+    if(!dragState.moved && Math.hypot(dx,dy)>(dragState.pointerType==='touch'?4:5)){
       dragState.moved=true;
       interactionScrollSnapshot=null;
-      dragState.ghost=makeDragGhost(dragState.button,event);
+      dragState.ghost=makeDragGhost(dragState.button);
     }
-    if(dragState.ghost) moveDragGhost(dragState.ghost,event.clientX,event.clientY);
+    if(dragState.ghost) moveDragGhost(dragState.ghost,dx,dy);
     if(dragState.moved){
       event.preventDefault();
-      // The tab itself is a drop target. Reveal its real tray without ending
-      // the pointer gesture, so touch users can continue dragging inside it.
+      // Keep the source tray stable until release.
       const tab=hoveredMobileTrayTabAt(event.clientX,event.clientY);
-      clearDragTrayTabHighlight();
-      if(tab){
-        const view=tab.dataset.jigsawTrayTab;
-        tab.classList.add('is-drag-hover');
-        if(view && view!==activeMobileTray){
-          activeMobileTray=view;
-          syncMobileTrayTabs();
-        }
+      if(tab!==dragState.hoverTab){
+        dragState.hoverTab?.classList.remove('is-drag-hover');
+        tab?.classList.add('is-drag-hover');
+        dragState.hoverTab=tab;
       }
     }
   }
@@ -1454,6 +1467,11 @@
     refs.preview.setAttribute('aria-pressed',String(guideOn));
     refs.preview.setAttribute('aria-label',guideOn?'Hide guide (G)':'Show guide (G)');
     refs.preview.title=guideOn?'Hide guide · G':'Show guide · G';
+    if(mobileLike()){
+      refs.preview.title=refs.preview.title.split(' · ')[0];
+      refs.preview.setAttribute('aria-label',refs.preview.title);
+    }
+    refs.preview.dataset.tooltip=refs.preview.title;
   }
 
   function toggleGuide(){
@@ -1461,7 +1479,7 @@
     state.preview=!state.preview;
     syncGuideButton();
     drawBoard();
-    setStatus(state.preview?'Guide shown at 50% opacity. Press G again to return to the puzzle.':'Guide hidden. Continue placing pieces.','');
+    setStatus(state.preview?(mobileLike()?'Tap Guide again to return to the puzzle.':'Guide shown at 50% opacity. Press G again to return to the puzzle.'):'Guide hidden. Continue placing pieces.','');
     saveState();
   }
 
@@ -1470,6 +1488,11 @@
     refs.view.setAttribute('aria-pressed',String(viewOn));
     refs.view.setAttribute('aria-label',viewOn?'Disable full artwork view (V)':'View full artwork (V)');
     refs.view.title=viewOn?'Disable full artwork view · V':'View full artwork · V';
+    if(mobileLike()){
+      refs.view.title=refs.view.title.split(' · ')[0];
+      refs.view.setAttribute('aria-label',refs.view.title);
+    }
+    refs.view.dataset.tooltip=refs.view.title;
   }
 
   function syncViewInteractionState(){
@@ -1491,7 +1514,7 @@
     syncViewInteractionState();
     drawBoard();
     setStatus(viewOn
-      ? 'View on: full-colour artwork shown. Piece movement is paused; zoom remains available. Press V to return.'
+      ? (mobileLike()?'Tap View again to resume placing pieces.':'View on: full-colour artwork shown. Piece movement is paused; zoom remains available. Press V to return.')
       : 'View off. Continue placing pieces.','');
   }
 
@@ -1684,7 +1707,7 @@
     const point=boardLensPoint();
     updateBoardLens(point.x,point.y);
     syncZoomControls();
-    setStatus('Board magnifier ' + Math.round(zoomLevel*100) + '%. Keep Z held and move over the jigsaw. Any enlarged piece remains open for comparison.','');
+    setStatus(mobileLike()?'Move your finger across the board to inspect it. Tap the magnifier again to close it.':'Board magnifier ' + Math.round(zoomLevel*100) + '%. Keep Z held and move over the jigsaw. Any enlarged piece remains open for comparison.','');
     return true;
   }
 
@@ -1744,7 +1767,7 @@
       return true;
     }
     applyPieceZoom(piece,zoomLevel);
-    setStatus('Whole-piece zoom ' + Math.round(zoomLevel*100) + '%. The enlarged piece remains available while you hold Z over the jigsaw to compare against the board.','');
+    setStatus(mobileLike()?'Piece enlarged.':'Whole-piece zoom ' + Math.round(zoomLevel*100) + '%. The enlarged piece remains available while you hold Z over the jigsaw to compare against the board.','');
     return true;
   }
 
@@ -1792,7 +1815,7 @@
       applyPieceZoom(zoomTarget,zoomLevel);
       setStatus('Whole-piece zoom ' + Math.round(zoomLevel*100) + '%. The tray card remains fixed.','');
     }else{
-      setStatus('Zoom level set to ' + Math.round(zoomLevel*100) + '%. Hover a piece and press Z, or hold Z over the jigsaw.','');
+      setStatus(mobileLike()?'Zoom '+Math.round(zoomLevel*100)+'%. Tap the magnifier to inspect the board.':'Zoom level set to ' + Math.round(zoomLevel*100) + '%. Hover a piece and press Z, or hold Z over the jigsaw.','');
     }
     syncZoomControls();
   }
@@ -1888,6 +1911,11 @@
     refs.fullscreen.setAttribute('aria-pressed',String(active));
     refs.fullscreen.setAttribute('aria-label',active?'Exit full screen (Alt+F)':'Enter full screen (Alt+F)');
     refs.fullscreen.title=active?'Exit full screen · Alt+F':'Full screen · Alt+F';
+    if(mobileLike()){
+      refs.fullscreen.title=refs.fullscreen.title.split(' · ')[0];
+      refs.fullscreen.setAttribute('aria-label',refs.fullscreen.title);
+    }
+    refs.fullscreen.dataset.tooltip=refs.fullscreen.title;
     scheduleFullscreenBoardFit();
   }
 
@@ -2087,6 +2115,7 @@
   if(refs.help) refs.help.addEventListener('click',openHelp);
   refs.shuffle.addEventListener('click',shuffleTray);
   if(refs.fullscreen) refs.fullscreen.addEventListener('click',toggleFullscreen);
+  refs.difficultyLabel.closest('button').addEventListener('click',openSettings);
   if(refs.setupSettings) refs.setupSettings.addEventListener('click',openSettings);
   if(refs.toolbarSettings) refs.toolbarSettings.addEventListener('click',openSettings);
   if(refs.settingsDialog){
@@ -2218,7 +2247,7 @@
     if(!button || button.disabled || !state || state.completed) return;
     if(viewOn){
       event.preventDefault();
-      setStatus('View is on. Press V to return before moving pieces; zoom remains available.','');
+      setStatus(mobileLike()?'Tap View again to resume placing pieces.':'View is on. Press V to return before moving pieces; zoom remains available.','');
       return;
     }
     const id=Number(button.dataset.pieceId);
@@ -2227,7 +2256,9 @@
       returnHighlightPieceId=null;
       syncSelectedPieceClasses();
     }
-    dragState={ id:id, button:button, pointerType:event.pointerType||'mouse', startX:event.clientX, startY:event.clientY, moved:false, ghost:null };
+    if(dragState || event.button!==0) return;
+    button.setPointerCapture?.(event.pointerId);
+    dragState={ id:id, button:button, pointerId:event.pointerId, pointerType:event.pointerType||'mouse', startX:event.clientX, startY:event.clientY, moved:false, ghost:null };
     window.addEventListener('pointermove',onDragMove,true);
     window.addEventListener('pointerup',endDrag,true);
     window.addEventListener('pointercancel',cancelDrag,true);
