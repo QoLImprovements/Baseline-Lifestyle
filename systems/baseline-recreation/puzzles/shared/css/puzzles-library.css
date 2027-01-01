@@ -5,8 +5,7 @@ body[data-app="recreation"] .puzzle-library-list{
   gap:12px;
   align-items:stretch;
 }
-#jigsawsList .jigsaw-collections,
-#jigsawsList .jigsaw-caption{
+#jigsawsList .jigsaw-collections{
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -20,23 +19,22 @@ body[data-app="recreation"] .puzzle-library-list{
   justify-items:center;
   grid-template-columns:52px minmax(0,1fr) 52px;
   gap:12px;
-  background:rgba(var(--recreation-burgundy-rgb),.46);
-  border:1px solid rgba(var(--recreation-copper-light-rgb),.22);
-  border-radius:16px;
-  padding:12px;
+  /* Allow for the two arrow buttons and gaps beside the uncropped image. */
+  width:min(100%,calc(85vh * var(--poster-ratio,1) + 128px));
+  width:min(100%,calc(85svh * var(--poster-ratio,1) + 128px));
+  justify-self:center;
 }
-#jigsawPosterImage{display:block;width:100%;height:clamp(260px,55vh,900px);height:clamp(260px,55svh,900px);object-fit:contain}
+#jigsawPosterImage{display:block;width:100%;height:auto;object-fit:contain;border-radius:12px}
 #jigsawsList [data-poster-step]{display:grid;place-items:center;width:48px;height:48px;padding:0}
 #jigsawsList [data-poster-step] svg{width:24px;height:24px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
-#jigsawsList .jigsaw-caption>div{flex:1;min-width:0}
+#jigsawsList .jigsaw-caption{text-align:center;min-width:0}
 #jigsawsList .jigsaw-caption h3{margin:0;color:var(--recreation-ink);font-size:clamp(1.1rem,2vw,1.65rem);overflow-wrap:anywhere}
-#jigsawsList [data-poster-description]{margin:0;line-height:1.5;color:rgba(var(--recreation-ink-rgb),.82)}
-#jigsawsList [data-jigsaw-id]{min-height:44px;min-width:96px}
+#jigsawsList [data-poster-description]{justify-self:center;width:min(100%,68ch);margin:0;white-space:pre-line;line-height:1.6;color:rgba(var(--recreation-ink-rgb),.82)}
+#jigsawsList [data-jigsaw-id]{justify-self:center;width:min(100%,12rem);min-height:44px}
 @media(max-width:760px){
-  #jigsawsList .jigsaw-poster{grid-template-columns:minmax(0,1fr);gap:4px;padding:4px}
+  #jigsawsList .jigsaw-poster{grid-template-columns:minmax(0,1fr);width:100%;gap:6px}
   #jigsawsList [data-poster-step]{width:76px;height:44px}
   #jigsawsList [data-poster-step] svg{transform:rotate(90deg)}
-  #jigsawPosterImage{height:auto;max-height:48vh;max-height:48svh}
 }
 body[data-app="recreation"] .puzzle-library-row-wrap{
   position:relative;

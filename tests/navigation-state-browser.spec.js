@@ -75,6 +75,12 @@ async function browseToSymbolicPoster(page,id){
   }
   await expect(select).toHaveAttribute('data-jigsaw-id',id);
   await expect(gallery.locator('[data-poster-title]')).toHaveText('Tears Without Witness');
+  const story=await page.evaluate(id=>globalThis.BaselinePuzzlesRegistry.findJigsaw(id).description,id);
+  await expect(gallery.locator('[data-poster-description]')).toHaveText(story);
+  const art=await gallery.locator('#jigsawPosterImage').boundingBox();
+  const button=await select.boundingBox();
+  expect(button.y).toBeGreaterThanOrEqual(art.y+art.height-1);
+  expect(Math.abs(button.x+button.width/2-art.x-art.width/2)).toBeLessThan(2);
 }
 
 test('Puzzles exact non-default jigsaw survives Back and Forward',async({page})=>{

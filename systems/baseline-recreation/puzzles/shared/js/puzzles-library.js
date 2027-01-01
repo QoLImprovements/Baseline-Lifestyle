@@ -155,10 +155,13 @@
     });
     gallery.querySelectorAll('[data-poster-step]').forEach(button=>{button.disabled=group.items.length<2;});
     poster.alt=item.alt||item.title;
+    poster.parentElement.style.setProperty('--poster-ratio',String(item.width/item.height));
+    poster.width=item.width;
+    poster.height=item.height;
     poster.src=item.image;
     gallery.querySelector('[data-poster-position]').textContent=(index+1)+' of '+group.items.length;
     gallery.querySelector('[data-poster-title]').textContent=item.title;
-    gallery.querySelector('[data-poster-description]').textContent=item.libraryDescription||item.description;
+    gallery.querySelector('[data-poster-description]').textContent=item.description||item.libraryDescription;
     select.setAttribute('data-jigsaw-id',item.id);
     select.setAttribute('aria-label','Select '+item.title);
   }

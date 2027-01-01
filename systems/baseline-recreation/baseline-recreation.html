@@ -110,7 +110,7 @@ These Markdown rules are a human reference point, not live runtime config.
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link href="/systems/baseline-recreation/css/recreation-theme.css?v=sha256-b3db32fc12e9afca" rel="stylesheet" data-recreation-theme="true"/>
-<link href="/systems/baseline-recreation/puzzles/shared/css/puzzles-library.css?v=sha256-e8b56086203ca9c2" rel="stylesheet"/>
+<link href="/systems/baseline-recreation/puzzles/shared/css/puzzles-library.css?v=sha256-8c46629b9ce75fee" rel="stylesheet"/>
 <link href="/systems/baseline-recreation/puzzles/crossnumber/css/crossnumber.css?v=RECREATION_UNIFIED_20261104_1" rel="stylesheet"/>
 <link href="/systems/baseline-recreation/puzzles/the-weight-of-coherence/css/weight-of-coherence.css?v=sha256-93b09ff17d994a00" rel="stylesheet"/>
 <link href="/systems/baseline-recreation/concepts/shared/css/concepts.css?v=CONCEPTS_TEMPLATE_20261022_1" rel="stylesheet"/>
@@ -363,18 +363,16 @@ These Markdown rules are a human reference point, not live runtime config.
             <div class="game-toggle-row" role="group" aria-label="Jigsaw collection" data-jigsaw-collections></div>
             <span class="inline-note" data-puzzle-jigsaw-rank></span>
           </div>
-          <div class="jigsaw-caption">
-            <div aria-live="polite" aria-atomic="true">
-              <span class="inline-note" data-poster-position></span>
-              <h3 data-poster-title></h3>
-            </div>
-            <button class="action" type="button" data-jigsaw-id="">Select</button>
+          <div class="jigsaw-caption" aria-live="polite" aria-atomic="true">
+            <span class="inline-note" data-poster-position></span>
+            <h3 data-poster-title></h3>
           </div>
           <div class="jigsaw-poster" role="group" aria-label="Artwork browser">
             <button class="action ghost" type="button" data-poster-step="-1" aria-label="Previous artwork"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
             <img id="jigsawPosterImage" alt="" decoding="async"/>
             <button class="action ghost" type="button" data-poster-step="1" aria-label="Next artwork"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
           </div>
+          <button class="action" type="button" data-jigsaw-id="">Select</button>
           <p data-poster-description></p>
         </div>
       </section>
@@ -1181,7 +1179,7 @@ These Markdown rules are a human reference point, not live runtime config.
 <script src="/systems/baseline-recreation/concepts/shared/js/concepts.js?v=CONCEPTS_TEMPLATE_20261022_2"></script>
 <script src="/systems/baseline-recreation/concepts/stroop-effect/js/stroop-effect.js?v=RECREATION_AUDIT_20261216_1"></script>
 <script src="/systems/baseline-recreation/puzzles/shared/js/puzzles-registry.js?v=sha256-3e577a66d2ac96e2"></script>
-<script src="/systems/baseline-recreation/puzzles/shared/js/puzzles-library.js?v=sha256-a29acc69e527759d"></script>
+<script src="/systems/baseline-recreation/puzzles/shared/js/puzzles-library.js?v=sha256-cc22b6908d7861a4"></script>
 <script src="/systems/baseline-recreation/puzzles/crossnumber/js/crossnumber.js?v=RECREATION_STATUS_20261220_1"></script>
 <script src="/systems/baseline-recreation/puzzles/the-weight-of-coherence/js/weight-of-coherence.js?v=sha256-a8a0c6d65254799b"></script>
 <!-- Preload independently owned game modules. Each remains isolated, so one optional game cannot disable the Recreation shell or another game. -->
