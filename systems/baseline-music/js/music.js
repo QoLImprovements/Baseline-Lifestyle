@@ -124,7 +124,7 @@
 
   function editionScore(width,part){
     const both=piano() && hands.value==='both', left=piano() && hands.value==='left';
-    const {metre,unit,key,leftClef='bass'}=piece.edition;
+    const {metre,unit,key,leftClef='bass'}=part.metre ? part : piece.edition;
     const words=part.lyrics || piece.lyrics;
     function underlay(verse,i,size){
       if (!words || left || part.noLyrics) return;
@@ -139,7 +139,7 @@
       lines.push('X:1','M:'+metre,'L:1/'+unit,'Q:'+part.pulse+'='+part.tempo,
         '%%score '+(part.descant && !left?'descant ':'')+(both ? '{ ('+upper.join(' ')+') | ('+lower.join(' ')+') }' : '('+(left ? lower : upper).join(' ')+')'),
         ...voices.map(v=>'V:'+v+' clef='+(lower.includes(v)?leftClef:'treble')),'K:'+key);
-      const size=width<550 ? 2 : 3;
+      const size=width<550 ? (part.metre ? 1 : 2) : 3;
       const count=verseCount(), body=part.right.length-part.amenBars;
       for(let v=1;v<=count;v++){
         const length=v===count ? part.right.length : body;
@@ -158,15 +158,17 @@
       }
       return lines.join('\n');
     }
-    lines.push('X:1','M:'+metre,'L:1/'+unit,'Q:'+(piece.edition.beat || (metre.endsWith('/8')?'3/8':'1/4'))+'='+piece.tempo);
+    lines.push('X:1','M:'+metre,'L:1/'+unit,'Q:'+(part.beat || piece.edition.beat || (metre.endsWith('/8')?'3/8':'1/4'))+'='+(part.tempo || piece.tempo));
     // Voice and piano editions include the vocal staff in the combined view.
     const parts=both ? (part.voice?['voice','right','left']:['right','left']) : [left?'left':'right'];
-    const names={voice:'VO',right:'RH',left:'LH'};
-    if(both) {
-      lines.push('%%score '+(part.voice?'VO ':'')+'{ RH | LH }');
-      for(const name of parts) lines.push('V:'+names[name]+' clef='+(name==='left'?leftClef:'treble'));
+    const names={voice:'VO',right:'RH',left:'LH',secondRight:'R2',secondLeft:'L2'};
+    if(part.secondRight) parts.push(...(both?['secondRight','secondLeft']:[left?'secondLeft':'secondRight']));
+    if(parts.length>1) {
+      if(part.secondRight) lines.push('%%score '+(both?'{ RH | LH } { R2 | L2 }':parts.map(k=>names[k]).join(' ')));
+      else lines.push('%%score '+(part.voice?'VO ':'')+'{ RH | LH }');
+      for(const name of parts) lines.push('V:'+names[name]+' clef='+(name.toLowerCase().endsWith('left')?leftClef:'treble'));
     }
-    lines.push('K:'+key+(left?' clef='+leftClef:''));
+    lines.push('K:'+key+(left && parts.length===1?' clef='+leftClef:''));
     const size=width<550 ? 2 : 4;
     const count=verseCount();
     for(let v=1;v<=count;v++){
@@ -175,7 +177,7 @@
         for(const name of parts){
           const label=count>1 && i===0 && name===parts[0] ? '"^Verse '+v+'"' : '';
           const line=part[name].slice(i,i+size).join(' | ')+(last?(v===count?' |]':' ||'):' |');
-          lines.push((both?'[V:'+names[name]+'] ':'')+label+line);
+          lines.push((parts.length>1?'[V:'+names[name]+'] ':'')+label+line);
           if(name==='right') underlay(v,i,size);
         }
       }
@@ -350,9 +352,9 @@
     if(piece.verses) verses.options[0].textContent='All '+piece.verses+' verses';
     const versions=arrangements(piece);
     const original=versions.find(a=>a.original);
-    const baseline=piece.edition?.reduction || !piano() ? 'Default' : 'Original';
+    const baseline=piece.multipleEditions || piece.edition?.reduction || !piano() ? 'Default' : 'Original';
     byId('original').textContent=baseline==='Default'?'Reset':baseline;
-    level.replaceChildren(...versions.map(a=>new Option(a.value+(a.original?' ('+baseline+')':''),a.value)));
+    level.replaceChildren(...versions.map(a=>new Option(piece.multipleEditions ? a.value+' · '+a.label : a.value+(a.original?' ('+baseline+')':''),a.value)));
     level.value=versions.some(a=>a.value===value)?value:original.value;
     const choice=current();
     if(choice.edition || piece.parts) byId('scope').textContent=choice.scope || piece.edition.scope;

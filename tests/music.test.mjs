@@ -34,7 +34,7 @@ test('Only complete reviewed versions and their approved pages ship',()=>{
     "Romance · Eine kleine Nachtmusik",
     "In Peace Your Sheep May Graze",
     "O Rest in the Lord",
-    "Where’er You Walk"]);
+    "Where’er You Walk","Eyes On Me"]);
   assert.deepEqual(works.map(h=>h.title),review.scores.map(h=>h.title));
   const pages=[];
   for(const [index,h] of works.entries()){
@@ -47,6 +47,21 @@ test('Only complete reviewed versions and their approved pages ship',()=>{
     if(h.print) h.print.heights.forEach((_,i)=>pages.push(h.print.id+'-'+(i+1)));
   }
   assert.deepEqual(pages,review.pages);
+});
+
+test('Eyes On Me keeps distinct playable editions under one title',()=>{
+  const work=published.baselineHymns.find(h=>h.title==='Eyes On Me');
+  assert.equal(work.category,'Video Game Music');
+  for(const parts of Object.values(work.parts)){
+    assert.deepEqual(Array.from(parts,p=>p.right.length),[63,76,78]);
+    assert.deepEqual(Array.from(parts,p=>p.right.at(-1)),parts===work.parts.piano?
+      ['!pp!!fermata![efa]8','[CE]8','a6']:['!pp!!fermata!a8','E8','a6']);
+    assert.equal(parts.filter(p=>p.original).length,1);
+  }
+  const band=work.parts.piano.at(-1);
+  for(const name of ['right','left','secondRight','secondLeft']){
+    assert.deepEqual(band[name].slice(41,76),band[name].slice(4,39));
+  }
 });
 
 test("Sacred arrangements appear under Hymns",()=>{
@@ -119,20 +134,20 @@ test('Every written part keeps the complete form, including pickups and final ba
     return sixths/6;
   }
   for(const work of hymns.filter(h=>h.edition)){
-    const {metre,unit,right}=work.edition;
-    const [beats,denominator]=metre.split('/').map(Number);
-    const full=beats*unit/denominator;
-    const lengthAt=i=>work.title==='Berceuse de Jocelyn' && i>=14 ? 8 : full;
-    const pickup=duration(right[0])%full;
-    const lastVerseBar=right.length-1-(work.edition.amenBars||0);
-    if(work.edition.firstEnding) {
-      for(const bar of Object.values(work.edition.firstEnding)) assert.equal(duration(bar),full-pickup);
-    }
     for(const part of work.parts?Object.values(work.parts).flat():[work.edition]){
-      for(const hand of [part.right,part.left,part.voice,part.descant,part.alto,part.tenor].filter(Boolean)){
+      const {metre,unit,right}=part.metre ? part : work.edition;
+      const [beats,denominator]=metre.split('/').map(Number);
+      const full=beats*unit/denominator;
+      const lengthAt=i=>work.title==='Berceuse de Jocelyn' && i>=14 ? 8 : full;
+      const pickup=duration(right[0])%full;
+      const lastVerseBar=right.length-1-(work.edition.amenBars||0);
+      if(work.edition.firstEnding) {
+        for(const bar of Object.values(work.edition.firstEnding)) assert.equal(duration(bar),full-pickup);
+      }
+      for(const hand of [part.right,part.left,part.secondRight,part.secondLeft,part.voice,part.descant,part.alto,part.tenor].filter(Boolean)){
         assert.equal(hand.length,right.length);
         hand.forEach((bar,i)=>assert.equal(duration(bar),i===0 && pickup ? pickup :
-          i===lastVerseBar && !part.firstEnding ? lengthAt(i)-pickup :
+          i===lastVerseBar && !part.firstEnding && !part.fullLastBar ? lengthAt(i)-pickup :
           i>lastVerseBar && metre==='3/2' ? 8 : lengthAt(i),work.title+' '+(i+1)+' '+bar));
       }
     }
@@ -162,6 +177,7 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
   // Count the pickup and closing part-bar separately and include all returns.
   // Check new entries against the score before updating this inventory.
   const expected={
+    'Eyes On Me':63,
     'Valse lente, Op. 33':96,
     'Before Your majesty I stand':50,
     'Jesu, My Joy':59,
