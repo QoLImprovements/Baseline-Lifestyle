@@ -382,18 +382,25 @@ window.createScorePlayer = function (reader, notation) {
       rows = [];
       initialView = undefined;
       const systems = notation.querySelectorAll('.abcjs-staff-wrapper');
-      let offset = 0;
+      let offset = 0, rowSeconds = seconds;
       for (const line of tune.lines) {
         if (!line.staff) continue;
         let rowEnd = offset;
+        const changes = new Map();
         const el = systems[rows.length];
 
         for (const voice of line.staff.flatMap(staff=>staff.voices)) {
-          let start = offset, multiplier = 1;
+          let start = offset, multiplier = 1, unitSeconds = rowSeconds, beat = 0;
           for (const n of voice) {
+            // ABCJS already scales audio events at inline tempo changes.
+            if (n.el_type==='tempo' && n.bpm && n.duration?.[0]) {
+              changes.set(beat,60/n.bpm/n.duration[0]);
+            }
             if (n.el_type!=='note') continue;
             if (n.startTriplet) multiplier = n.tripletMultiplier;
-            const end = start+n.duration*seconds*multiplier;
+            unitSeconds = changes.get(beat) || unitSeconds;
+            const end = start+n.duration*unitSeconds*multiplier;
+            beat += n.duration*multiplier;
             if (n.endTriplet) multiplier = 1;
             if (n.pitches) marks.push({start,end,el:n.abselem.elemset[0]});
             start = end;
@@ -402,6 +409,7 @@ window.createScorePlayer = function (reader, notation) {
         }
         if (el) rows.push({middle:(offset+rowEnd)/2,el});
         offset = rowEnd;
+        for (const value of changes.values()) rowSeconds = value;
       }
       duration = notes.reduce((end,n)=>Math.max(end,n.end),offset);
       position.max = duration;

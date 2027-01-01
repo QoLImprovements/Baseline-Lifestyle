@@ -34,7 +34,7 @@ test('Only complete reviewed versions and their approved pages ship',()=>{
     "Romance · Eine kleine Nachtmusik",
     "In Peace Your Sheep May Graze",
     "O Rest in the Lord",
-    "Where’er You Walk"]);
+    "Where’er You Walk","Ahead On Our Way"]);
   assert.deepEqual(works.map(h=>h.title),review.scores.map(h=>h.title));
   const pages=[];
   for(const [index,h] of works.entries()){
@@ -108,7 +108,7 @@ test('All repertoire has distinct routes and a playable score',()=>{
 
 test('Every written part keeps the complete form, including pickups and final bars',()=>{
   function duration(bar){
-    const line=bar.replace(/\[M:[^\]]+\]/g,'').replace(/\[K:[^\]]+\]/g,'').replace(/"[^"]*"/g,'').replace(/\{[^}]+\}/g,'').replace(/!.*?!/g,'').replace(/\[[^\]]+\]/g,'C');
+    const line=bar.replace(/\[[MQ]:[^\]]+\]/g,'').replace(/\[K:[^\]]+\]/g,'').replace(/"[^"]*"/g,'').replace(/\{[^}]+\}/g,'').replace(/!.*?!/g,'').replace(/\[[^\]]+\]/g,'C');
     let sixths=0, remaining=0;
     for(const [token,n,d] of line.matchAll(/\(3|[a-gA-Gzx][,']*(\d*)(\/\d*)?/g)){
       if(token==='(3'){remaining=3;continue;}
@@ -185,6 +185,7 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
     "Gavotte · Gluck–Brahms":67,
     "O Rest in the Lord":61,
     "Where’er You Walk":72,
+    "Ahead On Our Way":85,
     'A Shelter in the Rain':16,
     'Abide with Me':16,
     'All People That on Earth Do Dwell':8,

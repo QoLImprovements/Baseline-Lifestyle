@@ -51,7 +51,7 @@ for (const width of [390,820,1440]) {
     await expect(page).toHaveTitle('The Music Room');
     await expect(page.locator('h1.title')).toHaveText('The Music Room');
     await expect(page.locator('.bl-pages-menu a[href="/baseline-music/system"]')).toHaveCount(1);
-    await expect(page.locator('#category option')).toHaveText(['All categories','Classical','Hymns']);
+    await expect(page.locator('#category option')).toHaveText(['All categories','Classical','Game Music','Hymns']);
     await page.selectOption('#category','Classical');
     await expect(page.locator('#group option')).toHaveText(['All subcategories']);
     await page.fill('#searchMusic','valse');
@@ -642,4 +642,27 @@ test('Touch playback produces audio, queues a short window and stops refilling o
   await page.waitForTimeout(1200);
   expect(await page.evaluate(()=>window.starts)).toEqual(starts);
   await page.close();
+});
+
+test('Ahead On Our Way keeps the bar 17 tempo change through hand and instrument switches',async({page})=>{
+  await page.goto(route+'?piece=ahead-on-our-way');
+  await expect(page.locator('#pieceTitle')).toHaveText('Ahead On Our Way');
+  const duration=16*240/106+69*240/120;
+  const checkTime=async()=>expect(Number(await page.locator('#position').getAttribute('max'))).toBeCloseTo(duration,2);
+  await checkTime();
+  for(const hand of ['right','left','both']){
+    await page.selectOption('#hands',hand);
+    await checkTime();
+  }
+  await page.evaluate(()=>{
+    const render=ABCJS.renderAbc;
+    ABCJS.renderAbc=function(...args){
+      const scores=render.apply(this,args);
+      window.lastPitch=scores[0].setUpAudio({}).tracks[0].filter(n=>n.cmd==='note').at(-1).pitch;
+      return scores;
+    };
+  });
+  await page.selectOption('#instrument','clarinet');
+  await checkTime();
+  expect(await page.evaluate(()=>window.lastPitch)).toBe(82);
 });

@@ -1,5 +1,5 @@
 {
-  "catalogueSha256": "952043eb86744cee63f9a7a7c1376d5c85bc027c061234b7b4dcbbef0c66746b",
+  "catalogueSha256": "4915ba89e3c0c63dae06a91f32d9c1fb3e98aee74213917611c85962453c894a",
   "pages": [],
   "scores": [
     {
@@ -162,6 +162,13 @@
       "ending": "!fermata![B,G]8",
       "sha256": "526139bd2bdd6af2bd46c97c5a30020beab155f0cb9ea979482d28419f5e3ab8",
       "source": "G. F. Handel · Semele, No. 7 · Andante cantabile · Semele · supplied photo 10 · pp. 10–11 (filename order)"
+    },
+    {
+      "title": "Ahead On Our Way",
+      "bars": 85,
+      "ending": "!p!!fermata![cdb]8",
+      "sha256": "381ec16be8164b480b7ad6b5f673db1b6bc690e1b9c75ae4bdf718fe4fe50d37",
+      "source": "Nobuo Uematsu · Final Fantasy V: Dear Friends · supplied photographs, pp. 1–4. Bars 1–20, 21–42, 43–62 and 63–85. Solo piano, both hands with separate upper voices. C to B flat at bar 17, final fermata."
     }
   ]
 }
