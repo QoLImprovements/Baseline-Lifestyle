@@ -1,5 +1,5 @@
 {
-  "catalogueSha256": "952043eb86744cee63f9a7a7c1376d5c85bc027c061234b7b4dcbbef0c66746b",
+  "catalogueSha256": "cfc590e3fa0e4c1f1e18828d75d6b4eaf3ef2494ebb89ab48ac188a5e6f7dc83",
   "pages": [],
   "scores": [
     {
@@ -162,6 +162,13 @@
       "ending": "!fermata![B,G]8",
       "sha256": "526139bd2bdd6af2bd46c97c5a30020beab155f0cb9ea979482d28419f5e3ab8",
       "source": "G. F. Handel · Semele, No. 7 · Andante cantabile · Semele · supplied photo 10 · pp. 10–11 (filename order)"
+    },
+    {
+      "title": "Eyes On Me",
+      "source": "Final Fantasy VIII · Nobuo Uematsu. Practice transcriptions from supplied photographs. Beginner pp. 1–5, pickup and 62 bars. frankygman pp. 1–3, 76 bars. Mandy Li, band version pp. 1–3, two pianos, 1–41 then 5–39 and 42–43. Upper lines for clarinet.",
+      "bars": 63,
+      "ending": "!pp!!fermata![efa]8",
+      "sha256": "8e22367a771388930568932c170f5850b602c23c95d3fb2fce8cbd5e601caef3"
     }
   ]
 }

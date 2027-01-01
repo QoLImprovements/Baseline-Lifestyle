@@ -51,7 +51,7 @@ for (const width of [390,820,1440]) {
     await expect(page).toHaveTitle('The Music Room');
     await expect(page.locator('h1.title')).toHaveText('The Music Room');
     await expect(page.locator('.bl-pages-menu a[href="/baseline-music/system"]')).toHaveCount(1);
-    await expect(page.locator('#category option')).toHaveText(['All categories','Classical','Hymns']);
+    await expect(page.locator('#category option')).toHaveText(['All categories','Classical','Hymns','Video Game Music']);
     await page.selectOption('#category','Classical');
     await expect(page.locator('#group option')).toHaveText(['All subcategories']);
     await page.fill('#searchMusic','valse');
@@ -149,8 +149,10 @@ async function checkLevels(page,count){
       const work=window.baselineHymns.find(h=>h.title===document.getElementById('pieceTitle').textContent);
       const edition=work.parts || (document.getElementById('instrument').value==='piano' &&
         work.edition?.value===Number(document.getElementById('level').value));
+      const active=work.parts?.[document.getElementById('instrument').value]
+        .find(part=>part.value===Number(document.getElementById('level').value)) || work.edition;
       const ending=edition ? work.edition.amenBars||0 : 0;
-      const bars=edition ? work.edition.right.length : work.tune.split('|').length;
+      const bars=edition ? active.right.length : work.tune.split('|').length;
       const expectedBars=(bars-ending)*(work.verses||1)+ending;
       if(!edition && !work.verses && !work.credit){
         const tracks=tune.setUpAudio({}).tracks.filter(track=>track.some(e=>e.cmd==='note'));
@@ -160,8 +162,6 @@ async function checkLevels(page,count){
         if(duration!==expected || tracks.length!==(document.getElementById('instrument').value==='piano'?2:1))
           warnings.push([work.title,'incomplete playback',duration,tracks.length]);
       }
-      const active=work.parts?.[document.getElementById('instrument').value]
-        .find(part=>part.value===Number(document.getElementById('level').value)) || work.edition;
       if(edition && (active.alto || active.tenor)){
         const tracks=tune.setUpAudio({}).tracks.filter(track=>track.some(e=>e.cmd==='note'));
         if(tracks.length!==(2+Number(!!active.alto)+Number(!!active.tenor)+Number(!!active.descant))) warnings.push([work.title,'audio tracks',tracks.length]);
@@ -176,7 +176,7 @@ async function checkLevels(page,count){
         if(written.root+(written.acc||'')!==expected) warnings.push([concert,written,expected]);
       }
       for (const line of tune.lines) {
-        if (line.staff.length !== (wind ? 1 : edition && (work.edition.voice || active.descant) ? 3 : 2)) warnings.push('staff count');
+        if (line.staff.length !== (wind ? 1 : active?.secondRight ? 4 : edition && (work.edition.voice || active.descant) ? 3 : 2)) warnings.push('staff count');
         const durations = line.staff.flatMap(staff=>staff.voices).map(voice=>{
           let scale=1, total=0;
           for(const note of voice){
@@ -241,7 +241,7 @@ test.describe('Offline score fixtures',()=>{
 
   test('All regression scores render for both instruments',async({page})=>{
     await page.goto(route);
-    await checkLevels(page,77);
+    await checkLevels(page,review.scores.length+54);
   });
 
 test('Player follows score time, isolates hands and uses concert pitch for B♭ clarinet', async ({page})=>{

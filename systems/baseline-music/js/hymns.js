@@ -595,3 +595,163 @@ window.baselineHymns = [];
       '[G,B,]4 [F,A,]4','[G,B,]2 A,,2 B,,2 C,2|F,2 E,2 F,2 z2|D,4 C,4|G,,4 D,,4|G,,2 C,2 D,2 D,,2|!fermata![G,,D,]8'),
     returns(1,'D4 D4','E4 E4|E6 x2|x8|[B,^D]6 x2|x8|x8|E6 E2|E6 z2|x8|x8|x8|x8','D4 D4','x8|x8|x8|x8|x8|x8'));
 })();
+
+// Eyes On Me. Each setting has its own metre, form and practice levels.
+(()=>{
+  const bars=s=>s.trim().split(/\s*\|\s*|\n\s*/);
+  const easy={
+    fullLastBar:true,value:7,original:true,label:'Beginner',scope:'Solo piano · Freely · 78 bpm',
+    metre:'4/4',unit:8,key:'D',tempo:78,pulse:'1/4',amenBars:0,
+    right:bars(`
+      !mp!Ac|[Fd]2 B2 F2 A2|E6 z C|D2 E2 F2 AF
+      F8|EF D4 B,D|[DE]4-[DE]3 A,|D2 E2 F2 Ac
+      c6 A2|cd B2-BAB2|A6 A2|d3 dc2 B2
+      B A3-A2 GA|[GA]3 [GA][FA]2 [EG]2|GE F2-F2 DE|F2 EF G2 FE
+      ED3-D2 B,D|[B,F]4-[B,F]EFA|[_B,E]6 z A,|D2 E2 F2 A2
+      F4-[DF]2 CD|EF D4 B,D|E3 DC2 A2|D2 E2 F2 A2
+      [EB]6 A2|[Ac]d[GB]2-[GB]A B2|A2 D2 C2 A2|d3 d c2 B2
+      B A3-A2 FA|[DB]3 B AG D2|[CF]2 E4 Ac|d2 e2 f2 ga-
+      a4-aag d|f6 ed|d8-|[Fd]4 (3D2 F2 A2
+      !mf![Ec]3 [Ec][Ec]4-|[Dc]4 (3[GB]2 [Ac]2 [Gd]2|[FA]3 [EG][EG]4-|[EG]4 (3F2 F2 G2
+      A3 G/F/ G4-|G4 (3G2 A2 B2|[Dc]3 A[EG]4-|[DG]4 (3D2 F2 A2
+      [Ec]3 [DB][DB]4-|[DB]4 (3B2 c2 d2|[Ec]3 A-A2 [Ec]2|[^DB]3 =c BFG A
+      AG =d2 A3 E/F/|F4 FEDC|E4-E3 D|D8-
+      D4 z !p!DFA|c3 B B4-|B4 (3B2 c2 d2|c3 A-A2 c2
+      B6 A2|AG =d2 G3 D/E/|F4 FEDC|E4-E3 D
+      D4 DE=FG|^F8|!pp!!fermata![efa]8
+    `),
+    left:bars(`
+      z2|B,8|z2 D2 C2 z2|D,8
+      B,,8|E,8|A,,2 E,2 G,4|D,8
+      E,8|G,8|A,8|[B,D]8
+      [F,E]3 [F,E]-[F,E]4|G,8|D,8|C,8
+      [E,G,]3 [E,G,]-[E,G,]4|^G,,2 D,2 F,4|=G,,2 D,2 E,4|[D,F,]6 C,2
+      [B,,F,]8|[E,G,]4 E,4|A,,2 E,2 G,4|[D,F,]4 [D,A,]4
+      F,,2 C,2 F,4|G,,4 D,4|A,,8|B,,2 F,2 A,4
+      F,,2 C,2 E,4|G,,6 ^G,,2|A,,4 A,,4|[F,,D,]4 [F,,D,]4
+      [E,G,]3 [E,G,]-[E,G,]4|z2 B,A,G,4|z2 A,2 G,F,E,2|D,4 z4
+      G,,2 D,4 F,2|[E,G,]4 [E,G,]4|[D,A,]4 D,2 C,2|B,,8
+      =C,2 G,4 B,,2|A,,8|[D,F,]2 [D,F,]2 [C,E,]2 [C,E,]2|[B,,F,]2 [B,,F,]2 [A,,F,]2 [A,,F,]2
+      G,,6 G,,2|^G,,8|[F,A,]3 [F,A,]-[F,A,]4|[C,A,]8
+      E,8|z2 [A,,F,]2 [A,,G,]4|z2 [G,B,]2 [G,_B,]4|z4 [F,A,]2 [E,G,]2
+      [D,F,]4 z4|[G,D]8|[^G,D]8|[A,D]8
+      B,8|G,8|z2 [G,_B,]2 [G,A,]4|z2 _B,2 A,2 G,2
+      F,4 [=C,_B,]2 [_B,,_A,]2|[D,=A,]8|!fermata!D,,8
+    `),
+    alto:[],tenor:[]
+  };
+  function inner(part,name,notes){
+    part[name]=part.right.map((_,i)=>notes[i] || (i?'x8':'x2'));
+  }
+  inner(easy,'alto',{4:'x4 C2 D2',14:'x4 C2 D2',20:'C2 E2 x4',33:'x2 dc B4',34:'x2 c2 BA G2',
+    40:'E8',41:'D4 C4',53:'F8',54:'=F8',55:'^F8',56:'F6 x2'});
+  inner(easy,'tenor',{3:'x4 A,4',4:'x2 F,2 A,4',5:'x4 G,4',7:'x4 A,4',8:'x2 B,2 G,4',
+    9:'x4 D4',10:'x2 D2 C4',14:'x4 A,4',15:'x2 G,2 _B,4',26:'x2 E,2 G,4',39:'x2 F,2 A,4',
+    41:'x2 E,2 G,4',44:'x2 D,6',45:'x2 E,4 E,2',48:'F,4 _B,4',56:'E4 ^D4',57:'B,4 _B,4'});
+
+  // Mandy Li, two pianos. Repeat from bar 5, substituting 42–43 for 40–41.
+  const unfold=line=>[...line.slice(0,41),...line.slice(4,39),...line.slice(41)];
+  const band={
+    value:15,label:'Higher intermediate',scope:'Band version · Two pianos · Mandy Li',
+    metre:'6/8',unit:8,key:'D',tempo:60,beat:'3/8',
+    right:unfold(bars(`
+      z6|z6|z6|z6|D2 E2 FA
+      !arpeggio![B,DF]6|EF D2 B,D|E4-EA,|D2 E2 FA|[EGB]6
+      cd B2 AB|[DF]4-FF|!arpeggio![FAd]2 d2 cB|!arpeggio![CEB]2 B2 FA|[EGB]2 B2 AF
+      [CE]4-EA,|D2 E2 FA|B4 AF|[CF]4 ED|D6-
+      D3 DFA|[GB]2 B4|z3 Bcd|[DFB]2 A4|z3 FFG|[=CG]2 G4
+      z3 [^CA]Bc|!arpeggio![DFB]2 A4|z3 DFA|[GB]2 B4|z3 [GB]cd|[FA]4 Ac
+      [_EFB]6|BAd G3-|G4 DE|F6|[CF]3 EDC|E6-
+      E6|[A,D]6-|[A,D]6|a6-|a6
+    `)),
+    left:unfold(bars(`
+      [D,F,A,]|[D,F,B,]|[E,G,B,] [E,G,B,] [E,G,B,] [E,G,B,] [E,G,B,] [E,^G,=C]|[E,A,C] z z4|[D,F,A,]
+      [D,F,B,]|[E,G,B,]|[A,B,] [E,B,] [A,B,] [E,B,] [A,B,] [E,B,]|[D,F,A,]|[E,A,C]
+      [D,G,B,]|[D,E,B,] [D,E,B,] [D,E,B,] [D,F,B,] [D,F,B,] [D,F,B,]|[E,G,B,]|[E,A,C]|[E,A,C]
+      [C,E,A,]|[D,F,A,]|[D,G,B,]|[C,E,A,]|[D,F,A,]
+      [D,F,A,]|[D,G,B,]|[D,G,B,]|[D,F,A,]|[D,F,A,]|[=C,E,G,]
+      [^C,E,G,]|[D,F,A,]|[D,F,A,]|[D,G,B,]|[D,G,B,]|[C,G,B,]
+      [_E,F,B,]|[D,G,B,]|[D,G,B,]|[D,^G,]6|[E,A,]6|[D,G,B,]
+      [D,G,B,]|[D,F,A,]|[D,F,A,] [D,F,A,] [D,F,A,] [C,E,G,] [C,E,G,] [C,E,G,]|[D,F,A,]6-|[D,F,A,]6
+    `).map(c=>c.endsWith(']') && !c.includes(' ')?Array(6).fill(c).join(' '):c)),
+    secondRight:unfold(bars(`
+      z3 [DFA] [DFA] [DFA]|z3 [DFB] [DFB] [DFB]|[EGB] [EGB] [EGB] [EGB] [EGB] [E^G=c]|[EAc] z z4|z DFA z2
+      z DF B2 z|z DG B2 z|z CEG z2|z DFA z2|z CE G z2
+      z DG B2 z|z CEG z2|z DF A2 z|z CEG z2|z DG B2 z
+      z CEG z2|z DFA z2|z DG B2 z|z CEG z2|z DFA z2
+      z [DFA] [DFA] [DFA] [DFA] [DFA]|EGBdBG|EGBdBG|D F A d A F|D F A d A F|=C E G =c G E
+      ^C E G c G E|D F A d A F|D F A d A F|EGBdBG|EGBdBG|C F A d A F
+      _E F B _e B F|DGBdBG|DGBdBG|[D^G]6|[EA]6|DGBdBG
+      DGBdBG|DFAdAF|z3 A,DF|[DFA]6-|[DFA]6
+    `)),
+    secondLeft:unfold(bars(`
+      D,,4 A,,,^A,,,|C,,6|E,,3 E,,E,,D,,|C,, z2 A,,,B,,,C,,|D,,4 A,,,^A,,,
+      C,,4 E,,_E,,|E,,4 A,,,^A,,,|=A,,,4 C,,D,,|D,,4 E,,=F,,|F,,4 C,A,,
+      G,,4 B,,^A,,|=A,,4 B,,C,|A,,4-A,,D,|F,3 C,2 A,,|A,,4-A,,D,
+      A,,3 A,,B,,C,|D,4-D,D,|G,,4-G,,G,,|A,,3 A,,B,,C,|D,4 D,C,
+      =C,C,C,C,C,C,|G,,4-G,,B,,|D,3 B,,2 G,,|D,4-D,D,|A,,4 D,C,|=C,4-C,C,
+      A,,4 B,,C,|D,3 A,,C,B,,|=C,4 C,G,,|G,,4-G,,B,,|D,3 B,,2 G,,|A,,4-A,,E,
+      B,,3 B,,^A,,=A,,|G,,4-G,,B,,|D,3 B,,2 G,,|^G,,6|A,,6|G,,4-G,,B,,
+      D,3 E,2 A,,|D,4-D,D,|D,3 A,,B,,C,|D,6-|D,6
+    `))
+  };
+
+  const solo={
+    value:13,label:'Intermediate',scope:'Solo piano · frankygman · 80 bpm',
+    metre:'4/4',key:'C',unit:8,tempo:80,pulse:'1/4',amenBars:0,
+    right:bars(`
+      !mp!eB/c/ A2 z2 !arpeggio![deb]2-|[deb]4 z4|eB/c/ A2 ^f2 !arpeggio![dea]2-|[dea]4 z4|[cdb]4 z [Aa][dc'][Gg]
+      [^Fdf]2 [Gdg]2-[Gdg]2 [GB]d|[Fc]B[Ac]2-[Ac]2 [Af]2|[FA]4 [DEF]4-|[DEF]4 z2 z G|[CEc]2 [Dd]2 [EGe]2 [Gg][ce]-
+      [ce]4 z4|[Dd][Ee]c2-c2 [FA][Ec]|[DAd]4 z2 z G|[CEc]2 [Dd]2 [EGe]2 [Gg][ceb]-|[ceb]4 z4
+      [Bga][cgb][Afg]3 [Be][cf][Be]-|[Be]4 z2 z [Geg]|[cec']3 [cec'][Acg]2 [GBe][GBe]-|[GBe][FAd]-[FAd]4 [Bdf][ceg]|[Bga]3 [Bga][Gdf]2 [Acd]2
+      [Fcdg][De][Ef]4 z [Fe]|[Geg]2 [_Bd][ce][Adf]2 [Ge][Fd]|[Ac][Bd]-[Bd]4 [FA][GB]|[B,GAc]3 !arpeggio![Befb]-[Befb]Bce|[DGAd]4 [CE]2 z G
+      [CEc]2 [Dd]2 [EGe]2 [Gg][ce]-|[ce]4 z4|[Dd][Ee]c2-c2 [FA][Ec]|[DAd]4 z2 z G|[CEc]2 [Dd]2 [EGe]2 [Gg][ceb]-
+      [ceb]4 z4|[Bga][cgb][Afg]3 [Be][cf][Be]-|[Be]4 z2 z [Geg]|[cec']3 [cec'][Acg]2 [GBe][GBe]-|[GBe][FAd]-[FAd]4 [Bdf][ceg]
+      [Bga]3 [Bga][Gg][Ee][B,Ac][Ee]|[DAd]4 z4|[CEc]2 [Dd]3 [Ge][Af][Bg]-|[Bg]4 z [cdg][Af]c|[GBd]6 [FGd]2
+      [Ec]4 z4|[_B,CG]4 (3[EGc]2 [Ece]2 [Geg]2|[Bga]3 [Afg][Afg]4-|[Afg]4 (3[Afg]2 [Bga]2 [ceb]2
+      [Afg]3 [Geg][Geg]4-|[Geg]4 z [EGe][Ff][GBg]|[Gcdg]3 !arpeggio![FAdf][FAdf]4-
+      [FAdf]4 (3[Gdf]2 [G=Bg]2 [Aea]2|[Aea]3 [Gdf][Gdf]4-|[Gdf]3 c(3[CEc]2 [Ece]2 [Geg]2
+      [Bga]3 [Afg][Afg]4-|[Afg]4 (3[Afg]2 [Bga]2 [ceb]2|[Aceg]2 [Aceg]2-[Aceg]2 [Aceg]2
+      [Aceg]4 z4|[Gcdg][Fde][cgb][Fe][GBe]3 [Cc]/[Dd]/|[EGce]3 e-e[DGB][CGA][B,GB]
+      [DFBd]8|[Gc]8|z4 e2 g2
+      a4 abag-|g f-f2 !trill!e2 d2-|dcBe[Ac]2 dc|A2 e2-e2 eg|[eg]4-[eg][ec'][db][ca]|[da]2 [dg]2-[dg]2 fe
+      g4 z gfe-|ef-f2 e2 dc|d4 z edB|[Gd]4 z edB|[GB]3 A-A2 z2
+      [EG]4 F4|[CE]4 [FGc]4|[Fe]8|[Ee]8|[A,CE]8|[CE]8
+    `),
+    left:bars(`
+      [K:C clef=treble]z6 !arpeggio![B,GB]2-|[B,GB]4 z4|z6 !arpeggio![A,CEG]2-|[A,CEG]4 z4|[K:C clef=bass]F,,C,G,A,-A,2 F,2
+      E,,B,,^F,G,-G,F,G,D,|D,F,A,C-CCEG,|F,,D,F,A,G,,D,F,G,|B,F,D,B,,G,, z3|C,,G,,E,G,,-G,,G,,E,G,,
+      A,,E,B,C-CB,-B,E,|F,,C,G,A,-A,G,F,C,|G,,D,G,A,B,2 G,F,|C,,G,,E,G,,-G,,G,,E,G,,|F,,C,E,G,-G,E,-E,C,
+      F,,C,G,A,-A,G,F,2|G,,D,G,D C2 z2|C,G,D E-E2 C2|C,,G,,E,C,-C,E,C,G,,|F,,C,G,A,-A,G,F,D,
+      C,G,CE F2 D2|_B,,F,_B,C-CB,F,2|A,,C,A,B,C2 G,F,|G,,D,G,F,-F,A,-A,F,|G,,D,A,C B,2 G,2
+      C,,G,,E,G,,-G,,G,,E,G,,|A,,E,B,C-CB,-B,E,|F,,C,G,A,-A,G,F,C,|G,,D,G,A,B,2 G,F,|C,,G,,E,G,,-G,,G,,E,G,,
+      F,,C,E,G,-G,E,-E,C,|F,,C,G,A,-A,G,F,2|G,,D,G,D C2 z2|C,G,D E-E2 C2|C,,G,,E,C,-C,E,C,G,,
+      F,,C,G,A,-A,G,F,C,|G,,D,G,C B,2 G,2|C,,G,,E,G,,-G,,G,,E,E,,|A,,E,C B,G,2 F,2|G,,D,F,D,B,F,D,G,,
+      C,,G,,C,D,C,G,CE|FG,E,C,_B,G,E,C,|(3F,,A,,C, (3F,A,C, (3F,A,F, (3C,F,A,,|(3F,,A,,C, (3F,A,C, (3F,A,F, (3CA,F,
+      (3C,,G,,C, (3D,E,G, (3CG,E, (3G,E,C,|(3C,,G,,C, (3D,E,G, (3CG,E, (3G,E,C,|(3_B,,F,_B, (3CB,F, (3B,F,D, (3F,D,B,,
+      (3G,,D,F, (3G,B,D (3B,G,F, (3D,B,,D,|(3C,E,G, (3B,G,E, (3C,E,G, (3B,G,E,|(3_B,,E,G, (3CG,E, (3B,,E,G, (3CG,E,
+      (3F,,A,,C, (3F,C,F, (3A,F,C, (3F,C,A,,|(3F,,A,,C, (3F,C,F, (3A,F,A, (3CA,F,|(3E,,B,,E, (3G,E,B,, (3E,B,,G,, (3E,,G,,B,,
+      (3A,,E,A, (3B,A,E, (3A,E,C, (3E,C,A,,|(3F,,C,G, (3A,G,C, (3G,C,A,, (3C,A,,F,,|F,,C,E,C,G,2 G,,2
+      C,,/G,,/C,/D,/E,/C,/E,/G,/C/G,/C/D/E/C/E/G/|G/E/C/G,/C/G,/E,/C,/G,/E,/C,/G,,/E,/C,/G,,/E,,/|C,,8
+      [K:C clef=treble]!arpeggio![FAc]4 [CFG]4|!arpeggio![CEGB]4 z4|!arpeggio![G,CE]4 [G,FG]4|!arpeggio![A,CEG]4 [CEG]4|!arpeggio![A,CEG]4 [CFG]4|!arpeggio![E,B,DG]4 [B,D]4
+      !arpeggio![E,B,DG]4 [B,D]4|!arpeggio![G,CEG]4 [DFG]4|_A,C_EG-G2 z2|[K:C clef=bass]_B,,D,F,C-C2 z2|A,,E,A,B,-B,2 z2
+      F,,C,G,A,-A,2 z2|G,,D,G,A,-A,2 z2|[B,,G,A,B,]4 D,4|!arpeggio![C,E,G,C]8|[G,,C,]8|!arpeggio![C,,G,,D,]8
+    `)
+  };
+  solo.alto=solo.right.map((_,i)=>({
+    13:'G4 F4',29:'G4 F4',37:'G4 F4',41:'F4 E4',54:'x4 [ce]4',60:'e2 e6'
+  })[i+1] || 'x8');
+
+  // The wind practice line follows the upper part of each supplied setting.
+  const piano=[easy,solo,band];
+  const clarinet=piano.map(({right,key,metre,unit,tempo,beat,label,original},i)=>({
+    fullLastBar:i===0,value:[6,11,14][i],label,original,key,metre,unit,tempo,beat,
+    scope:['Solo melody','Solo melody · frankygman','Band melody · Mandy Li'][i],
+    right:right.map(bar=>bar.replaceAll('!arpeggio!','').replace(/\[([^\]]+)\]/g,
+      (_,chord)=>chord.match(/[_=^]?[a-gA-G][,']*/g).at(-1)))
+  }));
+  window.baselineHymns.push({
+    title:'Eyes On Me',credit:'Final Fantasy VIII · Nobuo Uematsu',category:'Video Game Music',
+    edition:easy,tempo:easy.tempo,parts:{piano,clarinet},multipleEditions:true
+  });
+})();
