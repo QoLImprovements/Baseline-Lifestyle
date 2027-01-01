@@ -59,7 +59,7 @@ test('jigsaw categories and titles are alphabetically ordered', () => {
   assert.match(library, /a\.title\.localeCompare\(b\.title,'en',\{sensitivity:'base'\}\)/);
 });
 
-test('Jigsaws are grouped into Animals and Symbolic collections with thirteen artworks', () => {
+test('Jigsaws retain the Animals and Symbolic collections', () => {
   assert.match(registry, /group:'Symbolic'/);
   assert.match(registry, /group:'Animals'/);
   assert.doesNotMatch(registry, /Psychological & Symbolic/);
@@ -284,4 +284,26 @@ test('Touch sorting targets follow the main pieces and dragging preserves the pi
   assert.doesNotMatch(move, /syncMobileTrayTabs/);
   assert.match(player, /setPointerCapture/);
   assert.match(player, /Tap View again/);
+});
+
+test('Landscapes has seven playable posters with separate save records and intact artwork', () => {
+  const window = {};
+  runInNewContext(registry, {window});
+  const {jigsaws, findJigsaw} = window.BaselinePuzzlesRegistry;
+  const scenes = jigsaws.filter(item => item.group === 'Landscapes');
+  assert.deepEqual(Array.from(scenes, item => item.id).sort(), [
+    'haew-suwat','itaimbezinho-canyon','itaimbezinho-canyon-in-mist',
+    'kaieteur-falls','khao-sok','manawaiopuna-falls','purling-brook-falls'
+  ]);
+  const saved = read('sitewide/api/saved_data.php');
+  for (const item of scenes) {
+    assert.equal(findJigsaw(item.id), item);
+    assert.equal(jigsaws.filter(other => other.app === item.app).length, 1);
+    assert.ok(saved.includes("'" + item.app + "' => '" + item.id + ".json'"));
+    assert.ok(item.alt && item.description && item.libraryDescription);
+    const [path, version] = item.image.split('?v=');
+    const image = fs.readFileSync('.' + path);
+    assert.equal(image.toString('ascii', 8, 12), 'WEBP');
+    assert.equal(version, crypto.createHash('sha256').update(image).digest('hex').slice(0, 16));
+  }
 });

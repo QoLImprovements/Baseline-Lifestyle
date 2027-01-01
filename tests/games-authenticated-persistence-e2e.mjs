@@ -102,6 +102,7 @@ async function checkMode(mode){
       'pathrecall','combatsequence','crossnumber','blockgrid','coloursort',
       'weightcoherence','unheardsignal','tearswithoutwitness','movedalong',
       'moonbearswitness','pantherjigsaw','bearjigsaw','foxjigsaw','elephantsjigsaw',
+      'kaieteurjigsaw','purlingbrookjigsaw','khaosokjigsaw','itaimbezinhojigsaw','manawaiopunajigsaw','haewsuwatjigsaw','itaimbezinhomistjigsaw',
       'dartsfocused','meridiangrove','badmintonfocused','hubsettings'];
     for(const app of allApps.filter(app=>app!=='pairs')){
       const saved=await call(endpoint,{session:cookie,body:{

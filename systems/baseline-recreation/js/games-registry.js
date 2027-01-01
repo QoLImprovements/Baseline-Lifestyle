@@ -68,6 +68,13 @@
     'foxjigsaw',
     'elephantsjigsaw',
     'zebrajigsaw',
+    'kaieteurjigsaw',
+    'purlingbrookjigsaw',
+    'khaosokjigsaw',
+    'itaimbezinhojigsaw',
+    'manawaiopunajigsaw',
+    'haewsuwatjigsaw',
+    'itaimbezinhomistjigsaw',
     'crossnumber',
     'meridiangrove',
     'hubsettings'
