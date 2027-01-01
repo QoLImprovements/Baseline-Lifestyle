@@ -321,6 +321,10 @@ test('Food recipes use prescribed quantities, pure cashew options and method-onl
     }
     const ingredients=[...recipe.matchAll(/<a class="ing-link[^"]*"[^>]*data-ingredient="([^"]+)"/g)].map(m=>m[1]);
     for(const nut of recipe.matchAll(/data-nut-alternative="([^"]+)"/g)) ingredients.push(nut[1]);
+    if (/data-cornflour-grams="[1-9]\d*"/.test(recipe)) {
+      assert.ok(ingredients.includes('ing-tapioca-starch'));
+      ingredients.push('ing-cornflour');
+    }
     const choices=recipe.match(/data-butter-options="([^"]+)"/);
     if(choices){
       const keys=choices[1].split(' ').map(key=>'ing-'+key+'-butter');
