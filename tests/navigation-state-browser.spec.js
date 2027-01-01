@@ -62,6 +62,21 @@ test('Massage planner mode survives refresh and history',async({page})=>{
   await expect(page.locator('[data-planner-mode="focused"]')).toHaveAttribute('aria-selected','true');
 });
 
+async function browseToSymbolicPoster(page,id){
+  const gallery=page.locator('#jigsawsList');
+  await expect(gallery.locator('#jigsawPosterImage')).toBeVisible();
+  await expect(gallery.getByRole('button',{name:'Animals',exact:true})).toHaveAttribute('aria-pressed','true');
+  await gallery.getByRole('button',{name:'Symbolic',exact:true}).click();
+  const select=gallery.locator('button[data-jigsaw-id]');
+  await expect(select).toHaveCount(1);
+  const total=await page.evaluate(()=>globalThis.BaselinePuzzlesRegistry.jigsaws.filter(item=>item.group==='Symbolic').length);
+  for(let i=1;i<total && await select.getAttribute('data-jigsaw-id')!==id;i++){
+    await gallery.locator('[data-poster-step="1"]').click();
+  }
+  await expect(select).toHaveAttribute('data-jigsaw-id',id);
+  await expect(gallery.locator('[data-poster-title]')).toHaveText('Tears Without Witness');
+}
+
 test('Puzzles exact non-default jigsaw survives Back and Forward',async({page})=>{
   test.setTimeout(90000);
   await stubGames(page);
@@ -70,8 +85,8 @@ test('Puzzles exact non-default jigsaw survives Back and Forward',async({page})=
   await expectCatalogue(page.locator('#puzzlesList'),'[data-puzzle-type]','.puzzle-library-row');
   await page.locator('[data-puzzle-type="jigsaws"]').click();
   await expect(page).toHaveURL(/\/baseline-recreation\/puzzles\/jigsaws$/);
-  await expectCatalogue(page.locator('#jigsawsList'),'[data-jigsaw-id]','.puzzle-library-row');
   const id='tears-without-witness';
+  await browseToSymbolicPoster(page,id);
   await page.locator('#jigsawsList button[data-jigsaw-id="'+id+'"]').click();
   expect(new URL(page.url()).pathname).toBe('/baseline-recreation/puzzles/jigsaws/'+id);
   await expect(page.locator('#weightCoherencePuzzle')).toHaveAttribute('data-jigsaw-id',id);
@@ -88,6 +103,7 @@ test('Puzzles exact non-default jigsaw survives Back and Forward',async({page})=
 test('Jigsaw catalogue keeps interactive nodes and player clicks never reopen the puzzle',async({page})=>{
   await stubGames(page);
   await page.goto('/baseline-recreation/puzzles/jigsaws',{waitUntil:'domcontentloaded'});
+  await browseToSymbolicPoster(page,'tears-without-witness');
   const button=page.locator('#jigsawsList button[data-jigsaw-id="tears-without-witness"]');
   await expect(button).toBeVisible();
   await button.evaluate(node=>{
@@ -104,6 +120,10 @@ test('Jigsaw catalogue keeps interactive nodes and player clicks never reopen th
   });
   const current=page.url();
   await page.locator('#weightCoherenceTitle').click();
+  const story=page.locator('#weightCoherenceStory');
+  await expect(story.locator('p')).toBeHidden();
+  await story.locator('summary').click();
+  await expect(story.locator('p')).toBeVisible();
   expect(await page.evaluate(()=>window.__jigsawSelectEvents)).toBe(0);
   expect(page.url()).toBe(current);
 });
