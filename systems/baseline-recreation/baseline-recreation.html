@@ -110,9 +110,9 @@ These Markdown rules are a human reference point, not live runtime config.
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link href="/systems/baseline-recreation/css/recreation-theme.css?v=sha256-b3db32fc12e9afca" rel="stylesheet" data-recreation-theme="true"/>
-<link href="/systems/baseline-recreation/puzzles/shared/css/puzzles-library.css?v=RECREATION_PALETTE_20261022_2" rel="stylesheet"/>
+<link href="/systems/baseline-recreation/puzzles/shared/css/puzzles-library.css?v=sha256-e8b56086203ca9c2" rel="stylesheet"/>
 <link href="/systems/baseline-recreation/puzzles/crossnumber/css/crossnumber.css?v=RECREATION_UNIFIED_20261104_1" rel="stylesheet"/>
-<link href="/systems/baseline-recreation/puzzles/the-weight-of-coherence/css/weight-of-coherence.css?v=sha256-a7617adba22ca264" rel="stylesheet"/>
+<link href="/systems/baseline-recreation/puzzles/the-weight-of-coherence/css/weight-of-coherence.css?v=sha256-bf80582ced99800a" rel="stylesheet"/>
 <link href="/systems/baseline-recreation/concepts/shared/css/concepts.css?v=CONCEPTS_TEMPLATE_20261022_1" rel="stylesheet"/>
 <link href="/systems/baseline-recreation/concepts/stroop-effect/css/stroop-effect.css?v=RECREATION_AUDIT_20261216_1" rel="stylesheet"/>
 <!-- Baseline Realm canonical presentation. Shared shell first, destination owners next, mobile geometry last. -->
@@ -354,12 +354,29 @@ These Markdown rules are a human reference point, not live runtime config.
           <div class="header-row">
             <div>
               <h2>Jigsaws</h2>
-              <p class="note">Choose a collection and artwork, then select the piece count inside the jigsaw.</p>
             </div>
           </div>
           <button class="action secondary" data-puzzles-back="overview" type="button">Back To Puzzles</button>
         </div>
-        <div class="puzzle-library-list" id="jigsawsList" aria-label="Jigsaw library"></div>
+        <div class="puzzle-library-list" id="jigsawsList" aria-label="Jigsaw library">
+          <div class="jigsaw-collections">
+            <div class="game-toggle-row" role="group" aria-label="Jigsaw collection" data-jigsaw-collections></div>
+            <span class="inline-note" data-puzzle-jigsaw-rank></span>
+          </div>
+          <div class="jigsaw-caption">
+            <div aria-live="polite" aria-atomic="true">
+              <span class="inline-note" data-poster-position></span>
+              <h3 data-poster-title></h3>
+            </div>
+            <button class="action" type="button" data-jigsaw-id="">Select</button>
+          </div>
+          <div class="jigsaw-poster" role="group" aria-label="Artwork browser">
+            <button class="action ghost" type="button" data-poster-step="-1" aria-label="Previous artwork"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+            <img id="jigsawPosterImage" alt="" decoding="async"/>
+            <button class="action ghost" type="button" data-poster-step="1" aria-label="Next artwork"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+          </div>
+          <p data-poster-description></p>
+        </div>
       </section>
 
       <section class="card puzzle-library-card" id="crossnumberPanel" hidden>
@@ -492,17 +509,13 @@ These Markdown rules are a human reference point, not live runtime config.
           <button class="action secondary" data-puzzles-back="jigsaws" type="button">Back To Jigsaws</button>
         </div>
         <article id="weightCoherencePuzzle" aria-labelledby="weightCoherenceTitle">
+          <details class="weight-coherence-copy jigsaw-story" id="weightCoherenceStory">
+            <summary>Story</summary>
+            <p id="weightCoherenceDescription"></p>
+          </details>
           <div class="game-toggle-row trackcoin-tab-row jigsaw-tab-row" id="weightCoherenceTabRow" aria-label="Jigsaw panels">
             <button class="action ghost game-toggle-btn is-active" data-jigsaw-panel="game" aria-expanded="true" type="button">Puzzle</button>
-            <button class="action ghost game-toggle-btn" data-jigsaw-panel="artwork" aria-controls="weightCoherenceArtworkPanel" aria-expanded="false" type="button">Artwork</button>
             <button class="action ghost game-toggle-btn" data-jigsaw-panel="progress" aria-expanded="false" type="button">Progress</button>
-          </div>
-
-          <div class="weight-coherence-intro" id="weightCoherenceArtworkPanel" hidden>
-            <img loading="lazy" class="weight-coherence-art" id="weightCoherenceArt" src="/systems/baseline-recreation/puzzles/the-weight-of-coherence/art/the-weight-of-coherence.png?v=WEIGHT_OF_COHERENCE_FULL_20261016_2" alt="The Weight of Coherence — a symbolic person holding an unfinished structure amid green, red and blue light."/>
-            <div class="weight-coherence-copy">
-              <p id="weightCoherenceDescription">The unfinished structure is not complete, yet it must still be carried forward. Its strength depends on different parts remaining in relationship rather than pulling apart. The weight lies in sustaining that integrity while continuing to build.</p>
-            </div>
           </div>
 
           <div class="game-live-xp jigsaw-live-xp" id="weightCoherenceLiveXp" data-live-xp="jigsaw" aria-label="Current Jigsaw experience"></div>
@@ -617,7 +630,7 @@ These Markdown rules are a human reference point, not live runtime config.
                 <div class="weight-coherence-settings-head">
                   <div>
                     <h3 id="weightCoherenceHelpTitle">How to play & hotkeys</h3>
-                    <span class="inline-note">The controls below remain available while you inspect the puzzle. Zoom also works while View is on.</span>
+                    <span class="inline-note">The jigsaw starts immediately or resumes your saved progress. Change the piece count or restart in Puzzle Settings. Zoom also works while View is on.</span>
                   </div>
                   <button class="action ghost weight-coherence-icon-action weight-coherence-settings-close" value="close" aria-label="Close jigsaw help" title="Close help" type="submit">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -1168,9 +1181,9 @@ These Markdown rules are a human reference point, not live runtime config.
 <script src="/systems/baseline-recreation/concepts/shared/js/concepts.js?v=CONCEPTS_TEMPLATE_20261022_2"></script>
 <script src="/systems/baseline-recreation/concepts/stroop-effect/js/stroop-effect.js?v=RECREATION_AUDIT_20261216_1"></script>
 <script src="/systems/baseline-recreation/puzzles/shared/js/puzzles-registry.js?v=sha256-0e04638c093577ef"></script>
-<script src="/systems/baseline-recreation/puzzles/shared/js/puzzles-library.js?v=sha256-643026577609a76c"></script>
+<script src="/systems/baseline-recreation/puzzles/shared/js/puzzles-library.js?v=sha256-a29acc69e527759d"></script>
 <script src="/systems/baseline-recreation/puzzles/crossnumber/js/crossnumber.js?v=RECREATION_STATUS_20261220_1"></script>
-<script src="/systems/baseline-recreation/puzzles/the-weight-of-coherence/js/weight-of-coherence.js?v=sha256-54ce2c91f17b5478"></script>
+<script src="/systems/baseline-recreation/puzzles/the-weight-of-coherence/js/weight-of-coherence.js?v=sha256-2ab34be00d8c1584"></script>
 <!-- Preload independently owned game modules. Each remains isolated, so one optional game cannot disable the Recreation shell or another game. -->
 <script type="module" src="/systems/baseline-recreation/games/path-recall/js/path-recall.js?v=sha256-4939f5135821faeb"></script>
 <script type="module" src="/systems/baseline-recreation/games/combat-sequence/js/combat-sequence.js?v=sha256-96b3bac3aa1d34c0"></script>

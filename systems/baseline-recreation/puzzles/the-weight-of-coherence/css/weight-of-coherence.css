@@ -1,9 +1,10 @@
 /* The Weight of Coherence jigsaw — isolated puzzle module */
 #puzzles .puzzle-library-card{overflow:hidden}
 #weightCoherencePuzzle{display:grid;gap:10px}
-.weight-coherence-intro{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;justify-items:center;padding:clamp(6px,1.5vw,16px);border:1px solid rgba(var(--recreation-copper-light-rgb),.22);border-radius:18px;background:linear-gradient(145deg,rgba(var(--recreation-burgundy-rgb),.86),rgba(var(--recreation-rose-rgb),.58))}
-.weight-coherence-art{display:block;width:auto;height:auto;max-width:100%;max-height:75vh;max-height:75svh;object-fit:contain;border-radius:14px;border:1px solid rgba(var(--recreation-copper-light-rgb),.22);box-shadow:0 16px 34px rgba(0,0,0,.28)}
-.weight-coherence-copy{display:grid;gap:8px;align-content:center;user-select:text;-webkit-user-select:text;cursor:text}
+.jigsaw-story{border-block:1px solid rgba(var(--recreation-copper-light-rgb),.22)}
+.jigsaw-story summary{padding:10px 4px;cursor:pointer;font-weight:700;color:var(--recreation-ink)}
+.jigsaw-story[open] summary{margin-bottom:8px}
+.weight-coherence-copy{user-select:text;-webkit-user-select:text;cursor:text}
 .weight-coherence-copy h2,.weight-coherence-copy p{user-select:text;-webkit-user-select:text}
 .weight-coherence-copy h2{margin:0;background:none;color:var(--recreation-ink);-webkit-text-fill-color:var(--recreation-ink);font-size:clamp(1.35rem,2.4vw,2rem)}
 .weight-coherence-copy p{max-width:70ch;margin:0 auto 1rem;white-space:pre-line;color:rgba(var(--recreation-ink-rgb),.78);-webkit-text-fill-color:rgba(var(--recreation-ink-rgb),.78);line-height:1.55}
@@ -464,10 +465,7 @@ body.weight-coherence-pseudo-fullscreen #weightCoherencePuzzle{
   background:linear-gradient(90deg,#5571ce,#8da5f2);
 }
 
-#weightCoherencePuzzle>.weight-coherence-intro[hidden],
 #weightCoherencePuzzle>.jigsaw-live-xp[hidden],
-#weightCoherencePuzzle.is-artwork-panel>.weight-coherence-launch-row,
-#weightCoherencePuzzle.is-artwork-panel>.weight-coherence-workspace,
 #weightCoherencePuzzle.is-progress-panel>.weight-coherence-launch-row,
 #weightCoherencePuzzle.is-progress-panel>.weight-coherence-workspace{
   display:none!important;

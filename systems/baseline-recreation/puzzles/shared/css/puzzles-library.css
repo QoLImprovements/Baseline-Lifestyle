@@ -5,23 +5,38 @@ body[data-app="recreation"] .puzzle-library-list{
   gap:12px;
   align-items:stretch;
 }
-body[data-app="recreation"] .puzzle-library-group{
-  grid-column:1 / -1;
+#jigsawsList .jigsaw-collections,
+#jigsawsList .jigsaw-caption{
   display:flex;
   align-items:center;
-  gap:10px;
-  margin:12px 0 0;
-  color:rgba(var(--recreation-ink-rgb),.86);
-  font-size:13px;
-  font-weight:950;
-  letter-spacing:.08em;
-  text-transform:uppercase;
+  justify-content:space-between;
+  gap:8px 14px;
+  flex-wrap:wrap;
 }
-body[data-app="recreation"] .puzzle-library-group::after{
-  content:"";
-  height:1px;
-  flex:1;
-  background:rgba(var(--recreation-copper-light-rgb),.22);
+#jigsawsList .game-toggle-row{margin:0;display:flex;gap:6px;flex-wrap:wrap}
+#jigsawsList .jigsaw-poster{
+  display:grid;
+  align-items:center;
+  justify-items:center;
+  grid-template-columns:52px minmax(0,1fr) 52px;
+  gap:12px;
+  background:rgba(var(--recreation-burgundy-rgb),.46);
+  border:1px solid rgba(var(--recreation-copper-light-rgb),.22);
+  border-radius:16px;
+  padding:12px;
+}
+#jigsawPosterImage{display:block;width:100%;height:clamp(260px,55vh,900px);height:clamp(260px,55svh,900px);object-fit:contain}
+#jigsawsList [data-poster-step]{display:grid;place-items:center;width:48px;height:48px;padding:0}
+#jigsawsList [data-poster-step] svg{width:24px;height:24px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#jigsawsList .jigsaw-caption>div{flex:1;min-width:0}
+#jigsawsList .jigsaw-caption h3{margin:0;color:var(--recreation-ink);font-size:clamp(1.1rem,2vw,1.65rem);overflow-wrap:anywhere}
+#jigsawsList [data-poster-description]{margin:0;line-height:1.5;color:rgba(var(--recreation-ink-rgb),.82)}
+#jigsawsList [data-jigsaw-id]{min-height:44px;min-width:96px}
+@media(max-width:760px){
+  #jigsawsList .jigsaw-poster{grid-template-columns:minmax(0,1fr);gap:4px;padding:4px}
+  #jigsawsList [data-poster-step]{width:76px;height:44px}
+  #jigsawsList [data-poster-step] svg{transform:rotate(90deg)}
+  #jigsawPosterImage{height:auto;max-height:48vh;max-height:48svh}
 }
 body[data-app="recreation"] .puzzle-library-row-wrap{
   position:relative;

@@ -162,7 +162,8 @@ test('one jigsaw player switches artwork, dimensions, copy and save authority', 
   assert.match(player, /BOARD_WIDTH>BOARD_HEIGHT\?'landscape':'portrait'/);
   assert.match(player, /APP=String\(activePuzzle\.app\|\|'weightcoherence'\)/);
   assert.match(player, /baseline:jigsaw-select/);
-  assert.match(player, /refs\.introArt\.src=activePuzzle\.image/);
+  assert.match(player, /image\.src=activePuzzle\.image/);
+  assert.match(player, /refs\.description\.textContent=activePuzzle\.description/);
   assert.match(player, /refs\.title\.textContent=activePuzzle\.title\|\|'Jigsaw'/);
   assert.match(playerCss, /aspect-ratio:var\(--weight-coherence-aspect,1122 \/ 1402\)/);
   assert.doesNotMatch(player, /localStorage|sessionStorage|indexedDB/);
@@ -260,12 +261,18 @@ test('The Making of Shere Khan shares XP and the three jungle artworks use the r
   assert.equal(shared.totalXpEarned, 90);
   assert.equal(shared.level, 2);
 });
-
-test('Jigsaws open on the puzzle with the full artwork and commentary in a separate panel', () => {
-  assert.match(html, /data-jigsaw-panel="game" aria-expanded="true"/);
-  assert.match(html, /data-jigsaw-panel="artwork" aria-controls="weightCoherenceArtworkPanel" aria-expanded="false"/);
-  assert.match(html, /id="weightCoherenceArtworkPanel" hidden>\s*<img [^>]+id="weightCoherenceArt"[\s\S]*?id="weightCoherenceDescription"/);
-  assert.match(playerCss, /\.weight-coherence-art\{[^}]*object-fit:contain/);
-  const normalise = runInNewContext('(' + player.match(/function jigsawPanelName\(panel\)\{[^}]+\}/)[0] + ')');
-  assert.deepEqual([null,'unknown','game','artwork','progress'].map(normalise), ['game','game','game','artwork','progress']);
+test('Poster navigation is separate from selection and the story starts closed', () => {
+  assert.match(html, /data-poster-step="-1"[\s\S]*id="jigsawPosterImage"[\s\S]*data-poster-step="1"/);
+  assert.match(html, /data-jigsaw-id="">Select<\/button>/);
+  assert.match(html, /<details class="weight-coherence-copy jigsaw-story" id="weightCoherenceStory">\s*<summary>Story<\/summary>/);
+  assert.match(library, /poster\.src=item\.image/);
+  assert.match(libraryCss, /#jigsawPosterImage\{[^}]*object-fit:contain/);
+  assert.match(libraryCss, /@media\(max-width:760px\)[^{]*\{[^@]*rotate\(90deg\)/);
+  const positions=[1,0];
+  const step=runInNewContext('('+library.match(/function stepPoster\(step\)\{[^}]+\}/)[0]+')',
+    {groups:[{}, {items:[1,2,3]}], collectionIndex:1, positions, showPoster(){}});
+  step(-1);
+  assert.deepEqual(positions,[1,2]);
+  step(1);
+  assert.deepEqual(positions,[1,0]);
 });
