@@ -28,6 +28,9 @@ async function hold(page,at,to) {
   await page.mouse.up();
 }
 async function checkBalance(page) {
+  const sizes = await page.locator('.player-controls button:visible:not(#showKeys)').evaluateAll(buttons=>
+    buttons.map(button=>[button.offsetWidth,button.offsetHeight].join('x')));
+  expect(new Set(sizes).size).toBe(1);
   const middle = (await centre(page.locator('.player-controls')))[0];
   for (const id of ['clock','position']) {
     expect(Math.abs((await centre(page.locator('#'+id)))[0]-middle)).toBeLessThan(1);
@@ -40,7 +43,7 @@ async function checkBalance(page) {
 
 test('Landscape practice keeps the score visible and cues both hands',async ({page})=>{
   await page.setViewportSize({width:740,height:360});
-  await page.goto('/baseline-music/system');
+  await page.goto('/baseline-music/system?piece=valse-lente-op-33');
   await expect(page.locator('#showKeys')).toBeHidden();
   await page.locator('#expand').click();
   await page.locator('#showKeys').click();
@@ -125,7 +128,7 @@ test('Complexity stays on one line and the keyboard follows the selected instrum
 
 test('A dragged passage and two separate holds include the last note and clear cleanly',async ({page})=>{
   await page.setViewportSize({width:800,height:440});
-  await page.goto('/baseline-music/system');
+  await page.goto('/baseline-music/system?piece=valse-lente-op-33');
   await page.locator('#expand').click();
   await expect(page.locator('#expand')).toHaveAttribute('aria-pressed','true');
   await page.locator('#notation svg').waitFor({state:'visible'});
@@ -157,8 +160,9 @@ test('A dragged passage and two separate holds include the last note and clear c
 test('Dense music fills the available width without changing its playback length',async ({page})=>{
   await page.setViewportSize({width:390,height:760});
   await page.goto('/baseline-music/system');
-  await expect(page.locator('#pick option[value="find-your-way"]')).toHaveCount(0);
-  await page.selectOption('#pick','spinach-rag');
+  await expect(page.locator('#library a[href*="piece=find-your-way"]')).toHaveCount(0);
+  await expect(page.locator('#reader')).toBeHidden();
+  await page.locator('#library a[href*="piece=spinach-rag"]').click();
   await expect(page.locator('#pieceTitle')).toHaveText('Spinach Rag');
   await expect(page.locator('#showKeys')).toBeHidden();
   const title = await page.locator('#pieceTitle').boundingBox();
@@ -183,7 +187,7 @@ test('Key guide stays available on desktop and shows clarinet concert pitch',asy
   const page = await browser.newPage({baseURL,hasTouch:false,viewport:{width:1280,height:800}});
   try {
     await serveMusic(page);
-    await page.goto('/baseline-music/system?instrument=clarinet');
+    await page.goto('/baseline-music/system?piece=valse-lente-op-33&instrument=clarinet');
     const guide = page.getByRole('button',{name:'Key guide'});
     await guide.click();
     await checkBalance(page);
@@ -204,4 +208,31 @@ test('Key guide stays available on desktop and shows clarinet concert pitch',asy
   } finally {
     await page.close();
   }
+});
+
+test('Library links restore filters after refresh and fullscreen stays flush while scrolling',async ({page})=>{
+  await page.setViewportSize({width:390,height:810});
+  await page.goto('/baseline-music/system');
+  await expect(page.locator('#reader')).toBeHidden();
+  await page.selectOption('#category','Classical');
+  await page.fill('#searchMusic','valse');
+  const entry=page.locator('#library a');
+  await expect(entry).toHaveAttribute('href',/piece=valse-lente-op-33/);
+  await entry.click();
+  await page.reload();
+  await expect(page.locator('#hymns')).toBeHidden();
+  await page.click('#expand');
+  await expect(page.locator('#expand')).toHaveAttribute('aria-pressed','true');
+  await page.locator('#reader').evaluate(el=>{el.scrollTop=500;});
+  await expect.poll(()=>page.locator('#transport').evaluate(el=>el.getBoundingClientRect().top)).toBe(0);
+  await checkBalance(page);
+  await page.click('#expand');
+  await page.click('#musicLibrary');
+  await expect(page.locator('#searchMusic')).toHaveValue('valse');
+  await expect(page.locator('#category')).toHaveValue('Classical');
+  await expect(entry).toHaveCount(1);
+  await page.goBack();
+  await expect(page.locator('#notation svg')).toBeVisible();
+  await page.goForward();
+  await expect(page.locator('#reader')).toBeHidden();
 });

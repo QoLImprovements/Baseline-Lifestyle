@@ -14,7 +14,7 @@
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-4de30aaec2f14401" data-baseline-gradient-alignment="true">
-<link href="/systems/baseline-music/css/music.css?v=sha256-187163d1778b9d4f" rel="stylesheet">
+<link href="/systems/baseline-music/css/music.css?v=sha256-4751bca1ccb7b446" rel="stylesheet">
 <meta property="og:description" content="Practise sheet music on piano or B♭ clarinet. Choose your arrangement and read either piano hand separately or both together.">
 <meta property="og:title" content="The Music Room">
 <meta property="og:type" content="website">
@@ -60,23 +60,23 @@
 <!-- END GENERATED SITE BANNER -->
 <div class="bl-scroll">
 <header class="hero" id="top">
-  <div class="hero-inner"><h1 class="title">The Music Room</h1></div>
-  <nav class="tabs" aria-label="The Music Room tabs">
-    <button class="tab" aria-selected="true" data-target="system">Music Pieces</button>
+  <div class="hero-inner"><div><h1 class="title">The Music Room</h1></div></div>
+  <nav class="tabs" aria-label="Primary navigation tabs">
+    <a class="tab active" id="musicLibrary" href="/baseline-music/system" aria-current="page">Music Library</a>
+    <a class="tab" id="sheetLink" hidden>Sheet Music</a>
   </nav>
 </header>
 <main class="wrap">
-  <section class="section active" id="system" aria-label="Music Pieces">
-    <aside id="hymns">
-      <h2>Music library</h2>
+  <section class="section active" id="system" aria-label="The Music Room">
+    <section id="hymns" aria-label="Music Library">
+      <h2>Pieces</h2>
       <input type="search" id="searchMusic" placeholder="Search pieces or composers" aria-label="Search pieces or composers">
       <select id="category" aria-label="Music category"><option value="">All categories</option></select>
       <select id="group" aria-label="Composer or subcategory"><option value="">All subcategories</option></select>
       <nav id="library" aria-label="Music pieces"></nav>
-      <select id="pick" aria-label="Select a piece"></select>
-    </aside>
+    </section>
     <p id="missingScore" role="status" hidden>This piece is unavailable. Choose another piece from the music library.</p>
-    <article id="reader" aria-label="Sheet music">
+    <article id="reader" aria-label="Sheet music" hidden>
       <div id="scoreOptions">
         <div class="music-tools">
           <label>Instrument<select id="instrument"><option value="piano">Piano</option><option value="clarinet">B♭ Clarinet</option></select></label>
@@ -151,7 +151,7 @@
         </div>
       </div>
       <div class="paper">
-        <h2 id="pieceTitle" aria-live="polite">Amazing Grace</h2>
+        <h2 id="pieceTitle" tabindex="-1" aria-live="polite"></h2>
         <div id="credit"></div>
         <p id="scope"></p>
         <div id="printedPages" class="edition-pages" hidden></div>
@@ -167,6 +167,6 @@
 <script defer src="/systems/baseline-music/vendor/abcjs-basic-min.js?v=sha256-9a6ac915174d0cb0"></script>
 <script defer src="/systems/baseline-music/js/hymns.js?v=sha256-bc05571d21ee53f9"></script>
 <script defer src="/systems/baseline-music/js/player.js?v=sha256-8031596cbd99f285"></script>
-<script defer src="/systems/baseline-music/js/music.js?v=sha256-5ee8a066a43dc003"></script>
+<script defer src="/systems/baseline-music/js/music.js?v=sha256-bfb3474275afe0ea"></script>
 </body>
 </html>

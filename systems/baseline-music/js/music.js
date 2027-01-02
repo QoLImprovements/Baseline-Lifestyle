@@ -5,7 +5,9 @@
     ['library','category','searchMusic','instrument','level','hands','reader','expand','notation'].map(byId);
   const verses = byId('verses');
   const verseCount = () => verses.value==='one' ? 1 : (piece.verses || 1);
-  const pick = byId('pick');
+  const catalogue = byId('hymns'), home = byId('musicLibrary'), sheet = byId('sheetLink');
+  const scroll = reader.closest('.bl-scroll');
+  const libraryURL = home.href;
   if(!Array.isArray(window.baselineHymns) || !window.baselineHymns.length){
     reader.hidden=true;
     byId('hymns').hidden=true;
@@ -280,44 +282,65 @@
       hands.value, Boolean((piece.parts ? current() : piece.edition)?.descant));
   }
 
-  function select(h){
-    piece=h;
-    verses.value='all';
-    hands.value='both';
-    show();
-    if (compact.matches) reader.scrollIntoView({block:'start'});
-    save();
+  function view(reading) {
+    catalogue.hidden=reading;
+    reader.hidden=sheet.hidden=!reading;
+    for (const tab of [home,sheet]) {
+      const active = tab===sheet ? reading : !reading;
+      tab.classList.toggle('active',active);
+      if (active) tab.setAttribute('aria-current','page');
+      else tab.removeAttribute('aria-current');
+    }
+    if (reading) sheet.href=location.href;
   }
   function list() {
     const query=normal(search.value.trim());
     library.replaceChildren();
-    pick.replaceChildren();
     for(const h of all){
       if(category.value && family(h)!==category.value || group.value && h.group!==group.value ||
         !normal([h.title,h.group,h.credit,family(h)].join(' ')).includes(query)) continue;
-      const versions=arrangements(h);
-      const range=versions[0].value+'–'+versions.at(-1).value;
-      pick.add(new Option(h.title+' · '+range,slug(h)));
-      const button=document.createElement('button');
+      const link=document.createElement('a');
+      const url=new URL(libraryURL);
+      url.searchParams.set('piece',slug(h));
+      if (!piano()) url.searchParams.set('instrument','clarinet');
+      for (const [key,field] of [['category',category],['group',group],['search',search]]) {
+        if (field.value) url.searchParams.set(key,field.value);
+      }
+      link.href=url.href;
+      const title=document.createElement('strong');
+      title.textContent=h.title;
       const detail=document.createElement('small');
-      detail.textContent=(h.group || family(h))+' · '+range;
-      button.append(h.title,detail);
-      if(piece===h) button.setAttribute('aria-current','true');
-      button.onclick=()=>{
-        select(h);
-        library.querySelector('[aria-current]')?.focus({preventScroll:true});
-        reader.scrollIntoView({block:'nearest'});
-      };
-      library.append(button);
+      detail.textContent=[h.credit || h.group,family(h)].filter(Boolean).join(' · ');
+      const versions=arrangements(h);
+      const range=document.createElement('span');
+      const low=versions[0].value, high=versions.at(-1).value;
+      range.textContent=low===high ? String(low) : low+'–'+high;
+      range.title=piano()?'Piano complexity':'Clarinet complexity';
+      link.append(title,detail,range);
+      library.append(link);
     }
-    pick.disabled=!pick.length;
-    if(!pick.length) library.textContent='No matching pieces.';
-    if(!piece || ![...pick.options].some(o=>o.value===slug(piece))){
-      pick.add(new Option(pick.length?'Choose a piece':'No matching pieces',''),0);
-      pick.options[0].disabled=true;
-      pick.value='';
-    } else pick.value=slug(piece);
+    if (!library.childElementCount) library.textContent='No matching pieces.';
   }
+  function navigate(event) {
+    const link=event.target.closest('a');
+    if (!link || event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    if (link===home && !reader.hidden) {
+      history.pushState(history.state,'',home.href);
+      restore();
+      return;
+    }
+    if (link===home) return;
+    const state={...history.state,musicLibrary:{scroll:scroll.scrollTop,piece:link.href}};
+    const filtered=new URL(link.href);
+    filtered.searchParams.delete('piece');
+    history.replaceState(state,'',filtered);
+    history.pushState(state,'',link.href);
+    restore();
+    byId('pieceTitle').focus({preventScroll:true});
+  }
+  library.addEventListener('click',navigate);
+  home.addEventListener('click',navigate);
 
   const printButton=byId('facsimile'), pages=byId('printedPages'), zoom=byId('zoomScore');
   function setPrint(open) {
@@ -355,7 +378,7 @@
   zoom.onclick=()=>zoom.setAttribute('aria-pressed',String(pages.classList.toggle('zoom')));
 
   function show(value){
-    reader.hidden=false;
+    view(true);
     byId('missingScore').hidden=true;
     setPrint(false);
     byId('pieceTitle').textContent=piece.title;
@@ -394,7 +417,6 @@
       scope.textContent=[label,piece.stanzas,detail].filter(Boolean).join(' · ');
     }
     byId('levelInfo').textContent=current().label+' · '+(piano()?'Piano':'B♭ clarinet')+' · '+versions[0].value+'–'+versions.at(-1).value+' of 30';
-    list();
     engrave();
   }
 
@@ -409,36 +431,57 @@
     if (pages.hidden) url.searchParams.delete('view');
     else url.searchParams.set('view','print');
     history.pushState(history.state,'',url);
+    sheet.href=url.href;
+    setReturnLink(url);
   }
   function groups(){
     group.replaceChildren(new Option('All subcategories',''));
     const subset=all.filter(h=>!category.value || family(h)===category.value);
     for(const g of [...new Set(subset.map(h=>h.group).filter(Boolean))].sort(alphabetical.compare)) group.add(new Option(g,g));
   }
+  function setReturnLink(url){
+    const target=new URL(libraryURL);
+    for (const key of ['category','group','search','instrument']){
+      if (url.searchParams.has(key)) target.searchParams.set(key,url.searchParams.get(key));
+    }
+    home.href=target.href;
+  }
   function restore(){
+    setReturnLink(new URL(location.href));
     const q=new URLSearchParams(location.search);
-    piece=q.get('piece') ? all.find(h=>slug(h)===q.get('piece')) : window.baselineHymns[0];
+    const wasLibrary=reader.hidden;
+    piece=all.find(h=>slug(h)===q.get('piece'));
     instrument.value=q.get('instrument')==='clarinet'?'clarinet':'piano';
     hands.value=['left','right'].includes(q.get('hands'))?q.get('hands'):'both';
     verses.value=piece?.verses && q.get('verses')==='one'?'one':'all';
-    category.value=search.value='';
-    groups();
     if(!piece){
       player.pause();
-      reader.hidden=true;
-      byId('missingScore').hidden=false;
+      if (document.fullscreenElement===reader) document.exitFullscreen();
+      reader.classList.remove('expanded');
+      view(false);
+      byId('missingScore').hidden=!q.has('piece');
+      const saved=history.state?.musicLibrary;
+      category.value=q.get('category') || '';
+      if (category.selectedIndex<0) category.selectedIndex=0;
+      groups();
+      group.value=q.get('group') || '';
+      if (group.selectedIndex<0) group.selectedIndex=0;
+      search.value=q.get('search') || '';
       list();
+      scroll.scrollTop=saved?.scroll || 0;
+      if (!wasLibrary) [...library.children].find(a=>a.href===saved?.piece)?.focus({preventScroll:true});
       return;
+    }
+    if (wasLibrary) {
+      settings(false);
+      scroll.scrollTop=0;
     }
     const value=Number(q.get('level'));
     // Old links used adjacent numbers for textures. Preserve those selections.
     show(!q.has('scale') && piece.start ? arrangements(piece)[value-piece.start]?.value : value);
     if(piece.print && q.get('view')==='print') setPrint(true);
-    const selected=library.querySelector('[aria-current]');
-    if(selected) library.scrollTop=selected.offsetTop-library.offsetTop;
   }
   for(const name of [...new Set(all.map(family))].sort(alphabetical.compare)) category.add(new Option(name,name));
-  pick.onchange=()=>select(all.find(h=>slug(h)===pick.value));
   category.onchange=()=>{groups();list();};
   search.oninput=group.onchange=list;
   instrument.onchange=()=>{show();save();};
