@@ -34,7 +34,7 @@ test('Only complete reviewed versions and their approved pages ship',()=>{
     "Romance · Eine kleine Nachtmusik",
     "In Peace Your Sheep May Graze",
     "O Rest in the Lord",
-    "Where’er You Walk","Eyes On Me"]);
+    "Where’er You Walk","Eyes On Me","Spinach Rag"]);
   assert.deepEqual(works.map(h=>h.title),review.scores.map(h=>h.title));
   const pages=[];
   for(const [index,h] of works.entries()){
@@ -47,6 +47,25 @@ test('Only complete reviewed versions and their approved pages ship',()=>{
     if(h.print) h.print.heights.forEach((_,i)=>pages.push(h.print.id+'-'+(i+1)));
   }
   assert.deepEqual(pages,review.pages);
+});
+
+test('Spinach Rag keeps the key changes, octave runs and final cadence',()=>{
+  const work=published.baselineHymns.find(h=>h.title==='Spinach Rag');
+  assert.equal(work.category,'Video Game Music');
+  const piano=work.parts.piano[0], wind=work.parts.clarinet[0];
+  for(const part of [piano,wind]){
+    assert.equal(part.right.length,50);
+    assert.equal(part.original,true);
+    assert.match(part.right[18],/^\[K:A\]/);
+    assert.match(part.right[42],/^\[K:D\]/);
+    assert.equal(part.right[34],part.right[38]);
+    assert.equal(part.right[8],part.right[48]);
+  }
+  assert.equal(piano.left.length,50);
+  assert.match(piano.right[34],/a'b'a'/);
+  assert.match(wind.right[34],/aba/);
+  assert.match(piano.left[49],/\[D,,D,\]4$/);
+  assert.match(wind.right[49],/!accent!a4$/);
 });
 
 test('Eyes On Me keeps distinct playable editions under one title',()=>{
@@ -178,6 +197,7 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
   // Check new entries against the score before updating this inventory.
   const expected={
     'Eyes On Me':63,
+    'Spinach Rag':50,
     'Valse lente, Op. 33':96,
     'Before Your majesty I stand':50,
     'Jesu, My Joy':59,
