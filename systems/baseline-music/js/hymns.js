@@ -594,6 +594,36 @@ window.baselineHymns = [];
       '[E,G,]4 [E,F,]4|[E,G,]6 !tenuto!B,2|C4 C4|B,2 F,2 B,,2 z2|B,,2 ^C,2 ^D,2 B,,2|E,2 F,2 G,2 z2|F,2 F,2 ^G,2 E,2|A,2 B,2 C2 z2|D2 C2 B,2 A,2|A,2 D,2 E,2 [D,A,]2|[E,A,]4 [E,^G,]3 A,|[A,,E,A,]4 z4',
       '[G,B,]4 [F,A,]4','[G,B,]2 A,,2 B,,2 C,2|F,2 E,2 F,2 z2|D,4 C,4|G,,4 D,,4|G,,2 C,2 D,2 D,,2|!fermata![G,,D,]8'),
     returns(1,'D4 D4','E4 E4|E6 x2|x8|[B,^D]6 x2|x8|x8|E6 E2|E6 z2|x8|x8|x8|x8','D4 D4','x8|x8|x8|x8|x8|x8'));
+
+  // Philip Keveren, pp. 1–3. In bars 28–32 the tune passes between hands.
+  score('Living Hope','Phil Wickham & Brian Johnson · arr. Philip Keveren','C','4/4',80,'Hymns','With praise · contemporary worship',
+    '"^C"!mf!z4 z !1!C CG|"^Fadd2"[CG]4- [CG]CCG|"^C"[CG]4- [CG]CCG|"^Fadd2"[CG]4- [CG]CCE|'+
+    'E2 E2- ECDE|"^G"E2 D2- D!1!C!2!EG|"^F"A2 A2- "^Am"AGGE|"^Gsus"D4 z !1!C CE|'+
+    '"^C"E2 E2- ECDE|E2 D2- DCED|"^F"C3 E "^Gsus"D3 C|"^C"C4 z !1!C !2!EG|"^F"A2 A2- AAA G|'+
+    '"^C"G2 E2- EAAG|"^Am"G2 E2 F2 E2|"^Gsus"D4 z C CE|"^C"E2 E2- ECDE|'+
+    '"^G"E2 D4 ED|"^F"C3 E "^Gsus"D2 C2|"^C"C6 !f!!4!cB|"^F"A4 "^C"G2 Gc|'+
+    '"^G"BBBc "^Am"c2 cB|"^F"A4 "^C"G2 Gc|"^G"BBBc "^Am"c2 "^G"!3!cB|'+
+    '"^F"AAAc "^C"c2 cc|"^G"dedc "^Am"c2 cB|"^F"c3 c "^Gsus"c2 "^G"B2|'+
+    '"^C"c6 z2|"^F"FA c2 "^C"EG c2|"^G"[Gd]4 "^Am"[Ae]4|"^F"FA c2 "^C"EG c2|'+
+    '"^G"[Gd]4 "^Am"[Ae]2 !3!cB|"^F"AAAc "^C"c2 cc|"^G"dedc "^Am"c2 cB|"^F"c3 c "^Gsus"c2 "^G"B2|"^C"!fermata![Ec]8',
+    '[C,G,]2 [C,G,]6|[F,,C,]2 [F,,C,]6|[C,G,]2 [C,G,]6|[F,,C,]2 [F,,C,]6|'+
+    '[C,G,]2 [C,G,]6|[G,,D,]2 [G,,D,]6|[F,,C,]4 [A,,E,]4|[G,,D,]2 [G,,D,]6|'+
+    '[C,G,]2 [C,G,]6|[G,,D,]2 [G,,D,]6|[F,,C,]4 [G,,D,]4|[C,G,]2 [C,G,]6|F,C F,4 F,C|'+
+    'E,G, C4 C,B,,|A,,E, G,4 E,A,,|[G,,D,]8|[C,G,]2 [C,G,]6|'+
+    '[G,,D,]2 [G,,D,]6|[F,,C,]4 [G,,D,]4|[C,,G,,]8|F,A, C2 E,G, C2|'+
+    'G,B, D2 A,C E2|F,A, C2 E,G, C2|G,B, D2 [A,E]2 [G,D]2|'+
+    'F,A, C2 E,G, C2|G,B, D2 A,C E2|F,A, C2 [G,D]4|'+
+    '[EG]2 [DF]2 [CE]2 CB,|A,4 G,2 G,C|B,B,B,C C2 CB,|A,4 G,2 G,C|'+
+    'B,B,B,C C2 A,G,|F,A, C2 E,G, C2|G,B, D2 A,C E2|"^rit."F,A, C2 [G,D]4|!fermata![C,G,]8',
+    undefined,undefined,[(
+      '* * *|* * * * *|* * * * *|* * How great the|chasm * * that lay be-|tween us, * how high the|moun-tain * I could not|climb. In des-per-|'+
+      'a-tion * I turned to|heav-en, * and spoke Your|name in-to the|night. Then, through the|dark-ness, * Your lov-ing|'+
+      'kind-ness * tore through the|shad-ows of my|soul. The work is|fin-ished, * the end is|writ-ten. Je-sus|Christ, my liv-ing|hope. Hal-le-|'+
+      'lu-jah! Praise the|One who set me free. Hal-le-|lu-jah! Death has|lost its grip on me. You have|'+
+      'bro-ken ev-’ry chain, there’s sal-|va-tion in Your name. Je-sus|Christ, my liv-ing|'+
+      'hope.~Hal~le-|lu- * * jah! * Praise~the|One~who~set~me free.~Hal~le-|lu- * * jah! * Death~has|lost~its~grip~on me. You have|'+
+      'bro-ken ev-’ry chain, there’s sal-|va-tion in Your name. Je-sus|Christ, my liv-ing|hope.'
+    ).split('|')]);
 })();
 
 // Eyes On Me. Each setting has its own metre, form and practice levels.
