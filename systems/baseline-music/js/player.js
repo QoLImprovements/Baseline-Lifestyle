@@ -7,11 +7,16 @@ window.createScorePlayer = function (reader, notation) {
     ['perform','rewind','sound','follow','repeat','volume','rate','position','clock','audioMessage','transport'].map(get);
   const actionLabel = play.querySelector('span');
   function setAction(action) {
-    actionLabel.textContent = action;
+    play.title = actionLabel.textContent = action;
     play.dataset.action = action;
   }
   const enabled = el => el.getAttribute('aria-pressed') === 'true';
-  const toggle = el => el.setAttribute('aria-pressed',String(!enabled(el)));
+  function toggle(el) {
+    const active = !enabled(el);
+    el.setAttribute('aria-pressed',String(active));
+    el.title = el===showKeys ? (active?'Hide key guide':'Show key guide')
+      : 'Turn '+el.textContent.toLowerCase()+(active?' off':' on');
+  }
   const roots = {piano:[41,45,49,53,57,61,65,69,73,77], clarinet:[53,58,62,65,70,74,77]};
   const buffers = new Map();
   let context, output, room, bus, timer;

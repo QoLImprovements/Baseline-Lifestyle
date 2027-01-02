@@ -73,9 +73,11 @@ test('Landscape practice keeps the score visible and cues both hands',async ({pa
   await expect(play.locator('.play-icon')).toBeVisible();
   await play.click();
   await expect(play.locator('.cancel-icon')).toBeVisible();
+  await expect(play).toHaveAttribute('title','Cancel');
   await expect(page.locator("#audioMessage")).toContainText("Starting in");
   await expect.poll(async ()=>Number(await position.inputValue()),{timeout:8500}).toBeGreaterThan(cue);
   await expect(play.locator('.pause-icon')).toBeVisible();
+  await expect(play).toHaveAttribute('title','Pause');
   await expect(play.locator('.play-icon')).toBeHidden();
   await play.click();
   await expect(play).toHaveAccessibleName('Resume');

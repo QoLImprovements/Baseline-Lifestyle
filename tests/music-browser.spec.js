@@ -568,7 +568,7 @@ for(const width of [320,390,820]){
   test('Compact player keeps music visible and settings usable at '+width,async({page})=>{
     await page.setViewportSize({width,height:780});
     await page.goto(route+'?piece=valse-lente-op-33');
-    const toggle=page.getByRole('button',{name:'Settings',exact:true});
+    const toggle=page.getByRole('button',{name:'Adjustments',exact:true});
     const panel=page.locator('#scoreOptions');
     const paper=page.locator('.paper');
     await expect(panel).toBeHidden();
@@ -705,4 +705,67 @@ test('Ahead On Our Way keeps the bar 17 tempo change through hand and instrument
   await page.selectOption('#instrument','clarinet');
   await checkTime();
   expect(await page.evaluate(()=>window.lastPitch)).toBe(82);
+});
+
+for(const fallback of [false,true]){
+  test('Desktop fullscreen groups adjustments and restores the score controls '+(fallback?'without native fullscreen':'on native exit'),async({page})=>{
+    if(fallback) await page.addInitScript(()=>{Element.prototype.requestFullscreen=undefined;});
+    await page.setViewportSize({width:1440,height:900});
+    await page.goto(route+'?piece=ahead-on-our-way');
+    const panel=page.locator('#scoreOptions'), toggle=page.locator('#controlsToggle');
+    await expect(panel).toBeVisible();
+    await expect(toggle).toBeHidden();
+    await expect(page.locator('#perform')).toHaveAttribute('title','Play');
+    await page.click('#expand');
+    await expect(panel).toBeHidden();
+    await expect(page.locator('#playbackOptions')).toBeHidden();
+    await expect(toggle).toHaveAttribute('title','Adjustments');
+    expect((await page.locator('.paper').boundingBox()).y).toBeLessThan(85);
+    for(const id of ['rewind','perform','showKeys','controlsToggle','expand']){
+      const box=await page.locator('#'+id).boundingBox();
+      expect(await page.evaluate(({x,y,width,height})=>document.elementFromPoint(x+width/2,y+height/2).closest('button')?.id,box)).toBe(id);
+    }
+    await toggle.click();
+    await expect(page.locator('#playbackOptions')).toBeVisible();
+    await expect(page.locator('#original svg')).toBeVisible();
+    await expect(page.locator('#original')).toHaveText('');
+    await expect(page.locator('#original')).toHaveAccessibleName(/Restore original/);
+    await page.selectOption('#hands','left');
+    await page.click('#original');
+    await expect(page.locator('#hands')).toHaveValue('both');
+    await page.click('#repeat');
+    await expect(page.locator('#repeat')).toHaveAttribute('title','Turn repeat off');
+    expect(await page.locator('#reader button').evaluateAll(buttons=>buttons.filter(b=>!b.title).map(b=>b.id))).toEqual([]);
+    await page.click('#expand');
+    await expect(toggle).toBeHidden();
+    await expect(panel).toBeVisible();
+    await expect(page.locator('#repeat')).toHaveAttribute('aria-pressed','true');
+  });
+}
+
+test('Practice puts the hands and keyboard next to the notation across layout changes',async({page})=>{
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.addInitScript(()=>{Element.prototype.requestFullscreen=undefined;});
+  await page.goto(route+'?piece=ahead-on-our-way');
+  await page.click('#showKeys');
+  const checkOrder=async()=>{
+    await expect(page.locator('#keyboard')).toBeVisible();
+    const rows=await page.evaluate(()=>['.player-controls','#playbackOptions','#pianoGuide','#keys','#notation']
+      .map(selector=>document.querySelector(selector).getBoundingClientRect())
+      .filter(box=>box.height>0).map(box=>[box.top,box.bottom]));
+    for(let i=1;i<rows.length;i++) expect(rows[i][0]).toBeGreaterThanOrEqual(rows[i-1][1]);
+    expect(rows.at(-1)[0]-rows.at(-2)[1]).toBeLessThanOrEqual(4);
+  };
+  await expect(page.locator('#playbackOptions')).toBeVisible();
+  await checkOrder();
+  await page.click('#expand');
+  for(const [width,height] of [[1280,800],[820,1024],[740,360],[390,780]]){
+    await page.setViewportSize({width,height});
+    await expect(page.locator('#playbackOptions')).toBeHidden();
+    await expect.poll(()=>page.locator('#notation .abcjs-bar.abcjs-v0').count()).toBe(85);
+    await checkOrder();
+  }
+  await expect(page.locator('#notation .abcjs-staff-wrapper')).toHaveCount(43);
+  expect(errors).toEqual([]);
 });

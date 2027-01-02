@@ -14,7 +14,7 @@
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-4de30aaec2f14401" data-baseline-gradient-alignment="true">
-<link href="/systems/baseline-music/css/music.css?v=sha256-fbae94b46ac780b9" rel="stylesheet">
+<link href="/systems/baseline-music/css/music.css?v=sha256-5df91f08a5e73601" rel="stylesheet">
 <meta property="og:description" content="Practise sheet music on piano or B♭ clarinet. Choose your arrangement and read either piano hand separately or both together.">
 <meta property="og:title" content="The Music Room">
 <meta property="og:type" content="website">
@@ -82,24 +82,26 @@
           <label>Instrument<select id="instrument"><option value="piano">Piano</option><option value="clarinet">B♭ Clarinet</option></select></label>
           <label>Complexity<select id="level" aria-describedby="levelInfo"></select></label>
           <label hidden>Verses<select id="verses"><option value="all">All verses</option><option value="one">One verse</option></select></label>
-          <button id="original" type="button">Original</button>
+          <button id="original" type="button" aria-label="Restore original" title="Restore original">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v6h6M3.5 10a8.5 8.5 0 1 1 1.8 8"/></svg>
+          </button>
           <label>Display<select id="hands"><option value="both">Both hands</option><option value="left">Left only</option><option value="right">Right only</option></select></label>
         </div>
-        <button type="button" id="facsimile" aria-pressed="false" aria-controls="printedPages" hidden>Complete piano score</button>
+        <button type="button" id="facsimile" title="View complete piano score" aria-pressed="false" aria-controls="printedPages" hidden>Complete piano score</button>
         <div id="levelInfo" aria-live="polite"></div>
         <details id="scaleGuide"><summary>How the 1–30 scale works</summary>
           <p>1–5 · First steps &nbsp; 6–10 · Developing &nbsp; 11–15 · Intermediate &nbsp; 16–20 · Advanced &nbsp; 21–25 · Expert &nbsp; 26–30 · Virtuoso</p>
           <p>These are practice estimates for the available arrangements. Rhythm, leaps, tempo and hand coordination all matter.</p>
-          <p>Original or Reset restores the default arrangement and both piano hands. Choose a lower number for a simpler version where available.</p>
+          <p>The circular arrow restores the default arrangement and both piano hands. Choose a lower number for a simpler version where available.</p>
         </details>
       </div>
       <div id="transport" role="group" aria-label="Score player">
         <div class="edition-tools" hidden>
-          <button type="button" id="practice">Back to player</button>
-          <button type="button" id="zoomScore" aria-pressed="false">Zoom</button>
+          <button type="button" id="practice" title="Back to player">Back to player</button>
+          <button type="button" id="zoomScore" title="Zoom in" aria-pressed="false">Zoom</button>
         </div>
         <div class="transport-row player-controls">
-          <button type="button" id="perform" disabled>
+          <button type="button" id="perform" title="Play" disabled>
             <span>Play</span>
             <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
               <path class="play-icon" d="M5 2 18 10 5 18Z"/>
@@ -113,14 +115,28 @@
             <output id="clock" aria-live="off">0:00</output>
             <input type="range" id="position" aria-label="Playback position" min="0" max="1" step="0.01" value="0">
           </div>
-          <button id="showKeys" type="button" title="Show or hide the key guide" aria-pressed="false" aria-controls="keyboard" hidden>
+          <button id="showKeys" type="button" title="Show key guide" aria-pressed="false" aria-controls="keyboard" hidden>
             <svg width="22" height="18" viewBox="0 0 24 18" aria-hidden="true" stroke="currentColor" fill="none"><rect x="1" y="1" width="22" height="16" rx="2"/><path d="M6 1v16M12 1v16M18 1v16"/><path stroke-width="3" d="M6 1v9M12 1v9M18 1v9"/></svg>
             <span>Key guide</span>
           </button>
-          <button id="controlsToggle" type="button" aria-expanded="false" aria-controls="scoreOptions playbackOptions" aria-label="Settings" title="Settings" hidden>
+          <button id="controlsToggle" type="button" aria-expanded="false" aria-controls="scoreOptions playbackOptions" aria-label="Adjustments" title="Adjustments" hidden>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h3m6 0h9M3 18h9m6 0h3"/><circle cx="9" cy="6" r="3"/><circle cx="15" cy="18" r="3"/></svg>
           </button>
-          <button id="expand" type="button" aria-pressed="false"><span>Fullscreen</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H3v6M15 3h6v6M3 15v6h6M21 15v6h-6"/><path d="M3 9h6V3M15 3v6h6M3 15h6v6M15 21v-6h6"/></svg></button>
+          <button id="expand" title="Fullscreen" type="button" aria-pressed="false"><span>Fullscreen</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H3v6M15 3h6v6M3 15v6h6M21 15v6h-6"/><path d="M3 9h6V3M15 3v6h6M3 15h6v6M15 21v-6h6"/></svg></button>
+        </div>
+        <div id="playbackOptions" class="transport-row settings">
+          <button type="button" id="follow" title="Turn auto-scroll off" aria-pressed="true">Auto-scroll</button>
+          <button type="button" id="repeat" title="Turn repeat on" aria-pressed="false">Repeat</button>
+          <button type="button" id="sound" aria-pressed="true" title="Turn sound off">Sound</button>
+          <label>Speed <output id="rateText" for="rate">100%</output>
+            <input id="rate" aria-label="Playback and scroll speed" type="range" min="50" max="150" step="5" value="100">
+          </label>
+          <label>Volume
+            <input id="volume" type="range" min="0" max="100" value="72">
+          </label>
+        </div>
+        <div id="passage" hidden><output id="passageLabel"></output><button type="button" id="clearPassage" title="Clear selection">Clear selection</button></div>
+        <div id="keyboard" hidden>
           <div id="pianoGuide" hidden title="Suggested fingers from 1 (thumb) to 5 (little finger)">
             <div class="hand left"><svg viewBox="0 0 54 58" aria-hidden="true">
                 <path fill="currentColor" d="M11 53C10 47 5 44 5 34V19a4 4 0 0 1 8 0v10h2V10a4 4 0 0 1 8 0v17h2V6a4 4 0 0 1 8 0v21h2V11a4 4 0 0 1 8 0v22l3-5c3-5 10-1 7 4l-8 13c-3 4-6 6-7 10H11Z"/>
@@ -132,20 +148,6 @@
                 <g fill="currentColor"><circle cx="49" cy="30" r="3.4"/><circle cx="39" cy="12" r="3.4"/><circle cx="29" cy="7" r="3.4"/><circle cx="19" cy="11" r="3.4"/><circle cx="9" cy="20" r="3.4"/></g>
               </svg><b>Right<span id="rightDigits"></span></b></div>
           </div>
-        </div>
-        <div id="playbackOptions" class="transport-row settings">
-          <button type="button" id="follow" aria-pressed="true">Auto-scroll</button>
-          <button type="button" id="repeat" aria-pressed="false">Repeat</button>
-          <button type="button" id="sound" aria-pressed="true" title="Turn sound off to practise with silent scrolling">Sound</button>
-          <label>Speed <output id="rateText" for="rate">100%</output>
-            <input id="rate" aria-label="Playback and scroll speed" type="range" min="50" max="150" step="5" value="100">
-          </label>
-          <label>Volume
-            <input id="volume" type="range" min="0" max="100" value="72">
-          </label>
-        </div>
-        <div id="passage" hidden><output id="passageLabel"></output><button type="button" id="clearPassage">Clear selection</button></div>
-        <div id="keyboard" hidden>
           <div class="key-guide" id="windGuide" hidden>B♭ clarinet · Concert pitch</div>
           <div id="keys" role="img" aria-label="88 piano keys, A0 to C8"></div>
         </div>
@@ -166,7 +168,7 @@
 <script defer src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script><script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script><script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script><script defer src="/sitewide/js/baseline-shared.js?v=sha256-b2a4f822d347ee4d"></script>
 <script defer src="/systems/baseline-music/vendor/abcjs-basic-min.js?v=sha256-9a6ac915174d0cb0"></script>
 <script defer src="/systems/baseline-music/js/hymns.js?v=sha256-c6904a570551e795"></script>
-<script defer src="/systems/baseline-music/js/player.js?v=sha256-0ccad051a010ce30"></script>
-<script defer src="/systems/baseline-music/js/music.js?v=sha256-691ed386fc9fb203"></script>
+<script defer src="/systems/baseline-music/js/player.js?v=sha256-ad40f1cce4e038f1"></script>
+<script defer src="/systems/baseline-music/js/music.js?v=sha256-a6c11946f7aae4f4"></script>
 </body>
 </html>
