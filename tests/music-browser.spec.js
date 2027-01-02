@@ -55,7 +55,10 @@ for (const width of [390,820,1440]) {
     await expect(page.locator('.bl-pages-menu a[href="/baseline-music/system"]')).toHaveCount(1);
     await expect(page.locator('#category option')).toHaveText(['All categories','Classical','Hymns','Video Game Music']);
     await page.selectOption('#category','Classical');
-    await expect(page.locator('#group option')).toHaveText(['All subcategories']);
+    await expect(page.locator('#group option')).toHaveText(['All subcategories','Arias and Songs','Concertos','Dances and Marches','Serenades and Romances']);
+    await page.selectOption('#group','Concertos');
+    await expect(page.locator('#library strong')).toHaveText(['Andante · Violin Concerto, Op. 64','Theme · Concerto for Oboe and Strings']);
+    await page.selectOption('#group','');
     await page.fill('#searchMusic','valse');
     await page.locator('#library a').click();
     await expect(page.locator('#notation svg')).toBeVisible();

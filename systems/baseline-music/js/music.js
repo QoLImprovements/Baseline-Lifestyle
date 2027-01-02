@@ -310,7 +310,7 @@
       const title=document.createElement('strong');
       title.textContent=h.title;
       const detail=document.createElement('small');
-      detail.textContent=[h.credit || h.group,family(h)].filter(Boolean).join(' · ');
+      detail.textContent=[h.credit,family(h),h.group].filter(Boolean).join(' · ');
       const versions=arrangements(h);
       const range=document.createElement('span');
       const low=versions[0].value, high=versions.at(-1).value;
