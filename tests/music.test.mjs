@@ -52,7 +52,13 @@ test('Only complete reviewed versions and their approved pages ship',()=>{
 test('Spinach Rag keeps the key changes, octave runs and final cadence',()=>{
   const work=published.baselineHymns.find(h=>h.title==='Spinach Rag');
   assert.equal(work.category,'Video Game Music');
-  const piano=work.parts.piano[0], wind=work.parts.clarinet[0];
+  for(const versions of Object.values(work.parts)){
+    assert.equal(new Set(versions.map(v=>v.value)).size,3);
+    assert.equal(versions.filter(v=>v.original).length,1);
+    assert.equal(new Set(versions.map(v=>v.right.join('|'))).size,3);
+    for(const version of versions) assert.equal(version.right.length,50);
+  }
+  const piano=work.parts.piano.find(p=>p.original), wind=work.parts.clarinet.find(p=>p.original);
   for(const part of [piano,wind]){
     assert.equal(part.right.length,50);
     assert.equal(part.original,true);

@@ -878,9 +878,43 @@ window.baselineHymns = [];
         n.length===2?n[0]:n.toUpperCase())+(lead || ''));
     })
   };
+  // Beat notes for the first reading. Keep the written returns, both key
+  // changes and the lead-in to the final section in the same bar positions.
+  const study=[
+    'A4 c4 e4 f4','a4 g4 c2a2 A4','b4 f4 b4 f4',"b4 f4 c'4 a4",
+    'a4 e4 a4 e4','a4 c4 f4 e4',3,4,"c'4 b4 a4 g4",'f4 e4 d4 a4',
+    3,4,5,6,3,4,9,"f4 e4 d4 d'2AB",
+    '[K:A] c4 c4 c4 F2E2','c4 c4 c4 g2e2','d4 d4 d4 G2F2','d4 d4 c2D2 ^D2E2',
+    'c4 c4 c4 F2E2','c4 c4 c4 g4','g4 f4 e4 d4','c4 B4 A4 a4',
+    'f4 b4 ^e4 c4',"f4 g4 c2c'2 c4",27,"f4 a4 c'8",
+    'B4 e4 a4 e2A2','B4 G4 A4 F4','B4 e4 A4 f4',"g4 c'4 f4 !fermata!a4",
+    'a4 A4 a4 A4','a4 A4 =g4 =G4','=g4 =G4 g4 G4',"c'4 a4 A4 f4",
+    35,36,'=g4 =G4 g4 G2 e=f','f4 e4 d4 !fermata!a4',
+    '[K:D] b4 f4 b4 f4',4,5,6,3,4,9,10
+  ].map((bar,i,bars)=>typeof bar==='number'?bars[bar-1]:bar);
+  const measured=clarinet.right.map((bar,i)=>{
+    if([35,36,37,39,40,41].includes(i+1))
+      return bar.replace(/\(3([=]?[A-Ga-g])[A-Ga-g]{2}/g,(_,note)=>note+'2');
+    if(i===37) return bar.split(' A/')[0]+' A2^f2 A2f2';
+    return bar.replace(/\{[^}]+\}/g,'');
+  });
+  const practice={...common,original:false};
+  const bass=piano.left.map(bar=>bar.replace(/\[([_=^]?[A-Ga-g][,']*)[^:\]]*\]/g,'$1'));
+  const parts={
+    piano:[
+      {...practice,value:12,label:'Beat notes',scope:'Piano · Beat notes and single bass notes',right:study,left:bass},
+      {...practice,value:19,label:'Melody and accompaniment',scope:'Piano · Upper line with measured runs and original left hand',right:measured,left:piano.left},
+      piano
+    ],
+    clarinet:[
+      {...practice,value:9,label:'Beat notes',scope:'B♭ clarinet · Beat notes',right:study},
+      {...practice,value:16,label:'Measured runs',scope:'B♭ clarinet · Measured runs without grace notes',right:measured},
+      clarinet
+    ]
+  };
   window.baselineHymns.push({
     title:'Spinach Rag',credit:'Final Fantasy VI · Nobuo Uematsu',category:'Video Game Music',
-    edition:piano,tempo:piano.tempo,parts:{piano:[piano],clarinet:[clarinet]}
+    edition:piano,tempo:piano.tempo,parts
   });
 })();
 
