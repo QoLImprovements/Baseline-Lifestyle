@@ -105,16 +105,21 @@ test('Complexity stays on one line and the keyboard follows the selected instrum
   await page.locator('#hands').selectOption('left');
   await expect(page.locator('#showKeys')).toBeHidden();
   await page.locator('#expand').click();
-  await page.getByRole('button',{name:'Key guide'}).click();
+  await page.getByRole('button',{name:'Guide Mode'}).click();
   await expect(page.locator('#keyboard')).toBeVisible();
   await expect(page.locator('#keys span')).toHaveCount(88);
+  expect(await page.locator('#keys').evaluate(el=>el.clientWidth)).toBeGreaterThan(760);
+  await expect(page.locator('#octaves span')).toHaveText(['C1','C2','C3','C4 · Middle C','C5','C6','C7','C8']);
+  await expect(page.locator('#keys [data-octave]')).toHaveCount(8);
+  await expect(page.locator('#octaves .middle')).toBeInViewport();
+  await expect(page.locator("#leftDigits")).toHaveCSS("display","inline");
+  await page.setViewportSize({width:820,height:390});
+  await expect(page.locator('#reader')).not.toHaveClass(/sideways/);
+  await expect(page.locator('#keyboard')).toBeVisible();
   await checkBalance(page);
   const left = await centre(page.locator('.hand.left svg'));
   const right = await centre(page.locator('.hand.right svg'));
   expect(Math.abs((left[0]+right[0])/2-(await centre(page.locator('#showKeys')))[0])).toBeLessThan(1);
-  await expect(page.locator("#leftDigits")).toHaveCSS("display","inline");
-  await page.setViewportSize({width:820,height:390});
-  await expect(page.locator('#keyboard')).toBeVisible();
   const head = page.locator('.abcjs-notehead').first();
   await head.evaluate(el=>el.scrollIntoView({block:'center'}));
   await hold(page,await centre(head));
@@ -183,12 +188,12 @@ test('Dense music fills the available width without changing its playback length
   await expect(page.locator('#reader')).toBeHidden();
 });
 
-test('Key guide stays available on desktop and shows clarinet concert pitch',async ({browser,baseURL})=>{
+test('Guide Mode stays available on desktop and shows clarinet concert pitch',async ({browser,baseURL})=>{
   const page = await browser.newPage({baseURL,hasTouch:false,viewport:{width:1280,height:800}});
   try {
     await serveMusic(page);
     await page.goto('/baseline-music/system?piece=valse-lente-op-33&instrument=clarinet');
-    const guide = page.getByRole('button',{name:'Key guide'});
+    const guide = page.getByRole('button',{name:'Guide Mode'});
     await guide.click();
     await checkBalance(page);
     await expect(page.locator('#windGuide')).toBeVisible();
@@ -235,4 +240,32 @@ test('Library links restore filters after refresh and fullscreen stays flush whi
   await expect(page.locator('#notation svg')).toBeVisible();
   await page.goForward();
   await expect(page.locator('#reader')).toBeHidden();
+});
+
+test('Guide Mode requests landscape, handles denied rotation and releases the lock',async ({page})=>{
+  await page.addInitScript(()=>{
+    window.turns=[];
+    Object.defineProperties(screen.orientation,{
+      lock:{value:async name=>{window.turns.push(name);throw Error('Unsupported');}},
+      unlock:{value:()=>window.turns.push('unlock')}
+    });
+  });
+  await page.setViewportSize({width:390,height:815});
+  await page.goto('/baseline-music/system?piece=valse-lente-op-33');
+  await page.click('#expand');
+  const guide=page.getByRole('button',{name:'Guide Mode'});
+  await guide.click();
+  await expect(page.locator('#reader')).toHaveClass(/sideways/);
+  await expect.poll(()=>page.locator('#keys').evaluate(el=>el.clientWidth)).toBeGreaterThan(790);
+  const head=page.locator('.abcjs-notehead').nth(2);
+  await expect(head).toBeInViewport();
+  await hold(page,await centre(head));
+  await expect(page.locator('#passage')).toBeVisible();
+  await guide.click();
+  await expect(page.locator('#reader')).not.toHaveClass(/sideways/);
+  await expect(page.locator('#keyboard')).toBeHidden();
+  await guide.click();
+  await page.click('#expand');
+  await expect(page.locator('#keyboard')).toBeHidden();
+  expect(await page.evaluate(()=>window.turns)).toEqual(['landscape','unlock','landscape','unlock']);
 });

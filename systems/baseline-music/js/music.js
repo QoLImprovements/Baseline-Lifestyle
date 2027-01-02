@@ -349,6 +349,7 @@
     printButton.textContent='Complete piano score';
     pages.hidden=reader.querySelector('.edition-tools').hidden=!open;
     reader.classList.toggle('printed',open);
+    player.updateKeyboard();
     for(const el of [instrument,level,hands,byId('original')]) el.closest('label,button').hidden=open || (el===hands && !piano());
     byId('scaleGuide').hidden=byId('levelInfo').hidden=open;
     pages.replaceChildren();
@@ -459,6 +460,7 @@
       if (document.fullscreenElement===reader) document.exitFullscreen();
       reader.classList.remove('expanded');
       view(false);
+      player.updateKeyboard();
       byId('missingScore').hidden=!q.has('piece');
       const saved=history.state?.musicLibrary;
       category.value=q.get('category') || '';
