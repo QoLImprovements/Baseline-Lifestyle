@@ -5,6 +5,11 @@ window.createScorePlayer = function (reader, notation) {
   const get = id => reader.querySelector('#'+id);
   const [play, rewind, sound, follow, repeat, volume, speed, position, clock, message, transport] =
     ['perform','rewind','sound','follow','repeat','volume','rate','position','clock','audioMessage','transport'].map(get);
+  const actionLabel = play.querySelector('span');
+  function setAction(action) {
+    actionLabel.textContent = action;
+    play.dataset.action = action;
+  }
   const enabled = el => el.getAttribute('aria-pressed') === 'true';
   const toggle = el => el.setAttribute('aria-pressed',String(!enabled(el)));
   const roots = {piano:[41,45,49,53,57,61,65,69,73,77], clarinet:[53,58,62,65,70,74,77]};
@@ -237,7 +242,7 @@ window.createScorePlayer = function (reader, notation) {
     elapsed = begin();
     initialView = undefined;
     paint(elapsed,false);
-    play.textContent = 'Play';
+    setAction('Play');
     if (resume) start(false);
   }
   get('clearPassage').onclick = ()=>{
@@ -568,7 +573,7 @@ window.createScorePlayer = function (reader, notation) {
       }
       counting=false;
       message.textContent='';
-      play.textContent='Pause';
+      setAction('Pause');
     }
     const t = cursor();
     paint(t,true);
@@ -582,7 +587,7 @@ window.createScorePlayer = function (reader, notation) {
       elapsed = begin();
       clearNotes();
       if (enabled(repeat)) start(false);
-      else play.textContent = 'Replay';
+      else setAction('Replay');
     }
   }
   function pause() {
@@ -591,7 +596,7 @@ window.createScorePlayer = function (reader, notation) {
     running = loading = counting = false;
     cancelAnimationFrame(frame);
     silence();
-    play.textContent = elapsed > begin() ? 'Resume' : 'Play';
+    setAction(elapsed > begin() ? 'Resume' : 'Play');
     message.textContent = '';
   }
   async function start(prepare = true) {
@@ -600,7 +605,7 @@ window.createScorePlayer = function (reader, notation) {
     if (elapsed===begin()) initialView = undefined;
     const delay = prepare && elapsed===begin() ? 5 : 0;
     loading = true;
-    play.textContent = 'Cancel';
+    setAction('Cancel');
     audioClock = enabled(sound);
     if (audioClock) {
       try {
@@ -650,7 +655,7 @@ window.createScorePlayer = function (reader, notation) {
       clearNotes();
     }
     message.textContent = '';
-    play.textContent = counting ? 'Cancel' : 'Pause';
+    setAction(counting ? 'Cancel' : 'Pause');
     loading = false;
     running = true;
     tick();
@@ -660,7 +665,7 @@ window.createScorePlayer = function (reader, notation) {
     elapsed = begin();
     paint(elapsed,false);
     clearNotes();
-    play.textContent = 'Play';
+    setAction('Play');
   }
   play.onclick = () => running || loading ? pause() : start();
   rewind.onclick = () => { reset(); if (enabled(follow)) scrollScore(begin()); };

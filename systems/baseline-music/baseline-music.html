@@ -14,7 +14,7 @@
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-4de30aaec2f14401" data-baseline-gradient-alignment="true">
-<link href="/systems/baseline-music/css/music.css?v=sha256-a3845b0e0965a576" rel="stylesheet">
+<link href="/systems/baseline-music/css/music.css?v=sha256-187163d1778b9d4f" rel="stylesheet">
 <meta property="og:description" content="Practise sheet music on piano or B♭ clarinet. Choose your arrangement and read either piano hand separately or both together.">
 <meta property="og:title" content="The Music Room">
 <meta property="og:type" content="website">
@@ -99,7 +99,14 @@
           <button type="button" id="zoomScore" aria-pressed="false">Zoom</button>
         </div>
         <div class="transport-row player-controls">
-          <button type="button" id="perform" disabled>Play</button>
+          <button type="button" id="perform" disabled>
+            <span>Play</span>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path class="play-icon" d="M5 2 18 10 5 18Z"/>
+              <path class="pause-icon" d="M4 2h4v16H4zM12 2h4v16h-4z"/>
+              <path class="cancel-icon" d="M3 3h14v14H3z"/>
+            </svg>
+          </button>
           <button type="button" id="rewind" aria-label="Return to start" title="Return to start"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path d="M2 3h2v14H2zm15 0v14L6 10z"/></svg></button>
           <div class="timeline">
             <div id="audioMessage" role="status"></div>
@@ -159,7 +166,7 @@
 <script defer src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script><script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script><script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script><script defer src="/sitewide/js/baseline-shared.js?v=sha256-b2a4f822d347ee4d"></script>
 <script defer src="/systems/baseline-music/vendor/abcjs-basic-min.js?v=sha256-9a6ac915174d0cb0"></script>
 <script defer src="/systems/baseline-music/js/hymns.js?v=sha256-bc05571d21ee53f9"></script>
-<script defer src="/systems/baseline-music/js/player.js?v=sha256-3ff4f42108299f06"></script>
+<script defer src="/systems/baseline-music/js/player.js?v=sha256-8031596cbd99f285"></script>
 <script defer src="/systems/baseline-music/js/music.js?v=sha256-5ee8a066a43dc003"></script>
 </body>
 </html>
