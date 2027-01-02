@@ -121,3 +121,28 @@ test('A dragged passage and two separate holds include the last note and clear c
     await expect(slider).toHaveAttribute('min','0');
   }
 });
+
+test('Dense music fills the available width without changing its playback length',async ({page})=>{
+  await page.setViewportSize({width:390,height:760});
+  await page.goto('/baseline-music/system');
+  await expect(page.locator('#pick option[value="find-your-way"]')).toHaveCount(0);
+  await page.selectOption('#pick','spinach-rag');
+  await expect(page.locator('#pieceTitle')).toHaveText('Spinach Rag');
+  await expect(page.locator('#showKeys')).toBeHidden();
+  const title = await page.locator('#pieceTitle').boundingBox();
+  const controls = await page.locator('#transport').boundingBox();
+  expect(title.y).toBeGreaterThanOrEqual(controls.y+controls.height);
+  const duration = Number(await page.locator('#position').getAttribute('max'));
+  for (const width of [390,320,740]) {
+    await page.setViewportSize({width,height:760});
+    await expect.poll(()=>page.locator('#notation').evaluate(el=>{
+      const lines = [...el.querySelectorAll('.abcjs-staff.abcjs-v0')];
+      return Math.min(...lines.map(line=>line.getBoundingClientRect().width/el.clientWidth));
+    })).toBeGreaterThan(.9);
+    await expect(page.locator('.abcjs-bar.abcjs-v0')).toHaveCount(50);
+    expect(Number(await page.locator('#position').getAttribute('max'))).toBeCloseTo(duration,3);
+  }
+  await page.goto('/baseline-music/system?piece=find-your-way');
+  await expect(page.locator('#missingScore')).toBeVisible();
+  await expect(page.locator('#reader')).toBeHidden();
+});

@@ -127,7 +127,7 @@
     return result.join(' ');
   }
 
-  function editionScore(width,part){
+  function editionScore(width,part,limit){
     const both=piano() && hands.value==='both', left=piano() && hands.value==='left';
     const {metre,unit,key,leftClef='bass'}=part.metre ? part : piece.edition;
     const words=part.lyrics || piece.lyrics;
@@ -144,7 +144,7 @@
       lines.push('X:1','M:'+metre,'L:1/'+unit,'Q:'+part.pulse+'='+part.tempo,
         '%%score '+(part.descant && !left?'descant ':'')+(both ? '{ ('+upper.join(' ')+') | ('+lower.join(' ')+') }' : '('+(left ? lower : upper).join(' ')+')'),
         ...voices.map(v=>'V:'+v+' clef='+(lower.includes(v)?leftClef:'treble')),'K:'+key);
-      const size=width<550 ? (part.metre ? 1 : 2) : 3;
+      const size=Math.min(limit,width<550 ? (part.metre ? 1 : 2) : 3);
       const count=verseCount(), body=part.right.length-part.amenBars;
       for(let v=1;v<=count;v++){
         const length=v===count ? part.right.length : body;
@@ -174,7 +174,7 @@
       for(const name of parts) lines.push('V:'+names[name]+' clef='+(name.toLowerCase().endsWith('left')?leftClef:'treble'));
     }
     lines.push('K:'+key+(left && parts.length===1?' clef='+leftClef:''));
-    const size=width<550 ? 2 : 4;
+    const size=Math.min(limit,width<550 ? 2 : 4);
     const count=verseCount();
     for(let v=1;v<=count;v++){
       for(let i=0;i<part.right.length;i+=size){
@@ -190,8 +190,8 @@
     return lines.join('\n');
   }
 
-  function score(step, width) {
-    if(piece.parts || current().edition) return editionScore(width,piece.parts ? current() : piece.edition);
+  function score(step, width, limit) {
+    if(piece.parts || current().edition) return editionScore(width,piece.parts ? current() : piece.edition,limit);
     const grand = piano() && hands.value === 'both';
     const left = piano() && hands.value === 'left';
     const changes = piece.chords.split(' ');
@@ -204,7 +204,7 @@
     lines.push('K:'+(piece.key||'C')+(left?' clef='+clef:''));
     const headerLength = lines.length;
     const upper = [], lower = [];
-    const perLine = width < 470 ? 2 : width < 690 ? 3 : 4;
+    const perLine = Math.min(limit,width < 470 ? 2 : width < 690 ? 3 : 4);
     bars.forEach((bar,i) => {
       const [plain, variant] = bar.split('/');
       const change = piece.reading ? step===0 : step===(piano()?6:2);
@@ -254,11 +254,28 @@
       notation.textContent = 'Sheet music could not load. Please refresh the page.';
       return;
     }
-    const [tune] = ABCJS.renderAbc(notation, score(current().step,width), {
-      staffwidth:Math.max(320,width-35),responsive:'resize',stretchlast:true,
+    // ABCJS scales every line to the widest system in a single SVG.
+    // Reflow dense passages before stretching shorter lines to that width.
+    const padding = 9;
+    const target = Math.max(320,width-2*padding);
+    const render = (abc,staffwidth)=>ABCJS.renderAbc(notation,abc,{
+      staffwidth,responsive:'resize',stretchlast:true,selectTypes:false,
       visualTranspose:piano()?0:2,add_classes:true,foregroundColor:'#2d102e',
-      paddingright:9,paddingleft:9,paddingtop:10,paddingbottom:15
-    });
+      paddingright:padding,paddingleft:padding,paddingtop:10,paddingbottom:15
+    })[0];
+    const required = ()=>Math.ceil(notation.querySelector('svg').viewBox.baseVal.width-2*padding);
+    let abc = score(current().step,width,4);
+    let tune = render(abc,target);
+    if (required()>target*1.15) {
+      const bars = tune.lines.find(line=>line.staff)?.staff[0].voices[0]
+        .filter(item=>item.el_type==='bar').length || 1;
+      if (bars>1) {
+        const limit = Math.max(1,Math.floor(bars*target/required()));
+        abc = score(current().step,width,limit);
+        tune = render(abc,target);
+      }
+    }
+    if (required()>target+2) tune = render(abc,required());
     player.load(tune, instrument.value, [piece.title,instrument.value,level.value,hands.value,verseCount()].join('|'),
       hands.value, Boolean((piece.parts ? current() : piece.edition)?.descant));
   }
@@ -268,6 +285,7 @@
     verses.value='all';
     hands.value='both';
     show();
+    if (compact.matches) reader.scrollIntoView({block:'start'});
     save();
   }
   function list() {

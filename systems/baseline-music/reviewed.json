@@ -1,5 +1,5 @@
 {
-  "catalogueSha256": "8995f54ba4a1b8f059d049856d59b7496e37c2b5767880682030a147299092fa",
+  "catalogueSha256": "bc05571d21ee53f998b4059d045ab015b2ee3579ffd2c89d07ee1a4bde4c644a",
   "pages": [],
   "scores": [
     {
@@ -176,13 +176,6 @@
       "bars": 50,
       "ending": "[^F^f][Dd]2[Ff] [Ee][=C=c][^C^c][Ee] .[Dd]4 !accent![Acea]4",
       "sha256": "3a3ea689b9df694c49085423288ca113615c4be8f15edbb876126ead2e6c7599"
-    },
-    {
-      "title": "Find Your Way",
-      "source": "Nobuo Uematsu, Find Your Way, Square Enix (2025), supplied piano score pp. 1–4. Ad lib. bass figure continued through bar 62.",
-      "bars": 63,
-      "ending": "!fermata![E,A,B,E]8",
-      "sha256": "072523caf1f00fbd2b753b5fac7eb37f83ca74b13810e484f49381cf0e71bbe2"
     }
   ]
 }
