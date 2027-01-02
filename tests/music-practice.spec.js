@@ -65,10 +65,19 @@ test('Landscape practice keeps the score visible and cues both hands',async ({pa
     const finger = Number(await key.textContent());
     await expect(page.locator('.hand.'+side+' circle').nth(finger-1)).toHaveClass(/used/);
   }
-  await page.locator('#perform').click();
+  const play = page.locator('#perform');
+  await expect(play).toHaveAccessibleName('Play');
+  await expect(play.locator('.play-icon')).toBeVisible();
+  await play.click();
+  await expect(play.locator('.cancel-icon')).toBeVisible();
   await expect(page.locator("#audioMessage")).toContainText("Starting in");
   await expect.poll(async ()=>Number(await position.inputValue()),{timeout:8500}).toBeGreaterThan(cue);
-  await page.locator('#perform').click();
+  await expect(play.locator('.pause-icon')).toBeVisible();
+  await expect(play.locator('.play-icon')).toBeHidden();
+  await play.click();
+  await expect(play).toHaveAccessibleName('Resume');
+  await expect(play.locator('.play-icon')).toBeVisible();
+  await expect(play.locator('.pause-icon')).toBeHidden();
   await page.locator('#rewind').click();
   await expect(page.locator('#keys [data-hand]')).toHaveCount(0);
   const note = page.locator('#notation .abcjs-note').nth(2);
