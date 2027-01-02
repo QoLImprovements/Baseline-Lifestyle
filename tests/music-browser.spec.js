@@ -70,7 +70,7 @@ for (const width of [390,820,1440]) {
     await expect(page.locator('#category')).toHaveValue('Classical');
     await page.locator('#library a').click();
     await expect(page.locator('#pieceTitle')).toHaveText('Valse lente, Op. 33');
-    if(width<=900) await page.click('#controlsToggle');
+    await page.click('#controlsToggle');
     const selected=await page.locator('#level option').last().getAttribute('value');
     await page.selectOption('#level',selected);
     await page.selectOption('#hands','left');
@@ -80,7 +80,7 @@ for (const width of [390,820,1440]) {
     await expectMusicBackground(page);
     await expect(page.locator('#level')).toHaveValue(selected);
     await expect(page.locator('#hands')).toHaveValue('left');
-    if(width<=900) await page.click('#controlsToggle');
+    await page.click('#controlsToggle');
     await page.selectOption('#hands','right');
     await page.goBack();
     await expect(page.locator('#hands')).toHaveValue('left');
@@ -300,6 +300,7 @@ test('Player follows score time, isolates hands and uses concert pitch for B♭ 
     return opening;
   };
   const both = await perform();
+  await page.click('#controlsToggle');
   await page.selectOption('#hands','left');
   const left = await perform();
   await page.selectOption('#hands','right');
@@ -352,6 +353,7 @@ test('Original restores both hands and the selected score, after switching arran
   await page.goto(route+'?piece=fur-elise');
   await expect(page.locator('#level option:checked')).toHaveText('18 (Original)');
   await expect(page.locator('#notation svg')).toBeVisible();
+  await page.click('#controlsToggle');
   await page.selectOption('#level','16');
   await page.selectOption('#hands','left');
   await page.click('#original');
@@ -378,11 +380,13 @@ test('Old practice links restore complete versions and both hands on reset',asyn
   await page.goto(route+'?piece=fur-elise&level=5&hands=right');
   await expect(page.locator('#level option:checked')).toHaveText('18 (Original)');
   await expect(page.locator('#scope')).toContainText('Both repeats');
+  await page.click('#controlsToggle');
   await page.selectOption('#level','12');
   await page.click('#original');
   await expect(page.locator('#level')).toHaveValue('18');
   await page.goto(route+'?piece=silent-night&level=9&hands=right');
-  await expect(page.locator('#levelInfo')).toContainText('Melodic variation');
+  await page.click('#controlsToggle');
+  await expect(page.locator('#level')).toHaveAttribute('title',/Melodic variation/);
   await expect(page.locator('#hands')).toHaveValue('right');
   await page.click('#original');
   await expect(page.locator('#level option:checked')).toContainText('(Original)');
@@ -428,7 +432,7 @@ test('Full printed piano scores stay in the reader and restore the practice vers
   for(const width of [360,1280]){
     await page.setViewportSize({width,height:760});
     await page.goto(route+'?piece=fur-elise');
-    if(width<=900) await page.click('#controlsToggle');
+    await page.click('#controlsToggle');
     await page.click('#facsimile');
     await expect(page.locator('#perform')).toBeHidden();
     await expect(page.locator('#printedPages img')).toHaveCount(6);
@@ -477,11 +481,13 @@ test('Verses follow the score, playback clock and practice link',async({page})=>
   await expect(verses).toHaveValue('all');
   await expect(page.locator('#scope')).toContainText('All 3 verses');
   expect(await duration()).toBeCloseTo(3*24*60/84);
+  await page.click('#controlsToggle');
   await verses.selectOption('one');
   await expect(page).toHaveURL(/verses=one/);
   expect(await duration()).toBeCloseTo(24*60/84);
   await page.reload();
   await expect(verses).toHaveValue('one');
+  await page.click('#controlsToggle');
   await page.selectOption('#instrument','clarinet');
   expect(await duration()).toBeCloseTo(24*60/84);
   await page.click('#original');
@@ -491,15 +497,18 @@ test('Verses follow the score, playback clock and practice link',async({page})=>
   await expect(verses).toHaveValue('one');
   await page.goto(route+'?piece=hosanna');
   expect(await duration()).toBeCloseTo(170);
+  await page.click('#controlsToggle');
   await verses.selectOption('one');
   expect(await duration()).toBeCloseTo(42.5);
   await page.goto(route+'?piece=hickory-dickory-dock');
+  await page.click('#controlsToggle');
   await expect(verses).toBeHidden();
 });
 
 test('Brahms retains the piano introduction before the vocal pickup',async({page})=>{
   await page.goto(route+'?piece=wiegenlied-brahms-lullaby');
-  await expect(page.locator('#levelInfo')).toContainText('Voice and piano');
+  await page.click('#controlsToggle');
+  await expect(page.locator('#level')).toHaveAttribute('title',/Voice and piano/);
   const seconds=()=>page.locator('#position').evaluate(input=>Number(input.max));
   expect(await seconds()).toBeCloseTo(90);
   await page.selectOption('#verses','one');
@@ -516,6 +525,7 @@ test('Hymn endings play once after the selected verses',async({page})=>{
     await page.goto(route+'?piece='+slug);
     const seconds=()=>page.locator('#position').evaluate(input=>Number(input.max));
     expect(await seconds(),slug).toBeCloseTo((beats*count+close)*60/tempo);
+    await page.click('#controlsToggle');
     await page.selectOption('#verses','one');
     expect(await seconds(),slug).toBeCloseTo((beats+close)*60/tempo);
     for(const hand of ['left','right']){
@@ -672,6 +682,7 @@ test('Tifa’s Theme opens from Final Fantasy and keeps both hands aligned throu
   await page.selectOption('#category','Video Game Music');
   await page.selectOption('#group','Final Fantasy');
   await page.locator('#library a').filter({hasText:'Tifa’s Theme'}).click();
+  await page.click('#controlsToggle');
   await expect(page.locator('#level')).toHaveValue('22');
   const duration=()=>page.locator('#position').evaluate(e=>Number(e.max));
   const full=await duration();
@@ -686,6 +697,7 @@ test('Tifa’s Theme opens from Final Fantasy and keeps both hands aligned throu
 });
 test('Ahead On Our Way keeps the bar 17 tempo change through hand and instrument switches',async({page})=>{
   await page.goto(route+'?piece=ahead-on-our-way');
+  await page.click('#controlsToggle');
   await expect(page.locator('#pieceTitle')).toHaveText('Ahead On Our Way');
   const duration=16*240/106+69*240/120;
   const checkTime=async()=>expect(Number(await page.locator('#position').getAttribute('max'))).toBeCloseTo(duration,2);
@@ -713,8 +725,8 @@ for(const fallback of [false,true]){
     await page.setViewportSize({width:1440,height:900});
     await page.goto(route+'?piece=ahead-on-our-way');
     const panel=page.locator('#scoreOptions'), toggle=page.locator('#controlsToggle');
-    await expect(panel).toBeVisible();
-    await expect(toggle).toBeHidden();
+    await expect(panel).toBeHidden();
+    await expect(toggle).toBeVisible();
     await expect(page.locator('#perform')).toHaveAttribute('title','Play');
     await page.click('#expand');
     await expect(panel).toBeHidden();
@@ -735,10 +747,10 @@ for(const fallback of [false,true]){
     await expect(page.locator('#hands')).toHaveValue('both');
     await page.click('#repeat');
     await expect(page.locator('#repeat')).toHaveAttribute('title','Turn repeat off');
-    expect(await page.locator('#reader button').evaluateAll(buttons=>buttons.filter(b=>!b.title).map(b=>b.id))).toEqual([]);
+    expect(await page.locator('#reader button').evaluateAll(buttons=>buttons.filter(b=>!b.title && !document.getElementById(b.getAttribute('aria-describedby'))?.matches('[role=tooltip]')).map(b=>b.id))).toEqual([]);
     await page.click('#expand');
-    await expect(toggle).toBeHidden();
-    await expect(panel).toBeVisible();
+    await expect(toggle).toBeVisible();
+    await expect(panel).toBeHidden();
     await expect(page.locator('#repeat')).toHaveAttribute('aria-pressed','true');
   });
 }
@@ -757,7 +769,7 @@ test('Practice puts the hands and keyboard next to the notation across layout ch
     for(let i=1;i<rows.length;i++) expect(rows[i][0]).toBeGreaterThanOrEqual(rows[i-1][1]);
     expect(rows.at(-1)[0]-rows.at(-2)[1]).toBeLessThanOrEqual(4);
   };
-  await expect(page.locator('#playbackOptions')).toBeVisible();
+  await expect(page.locator('#playbackOptions')).toBeHidden();
   await checkOrder();
   await page.click('#expand');
   for(const [width,height] of [[1280,800],[820,1024],[740,360],[390,780]]){
@@ -768,4 +780,24 @@ test('Practice puts the hands and keyboard next to the notation across layout ch
   }
   await expect(page.locator('#notation .abcjs-staff-wrapper')).toHaveCount(43);
   expect(errors).toEqual([]);
+});
+
+test('Complexity guide opens on hover and focus and dismisses with Escape',async({page})=>{
+  await page.goto(route+'?piece=ahead-on-our-way');
+  await page.getByRole('button',{name:'Adjustments',exact:true}).click();
+  const info=page.getByRole('button',{name:'Complexity guide'});
+  const tip=page.getByRole('tooltip');
+  await expect(page.locator('#levelInfo,#scaleGuide')).toHaveCount(0);
+  await expect(page.getByRole('combobox',{name:'Complexity',exact:true})).toHaveValue('24');
+  await info.hover();
+  await expect(tip).toBeVisible();
+  await expect(tip.locator('li')).toHaveCount(6);
+  await page.mouse.move(5,5);
+  await expect(tip).toBeHidden();
+  await info.focus();
+  await expect(tip).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(tip).toBeHidden();
+  await expect(page.locator('#scoreOptions')).toBeVisible();
+  await expect(page.locator('#level')).toHaveValue('24');
 });

@@ -16,28 +16,55 @@
     message.hidden=false;
     return;
   }
-  // Keep one set of fields and event handlers when rotating or resizing.
-  const compact=matchMedia('(max-width:900px), (orientation:landscape) and (max-height:500px)');
-  const toggle=byId('controlsToggle'), options=byId('scoreOptions');
-  const playback=byId('playbackOptions'), transport=byId('transport'), passage=byId('passage');
+  const toggle=byId('controlsToggle'), options=byId('scoreOptions'), transport=byId('transport');
+  const info=byId('complexityInfo'), tip=byId('complexityTip');
+  let pinned=false, hideTimer;
+  function closeTip(){
+    clearTimeout(hideTimer);
+    tip.hidden=true;
+    pinned=false;
+    info.setAttribute('aria-expanded','false');
+  }
+  function showTip(){
+    clearTimeout(hideTimer);
+    tip.hidden=false;
+    info.setAttribute('aria-expanded','true');
+    const rect=info.getBoundingClientRect();
+    let left=rect.left+(rect.width-tip.offsetWidth)/2;
+    let top=rect.bottom+6;
+    if(top+tip.offsetHeight>innerHeight-8){
+      top=rect.top-tip.offsetHeight-6;
+      if(top<8 && rect.left>=tip.offsetWidth+14){
+        left=rect.left-tip.offsetWidth-6;
+        top=(innerHeight-tip.offsetHeight)/2;
+      }
+    }
+    tip.style.left=Math.max(8,Math.min(left,innerWidth-tip.offsetWidth-8))+'px';
+    tip.style.top=Math.max(8,top)+'px';
+  }
+  info.onfocus=showTip;
+  info.onblur=()=>{if(!pinned) closeTip();};
+  info.onclick=()=>{
+    if(pinned) closeTip();
+    else { pinned=true; showTip(); }
+  };
+  for(const el of [info,tip]){
+    el.onpointerenter=e=>{if(e.pointerType==='mouse') showTip();};
+    el.onpointerleave=()=>{if(!pinned) hideTimer=setTimeout(closeTip,150);};
+  }
+  function dismissOutside(e){
+    if(!tip.hidden && !info.contains(e.target) && !tip.contains(e.target)) closeTip();
+  }
+  document.addEventListener('pointerdown',dismissOutside);
+  document.addEventListener('focusin',dismissOutside);
+  window.addEventListener('resize',closeTip);
+  document.addEventListener('scroll',e=>{if(!tip.hidden && e.target!==tip) closeTip();},true);
   function settings(open){
+    closeTip();
     toggle.setAttribute('aria-expanded',String(open));
     toggle.title=open?'Close adjustments':'Adjustments';
-    options.hidden=!toggle.hidden && !open;
+    options.hidden=!open;
   }
-  function arrangeControls(){
-    toggle.hidden=!(compact.matches || reader.matches(':fullscreen,.expanded'));
-    if(!toggle.hidden){
-      passage.before(options);
-      options.append(playback);
-    }else{
-      passage.before(playback);
-      transport.before(options);
-    }
-    settings(false);
-  }
-  arrangeControls();
-  compact.addEventListener('change',arrangeControls);
   toggle.onclick=()=>settings(options.hidden);
   const player = window.createScorePlayer(reader, notation);
   byId('showKeys').onclick=()=>{
@@ -359,7 +386,7 @@
     pages.hidden=reader.querySelector('.edition-tools').hidden=!open;
     reader.classList.toggle('printed',open);
     for(const el of [instrument,level,hands,byId('original')]) el.closest('label,button').hidden=open || (el===hands && !piano());
-    byId('scaleGuide').hidden=byId('levelInfo').hidden=open;
+    if(open) closeTip();
     pages.replaceChildren();
     pages.classList.remove('zoom');
     zoom.title='Zoom in';
@@ -432,7 +459,7 @@
       const detail=scope.textContent.replace(/One verse · | · One verse/,'');
       scope.textContent=[label,piece.stanzas,detail].filter(Boolean).join(' · ');
     }
-    byId('levelInfo').textContent=current().label+' · '+(piano()?'Piano':'B♭ clarinet')+' · '+versions[0].value+'–'+versions.at(-1).value+' of 30';
+    level.title=choice.label;
     engrave();
   }
 
@@ -511,7 +538,7 @@
     expand.querySelector('span').textContent=label;
     expand.setAttribute('aria-label',label);
     expand.title=label;
-    arrangeControls();
+    settings(false);
     expand.setAttribute('aria-pressed',String(active));
     player.updateKeyboard();
   }
@@ -527,6 +554,7 @@
   document.addEventListener('fullscreenchange',fullscreenState);
   document.addEventListener('keydown',event => {
     if (event.key === 'Escape') {
+      if(!tip.hidden){ event.preventDefault(); closeTip(); return; }
       reader.classList.remove('expanded');
       fullscreenState();
     }
