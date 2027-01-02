@@ -1,5 +1,5 @@
 {
-  "catalogueSha256": "4915ba89e3c0c63dae06a91f32d9c1fb3e98aee74213917611c85962453c894a",
+  "catalogueSha256": "22b55ff7da8b2b8d4842574d20a996e3dd7e093f417a363ec4adb8c5c6f838b7",
   "pages": [],
   "scores": [
     {
@@ -7,167 +7,188 @@
       "source": "Oskar Merikanto, Valse lente, Op. 33, ABRSM AB 3818 (2016), B:2, pages 12–13, supplied photographs",
       "bars": 96,
       "ending": "!fermata![DBd]6",
-      "sha256": "ade6826dfc83c99d3fed4c9ffb96d16781d4727b919f629f223d305abfffb047"
+      "sha256": "fc9cb88269087682fbdfd5114d0b9fba3fe357c42948d3a5f7fc176937fc2c07"
     },
     {
       "title": "Before Your majesty I stand",
       "source": "Ian Townend, no. 32, Psalm 93:1–2, supplied photograph. Bars 1–16 twice, then 1–12 and 17–22.",
       "bars": 50,
       "ending": "A8",
-      "sha256": "32a4ba3e46cf14ae4380238ace780555018b2ecb34df4b25c4ddac76794aa36b"
+      "sha256": "15026203a97b50d45174979ee713c8dc893e9c3db9440bb46ae5ea507eededd7"
     },
     {
       "title": "Jesu, My Joy",
       "source": "J. S. Bach, Cantata 147, arranged by Lynn Palmer, H.F. & Co. 726 (1954), supplied pp. 2–3. Bars 1–23, 9–23, 24–44.",
       "bars": 59,
       "ending": "!fermata![B,G]6",
-      "sha256": "68e43c41f88698c133cc6bcf0fec7e6d9050d65732d9c29b0c620b1f5a867bf3"
+      "sha256": "f5380f7185e18b0f2dc4bdde0cd6630b7a8d83d7c15222694d12d6e7d52cfc4b"
     },
     {
       "title": "Silent night · No. 597",
       "source": "Franz Gruber, Stille Nacht, No. 597, supplied hymn sheet in B flat, 6/4, three verses.",
       "bars": 12,
       "ending": "B,6- B,6",
-      "sha256": "8aec1c4c29d2a3f9ca8bae3858d402f69f69a74f37586df397295fe80d159c21"
+      "sha256": "6f73d9ac0b98e33f3ede6791559485a5a9b917d2f87116f9d35f6126394a56ed"
     },
     {
       "title": "Away in a Manger · No. 18",
       "source": "Away in a Manger, p. 18, supplied photo 130306879. Pickup and 16 measures, one printed stanza.",
       "bars": 17,
       "ending": "F4",
-      "sha256": "8cd1bdcda79e32e7aaa20b1b32a21dc87a307e0282847e25afa3792db9c219b3"
+      "sha256": "b2697291aa576f7857bada1709626e8185b9ef3d6afd877569daabad7a54a336"
     },
     {
       "title": "The Beginners’ March",
       "source": "Eleanor Franklin Pike, The Beginners’ March, no. 4, p. 7, supplied photo 125123922. First and second endings performed in sequence.",
       "bars": 32,
       "ending": "(ed) cB !tenuto!c4",
-      "sha256": "489e2d0bc477092948bcb390cd380913d2f8f133db912464f653bbd4f876d28f"
+      "sha256": "c9336d3e41325c1e1c7cfbaee5d46711ee0e05d0813f8c11f4cf578a20cc0cb2"
     },
     {
       "title": "The First Nowell · No. 36",
       "bars": 25,
       "ending": "E4",
-      "sha256": "43640bfb27f64e98398bcfcd8fcad44e366c25b0299c42c9fa59b726e9db3d79",
+      "sha256": "412a89497232f1c81d3ad93ca302ff8beed9d3b67b01933b22452509858e4b55",
       "source": "English third mode melody · John Stainer · No. 36 · six stanzas and refrain · supplied photo 24 in filename order"
     },
     {
       "title": "Forest Green · No. 32",
       "bars": 17,
       "ending": "F6",
-      "sha256": "bf6c955acd7951685583db1aacafe115fb5861390bf26959f4e81ca03953586b",
+      "sha256": "3dfc5852b5d42fc1484989ade808d597b783baa7bb257d5ee7e9681f93daf1ff",
       "source": "English traditional melody · R. V. W. · Forest Green · No. 32 · DCM · supplied photo 25 in filename order"
     },
     {
       "title": "Winchester Old · No. 42",
       "bars": 9,
       "ending": "F6",
-      "sha256": "c8c455a502f34aad43c0a5b0252c390699add62edfac3757372046d33455461b",
+      "sha256": "a18ebb59192f9d5bff908b19474d2a4dae9d71bba02bba26a26d8fd733ad40b3",
       "source": "Thomas Este’s Psalter · 1592 · Winchester Old · No. 42 · CM · supplied photo 26 in filename order"
     },
     {
       "title": "Here Yet Awhile, Lord, Thou Art Sleeping",
       "bars": 14,
       "ending": "!fermata!!pp!C6",
-      "sha256": "91d9d1704ecff2cd4571a0d75e62e6574d9053004e87e28ffd045f04ecf11ecd",
+      "sha256": "dd25031da5568550a56ac4ff30cb00aa6429e766ccc880dd58cc2ff128925673",
       "source": "J. S. Bach · St. Matthew Passion, No. 14 · Very slow and flowing · No. 14 · supplied photo 17 in filename order"
     },
     {
       "title": "Minuet · Serenade for Wind",
       "bars": 25,
       "ending": "G4",
-      "sha256": "d75d9a01aada325de85b756553ee1c6a87474b990ad487cfe07a154430baf361",
+      "sha256": "be22a2f3b5505115aa693cd38e4a42465a2b67304317dcf46f7c6c9839f1bcf0",
       "source": "W. A. Mozart · No. 3 · Tempo di minuetto · No. 3 · supplied photo 12 in filename order"
     },
     {
       "title": "Theme · Concerto for Oboe and Strings",
       "bars": 33,
       "ending": "[B,G]6",
-      "sha256": "2faad203b8e5fac589ba85e596f18f86559ec1d4e911fec10ca68d8398043a63",
+      "sha256": "43c7156672b37e272dd69e7c4c09ac9c9a6beae53e6b5db9a2ab3e29022e5733",
       "source": "Corelli · No. 2 · Allegretto · first section repeated and D.S. · supplied photo 14 in filename order"
     },
     {
       "title": "Minuet · Allegretto",
       "bars": 37,
       "ending": "(g2 g) z",
-      "sha256": "b4e416297749f1b1beb01811c1761b2f1257241c5e618edccd41a1d3d3ba34f1",
+      "sha256": "10336031289b43da07491a8614dc5a52bdf24dc65db906b1fac12d79bca3b9f9",
       "source": "Boccherini · No. 6 · Allegretto · repeat and da capo · supplied photo 11 in filename order"
     },
     {
       "title": "Chorale · St. Matthew Passion",
       "bars": 17,
       "ending": "!>)!E6)",
-      "sha256": "dfbaf93b58a93c263af28e43cc14da88cb144552f530396a523297b9a3918296",
+      "sha256": "6a111dc1275354f590eb70f9b6efb672d4199fc6998a01142d3fc952de172e21",
       "source": "J. S. Bach · No. 13 · Very slow and sustained · No. 13 · supplied photo 17 in filename order"
     },
     {
       "title": "Berceuse de Jocelyn",
       "bars": 29,
       "ending": "!pp![ca]4 !fermata![af']4)",
-      "sha256": "64ab72f5d35530fcdb8024b659af5f788628758852a9041b9689603040ceda7f",
+      "sha256": "1ccbe81db82ebadfd85495df24a5d4599f4d39fe29556e056f9382e65399bd7f",
       "source": "B. Godard · The Golden Lullaby, No. 12 · Andantino and Andante flowing · supplied photo 16 in filename order"
     },
     {
       "title": "If with All Your Hearts Ye Truly Seek Him",
       "bars": 41,
       "ending": "!fermata![Ec]6)",
-      "sha256": "aac66ecdaf93db768448c638178147e743431472ad838c848d847092e30444b3",
+      "sha256": "909de6f494e03c97f866a34bb6a4657fd92e55dff56572610f117c7040e9e4e1",
       "source": "Mendelssohn · Elijah, No. 10 · Recitative · cantabile e legato · supplied photo 8 · p. 15 (filename order)"
     },
     {
       "title": "Andante · Violin Concerto, Op. 64",
       "bars": 27,
       "ending": "!fermata![Ec]6",
-      "sha256": "4e62050b75f6435311d92f7238b981ed00e1e5aed3ae1342b920fe96a3c5fb8b",
+      "sha256": "a1495119ae135bcd376aedc05d7cac2511368492440f57e0685663a831201809",
       "source": "Mendelssohn · No. 21 · Legatissimo · No. 21 · supplied photo 23 (also 22) · p. 28 (filename order)"
     },
     {
       "title": "Gavotte · Gluck–Brahms",
       "bars": 67,
       "ending": "G4",
-      "sha256": "b90d55777da4122254685f9ad2347d7fc347b13d905a9d665fe8e96d686f1e72",
+      "sha256": "44c77631d73e56cf7764e070b1d3202217a363259535b3179eba3061fe55d159",
       "source": "Gluck · Brahms · pp. 24–25 · Gavotte · repeat and D.C. al Fine · supplied photo 21 · pp. 24–25 (filename order)"
     },
     {
       "title": "Serenade · Quartet in F",
       "bars": 34,
       "ending": "([FB]4 !fermata![Ec]2))",
-      "sha256": "13e84bea3bb3ca167d1e708d8130b37b6bd90b7fd5ba60967958c0fd792a5de1",
+      "sha256": "2db757c89e6543ba04fa7ce9708df6c5d2d23c8253edbb8756b4c7c022505ddf",
       "source": "Haydn · No. 15 · Andante cantabile · Lightly · supplied photo 18–19 · pp. 19–20 (filename order)"
     },
     {
       "title": "Romance · Eine kleine Nachtmusik",
       "bars": 24,
       "ending": "[FBd]4 [EGc]2 z2",
-      "sha256": "c8c40eac3a2dce8f0c789917ecc5312f9da0bd9f5ab7a413e05b1671adfc84c9",
+      "sha256": "f797481d7d3cc92d2aff4cebaadbeaac4a44ed044c5d8304d7c7ba8ac9889ba8",
       "source": "W. A. Mozart · No. 16 · Andante · No. 16 · supplied photo 20 · p. 21 (filename order)"
     },
     {
       "title": "In Peace Your Sheep May Graze",
       "bars": 21,
       "ending": "!pp!!fermata![B,G]8",
-      "sha256": "7a47263c4b63a833e02cf972705bab7706b109bbe63f96ff9c1973b114c5c57d",
+      "sha256": "b4730e733d7996f4a4cded5bc7a37b64f6d64f23d7096affb01020f38605a41a",
       "source": "J. S. Bach · No. 11 · Andante Pastorale · slow and peaceful · supplied photo 15 · p. 16 (filename order)"
     },
     {
       "title": "O Rest in the Lord",
       "bars": 61,
       "ending": "!fermata![Cc]6)",
-      "sha256": "176ed6f0f2c0b467a5ee5ac725dfd095403a9bf6ec0b234988954f1e5311d371",
+      "sha256": "dfcd7c87073d457232d97fd7ccb889ca59f70ece67a73d15b4a4c8d3ab860ade",
       "source": "Mendelssohn · Elijah, No. 8 · Andantino · crotchet = 72 · supplied photo 9 · pp. 12–13 (filename order)"
     },
     {
       "title": "Where’er You Walk",
       "bars": 72,
       "ending": "!fermata![B,G]8",
-      "sha256": "526139bd2bdd6af2bd46c97c5a30020beab155f0cb9ea979482d28419f5e3ab8",
+      "sha256": "b58193e99410c6e4171e9819238606476b6275fd204a08e23d1e23c67648a93c",
       "source": "G. F. Handel · Semele, No. 7 · Andante cantabile · Semele · supplied photo 10 · pp. 10–11 (filename order)"
+    },
+    {
+      "title": "Living Hope",
+      "source": "Phil Wickham and Brian Johnson, Living Hope, arr. Philip Keveren, supplied photographs pp. 1–3, bars 1–36. Melody shared between hands in the second refrain.",
+      "bars": 36,
+      "ending": "\"^C\"!fermata![Ec]8",
+      "sha256": "23e910b49c6d5675580c3d278e9426582dce4098011ec24526d358456690c7cd"
+    },
+    {
+      "title": "Eyes On Me",
+      "source": "Final Fantasy VIII · Nobuo Uematsu. Practice transcriptions from supplied photographs. Beginner pp. 1–5, pickup and 62 bars. Kenji Kanemasu pp. 1–7, bars 1–77, 35–58, 78, 44–58 and 79–85. frankygman pp. 1–3, 76 bars. Mandy Li, band version pp. 1–3, two pianos, 1–41 then 5–39 and 42–43. Upper lines for clarinet.",
+      "bars": 63,
+      "ending": "!pp!!fermata![efa]8",
+      "sha256": "fba6b351043076964f39bfd0909bcf0c713561c8fa9bb85534d74ad3a0265320"
+    },
+    {
+      "title": "Spinach Rag",
+      "source": "Nobuo Uematsu, Spinach Rag, Square Enix (2025), supplied piano score pp. 1–3, bars 1–50. Shared treble voices separated for hand practice, tremolo written out in bar 38. Clarinet follows the upper voice without the octave lift.",
+      "bars": 50,
+      "ending": "[^F^f][Dd]2[Ff] [Ee][=C=c][^C^c][Ee] .[Dd]4 !accent![Acea]4",
+      "sha256": "cf1dd77a09857e7e1be5ca91012f74f4792474c4b4fab361b33dcc65743ee26c"
     },
     {
       "title": "Ahead On Our Way",
       "bars": 85,
       "ending": "!p!!fermata![cdb]8",
-      "sha256": "381ec16be8164b480b7ad6b5f673db1b6bc690e1b9c75ae4bdf718fe4fe50d37",
+      "sha256": "1c952a9e1da0be73733e8433d8c3c32829b20ba001eaf4f32650282c1836f037",
       "source": "Nobuo Uematsu · Final Fantasy V: Dear Friends · supplied photographs, pp. 1–4. Bars 1–20, 21–42, 43–62 and 63–85. Solo piano, both hands with separate upper voices. C to B flat at bar 17, final fermata."
     }
   ]

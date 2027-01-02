@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Check guest redirects and deployed conversion and cycling scripts
+      - name: Check guest protection, deployed music catalogue and recipe scripts
         shell: bash
         run: |
           set -euo pipefail
@@ -31,11 +31,14 @@ jobs:
           read_public() {
             curl --fail --silent --show-error --max-time 15 -H 'Cache-Control: no-cache' --output "$2" "$base/$1"
           }
+          music=$(cd systems/baseline-music && cat baseline-music.html js/hymns.js reviewed.json | sha256sum | cut -d' ' -f1)
           check_release() {
             for path in baseline-recipe-box/recipes/broccoli-quiche baseline-recipe-box/ingredient-library baseline-music/system systems/baseline-music/baseline-music.html; do
               result=$(curl -sS --max-time 15 -o "$page" -w '%{http_code} %{redirect_url}' "$base/$path?release_check=$GITHUB_SHA-$1") || return 1
               test "$result" = "302 $base/?protected=locked" || return 1
             done
+            deployed=$(curl -sS --max-time 15 -H 'Cache-Control: no-cache' -o /dev/null -w '%header{x-music-release}' "$base/baseline-music/system?release_check=$GITHUB_SHA-$1-music") || return 1
+            test "$deployed" = "$music" || return 1
             status=$(curl -sS --max-time 15 -o "$page" -w '%{http_code}' "$base/systems/baseline-music/js/hymns.js?release_check=$GITHUB_SHA-$1") || return 1
             test "$status" = 403 || return 1
             for asset in baseline-ingredient-profiles baseline-ingredient-cycles; do
@@ -47,10 +50,10 @@ jobs:
           }
           for attempt in {1..16}; do
             if check_release "$attempt"; then
-              echo "Guest access checks and both ingredient scripts match the release."
+              echo "Guest protection, music release $music and both ingredient scripts verified."
               exit 0
             fi
             sleep 20
           done
-          echo "::error::Protected routes or ingredient scripts do not match this release. Check Hostinger deployment."
+          echo "::error::Protected routes, music files or ingredient scripts do not match this release. Check Hostinger deployment."
           exit 1

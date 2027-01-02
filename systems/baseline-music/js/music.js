@@ -5,7 +5,9 @@
     ['library','category','searchMusic','instrument','level','hands','reader','expand','notation'].map(byId);
   const verses = byId('verses');
   const verseCount = () => verses.value==='one' ? 1 : (piece.verses || 1);
-  const pick = byId('pick');
+  const catalogue = byId('hymns'), home = byId('musicLibrary'), sheet = byId('sheetLink');
+  const scroll = reader.closest('.bl-scroll');
+  const libraryURL = home.href;
   if(!Array.isArray(window.baselineHymns) || !window.baselineHymns.length){
     reader.hidden=true;
     byId('hymns').hidden=true;
@@ -15,7 +17,7 @@
     return;
   }
   // Keep one set of fields and event handlers when rotating or resizing.
-  const compact=matchMedia('(max-width:900px)');
+  const compact=matchMedia('(max-width:900px), (orientation:landscape) and (max-height:500px)');
   const toggle=byId('controlsToggle'), options=byId('scoreOptions');
   const playback=byId('playbackOptions'), transport=byId('transport');
   function settings(open){
@@ -37,6 +39,11 @@
   compact.addEventListener('change',arrangeControls);
   toggle.onclick=()=>settings(options.hidden);
   const player = window.createScorePlayer(reader, notation);
+  byId('showKeys').onclick=()=>{
+    settings(false);
+    player.toggleKeys();
+    transport.scrollIntoView({block:'nearest'});
+  };
   const alphabetical = new Intl.Collator('en-GB', {sensitivity:'base', numeric:true});
   const group = byId('group');
   const all = [...window.baselineHymns].sort((a,b)=>alphabetical.compare(a.title,b.title));
@@ -122,9 +129,9 @@
     return result.join(' ');
   }
 
-  function editionScore(width,part){
+  function editionScore(width,part,limit){
     const both=piano() && hands.value==='both', left=piano() && hands.value==='left';
-    const {metre,unit,key,leftClef='bass'}=piece.edition;
+    const {metre,unit,key,leftClef='bass'}=part.metre ? part : piece.edition;
     const words=part.lyrics || piece.lyrics;
     // In left-hand practice the upper staff carrying tempo changes is absent.
     const withTempo=(bar,i)=>left ? (part.right[i].match(/\[Q:[^\]]+\]/g)||[]).join('')+bar : bar;
@@ -141,7 +148,7 @@
       lines.push('X:1','M:'+metre,'L:1/'+unit,'Q:'+part.pulse+'='+part.tempo,
         '%%score '+(part.descant && !left?'descant ':'')+(both ? '{ ('+upper.join(' ')+') | ('+lower.join(' ')+') }' : '('+(left ? lower : upper).join(' ')+')'),
         ...voices.map(v=>'V:'+v+' clef='+(lower.includes(v)?leftClef:'treble')),'K:'+key);
-      const size=width<550 ? 2 : 3;
+      const size=Math.min(limit,width<550 ? (part.metre ? 1 : 2) : 3);
       const count=verseCount(), body=part.right.length-part.amenBars;
       for(let v=1;v<=count;v++){
         const length=v===count ? part.right.length : body;
@@ -160,16 +167,18 @@
       }
       return lines.join('\n');
     }
-    lines.push('X:1','M:'+metre,'L:1/'+unit,'Q:'+(piece.edition.beat || (metre.endsWith('/8')?'3/8':'1/4'))+'='+piece.tempo);
+    lines.push('X:1','M:'+metre,'L:1/'+unit,'Q:'+(part.beat || piece.edition.beat || (metre.endsWith('/8')?'3/8':'1/4'))+'='+(part.tempo || piece.tempo));
     // Voice and piano editions include the vocal staff in the combined view.
     const parts=both ? (part.voice?['voice','right','left']:['right','left']) : [left?'left':'right'];
-    const names={voice:'VO',right:'RH',left:'LH'};
-    if(both) {
-      lines.push('%%score '+(part.voice?'VO ':'')+'{ RH | LH }');
-      for(const name of parts) lines.push('V:'+names[name]+' clef='+(name==='left'?leftClef:'treble'));
+    const names={voice:'VO',right:'RH',left:'LH',secondRight:'R2',secondLeft:'L2'};
+    if(part.secondRight) parts.push(...(both?['secondRight','secondLeft']:[left?'secondLeft':'secondRight']));
+    if(parts.length>1) {
+      if(part.secondRight) lines.push('%%score '+(both?'{ RH | LH } { R2 | L2 }':parts.map(k=>names[k]).join(' ')));
+      else lines.push('%%score '+(part.voice?'VO ':'')+'{ RH | LH }');
+      for(const name of parts) lines.push('V:'+names[name]+' clef='+(name.toLowerCase().endsWith('left')?leftClef:'treble'));
     }
-    lines.push('K:'+key+(left?' clef='+leftClef:''));
-    const size=width<550 ? 2 : 4;
+    lines.push('K:'+key+(left && parts.length===1?' clef='+leftClef:''));
+    const size=Math.min(limit,width<550 ? 2 : 4);
     const count=verseCount();
     for(let v=1;v<=count;v++){
       for(let i=0;i<part.right.length;i+=size){
@@ -177,7 +186,7 @@
         for(const name of parts){
           const label=count>1 && i===0 && name===parts[0] ? '"^Verse '+v+'"' : '';
           const line=part[name].slice(i,i+size).map((bar,j)=>withTempo(bar,i+j)).join(' | ')+(last?(v===count?' |]':' ||'):' |');
-          lines.push((both?'[V:'+names[name]+'] ':'')+label+line);
+          lines.push((parts.length>1?'[V:'+names[name]+'] ':'')+label+line);
           if(name==='right') underlay(v,i,size);
         }
       }
@@ -185,8 +194,8 @@
     return lines.join('\n');
   }
 
-  function score(step, width) {
-    if(piece.parts || current().edition) return editionScore(width,piece.parts ? current() : piece.edition);
+  function score(step, width, limit) {
+    if(piece.parts || current().edition) return editionScore(width,piece.parts ? current() : piece.edition,limit);
     const grand = piano() && hands.value === 'both';
     const left = piano() && hands.value === 'left';
     const changes = piece.chords.split(' ');
@@ -199,7 +208,7 @@
     lines.push('K:'+(piece.key||'C')+(left?' clef='+clef:''));
     const headerLength = lines.length;
     const upper = [], lower = [];
-    const perLine = width < 470 ? 2 : width < 690 ? 3 : 4;
+    const perLine = Math.min(limit,width < 470 ? 2 : width < 690 ? 3 : 4);
     bars.forEach((bar,i) => {
       const [plain, variant] = bar.split('/');
       const change = piece.reading ? step===0 : step===(piano()?6:2);
@@ -249,51 +258,91 @@
       notation.textContent = 'Sheet music could not load. Please refresh the page.';
       return;
     }
-    const [tune] = ABCJS.renderAbc(notation, score(current().step,width), {
-      staffwidth:Math.max(320,width-35),responsive:'resize',stretchlast:true,
+    // ABCJS scales every line to the widest system in a single SVG.
+    // Reflow dense passages before stretching shorter lines to that width.
+    const padding = 9;
+    const target = Math.max(320,width-2*padding);
+    const render = (abc,staffwidth)=>ABCJS.renderAbc(notation,abc,{
+      staffwidth,responsive:'resize',stretchlast:true,selectTypes:false,
       visualTranspose:piano()?0:2,add_classes:true,foregroundColor:'#2d102e',
-      paddingright:9,paddingleft:9,paddingtop:10,paddingbottom:15
-    });
-    player.load(tune, instrument.value, [piece.title,instrument.value,level.value,hands.value,verseCount()].join('|'));
+      paddingright:padding,paddingleft:padding,paddingtop:10,paddingbottom:15
+    })[0];
+    const required = ()=>Math.ceil(notation.querySelector('svg').viewBox.baseVal.width-2*padding);
+    let abc = score(current().step,width,4);
+    let tune = render(abc,target);
+    if (required()>target*1.15) {
+      const bars = tune.lines.find(line=>line.staff)?.staff[0].voices[0]
+        .filter(item=>item.el_type==='bar').length || 1;
+      if (bars>1) {
+        const limit = Math.max(1,Math.floor(bars*target/required()));
+        abc = score(current().step,width,limit);
+        tune = render(abc,target);
+      }
+    }
+    if (required()>target+2) tune = render(abc,required());
+    player.load(tune, instrument.value, [piece.title,instrument.value,level.value,hands.value,verseCount()].join('|'),
+      hands.value, Boolean((piece.parts ? current() : piece.edition)?.descant));
   }
 
-  function select(h){
-    piece=h;
-    verses.value='all';
-    hands.value='both';
-    show();
-    save();
+  function view(reading) {
+    catalogue.hidden=reading;
+    reader.hidden=sheet.hidden=!reading;
+    for (const tab of [home,sheet]) {
+      const active = tab===sheet ? reading : !reading;
+      tab.classList.toggle('active',active);
+      if (active) tab.setAttribute('aria-current','page');
+      else tab.removeAttribute('aria-current');
+    }
+    if (reading) sheet.href=location.href;
   }
   function list() {
     const query=normal(search.value.trim());
     library.replaceChildren();
-    pick.replaceChildren();
     for(const h of all){
       if(category.value && family(h)!==category.value || group.value && h.group!==group.value ||
         !normal([h.title,h.group,h.credit,family(h)].join(' ')).includes(query)) continue;
-      const versions=arrangements(h);
-      const range=versions[0].value+'–'+versions.at(-1).value;
-      pick.add(new Option(h.title+' · '+range,slug(h)));
-      const button=document.createElement('button');
+      const link=document.createElement('a');
+      const url=new URL(libraryURL);
+      url.searchParams.set('piece',slug(h));
+      if (!piano()) url.searchParams.set('instrument','clarinet');
+      for (const [key,field] of [['category',category],['group',group],['search',search]]) {
+        if (field.value) url.searchParams.set(key,field.value);
+      }
+      link.href=url.href;
+      const title=document.createElement('strong');
+      title.textContent=h.title;
       const detail=document.createElement('small');
-      detail.textContent=(h.group || family(h))+' · '+range;
-      button.append(h.title,detail);
-      if(piece===h) button.setAttribute('aria-current','true');
-      button.onclick=()=>{
-        select(h);
-        library.querySelector('[aria-current]')?.focus({preventScroll:true});
-        reader.scrollIntoView({block:'nearest'});
-      };
-      library.append(button);
+      detail.textContent=[h.credit,family(h),h.group].filter(Boolean).join(' · ');
+      const versions=arrangements(h);
+      const range=document.createElement('span');
+      const low=versions[0].value, high=versions.at(-1).value;
+      range.textContent=low===high ? String(low) : low+'–'+high;
+      range.title=piano()?'Piano complexity':'Clarinet complexity';
+      link.append(title,detail,range);
+      library.append(link);
     }
-    pick.disabled=!pick.length;
-    if(!pick.length) library.textContent='No matching pieces.';
-    if(!piece || ![...pick.options].some(o=>o.value===slug(piece))){
-      pick.add(new Option(pick.length?'Choose a piece':'No matching pieces',''),0);
-      pick.options[0].disabled=true;
-      pick.value='';
-    } else pick.value=slug(piece);
+    if (!library.childElementCount) library.textContent='No matching pieces.';
   }
+  function navigate(event) {
+    const link=event.target.closest('a');
+    if (!link || event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    if (link===home && !reader.hidden) {
+      history.pushState(history.state,'',home.href);
+      restore();
+      return;
+    }
+    if (link===home) return;
+    const state={...history.state,musicLibrary:{scroll:scroll.scrollTop,piece:link.href}};
+    const filtered=new URL(link.href);
+    filtered.searchParams.delete('piece');
+    history.replaceState(state,'',filtered);
+    history.pushState(state,'',link.href);
+    restore();
+    byId('pieceTitle').focus({preventScroll:true});
+  }
+  library.addEventListener('click',navigate);
+  home.addEventListener('click',navigate);
 
   const printButton=byId('facsimile'), pages=byId('printedPages'), zoom=byId('zoomScore');
   function setPrint(open) {
@@ -331,7 +380,7 @@
   zoom.onclick=()=>zoom.setAttribute('aria-pressed',String(pages.classList.toggle('zoom')));
 
   function show(value){
-    reader.hidden=false;
+    view(true);
     byId('missingScore').hidden=true;
     setPrint(false);
     byId('pieceTitle').textContent=piece.title;
@@ -352,9 +401,9 @@
     if(piece.verses) verses.options[0].textContent='All '+piece.verses+' verses';
     const versions=arrangements(piece);
     const original=versions.find(a=>a.original);
-    const baseline=piece.edition?.reduction || !piano() ? 'Default' : 'Original';
+    const baseline=piece.multipleEditions || piece.edition?.reduction || !piano() ? 'Default' : 'Original';
     byId('original').textContent=baseline==='Default'?'Reset':baseline;
-    level.replaceChildren(...versions.map(a=>new Option(a.value+(a.original?' ('+baseline+')':''),a.value)));
+    level.replaceChildren(...versions.map(a=>new Option(a.value+(a.original && baseline==='Original'?' (Original)':''),a.value)));
     level.value=versions.some(a=>a.value===value)?value:original.value;
     const choice=current();
     if(choice.edition || piece.parts) byId('scope').textContent=choice.scope || piece.edition.scope;
@@ -370,7 +419,6 @@
       scope.textContent=[label,piece.stanzas,detail].filter(Boolean).join(' · ');
     }
     byId('levelInfo').textContent=current().label+' · '+(piano()?'Piano':'B♭ clarinet')+' · '+versions[0].value+'–'+versions.at(-1).value+' of 30';
-    list();
     engrave();
   }
 
@@ -385,36 +433,57 @@
     if (pages.hidden) url.searchParams.delete('view');
     else url.searchParams.set('view','print');
     history.pushState(history.state,'',url);
+    sheet.href=url.href;
+    setReturnLink(url);
   }
   function groups(){
     group.replaceChildren(new Option('All subcategories',''));
     const subset=all.filter(h=>!category.value || family(h)===category.value);
     for(const g of [...new Set(subset.map(h=>h.group).filter(Boolean))].sort(alphabetical.compare)) group.add(new Option(g,g));
   }
+  function setReturnLink(url){
+    const target=new URL(libraryURL);
+    for (const key of ['category','group','search','instrument']){
+      if (url.searchParams.has(key)) target.searchParams.set(key,url.searchParams.get(key));
+    }
+    home.href=target.href;
+  }
   function restore(){
+    setReturnLink(new URL(location.href));
     const q=new URLSearchParams(location.search);
-    piece=q.get('piece') ? all.find(h=>slug(h)===q.get('piece')) : window.baselineHymns[0];
+    const wasLibrary=reader.hidden;
+    piece=all.find(h=>slug(h)===q.get('piece'));
     instrument.value=q.get('instrument')==='clarinet'?'clarinet':'piano';
     hands.value=['left','right'].includes(q.get('hands'))?q.get('hands'):'both';
     verses.value=piece?.verses && q.get('verses')==='one'?'one':'all';
-    category.value=search.value='';
-    groups();
     if(!piece){
       player.pause();
-      reader.hidden=true;
-      byId('missingScore').hidden=false;
+      if (document.fullscreenElement===reader) document.exitFullscreen();
+      reader.classList.remove('expanded');
+      view(false);
+      byId('missingScore').hidden=!q.has('piece');
+      const saved=history.state?.musicLibrary;
+      category.value=q.get('category') || '';
+      if (category.selectedIndex<0) category.selectedIndex=0;
+      groups();
+      group.value=q.get('group') || '';
+      if (group.selectedIndex<0) group.selectedIndex=0;
+      search.value=q.get('search') || '';
       list();
+      scroll.scrollTop=saved?.scroll || 0;
+      if (!wasLibrary) [...library.children].find(a=>a.href===saved?.piece)?.focus({preventScroll:true});
       return;
+    }
+    if (wasLibrary) {
+      settings(false);
+      scroll.scrollTop=0;
     }
     const value=Number(q.get('level'));
     // Old links used adjacent numbers for textures. Preserve those selections.
     show(!q.has('scale') && piece.start ? arrangements(piece)[value-piece.start]?.value : value);
     if(piece.print && q.get('view')==='print') setPrint(true);
-    const selected=library.querySelector('[aria-current]');
-    if(selected) library.scrollTop=selected.offsetTop-library.offsetTop;
   }
   for(const name of [...new Set(all.map(family))].sort(alphabetical.compare)) category.add(new Option(name,name));
-  pick.onchange=()=>select(all.find(h=>slug(h)===pick.value));
   category.onchange=()=>{groups();list();};
   search.oninput=group.onchange=list;
   instrument.onchange=()=>{show();save();};
@@ -429,6 +498,7 @@
     expand.title=label;
     if(active) settings(false);
     expand.setAttribute('aria-pressed',String(active));
+    player.updateKeyboard();
   }
   expand.onclick = async () => {
     if (document.fullscreenElement === reader) await document.exitFullscreen();

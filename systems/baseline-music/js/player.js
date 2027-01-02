@@ -5,6 +5,11 @@ window.createScorePlayer = function (reader, notation) {
   const get = id => reader.querySelector('#'+id);
   const [play, rewind, sound, follow, repeat, volume, speed, position, clock, message, transport] =
     ['perform','rewind','sound','follow','repeat','volume','rate','position','clock','audioMessage','transport'].map(get);
+  const actionLabel = play.querySelector('span');
+  function setAction(action) {
+    actionLabel.textContent = action;
+    play.dataset.action = action;
+  }
   const enabled = el => el.getAttribute('aria-pressed') === 'true';
   const toggle = el => el.setAttribute('aria-pressed',String(!enabled(el)));
   const roots = {piano:[41,45,49,53,57,61,65,69,73,77], clarinet:[53,58,62,65,70,74,77]};
@@ -16,6 +21,336 @@ window.createScorePlayer = function (reader, notation) {
   let elapsed = 0, rate = 1, anchor = 0, running = false, loading = false;
   let initialView, counting = false;
   let frame, generation = 0, audioClock = false;
+
+  const keyboard = get('keyboard'), showKeys = get('showKeys');
+  const keys = new Map(), lit = new Set();
+  let keyboardNotes = [], preview = false;
+
+  function buildKeyboard() {
+    let whites = 0;
+    for (let pitch=21; pitch<=108; pitch++) {
+      const black = [1,3,6,8,10].includes(pitch%12);
+      const key = document.createElement('span');
+      key.className = black ? 'black' : 'white';
+      key.style.left = (whites-(black ? .33 : 0))*100/52+'%';
+      if (!black) whites++;
+      if (pitch===60) key.dataset.middle = 'C4';
+      keys.set(pitch,key);
+      get('keys').append(key);
+    }
+  }
+
+  // Use the engraved staff, not pitch or audio track order. A staff can
+  // contain multiple voices, and the left hand can use a treble clef.
+  function suggestFingers(parts) {
+    for (const group of parts.values()) {
+      group.sort((a,b)=>a.start-b.start || a.pitch-b.pitch);
+      let held = [], centre, last;
+      for (let i=0; i<group.length;) {
+        const first = group[i];
+        held = held.filter(n=>n.end>first.start+.0001);
+        const chord = [];
+        while (i<group.length && group[i].start<first.start+.0001) chord.push(group[i++]);
+        const pitches = [...new Set([...held,...chord].map(n=>n.pitch))].sort((a,b)=>a-b);
+        // Look ahead within a comfortable position for single notes.
+        let low = pitches[0], high = pitches.at(-1);
+        for (const n of group.slice(i,i+4)) {
+          if (Math.max(high,n.pitch)-Math.min(low,n.pitch)>8) break;
+          low = Math.min(low,n.pitch);
+          high = Math.max(high,n.pitch);
+        }
+        if (centre==null || pitches[0]<centre-4 || pitches.at(-1)>centre+4) {
+          centre = (low+high)/2;
+        }
+        const left = first.hand==='left';
+        const assigned = new Map(held.map(n=>[n.pitch,left ? 6-n.finger : n.finger]));
+        let previous = 0;
+        for (const [index,pitch] of pitches.entries()) {
+          const next = pitches.findIndex((p,j)=>j>index && assigned.has(p));
+          const limit = next<0 ? 5-(pitches.length-index-1) : assigned.get(pitches[next])-(next-index);
+          let target = 3+Math.round(4*(pitch-centre)/Math.max(8,high-low));
+          if (last && pitches.length===1 && Math.abs(pitch-last.pitch)<=3) {
+            if (pitch===last.pitch) target = last.finger;
+            else if (pitch>last.pitch && last.finger<5) target = Math.max(last.finger+1,target);
+            else if (pitch<last.pitch && last.finger>1) target = Math.min(last.finger-1,target);
+          }
+          const finger = assigned.get(pitch) || Math.min(limit,Math.max(previous+1,target));
+          if (finger>previous && finger<=5) assigned.set(pitch,finger);
+          previous = Math.max(previous,finger);
+        }
+        for (const n of chord) {
+          const f = assigned.get(n.pitch);
+          if (f) n.finger = left ? 6-f : f;
+        }
+        last = pitches.length===1 ? {pitch:first.pitch,finger:assigned.get(first.pitch)} : null;
+        held.push(...chord.filter(n=>n.finger));
+      }
+    }
+  }
+
+  const handsGuide = ['left','right'].map(side=>({
+    side, label:get(side+'Digits'), tips:get('pianoGuide').querySelectorAll('.'+side+' circle')
+  }));
+  function indicate({label,tips},digits) {
+    if (label.textContent===digits) return;
+    label.textContent = digits;
+    tips.forEach((tip,i)=>tip.classList.toggle('used',digits.includes(String(i+1))));
+  }
+  function clearKeys() {
+    for (const key of lit) {
+      delete key.dataset.hand;
+      key.textContent = '';
+    }
+    lit.clear();
+    for (const hand of handsGuide) indicate(hand,'');
+  }
+
+  function paintKeys(t) {
+    if (keyboard.hidden) return;
+    const current = new Map();
+    for (const n of keyboardNotes) {
+      if (n.start>t+.0001) break;
+      if (n.end<=t+.0001 || !keys.has(n.pitch)) continue;
+      const key = keys.get(n.pitch);
+      const entry = current.get(key) || {};
+      entry[n.hand] = n.finger || '';
+      current.set(key,entry);
+    }
+    if (instrument==='piano') {
+      for (const hand of handsGuide) {
+        indicate(hand,[...current.values()].map(entry=>entry[hand.side]).filter(Boolean).join(' '));
+      }
+    }
+    for (const key of lit) {
+      if (current.has(key)) continue;
+      delete key.dataset.hand;
+      key.textContent = '';
+      lit.delete(key);
+    }
+    for (const [key,entry] of current) {
+      const both = 'left' in entry && 'right' in entry;
+      const hand = both ? 'both' : Object.keys(entry)[0];
+      const label = both ? entry.left+'\n'+entry.right : String(entry[hand]);
+      if (key.dataset.hand!==hand) key.dataset.hand = hand;
+      if (key.textContent!==label) key.textContent = label;
+      lit.add(key);
+    }
+  }
+
+  const panel = get('passage'), ring = get('holdRing');
+  let selection, gesture, zones = [];
+  const begin = () => selection?.from.start ?? 0;
+  const finish = () => selection?.to?.end ?? duration;
+  const handheld = matchMedia('(pointer:coarse) and (hover:none)');
+  function updateKeyboard() {
+    showKeys.hidden = handheld.matches && !reader.matches(':fullscreen,.expanded');
+    get('windGuide').hidden = instrument!=='clarinet';
+    keyboard.hidden = showKeys.hidden || !enabled(showKeys);
+    get('pianoGuide').hidden = keyboard.hidden || instrument!=='piano';
+    if (preview && !keyboard.hidden) paintKeys(cursor());
+    initialView = undefined;
+  }
+  handheld.addEventListener('change',updateKeyboard);
+
+  // Geometry belongs to this engraving only. Keep the passage in musical time
+  // so rotation and fullscreen can rebuild it with different system breaks.
+  function mapBars() {
+    zones = [];
+    for (const row of rows) {
+      const staff = row.el.querySelector('.abcjs-staff')?.getBBox();
+      if (!staff) continue;
+      const bounds = row.el.getBBox();
+      row.heads = Array.from(row.el.querySelectorAll('.abcjs-notehead'),el=>({
+        box:el.getBBox(),note:el.closest('[data-onset]')
+      }));
+      let x = staff.x;
+      for (const [i,start] of row.starts.entries()) {
+        const line = row.el.querySelector('.abcjs-bar.abcjs-v0.abcjs-m'+i);
+        const right = line?.getBBox().x ?? staff.x+staff.width;
+        zones.push({start,end:row.starts[i+1] ?? row.end,number:zones.length+1,
+          x,right,y:bounds.y,bottom:bounds.y+bounds.height,row});
+        x = right;
+      }
+    }
+  }
+  function endpoint(x,y) {
+    const svg = notation.querySelector('svg');
+    if (!svg || !zones.length) return;
+    const p = new DOMPoint(x,y).matrixTransform(svg.getScreenCTM().inverse());
+    let best, distance = Infinity;
+    for (const z of zones) {
+      const d = Math.max(z.y-p.y,p.y-z.bottom,0)*4+Math.max(z.x-p.x,p.x-z.right,0);
+      if (d<distance) { best=z; distance=d; }
+    }
+    // Give small noteheads a touch margin without claiming the entire stem
+    // or the bounding box of attached text as a note.
+    let note, nearest = 10/svg.getScreenCTM().a;
+    for (const head of best.row.heads) {
+      const b = head.box;
+      const delta = Math.hypot(p.x-b.x-b.width/2,p.y-b.y-b.height/2);
+      if (head.note && delta<nearest) { nearest=delta; note=head.note; }
+    }
+    note ||= document.elementFromPoint(x,y)?.closest('.abcjs-note[data-onset]');
+    if (note && notation.contains(note)) {
+      return {start:Number(note.dataset.onset),end:Number(note.dataset.release),note:true};
+    }
+    return {start:best.start,end:best.end};
+  }
+  function locate(point) {
+    const zone = zones.findLast(z=>z.start<=point.start+.0001) || zones[0];
+    if (!point.note) return zone;
+    const mark = marks.find(m=>Math.abs(m.start-point.start)<.0001 && Math.abs(m.end-point.end)<.0001);
+    if (!mark) return zone;
+    const box = (mark.el.querySelector('.abcjs-notehead') || mark.el).getBBox();
+    return {...zone,x:box.x-6,right:box.x+box.width+6,y:box.y-7,bottom:box.y+box.height+7};
+  }
+  function drawPassage() {
+    notation.querySelectorAll('.passage-shade,.passage-grip').forEach(el=>el.remove());
+    if (!gesture) panel.hidden = !selection;
+    position.min = begin();
+    position.max = finish();
+    if (!selection || !zones.length) return;
+    const a = locate(selection.from), b = selection.to ? locate(selection.to) : a;
+    const svg = a.row.el.ownerSVGElement;
+    get('passageLabel').textContent = selection.to
+      ? a.number===b.number ? 'Within bar '+a.number : 'Bars '+a.number+'–'+b.number
+      : 'From bar '+a.number;
+    for (const row of rows) {
+      if (row.end<=begin()+.0001 || row.start>=(selection.to ? finish() : selection.from.end)-.0001) continue;
+      const box = row.el.getBBox();
+      const x = row===a.row ? a.x : box.x;
+      const right = row===b.row ? b.right : box.x+box.width;
+      const y = selection.to ? box.y : a.y;
+      const height = selection.to ? box.height : a.bottom-y;
+      const rect = document.createElementNS(svg.namespaceURI,'rect');
+      for (const [key,value] of Object.entries({x,y,width:Math.max(8,right-x),height,rx:4,class:'passage-shade'})) rect.setAttribute(key,value);
+      row.el.prepend(rect);
+    }
+    if (!selection.to) return;
+    const first = a.row.el.querySelector('.abcjs-staff').getBBox();
+    const last = [...b.row.el.querySelectorAll('.abcjs-staff')].at(-1).getBBox();
+    for (const [side,x,y] of [['from',a.x,first.y-12],['to',b.right,last.y+last.height+8]]) {
+      const grip = document.createElement('span');
+      grip.className = 'passage-grip';
+      grip.dataset.side = side;
+      grip.style.left = 'clamp(14px,'+100*x/svg.viewBox.baseVal.width+'%,calc(100% - 14px))';
+      grip.style.top = 'clamp(14px,'+100*y/svg.viewBox.baseVal.height+'%,calc(100% - 14px))';
+      notation.append(grip);
+    }
+  }
+  function cue(resume) {
+    elapsed = begin();
+    initialView = undefined;
+    paint(elapsed,false);
+    setAction('Play');
+    if (resume) start(false);
+  }
+  get('clearPassage').onclick = ()=>{
+    const resume = running || loading;
+    pause();
+    selection = null;
+    drawPassage();
+    cue(resume);
+  };
+  function extend(g,point) {
+    if (!point) return;
+    const a = g.anchor;
+    selection = point.start<a.start || (point.start===a.start && point.end<a.end)
+      ? {from:point,to:a} : {from:a,to:point};
+    drawPassage();
+  }
+  function stopGesture(commit=false) {
+    const g = gesture;
+    if (!g) return;
+    gesture = null;
+    cancelAnimationFrame(g.frame);
+    ring.hidden = true;
+    if (!g.active) return;
+    if (!commit) {
+      selection = g.before;
+      drawPassage();
+      paint(elapsed,false);
+      if (g.resume && !document.hidden) start(false);
+      return;
+    }
+    drawPassage();
+    cue(g.resume);
+  }
+  function advance(now) {
+    const g = gesture;
+    if (!g) return;
+    if (!g.active) {
+      const progress = Math.min(1,(now-g.time)/2000);
+      ring.style.setProperty('--progress',progress*360+'deg');
+      if (progress>=1) {
+        ring.hidden = true;
+        g.active = true;
+        g.resume = running || loading;
+        pause();
+
+        if (selection && !selection.to) extend(g,g.point);
+        else { selection = {from:g.point}; drawPassage(); }
+      }
+    }
+    if (g.drag) {
+      const host = reader.matches(':fullscreen,.expanded') ? reader : reader.closest('.bl-scroll') || document.scrollingElement;
+      const top = Math.max(0,transport.getBoundingClientRect().bottom);
+      const bottom = Math.min(innerHeight,host.getBoundingClientRect().bottom);
+      const dy = Math.min(12,Math.max(-12,Math.min(0,g.y-top-34)/3+Math.max(0,g.y-bottom+34)/3));
+      if (dy) host.scrollTop += dy;
+      if (dy || g.dirty) {
+        g.dirty = false;
+        extend(g,endpoint(g.x,Math.min(bottom-2,Math.max(top+2,g.y))));
+      }
+    }
+    g.frame = requestAnimationFrame(advance);
+  }
+  function down(e) {
+    if (gesture || e.button!==0 || !e.isPrimary) return stopGesture();
+    const x=e.clientX, y=e.clientY, side=e.target.dataset.side;
+    const point=endpoint(x,y);
+    if (!point) return;
+    const anchor = side ? selection[side==='to'?'from':'to'] :
+      selection && !selection.to ? selection.from : point;
+    gesture = {id:e.pointerId,x,y,point,anchor,side,time:performance.now(),before:selection};
+    notation.setPointerCapture(e.pointerId);
+    if (side) {
+      gesture.active = true;
+      gesture.resume = running || loading;
+      pause();
+    } else {
+      ring.style.left=x+'px';
+      ring.style.top=y+'px';
+      ring.style.setProperty('--progress','0deg');
+      ring.hidden=false;
+    }
+    gesture.frame=requestAnimationFrame(advance);
+  }
+  notation.addEventListener('pointerdown',down);
+  notation.addEventListener('pointermove',e=>{
+    const g=gesture;
+    if (!g || g.id!==e.pointerId) return;
+    if (!g.drag && Math.hypot(e.clientX-g.x,e.clientY-g.y)<8) return;
+    if (!g.active) return stopGesture();
+    g.drag=g.dirty=true;
+    g.x=e.clientX;
+    g.y=e.clientY;
+  });
+  notation.addEventListener('pointerup',e=>{
+    if (gesture?.id!==e.pointerId) return;
+    if (gesture.drag && gesture.dirty) extend(gesture,endpoint(e.clientX,e.clientY));
+    stopGesture(true);
+  });
+  notation.addEventListener('pointercancel',()=>stopGesture());
+  notation.addEventListener('contextmenu',e=>e.preventDefault());
+  notation.addEventListener('touchmove',e=>{
+    if (gesture?.active && e.cancelable) e.preventDefault();
+  },{passive:false});
+  document.addEventListener('scroll',()=>{ if (gesture && !gesture.active && !running) stopGesture(); },true);
+  window.addEventListener('blur',()=>{
+    if (gesture) gesture.resume = false;
+    stopGesture();
+  });
 
   function setVolume() {
     if (context) output.gain.setTargetAtTime((volume.value/100)**1.5,context.currentTime,.015);
@@ -106,10 +441,11 @@ window.createScorePlayer = function (reader, notation) {
       while (index<notes.length) {
         const n=notes[index];
         const start=anchor+(n.start-elapsed)/rate;
+        if (n.start>=finish()-.0001) { index=notes.length; break; }
         if (start>through) break;
         index++;
         const when=Math.max(anchor,start,clock+.005);
-        const length=anchor+(n.end-elapsed)/rate-when;
+        const length=anchor+(Math.min(n.end,finish())-elapsed)/rate-when;
         if (length>.005) queue(n,when,length);
       }
       if (index===notes.length) clearInterval(timer);
@@ -141,7 +477,8 @@ window.createScorePlayer = function (reader, notation) {
       gain.setValueAtTime(0,when);
       gain.linearRampToValueAtTime(peak,when+attack);
       gain.linearRampToValueAtTime(peak*(wind ? .92 : .82),when+sustain);
-      const end = when+length+(wind ? .014 : Math.min(.4,length*.55));
+      const release = when+length+(wind ? .014 : Math.min(.4,length*.55));
+      const end = selection?.to ? Math.min(release,anchor+(finish()-elapsed)/rate) : release;
       gain.exponentialRampToValueAtTime(.0001,end);
       source.start(when);
       source.stop(end+.01);
@@ -152,13 +489,15 @@ window.createScorePlayer = function (reader, notation) {
 
   const time = s => Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
   const now = () => audioClock ? context.currentTime : performance.now()/1000;
-  const cursor = () => running ? Math.min(duration,elapsed+Math.max(0,now()-anchor)*rate) : elapsed;
+  const cursor = () => running ? Math.min(finish(),elapsed+Math.max(0,now()-anchor)*rate) : elapsed;
   function clearNotes() {
     for (const mark of active) {
       mark.el.classList.remove('sounding');
       mark.halo?.remove();
     }
     active = [];
+    preview = false;
+    clearKeys();
   }
 
   function scrollScore(t) {
@@ -199,9 +538,9 @@ window.createScorePlayer = function (reader, notation) {
   }
   function paint(t,scroll) {
     position.value = t;
-    clock.textContent = time(t/rate)+' / '+time(duration/rate);
+    clock.textContent = time(t/rate)+' / '+time(finish()/rate);
     position.setAttribute('aria-valuetext',clock.textContent);
-    const sounding = marks.filter(mark => mark.start<=t && t<mark.end);
+    const sounding = marks.filter(mark => mark.start<=t+.0001 && t+.0001<mark.end);
     if (sounding.length!==active.length || sounding.some((mark,i)=>mark!==active[i])) {
       clearNotes();
       active = sounding;
@@ -219,7 +558,9 @@ window.createScorePlayer = function (reader, notation) {
         mark.halo = halo;
       }
     }
-    if (scroll && enabled(follow) && rows.length) scrollScore(t);
+    preview = true;
+    paintKeys(t);
+    if (scroll && !gesture && enabled(follow) && rows.length) scrollScore(t);
   }
   function tick() {
     if (counting) {
@@ -232,21 +573,21 @@ window.createScorePlayer = function (reader, notation) {
       }
       counting=false;
       message.textContent='';
-      play.textContent='Pause';
+      setAction('Pause');
     }
     const t = cursor();
     paint(t,true);
-    if (t < duration) frame = requestAnimationFrame(tick);
+    if (t < finish()) frame = requestAnimationFrame(tick);
     else {
       // Let scheduled releases and the room decay finish naturally.
       running = false;
       clearInterval(timer);
       sources.clear();
       bus = null;
-      elapsed = 0;
+      elapsed = begin();
       clearNotes();
       if (enabled(repeat)) start(false);
-      else play.textContent = 'Replay';
+      else setAction('Replay');
     }
   }
   function pause() {
@@ -255,16 +596,16 @@ window.createScorePlayer = function (reader, notation) {
     running = loading = counting = false;
     cancelAnimationFrame(frame);
     silence();
-    play.textContent = elapsed > 0 ? 'Resume' : 'Play';
+    setAction(elapsed > begin() ? 'Resume' : 'Play');
     message.textContent = '';
   }
   async function start(prepare = true) {
     const ticket = ++generation;
-    if (elapsed >= duration) elapsed = 0;
-    if (!elapsed) initialView = undefined;
-    const delay = prepare && !elapsed ? 5 : 0;
+    if (elapsed >= finish()) elapsed = begin();
+    if (elapsed===begin()) initialView = undefined;
+    const delay = prepare && elapsed===begin() ? 5 : 0;
     loading = true;
-    play.textContent = 'Cancel';
+    setAction('Cancel');
     audioClock = enabled(sound);
     if (audioClock) {
       try {
@@ -310,24 +651,24 @@ window.createScorePlayer = function (reader, notation) {
     } else anchor = now()+delay;
     counting = delay>0;
     if (counting) {
-      paint(0,true);
+      paint(begin(),true);
       clearNotes();
     }
     message.textContent = '';
-    play.textContent = counting ? 'Cancel' : 'Pause';
+    setAction(counting ? 'Cancel' : 'Pause');
     loading = false;
     running = true;
     tick();
   }
   function reset() {
     pause();
-    elapsed = 0;
-    paint(0,false);
+    elapsed = begin();
+    paint(elapsed,false);
     clearNotes();
-    play.textContent = 'Play';
+    setAction('Play');
   }
   play.onclick = () => running || loading ? pause() : start();
-  rewind.onclick = () => { reset(); if (enabled(follow)) scrollScore(0); };
+  rewind.onclick = () => { reset(); if (enabled(follow)) scrollScore(begin()); };
   repeat.onclick = () => toggle(repeat);
   follow.onclick = () => {
     initialView = undefined;
@@ -362,14 +703,27 @@ window.createScorePlayer = function (reader, notation) {
 
   return {
     pause,
-    load(tune, selected, key) {
+    toggleKeys() {
+      if (!keys.size) buildKeyboard();
+      toggle(showKeys);
+      updateKeyboard();
+      if (rows.length && enabled(follow)) scrollScore(cursor());
+    },
+    updateKeyboard,
+    load(tune, selected, key, hands, descant) {
+      if (gesture) gesture.resume=false;
+      stopGesture();
       const changed = identity !== key;
       if (changed) {
         pause();
         resumeAfterEdit = false;
+        selection = null;
         instrument = selected;
         identity = key;
       }
+      updateKeyboard();
+      const parts = new Map();
+
       const seconds = 60/tune.getBpm()/tune.getBeatLength();
       const audio = tune.setUpAudio({});
       notes = audio.tracks.flatMap((track,i) => track.filter(n => n.cmd==='note').map(n => {
@@ -377,6 +731,7 @@ window.createScorePlayer = function (reader, notation) {
         return {start:n.start*seconds,end:(n.start+n.duration)*seconds,pitch:n.pitch,
           velocity:n.volume || 80,bass:i>0,sample:instrument+'-'+root};
       })).sort((a,b)=>a.start-b.start);
+      const wasPreview = preview;
       clearNotes();
       marks = [];
       rows = [];
@@ -385,37 +740,64 @@ window.createScorePlayer = function (reader, notation) {
       let offset = 0, rowSeconds = seconds;
       for (const line of tune.lines) {
         if (!line.staff) continue;
+        const starts = [];
         let rowEnd = offset;
         const changes = new Map();
         const el = systems[rows.length];
 
-        for (const voice of line.staff.flatMap(staff=>staff.voices)) {
-          let start = offset, multiplier = 1, unitSeconds = rowSeconds, beat = 0;
-          for (const n of voice) {
-            // ABCJS already scales audio events at inline tempo changes.
-            if (n.el_type==='tempo' && n.bpm && n.duration?.[0]) {
-              changes.set(beat,60/n.bpm/n.duration[0]);
+        const firstStaff = (descant && hands!=='left') || (hands==='both' && line.staff.length===3) ? 1 : 0;
+        for (const [staffIndex,staff] of line.staff.entries()) {
+          const part = staffIndex-firstStaff;
+          const hand = hands==='both' ? (part%2 ? 'left' : 'right') : hands;
+          for (const voice of staff.voices) {
+            let start = offset, multiplier = 1, unitSeconds = rowSeconds, beat = 0;
+            let newBar = true;
+            for (const n of voice) {
+              // ABCJS scales audio at inline tempo changes. Share the
+              // upper voice's tempo with the other voices for practice.
+              if (n.el_type==='tempo' && n.bpm && n.duration?.[0]) {
+                changes.set(beat,60/n.bpm/n.duration[0]);
+              }
+              if (n.el_type==='bar') newBar = true;
+              if (n.el_type!=='note') continue;
+              if (newBar && voice===line.staff[0].voices[0]) starts.push(start);
+              newBar = false;
+              const target = n.abselem?.elemset[0];
+              const onset = n.midiPitches?.[0]?.start;
+              if (target) target.dataset.onset = onset==null ? start : onset*seconds;
+              if (selected==='piano' && part>=0 && n.midiPitches) {
+                if (!parts.has(part)) parts.set(part,[]);
+                for (const tone of n.midiPitches) {
+                  parts.get(part).push({hand,pitch:tone.pitch,start:tone.start*seconds,
+                    end:(tone.start+tone.duration)*seconds});
+                }
+              }
+              if (n.startTriplet) multiplier = n.tripletMultiplier;
+              unitSeconds = changes.get(beat) || unitSeconds;
+              const end = start+n.duration*unitSeconds*multiplier;
+              beat += n.duration*multiplier;
+              if (n.endTriplet) multiplier = 1;
+              if (target) target.dataset.release = end;
+              if (n.pitches && target) marks.push({start:Number(target.dataset.onset),end,el:target});
+              start = end;
             }
-            if (n.el_type!=='note') continue;
-            if (n.startTriplet) multiplier = n.tripletMultiplier;
-            unitSeconds = changes.get(beat) || unitSeconds;
-            const end = start+n.duration*unitSeconds*multiplier;
-            beat += n.duration*multiplier;
-            if (n.endTriplet) multiplier = 1;
-            if (n.pitches) marks.push({start,end,el:n.abselem.elemset[0]});
-            start = end;
+            rowEnd = Math.max(rowEnd,start);
           }
-          rowEnd = Math.max(rowEnd,start);
         }
-        if (el) rows.push({middle:(offset+rowEnd)/2,el});
+        if (el) rows.push({starts,start:offset,end:rowEnd,middle:(offset+rowEnd)/2,el});
         offset = rowEnd;
         for (const value of changes.values()) rowSeconds = value;
       }
+      mapBars();
+      suggestFingers(parts);
+      keyboardNotes = selected==='clarinet'
+        ? notes.map(({start,end,pitch})=>({start,end,pitch,hand:'concert'}))
+        : [...parts.values()].flat().sort((a,b)=>a.start-b.start);
       duration = notes.reduce((end,n)=>Math.max(end,n.end),offset);
-      position.max = duration;
+      drawPassage();
       play.disabled = !notes.length;
       if (changed) reset();
-      else if (elapsed || running) paint(cursor(),running);
+      else if (elapsed || running || wasPreview) paint(cursor(),running || wasPreview);
     }
   };
 };

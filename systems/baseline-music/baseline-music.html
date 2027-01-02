@@ -14,7 +14,7 @@
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-4de30aaec2f14401" data-baseline-gradient-alignment="true">
-<link href="/systems/baseline-music/css/music.css?v=sha256-4307d1b47e02c898" rel="stylesheet">
+<link href="/systems/baseline-music/css/music.css?v=sha256-4751bca1ccb7b446" rel="stylesheet">
 <meta property="og:description" content="Practise sheet music on piano or B♭ clarinet. Choose your arrangement and read either piano hand separately or both together.">
 <meta property="og:title" content="The Music Room">
 <meta property="og:type" content="website">
@@ -60,30 +60,30 @@
 <!-- END GENERATED SITE BANNER -->
 <div class="bl-scroll">
 <header class="hero" id="top">
-  <div class="hero-inner"><h1 class="title">The Music Room</h1></div>
-  <nav class="tabs" aria-label="The Music Room tabs">
-    <button class="tab" aria-selected="true" data-target="system">Music Pieces</button>
+  <div class="hero-inner"><div><h1 class="title">The Music Room</h1></div></div>
+  <nav class="tabs" aria-label="Primary navigation tabs">
+    <a class="tab active" id="musicLibrary" href="/baseline-music/system" aria-current="page">Music Library</a>
+    <a class="tab" id="sheetLink" hidden>Sheet Music</a>
   </nav>
 </header>
 <main class="wrap">
-  <section class="section active" id="system" aria-label="Music Pieces">
-    <aside id="hymns">
-      <h2>Music library</h2>
+  <section class="section active" id="system" aria-label="The Music Room">
+    <section id="hymns" aria-label="Music Library">
+      <h2>Pieces</h2>
       <input type="search" id="searchMusic" placeholder="Search pieces or composers" aria-label="Search pieces or composers">
       <select id="category" aria-label="Music category"><option value="">All categories</option></select>
       <select id="group" aria-label="Composer or subcategory"><option value="">All subcategories</option></select>
       <nav id="library" aria-label="Music pieces"></nav>
-      <select id="pick" aria-label="Select a piece"></select>
-    </aside>
+    </section>
     <p id="missingScore" role="status" hidden>This piece is unavailable. Choose another piece from the music library.</p>
-    <article id="reader" aria-label="Sheet music">
+    <article id="reader" aria-label="Sheet music" hidden>
       <div id="scoreOptions">
         <div class="music-tools">
           <label>Instrument<select id="instrument"><option value="piano">Piano</option><option value="clarinet">B♭ Clarinet</option></select></label>
           <label>Complexity<select id="level" aria-describedby="levelInfo"></select></label>
           <label hidden>Verses<select id="verses"><option value="all">All verses</option><option value="one">One verse</option></select></label>
           <button id="original" type="button">Original</button>
-          <label>Display<select id="hands"><option value="both">Left &amp; Right Hands</option><option value="left">Left Hand Only</option><option value="right">Right Hand Only</option></select></label>
+          <label>Display<select id="hands"><option value="both">Both hands</option><option value="left">Left only</option><option value="right">Right only</option></select></label>
         </div>
         <button type="button" id="facsimile" aria-pressed="false" aria-controls="printedPages" hidden>Complete piano score</button>
         <div id="levelInfo" aria-live="polite"></div>
@@ -98,16 +98,40 @@
           <button type="button" id="practice">Back to player</button>
           <button type="button" id="zoomScore" aria-pressed="false">Zoom</button>
         </div>
-        <div class="transport-row">
-          <button type="button" id="perform" disabled>Play</button>
+        <div class="transport-row player-controls">
+          <button type="button" id="perform" disabled>
+            <span>Play</span>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path class="play-icon" d="M5 2 18 10 5 18Z"/>
+              <path class="pause-icon" d="M4 2h4v16H4zM12 2h4v16h-4z"/>
+              <path class="cancel-icon" d="M3 3h14v14H3z"/>
+            </svg>
+          </button>
           <button type="button" id="rewind" aria-label="Return to start" title="Return to start"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path d="M2 3h2v14H2zm15 0v14L6 10z"/></svg></button>
-          <input type="range" id="position" aria-label="Playback position" min="0" max="1" step="0.01" value="0">
-          <div id="audioMessage" role="status"></div>
-          <output id="clock" aria-live="off">0:00</output>
+          <div class="timeline">
+            <div id="audioMessage" role="status"></div>
+            <output id="clock" aria-live="off">0:00</output>
+            <input type="range" id="position" aria-label="Playback position" min="0" max="1" step="0.01" value="0">
+          </div>
+          <button id="showKeys" type="button" title="Show or hide the key guide" aria-pressed="false" aria-controls="keyboard" hidden>
+            <svg width="22" height="18" viewBox="0 0 24 18" aria-hidden="true" stroke="currentColor" fill="none"><rect x="1" y="1" width="22" height="16" rx="2"/><path d="M6 1v16M12 1v16M18 1v16"/><path stroke-width="3" d="M6 1v9M12 1v9M18 1v9"/></svg>
+            <span>Key guide</span>
+          </button>
           <button id="controlsToggle" type="button" aria-expanded="false" aria-controls="scoreOptions playbackOptions" aria-label="Settings" title="Settings" hidden>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h3m6 0h9M3 18h9m6 0h3"/><circle cx="9" cy="6" r="3"/><circle cx="15" cy="18" r="3"/></svg>
           </button>
-          <button id="expand" type="button" aria-pressed="false"><span>Fullscreen</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/></svg></button>
+          <button id="expand" type="button" aria-pressed="false"><span>Fullscreen</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H3v6M15 3h6v6M3 15v6h6M21 15v6h-6"/><path d="M3 9h6V3M15 3v6h6M3 15h6v6M15 21v-6h6"/></svg></button>
+          <div id="pianoGuide" hidden title="Suggested fingers from 1 (thumb) to 5 (little finger)">
+            <div class="hand left"><svg viewBox="0 0 54 58" aria-hidden="true">
+                <path fill="currentColor" d="M11 53C10 47 5 44 5 34V19a4 4 0 0 1 8 0v10h2V10a4 4 0 0 1 8 0v17h2V6a4 4 0 0 1 8 0v21h2V11a4 4 0 0 1 8 0v22l3-5c3-5 10-1 7 4l-8 13c-3 4-6 6-7 10H11Z"/>
+                <g fill="currentColor"><circle cx="49" cy="30" r="3.4"/><circle cx="39" cy="12" r="3.4"/><circle cx="29" cy="7" r="3.4"/><circle cx="19" cy="11" r="3.4"/><circle cx="9" cy="20" r="3.4"/></g>
+              </svg><b>Left<span id="leftDigits"></span></b></div>
+            <span>Thumb 1 · Little finger 5</span>
+            <div class="hand right"><svg viewBox="0 0 54 58" aria-hidden="true">
+                <path fill="currentColor" d="M11 53C10 47 5 44 5 34V19a4 4 0 0 1 8 0v10h2V10a4 4 0 0 1 8 0v17h2V6a4 4 0 0 1 8 0v21h2V11a4 4 0 0 1 8 0v22l3-5c3-5 10-1 7 4l-8 13c-3 4-6 6-7 10H11Z"/>
+                <g fill="currentColor"><circle cx="49" cy="30" r="3.4"/><circle cx="39" cy="12" r="3.4"/><circle cx="29" cy="7" r="3.4"/><circle cx="19" cy="11" r="3.4"/><circle cx="9" cy="20" r="3.4"/></g>
+              </svg><b>Right<span id="rightDigits"></span></b></div>
+          </div>
         </div>
         <div id="playbackOptions" class="transport-row settings">
           <button type="button" id="follow" aria-pressed="true">Auto-scroll</button>
@@ -120,12 +144,18 @@
             <input id="volume" type="range" min="0" max="100" value="72">
           </label>
         </div>
+        <div id="passage" hidden><output id="passageLabel"></output><button type="button" id="clearPassage">Clear selection</button></div>
+        <div id="keyboard" hidden>
+          <div class="key-guide" id="windGuide" hidden>B♭ clarinet · Concert pitch</div>
+          <div id="keys" role="img" aria-label="88 piano keys, A0 to C8"></div>
+        </div>
       </div>
       <div class="paper">
-        <h2 id="pieceTitle" aria-live="polite">Amazing Grace</h2>
+        <h2 id="pieceTitle" tabindex="-1" aria-live="polite"></h2>
         <div id="credit"></div>
         <p id="scope"></p>
         <div id="printedPages" class="edition-pages" hidden></div>
+        <div id="holdRing" hidden aria-hidden="true"></div>
         <div id="notation"><noscript>Enable JavaScript to view sheet music.</noscript></div>
       </div>
     </article>
@@ -135,8 +165,8 @@
 <script defer src="/sitewide/js/baseline-protected-access.js?v=sha256-a9bb98129969a009"></script>
 <script defer src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script><script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script><script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script><script defer src="/sitewide/js/baseline-shared.js?v=sha256-b2a4f822d347ee4d"></script>
 <script defer src="/systems/baseline-music/vendor/abcjs-basic-min.js?v=sha256-9a6ac915174d0cb0"></script>
-<script defer src="/systems/baseline-music/js/hymns.js?v=sha256-4915ba89e3c0c63d"></script>
-<script defer src="/systems/baseline-music/js/player.js?v=sha256-1e19f1a01a09aabf"></script>
-<script defer src="/systems/baseline-music/js/music.js?v=sha256-56eeb35f86008ed5"></script>
+<script defer src="/systems/baseline-music/js/hymns.js?v=sha256-22b55ff7da8b2b8d"></script>
+<script defer src="/systems/baseline-music/js/player.js?v=sha256-a4badee57d9a52ad"></script>
+<script defer src="/systems/baseline-music/js/music.js?v=sha256-12542eb6fc39c792"></script>
 </body>
 </html>

@@ -34,7 +34,7 @@ test('Only complete reviewed versions and their approved pages ship',()=>{
     "Romance · Eine kleine Nachtmusik",
     "In Peace Your Sheep May Graze",
     "O Rest in the Lord",
-    "Where’er You Walk","Ahead On Our Way"]);
+    "Where’er You Walk","Living Hope","Eyes On Me","Spinach Rag","Ahead On Our Way"]);
   assert.deepEqual(works.map(h=>h.title),review.scores.map(h=>h.title));
   const pages=[];
   for(const [index,h] of works.entries()){
@@ -49,10 +49,51 @@ test('Only complete reviewed versions and their approved pages ship',()=>{
   assert.deepEqual(pages,review.pages);
 });
 
+test('Spinach Rag keeps the key changes, octave runs and final cadence',()=>{
+  const work=published.baselineHymns.find(h=>h.title==='Spinach Rag');
+  assert.equal(work.category,'Video Game Music');
+  const piano=work.parts.piano[0], wind=work.parts.clarinet[0];
+  for(const part of [piano,wind]){
+    assert.equal(part.right.length,50);
+    assert.equal(part.original,true);
+    assert.match(part.right[18],/^\[K:A\]/);
+    assert.match(part.right[42],/^\[K:D\]/);
+    assert.equal(part.right[34],part.right[38]);
+    assert.equal(part.right[8],part.right[48]);
+  }
+  assert.equal(piano.left.length,50);
+  assert.match(piano.right[34],/a'b'a'/);
+  assert.match(wind.right[34],/aba/);
+  assert.match(piano.left[49],/\[D,,D,\]4$/);
+  assert.match(wind.right[49],/!accent!a4$/);
+});
+
+test('Eyes On Me keeps distinct playable editions under one title',()=>{
+  const work=published.baselineHymns.find(h=>h.title==='Eyes On Me');
+  assert.equal(work.category,'Video Game Music');
+  for(const parts of Object.values(work.parts)){
+    assert.deepEqual(Array.from(parts,p=>p.right.length),[63,124,76,78]);
+    assert.deepEqual(Array.from(parts,p=>p.right.at(-1)),parts===work.parts.piano?
+      ['!pp!!fermata![efa]8','!p!!fermata![DEB]8','[CE]8','a6']:['!pp!!fermata!a8','!p!!fermata!B8','E8','a6']);
+    assert.equal(parts.filter(p=>p.original).length,1);
+  }
+  const setting=work.parts.piano[1];
+  assert.match(setting.scope,/Kenji Kanemasu/);
+  for(const line of [setting.right,setting.left,work.parts.clarinet[1].right]){
+    assert.deepEqual(line.slice(77,101),line.slice(34,58));
+    assert.deepEqual(line.slice(102,117),line.slice(43,58));
+  }
+  assert.match(setting.right[117],/^\[Ec\]4/);
+  const band=work.parts.piano.at(-1);
+  for(const name of ['right','left','secondRight','secondLeft']){
+    assert.deepEqual(band[name].slice(41,76),band[name].slice(4,39));
+  }
+});
+
 test("Sacred arrangements appear under Hymns",()=>{
   const categories=new Map(hymns.map(h=>[h.title,h.category]));
   for(const title of ["Jesu, My Joy","Here Yet Awhile, Lord, Thou Art Sleeping",
-    "Chorale · St. Matthew Passion","If with All Your Hearts Ye Truly Seek Him","O Rest in the Lord"]) {
+    "Chorale · St. Matthew Passion","If with All Your Hearts Ye Truly Seek Him","O Rest in the Lord", "Living Hope"]) {
     assert.equal(categories.get(title),"Hymns",title);
   }
   assert.equal(categories.get("In Peace Your Sheep May Graze"),"Classical");
@@ -119,20 +160,20 @@ test('Every written part keeps the complete form, including pickups and final ba
     return sixths/6;
   }
   for(const work of hymns.filter(h=>h.edition)){
-    const {metre,unit,right}=work.edition;
-    const [beats,denominator]=metre.split('/').map(Number);
-    const full=beats*unit/denominator;
-    const lengthAt=i=>work.title==='Berceuse de Jocelyn' && i>=14 ? 8 : full;
-    const pickup=duration(right[0])%full;
-    const lastVerseBar=right.length-1-(work.edition.amenBars||0);
-    if(work.edition.firstEnding) {
-      for(const bar of Object.values(work.edition.firstEnding)) assert.equal(duration(bar),full-pickup);
-    }
     for(const part of work.parts?Object.values(work.parts).flat():[work.edition]){
-      for(const hand of [part.right,part.left,part.voice,part.descant,part.alto,part.tenor].filter(Boolean)){
+      const {metre,unit,right}=part.metre ? part : work.edition;
+      const [beats,denominator]=metre.split('/').map(Number);
+      const full=beats*unit/denominator;
+      const lengthAt=i=>work.title==='Berceuse de Jocelyn' && i>=14 ? 8 : full;
+      const pickup=duration(right[0])%full;
+      const lastVerseBar=right.length-1-(work.edition.amenBars||0);
+      if(work.edition.firstEnding) {
+        for(const bar of Object.values(work.edition.firstEnding)) assert.equal(duration(bar),full-pickup);
+      }
+      for(const hand of [part.right,part.left,part.secondRight,part.secondLeft,part.voice,part.descant,part.alto,part.tenor].filter(Boolean)){
         assert.equal(hand.length,right.length);
         hand.forEach((bar,i)=>assert.equal(duration(bar),i===0 && pickup ? pickup :
-          i===lastVerseBar && !part.firstEnding ? lengthAt(i)-pickup :
+          i===lastVerseBar && !part.firstEnding && !part.fullLastBar ? lengthAt(i)-pickup :
           i>lastVerseBar && metre==='3/2' ? 8 : lengthAt(i),work.title+' '+(i+1)+' '+bar));
       }
     }
@@ -150,6 +191,7 @@ for(const [name,library] of [['published',published.baselineHymns],['regression'
   const counts=new Map();
   for(const h of library){
     if(h.reading) assert.match(h.url,/^https:/);
+    if(name==='published') assert.ok(h.category?.trim() && h.group?.trim(),h.title);
     if(!h.group){assert.ok(h.category);continue;}
     const key=(h.category||'Hymns')+'/'+h.group;
     counts.set(key,(counts.get(key)||0)+1);
@@ -162,6 +204,9 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
   // Count the pickup and closing part-bar separately and include all returns.
   // Check new entries against the score before updating this inventory.
   const expected={
+    'Eyes On Me':63,
+    'Spinach Rag':50,
+    'Ahead On Our Way':85,
     'Valse lente, Op. 33':96,
     'Before Your majesty I stand':50,
     'Jesu, My Joy':59,
@@ -185,7 +230,7 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
     "Gavotte · Gluck–Brahms":67,
     "O Rest in the Lord":61,
     "Where’er You Walk":72,
-    "Ahead On Our Way":85,
+    "Living Hope":36,
     'A Shelter in the Rain':16,
     'Abide with Me':16,
     'All People That on Earth Do Dwell':8,
@@ -387,7 +432,7 @@ test('Hymn 597 has its own four-part setting and three verses',()=>{
 
 test('Words stay on the melody through line and verse changes',()=>{
   const songs=published.baselineHymns.filter(h=>h.lyrics);
-  assert.equal(songs.length,4);
+  assert.equal(songs.length,5);
   for(const h of songs){
     assert.equal(h.lyrics.length,h.verses||1);
     for(const part of Object.values(h.parts).flat()){
@@ -396,7 +441,8 @@ test('Words stay on the melody through line and verse changes',()=>{
         assert.equal(verse.length,part.right.length);
         verse.forEach((words,i)=>{
           if(!words) return;
-          const music=part.right[i].replace(/"[^"]*"|![^!]*!/g,'');
+          // A chord takes one lyric syllable for the whole attack.
+          const music=part.right[i].replace(/\[[A-Ga-g,']+\]/g,'C').replace(/"[^"]*"|![^!]*!/g,'');
           assert.equal(words.split(/[ -]/).filter(Boolean).length,(music.match(/[A-Ga-g]/g)||[]).length,
             h.title+' bar '+(i+1)+' '+words);
         });
@@ -445,4 +491,10 @@ test('Photographed keyboard settings preserve their printed returns and voice ch
     assert.deepEqual(line.slice(1,27),line.slice(40,66));
   }
   assert.match(semele.right.at(-1),/!fermata!/);
+});
+
+test('Find Your Way is withdrawn from the catalogue and approvals',()=>{
+  for (const list of [published.baselineHymns,review.scores]) {
+    assert.ok(!list.some(work=>work.title==='Find Your Way'));
+  }
 });
