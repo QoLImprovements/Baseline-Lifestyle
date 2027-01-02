@@ -17,6 +17,121 @@ window.createScorePlayer = function (reader, notation) {
   let initialView, counting = false;
   let frame, generation = 0, audioClock = false;
 
+  const bar = get('bar'), keyboard = get('keyboard'), showKeys = get('showKeys');
+  const keys = new Map(), lit = new Set();
+  let bars = [], keyboardNotes = [], preview = false;
+
+  function buildKeyboard() {
+    let whites = 0;
+    for (let pitch=21; pitch<=108; pitch++) {
+      const black = [1,3,6,8,10].includes(pitch%12);
+      const key = document.createElement('span');
+      key.className = black ? 'black' : 'white';
+      key.style.left = (whites-(black ? .33 : 0))*100/52+'%';
+      if (!black) whites++;
+      if (pitch===60) key.dataset.middle = 'C4';
+      keys.set(pitch,key);
+      get('keys').append(key);
+    }
+  }
+
+  // Use the engraved staff, not pitch or audio track order. A staff can
+  // contain multiple voices, and the left hand can use a treble clef.
+  function suggestFingers(parts) {
+    for (const group of parts.values()) {
+      group.sort((a,b)=>a.start-b.start || a.pitch-b.pitch);
+      let held = [], centre, last;
+      for (let i=0; i<group.length;) {
+        const first = group[i];
+        held = held.filter(n=>n.end>first.start+.0001);
+        const chord = [];
+        while (i<group.length && group[i].start<first.start+.0001) chord.push(group[i++]);
+        const pitches = [...new Set([...held,...chord].map(n=>n.pitch))].sort((a,b)=>a-b);
+        // Look ahead within a comfortable position for single notes.
+        let low = pitches[0], high = pitches.at(-1);
+        for (const n of group.slice(i,i+4)) {
+          if (Math.max(high,n.pitch)-Math.min(low,n.pitch)>8) break;
+          low = Math.min(low,n.pitch);
+          high = Math.max(high,n.pitch);
+        }
+        if (centre==null || pitches[0]<centre-4 || pitches.at(-1)>centre+4) {
+          centre = (low+high)/2;
+        }
+        const left = first.hand==='left';
+        const assigned = new Map(held.map(n=>[n.pitch,left ? 6-n.finger : n.finger]));
+        let previous = 0;
+        for (const [index,pitch] of pitches.entries()) {
+          const next = pitches.findIndex((p,j)=>j>index && assigned.has(p));
+          const limit = next<0 ? 5-(pitches.length-index-1) : assigned.get(pitches[next])-(next-index);
+          let target = 3+Math.round(4*(pitch-centre)/Math.max(8,high-low));
+          if (last && pitches.length===1 && Math.abs(pitch-last.pitch)<=3) {
+            if (pitch===last.pitch) target = last.finger;
+            else if (pitch>last.pitch && last.finger<5) target = Math.max(last.finger+1,target);
+            else if (pitch<last.pitch && last.finger>1) target = Math.min(last.finger-1,target);
+          }
+          const finger = assigned.get(pitch) || Math.min(limit,Math.max(previous+1,target));
+          if (finger>previous && finger<=5) assigned.set(pitch,finger);
+          previous = Math.max(previous,finger);
+        }
+        for (const n of chord) {
+          const f = assigned.get(n.pitch);
+          if (f) n.finger = left ? 6-f : f;
+        }
+        last = pitches.length===1 ? {pitch:first.pitch,finger:assigned.get(first.pitch)} : null;
+        held.push(...chord.filter(n=>n.finger));
+      }
+    }
+  }
+
+  function clearKeys() {
+    for (const key of lit) {
+      delete key.dataset.hand;
+      key.textContent = '';
+    }
+    lit.clear();
+  }
+
+  function paintKeys(t) {
+    if (keyboard.hidden) return;
+    const current = new Map();
+    for (const n of keyboardNotes) {
+      if (n.start>t+.0001) break;
+      if (n.end<=t+.0001 || !keys.has(n.pitch)) continue;
+      const key = keys.get(n.pitch);
+      const entry = current.get(key) || {};
+      entry[n.hand] = n.finger || '';
+      current.set(key,entry);
+    }
+    for (const key of lit) {
+      if (current.has(key)) continue;
+      delete key.dataset.hand;
+      key.textContent = '';
+      lit.delete(key);
+    }
+    for (const [key,entry] of current) {
+      const both = 'left' in entry && 'right' in entry;
+      const hand = both ? 'both' : Object.keys(entry)[0];
+      const label = both ? entry.left+'\n'+entry.right : String(entry[hand]);
+      if (key.dataset.hand!==hand) key.dataset.hand = hand;
+      if (key.textContent!==label) key.textContent = label;
+      lit.add(key);
+    }
+  }
+
+  function seek(t) {
+    const resume = running || loading;
+    pause();
+    elapsed = t;
+    initialView = undefined;
+    paint(t,true);
+    play.textContent = 'Play';
+    if (resume) start(false);
+  }
+  notation.addEventListener('click',event=>{
+    const target = event.target.closest('[data-onset]');
+    if (target) seek(Number(target.dataset.onset));
+  });
+
   function setVolume() {
     if (context) output.gain.setTargetAtTime((volume.value/100)**1.5,context.currentTime,.015);
   }
@@ -159,6 +274,8 @@ window.createScorePlayer = function (reader, notation) {
       mark.halo?.remove();
     }
     active = [];
+    preview = false;
+    clearKeys();
   }
 
   function scrollScore(t) {
@@ -201,7 +318,7 @@ window.createScorePlayer = function (reader, notation) {
     position.value = t;
     clock.textContent = time(t/rate)+' / '+time(duration/rate);
     position.setAttribute('aria-valuetext',clock.textContent);
-    const sounding = marks.filter(mark => mark.start<=t && t<mark.end);
+    const sounding = marks.filter(mark => mark.start<=t+.0001 && t+.0001<mark.end);
     if (sounding.length!==active.length || sounding.some((mark,i)=>mark!==active[i])) {
       clearNotes();
       active = sounding;
@@ -219,6 +336,10 @@ window.createScorePlayer = function (reader, notation) {
         mark.halo = halo;
       }
     }
+    preview = true;
+    paintKeys(t);
+    const index = bars.findLastIndex(start=>start<=t+.0001);
+    if (index>=0 && bar.options[0].text!==('Bar '+(index+1))) bar.options[0].text = 'Bar '+(index+1);
     if (scroll && enabled(follow) && rows.length) scrollScore(t);
   }
   function tick() {
@@ -362,7 +483,22 @@ window.createScorePlayer = function (reader, notation) {
 
   return {
     pause,
-    load(tune, selected, key) {
+    toggleKeys() {
+      if (!keys.size) buildKeyboard();
+      toggle(showKeys);
+      keyboard.hidden = !enabled(showKeys);
+      initialView = undefined;
+      if (preview) paintKeys(cursor());
+      if (rows.length && enabled(follow)) scrollScore(cursor());
+    },
+    seekBar() {
+      const index = bar.selectedIndex-1;
+      if (index<0) return;
+      bar.selectedIndex = 0;
+      seek(bars[index]);
+      if (!enabled(follow) && rows.length) scrollScore(elapsed);
+    },
+    load(tune, selected, key, hands, descant) {
       const changed = identity !== key;
       if (changed) {
         pause();
@@ -370,6 +506,10 @@ window.createScorePlayer = function (reader, notation) {
         instrument = selected;
         identity = key;
       }
+      showKeys.hidden = selected!=='piano';
+      keyboard.hidden = showKeys.hidden || !enabled(showKeys);
+      const parts = new Map();
+      bars = [];
       const seconds = 60/tune.getBpm()/tune.getBeatLength();
       const audio = tune.setUpAudio({});
       notes = audio.tracks.flatMap((track,i) => track.filter(n => n.cmd==='note').map(n => {
@@ -377,6 +517,7 @@ window.createScorePlayer = function (reader, notation) {
         return {start:n.start*seconds,end:(n.start+n.duration)*seconds,pitch:n.pitch,
           velocity:n.volume || 80,bass:i>0,sample:instrument+'-'+root};
       })).sort((a,b)=>a.start-b.start);
+      const wasPreview = preview;
       clearNotes();
       marks = [];
       rows = [];
@@ -388,26 +529,51 @@ window.createScorePlayer = function (reader, notation) {
         let rowEnd = offset;
         const el = systems[rows.length];
 
-        for (const voice of line.staff.flatMap(staff=>staff.voices)) {
-          let start = offset, multiplier = 1;
-          for (const n of voice) {
-            if (n.el_type!=='note') continue;
-            if (n.startTriplet) multiplier = n.tripletMultiplier;
-            const end = start+n.duration*seconds*multiplier;
-            if (n.endTriplet) multiplier = 1;
-            if (n.pitches) marks.push({start,end,el:n.abselem.elemset[0]});
-            start = end;
+        const firstStaff = (descant && hands!=='left') || (hands==='both' && line.staff.length===3) ? 1 : 0;
+        for (const [staffIndex,staff] of line.staff.entries()) {
+          const part = staffIndex-firstStaff;
+          const hand = hands==='both' ? (part%2 ? 'left' : 'right') : hands;
+          for (const voice of staff.voices) {
+            let start = offset, multiplier = 1;
+            let newBar = true;
+            for (const n of voice) {
+              if (n.el_type==='bar') newBar = true;
+              if (n.el_type!=='note') continue;
+              if (newBar && voice===line.staff[0].voices[0]) bars.push(start);
+              newBar = false;
+              const target = n.abselem?.elemset[0];
+              const onset = n.midiPitches?.[0]?.start;
+              if (target) target.dataset.onset = onset==null ? start : onset*seconds;
+              if (selected==='piano' && part>=0 && n.midiPitches) {
+                if (!parts.has(part)) parts.set(part,[]);
+                for (const tone of n.midiPitches) {
+                  parts.get(part).push({hand,pitch:tone.pitch,start:tone.start*seconds,
+                    end:(tone.start+tone.duration)*seconds});
+                }
+              }
+              if (n.startTriplet) multiplier = n.tripletMultiplier;
+              const end = start+n.duration*seconds*multiplier;
+              if (n.endTriplet) multiplier = 1;
+              if (n.pitches && target) marks.push({start:Number(target.dataset.onset),end,el:target});
+              start = end;
+            }
+            rowEnd = Math.max(rowEnd,start);
           }
-          rowEnd = Math.max(rowEnd,start);
         }
         if (el) rows.push({middle:(offset+rowEnd)/2,el});
         offset = rowEnd;
       }
+      const currentBar = new Option('Bar 1','');
+      currentBar.hidden = currentBar.disabled = true;
+      bar.replaceChildren(currentBar,...bars.map((_,i)=>new Option('Bar '+(i+1),i)));
+      bar.selectedIndex = 0;
+      suggestFingers(parts);
+      keyboardNotes = [...parts.values()].flat().sort((a,b)=>a.start-b.start);
       duration = notes.reduce((end,n)=>Math.max(end,n.end),offset);
       position.max = duration;
       play.disabled = !notes.length;
       if (changed) reset();
-      else if (elapsed || running) paint(cursor(),running);
+      else if (elapsed || running || wasPreview) paint(cursor(),running || wasPreview);
     }
   };
 };
