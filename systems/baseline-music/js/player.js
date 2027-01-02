@@ -737,11 +737,12 @@ window.createScorePlayer = function (reader, notation) {
       rows = [];
       initialView = undefined;
       const systems = notation.querySelectorAll('.abcjs-staff-wrapper');
-      let offset = 0;
+      let offset = 0, rowSeconds = seconds;
       for (const line of tune.lines) {
         if (!line.staff) continue;
         const starts = [];
         let rowEnd = offset;
+        const changes = new Map();
         const el = systems[rows.length];
 
         const firstStaff = (descant && hands!=='left') || (hands==='both' && line.staff.length===3) ? 1 : 0;
@@ -749,9 +750,14 @@ window.createScorePlayer = function (reader, notation) {
           const part = staffIndex-firstStaff;
           const hand = hands==='both' ? (part%2 ? 'left' : 'right') : hands;
           for (const voice of staff.voices) {
-            let start = offset, multiplier = 1;
+            let start = offset, multiplier = 1, unitSeconds = rowSeconds, beat = 0;
             let newBar = true;
             for (const n of voice) {
+              // ABCJS scales audio at inline tempo changes. Share the
+              // upper voice's tempo with the other voices for practice.
+              if (n.el_type==='tempo' && n.bpm && n.duration?.[0]) {
+                changes.set(beat,60/n.bpm/n.duration[0]);
+              }
               if (n.el_type==='bar') newBar = true;
               if (n.el_type!=='note') continue;
               if (newBar && voice===line.staff[0].voices[0]) starts.push(start);
@@ -767,7 +773,9 @@ window.createScorePlayer = function (reader, notation) {
                 }
               }
               if (n.startTriplet) multiplier = n.tripletMultiplier;
-              const end = start+n.duration*seconds*multiplier;
+              unitSeconds = changes.get(beat) || unitSeconds;
+              const end = start+n.duration*unitSeconds*multiplier;
+              beat += n.duration*multiplier;
               if (n.endTriplet) multiplier = 1;
               if (target) target.dataset.release = end;
               if (n.pitches && target) marks.push({start:Number(target.dataset.onset),end,el:target});
@@ -778,6 +786,7 @@ window.createScorePlayer = function (reader, notation) {
         }
         if (el) rows.push({starts,start:offset,end:rowEnd,middle:(offset+rowEnd)/2,el});
         offset = rowEnd;
+        for (const value of changes.values()) rowSeconds = value;
       }
       // Apply the same expressive timing to sound, score, practice and keyboard.
       if (phrasing) {

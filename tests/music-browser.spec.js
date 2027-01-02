@@ -684,3 +684,25 @@ test('Tifa’s Theme opens from Final Fantasy and keeps both hands aligned throu
   await expect(page.locator('#pieceTitle')).toHaveText('Tifa’s Theme');
   await expect(page.locator('#notation .abcjs-staff-wrapper').last()).toBeAttached();
 });
+test('Ahead On Our Way keeps the bar 17 tempo change through hand and instrument switches',async({page})=>{
+  await page.goto(route+'?piece=ahead-on-our-way');
+  await expect(page.locator('#pieceTitle')).toHaveText('Ahead On Our Way');
+  const duration=16*240/106+69*240/120;
+  const checkTime=async()=>expect(Number(await page.locator('#position').getAttribute('max'))).toBeCloseTo(duration,2);
+  await checkTime();
+  for(const hand of ['right','left','both']){
+    await page.selectOption('#hands',hand);
+    await checkTime();
+  }
+  await page.evaluate(()=>{
+    const render=ABCJS.renderAbc;
+    ABCJS.renderAbc=function(...args){
+      const scores=render.apply(this,args);
+      window.lastPitch=scores[0].setUpAudio({}).tracks[0].filter(n=>n.cmd==='note').at(-1).pitch;
+      return scores;
+    };
+  });
+  await page.selectOption('#instrument','clarinet');
+  await checkTime();
+  expect(await page.evaluate(()=>window.lastPitch)).toBe(82);
+});

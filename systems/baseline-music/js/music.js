@@ -133,6 +133,8 @@
     const both=piano() && hands.value==='both', left=piano() && hands.value==='left';
     const {metre,unit,key,leftClef='bass'}=part.metre ? part : piece.edition;
     const words=part.lyrics || piece.lyrics;
+    // In left-hand practice the upper staff carrying tempo changes is absent.
+    const withTempo=(bar,i)=>left ? (part.right[i].match(/\[Q:[^\]]+\]/g)||[]).join('')+bar : bar;
     function underlay(verse,i,size){
       if (!words || left || part.noLyrics) return;
       const row=words[verse-1].slice(i,i+size).join(' ').trim();
@@ -157,7 +159,7 @@
             lines.push('[V:'+voice+'] '+label+bars.map((bar,j)=>{
               const n=i+j+1;
               if(n===body && v<count && part.firstEnding) bar=part.firstEnding[voice];
-              return bar+(v===count && n===length?' |]':n===body?' ||':' |');
+              return withTempo(bar,n-1)+(v===count && n===length?' |]':n===body?' ||':' |');
             }).join(' '));
             if(voice==='right') underlay(v,i,size);
           }
@@ -183,7 +185,7 @@
         const last=i+size>=part.right.length;
         for(const name of parts){
           const label=count>1 && i===0 && name===parts[0] ? '"^Verse '+v+'"' : '';
-          const line=part[name].slice(i,i+size).join(' | ')+(last?(v===count?' |]':' ||'):' |');
+          const line=part[name].slice(i,i+size).map((bar,j)=>withTempo(bar,i+j)).join(' | ')+(last?(v===count?' |]':' ||'):' |');
           lines.push((parts.length>1?'[V:'+names[name]+'] ':'')+label+line);
           if(name==='right') underlay(v,i,size);
         }
