@@ -34,7 +34,7 @@ test('Only complete reviewed versions and their approved pages ship',()=>{
     "Romance · Eine kleine Nachtmusik",
     "In Peace Your Sheep May Graze",
     "O Rest in the Lord",
-    "Where’er You Walk","Eyes On Me","Spinach Rag"]);
+    "Where’er You Walk","Eyes On Me","Spinach Rag","Find Your Way"]);
   assert.deepEqual(works.map(h=>h.title),review.scores.map(h=>h.title));
   const pages=[];
   for(const [index,h] of works.entries()){
@@ -198,6 +198,7 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
   const expected={
     'Eyes On Me':63,
     'Spinach Rag':50,
+    'Find Your Way':63,
     'Valse lente, Op. 33':96,
     'Before Your majesty I stand':50,
     'Jesu, My Joy':59,
@@ -480,4 +481,28 @@ test('Photographed keyboard settings preserve their printed returns and voice ch
     assert.deepEqual(line.slice(1,27),line.slice(40,66));
   }
   assert.match(semele.right.at(-1),/!fermata!/);
+});
+
+test('Find Your Way keeps the four-page form in every practice setting',()=>{
+  const work=published.baselineHymns.find(h=>h.title==='Find Your Way');
+  assert.equal(work.category,'Video Game Music');
+  for(const settings of Object.values(work.parts)){
+    assert.equal(settings.filter(p=>p.original).length,1);
+    assert.equal(new Set(settings.map(p=>p.value)).size,3);
+    for(const part of settings){
+      assert.equal(part.right.length,63);
+      for(const [bar,key] of [[24,'A'],[35,'Gb'],[42,'A'],[54,'Eb']]){
+        assert.ok(part.right[bar-1].startsWith('[K:'+key+']'),part.label+' bar '+bar);
+      }
+      assert.match(part.right.at(-1),/!fermata!/);
+    }
+  }
+  const {right,tenor,alto,left}=work.edition;
+  assert.match(right[0],/e'' a'-/);
+  assert.match(alto[6],/D2/);
+  assert.equal(left[26],left[30]);
+  assert.match(tenor[57],/ad lib/);
+  assert.equal(tenor[61],tenor[58]);
+  assert.equal(tenor[62],'!fermata![C,,C,]8');
+  assert.equal(right[62],'!fermata![E,A,B,E]8');
 });
