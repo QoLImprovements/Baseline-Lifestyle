@@ -133,7 +133,11 @@ body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none
 #expand svg,#expand[aria-pressed=false] path:last-child,#expand[aria-pressed=true] path:first-child{display:none}
 #reader.printed #scoreOptions{display:none}
 #system #level{white-space:nowrap}
-#showKeys svg{display:block;margin:auto}
+#showKeys{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+#showKeys svg{flex:none}
+#windGuide{color:var(--gold)}
+#keys span[data-hand=concert]{background:var(--gold)}
+#leftDigits,#rightDigits{display:none}
 #keyboard{--left:#65e3cd;--right:#ff977c;padding:3px 0 5px}
 #reader.printed #keyboard,#transport:has(#controlsToggle[aria-expanded=true]) #keyboard{display:none}
 .key-guide{text-align:center;font-size:clamp(11px,1.6vw,14px);line-height:1.4;display:flex;justify-content:center;gap:1em;align-items:center;margin-bottom:3px}
@@ -188,7 +192,14 @@ body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none
 }
 @media(max-width:600px){
   #transport .transport-row:not(.settings){display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto}
-  #transport:has(#showKeys:not([hidden])) .transport-row:not(.settings){grid-template-columns:auto auto minmax(0,1fr) auto auto auto}
+  #transport:has(#showKeys:not([hidden])) #position{grid-column:1/4}
+  #system #transport #showKeys{grid-column:4/-1;grid-row:2;font-size:12px;min-height:34px}
+  #showKeys svg{display:none}
+  #pianoGuide{display:grid;grid-template-columns:1fr 1fr;gap:0;font-size:14px}
+  #pianoGuide>span{grid-column:1/-1;grid-row:2;font-size:11px}
+  #leftDigits,#rightDigits{display:inline}
+  #keys{height:clamp(62px,20vw,100px)}
+  #keys span[data-hand]{font-size:0}
   #system #transport :is(#rewind,#showKeys,#controlsToggle,#expand){min-width:36px;padding:4px}
   #transport #position{grid-column:1/-1;grid-row:2;width:100%;margin:0;min-height:24px}
   #transport:has(#audioMessage:not(:empty)) #position{display:block;visibility:hidden}
