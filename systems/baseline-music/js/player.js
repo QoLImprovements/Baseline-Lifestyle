@@ -34,7 +34,15 @@ window.createScorePlayer = function (reader, notation) {
       key.className = black ? 'black' : 'white';
       key.style.left = (whites-(black ? .33 : 0))*100/52+'%';
       if (!black) whites++;
-      if (pitch===60) key.dataset.middle = 'C4';
+      if (pitch%12===0) {
+        const octave = pitch/12-1;
+        key.dataset.octave = octave;
+        const marker = document.createElement('span');
+        marker.style.left = (whites-.5)*100/52+'%';
+        marker.textContent = octave===4 ? 'C4 · Middle C' : 'C'+octave;
+        if (octave===4) marker.className = 'middle';
+        get('octaves').append(marker);
+      }
       keys.set(pitch,key);
       get('keys').append(key);
     }
@@ -142,15 +150,34 @@ window.createScorePlayer = function (reader, notation) {
   const begin = () => selection?.from.start ?? 0;
   const finish = () => selection?.to?.end ?? duration;
   const handheld = matchMedia('(pointer:coarse) and (hover:none)');
+  const portrait = matchMedia('(orientation:portrait)');
+  const viewport = get('scoreViewport');
+  const sideways = () => reader.classList.contains('sideways');
+  let landscapeRequested = false;
+  function orientGuide(active) {
+    // Use the long edge immediately, including when device rotation is locked.
+    reader.classList.toggle('sideways',active && portrait.matches);
+    if (active===landscapeRequested) return;
+    landscapeRequested = active;
+    try {
+      if (active) screen.orientation?.lock?.('landscape').catch(()=>{});
+      else screen.orientation?.unlock?.();
+    } catch { /* The rotated viewport still works without the orientation API. */ }
+  }
   function updateKeyboard() {
     showKeys.hidden = handheld.matches && !reader.matches(':fullscreen,.expanded');
+    if (showKeys.hidden) showKeys.setAttribute('aria-pressed','false');
     get('windGuide').hidden = instrument!=='clarinet';
     keyboard.hidden = showKeys.hidden || !enabled(showKeys);
     get('pianoGuide').hidden = keyboard.hidden || instrument!=='piano';
+    orientGuide(handheld.matches && !keyboard.hidden && !reader.hidden && !reader.classList.contains('printed'));
     if (preview && !keyboard.hidden) paintKeys(cursor());
     initialView = undefined;
   }
   handheld.addEventListener('change',updateKeyboard);
+  portrait.addEventListener('change',updateKeyboard);
+  window.addEventListener('pagehide',()=>orientGuide(false));
+  window.addEventListener('pageshow',updateKeyboard);
 
   // Geometry belongs to this engraving only. Keep the passage in musical time
   // so rotation and fullscreen can rebuild it with different system breaks.
@@ -176,7 +203,8 @@ window.createScorePlayer = function (reader, notation) {
   function endpoint(x,y) {
     const svg = notation.querySelector('svg');
     if (!svg || !zones.length) return;
-    const p = new DOMPoint(x,y).matrixTransform(svg.getScreenCTM().inverse());
+    const matrix = svg.getScreenCTM();
+    const p = new DOMPoint(x,y).matrixTransform(matrix.inverse());
     let best, distance = Infinity;
     for (const z of zones) {
       const d = Math.max(z.y-p.y,p.y-z.bottom,0)*4+Math.max(z.x-p.x,p.x-z.right,0);
@@ -184,7 +212,7 @@ window.createScorePlayer = function (reader, notation) {
     }
     // Give small noteheads a touch margin without claiming the entire stem
     // or the bounding box of attached text as a note.
-    let note, nearest = 10/svg.getScreenCTM().a;
+    let note, nearest = 10/Math.hypot(matrix.a,matrix.b);
     for (const head of best.row.heads) {
       const b = head.box;
       const delta = Math.hypot(p.x-b.x-b.width/2,p.y-b.y-b.height/2);
@@ -293,14 +321,16 @@ window.createScorePlayer = function (reader, notation) {
       }
     }
     if (g.drag) {
-      const host = reader.matches(':fullscreen,.expanded') ? reader : reader.closest('.bl-scroll') || document.scrollingElement;
-      const top = Math.max(0,transport.getBoundingClientRect().bottom);
-      const bottom = Math.min(innerHeight,host.getBoundingClientRect().bottom);
-      const dy = Math.min(12,Math.max(-12,Math.min(0,g.y-top-34)/3+Math.max(0,g.y-bottom+34)/3));
+      const host = scoreHost() || document.scrollingElement;
+      const top = sideways() ? transport.offsetHeight : Math.max(0,transport.getBoundingClientRect().bottom);
+      const bottom = sideways() ? host.clientHeight : Math.min(innerHeight,host.getBoundingClientRect().bottom);
+      const y = sideways() ? innerWidth-g.x : g.y;
+      const dy = Math.min(12,Math.max(-12,Math.min(0,y-top-34)/3+Math.max(0,y-bottom+34)/3));
       if (dy) host.scrollTop += dy;
       if (dy || g.dirty) {
         g.dirty = false;
-        extend(g,endpoint(g.x,Math.min(bottom-2,Math.max(top+2,g.y))));
+        const edge = Math.min(bottom-2,Math.max(top+2,y));
+        extend(g,sideways() ? endpoint(innerWidth-edge,g.y) : endpoint(g.x,edge));
       }
     }
     g.frame = requestAnimationFrame(advance);
@@ -319,8 +349,8 @@ window.createScorePlayer = function (reader, notation) {
       gesture.resume = running || loading;
       pause();
     } else {
-      ring.style.left=x+'px';
-      ring.style.top=y+'px';
+      ring.style.left=(sideways() ? y : x)+'px';
+      ring.style.top=(sideways() ? innerWidth-x+viewport.scrollTop : y)+'px';
       ring.style.setProperty('--progress','0deg');
       ring.hidden=false;
     }
@@ -500,27 +530,34 @@ window.createScorePlayer = function (reader, notation) {
     clearKeys();
   }
 
+  function scoreHost() {
+    if (sideways()) return viewport;
+    return reader.matches(':fullscreen,.expanded') ? reader : reader.closest('.bl-scroll');
+  }
   function scrollScore(t) {
     // Use actual system positions after responsive engraving. Keep the first
     // system still for half its playing time, then ease into a continuous pan.
-    const host = reader.matches(':fullscreen,.expanded') ? reader : reader.closest('.bl-scroll');
+    const host = scoreHost();
+    const rotated = sideways();
+    const rowTop = box => rotated ? innerWidth-box.right : box.top;
     const scroller = host && host.scrollHeight > host.clientHeight && getComputedStyle(host).overflowY !== 'visible'
       ? host : document.scrollingElement;
-    const top = scroller === document.scrollingElement ? 0 : scroller.getBoundingClientRect().top;
+    const top = rotated || scroller === document.scrollingElement ? 0 : scroller.getBoundingClientRect().top;
     const inset = getComputedStyle(transport).position === 'sticky' ? transport.offsetHeight : 0;
     const room = scroller.clientHeight-inset;
     const first = rows[0].el.getBoundingClientRect();
-    const target = Math.max(12,(room-first.height)*.5);
-    const origin = first.top-top-inset;
+    const height = rotated ? first.width : first.height;
+    const target = Math.max(12,(room-height)*.5);
+    const origin = rowTop(first)-top-inset;
     if (initialView === undefined) {
-      initialView = origin >= 0 && origin+first.height <= room ? origin : target;
+      initialView = origin >= 0 && origin+height <= room ? origin : target;
     }
     // Pass each row near the centre at its musical midpoint. Match velocity
     // across unequal rows with monotone cubic interpolation, easing only at
     // the two ends. All positions are absolute so frame drops cannot add drift.
     let index = 0;
     while (index+1 < rows.length && rows[index+1].middle <= t) index++;
-    const point = i => rows[i].el.getBoundingClientRect().top - (i ? target : initialView);
+    const point = i => rowTop(rows[i].el.getBoundingClientRect()) - (i ? target : initialView);
     const slope = i => (point(i+1)-point(i))/(rows[i+1].middle-rows[i].middle);
     function velocity(i) {
       if (i===0 || i===rows.length-1) return 0;

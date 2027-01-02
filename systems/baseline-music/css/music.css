@@ -175,7 +175,7 @@ body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none
 #expand[aria-pressed=false] path:last-child,#expand[aria-pressed=true] path:first-child{display:none}
 #reader.printed #scoreOptions{display:none}
 #system #level{white-space:nowrap}
-#system #showKeys{gap:5px;font-size:13px}
+#system #showKeys{gap:5px;font-size:12px;padding-inline:3px}
 #showKeys svg{display:none;width:18px;flex:none}
 #windGuide{color:var(--gold)}
 #keys span[data-hand=concert]{background:var(--gold)}
@@ -204,7 +204,25 @@ body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none
 }
 #keys .white{height:100%;width:calc(100% / 52);background:#fff6e5;box-shadow:inset -1px 0 #53374b}
 #keys .black{height:60%;width:calc(66% / 52);background:#211422;z-index:1;box-shadow:inset 0 -3px #51354b}
-#keys [data-middle]:not([data-hand])::after{content:'·';color:var(--berry)}
+#keys .white[data-octave]{border-left:1px solid var(--berry)}
+#keys .white[data-octave="4"]{box-shadow:inset 0 -4px var(--gold),inset -1px 0 var(--plum)}
+#octaves{height:17px;position:relative;color:var(--parchment);font:600 11px/17px system-ui}
+#octaves span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+#octaves .middle{color:var(--gold)}
+#octaves span:last-child{left:auto!important;right:0;transform:none}
+#scoreViewport{display:contents}
+#reader.sideways:is(:fullscreen,.expanded){padding:0;overflow:hidden}
+#reader.sideways #scoreViewport{
+  display:block;position:absolute;top:0;left:100%;width:100dvh;height:100dvw;
+  transform-origin:top left;transform:rotate(90deg);overflow:auto;
+  box-sizing:border-box;padding:0 3px;overscroll-behavior:contain
+}
+#reader.sideways #scoreOptions{max-height:calc(100dvw - 112px)}
+#reader.sideways #holdRing{position:absolute}
+#reader.sideways #keys{height:clamp(52px,17dvw,80px)}
+#reader.sideways #keys span[data-hand]{font-size:clamp(9px,1.55vh,14px)}
+#reader.sideways #keyboard{padding:0}
+#reader.sideways #transport{padding:1px 0}
 #keys span[data-hand]{color:#271328}
 #keys span[data-hand=left]{background:var(--left)}
 #keys span[data-hand=right]{background:var(--right)}
@@ -221,7 +239,7 @@ body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none
   #system .paper h2{font-size:1.2rem;margin-bottom:2px}
   #scope,#notation{margin:4px auto 0}
   #transport{padding:4px 0}
-  #reader>#scoreOptions,#transport>#playbackOptions{display:none}
+  #scoreViewport>#scoreOptions,#transport>#playbackOptions{display:none}
   #transport .transport-row{gap:5px;font-size:.85rem}
   #system #transport button{padding:6px;white-space:nowrap;min-width:42px}
   #system #transport .player-controls button{min-height:44px}
@@ -246,7 +264,10 @@ body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none
   #system #transport .player-controls button{min-width:0;padding:3px;min-height:40px;font-size:12px}
   #transport :is(#clock,#audioMessage){font-size:clamp(10px,3.2vw,13px);padding:2px 5px}
   #pianoGuide{grid-template-columns:minmax(0,1fr) 98px minmax(0,1fr);font-size:12px}
-  #system #transport #showKeys{padding-inline:5px}
+  #system #transport #showKeys{padding-inline:6px}
+  #showKeys svg{display:none}
+  #octaves{font-size:9px}
+  #reader.sideways #octaves{font-size:11px}
   .hand{gap:2px}
   .hand svg{width:32px;height:36px}
   #keys{height:clamp(62px,20vw,100px)}
