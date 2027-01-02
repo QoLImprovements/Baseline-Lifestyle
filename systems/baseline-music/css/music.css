@@ -96,7 +96,7 @@ body[data-app="music"] #bl-beats-toggle .bl-btn-icon{color:var(--ink)}
 #credit,#credit a{font-size:.88rem;color:#6c2346}
 #notation{margin-top:12px;text-align:left;overflow:auto;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
 #reader:is(:fullscreen,.expanded){padding-block:0;position:fixed;inset:0;z-index:2147483647;overflow:auto;border:0;border-radius:0;background:var(--card-bg)}
-body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none!important}
+body[data-app="music"]:has(#reader:is(.expanded,:fullscreen)) :is(.bl-homebar,.hero){display:none!important}
 @supports (appearance:base-select){
   #system select,#system select::picker(select){appearance:base-select}
   #system select{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}

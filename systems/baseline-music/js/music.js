@@ -536,15 +536,32 @@
     player.updateKeyboard();
   }
   expand.onclick = async () => {
-    if (document.fullscreenElement === reader) await document.exitFullscreen();
-    else if (reader.classList.contains('expanded')) reader.classList.remove('expanded');
-    else {
-      try { await reader.requestFullscreen(); }
-      catch { reader.classList.add('expanded'); }
+    if (document.fullscreenElement === reader) {
+      await document.exitFullscreen();
+      return;
     }
+    const entering = reader.classList.toggle('expanded');
     fullscreenState();
+    if (!entering || !reader.requestFullscreen) return;
+
+    // Let touch browsers paint the score before capturing the fullscreen transition.
+    if (matchMedia('(pointer: coarse)').matches) {
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      if (!reader.classList.contains('expanded')) return;
+    }
+    try {
+      await reader.requestFullscreen();
+      if (!reader.classList.contains('expanded') && document.fullscreenElement===reader) {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // The existing expanded layout doubles as the non-native fallback.
+    }
   };
-  document.addEventListener('fullscreenchange',fullscreenState);
+  document.addEventListener('fullscreenchange',()=>{
+    if (document.fullscreenElement!==reader) reader.classList.remove('expanded');
+    fullscreenState();
+  });
   document.addEventListener('keydown',event => {
     if (event.key === 'Escape') {
       if(!tip.hidden){ event.preventDefault(); closeTip(); return; }

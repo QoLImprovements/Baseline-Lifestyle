@@ -245,7 +245,7 @@ test('Library links restore filters after refresh and fullscreen stays flush whi
 test('Complexity help fits the touch viewport and closes on a second tap',async({page})=>{
   for(const [width,height] of [[320,780],[740,360]]){
     await page.setViewportSize({width,height});
-    await page.goto('/baseline-music/system?piece=ahead-on-our-way');
+    await page.goto('/baseline-music/system?piece=tifa-s-theme');
     await page.locator('#controlsToggle').tap();
     const info=page.locator('#complexityInfo'), tip=page.getByRole('tooltip');
     await info.tap();
@@ -258,4 +258,24 @@ test('Complexity help fits the touch viewport and closes on a second tap',async(
     await info.tap();
     await expect(tip).toBeHidden();
   }
+});
+
+test('Touch fullscreen hides both headers before the browser takes over',async({page})=>{
+  await page.setViewportSize({width:390,height:800});
+  await page.addInitScript(()=>{
+    Element.prototype.requestFullscreen=function(){
+      window.atRequest=['.bl-homebar','.hero'].map(selector=>
+        document.querySelector(selector).getBoundingClientRect().height);
+      return new Promise(resolve=>{ window.finishRequest=resolve; });
+    };
+  });
+  await page.goto('/baseline-music/system?piece=valse-lente-op-33');
+  await page.tap('#expand');
+  await expect.poll(()=>page.evaluate(()=>window.atRequest)).toEqual([0,0]);
+  expect((await page.locator('#reader').boundingBox()).y).toBe(0);
+  await expect(page.locator('#expand')).toHaveAttribute('aria-pressed','true');
+  await page.evaluate(()=>window.finishRequest());
+  await page.tap('#expand');
+  await expect(page.locator('.hero')).toBeVisible();
+  await expect(page.locator('.bl-homebar')).toBeVisible();
 });
