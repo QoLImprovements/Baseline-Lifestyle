@@ -191,6 +191,7 @@ for(const [name,library] of [['published',published.baselineHymns],['regression'
   const counts=new Map();
   for(const h of library){
     if(h.reading) assert.match(h.url,/^https:/);
+    if(name==='published') assert.ok(h.category?.trim() && h.group?.trim(),h.title);
     if(!h.group){assert.ok(h.category);continue;}
     const key=(h.category||'Hymns')+'/'+h.group;
     counts.set(key,(counts.get(key)||0)+1);
