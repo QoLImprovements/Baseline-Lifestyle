@@ -256,6 +256,90 @@
       alt:'Bands of pale mist cross forested cliffs above a winding river in warm morning light.',
       libraryDescription:'Low cloud drifts between the cliffs of Itaimbezinho Canyon in southern Brazil.',
       description:'Mist crosses the gorge in uneven bands, hiding parts of the cliffs and revealing the river below. The araucarias stand clear along the skyline. On the near rim, the first light picks out the tips of the grasses.'
+    }),
+    Object.freeze({
+      id:'colour-red',
+      group:'Colours',
+      title:'Red — Fierce Love',
+      app:'colourredjigsaw',
+      image:'/systems/baseline-recreation/puzzles/colour-red/art/colour-red.webp?v=c3f7354c5de186ad',
+      width:1536,
+      height:1024,
+      alt:'A crimson dragon shelters a sleeping hatchling beneath one wing amongst roses and thorns.',
+      libraryDescription:'A crimson dragon shelters a sleeping hatchling beneath one wing amongst roses and thorns.',
+      description:'A crimson dragon shelters a sleeping hatchling beneath one wing amongst roses and thorns.'
+    }),
+    Object.freeze({
+      id:'colour-orange',
+      group:'Colours',
+      title:'Orange — Into the Unknown',
+      app:'colourorangejigsaw',
+      image:'/systems/baseline-recreation/puzzles/colour-orange/art/colour-orange.webp?v=51fc3470a2bb3ebd',
+      width:1536,
+      height:1024,
+      alt:'Two paddlers follow a bend beneath copper maples as a kingfisher dives.',
+      libraryDescription:'Two paddlers follow a bend beneath copper maples as a kingfisher dives.',
+      description:'Two paddlers follow a bend beneath copper maples as a kingfisher dives.'
+    }),
+    Object.freeze({
+      id:'colour-yellow',
+      group:'Colours',
+      title:'Yellow — The Leap',
+      app:'colouryellowjigsaw',
+      image:'/systems/baseline-recreation/puzzles/colour-yellow/art/colour-yellow.webp?v=aac733c0bc8f24e3',
+      width:1536,
+      height:1024,
+      alt:'Canaries take flight over a sunflower field in a swirl of yellow petals.',
+      libraryDescription:'Canaries take flight over a sunflower field in a swirl of yellow petals.',
+      description:'Canaries take flight over a sunflower field in a swirl of yellow petals.'
+    }),
+    Object.freeze({
+      id:'colour-green',
+      group:'Colours',
+      title:'Green — In Nature’s Hands',
+      app:'colourgreenjigsaw',
+      image:'/systems/baseline-recreation/puzzles/colour-green/art/colour-green.webp?v=bd0bf2ad4b257ada',
+      width:1536,
+      height:1024,
+      alt:'Saplings grow in a mossy stone palm above a green pool beside a waterfall.',
+      libraryDescription:'Saplings grow in a mossy stone palm above a green pool beside a waterfall.',
+      description:'Saplings grow in a mossy stone palm above a green pool beside a waterfall.'
+    }),
+    Object.freeze({
+      id:'colour-blue',
+      group:'Colours',
+      title:'Blue — Beyond Words',
+      app:'colourbluejigsaw',
+      image:'/systems/baseline-recreation/puzzles/colour-blue/art/colour-blue.webp?v=934923c8b3d83bb0',
+      width:1536,
+      height:1024,
+      alt:'A diver floats face to face with a humpback whale beneath shafts of blue light.',
+      libraryDescription:'A diver floats face to face with a humpback whale beneath shafts of blue light.',
+      description:'A diver floats face to face with a humpback whale beneath shafts of blue light.'
+    }),
+    Object.freeze({
+      id:'colour-purple',
+      group:'Colours',
+      title:'Purple — The Infinite Mind',
+      app:'colourpurplejigsaw',
+      image:'/systems/baseline-recreation/puzzles/colour-purple/art/colour-purple.webp?v=d2fe88e0da54ca8b',
+      width:1536,
+      height:1024,
+      alt:'An astronomer peers through a brass telescope beneath wisteria and a violet moon.',
+      libraryDescription:'An astronomer peers through a brass telescope beneath wisteria and a violet moon.',
+      description:'An astronomer peers through a brass telescope beneath wisteria and a violet moon.'
+    }),
+    Object.freeze({
+      id:'colour-pink',
+      group:'Colours',
+      title:'Pink — The Strength of Tenderness',
+      app:'colourpinkjigsaw',
+      image:'/systems/baseline-recreation/puzzles/colour-pink/art/colour-pink.webp?v=e527fd64964a151e',
+      width:1536,
+      height:1024,
+      alt:'One flamingo touches beaks with a chick while another stands watch over a pink lagoon.',
+      libraryDescription:'One flamingo touches beaks with a chick while another stands watch over a pink lagoon.',
+      description:'One flamingo touches beaks with a chick while another stands watch over a pink lagoon.'
     })
   ]);
 

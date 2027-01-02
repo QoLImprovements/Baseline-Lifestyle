@@ -75,6 +75,13 @@
     'manawaiopunajigsaw',
     'haewsuwatjigsaw',
     'itaimbezinhomistjigsaw',
+    'colourredjigsaw',
+    'colourorangejigsaw',
+    'colouryellowjigsaw',
+    'colourgreenjigsaw',
+    'colourbluejigsaw',
+    'colourpurplejigsaw',
+    'colourpinkjigsaw',
     'crossnumber',
     'meridiangrove',
     'hubsettings'
