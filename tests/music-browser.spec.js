@@ -273,7 +273,7 @@ test('Player follows score time, isolates hands and uses concert pitch for B♭ 
       return start.apply(this,args);
     };
   });
-  await page.goto(route+'?piece=valse-lente-op-33');
+  await page.goto(route+'?piece=amazing-grace');
   const play = page.locator('#perform');
   await expect(play).toBeEnabled();
   const option = page.locator('#level option:not(:checked)').last();
