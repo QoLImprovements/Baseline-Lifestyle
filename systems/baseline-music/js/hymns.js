@@ -755,3 +755,126 @@ window.baselineHymns = [];
     edition:easy,tempo:easy.tempo,parts:{piano,clarinet},multipleEditions:true
   });
 })();
+
+// Find Your Way · supplied four-page piano score. Pitches include the ottavas.
+// Two consecutive triplets represent each sextuplet. In bars 58–62 the printed
+// ad lib. bass cell continues to the cadence, restarting on C in each bar.
+(()=>{
+  const bars=text=>text.trim().split(/\s*(?:\||\n)\s*/);
+  const right=bars(`
+    !p!e'' a'- (3a'b'e' (3a'd'e' a f' | e'' a'- (3a'b'e' (3a'd'e' a f' | e'' a'- (3a'b'e' (3a'd'e' a f'
+    e'' a'- (3a'b'e' (3a'd'e' a f' | e'' a'- (3a'b'e' (3a'd'e' a f' | e' a- (3abe (3ade A f
+    !f!e A- (3ABE (3ADE A, E- | E (3^F/G/F/ !fermata!E6 | z8
+    z8 | z2 (3a/c/A/(3a/c/A/ (3g/c/A/(3f/c/A/ (3e/c/A/(3e/c/A/ | z2 (3a/c/A/(3a/c/A/ (3g/c/A/(3f/c/A/ (3e/c/A/(3e/c/A/
+    z2 (3a/c/A/(3a/c/A/ (3g/c/A/(3f/c/A/ (3e/c/A/(3e/c/A/ | (3d/B/G/(3e/B/G/ (3f/B/G/(3g/B/G/ (3e/B/c/(3e/A/c/ (3e/^G/c/(3e/=G/c/ | z2 (3a/c/A/(3a/c/A/ (3g/c/A/(3f/c/A/ (3e/c/A/(3e/c/A/
+    z2 (3a/c/A/(3a/c/A/ (3g/c/A/(3f/c/A/ (3e/c/A/(3e/c/A/ | z2 (3a/c/A/(3a/c/A/ (3g/c/A/(3f/c/A/ (3e/c/A/(3e/c/A/ | (3d/B/G/(3e/B/G/ (3f/B/G/(3g/B/G/ (3e/B/c/(3e/A/c/ (3e/^G/c/(3e/=G/c/
+    z8 | z2 (3[^d'a']=d'[^c'g'] (3=c'[_bf']a (3[^ge']=g[^fd'] | =f [d=b]- [db]6
+    z2 (3[^d'a']=d'[^c'_b'] (3=c'[_be']a (3[^gf']=g[^fd'] | =f2 !arpeggio![Aea]6 | [K:A] !f!z2 (3f'/c'/f/(3f'/c'/f/ (3e'/b/e/(3d'/a/d/ (3c'/g/c/(3c'/g/c/
+    z2 (3f/c/A/(3f/c/A/ (3e/A/F/(3d/A/F/ (3c/G/E/(3c/G/E/ | z2 (3f'/c'/f/(3f'/c'/f/ (3e'/b/e/(3d'/a/d/ (3c'/g/c/(3c'/g/c/ | [Bb] [Ec] [Fd] [Ge] (3c/A/G/(3E/F/D/ E2
+    z2 (3f'/c'/f/(3f'/c'/f/ (3e'/b/e/(3d'/a/d/ (3c'/g/c/(3c'/g/c/ | z2 [Fcf]2 ed [Ec]2 | z2 (3f'/c'/f/(3f'/c'/f/ (3e'/b/e/(3d'/a/d/ (3c'/g/c/(3c'/g/c/
+    [Bb] [Ec] [Fd] [Ge] (3c/A/G/(3E/F/D/ E2 | z2 (3f/A/E/(3f/A/E/ (3e/A/E/(3d/A/E/ (3c/A/E/(3c/A/E/ | (3B/G/E/(3c/G/E/ (3d/G/E/(3e/G/E/ (3c/G/A/(3c/E/A/ (3c/^E/A/(3c/=E/A/
+    z8 | [K:Gb] z8 | z [db] [Be][df] [Bg][df]dA
+    z !arpeggio![dbe'] [Be][df] [Bg][df]dA | z !arpeggio![dbe'] [Be][df] [Bg][df]dA | z [db] [Be][df] [Bg][df]dA
+    z8 | E3 F- F G2 A | [K:A] A2 G/4A/4B/4c/4d/4e/4f/4g/4a/4b/4c'/4d'/4e'/4f'/4g'/4a'/4g'/4f'/4e'/4d'/4c'/4b/4a/4g/4
+    f/4g/4a/4g/4g-g2 d/4e/4f/4e/4e-e A/4B/4c/4d/4 | c4 [fc'f']2 [fc'f']2 | [eae']2 [dfd']2 [cfc']4
+    z2 c/4d/4e/4f/4g/4a/4b/4c'/4d'/4e'/4f'/4g'/4a'/4b'/4c''/4d''/4e''/4d''/4c''/4b'/4a'/4g'/4f'/4e'/4 | d'/4c'/4b/4a/4g/4f/4e/4d/4e/4f/4g/4a/4g d/4e/4f/4e/4e-e A/4B/4c/4d/4 | c4 [fc'f']2 [fc'f']2
+    [eae']2 [dfd']2 [cfc']4 | z4 [cf]2 [cf]2 | [Ae]2 [Ed]2 [Gc]4
+    [CF]3 [C^EG]- [CEG] [CFA]2 [CGB] | [C=EA]3 [CEB]- [CEB] [EA=c]2 [EAd] | [K:Eb] !ff![Ge]4 !accent![cgc']2 !accent![cgc']2
+    [Beb]2 [Aca]2 [cg]2 [K:Eb clef=bass] C/4A,/4B,/4G,/4A,/4F,/4G,/4E,/4 | C,2 [K:Eb clef=treble] (3Gcg [cgc']2 [cgc']2 | [Bgb]2 [Aea]2 [Bdg]2 z2
+    z2 (3c'/e/c/(3c'/e/c/ (3b/e/c/(3a/e/c/ (3g/e/c/(3g/e/c/ | [K:Eb clef=bass] {C,,G,,}C,,8 | [K:Eb clef=treble] z2 (3c'/e/c/(3c'/e/c/ (3b/e/c/(3a/e/c/ (3g/e/c/(3g/e/c/
+    [K:Eb clef=bass] {C,,G,,}C,,8 | "^rit."z8 | !fermata![E,A,B,E]8
+  `);
+  const left=bars(`
+    [A,DEB]2 [B,EFc]2 [CFGd]4 | [K:C clef=bass] z2 [F,,C,]6- | [F,,C,]8
+    [K:C clef=treble] [B,EFc]2 [^G,CDA]2 [G,CDA]4 | [K:C clef=bass] z2 [D,,_B,,]6- | [D,,_B,,]4 [^F,,^C,^F,]4
+    [F,,C,F,]2 [G,,D,G,]2 [A,,E,A,]2 [_B,,D,G,]2- | !fermata![_B,,D,G,]8 | !mp!A,EFE A,FGF
+    A,EFE A,FGF | A,EFE A,FGF | A,EFE A,FGF
+    A,EFE A,FGF | G,DED A,EFE | A,EFE A,FGF
+    A,EFE A,FGF | A,EFE A,FGF | G,DED A,EFE
+    A,EFE A,FGF | A,EFE A,FGF | A,EFE A,FGF
+    A,EFE A,FGF | A,EFE A,A,E,A,, | [K:A] F,,C,D, A, F,B, (3EA,C
+    [K:A clef=treble] (3G/A/G/(3F/G/F/ E D [B,E]4 | [K:A clef=bass] F,,C,D,A, B,,F,A,E | DCB,E, F,2 B,/F,/C,
+    F,,C,D, A, F,B, (3EA,C | [K:A clef=treble] !trill!G4 G (3F/G/A/ B2 | [K:A clef=bass] F,,C,D,A, B,,F,A,E
+    DCB,E, F,2 B,/F,/C, | F,,CDC F,DED | F,B,DB, F,CDC
+    F,CDC F,CDC | [K:Gb] !p!E,[B,G][CA][B,F] E,[B,G][CA][B,F] | E,[B,G][CA][B,F] E,[B,G][CA][B,F]
+    E,[B,G][CA][B,F] E,[B,G][CA][B,F] | E,[B,G][CA][B,F] E,[B,G][CA][B,F] | E,[B,G][CA][B,F] E,[B,G][CA][B,F]
+    E,[B,G][CA][B,F] E,[B,G][CA][B,F] | E, B, C B, E, B, C B, | [K:A] [F,,F,]CDC F,CDC
+    F,CDC F,CDC | F,[CA][DB][CG] F,[CA][DB][CG] | F,[CA][DB][CG] F,[CA][DB][CG]
+    F,CDC F,CDC | F,CDC F,CDC | F,[CA][DB][CG] F,[CA][DB][CG]
+    F,[CA][DB][CG] F,[CA][DB][CG] | F,[CA][DB][CG] F,[CA][DB][CG] | F,CDC F,CDC
+    !trill!A,8- | A,6 A,/^G,/A,/B,/ | [K:Eb] C2 [C,,C,]2 [EG]2 [_DF]2
+    [CE]2 [_DF]2 [EG]2 C,/4A,,/4B,,/4G,,/4A,,/4F,,/4G,,/4E,,/4 | C,,2 (3G,CG [B,EG]2 [=A,EG]2 | [B,DG]2 [F,CE]2 [G,DF]2 (3F,E,D,
+    "^ad lib."C,/G,/A,/C,/ G,/A,/C,/G,/ A,/C,/G,/A,/ C,/G,/A,/C,/ | C,/G,/A,/C,/ G,/A,/C,/G,/ A,/C,/G,/A,/ C,/G,/A,/C,/ | C,/G,/A,/C,/ G,/A,/C,/G,/ A,/C,/G,/A,/ C,/G,/A,/C,/
+    C,/G,/A,/C,/ G,/A,/C,/G,/ A,/C,/G,/A,/ C,/G,/A,/C,/ | C,/G,/A,/C,/ G,/A,/C,/G,/ A,/C,/G,/A,/ C,/G,/A,/C,/ | !fermata![C,,C,]8
+  `);
+  const common={key:'C',metre:'4/4',unit:8,tempo:79,beat:'1/4'};
+  const inner=notes=>right.map((_,i)=>notes[i+1] || 'x8');
+  const edition={...common,value:26,label:'Both hands with inner voices',original:true,
+    scope:'Piano · four-page setting · written-out ad lib. bass',right,
+    pulse:'1/4',amenBars:0,leftClef:'treble',
+    alto:inner({7:'(3E2-E2D2 x4',29:'x4 B2 x2'}),
+    tenor:left,
+    left:inner({27:'E,4 x2 F,,2',31:'E,4 x2 F,,2'})};
+  // Keep the upper chord tone for the solo line. Preserve inline key fields.
+  const melody=right.map(bar=>bar.replaceAll('!arpeggio!','')
+    .replace(/\[([_=^a-gA-G,']+)\]/g,(_,notes)=>notes.match(/[_=^]?[a-gA-G][,']*/g).at(-1)));
+  const study=melody.slice();
+  const reduce=(numbers,bar)=>numbers.forEach(n=>{study[n-1]=bar;});
+  reduce([1,2,3,4,5,6],'e2 a2 d2 f2');
+  reduce([11,12,13,15,16,17],'z2 a2 gf e2');
+  reduce([14,18],'de fg e2 e2');
+  reduce([24,26,28,30],'z2 f2 ed c2');
+  study[23]='[K:A] '+study[23];
+  reduce([25,32],'z2 f2 ed c2');
+  reduce([27,31],'B c d e c2 E2');
+  reduce([33],'Bc de c2 c2');
+  reduce([42],'[K:A] A2 GB df af');
+  reduce([43,47],'f g3 d e3');
+  reduce([46],'z2 ce ga ge');
+  reduce([55],'b2 a2 g2 c2');
+  reduce([56],'C2 G2 g2 g2');
+  reduce([58,60],'z2 c2 BA G2');
+  reduce([59,61],'C8');
+  reduce([63],'!fermata!E8');
+  const bass=bars(`
+    A,2 B,2 C4 | z2 F,,6- | F,,8
+    B,2 ^G,2 G,4 | z2 D,,6- | D,,4 ^F,,4
+    F,,2 G,,2 A,,2 _B,,2- | !fermata!_B,,8 | A,4 A,4
+    A,4 A,4 | A,4 A,4 | A,4 A,4
+    A,4 A,4 | G,4 A,4 | A,4 A,4
+    A,4 A,4 | A,4 A,4 | G,4 A,4
+    A,4 A,4 | A,4 A,4 | A,4 A,4
+    A,4 A,4 | A,4 A,2 E,A,, | [K:A] F,,4 F,4
+    G2 E D B,4 | F,,4 B,,4 | E,4 F,4
+    F,,4 F,4 | G8 | F,,4 B,,4
+    E,4 F,4 | F,,4 F,4 | F,4 F,4
+    F,4 F,4 | [K:Gb] E,4 E,4 | E,4 E,4
+    E,4 E,4 | E,4 E,4 | E,4 E,4
+    E,4 E,4 | E,4 E,4 | [K:A] F,,4 F,4
+    F,4 F,4 | F,4 F,4 | F,4 F,4
+    F,4 F,4 | F,4 F,4 | F,4 F,4
+    F,4 F,4 | F,4 F,4 | F,4 F,4
+    A,8- | A,8 | [K:Eb] C2 C,,2 E2 _D2
+    C2 _D2 E2 C,2 | C,,2 G,2 B,2 =A,2 | B,2 F,2 G,2 F,2
+    C,4 G,4 | C,4 G,4 | C,4 G,4
+    C,4 G,4 | C,4 G,4 | !fermata!C,,8
+  `);
+  const piano=[
+    {...common,value:10,label:'Melody and held bass',scope:'Piano · simplified rhythm',right:study,left:bass},
+    {...common,value:21,label:'Upper line and held bass',scope:'Piano · full runs over a reduced bass',right:melody,left:bass},
+    edition
+  ];
+  // Move the high ottavas and low bass responses into the clarinet register.
+  const wind=melody.map((bar,i)=>{
+    if([55,56,59,61,63].includes(i+1)) return study[i];
+    if(i===59) return melody[57];
+    return bar.replace(/[a-g]'+/g,n=>n[0]).replaceAll('A,','A');
+  });
+  const clarinet=[
+    {...common,value:8,label:'Simplified rhythm',scope:'Clarinet · melody study',right:study.map(b=>b.replace(/[a-g]'+/g,n=>n[0]).replaceAll('A,','A'))},
+    {...common,value:15,label:'Melody with triplets',scope:'Clarinet · measured runs',right:wind.map((b,i)=>[42,43,46,47].includes(i+1)?study[i]:b),original:true},
+    {...common,value:22,label:'Full runs',scope:'Clarinet · solo line with fast runs',right:wind}
+  ];
+  window.baselineHymns.push({title:'Find Your Way',credit:'Final Fantasy VIII · Nobuo Uematsu',
+    category:'Video Game Music',tempo:79,edition,parts:{piano,clarinet}});
+})();
