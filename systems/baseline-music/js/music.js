@@ -19,18 +19,19 @@
   // Keep one set of fields and event handlers when rotating or resizing.
   const compact=matchMedia('(max-width:900px), (orientation:landscape) and (max-height:500px)');
   const toggle=byId('controlsToggle'), options=byId('scoreOptions');
-  const playback=byId('playbackOptions'), transport=byId('transport');
+  const playback=byId('playbackOptions'), transport=byId('transport'), passage=byId('passage');
   function settings(open){
     toggle.setAttribute('aria-expanded',String(open));
-    options.hidden=compact.matches && !open;
+    toggle.title=open?'Close adjustments':'Adjustments';
+    options.hidden=!toggle.hidden && !open;
   }
   function arrangeControls(){
-    toggle.hidden=!compact.matches;
-    if(compact.matches){
-      transport.append(options);
+    toggle.hidden=!(compact.matches || reader.matches(':fullscreen,.expanded'));
+    if(!toggle.hidden){
+      passage.before(options);
       options.append(playback);
     }else{
-      transport.append(playback);
+      passage.before(playback);
       transport.before(options);
     }
     settings(false);
@@ -155,6 +156,11 @@
         for(let i=0;i<length;i+=size){
           for(const voice of voices){
             const bars=part[voice].slice(i,Math.min(i+size,length));
+            // ABCJS sets a line's key on the staff before creating its
+            // second voice. Do not reapply the same header in that voice.
+            const primary=voice==='alto'?'right':voice==='left' && part.tenor?'tenor':null;
+            const header=primary && part[primary][i].match(/^\[K:[^\]]+\]/)?.[0];
+            if(header && bars[0].startsWith(header)) bars[0]=bars[0].slice(header.length);
             const label=count>1 && i===0 && voice===voices[0] ? '"^Verse '+v+'"' : '';
             lines.push('[V:'+voice+'] '+label+bars.map((bar,j)=>{
               const n=i+j+1;
@@ -356,6 +362,7 @@
     byId('scaleGuide').hidden=byId('levelInfo').hidden=open;
     pages.replaceChildren();
     pages.classList.remove('zoom');
+    zoom.title='Zoom in';
     zoom.setAttribute('aria-pressed','false');
     if (!open) return;
     player.pause();
@@ -369,7 +376,7 @@
       img.src='/systems/baseline-music/scores.php?page='+id+'-'+(index+1);
       img.onerror=()=>{
         const retry=document.createElement('button');
-        retry.textContent='Reload page '+(index+1);
+        retry.title=retry.textContent='Reload page '+(index+1);
         retry.onclick=()=>{retry.replaceWith(img);img.src=img.src;};
         img.replaceWith(retry);
       };
@@ -378,7 +385,11 @@
   }
   printButton.onclick=()=>{setPrint(true);save();byId('practice').focus({preventScroll:true});};
   byId('practice').onclick=()=>{show(Number(level.value));save();printButton.focus();};
-  zoom.onclick=()=>zoom.setAttribute('aria-pressed',String(pages.classList.toggle('zoom')));
+  zoom.onclick=()=>{
+    const enlarged=pages.classList.toggle('zoom');
+    zoom.title=enlarged?'Zoom out':'Zoom in';
+    zoom.setAttribute('aria-pressed',String(enlarged));
+  };
 
   function show(value){
     view(true);
@@ -403,7 +414,9 @@
     const versions=arrangements(piece);
     const original=versions.find(a=>a.original);
     const baseline=piece.multipleEditions || piece.edition?.reduction || !piano() ? 'Default' : 'Original';
-    byId('original').textContent=baseline==='Default'?'Reset':baseline;
+    const reset=byId('original');
+    reset.title=baseline==='Default'?'Reset to default':'Restore original arrangement and both hands';
+    reset.setAttribute('aria-label',reset.title);
     level.replaceChildren(...versions.map(a=>new Option(a.value+(a.original && baseline==='Original'?' (Original)':''),a.value)));
     level.value=versions.some(a=>a.value===value)?value:original.value;
     const choice=current();
@@ -461,6 +474,7 @@
       player.pause();
       if (document.fullscreenElement===reader) document.exitFullscreen();
       reader.classList.remove('expanded');
+      fullscreenState();
       view(false);
       byId('missingScore').hidden=!q.has('piece');
       const saved=history.state?.musicLibrary;
@@ -497,7 +511,7 @@
     expand.querySelector('span').textContent=label;
     expand.setAttribute('aria-label',label);
     expand.title=label;
-    if(active) settings(false);
+    arrangeControls();
     expand.setAttribute('aria-pressed',String(active));
     player.updateKeyboard();
   }
