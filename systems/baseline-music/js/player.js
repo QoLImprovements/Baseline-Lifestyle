@@ -83,14 +83,21 @@ window.createScorePlayer = function (reader, notation) {
     }
   }
 
-  const leftDigits = get('leftDigits'), rightDigits = get('rightDigits');
+  const handsGuide = ['left','right'].map(side=>({
+    side, label:get(side+'Digits'), tips:get('pianoGuide').querySelectorAll('.'+side+' circle')
+  }));
+  function indicate({label,tips},digits) {
+    if (label.textContent===digits) return;
+    label.textContent = digits;
+    tips.forEach((tip,i)=>tip.classList.toggle('used',digits.includes(String(i+1))));
+  }
   function clearKeys() {
     for (const key of lit) {
       delete key.dataset.hand;
       key.textContent = '';
     }
     lit.clear();
-    leftDigits.textContent = rightDigits.textContent = '';
+    for (const hand of handsGuide) indicate(hand,'');
   }
 
   function paintKeys(t) {
@@ -105,9 +112,8 @@ window.createScorePlayer = function (reader, notation) {
       current.set(key,entry);
     }
     if (instrument==='piano') {
-      for (const [side,label] of [['left',leftDigits],['right',rightDigits]]) {
-        const digits = [...current.values()].map(entry=>entry[side]).filter(Boolean).join(' ');
-        if (label.textContent!==digits) label.textContent = digits;
+      for (const hand of handsGuide) {
+        indicate(hand,[...current.values()].map(entry=>entry[hand.side]).filter(Boolean).join(' '));
       }
     }
     for (const key of lit) {
@@ -133,9 +139,9 @@ window.createScorePlayer = function (reader, notation) {
   const handheld = matchMedia('(pointer:coarse) and (hover:none)');
   function updateKeyboard() {
     showKeys.hidden = handheld.matches && !reader.matches(':fullscreen,.expanded');
-    get('pianoGuide').hidden = instrument!=='piano';
     get('windGuide').hidden = instrument!=='clarinet';
     keyboard.hidden = showKeys.hidden || !enabled(showKeys);
+    get('pianoGuide').hidden = keyboard.hidden || instrument!=='piano';
     if (preview && !keyboard.hidden) paintKeys(cursor());
     initialView = undefined;
   }
