@@ -970,3 +970,142 @@ window.baselineHymns = [];
     edition:piano,tempo:piano.tempo,parts:{piano:[piano],clarinet:[clarinet]}
   });
 })();
+
+// Tifa’s Theme, supplied five-page piano score. Numbers follow the printed bars.
+// Keep independent sustained notes out of the moving lines.
+(()=>{
+  const right=[], left=[], alto=[], tenor=[];
+  function bar(r,l,a='x8',t='x8'){
+    right.push(r); left.push(l); alto.push(a); tenor.push(t);
+  }
+  function reprise(from,to){
+    for(let n=from-1;n<to;n++) bar(right[n],left[n],alto[n],tenor[n]);
+  }
+  const broken='F,,C,G,A,';
+  const ascent='F,,C,F,G,';
+  const answer='A C3 z C AG';
+  const phrase='A _D3 z D _ED';
+  const pickup='z4 z C AG';
+  const high='[ca][Bg][A^f][Bg] [db]2 [ca][Bg]';
+  const flowing='G,,D,G,A, B,A,G,D,';
+  const climb='G,,D,G,A, B,D G2';
+  const response='B,,_D,F,G, B,_D F2';
+  bar('"^Gently, with expression"!mp!!arpeggio![cfc\']8','"_With pedal"!arpeggio![EFA]8');
+  bar('!arpeggio!g6 b2','!arpeggio![FAc]8','[_de]8');
+  bar('[fa]8-','[Fc]4 C3 C,');
+  bar('[fa]8',ascent+' A,CG E-');
+  bar('!arpeggio![cfc\']8','!arpeggio![EFA]4 F,CG A');
+  bar('g6 b2','[_EF]4 B,3 _E,','_d8','B4 x4');
+  bar('[_db][ca][Bg][ca]- [ca]4',ascent+' A,C F "^RH"c');
+  bar('B2 A2 [EG]2 E2-','G,,D,F,A, [C,B,]4','[DF]4 x4');
+  bar('E4 z C AG','C,,8');
+  // 10–15
+  bar(answer,broken+'- A,4');
+  bar(phrase,'F,,_D,G,B,- B,4');
+  bar('C8',broken+'- A,4');
+  bar(pickup,broken+' [D,B,]2 [E,C]2');
+  bar(answer,broken+'- A,2 C,2');
+  bar('[CA] c3 z A [df][ce]','A,,E,A,C- C2 A,,2');
+  // 16–23
+  bar('[Bd]4 D2 C2','B,,F,B,D ^F,A,,2 D,');
+  bar('B,4 z D BA',flowing);
+  bar('B D3 z D BA','G,,D,A,B,- B,2 D,2');
+  bar('B G3 z G FG','C,G,B, E [E,D]2 [D,C]2');
+  bar('A8','F,,^C,G,A,- A,G,A,C,');
+  bar('z4 FA [da]2','F,,D,A,D x4');
+  bar('ag^fg b2 ag','[_E,B,D]4 A,4');
+  bar('g2 =f4 [CD]F','[D,B,D]6 [_A,,F,]2');
+  bar('G4- GG [=Bg]f','G,,D, A,2 G,D F2','C3 C =B, x3');
+  bar('"^rit."[_Bdf]4 [GBe]!<(!c[ca][Bg]!<)!','C,G,_B,D C,2 C,,2');
+  bar('!mf!"^a tempo"[ca] [Ac]3 z c [ca][Bg]',ascent+' A,C F2');
+  bar('[ca] [B_d]3 z [Bd] [c_e][Bd]','F,,_D,F,G, B,_D G2');
+  bar('[Ac]8',ascent+' A,C "^RH"Fc');
+  bar('B2 A2 [CDF]c[cb][Bg]','G,,D,F,A, [C,B,]2 C,,2','[DF]4 x4');
+  bar('[ca] [Ac]3 z c [ca][Bg]',ascent+' A,C F2');
+  bar('[ca] [ec\']3 z a [af\'][ge\']','A,,E,A,=B, C E B2');
+  bar('[fd\']4 [^Fd]D[Fc]D','B,,F,_B,D C2 A,2','x8','x4 D,4');
+  // 33–43
+  bar('[GB]4 z d ba',flowing);
+  bar('[db] [Bd]3 z d ba',climb);
+  bar('[_db] [Bg]3 z g fg',response);
+  bar('[ca]4 [Ace]4','A,,E,A,C _E,A,C A');
+  bar('[Ad^f]6 !mp![ca]2','D,A,D^F- F4');
+  bar(high,'[_E,B,D]8');
+  bar('[Bg]2 [A=f]4 [ca][db]','D,A,D E F A3');
+  bar('[ca][Bg][A^f][Bg] !arpeggio![cc\']ag a','[_CE]8');
+  bar('g3/2a/4g/4 =f4 df','[CE]6 [CF]2','c2 A4 A2');
+  bar('g8','G,,D,F,C [G,=B,]D F "^RH"=B');
+  bar('[_Bdf]4 [GBe]4','C,G,A,_B, C4');
+  // 44–51
+  bar('f4 F4-',broken+' C A, B,2','x8','x4 E,2 D,2');
+  bar('[A,F]4 z c bg','[F,,C,]8');
+  bar('a [Ad]3 z g AB','B,,F,A,D- D4');
+  bar('[Gc]4 z f Ad','A,,E,G,C D,A, D2','x4 F4');
+  bar('cBgc- cBAB','G,,F,B,D [C,G,]2 [^C,A,]2','x4 E2 E2');
+  bar('[FA] [ce]3 z c bg','D,A,D F G2 [^C,A,]2');
+  bar('a [Ad]3 z g AB','B,,F,A,D E A, F2');
+  bar('[Gc]4 z A ce','A,,E,G,C D,A, C2','x4 ^F4');
+  // 52–63
+  bar('[Ad^f] [D^F=B]3 z2 [EB]2','G,,D,^F,=B, (3C,G,B, (3DB,G,');
+  bar('[c_e]"^cresc."[_B_d][^Ac][Bd] =f2 e2','_B,,F, _B,2 (3_E,B,_D (3GDB,','=F4 [GB]4');
+  bar('[^d^f][^ce][Bd][ce] [ce^g]2 [cf^a]2','^C,^G, =B,2 (3^F,,C,^F, (3^A,^C^F','!arpeggio![^G^B]4 x4');
+  bar('!arpeggio!"^(cresc.)"[=Be^g=b][B^f=a][Beg][B=df] [=GBe][GBd][GA^c][GBd]',
+    '(3E,,=B,,E, (3^F,=G,=B, E4');
+  bar('"^dim."[Gdg]4- [Gdg][d_b][bg\'][ge\']','(3_B,,D,G, (3_B,DG- G4');
+  bar('!mp!"^a tempo"[a^f\'] [^fg]3 z [eg] [ge\'][e^c\']','A,,^F,D=B, [E,^C]2 A,2');
+  bar('[d^fd\']=b^ab f4','^G,,^F,=B,D ^CB, ^F2','x4 z [=Bd] [^A^c][Bd]');
+  bar('[A_Be]6 [Bd]2','(3=G,,D,G, (3A,_B,D (3GDB, (3G,D,G,,');
+  bar('[df][ce][Bd][ce] [Bd][Ac][G=B][Ac]','(3C,,G,B, F2 C,B, E2');
+  bar('[G_B][FA][EG][FA] GFEF','(3C,,G,B, _D2 C,A, =B,2','x4 E =D3');
+  bar('[_B,DF]4 [CE]4-','C,2 G,,2 C,,4-','G,8-');
+  bar('[CE]4 z C AG','C,,8','G,4 x4');
+  // 64–73
+  reprise(10,11);
+  bar('C8',broken+'- A,G,A,C,');
+  reprise(13,13);
+  bar(answer,'F,,C,A,G, A,2 C,2');
+  bar('[CA] c3 z A [df][ce]','A,,E,C=B, [A,C]2 A,,2');
+  bar('[Bd]4 D^FAc','B,,F,[_B,D]^C A,,D, =C2');
+  bar('[c_e]2 [Bd]2 !<(!z d b!<)!a',flowing);
+  bar('!mf!'+right[33],climb);
+  reprise(35,35);
+  // 74–85
+  bar('[ca]4 [cg]4','A,,E,A,C _E,A, C2','x4 F3 F');
+  bar('!>(![Ad^f]6 !>)!!mp![ca]2',left[36]);
+  reprise(38,43);
+  bar('[Af]4 [Ac]2 [GB]2',broken+' E C D2','x8','x4 F,4');
+  bar('F4 A2 G2',broken+' z G, A,2','x4 [_DF]4','x4 B,,4');
+  bar('[CA]4 F4-',broken+' C A, B,2','x8','x4 E,2 D,2');
+  bar('[A,F]4 !fermata!!arpeggio![A,F]4','[F,,_D,]4 !fermata!!arpeggio![F,,C,]4');
+
+  // ABCJS reads clefs from the upper voice on each staff.
+  tenor[0]='[K:F clef=treble]x8';
+  tenor[2]='x7 [K:F clef=bass]x';
+  tenor[5]='[K:F clef=treble]B4 x3 [K:F clef=bass]x';
+  const melody=right.map(line=>line.replace(/!arpeggio!/g,'').replace(/\[([^\]]+)\]/g,
+    (_,notes)=>notes.match(/[_=^]?[A-Ga-g][,']*/g).at(-1)));
+  const wind=melody.map(line=>line.replace(/([a-g])'/g,'$1'));
+  const plain=wind.map(line=>line.replace(/"[^"]*"|![^!]+!/g,''));
+  const sustained=lines=>lines.map(line=>line.replace(/\[K:[^\]]+\]|"[^"]*"|![^!]+!/g,'').match(/[_=^]?[A-Ga-g][,']*/)[0]+'8');
+  const scope='2016 piano arrangement · 85 bars';
+  const tempo=84;
+  window.baselineHymns.push({
+    title:'Tifa’s Theme',credit:'Final Fantasy VII · Nobuo Uematsu',category:'Video Game Music',group:'Final Fantasy',tempo,
+    // The score specifies ritardando and fermata without exact durations.
+    // Each entry stretches a beat range, then resumes the printed pulse.
+    phrasing:[{beat:96,length:4,extra:.6},{beat:338,length:2,extra:1.5}],
+    edition:{metre:'4/4',unit:8,key:'F',scope,right,left,alto,tenor},
+    parts:{
+      piano:[
+        {value:11,label:'Melody and sustained bass',right:melody,left:sustained(left)},
+        {value:17,label:'Melody and accompaniment',right:melody,left,tenor,tempo,pulse:'1/4',amenBars:0},
+        {value:22,label:'Upper intermediate · Full piano score',original:true,right,left,alto,tenor,tempo,pulse:'1/4',amenBars:0}
+      ],
+      clarinet:[
+        {value:7,label:'Sustained notes',right:sustained(plain)},
+        {value:13,label:'Melody',right:plain},
+        {value:15,label:'Melody with expression',original:true,right:wind}
+      ]
+    }
+  });
+})();

@@ -279,7 +279,7 @@
     }
     if (required()>target+2) tune = render(abc,required());
     player.load(tune, instrument.value, [piece.title,instrument.value,level.value,hands.value,verseCount()].join('|'),
-      hands.value, Boolean((piece.parts ? current() : piece.edition)?.descant));
+      hands.value, Boolean((piece.parts ? current() : piece.edition)?.descant),piece.phrasing);
   }
 
   function view(reading) {
@@ -310,13 +310,14 @@
       const title=document.createElement('strong');
       title.textContent=h.title;
       const detail=document.createElement('small');
-      detail.textContent=[h.credit,family(h),h.group].filter(Boolean).join(' · ');
+      detail.textContent=h.credit || '';
       const versions=arrangements(h);
       const range=document.createElement('span');
       const low=versions[0].value, high=versions.at(-1).value;
       range.textContent=low===high ? String(low) : low+'–'+high;
       range.title=piano()?'Piano complexity':'Clarinet complexity';
-      link.append(title,detail,range);
+      detail.append(detail.textContent ? ' · ' : '',piano()?'Piano ':'Clarinet ',range);
+      link.append(title,detail);
       library.append(link);
     }
     if (!library.childElementCount) library.textContent='No matching pieces.';

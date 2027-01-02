@@ -1,5 +1,5 @@
 {
-  "catalogueSha256": "04e41df08db865d86701687806ed07e6f6e96f3a9f86beae96a0b43bd9afbf08",
+  "catalogueSha256": "f619ea42ade446f15b10b803b130062336422509a178ffe9122d5cce39b1ee49",
   "pages": [],
   "scores": [
     {
@@ -183,6 +183,13 @@
       "bars": 50,
       "ending": "[^F^f][Dd]2[Ff] [Ee][=C=c][^C^c][Ee] .[Dd]4 !accent![Acea]4",
       "sha256": "cf1dd77a09857e7e1be5ca91012f74f4792474c4b4fab361b33dcc65743ee26c"
+    },
+    {
+      "title": "Tifa’s Theme",
+      "source": "Nobuo Uematsu, Tifa’s Theme, Final Fantasy VII, Square Enix 2016 piano arrangement, supplied photographs of pages 1–5",
+      "bars": 85,
+      "ending": "[A,F]4 !fermata!!arpeggio![A,F]4",
+      "sha256": "50b5d41fb0e0c54e2682ff6e4ea5ba16b14b9e65570eacec5901095add3f789a"
     }
   ]
 }
