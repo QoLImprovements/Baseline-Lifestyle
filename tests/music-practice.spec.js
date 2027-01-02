@@ -28,14 +28,16 @@ async function hold(page,at,to) {
   await page.mouse.up();
 }
 async function checkBalance(page) {
-  const sizes = await page.locator('.player-controls button:visible:not(#showKeys)').evaluateAll(buttons=>
+  const sizes = await page.locator('.player-controls button:visible').evaluateAll(buttons=>
     buttons.map(button=>[button.offsetWidth,button.offsetHeight].join('x')));
+  expect(sizes).toHaveLength(6);
+  expect((await page.locator('.timeline').boundingBox()).height).toBe((await page.locator('#perform').boundingBox()).height);
   expect(new Set(sizes).size).toBe(1);
   const middle = (await centre(page.locator('.player-controls')))[0];
   for (const id of ['clock','position']) {
     expect(Math.abs((await centre(page.locator('#'+id)))[0]-middle)).toBeLessThan(1);
   }
-  const left = await centre(page.locator('#rewind'));
+  const left = await centre(page.locator('#backLibrary'));
   const right = await centre(page.locator('#expand'));
   expect(Math.abs((left[0]+right[0])/2-middle)).toBeLessThan(1);
   expect(Math.abs(left[1]-right[1])).toBeLessThan(1);
@@ -44,13 +46,14 @@ async function checkBalance(page) {
 test('Landscape practice keeps the score visible and cues both hands',async ({page})=>{
   await page.setViewportSize({width:740,height:360});
   await page.goto('/baseline-music/system?piece=valse-lente-op-33');
-  await expect(page.locator('#showKeys')).toBeHidden();
+  await expect(page.locator('#showKeys')).toBeVisible();
   await page.locator('#expand').click();
   await page.locator('#showKeys').click();
   await checkBalance(page);
   await expect(page.locator('#keys .white')).toHaveCount(52);
   await expect(page.locator('#keys .black')).toHaveCount(36);
   await page.locator('#controlsToggle').click();
+  await expect(page.locator('#keyboard')).toBeVisible();
   await page.locator('#sound').click();
   await page.locator('#controlsToggle').click();
   const left = await centre(page.locator('.abcjs-bar.abcjs-v0').nth(1));
@@ -100,12 +103,12 @@ test('Complexity stays on one line and the keyboard follows the selected instrum
   await page.setViewportSize({width:360,height:800});
   await page.goto('/baseline-music/system?piece=eyes-on-me&instrument=clarinet&level=14&scale=30');
   await page.locator('#controlsToggle').click();
-  await expect(page.locator('#showKeys')).toBeHidden();
+  await expect(page.locator('#showKeys')).toBeVisible();
   await expect(page.locator('#level option:checked')).toHaveText('14');
   expect((await page.locator('#level').boundingBox()).height).toBe((await page.locator('#instrument').boundingBox()).height);
   await page.locator('#instrument').selectOption('piano');
   await page.locator('#hands').selectOption('left');
-  await expect(page.locator('#showKeys')).toBeHidden();
+  await expect(page.locator('#showKeys')).toBeVisible();
   await page.locator('#expand').click();
   await page.getByRole('button',{name:'Key guide'}).click();
   await expect(page.locator('#keyboard')).toBeVisible();
@@ -113,7 +116,7 @@ test('Complexity stays on one line and the keyboard follows the selected instrum
   await checkBalance(page);
   const left = await centre(page.locator('.hand.left svg'));
   const right = await centre(page.locator('.hand.right svg'));
-  expect(Math.abs((left[0]+right[0])/2-(await centre(page.locator('#showKeys')))[0])).toBeLessThan(1);
+  expect(Math.abs((left[0]+right[0])/2-(await centre(page.locator('.timeline')))[0])).toBeLessThan(1);
   await expect(page.locator("#leftDigits")).toHaveCSS("display","inline");
   await page.setViewportSize({width:820,height:390});
   await expect(page.locator('#keyboard')).toBeVisible();
@@ -123,7 +126,7 @@ test('Complexity stays on one line and the keyboard follows the selected instrum
   await expect(page.locator('#keys [data-hand=left]').first()).toBeVisible();
   await expect(page.locator('#keys [data-hand=right]')).toHaveCount(0);
   await page.locator('#expand').click();
-  await expect(page.locator('#keyboard')).toBeHidden();
+  await expect(page.locator('#keyboard')).toBeVisible();
   await page.reload();
   await expect(page.locator('#hands')).toHaveValue('left');
 });
@@ -166,7 +169,7 @@ test('Dense music fills the available width without changing its playback length
   await expect(page.locator('#reader')).toBeHidden();
   await page.locator('#library a[href*="piece=spinach-rag"]').click();
   await expect(page.locator('#pieceTitle')).toHaveText('Spinach Rag');
-  await expect(page.locator('#showKeys')).toBeHidden();
+  await expect(page.locator('#showKeys')).toBeVisible();
   const title = await page.locator('#pieceTitle').boundingBox();
   const controls = await page.locator('#transport').boundingBox();
   expect(title.y).toBeGreaterThanOrEqual(controls.y+controls.height);
@@ -229,7 +232,7 @@ test('Library links restore filters after refresh and fullscreen stays flush whi
   await expect.poll(()=>page.locator('#transport').evaluate(el=>el.getBoundingClientRect().top)).toBe(0);
   await checkBalance(page);
   await page.click('#expand');
-  await page.click('#musicLibrary');
+  await page.click('#backLibrary');
   await expect(page.locator('#searchMusic')).toHaveValue('valse');
   await expect(page.locator('#category')).toHaveValue('Classical');
   await expect(entry).toHaveCount(1);

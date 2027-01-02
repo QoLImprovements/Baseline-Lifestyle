@@ -54,7 +54,7 @@ body[data-app="music"] #bl-beats-toggle .bl-btn-icon{color:var(--ink)}
 #system :is(select,input[type=search]){width:100%;box-sizing:border-box}
 #system input[type=search]{cursor:text;margin-bottom:8px}
 #system input::placeholder{color:var(--muted)}
-#sheetLink[hidden],#system [hidden]{display:none!important}
+#system [hidden]{display:none!important}
 #hymns :is(select,input){min-width:0}
 #hymns{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
 #hymns :is(h2,nav){grid-column:1/-1}
@@ -125,7 +125,7 @@ body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none
 #transport{--left:#65e3cd;--right:#ff6168;position:sticky;top:0;background:var(--card-bg);padding:6px 0 10px;z-index:3}
 .transport-row{display:flex;align-items:center;gap:8px;font-size:.92rem}
 .player-controls{
-  display:grid;grid-template-columns:84px 84px minmax(0,1fr) 84px 84px;
+  display:grid;grid-template-columns:repeat(3,clamp(44px,5vw,52px)) minmax(0,1fr) repeat(3,clamp(44px,5vw,52px));
   align-items:center;gap:4px 6px;max-width:900px;margin:auto
 }
 #system .player-controls button,#system #original,#system .settings button{
@@ -133,24 +133,31 @@ body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none
   border-radius:10px!important;min-height:42px;padding:5px;font-weight:600;white-space:nowrap
 }
 #system #original{width:44px;height:44px;min-height:44px;padding:0;color:var(--gold)}
-#rewind{grid-area:1/1}
-#perform{grid-area:1/2;position:relative}
+#backLibrary{grid-area:1/1}
+#rewind{grid-area:1/2}
+#perform{grid-area:1/3;position:relative}
 #perform span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #perform:is([data-action="Pause"],[data-action="Cancel"]) .play-icon,
 #perform:not([data-action="Pause"]) .pause-icon,
 #perform:not([data-action="Cancel"]) .cancel-icon{display:none}
-.timeline{grid-area:1/3;display:grid;justify-items:center;align-items:center;min-width:0;gap:1px}
-#showKeys,#controlsToggle{grid-area:1/4}
-#expand{grid-area:1/5}
+.timeline{
+  grid-area:1/4;position:relative;display:grid;place-items:center;align-self:stretch;
+  min-width:0;min-height:40px;box-sizing:border-box;border:1px solid var(--border);
+  background:linear-gradient(to right,color-mix(in srgb,var(--gold) 24%,var(--plum)) var(--played,0%),var(--plum) 0)
+}
+.timeline:has(:focus-visible){outline:2px solid var(--gold)}
+#showKeys{grid-area:1/5}
+#showKeys span{display:none}
+#controlsToggle{grid-area:1/6}
+#expand{grid-area:1/7}
 #expand span{display:none}
 #expand svg{display:block;stroke-linecap:round;stroke-linejoin:round}
 #clock,#audioMessage:not(:empty){
-  background:var(--plum);border:1px solid var(--border);border-radius:999px;
   color:var(--ink);font-variant-numeric:tabular-nums;text-align:center;line-height:1.4;
   font-size:13px;font-weight:600;padding:2px 12px;max-width:100%;box-sizing:border-box
 }
 #clock{white-space:nowrap}
-#transport #position{width:94%;max-width:440px;min-width:0;min-height:24px;margin:0}
+#transport #position{position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;opacity:0;cursor:pointer}
 .settings{margin:6px auto 0;max-width:900px;text-align:center}
 @media(min-width:901px) and (min-height:501px){
   #playbackOptions{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,104px) minmax(0,1fr)}
@@ -186,7 +193,7 @@ body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none
 #reader.printed #scoreOptions{display:none}
 #system #level{white-space:nowrap}
 #system #showKeys{gap:5px;font-size:13px}
-#showKeys svg{display:none;width:18px;flex:none}
+#showKeys svg{display:block;width:18px;flex:none}
 #windGuide{color:var(--gold)}
 #keys span[data-hand=concert]{background:var(--gold)}
 #keyboard{padding:3px 0 0}
@@ -197,7 +204,7 @@ body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none
   position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)
 }
 #reader:has(#keyboard:not([hidden])) #notation{margin-top:0}
-#reader.printed #keyboard,#transport:has(#controlsToggle[aria-expanded=true]) #keyboard{display:none}
+#reader.printed #keyboard{display:none}
 .key-guide{text-align:center;font-size:clamp(11px,1.6vw,14px);line-height:1.4;display:flex;justify-content:center;gap:1em;align-items:center;margin-bottom:3px}
 #pianoGuide{
   display:grid;grid-template-columns:1fr auto 1fr;margin-bottom:2px;
@@ -239,9 +246,7 @@ body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none
   #transport .transport-row{gap:5px;font-size:.85rem}
   #system #transport button{padding:6px;white-space:nowrap;min-width:42px}
   #system #transport .player-controls button{min-height:44px}
-  #transport .player-controls{grid-template-columns:44px 44px minmax(0,1fr) 44px 44px;gap:2px 5px;max-width:740px}
-  #showKeys svg{display:block}
-  #system #transport #showKeys{grid-area:2/1/3/-1;justify-self:center;min-height:36px;padding:4px 9px;z-index:1}
+  #transport .player-controls{gap:5px;max-width:740px}
   #reader.printed #controlsToggle{display:none}
   .music-tools{gap:6px}
   #system .music-tools select{padding:6px}
@@ -250,25 +255,15 @@ body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none
   #playbackOptions label{grid-column:span 3}
 }
 @media(min-width:601px){
-  /* Reserve equal space on either side of the playback timeline. */
-  #system #transport .player-controls:has(#showKeys:not([hidden])){
-    grid-template-columns:repeat(3,clamp(44px,5vw,52px)) minmax(0,1fr) repeat(3,clamp(44px,5vw,52px));
-    & .timeline{grid-column:4}
-    & #showKeys{grid-area:1/5;justify-self:stretch;padding:5px;min-height:42px}
-    & #showKeys span{display:none}
-    & #showKeys svg{display:block}
-    & #controlsToggle{grid-column:6}
-    & #expand{grid-column:7}
-  }
   #transport>#scoreOptions{max-width:900px;margin:auto}
 }
 @media(max-width:600px){
-  #transport .player-controls{grid-template-columns:40px 40px minmax(0,1fr) 40px 40px;gap:3px 4px}
+  #transport .player-controls{grid-template-columns:repeat(3,minmax(0,40px)) minmax(0,1fr) repeat(3,minmax(0,40px));gap:3px 4px}
   #system #transport .player-controls button{min-width:0;padding:3px;min-height:40px;font-size:12px}
   #transport :is(#clock,#audioMessage){font-size:clamp(10px,3.2vw,13px);padding:2px 5px}
   #pianoGuide{grid-template-columns:1fr 1fr;font-size:12px}
   #pianoGuide>span{display:none}
-  #system #transport #showKeys{padding-inline:5px}
+  .timeline{grid-area:2/1/3/-1}
   .hand{gap:2px}
   .hand svg{width:32px;height:36px}
   #keys{height:clamp(62px,20vw,100px)}

@@ -5,7 +5,7 @@
     ['library','category','searchMusic','instrument','level','hands','reader','expand','notation'].map(byId);
   const verses = byId('verses');
   const verseCount = () => verses.value==='one' ? 1 : (piece.verses || 1);
-  const catalogue = byId('hymns'), home = byId('musicLibrary'), sheet = byId('sheetLink');
+  const catalogue = byId('hymns'), home = byId('musicLibrary');
   const scroll = reader.closest('.bl-scroll');
   const libraryURL = home.href;
   if(!Array.isArray(window.baselineHymns) || !window.baselineHymns.length){
@@ -319,15 +319,9 @@
 
   function view(reading) {
     catalogue.hidden=reading;
-    reader.hidden=sheet.hidden=!reading;
-    for (const tab of [home,sheet]) {
-      const active = tab===sheet ? reading : !reading;
-      tab.classList.toggle('active',active);
-      if (active) tab.setAttribute('aria-current','page');
-      else tab.removeAttribute('aria-current');
-    }
-    if (reading) sheet.href=location.href;
+    reader.hidden=!reading;
   }
+  byId('backLibrary').onclick=()=>home.click();
   function list() {
     const query=normal(search.value.trim());
     library.replaceChildren();
@@ -474,7 +468,6 @@
     if (pages.hidden) url.searchParams.delete('view');
     else url.searchParams.set('view','print');
     history.pushState(history.state,'',url);
-    sheet.href=url.href;
     setReturnLink(url);
   }
   function groups(){
