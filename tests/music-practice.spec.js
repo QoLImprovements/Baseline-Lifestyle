@@ -27,12 +27,24 @@ async function hold(page,at,to) {
   if (to) await page.mouse.move(...to,{steps:6});
   await page.mouse.up();
 }
+async function checkBalance(page) {
+  const middle = (await centre(page.locator('.player-controls')))[0];
+  for (const id of ['clock','position']) {
+    expect(Math.abs((await centre(page.locator('#'+id)))[0]-middle)).toBeLessThan(1);
+  }
+  const left = await centre(page.locator('#rewind'));
+  const right = await centre(page.locator('#expand'));
+  expect(Math.abs((left[0]+right[0])/2-middle)).toBeLessThan(1);
+  expect(Math.abs(left[1]-right[1])).toBeLessThan(1);
+}
+
 test('Landscape practice keeps the score visible and cues both hands',async ({page})=>{
   await page.setViewportSize({width:740,height:360});
   await page.goto('/baseline-music/system');
   await expect(page.locator('#showKeys')).toBeHidden();
   await page.locator('#expand').click();
   await page.locator('#showKeys').click();
+  await checkBalance(page);
   await expect(page.locator('#keys .white')).toHaveCount(52);
   await expect(page.locator('#keys .black')).toHaveCount(36);
   await page.locator('#controlsToggle').click();
@@ -48,7 +60,10 @@ test('Landscape practice keeps the score visible and cues both hands',async ({pa
   const cue = Number(await position.inputValue());
   expect(cue).toBeGreaterThan(0);
   for (const side of ['left','right']) {
-    await expect(page.locator('#keys [data-hand='+side+']').first()).toHaveText(/^[1-5]$/);
+    const key = page.locator('#keys [data-hand='+side+']').first();
+    await expect(key).toHaveText(/^[1-5]$/);
+    const finger = Number(await key.textContent());
+    await expect(page.locator('.hand.'+side+' circle').nth(finger-1)).toHaveClass(/used/);
   }
   await page.locator('#perform').click();
   await expect(page.locator("#audioMessage")).toContainText("Starting in");
@@ -81,6 +96,10 @@ test('Complexity stays on one line and the keyboard follows the selected instrum
   await page.getByRole('button',{name:'Key guide'}).click();
   await expect(page.locator('#keyboard')).toBeVisible();
   await expect(page.locator('#keys span')).toHaveCount(88);
+  await checkBalance(page);
+  const left = await centre(page.locator('.hand.left svg'));
+  const right = await centre(page.locator('.hand.right svg'));
+  expect(Math.abs((left[0]+right[0])/2-(await centre(page.locator('#showKeys')))[0])).toBeLessThan(1);
   await expect(page.locator("#leftDigits")).toHaveCSS("display","inline");
   await page.setViewportSize({width:820,height:390});
   await expect(page.locator('#keyboard')).toBeVisible();
@@ -158,6 +177,7 @@ test('Key guide stays available on desktop and shows clarinet concert pitch',asy
     await page.goto('/baseline-music/system?instrument=clarinet');
     const guide = page.getByRole('button',{name:'Key guide'});
     await guide.click();
+    await checkBalance(page);
     await expect(page.locator('#windGuide')).toBeVisible();
     await expect(page.locator('#pianoGuide')).toBeHidden();
     const head = page.locator('.abcjs-notehead').first();
