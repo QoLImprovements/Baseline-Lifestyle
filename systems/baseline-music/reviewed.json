@@ -1,5 +1,5 @@
 {
-  "catalogueSha256": "22b55ff7da8b2b8d4842574d20a996e3dd7e093f417a363ec4adb8c5c6f838b7",
+  "catalogueSha256": "c6904a570551e7956fd29881ab69fd9268f5f5bd67d0f37de33fc79ca393ee03",
   "pages": [],
   "scores": [
     {
@@ -183,6 +183,13 @@
       "bars": 50,
       "ending": "[^F^f][Dd]2[Ff] [Ee][=C=c][^C^c][Ee] .[Dd]4 !accent![Acea]4",
       "sha256": "cf1dd77a09857e7e1be5ca91012f74f4792474c4b4fab361b33dcc65743ee26c"
+    },
+    {
+      "title": "Tifa’s Theme",
+      "source": "Nobuo Uematsu, Tifa’s Theme, Final Fantasy VII, Square Enix 2016 piano arrangement, supplied photographs of pages 1–5",
+      "bars": 85,
+      "ending": "[A,F]4 !fermata!!arpeggio![A,F]4",
+      "sha256": "50b5d41fb0e0c54e2682ff6e4ea5ba16b14b9e65570eacec5901095add3f789a"
     },
     {
       "title": "Ahead On Our Way",
