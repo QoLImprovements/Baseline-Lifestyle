@@ -14,15 +14,33 @@ test.beforeEach(async ({page})=>{
   });
 });
 
+async function centre(locator) {
+  const b = await locator.boundingBox();
+  return [b.x+b.width/2,b.y+b.height/2];
+}
+async function hold(page,at,to) {
+  await page.mouse.move(...at);
+  await page.mouse.down();
+  await expect(page.locator('#holdRing')).toBeVisible();
+  await expect(page.locator('#holdRing')).toBeHidden();
+  if (to) await page.mouse.move(...to,{steps:6});
+  await page.mouse.up();
+}
 test('Landscape practice keeps the score visible and cues both hands',async ({page})=>{
   await page.setViewportSize({width:740,height:360});
   await page.goto('/baseline-music/system');
+  await expect(page.locator('#showKeys')).toBeHidden();
+  await page.locator('#expand').click();
   await page.locator('#showKeys').click();
   await expect(page.locator('#keys .white')).toHaveCount(52);
   await expect(page.locator('#keys .black')).toHaveCount(36);
   await page.locator('#controlsToggle').click();
   await page.locator('#sound').click();
-  await page.locator('#bar').selectOption({label:'Bar 3'});
+  await page.locator('#controlsToggle').click();
+  const left = await centre(page.locator('.abcjs-bar.abcjs-v0').nth(1));
+  const right = await centre(page.locator('.abcjs-bar.abcjs-v0').nth(2));
+  await hold(page,[(left[0]+right[0])/2,left[1]+36]);
+  await expect(page.locator('#passageLabel')).toHaveText('From bar 3');
   await expect(page.locator('#keyboard')).toBeVisible();
   await expect(page.locator('#notation')).toBeInViewport();
   const position = page.locator('#position');
@@ -32,17 +50,23 @@ test('Landscape practice keeps the score visible and cues both hands',async ({pa
     await expect(page.locator('#keys [data-hand='+side+']').first()).toHaveText(/^[1-5]$/);
   }
   await page.locator('#perform').click();
-  await expect.poll(async ()=>Number(await position.inputValue())).toBeGreaterThan(cue);
+  await expect(page.locator("#audioMessage")).toContainText("Starting in");
+  await expect.poll(async ()=>Number(await position.inputValue()),{timeout:8500}).toBeGreaterThan(cue);
   await page.locator('#perform').click();
   await page.locator('#rewind').click();
   await expect(page.locator('#keys [data-hand]')).toHaveCount(0);
   const note = page.locator('#notation .abcjs-note').nth(2);
-  await note.tap();
+  await page.locator('#clearPassage').click();
+  const head = note.locator('.abcjs-notehead').first();
+  await head.tap();
+  await expect(page.locator('#passage')).toBeHidden();
+  await hold(page,await centre(head));
   expect(Number(await position.inputValue())).toBeCloseTo(Number(await note.getAttribute('data-onset')),1);
   await expect(note).toHaveClass(/sounding/);
 });
 
 test('Complexity stays on one line and the keyboard follows the selected instrument',async ({page})=>{
+  await page.addInitScript(()=>{ Element.prototype.requestFullscreen=undefined; });
   await page.setViewportSize({width:360,height:800});
   await page.goto('/baseline-music/system?piece=eyes-on-me&instrument=clarinet&level=14&scale=30');
   await page.locator('#controlsToggle').click();
@@ -51,11 +75,49 @@ test('Complexity stays on one line and the keyboard follows the selected instrum
   expect((await page.locator('#level').boundingBox()).height).toBe((await page.locator('#instrument').boundingBox()).height);
   await page.locator('#instrument').selectOption('piano');
   await page.locator('#hands').selectOption('left');
+  await expect(page.locator('#showKeys')).toBeHidden();
+  await page.locator('#expand').click();
+  await expect(page.locator('#showKeys')).toBeHidden();
+  await page.setViewportSize({width:820,height:390});
   await page.locator('#showKeys').click();
-  await page.setViewportSize({width:1280,height:800});
-  await page.locator('#bar').selectOption({label:'Bar 2'});
+  const head = page.locator('.abcjs-notehead').first();
+  await head.evaluate(el=>el.scrollIntoView({block:'center'}));
+  await hold(page,await centre(head));
   await expect(page.locator('#keys [data-hand=left]').first()).toBeVisible();
   await expect(page.locator('#keys [data-hand=right]')).toHaveCount(0);
+  await page.locator('#expand').click();
+  await expect(page.locator('#keyboard')).toBeHidden();
   await page.reload();
   await expect(page.locator('#hands')).toHaveValue('left');
+});
+
+test('A dragged passage and two separate holds include the last note and clear cleanly',async ({page})=>{
+  await page.setViewportSize({width:800,height:440});
+  await page.goto('/baseline-music/system');
+  await page.locator('#expand').click();
+  await expect(page.locator('#expand')).toHaveAttribute('aria-pressed','true');
+  await page.locator('#notation svg').waitFor({state:'visible'});
+  await page.locator('.abcjs-notehead').first().waitFor({state:'visible'});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  const notes = page.locator('.abcjs-note.abcjs-v0');
+  const first = notes.nth(1), last = notes.nth(3);
+  const point = note=>centre(note.locator('.abcjs-notehead').first());
+  const slider = page.locator('#position');
+  const whole = await slider.getAttribute('max');
+  for (const drag of [true,false]) {
+    await hold(page,await point(first),drag ? await point(last) : null);
+    if (!drag) await hold(page,await point(last));
+    await expect(page.locator('.passage-grip')).toHaveCount(2);
+    await expect(slider).toHaveAttribute('min',await first.getAttribute('data-onset'));
+    await expect(slider).toHaveAttribute('max',await last.getAttribute('data-release'));
+    const endGrip = page.locator('.passage-grip[data-side=to]');
+    await page.mouse.move(...await centre(endGrip));
+    await page.mouse.down();
+    await page.mouse.move(...await point(notes.nth(2)),{steps:5});
+    await page.mouse.up();
+    await expect(slider).toHaveAttribute('max',await notes.nth(2).getAttribute('data-release'));
+    await page.locator('#clearPassage').click();
+    await expect(slider).toHaveAttribute('max',whole);
+    await expect(slider).toHaveAttribute('min','0');
+  }
 });

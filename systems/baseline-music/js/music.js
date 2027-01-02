@@ -42,10 +42,6 @@
     player.toggleKeys();
     transport.scrollIntoView({block:'nearest'});
   };
-  byId('bar').onchange=()=>{
-    settings(false);
-    player.seekBar();
-  };
   const alphabetical = new Intl.Collator('en-GB', {sensitivity:'base', numeric:true});
   const group = byId('group');
   const all = [...window.baselineHymns].sort((a,b)=>alphabetical.compare(a.title,b.title));
@@ -439,6 +435,7 @@
     expand.title=label;
     if(active) settings(false);
     expand.setAttribute('aria-pressed',String(active));
+    player.updateKeyboard();
   }
   expand.onclick = async () => {
     if (document.fullscreenElement === reader) await document.exitFullscreen();
