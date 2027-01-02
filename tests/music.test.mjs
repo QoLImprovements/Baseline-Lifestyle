@@ -72,11 +72,18 @@ test('Eyes On Me keeps distinct playable editions under one title',()=>{
   const work=published.baselineHymns.find(h=>h.title==='Eyes On Me');
   assert.equal(work.category,'Video Game Music');
   for(const parts of Object.values(work.parts)){
-    assert.deepEqual(Array.from(parts,p=>p.right.length),[63,76,78]);
+    assert.deepEqual(Array.from(parts,p=>p.right.length),[63,124,76,78]);
     assert.deepEqual(Array.from(parts,p=>p.right.at(-1)),parts===work.parts.piano?
-      ['!pp!!fermata![efa]8','[CE]8','a6']:['!pp!!fermata!a8','E8','a6']);
+      ['!pp!!fermata![efa]8','!p!!fermata![DEB]8','[CE]8','a6']:['!pp!!fermata!a8','!p!!fermata!B8','E8','a6']);
     assert.equal(parts.filter(p=>p.original).length,1);
   }
+  const setting=work.parts.piano[1];
+  assert.match(setting.scope,/Kenji Kanemasu/);
+  for(const line of [setting.right,setting.left,work.parts.clarinet[1].right]){
+    assert.deepEqual(line.slice(77,101),line.slice(34,58));
+    assert.deepEqual(line.slice(102,117),line.slice(43,58));
+  }
+  assert.match(setting.right[117],/^\[Ec\]4/);
   const band=work.parts.piano.at(-1);
   for(const name of ['right','left','secondRight','secondLeft']){
     assert.deepEqual(band[name].slice(41,76),band[name].slice(4,39));

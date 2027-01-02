@@ -1,5 +1,5 @@
 {
-  "catalogueSha256": "bc05571d21ee53f998b4059d045ab015b2ee3579ffd2c89d07ee1a4bde4c644a",
+  "catalogueSha256": "37f77fcee3db36429af20b2950207ebcaab01c5a7fb7fc1407bd544863ef7d4c",
   "pages": [],
   "scores": [
     {
@@ -165,10 +165,10 @@
     },
     {
       "title": "Eyes On Me",
-      "source": "Final Fantasy VIII · Nobuo Uematsu. Practice transcriptions from supplied photographs. Beginner pp. 1–5, pickup and 62 bars. frankygman pp. 1–3, 76 bars. Mandy Li, band version pp. 1–3, two pianos, 1–41 then 5–39 and 42–43. Upper lines for clarinet.",
+      "source": "Final Fantasy VIII · Nobuo Uematsu. Practice transcriptions from supplied photographs. Beginner pp. 1–5, pickup and 62 bars. Kenji Kanemasu pp. 1–7, bars 1–77, 35–58, 78, 44–58 and 79–85. frankygman pp. 1–3, 76 bars. Mandy Li, band version pp. 1–3, two pianos, 1–41 then 5–39 and 42–43. Upper lines for clarinet.",
       "bars": 63,
       "ending": "!pp!!fermata![efa]8",
-      "sha256": "8e22367a771388930568932c170f5850b602c23c95d3fb2fce8cbd5e601caef3"
+      "sha256": "d2b988d23df74420c563ebd27ecf627848de56661cb3d2538f1211c7a02405c3"
     },
     {
       "title": "Spinach Rag",

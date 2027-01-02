@@ -742,11 +742,68 @@ window.baselineHymns = [];
     13:'G4 F4',29:'G4 F4',37:'G4 F4',41:'F4 E4',54:'x4 [ce]4',60:'e2 e6'
   })[i+1] || 'x8');
 
+  // Printed bars 35–58 repeat with a second ending, then D.S. al Coda.
+  const perform=score=>{
+    const b=bars(score);
+    return [...b.slice(0,77),...b.slice(34,58),b[77],...b.slice(43,58),...b.slice(78)];
+  };
+  const kanemasu={
+    value:10,label:'Late beginner',scope:'Solo piano · Kenji Kanemasu · Andante · 88 bpm',
+    metre:'4/4',unit:8,key:'C',tempo:88,beat:'1/4',amenBars:0,
+    right:perform(`
+      !p!z8|z e B/c/ A A4|[c^fb]8|z e B/c/ A A ^f3
+      [c^fb]8|!mf!b4-b a d' g|[A^f]2 [Bg]4 Bd|[Fc]B c4 =f2
+      [FA]2 G6|[B,DG]6 z !mp!G|c2 d2 e2 ge-|e6 z2
+      cd c4 Bd-|de-e4 z G|c2 d2 e2 ga|a6 z2
+      ab g2 z fgf-|f6 z f|c'3 c' b2 aa-|ag g4 de
+      f3 f e2 d2|fd e4 z e|e2 de f2 ed|dc c4 Ac-
+      c4 z deg|d6 z !mf!G|c2 d2 e2 ge-|e6 z2
+      de c4 Ac-|cd d4 z G|c2 d2 e2 ga-|a6 z2
+      ab g2 z fgf|f6 z g|[ec']3 [ec'][db]2[ca][ca]-|[ca][Bg]-[Bg]4 ea
+      [ca]3 [ca][Bg][Af]c[Ge]-|[Ge][Fd][Fd]4 z G|c2 d2 z efg|g4 z gec
+      e6 d2|c6 z2|!arpeggio![DF_B]4 c3/2e/-eg|[db]3 [ca][ca]4
+      z4 [ca]3/2[db]/[db][ec']|[ea]3 [eg][eg]4|z4 z [ce][ce][df]|[dg]3 [df][df]4
+      z4 [Af]3/2[Bg]/[Bg][ca]|[fa]2 [eg][eg]-[eg]4|z2 z c c3/2e/eg|[db]3 [ca][ca]4
+      z2 z f [ca]3/2[db]/[db][ec']|[db]2 [ca]2 z2 [db]2-|[^cb]6 z g
+      gf c'2 f2 z c/d/|e3 c z cBA|!arpeggio![FAc]8
+      [Ec]8|z4 !mp!e2 g2|a4-abag|ge-e d/e/d c3
+      z Ace d2 cA|A e-e6|eg a4-a/ e'/d'/c'/|d'2 [eg]4 fe
+      f4 fedB|c2 d6-|d6 z =G|c2 d2 e2 ge-
+      e6 z2|de c4 Ac-|c6 z2|c2 d2 e2 ga
+      a6 z a|bc' a2 z gag-|g6 z !mf!g|[Ec]4 c3/2e/-eg
+      [Ec]4 z g a/g/^f/g/|b4 z ^fga|e4 z2 ^f/g/a/b/|e2 d/e/^f/g/ f/g/ d'-d' f/g/
+      e'2 d'/b/a/b/ ^f/g/f-f g/a/|^f3 e d/g/a/b/ g/d/ A|!p!!fermata![DEB]8
+    `),
+    left:perform(`
+      [G,CD]8-|[G,CD]8|[G,CD]8-|[G,CD]8
+      [A,E]8|F,CE C E C E C|E,B,D B, D B,D B,|D,A,C A, C A,C A,
+      [G,C]8|G,,D, G,6|C,E,G,C-C4|A,,E,A,C-C2 A,2
+      F,A,C F-F4|G,CD C [G,B,]4|C,E,G,C-C4|E,G,B,E-EC G,2
+      F,A,C F-F4|G,A,C F G,A,C2|A,,E,A,C-C4|E,G,B,E-E2 B,2
+      F,A,C F-F C A,2|!arpeggio![CFG]2 !arpeggio![CG]2-[CG]E C2|_B,D F2 FD B,2|A,CE C A,4
+      ^F,A,CE-E4|!arpeggio![_A,CF]2 F2 C2 _A,2|C,E,G,C-C4|A,,E,A,C-C2 A,2
+      F,A,C F-F4|G,B,D B,G,B,D2|C,E,G,C-C4|E,G,B,E-EC G,2
+      F,A,C F-F4|G,CE A,A,CE2|A,,E,A,C-C4|E,G,B,E-E4
+      F,A,C F-F4|F,A,C A, F,A,C A,|E,G,C E, E,4|D,F,A,C-C4
+      G,CE G-G4|C,G,C E-EC G,2|G,,F,_B,F, C,G,B,2|F,A,C A, F A,C A,
+      E,G,B,G, E G,CG,|C,E,G,E, C E,G,E,|C,E,G,E, C E,G,E,|_B,,D,F,D, _B,D,F,D,
+      G,,D,F,D, G,D,F,D,|C,E,G,E, C E,G,E,|G,,F,_B,F, C,G,C G,|F,A,C A, F A,C A,
+      F,A,C A, F A,C A,|C,E,G,E, C E,G,E,|A,,E,A,E, A,E,A,E,
+      D,F,A,F, C F,A,F,|G,CE A, [G,B,]4|F,A,C A, C A,C A,
+      C,G,C G, D G,C G,|C,E,G,C-C4|F2 !arpeggio![FAc]2-[FAc]4|!arpeggio![EGB]3 [EG]-[EG]4
+      [DF]4 [EG]4|!arpeggio![A,C]3 !arpeggio![A,CE]-[A,CE]4|F,A,C F-F4|E,G,C D-D G,C2
+      D,A,C F-F4|G,A,C F F E C D|G,B,D ^G,D2 F2|!arpeggio![ACE]8
+      !arpeggio![G,CE]8|F,A,C F-F4|G,CD C G,B,D2|C,E,G,C-C4
+      E,G,B,E-EC G,2|F,A,C F-F4|G,CD C G,B,D2|C,G,C2 !arpeggio![G,_BF]2 !arpeggio![_B,DF]2
+      !arpeggio![C,G,C]8|!arpeggio![C,G,]8-|[C,G,]8|[C,G,]8-
+      [C,G,]8|[C,G,]8|!fermata!!arpeggio![C,G,]8
+    `)
+  };
   // The wind practice line follows the upper part of each supplied setting.
-  const piano=[easy,solo,band];
+  const piano=[easy,kanemasu,solo,band];
   const clarinet=piano.map(({right,key,metre,unit,tempo,beat,label,original},i)=>({
-    fullLastBar:i===0,value:[6,11,14][i],label,original,key,metre,unit,tempo,beat,
-    scope:['Solo melody','Solo melody · frankygman','Band melody · Mandy Li'][i],
+    fullLastBar:i===0,value:[6,9,11,14][i],label,original,key,metre,unit,tempo,beat,
+    scope:['Solo melody','Solo melody · Kenji Kanemasu','Solo melody · frankygman','Band melody · Mandy Li'][i],
     right:right.map(bar=>bar.replaceAll('!arpeggio!','').replace(/\[([^\]]+)\]/g,
       (_,chord)=>chord.match(/[_=^]?[a-gA-G][,']*/g).at(-1)))
   }));
