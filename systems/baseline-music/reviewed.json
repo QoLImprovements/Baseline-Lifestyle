@@ -1,5 +1,5 @@
 {
-  "catalogueSha256": "cfc590e3fa0e4c1f1e18828d75d6b4eaf3ef2494ebb89ab48ac188a5e6f7dc83",
+  "catalogueSha256": "bc05571d21ee53f998b4059d045ab015b2ee3579ffd2c89d07ee1a4bde4c644a",
   "pages": [],
   "scores": [
     {
@@ -169,6 +169,13 @@
       "bars": 63,
       "ending": "!pp!!fermata![efa]8",
       "sha256": "8e22367a771388930568932c170f5850b602c23c95d3fb2fce8cbd5e601caef3"
+    },
+    {
+      "title": "Spinach Rag",
+      "source": "Nobuo Uematsu, Spinach Rag, Square Enix (2025), supplied piano score pp. 1–3, bars 1–50. Shared treble voices separated for hand practice, tremolo written out in bar 38. Clarinet follows the upper voice without the octave lift.",
+      "bars": 50,
+      "ending": "[^F^f][Dd]2[Ff] [Ee][=C=c][^C^c][Ee] .[Dd]4 !accent![Acea]4",
+      "sha256": "3a3ea689b9df694c49085423288ca113615c4be8f15edbb876126ead2e6c7599"
     }
   ]
 }

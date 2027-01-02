@@ -755,3 +755,131 @@ window.baselineHymns = [];
     edition:easy,tempo:easy.tempo,parts:{piano,clarinet},multipleEditions:true
   });
 })();
+
+// Spinach Rag, supplied three-page piano score. Keep the shared treble
+// passages playable by hand. Each sextuplet spans two sixteenth triplets.
+(()=>{
+  const common={key:'D',metre:'4/4',unit:16,tempo:84,original:true};
+  const piano={
+    ...common,value:25,label:'Piano',scope:'Piano · Both hands · 50 bars',
+    right:[
+      "!f!AB=c^c c=c^cd e^def- fefg", // 1
+      "agfg- gfed c2a2 A4", // 2
+      "[Bb][Aa]2[=F=f] \"^accel.\"[^F^f]3[Bb]- [Bb][Aa]2[=F=f] [^F^f]4", // 3
+      "[Bb][Aa]2[=F=f] [^F^f][Aa][Bb][dd'] [cc']2\"^a tempo\"[ee']2 [Aa]4", // 4
+      "[Aa][Gg]2[^D^d] [Ee]3[Aa]- [Aa][Gg]2[Dd] [Ee]4", // 5
+      "[Aa][Gg]2[=C=c] [^C^c][Ee][Ff][Gg] [Ff][Bb]2[Aa] [Ee]2[Ff][Gg]", // 6
+      "[Bb][Aa]2[=F=f] [^F^f]3[Bb]- [Bb][Aa]2[=F=f] [^F^f]4", // 7
+      "[Bb][Aa]2[=F=f] [^F^f][Aa][Bb][dd'] [cc']2[ee']2 [Aa]4", // 8
+      "{ab}c'bac' b2ga- agfa g2e=f", // 9
+      "[^F^f][Dd]2[Ff] [Ee][=C=c][^C^c][Ee] .[Dd]4 !accent![Acea]4", // 10
+      "[Bb][Aa]2[=F=f] [^F^f]3[Bb]- [Bb][Aa]2[=F=f] [^F^f]4", // 11
+      "[Bb][Aa]2[=F=f] [^F^f][Aa][Bb][dd'] [cc']2[ee']2 [Aa]4", // 12
+      "[Aa][Gg]2[^D^d] [Ee]3[Aa]- [Aa][Gg]2[Dd] [Ee]4", // 13
+      "[Aa][Gg]2[=C=c] [^C^c][Ee][Ff][Gg] [Ff][Bb]2[Aa] [Ee]2[Ff][Gg]", // 14
+      "[Bb][Aa]2[=F=f] [^F^f]3[Bb]- [Bb][Aa]2[=F=f] [^F^f]4", // 15
+      "[Bb][Aa]2[=F=f] [^F^f][Aa][Bb][dd'] [cc']2[ee']2 [Aa]4", // 16
+      "{ab}c'bac' b2ga- agfa g2e=f", // 17
+      "[^F^f][Dd]2[Ff] [Ee][=C=c][^C^c][Ee] .[Dd]4 !accent![dfad']2AB", // 18
+      "[K:A] c2c2 cBAB cE2=F ^F2E2", // 19
+      "c2c2 cBAB cefa g2e2", // 20
+      "d2d2 dcBc dF2=G ^G2F2", // 21
+      "dcBd- dcBd c2D2^D2E2", // 22
+      "c2c2 cBAB cE2=F ^F2E2", // 23
+      "c2c2 cBAB cefa g4", // 24
+      "{ef}gfeg f2de- edce d2B=c", // 25
+      "^cA2c B=G^GB .A4 !accent![Acea]4", // 26
+      "z fga bagf ^efge c2^de", // 27
+      "f^efa gfe^d c2c'2 c4", // 28
+      "z fga bagf ^efge c2^de", // 29
+      "f^efg agab c'8", // 30
+      "z Bcd edef [ca][Bg]2[Af] [Fe]2[CA]2", // 31
+      "[DB][Ec][Fd]2 [^EG]3[GB] [FA][GB][Ac]2 [DF]4", // 32
+      "z Bcd edef z ABc f^efa", // 33
+      "gc^eg c'bag f4 !fermata![=GAca]4", // 34
+      "(3a'b'a' (3f'd'b (3abd' (3f'a'b' (3a'b'a' (3f'd'b a4", // 35
+      "(3a'b'a' (3f'd'b (3abd' (3f'a'b' (3=g'a'g' (3e'c'a =g4", // 36
+      "(3=g'a'g' (3e'c'a (3=gac' (3e'g'a' (3g'a'g' (3e'c'a g4", // 37
+      "[ec'][_e=c'][=e^c'][db] [ca][=Ge]2[G=f] A/^f/A/f/A/f/A/f/ A/f/A/f/A/f/A/f/", // 38
+      "(3a'b'a' (3f'd'b (3abd' (3f'a'b' (3a'b'a' (3f'd'b a4", // 39
+      "(3a'b'a' (3f'd'b (3abd' (3f'a'b' (3=g'a'g' (3e'c'a =g4", // 40
+      "(3=g'a'g' (3e'c'a (3=gac' (3e'g'a' (3g'a'g' (3e'c'a g2 [Ee][=F=f]", // 41
+      "[Ff][Dd]2[Ff] [Ee][=C=c][^C^c][Ee] .[Dd]4 !fermata![Acea]4", // 42
+      "[K:D] \"^rubato\"[Bb][Aa]2[=F=f] [^F^f]3[Bb]- [Bb][Aa]2[=F=f] [^F^f]4", // 43
+      "[Bb][Aa]2[=F=f] [^F^f][Aa][Bb][dd'] [cc']2\"^a tempo\"[ee']2 [Aa]4", // 44
+      "[Aa][Gg]2[^D^d] [Ee]3[Aa]- [Aa][Gg]2[Dd] [Ee]4", // 45
+      "[Aa][Gg]2[=C=c] [^C^c][Ee][Ff][Gg] [Ff][Bb]2[Aa] [Ee]2[Ff][Gg]", // 46
+      "[Bb][Aa]2[=F=f] [^F^f]3[Bb]- [Bb][Aa]2[=F=f] [^F^f]4", // 47
+      "[Bb][Aa]2[=F=f] [^F^f][Aa][Bb][dd'] [cc']2[ee']2 [Aa]4", // 48
+      "{ab}c'bac' b2ga- agfa g2e=f", // 49
+      "[^F^f][Dd]2[Ff] [Ee][=C=c][^C^c][Ee] .[Dd]4 !accent![Acea]4" // 50
+    ],
+    left:[
+      "A,,B,,=C,^C, C,=C,^C,D, E,^D,E,F,- F,E,F,G,", // 1
+      "A,G,F,G,- G,F,E,D, C,2A,2 A,,4", // 2
+      "D,2[F,A,]2 A,,2[F,A,]2 D,2[F,A,]2 A,,2[F,A,]2", // 3
+      "D,2[F,A,]2 A,,2[F,A,]2 E,2[G,A,]2 A,,2[G,A,]2", // 4
+      "E,2[G,A,]2 A,,2[G,A,]2 E,2[G,A,]2 A,,2[G,A,]2", // 5
+      "E,2[G,A,]2 A,,2[G,A,]2 D,2[F,A,]2 A,,2B,,C,", // 6
+      "D,2[F,A,]2 A,,2[F,A,]2 D,2[F,A,]2 A,,2[F,A,]2", // 7
+      "D,2[F,A,]2 A,,2[F,A,]2 E,2[G,A,]2 A,,2[G,A,]2", // 8
+      "[K:D clef=treble] {cd}edce d2Bc- cBAc B2E=F", // 9
+      "[K:D clef=bass] D,2[F,A,]2 A,,2!tenuto![C,G,]2 .[D,F,]4 !accent![A,,A,]4", // 10
+      "D,2[F,A,]2 A,,2[F,A,]2 D,2[F,A,]2 A,,2[F,A,]2", // 11
+      "D,2[F,A,]2 A,,2[F,A,]2 E,2[G,A,]2 A,,2[G,A,]2", // 12
+      "E,2[G,A,]2 A,,2[G,A,]2 E,2[G,A,]2 A,,2[G,A,]2", // 13
+      "E,2[G,A,]2 A,,2[G,A,]2 D,2[F,A,]2 A,,2B,,C,", // 14
+      "D,2[F,A,]2 A,,2[F,A,]2 D,2[F,A,]2 A,,2[F,A,]2", // 15
+      "D,2[F,A,]2 A,,2[F,A,]2 E,2[G,A,]2 A,,2[G,A,]2", // 16
+      "[K:D clef=treble] {cd}edce d2Bc- cBAc B2E=F", // 17
+      "[K:D clef=bass] D,2[F,A,]2 A,,2!tenuto![C,G,]2 .[D,F,]4 !accent![D,,D,]4", // 18
+      "[K:A] A,2[CE]2 G,2[CE]2 F,2[A,C]2 E,2[A,C]2", // 19
+      "A,2[CE]2 G,2[CE]2 F,2[A,C]2 E,2[G,D]2", // 20
+      "B,2[DF]2 ^A,2[DF]2 =A,2[B,D]2 G,2[B,D]2", // 21
+      "B,2[DF]2 E,2[G,D]2 [A,C]2B,,2=C,2^C,2", // 22
+      "A,2[CE]2 G,2[CE]2 F,2[A,C]2 E,2[A,C]2", // 23
+      "A,2[CE]2 G,2[CE]2 F,2[A,C]2 E,2[G,D]2", // 24
+      "[K:A clef=treble] {GA}BAGB A2FG- GFEG F2z2", // 25
+      "[K:A clef=bass] A,2[CE]2 E,2!tenuto![G,D]2 .[A,C]4 !accent![A,,A,]4", // 26
+      "F,2[A,C]2 C,2[A,C]2 G,2[B,C]2 C,2[B,C]2", // 27
+      "A,2[CF]2 F,2[CF]2 G,2[B,^E]2 C,2[B,E]2", // 28
+      "F,2[A,C]2 C,2[A,C]2 G,2[B,C]2 C,2[B,C]2", // 29
+      "A,2[CF]2 F,2[CF]2 G,2[B,=F]2 C,2[B,F]2", // 30
+      "B,2[DF]2 ^A,2[DF]2 =A,2[CF]2 F,2E,2", // 31
+      "D,2[F,B,]2 [C,,C,]2[=F,,=F,]2 [^F,,^F,]2[E,,E,]2 [D,,D,]2[C,,C,]2", // 32
+      "[B,,,B,,]2[DF]2 G,2[DF]2 A,2[CF]2 F,2[CF]2", // 33
+      "=F,2[B,C]2 [C,,C,][D,,D,][^D,,^D,][^E,,^E,] [^F,,^F,]4 !fermata![A,,,A,,]4", // 34
+      "D,2[F,A,]2 A,,2[F,A,]2 D,2[F,A,]2 A,,2[F,A,]2", // 35
+      "D,2[F,A,]2 A,,2[F,A,]2 E,2[=G,A,]2 A,,2[G,A,]2", // 36
+      "E,2[=G,A,]2 A,,2[G,A,]2 E,2[G,A,]2 A,,2[G,A,]2", // 37
+      "A,,2[=G,A,]2 A,,2[G,A,]2 D,2[F,A,]2 A,,2[F,A,]2", // 38
+      "D,2[F,A,]2 A,,2[F,A,]2 D,2[F,A,]2 A,,2[F,A,]2", // 39
+      "D,2[F,A,]2 A,,2[F,A,]2 E,2[=G,A,]2 A,,2[G,A,]2", // 40
+      "A,,2[=G,A,]2 A,,2[G,A,]2 A,,2[G,A,]2 A,,2[G,A,]2", // 41
+      "D,2[F,A,]2 A,,2!tenuto![C,=G,]2 .[D,F,]4 !fermata![A,,A,]4", // 42
+      "[K:D] D,2[F,A,]2 A,,2[F,A,]2 D,2[F,A,]2 A,,2[F,A,]2", // 43
+      "D,2[F,A,]2 A,,2[F,A,]2 E,2[G,A,]2 A,,2[G,A,]2", // 44
+      "E,2[G,A,]2 A,,2[G,A,]2 E,2[G,A,]2 A,,2[G,A,]2", // 45
+      "E,2[G,A,]2 A,,2[G,A,]2 D,2[F,A,]2 A,,2B,,C,", // 46
+      "D,2[F,A,]2 A,,2[F,A,]2 D,2[F,A,]2 A,,2[F,A,]2", // 47
+      "D,2[F,A,]2 A,,2[F,A,]2 E,2[G,A,]2 A,,2[G,A,]2", // 48
+      "[K:D clef=treble] {cd}edce d2Bc- cBAc B2E=F", // 49
+      "[K:D clef=bass] D,2[F,A,]2 A,,2!tenuto![C,G,]2 .[D,F,]4 !accent![D,,D,]4" // 50
+    ]
+  };
+  // Follow the upper voice. Omit the piano octave lift for the wind part.
+  const clarinet={
+    ...common,value:21,label:'Melody',scope:'B♭ clarinet · Upper voice · 50 bars',
+    right:piano.right.map((bar,i)=>{
+      const melody=bar.replace(/\[([_=^a-gA-G,']+)\]/g,
+        (_,chord)=>chord.match(/[_=^]?[a-gA-G][,']*/g).at(-1));
+      if(![35,36,37,39,40,41].includes(i+1)) return melody;
+      return melody.replace(/^(.*?)(e=f)?$/,(_,run,lead)=>run.replace(/[a-g]'?/g,n=>
+        n.length===2?n[0]:n.toUpperCase())+(lead || ''));
+    })
+  };
+  window.baselineHymns.push({
+    title:'Spinach Rag',credit:'Final Fantasy VI · Nobuo Uematsu',category:'Video Game Music',
+    edition:piano,tempo:piano.tempo,parts:{piano:[piano],clarinet:[clarinet]}
+  });
+})();
