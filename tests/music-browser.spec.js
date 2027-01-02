@@ -695,35 +695,11 @@ test('Tifa’s Theme opens from Final Fantasy and keeps both hands aligned throu
   await expect(page.locator('#pieceTitle')).toHaveText('Tifa’s Theme');
   await expect(page.locator('#notation .abcjs-staff-wrapper').last()).toBeAttached();
 });
-test('Ahead On Our Way keeps the bar 17 tempo change through hand and instrument switches',async({page})=>{
-  await page.goto(route+'?piece=ahead-on-our-way');
-  await page.click('#controlsToggle');
-  await expect(page.locator('#pieceTitle')).toHaveText('Ahead On Our Way');
-  const duration=16*240/106+69*240/120;
-  const checkTime=async()=>expect(Number(await page.locator('#position').getAttribute('max'))).toBeCloseTo(duration,2);
-  await checkTime();
-  for(const hand of ['right','left','both']){
-    await page.selectOption('#hands',hand);
-    await checkTime();
-  }
-  await page.evaluate(()=>{
-    const render=ABCJS.renderAbc;
-    ABCJS.renderAbc=function(...args){
-      const scores=render.apply(this,args);
-      window.lastPitch=scores[0].setUpAudio({}).tracks[0].filter(n=>n.cmd==='note').at(-1).pitch;
-      return scores;
-    };
-  });
-  await page.selectOption('#instrument','clarinet');
-  await checkTime();
-  expect(await page.evaluate(()=>window.lastPitch)).toBe(82);
-});
-
 for(const fallback of [false,true]){
   test('Desktop fullscreen groups adjustments and restores the score controls '+(fallback?'without native fullscreen':'on native exit'),async({page})=>{
     if(fallback) await page.addInitScript(()=>{Element.prototype.requestFullscreen=undefined;});
     await page.setViewportSize({width:1440,height:900});
-    await page.goto(route+'?piece=ahead-on-our-way');
+    await page.goto(route+'?piece=tifa-s-theme');
     const panel=page.locator('#scoreOptions'), toggle=page.locator('#controlsToggle');
     await expect(panel).toBeHidden();
     await expect(toggle).toBeVisible();
@@ -759,7 +735,7 @@ test('Practice puts the hands and keyboard next to the notation across layout ch
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   await page.addInitScript(()=>{Element.prototype.requestFullscreen=undefined;});
-  await page.goto(route+'?piece=ahead-on-our-way');
+  await page.goto(route+'?piece=tifa-s-theme');
   await page.click('#showKeys');
   const checkOrder=async()=>{
     await expect(page.locator('#keyboard')).toBeVisible();
@@ -778,17 +754,17 @@ test('Practice puts the hands and keyboard next to the notation across layout ch
     await expect.poll(()=>page.locator('#notation .abcjs-bar.abcjs-v0').count()).toBe(85);
     await checkOrder();
   }
-  await expect(page.locator('#notation .abcjs-staff-wrapper')).toHaveCount(43);
+  await expect(page.locator('#notation .abcjs-staff-wrapper')).toHaveCount(85);
   expect(errors).toEqual([]);
 });
 
 test('Complexity guide opens on hover and focus and dismisses with Escape',async({page})=>{
-  await page.goto(route+'?piece=ahead-on-our-way');
+  await page.goto(route+'?piece=tifa-s-theme');
   await page.getByRole('button',{name:'Adjustments',exact:true}).click();
   const info=page.getByRole('button',{name:'Complexity guide'});
   const tip=page.getByRole('tooltip');
   await expect(page.locator('#levelInfo,#scaleGuide')).toHaveCount(0);
-  await expect(page.getByRole('combobox',{name:'Complexity',exact:true})).toHaveValue('24');
+  await expect(page.getByRole('combobox',{name:'Complexity',exact:true})).toHaveValue('22');
   await info.hover();
   await expect(tip).toBeVisible();
   await expect(tip.locator('li')).toHaveCount(6);
@@ -799,5 +775,5 @@ test('Complexity guide opens on hover and focus and dismisses with Escape',async
   await page.keyboard.press('Escape');
   await expect(tip).toBeHidden();
   await expect(page.locator('#scoreOptions')).toBeVisible();
-  await expect(page.locator('#level')).toHaveValue('24');
+  await expect(page.locator('#level')).toHaveValue('22');
 });

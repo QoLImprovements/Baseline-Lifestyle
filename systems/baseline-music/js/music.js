@@ -67,10 +67,34 @@
   }
   toggle.onclick=()=>settings(options.hidden);
   const player = window.createScorePlayer(reader, notation);
-  byId('showKeys').onclick=()=>{
+  const keyboard=byId('keyboard'), rotateHint=byId('rotateHint');
+  for(const hand of transport.querySelectorAll('.hand')){
+    hand.onpointerenter=e=>{
+      if(e.pointerType==='mouse') hand.title='Suggested fingers: 1 thumb, 2 index, 3 middle, 4 ring, 5 little finger';
+    };
+    hand.onpointerleave=()=>hand.removeAttribute('title');
+  }
+  let landscapeRequested=false;
+  function releaseLandscape(){
+    rotateHint.hidden=true;
+    if(landscapeRequested) screen.orientation?.unlock?.();
+    landscapeRequested=false;
+  }
+  byId('showKeys').onclick=async()=>{
     settings(false);
     player.toggleKeys();
     transport.scrollIntoView({block:'nearest'});
+    if(keyboard.hidden){ releaseLandscape(); return; }
+    if(!matchMedia('(pointer: coarse)').matches) return;
+    if(!reader.matches(':fullscreen,.expanded')) await toggleFullscreen();
+    if(keyboard.hidden || !reader.matches(':fullscreen,.expanded')) return;
+    try {
+      landscapeRequested=true;
+      await screen.orientation.lock('landscape');
+    } catch {
+      if(landscapeRequested) rotateHint.hidden=false;
+      landscapeRequested=false;
+    }
   };
   const alphabetical = new Intl.Collator('en-GB', {sensitivity:'base', numeric:true});
   const group = byId('group');
@@ -527,6 +551,7 @@
   window.addEventListener('popstate',restore);
   function fullscreenState() {
     const active = document.fullscreenElement === reader || reader.classList.contains('expanded');
+    if(!active) releaseLandscape();
     const label=active ? 'Exit fullscreen' : 'Fullscreen';
     expand.querySelector('span').textContent=label;
     expand.setAttribute('aria-label',label);
@@ -535,16 +560,34 @@
     expand.setAttribute('aria-pressed',String(active));
     player.updateKeyboard();
   }
-  expand.onclick = async () => {
-    if (document.fullscreenElement === reader) await document.exitFullscreen();
-    else if (reader.classList.contains('expanded')) reader.classList.remove('expanded');
-    else {
-      try { await reader.requestFullscreen(); }
-      catch { reader.classList.add('expanded'); }
+  async function toggleFullscreen(){
+    if (document.fullscreenElement === reader) {
+      await document.exitFullscreen();
+      return;
     }
+    const entering = reader.classList.toggle('expanded');
     fullscreenState();
-  };
-  document.addEventListener('fullscreenchange',fullscreenState);
+    if (!entering || !reader.requestFullscreen) return;
+
+    // Let touch browsers paint the score before capturing the fullscreen transition.
+    if (matchMedia('(pointer: coarse)').matches) {
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      if (!reader.classList.contains('expanded')) return;
+    }
+    try {
+      await reader.requestFullscreen();
+      if (!reader.classList.contains('expanded') && document.fullscreenElement===reader) {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // The existing expanded layout doubles as the non-native fallback.
+    }
+  }
+  expand.onclick=toggleFullscreen;
+  document.addEventListener('fullscreenchange',()=>{
+    if (document.fullscreenElement!==reader) reader.classList.remove('expanded');
+    fullscreenState();
+  });
   document.addEventListener('keydown',event => {
     if (event.key === 'Escape') {
       if(!tip.hidden){ event.preventDefault(); closeTip(); return; }

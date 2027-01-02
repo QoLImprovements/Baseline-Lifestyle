@@ -1,5 +1,5 @@
 {
-  "catalogueSha256": "c6904a570551e7956fd29881ab69fd9268f5f5bd67d0f37de33fc79ca393ee03",
+  "catalogueSha256": "f619ea42ade446f15b10b803b130062336422509a178ffe9122d5cce39b1ee49",
   "pages": [],
   "scores": [
     {
@@ -190,13 +190,6 @@
       "bars": 85,
       "ending": "[A,F]4 !fermata!!arpeggio![A,F]4",
       "sha256": "50b5d41fb0e0c54e2682ff6e4ea5ba16b14b9e65570eacec5901095add3f789a"
-    },
-    {
-      "title": "Ahead On Our Way",
-      "bars": 85,
-      "ending": "!p!!fermata![cdb]8",
-      "sha256": "1c952a9e1da0be73733e8433d8c3c32829b20ba001eaf4f32650282c1836f037",
-      "source": "Nobuo Uematsu · Final Fantasy V: Dear Friends · supplied photographs, pp. 1–4. Bars 1–20, 21–42, 43–62 and 63–85. Solo piano, both hands with separate upper voices. C to B flat at bar 17, final fermata."
     }
   ]
 }

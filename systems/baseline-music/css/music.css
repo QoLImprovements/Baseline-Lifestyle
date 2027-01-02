@@ -96,7 +96,7 @@ body[data-app="music"] #bl-beats-toggle .bl-btn-icon{color:var(--ink)}
 #credit,#credit a{font-size:.88rem;color:#6c2346}
 #notation{margin-top:12px;text-align:left;overflow:auto;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
 #reader:is(:fullscreen,.expanded){padding-block:0;position:fixed;inset:0;z-index:2147483647;overflow:auto;border:0;border-radius:0;background:var(--card-bg)}
-body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none!important}
+body[data-app="music"]:has(#reader:is(.expanded,:fullscreen)) :is(.bl-homebar,.hero){display:none!important}
 @supports (appearance:base-select){
   #system select,#system select::picker(select){appearance:base-select}
   #system select{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
@@ -208,15 +208,17 @@ body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none
 .key-guide{text-align:center;font-size:clamp(11px,1.6vw,14px);line-height:1.4;display:flex;justify-content:center;gap:1em;align-items:center;margin-bottom:3px}
 #pianoGuide{
   display:grid;grid-template-columns:1fr auto 1fr;margin-bottom:2px;
-  align-items:center;gap:4px;pointer-events:none;font-size:13px
+  align-items:center;gap:4px;font-size:13px
 }
 #pianoGuide>span{font-size:12px;color:var(--parchment)}
+#rotateHint{text-align:center;font-size:12px;color:var(--gold)}
+@media(orientation:landscape){#rotateHint{display:none}}
 .hand{display:flex;align-items:center;justify-content:center;gap:6px}
 .hand svg{width:36px;height:39px;flex:none}
 .hand.left{color:var(--left)}
 .hand.right{color:var(--right);flex-direction:row-reverse}
 .hand.right svg{transform:scaleX(-1)}
-.hand b{text-align:center;min-width:42px;line-height:1.1}
+.hand b{text-align:center;width:6.5em;line-height:1.1}
 .hand b span:not(:empty)::before{content:"";display:block;height:2px}
 .hand circle.used{fill:var(--plum);stroke:var(--gold);stroke-width:1.6}
 #keys{position:relative;height:clamp(58px,21dvh,144px);background:var(--plum);border-radius:4px;overflow:hidden}
