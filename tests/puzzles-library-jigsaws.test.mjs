@@ -308,3 +308,23 @@ test('Landscapes has seven playable posters with separate save records and intac
     assert.equal(version, crypto.createHash('sha256').update(image).digest('hex').slice(0, 16));
   }
 });
+
+
+test('Colours has seven playable posters with separate save records and intact artwork', () => {
+  const window = {};
+  runInNewContext(registry, {window});
+  const {jigsaws, findJigsaw} = window.BaselinePuzzlesRegistry;
+  const scenes = jigsaws.filter(item => item.group === 'Colours');
+  assert.deepEqual(Array.from(scenes, item => item.id).sort(), ["colour-blue","colour-green","colour-orange","colour-pink","colour-purple","colour-red","colour-yellow"]);
+  const saved = read('sitewide/api/saved_data.php');
+  for (const item of scenes) {
+    assert.equal(findJigsaw(item.id), item);
+    assert.equal(jigsaws.filter(other => other.app === item.app).length, 1);
+    assert.ok(saved.includes("'" + item.app + "' => '" + item.id + ".json'"));
+    assert.ok(item.alt && item.description && item.libraryDescription);
+    const [path, version] = item.image.split('?v=');
+    const image = fs.readFileSync('.' + path);
+    assert.equal(image.toString('ascii', 8, 12), 'WEBP');
+    assert.equal(version, crypto.createHash('sha256').update(image).digest('hex').slice(0, 16));
+  }
+});

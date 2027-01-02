@@ -9,11 +9,11 @@ const BL_GAME_DATA_MAX_DEPTH = 48;
 const BL_GAME_DATA_MAX_ITEMS = 20000;
 
 function bl_game_data_apps(): array {
-  return ['pairs','make24','detectword','ninja','trackcoin','ruleshift','pathrecall','combatsequence','crossnumber','blockgrid','coloursort','weightcoherence','unheardsignal','tearswithoutwitness','movedalong','moonbearswitness','misunderstoodlove','preservingpeace','makingofsherekhan','pantherjigsaw','bearjigsaw','foxjigsaw','elephantsjigsaw','zebrajigsaw','kaieteurjigsaw','purlingbrookjigsaw','khaosokjigsaw','itaimbezinhojigsaw','manawaiopunajigsaw','haewsuwatjigsaw','itaimbezinhomistjigsaw','dartsfocused','meridiangrove','badmintonfocused','hubsettings'];
+  return ['pairs','make24','detectword','ninja','trackcoin','ruleshift','pathrecall','combatsequence','crossnumber','blockgrid','coloursort','weightcoherence','unheardsignal','tearswithoutwitness','movedalong','moonbearswitness','misunderstoodlove','preservingpeace','makingofsherekhan','pantherjigsaw','bearjigsaw','foxjigsaw','elephantsjigsaw','zebrajigsaw','kaieteurjigsaw','purlingbrookjigsaw','khaosokjigsaw','itaimbezinhojigsaw','manawaiopunajigsaw','haewsuwatjigsaw','itaimbezinhomistjigsaw','colourredjigsaw','colourorangejigsaw','colouryellowjigsaw','colourgreenjigsaw','colourbluejigsaw','colourpurplejigsaw','colourpinkjigsaw','dartsfocused','meridiangrove','badmintonfocused','hubsettings'];
 }
 
 function bl_game_data_file_apps(): array {
-  return ['pairs','make24','detectword','ninja','trackcoin','ruleshift','pathrecall','combatsequence','crossnumber','blockgrid','coloursort','weightcoherence','unheardsignal','tearswithoutwitness','movedalong','moonbearswitness','misunderstoodlove','preservingpeace','makingofsherekhan','pantherjigsaw','bearjigsaw','foxjigsaw','elephantsjigsaw','zebrajigsaw','kaieteurjigsaw','purlingbrookjigsaw','khaosokjigsaw','itaimbezinhojigsaw','manawaiopunajigsaw','haewsuwatjigsaw','itaimbezinhomistjigsaw','dartsfocused','meridiangrove','badmintonfocused','hubsettings'];
+  return ['pairs','make24','detectword','ninja','trackcoin','ruleshift','pathrecall','combatsequence','crossnumber','blockgrid','coloursort','weightcoherence','unheardsignal','tearswithoutwitness','movedalong','moonbearswitness','misunderstoodlove','preservingpeace','makingofsherekhan','pantherjigsaw','bearjigsaw','foxjigsaw','elephantsjigsaw','zebrajigsaw','kaieteurjigsaw','purlingbrookjigsaw','khaosokjigsaw','itaimbezinhojigsaw','manawaiopunajigsaw','haewsuwatjigsaw','itaimbezinhomistjigsaw','colourredjigsaw','colourorangejigsaw','colouryellowjigsaw','colourgreenjigsaw','colourbluejigsaw','colourpurplejigsaw','colourpinkjigsaw','dartsfocused','meridiangrove','badmintonfocused','hubsettings'];
 }
 
 function bl_game_data_app(string $value): string {

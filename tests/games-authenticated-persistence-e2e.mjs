@@ -103,6 +103,7 @@ async function checkMode(mode){
       'weightcoherence','unheardsignal','tearswithoutwitness','movedalong',
       'moonbearswitness','pantherjigsaw','bearjigsaw','foxjigsaw','elephantsjigsaw',
       'kaieteurjigsaw','purlingbrookjigsaw','khaosokjigsaw','itaimbezinhojigsaw','manawaiopunajigsaw','haewsuwatjigsaw','itaimbezinhomistjigsaw',
+      'colourredjigsaw','colourorangejigsaw','colouryellowjigsaw','colourgreenjigsaw','colourbluejigsaw','colourpurplejigsaw','colourpinkjigsaw',
       'dartsfocused','meridiangrove','badmintonfocused','hubsettings'];
     for(const app of allApps.filter(app=>app!=='pairs')){
       const saved=await call(endpoint,{session:cookie,body:{
