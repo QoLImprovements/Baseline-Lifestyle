@@ -38,13 +38,13 @@ body[data-app="music"] :is(.bl-select-menu,.bl-select-btn,.bl-select-menu [role=
   background-image:var(--header-gradient)!important;
   color:var(--ink)!important;
 }
-body[data-app="music"] :is(button,.bl-pages-menu a):is(:hover,:focus-visible,[aria-selected="true"],[aria-current]){
+body[data-app="music"] :is(button,.bl-pages-menu a,.tabs .tab):is(:hover,:focus-visible,[aria-selected="true"],[aria-current]){
   outline:2px solid var(--gold);
   outline-offset:-3px;
 }
 body[data-app="music"]{margin:0;background:var(--page-bg);color:var(--ink);font-family:var(--font)}
 body[data-app="music"] #bl-beats-toggle .bl-btn-icon{color:var(--ink)}
-#system.active{display:grid;grid-template-columns:minmax(225px,24%) minmax(0,1fr);gap:16px;align-items:start}
+#system.active{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
 #reader,#hymns{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:14px;min-width:0}
 #system h2{margin:0 0 10px;font-size:1.45rem}
 #system :is(button,input[type=search],select),.tabs .tab{
@@ -54,17 +54,30 @@ body[data-app="music"] #bl-beats-toggle .bl-btn-icon{color:var(--ink)}
 #system :is(select,input[type=search]){width:100%;box-sizing:border-box}
 #system input[type=search]{cursor:text;margin-bottom:8px}
 #system input::placeholder{color:var(--muted)}
-#system [hidden]{display:none!important}
+#sheetLink[hidden],#system [hidden]{display:none!important}
 #hymns :is(select,input){min-width:0}
-#group{margin-top:8px}
+#hymns{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+#hymns :is(h2,nav){grid-column:1/-1}
+#system #searchMusic{margin:0}
+#system #missingScore{grid-row:1;text-align:center;color:var(--gold)}
 #scaleGuide{margin:0 0 8px;font-size:.9rem}
 #scaleGuide summary{cursor:pointer;color:var(--gold)}
 #scope{font-size:.92rem;margin:8px auto}
-#library{margin-top:12px;max-height:66vh;overflow:auto}
-#library button{display:block;width:100%;text-align:left;margin:4px 0;border-color:var(--border)}
-#library button:hover,#expand:hover{border-color:var(--gold)}
-#library button[aria-current]{box-shadow:inset 0 0 0 2px var(--gold);font-weight:650}
-#library small{display:block;font-size:.8rem;opacity:.85;margin-top:3px}
+#library{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px}
+#library a{
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-content:center;gap:3px 12px;
+  padding:12px 14px;border:1px solid var(--border);border-radius:12px;
+  background:var(--plum);color:var(--ink);text-decoration:none;overflow-wrap:anywhere
+}
+#library a:hover,#library a:focus-visible,#expand:hover{border-color:var(--gold)}
+#library strong{font-size:1rem;line-height:1.3}
+#library small{line-height:1.4;grid-column:1;color:var(--muted);font-size:.83rem}
+#library a span{
+  grid-column:2;grid-row:1/3;align-self:center;min-width:3.5em;text-align:center;
+  padding:6px;border-radius:20px;background:var(--header-gradient);font-size:.85rem;font-weight:600
+}
+#library a::after{content:'›';grid-column:3;grid-row:1/3;align-self:center;color:var(--gold);font-size:1.5rem}
+#pieceTitle:focus{outline:none}
 .music-tools{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
 .music-tools label{min-width:0;flex:1 1 9rem;font-size:.9rem;color:var(--muted)}
 .music-tools select{margin-top:4px}
@@ -75,9 +88,8 @@ body[data-app="music"] #bl-beats-toggle .bl-btn-icon{color:var(--ink)}
 #system .paper h2{font: bold clamp(22px,2.5vw,31px) var(--font-soft);margin:0 0 5px}
 #credit,#credit a{font-size:.88rem;color:#6c2346}
 #notation{margin-top:12px;text-align:left;overflow:auto;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
-#reader:is(:fullscreen,.expanded){position:fixed;inset:0;z-index:2147483647;overflow:auto;border:0;border-radius:0;background:var(--card-bg)}
+#reader:is(:fullscreen,.expanded){padding-block:0;position:fixed;inset:0;z-index:2147483647;overflow:auto;border:0;border-radius:0;background:var(--card-bg)}
 body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none!important}
-#system #pick{display:none}
 @supports (appearance:base-select){
   #system select,#system select::picker(select){appearance:base-select}
   #system select{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
@@ -106,7 +118,7 @@ body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none
 #transport{--left:#65e3cd;--right:#ff6168;position:sticky;top:0;background:var(--card-bg);padding:6px 0 10px;z-index:3}
 .transport-row{display:flex;align-items:center;gap:8px;font-size:.92rem}
 .player-controls{
-  display:grid;grid-template-columns:42px 96px minmax(0,1fr) 96px 42px;
+  display:grid;grid-template-columns:84px 84px minmax(0,1fr) 84px 84px;
   align-items:center;gap:4px 6px;max-width:900px;margin:auto
 }
 #system .player-controls button,#system #original,#system .settings button{
@@ -159,12 +171,12 @@ body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none
 #reader.printed #transport{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
 #reader.printed .edition-tools{display:flex;align-items:center;gap:6px}
 #notation .sounding path{fill:currentColor}
-#reader:is(:fullscreen,.expanded) #transport{top:-1px}
+#reader:is(:fullscreen,.expanded) #transport{top:0}
 #expand[aria-pressed=false] path:last-child,#expand[aria-pressed=true] path:first-child{display:none}
 #reader.printed #scoreOptions{display:none}
 #system #level{white-space:nowrap}
 #system #showKeys{gap:5px;font-size:13px}
-#showKeys svg{width:18px;flex:none}
+#showKeys svg{display:none;width:18px;flex:none}
 #windGuide{color:var(--gold)}
 #keys span[data-hand=concert]{background:var(--gold)}
 #keyboard{padding:3px 0 5px}
@@ -199,15 +211,9 @@ body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none
 #keys span[data-hand=both]{background:linear-gradient(var(--left) 50%,var(--right) 50%);align-items:center}
 @media(max-width:900px), (orientation:landscape) and (max-height:500px){
   body[data-app="music"] #bl-beats-toggle .bl-btn-icon{color:var(--ink)}
-#system.active{grid-template-columns:minmax(0,1fr);gap:10px}
-  #library{display:none}
-  #system #hymns #pick{display:flex;grid-column:1/-1}
-  .hero{display:flex;align-items:center;justify-content:space-between;padding:8px 12px}
-  .hero .hero-inner,.hero .tabs{width:auto;margin:0;padding:0;border:0}
-  .hero .title{font-size:clamp(18px,5.5vw,24px)}
-  #hymns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #hymns{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #library a{padding:12px;column-gap:8px}
   #hymns :is(h2,nav,#searchMusic){grid-column:1/-1;margin:0}
-  #system input[type=search],#group{margin:0}
   #system #hymns :is(select,input){padding:6px;font-size:.875rem}
   #system #hymns #searchMusic{font-size:16px}
   #reader,#hymns{padding:8px}
@@ -218,7 +224,9 @@ body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none
   #reader>#scoreOptions,#transport>#playbackOptions{display:none}
   #transport .transport-row{gap:5px;font-size:.85rem}
   #system #transport button{padding:6px;white-space:nowrap;min-width:42px}
-  #transport .player-controls{grid-template-columns:42px 68px minmax(0,1fr) 68px 42px;gap:2px 5px;max-width:740px}
+  #system #transport .player-controls button{min-height:44px}
+  #transport .player-controls{grid-template-columns:44px 44px minmax(0,1fr) 44px 44px;gap:2px 5px;max-width:740px}
+  #showKeys svg{display:block}
   #system #transport #showKeys{grid-area:2/1/3/-1;justify-self:center;min-height:36px;padding:4px 9px;z-index:1}
   #pianoGuide{grid-template-columns:1fr 110px 1fr}
   #pianoGuide>span{display:none}
@@ -234,7 +242,7 @@ body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none
   #playbackOptions label{grid-column:span 3}
 }
 @media(max-width:600px){
-  #transport .player-controls{grid-template-columns:36px 56px minmax(0,1fr) 56px 36px;gap:3px 4px}
+  #transport .player-controls{grid-template-columns:40px 40px minmax(0,1fr) 40px 40px;gap:3px 4px}
   #system #transport .player-controls button{min-width:0;padding:3px;min-height:40px;font-size:12px}
   #transport :is(#clock,#audioMessage){font-size:clamp(10px,3.2vw,13px);padding:2px 5px}
   #pianoGuide{grid-template-columns:minmax(0,1fr) 98px minmax(0,1fr);font-size:12px}

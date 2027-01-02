@@ -15,7 +15,7 @@ async function expectMusicBackground(page) {
   expect(header).toMatch(/^linear-gradient\(90deg,/);
   expect(await gradient('.bl-homebar')).toBe(header);
   expect(await gradient('body')).toBe(header);
-  for (const selector of ['.tabs .tab', '#bl-pages-toggle', '.bl-pages-menu', '#category', '#perform', '#expand']) {
+  for (const selector of ['#musicLibrary', '#bl-pages-toggle', '.bl-pages-menu', '#category', '#perform', '#expand']) {
     expect(await gradient(selector)).toBe(header);
   }
   for(const selector of ['#reader','#hymns']) {
@@ -44,7 +44,9 @@ for (const width of [390,820,1440]) {
     await expect(page.locator('#blProtectedChoices button')).toHaveText(['The Music Room','The Family Kitchen']);
     await page.getByRole('button',{name:'The Music Room',exact:true}).click();
     await expect(page).toHaveURL(new RegExp(route+'$'));
-    await expect(page.locator('#notation svg')).toBeVisible();
+    await expect(page.locator('#reader')).toBeHidden();
+    await expect(page.locator('#notation svg')).toHaveCount(0);
+    await expect(page.locator('#library a').first()).toBeVisible();
     await expectMusicBackground(page);
     await expect(page.locator('#hands')).toHaveValue('both');
     await expect(page.locator('#bl-pages-toggle')).toContainText('The Music Room');
@@ -55,8 +57,13 @@ for (const width of [390,820,1440]) {
     await page.selectOption('#category','Classical');
     await expect(page.locator('#group option')).toHaveText(['All subcategories']);
     await page.fill('#searchMusic','valse');
-    if (width < 901) await page.selectOption('#pick','valse-lente-op-33');
-    else await page.locator('#library button').click();
+    await page.locator('#library a').click();
+    await expect(page.locator('#notation svg')).toBeVisible();
+    await expect(page.locator('#hymns')).toBeHidden();
+    await page.click('#musicLibrary');
+    await expect(page.locator('#searchMusic')).toHaveValue('valse');
+    await expect(page.locator('#category')).toHaveValue('Classical');
+    await page.locator('#library a').click();
     await expect(page.locator('#pieceTitle')).toHaveText('Valse lente, Op. 33');
     if(width<=900) await page.click('#controlsToggle');
     const selected=await page.locator('#level option').last().getAttribute('value');
@@ -90,13 +97,13 @@ test('Withdrawn scores have no entry or fallback playback, including old links',
   await page.goto(route);
   for(const slug of ['la-campanella','ah-vous-dirai-je-maman','ode-to-joy','largo-new-world-symphony',
     'morning-mood','berceuse-in-d-flat-major','piano-sonata-in-c-major-k-545']){
-    await expect(page.locator('#pick option[value="'+slug+'"]')).toHaveCount(0);
+    await expect(page.locator('#library a[href*="piece='+slug+'"]')).toHaveCount(0);
     await page.goto(route+'?piece='+slug+'&view=print');
     await expect(page.locator('#missingScore')).toBeVisible();
     await expect(page.locator('#reader')).toBeHidden();
     await expect(page.locator('#printedPages img')).toHaveCount(0);
   }
-  await page.locator('#library button').first().click();
+  await page.locator('#library a').first().click();
   await expect(page.locator('#missingScore')).toBeHidden();
   await expect(page.locator('#notation svg')).toBeVisible();
 });
@@ -106,14 +113,14 @@ test('A rejected score file leaves no playable fallback',async({page})=>{
   await page.goto(route);
   await expect(page.locator('#missingScore')).toContainText('library is unavailable');
   await expect(page.locator('#reader')).toBeHidden();
-  await expect(page.locator('#library button')).toHaveCount(0);
+  await expect(page.locator('#library a')).toHaveCount(0);
 });
 
 test('The published catalogue contains exactly the reviewed scores and renders every level',async({page})=>{
   await page.goto(route);
   const titles=await page.evaluate(()=>window.baselineHymns.map(h=>h.title));
   expect(titles).toEqual(review.scores.map(item=>item.title));
-  await expect(page.locator('#pick option')).toHaveCount(titles.length);
+  await expect(page.locator('#library a')).toHaveCount(titles.length);
   await checkLevels(page,titles.length);
 });
 
@@ -127,7 +134,7 @@ test('Removed scores cannot be selected through old links',async({page})=>{
     history.replaceState(null,'','?piece='+slug+'&view=print');
     dispatchEvent(new PopStateEvent('popstate'));
     return !document.querySelector('#missingScore').hidden && document.querySelector('#reader').hidden &&
-      !document.querySelector('#printedPages img') && ![...document.querySelector('#pick').options].some(o=>o.value===slug);
+      !document.querySelector('#printedPages img') && ![...document.querySelectorAll('#library a')].some(a=>new URL(a.href).searchParams.get('piece')===slug);
   }),slugs);
   expect(blocked).toBe(true);
 });
@@ -135,7 +142,7 @@ test('Removed scores cannot be selected through old links',async({page})=>{
 async function checkLevels(page,count){
   test.setTimeout(240000);
   await expect(page.locator('#system input[type=file],#system iframe')).toHaveCount(0);
-  expect(await page.locator('#pick option').count()).toBe(count);
+  expect(await page.locator('#library a').count()).toBe(count);
   const issues = await page.evaluate(()=>{
     const warnings = [];
     const original = ABCJS.renderAbc;
@@ -195,11 +202,14 @@ async function checkLevels(page,count){
     for (const instrument of ['piano','clarinet']) {
       const control = document.getElementById('instrument');
       control.value = instrument;
-      control.onchange();
-      const pick = document.getElementById('pick');
-      for (const value of [...pick.options].map(o=>o.value)) {
-        pick.value = value;
-        pick.onchange();
+      const links = [...document.querySelectorAll('#library a')];
+      for (const link of links) {
+        const url = new URL(link.href);
+        const value = url.searchParams.get('piece');
+        url.searchParams.set('instrument',instrument);
+        history.replaceState(null,'',url);
+        dispatchEvent(new PopStateEvent('popstate'));
+        if (control.value!==instrument) warnings.push(['instrument',value]);
         if(!document.querySelector('#notation svg') || !document.querySelector('#transport').offsetHeight ||
            !document.querySelector('#level option')) warnings.push(['missing in-page score',value]);
         const level = document.getElementById('level');
@@ -227,8 +237,8 @@ test('Home and Music have visible navigation before scripts run',async ({browser
     await page.goto('/');
     await expect(page.locator('#bl-communal-menu,a[href="/baseline-music/system"]')).toHaveCount(0);
     await page.goto(route);
-    await expect(page.locator('.tab')).toHaveText('Music Pieces');
-    await expect(page.locator('.tab')).toBeVisible();
+    await expect(page.locator('#musicLibrary')).toHaveText('Music Library');
+    await expect(page.locator('#musicLibrary')).toBeVisible();
     await expect(page.locator('#system')).toHaveCSS('opacity','1');
     await expect(page.locator('#system')).toHaveCSS('transform','none');
     await expect(page.locator('#hymns h2')).toBeVisible();
@@ -263,7 +273,7 @@ test('Player follows score time, isolates hands and uses concert pitch for B♭ 
       return start.apply(this,args);
     };
   });
-  await page.goto(route);
+  await page.goto(route+'?piece=valse-lente-op-33');
   const play = page.locator('#perform');
   await expect(play).toBeEnabled();
   const option = page.locator('#level option:not(:checked)').last();
@@ -344,13 +354,16 @@ test('Original restores both hands and the selected score, after switching arran
   await expect(page.locator('#level')).toHaveValue('18');
   await page.reload();
   await expect(page.locator('#level')).toHaveValue('18');
+  await page.click('#musicLibrary');
   await page.selectOption('#category','Classical pieces');
   await page.selectOption('#group','Piano repertoire');
   await page.fill('#searchMusic','Prelude in C major');
-  await page.locator('#library button').click();
+  await page.locator('#library a').click();
   await expect(page.locator('#pieceTitle')).toHaveText('Prelude in C major');
   await expect(page.locator('#notation svg')).toBeVisible();
   await expect(page.locator('#transport')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#searchMusic')).toHaveValue('Prelude in C major');
   await page.goBack();
   await expect(page.locator('#notation svg')).toBeVisible();
   await expect(page.locator('#level')).toHaveValue('18');
@@ -583,7 +596,7 @@ for(const width of [320,390,820]){
 test('Fallback fullscreen keeps mobile controls reachable through rotation and restores navigation',async({page})=>{
   await page.addInitScript(()=>{Element.prototype.requestFullscreen=undefined;});
   await page.setViewportSize({width:360,height:780});
-  await page.goto(route);
+  await page.goto(route+'?piece=valse-lente-op-33');
   await page.click('#expand');
   await expect(page.locator('#reader')).toHaveClass(/expanded/);
   await page.click('#controlsToggle');
