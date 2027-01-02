@@ -751,24 +751,24 @@ window.baselineHymns = [];
     value:10,label:'Late beginner',scope:'Solo piano · Kenji Kanemasu · Andante · 88 bpm',
     metre:'4/4',unit:8,key:'C',tempo:88,beat:'1/4',amenBars:0,
     right:perform(`
-      !p!z8|z e B/c/ A A4|[d^gb]8|z e B/c/ A A ^f3
-      [cfa]8|!mf!b4-b a d' g|[A^f]2 [Bg]4 Bd|[Fc]B c4 =f2
-      [FA]2 G6|[B,DF]6 z !mp!G|c2 d2 e2 ge-|e6 z2
+      !p!z8|z e B/c/ A A4|[c^fb]8|z e B/c/ A A ^f3
+      [c^fb]8|!mf!b4-b a d' g|[A^f]2 [Bg]4 Bd|[Fc]B c4 =f2
+      [FA]2 G6|[B,DG]6 z !mp!G|c2 d2 e2 ge-|e6 z2
       cd c4 Bd-|de-e4 z G|c2 d2 e2 ga|a6 z2
       ab g2 z fgf-|f6 z f|c'3 c' b2 aa-|ag g4 de
       f3 f e2 d2|fd e4 z e|e2 de f2 ed|dc c4 Ac-
-      c4 z def|d6 z !mf!G|c2 d2 e2 ge-|e6 z2
+      c4 z deg|d6 z !mf!G|c2 d2 e2 ge-|e6 z2
       de c4 Ac-|cd d4 z G|c2 d2 e2 ga-|a6 z2
       ab g2 z fgf|f6 z g|[ec']3 [ec'][db]2[ca][ca]-|[ca][Bg]-[Bg]4 ea
       [ca]3 [ca][Bg][Af]c[Ge]-|[Ge][Fd][Fd]4 z G|c2 d2 z efg|g4 z gec
       e6 d2|c6 z2|!arpeggio![DF_B]4 c3/2e/-eg|[db]3 [ca][ca]4
-      z4 [ca]3/2[db]/[db][ec']|[db]3 [db][db]4|z4 z [Bd][Bd][ce]|[df]3 [ce][ce]4
-      z4 [Af]3/2[Bg]/[Bg][ca]|[fa]2 [eg][eg]-[eg]4|z2 z c c3/2e/eg|[ca]3 [Bg][Bg]4
-      z2 z f [db]3/2[ec']/[ec'][fd']|[ec']2 [db]2 z2 [db]2-|[^cb]6 z g
+      z4 [ca]3/2[db]/[db][ec']|[ea]3 [eg][eg]4|z4 z [ce][ce][df]|[dg]3 [df][df]4
+      z4 [Af]3/2[Bg]/[Bg][ca]|[fa]2 [eg][eg]-[eg]4|z2 z c c3/2e/eg|[db]3 [ca][ca]4
+      z2 z f [ca]3/2[db]/[db][ec']|[db]2 [ca]2 z2 [db]2-|[^cb]6 z g
       gf c'2 f2 z c/d/|e3 c z cBA|!arpeggio![FAc]8
       [Ec]8|z4 !mp!e2 g2|a4-abag|ge-e d/e/d c3
-      z Ace d2 cA|A e-e6|eg a4-a/ c'/b/a/|d'2 [eg]4 fe
-      f4 gfed|c2 d6-|d6 z =G|c2 d2 e2 ge-
+      z Ace d2 cA|A e-e6|eg a4-a/ e'/d'/c'/|d'2 [eg]4 fe
+      f4 fedB|c2 d6-|d6 z =G|c2 d2 e2 ge-
       e6 z2|de c4 Ac-|c6 z2|c2 d2 e2 ga
       a6 z a|bc' a2 z gag-|g6 z !mf!g|[Ec]4 c3/2e/-eg
       [Ec]4 z g a/g/^f/g/|b4 z ^fga|e4 z2 ^f/g/a/b/|e2 d/e/^f/g/ f/g/ d'-d' f/g/
@@ -776,11 +776,11 @@ window.baselineHymns = [];
     `),
     left:perform(`
       [G,CD]8-|[G,CD]8|[G,CD]8-|[G,CD]8
-      [G,D]8|F,CE C E C E C|E,B,D B, D B,D B,|D,A,C A, C A,C A,
-      [C,G,]8|G,,D, G,6|C,E,G,C-C4|A,,E,A,C-C2 A,2
+      [A,E]8|F,CE C E C E C|E,B,D B, D B,D B,|D,A,C A, C A,C A,
+      [G,C]8|G,,D, G,6|C,E,G,C-C4|A,,E,A,C-C2 A,2
       F,A,C F-F4|G,CD C [G,B,]4|C,E,G,C-C4|E,G,B,E-EC G,2
       F,A,C F-F4|G,A,C F G,A,C2|A,,E,A,C-C4|E,G,B,E-E2 B,2
-      F,A,C F-F C A,2|!arpeggio![CDE]2 !arpeggio![CE]2-[CE]D C2|_B,D F2 FD B,2|A,CE C A,4
+      F,A,C F-F C A,2|!arpeggio![CFG]2 !arpeggio![CG]2-[CG]E C2|_B,D F2 FD B,2|A,CE C A,4
       ^F,A,CE-E4|!arpeggio![_A,CF]2 F2 C2 _A,2|C,E,G,C-C4|A,,E,A,C-C2 A,2
       F,A,C F-F4|G,B,D B,G,B,D2|C,E,G,C-C4|E,G,B,E-EC G,2
       F,A,C F-F4|G,CE A,A,CE2|A,,E,A,C-C4|E,G,B,E-E4
@@ -790,11 +790,11 @@ window.baselineHymns = [];
       G,,D,F,D, G,D,F,D,|C,E,G,E, C E,G,E,|G,,F,_B,F, C,G,C G,|F,A,C A, F A,C A,
       F,A,C A, F A,C A,|C,E,G,E, C E,G,E,|A,,E,A,E, A,E,A,E,
       D,F,A,F, C F,A,F,|G,CE A, [G,B,]4|F,A,C A, C A,C A,
-      C,G,C G, D G,C G,|B,,D,F,C-C4|F2 !arpeggio![FAc]2-[FAc]4|!arpeggio![EGB]3 [EG]-[EG]4
-      [DF]4 [EG]4|!arpeggio![A,C]3 !arpeggio![A,CE]-[A,CE]4|F,A,C F-F4|E,G,C E-E C G,E
-      D,G,B,E-E4|E,G,C E G E C E|C,E,G, ^G,B,D2 z|!arpeggio![GBd]8
-      !arpeggio![GBe]8|F,A,C F-F4|G,CD C G,B,D2|C,E,G,C-C4
-      E,G,B,E-EC G,2|F,A,C F-F4|G,CD C G,B,D2|C,G,C2 !arpeggio![G,_BF]2 !arpeggio![_B,=CE]2
+      C,G,C G, D G,C G,|C,E,G,C-C4|F2 !arpeggio![FAc]2-[FAc]4|!arpeggio![EGB]3 [EG]-[EG]4
+      [DF]4 [EG]4|!arpeggio![A,C]3 !arpeggio![A,CE]-[A,CE]4|F,A,C F-F4|E,G,C D-D G,C2
+      D,A,C F-F4|G,A,C F F E C D|G,B,D ^G,D2 F2|!arpeggio![ACE]8
+      !arpeggio![G,CE]8|F,A,C F-F4|G,CD C G,B,D2|C,E,G,C-C4
+      E,G,B,E-EC G,2|F,A,C F-F4|G,CD C G,B,D2|C,G,C2 !arpeggio![G,_BF]2 !arpeggio![_B,DF]2
       !arpeggio![C,G,C]8|!arpeggio![C,G,]8-|[C,G,]8|[C,G,]8-
       [C,G,]8|[C,G,]8|!fermata!!arpeggio![C,G,]8
     `)
