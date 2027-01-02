@@ -146,16 +146,13 @@ window.createScorePlayer = function (reader, notation) {
   let selection, gesture, zones = [];
   const begin = () => selection?.from.start ?? 0;
   const finish = () => selection?.to?.end ?? duration;
-  const handheld = matchMedia('(pointer:coarse) and (hover:none)');
   function updateKeyboard() {
-    showKeys.hidden = handheld.matches && !reader.matches(':fullscreen,.expanded');
     get('windGuide').hidden = instrument!=='clarinet';
-    keyboard.hidden = showKeys.hidden || !enabled(showKeys);
+    keyboard.hidden = !enabled(showKeys);
     get('pianoGuide').hidden = keyboard.hidden || instrument!=='piano';
     if (preview && !keyboard.hidden) paintKeys(cursor());
     initialView = undefined;
   }
-  handheld.addEventListener('change',updateKeyboard);
 
   // Geometry belongs to this engraving only. Keep the passage in musical time
   // so rotation and fullscreen can rebuild it with different system breaks.
@@ -543,6 +540,9 @@ window.createScorePlayer = function (reader, notation) {
   }
   function paint(t,scroll) {
     position.value = t;
+    const span = Number(position.max) - Number(position.min);
+    const fraction = span > 0 ? (position.valueAsNumber - Number(position.min)) / span : 0;
+    position.parentElement.style.setProperty('--played',fraction*100+'%');
     clock.textContent = time(t/rate)+' / '+time(finish()/rate);
     position.setAttribute('aria-valuetext',clock.textContent);
     const sounding = marks.filter(mark => mark.start<=t+.0001 && t+.0001<mark.end);
