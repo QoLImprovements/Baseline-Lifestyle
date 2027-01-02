@@ -34,7 +34,7 @@ test('Only complete reviewed versions and their approved pages ship',()=>{
     "Romance · Eine kleine Nachtmusik",
     "In Peace Your Sheep May Graze",
     "O Rest in the Lord",
-    "Where’er You Walk","Living Hope","Eyes On Me","Spinach Rag"]);
+    "Where’er You Walk","Living Hope","Eyes On Me","Spinach Rag","Tifa’s Theme"]);
   assert.deepEqual(works.map(h=>h.title),review.scores.map(h=>h.title));
   const pages=[];
   for(const [index,h] of works.entries()){
@@ -206,6 +206,7 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
   const expected={
     'Eyes On Me':63,
     'Spinach Rag':50,
+    "Tifa’s Theme":85,
     'Valse lente, Op. 33':96,
     'Before Your majesty I stand':50,
     'Jesu, My Joy':59,

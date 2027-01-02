@@ -63,20 +63,16 @@ body[data-app="music"] #bl-beats-toggle .bl-btn-icon{color:var(--ink)}
 #scaleGuide{margin:0 0 8px;font-size:.9rem}
 #scaleGuide summary{cursor:pointer;color:var(--gold)}
 #scope{font-size:.92rem;margin:8px auto}
-#library{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px}
 #library a{
-  display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-content:center;gap:3px 12px;
-  padding:12px 14px;border:1px solid var(--border);border-radius:12px;
-  background:var(--plum);color:var(--ink);text-decoration:none;overflow-wrap:anywhere
+  display:block;padding:12px 0;text-decoration:none;color:var(--ink);overflow-wrap:anywhere;
+  border-bottom:2px solid color-mix(in srgb,var(--ink) 34%,transparent)
 }
-#library a:hover,#library a:focus-visible,#expand:hover{border-color:var(--gold)}
-#library strong{font-size:1rem;line-height:1.3}
-#library small{line-height:1.4;grid-column:1;color:var(--muted);font-size:.83rem}
-#library a span{
-  grid-column:2;grid-row:1/3;align-self:center;min-width:3.5em;text-align:center;
-  padding:6px;border-radius:20px;background:var(--header-gradient);font-size:.85rem;font-weight:600
-}
-#library a::after{content:'›';grid-column:3;grid-row:1/3;align-self:center;color:var(--gold);font-size:1.5rem}
+#library a:last-child{border-bottom:0}
+#library a:hover strong,#library a:focus-visible strong{text-decoration:underline}
+#library a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#expand:hover{border-color:var(--gold)}
+#library strong{display:block;font-size:1rem;line-height:1.35}
+#library small{color:var(--muted);font-size:.9rem;line-height:1.5}
 #pieceTitle:focus{outline:none}
 .music-tools{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
 .music-tools label{min-width:0;flex:1 1 9rem;font-size:.9rem;color:var(--muted)}
@@ -212,7 +208,6 @@ body[data-app="music"]:has(#reader.expanded) :is(.bl-homebar,.hero){display:none
 @media(max-width:900px), (orientation:landscape) and (max-height:500px){
   body[data-app="music"] #bl-beats-toggle .bl-btn-icon{color:var(--ink)}
   #hymns{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-  #library a{padding:12px;column-gap:8px}
   #hymns :is(h2,nav,#searchMusic){grid-column:1/-1;margin:0}
   #system #hymns :is(select,input){padding:6px;font-size:.875rem}
   #system #hymns #searchMusic{font-size:16px}

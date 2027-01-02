@@ -47,6 +47,8 @@ for (const width of [390,820,1440]) {
     await expect(page.locator('#reader')).toBeHidden();
     await expect(page.locator('#notation svg')).toHaveCount(0);
     await expect(page.locator('#library a').first()).toBeVisible();
+    const entries=await page.locator('#library a').evaluateAll(links=>links.map(a=>a.getBoundingClientRect()));
+    expect(entries.every((r,i)=>!i || (r.left===entries[0].left && r.top>=entries[i-1].bottom))).toBe(true);
     await expectMusicBackground(page);
     await expect(page.locator('#hands')).toHaveValue('both');
     await expect(page.locator('#bl-pages-toggle')).toContainText('The Music Room');
@@ -663,4 +665,22 @@ test('Touch playback produces audio, queues a short window and stops refilling o
   await page.waitForTimeout(1200);
   expect(await page.evaluate(()=>window.starts)).toEqual(starts);
   await page.close();
+});
+
+test('Tifa’s Theme opens from Final Fantasy and keeps both hands aligned through the fermata',async({page})=>{
+  await page.goto(route);
+  await page.selectOption('#category','Video Game Music');
+  await page.selectOption('#group','Final Fantasy');
+  await page.locator('#library a').filter({hasText:'Tifa’s Theme'}).click();
+  await expect(page.locator('#level')).toHaveValue('22');
+  const duration=()=>page.locator('#position').evaluate(e=>Number(e.max));
+  const full=await duration();
+  expect(full).toBeCloseTo((85*4+2.1)*60/84,2);
+  for(const hand of ['left','right','both']){
+    await page.selectOption('#hands',hand);
+    expect(await duration()).toBeCloseTo(full,2);
+  }
+  await page.reload();
+  await expect(page.locator('#pieceTitle')).toHaveText('Tifa’s Theme');
+  await expect(page.locator('#notation .abcjs-staff-wrapper').last()).toBeAttached();
 });

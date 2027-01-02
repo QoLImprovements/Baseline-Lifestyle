@@ -710,7 +710,7 @@ window.createScorePlayer = function (reader, notation) {
       if (rows.length && enabled(follow)) scrollScore(cursor());
     },
     updateKeyboard,
-    load(tune, selected, key, hands, descant) {
+    load(tune, selected, key, hands, descant, phrasing) {
       if (gesture) gesture.resume=false;
       stopGesture();
       const changed = identity !== key;
@@ -778,6 +778,29 @@ window.createScorePlayer = function (reader, notation) {
         }
         if (el) rows.push({starts,start:offset,end:rowEnd,middle:(offset+rowEnd)/2,el});
         offset = rowEnd;
+      }
+      // Apply the same expressive timing to sound, score, practice and keyboard.
+      if (phrasing) {
+        const beatSeconds = 60/tune.getBpm();
+        const time = t => phrasing.reduce((result,{beat,length,extra})=>{
+          const progress = Math.min(1,Math.max(0,(t/beatSeconds-beat)/length));
+          return result + beatSeconds*extra*progress**2;
+        },t);
+        for (const events of [notes,marks,rows,...parts.values()]) {
+          for (const event of events) {
+            event.start = time(event.start);
+            event.end = time(event.end);
+          }
+        }
+        for (const row of rows) {
+          row.starts = row.starts.map(time);
+          row.middle = (row.start+row.end)/2;
+        }
+        for (const mark of marks) {
+          mark.el.dataset.onset = mark.start;
+          mark.el.dataset.release = mark.end;
+        }
+        offset = time(offset);
       }
       mapBars();
       suggestFingers(parts);
