@@ -66,6 +66,7 @@ test('Landscape practice keeps the score visible and cues both hands',async ({pa
 });
 
 test('Complexity stays on one line and the keyboard follows the selected instrument',async ({page})=>{
+  await page.addInitScript(()=>{ Element.prototype.requestFullscreen=undefined; });
   await page.setViewportSize({width:360,height:800});
   await page.goto('/baseline-music/system?piece=eyes-on-me&instrument=clarinet&level=14&scale=30');
   await page.locator('#controlsToggle').click();

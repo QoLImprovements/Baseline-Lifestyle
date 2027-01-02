@@ -204,7 +204,12 @@ async function checkLevels(page,count){
            !document.querySelector('#level option')) warnings.push(['missing in-page score',value]);
         const level = document.getElementById('level');
         const levels=[...level.options].map(o=>o.value);
-        if(new Set(levels).size!==levels.length || levels.length<3) warnings.push(['levels',value]);
+        // Spinach Rag has one reviewed edition for each instrument.
+        const single = value==='spinach-rag' ? (instrument==='piano' ? '25' : '21') : null;
+        if (new Set(levels).size!==levels.length ||
+            (single ? levels.length!==1 || levels[0]!==single : levels.length<3)) {
+          warnings.push(['levels',value,instrument,levels]);
+        }
         for (const number of [...level.options].map(o=>o.value)) {
           level.value = number;
           level.onchange();
