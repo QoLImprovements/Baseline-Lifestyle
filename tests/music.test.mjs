@@ -34,7 +34,7 @@ test('Only complete reviewed versions and their approved pages ship',()=>{
     "Romance · Eine kleine Nachtmusik",
     "In Peace Your Sheep May Graze",
     "O Rest in the Lord",
-    "Where’er You Walk","Eyes On Me","Spinach Rag"]);
+    "Where’er You Walk","Living Hope","Eyes On Me","Spinach Rag"]);
   assert.deepEqual(works.map(h=>h.title),review.scores.map(h=>h.title));
   const pages=[];
   for(const [index,h] of works.entries()){
@@ -93,7 +93,7 @@ test('Eyes On Me keeps distinct playable editions under one title',()=>{
 test("Sacred arrangements appear under Hymns",()=>{
   const categories=new Map(hymns.map(h=>[h.title,h.category]));
   for(const title of ["Jesu, My Joy","Here Yet Awhile, Lord, Thou Art Sleeping",
-    "Chorale · St. Matthew Passion","If with All Your Hearts Ye Truly Seek Him","O Rest in the Lord"]) {
+    "Chorale · St. Matthew Passion","If with All Your Hearts Ye Truly Seek Him","O Rest in the Lord", "Living Hope"]) {
     assert.equal(categories.get(title),"Hymns",title);
   }
   assert.equal(categories.get("In Peace Your Sheep May Graze"),"Classical");
@@ -228,6 +228,7 @@ test('Restored forms retain their complete bar counts, returns and cadences',()=
     "Gavotte · Gluck–Brahms":67,
     "O Rest in the Lord":61,
     "Where’er You Walk":72,
+    "Living Hope":36,
     'A Shelter in the Rain':16,
     'Abide with Me':16,
     'All People That on Earth Do Dwell':8,
@@ -429,7 +430,7 @@ test('Hymn 597 has its own four-part setting and three verses',()=>{
 
 test('Words stay on the melody through line and verse changes',()=>{
   const songs=published.baselineHymns.filter(h=>h.lyrics);
-  assert.equal(songs.length,4);
+  assert.equal(songs.length,5);
   for(const h of songs){
     assert.equal(h.lyrics.length,h.verses||1);
     for(const part of Object.values(h.parts).flat()){
@@ -438,7 +439,8 @@ test('Words stay on the melody through line and verse changes',()=>{
         assert.equal(verse.length,part.right.length);
         verse.forEach((words,i)=>{
           if(!words) return;
-          const music=part.right[i].replace(/"[^"]*"|![^!]*!/g,'');
+          // A chord takes one lyric syllable for the whole attack.
+          const music=part.right[i].replace(/\[[A-Ga-g,']+\]/g,'C').replace(/"[^"]*"|![^!]*!/g,'');
           assert.equal(words.split(/[ -]/).filter(Boolean).length,(music.match(/[A-Ga-g]/g)||[]).length,
             h.title+' bar '+(i+1)+' '+words);
         });
