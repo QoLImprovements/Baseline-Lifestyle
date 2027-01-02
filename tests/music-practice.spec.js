@@ -1,5 +1,6 @@
 const {test,expect} = require('@playwright/test');
 const path = require('node:path');
+test.use({hasTouch:true});
 
 test.beforeEach(async ({page})=>{
   // Isolate playback from the access gate and external audio. No live session.

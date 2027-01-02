@@ -364,7 +364,7 @@
     const original=versions.find(a=>a.original);
     const baseline=piece.multipleEditions || piece.edition?.reduction || !piano() ? 'Default' : 'Original';
     byId('original').textContent=baseline==='Default'?'Reset':baseline;
-    level.replaceChildren(...versions.map(a=>new Option(String(a.value),a.value)));
+    level.replaceChildren(...versions.map(a=>new Option(a.value+(a.original && baseline==='Original'?' (Original)':''),a.value)));
     level.value=versions.some(a=>a.value===value)?value:original.value;
     const choice=current();
     if(choice.edition || piece.parts) byId('scope').textContent=choice.scope || piece.edition.scope;
