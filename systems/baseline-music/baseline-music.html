@@ -14,7 +14,7 @@
 <link href="/sitewide/css/baseline-protected-key-placement.css?v=sha256-e0839b73db9f29a3" rel="stylesheet" data-protected-key-placement="true"/>
 <link href="/sitewide/css/baseline-ui-fixes.css?v=sha256-2bccaec921f1932a" rel="stylesheet" data-baseline-ui-fixes="true"/>
 <link rel="stylesheet" href="/sitewide/css/baseline-gradient-alignment.css?v=sha256-4de30aaec2f14401" data-baseline-gradient-alignment="true">
-<link href="/systems/baseline-music/css/music.css?v=sha256-732bf302fa40b2d6" rel="stylesheet">
+<link href="/systems/baseline-music/css/music.css?v=sha256-63d499ed8b12b9ea" rel="stylesheet">
 <meta property="og:description" content="Practise sheet music on piano or B♭ clarinet. Choose your arrangement and read either piano hand separately or both together.">
 <meta property="og:title" content="The Music Room">
 <meta property="og:type" content="website">
@@ -104,8 +104,9 @@
           <input type="range" id="position" aria-label="Playback position" min="0" max="1" step="0.01" value="0">
           <div id="audioMessage" role="status"></div>
           <output id="clock" aria-live="off">0:00</output>
-          <button id="showKeys" type="button" aria-label="Piano keyboard" title="Piano keyboard" aria-pressed="false" aria-controls="keyboard" hidden>
+          <button id="showKeys" type="button" title="Show or hide the key guide" aria-pressed="false" aria-controls="keyboard" hidden>
             <svg width="22" height="18" viewBox="0 0 24 18" aria-hidden="true" stroke="currentColor" fill="none"><rect x="1" y="1" width="22" height="16" rx="2"/><path d="M6 1v16M12 1v16M18 1v16"/><path stroke-width="3" d="M6 1v9M12 1v9M18 1v9"/></svg>
+            <span>Key guide</span>
           </button>
           <button id="controlsToggle" type="button" aria-expanded="false" aria-controls="scoreOptions playbackOptions" aria-label="Settings" title="Settings" hidden>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h3m6 0h9M3 18h9m6 0h3"/><circle cx="9" cy="6" r="3"/><circle cx="15" cy="18" r="3"/></svg>
@@ -125,7 +126,8 @@
         </div>
         <div id="passage" hidden><output id="passageLabel"></output><button type="button" id="clearPassage">Clear selection</button></div>
         <div id="keyboard" hidden>
-          <div class="key-guide"><b>Left</b><span>Suggested fingers · 1 thumb to 5 little finger</span><b>Right</b></div>
+          <div class="key-guide" id="pianoGuide"><b>Left <span id="leftDigits"></span></b><span>Suggested fingers · Thumb 1 to little finger 5</span><b>Right <span id="rightDigits"></span></b></div>
+          <div class="key-guide" id="windGuide" hidden>B♭ clarinet · Concert pitch</div>
           <div id="keys" role="img" aria-label="88 piano keys, A0 to C8"></div>
         </div>
       </div>
@@ -145,7 +147,7 @@
 <script defer src="/sitewide/js/baseline-api.js?v=sha256-47a92a494639435d"></script><script defer src="/sitewide/js/baseline-store.js?v=sha256-c222463a394fb9b8"></script><script defer src="/sitewide/js/baseline-auth.js?v=sha256-ca6e62bda14db738"></script><script defer src="/sitewide/js/baseline-shared.js?v=sha256-b2a4f822d347ee4d"></script>
 <script defer src="/systems/baseline-music/vendor/abcjs-basic-min.js?v=sha256-9a6ac915174d0cb0"></script>
 <script defer src="/systems/baseline-music/js/hymns.js?v=sha256-bc05571d21ee53f9"></script>
-<script defer src="/systems/baseline-music/js/player.js?v=sha256-f5989a52f5c5153e"></script>
+<script defer src="/systems/baseline-music/js/player.js?v=sha256-6493c9cb232a406f"></script>
 <script defer src="/systems/baseline-music/js/music.js?v=sha256-5ee8a066a43dc003"></script>
 </body>
 </html>

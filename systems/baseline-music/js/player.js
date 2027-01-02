@@ -83,12 +83,14 @@ window.createScorePlayer = function (reader, notation) {
     }
   }
 
+  const leftDigits = get('leftDigits'), rightDigits = get('rightDigits');
   function clearKeys() {
     for (const key of lit) {
       delete key.dataset.hand;
       key.textContent = '';
     }
     lit.clear();
+    leftDigits.textContent = rightDigits.textContent = '';
   }
 
   function paintKeys(t) {
@@ -101,6 +103,12 @@ window.createScorePlayer = function (reader, notation) {
       const entry = current.get(key) || {};
       entry[n.hand] = n.finger || '';
       current.set(key,entry);
+    }
+    if (instrument==='piano') {
+      for (const [side,label] of [['left',leftDigits],['right',rightDigits]]) {
+        const digits = [...current.values()].map(entry=>entry[side]).filter(Boolean).join(' ');
+        if (label.textContent!==digits) label.textContent = digits;
+      }
     }
     for (const key of lit) {
       if (current.has(key)) continue;
@@ -122,16 +130,16 @@ window.createScorePlayer = function (reader, notation) {
   let selection, gesture, zones = [];
   const begin = () => selection?.from.start ?? 0;
   const finish = () => selection?.to?.end ?? duration;
-  const handheld = matchMedia('(max-width:900px), (pointer:coarse)');
-  const landscape = matchMedia('(orientation:landscape)');
+  const handheld = matchMedia('(pointer:coarse) and (hover:none)');
   function updateKeyboard() {
-    const allowed = !handheld.matches || (landscape.matches && reader.matches(':fullscreen,.expanded'));
-    showKeys.hidden = instrument!=='piano' || !allowed;
+    showKeys.hidden = handheld.matches && !reader.matches(':fullscreen,.expanded');
+    get('pianoGuide').hidden = instrument!=='piano';
+    get('windGuide').hidden = instrument!=='clarinet';
     keyboard.hidden = showKeys.hidden || !enabled(showKeys);
     if (preview && !keyboard.hidden) paintKeys(cursor());
     initialView = undefined;
   }
-  for (const media of [handheld,landscape]) media.addEventListener('change',updateKeyboard);
+  handheld.addEventListener('change',updateKeyboard);
 
   // Geometry belongs to this engraving only. Keep the passage in musical time
   // so rotation and fullscreen can rebuild it with different system breaks.
@@ -687,9 +695,7 @@ window.createScorePlayer = function (reader, notation) {
     toggleKeys() {
       if (!keys.size) buildKeyboard();
       toggle(showKeys);
-      keyboard.hidden = !enabled(showKeys);
-      initialView = undefined;
-      if (preview) paintKeys(cursor());
+      updateKeyboard();
       if (rows.length && enabled(follow)) scrollScore(cursor());
     },
     updateKeyboard,
@@ -764,7 +770,9 @@ window.createScorePlayer = function (reader, notation) {
       }
       mapBars();
       suggestFingers(parts);
-      keyboardNotes = [...parts.values()].flat().sort((a,b)=>a.start-b.start);
+      keyboardNotes = selected==='clarinet'
+        ? notes.map(({start,end,pitch})=>({start,end,pitch,hand:'concert'}))
+        : [...parts.values()].flat().sort((a,b)=>a.start-b.start);
       duration = notes.reduce((end,n)=>Math.max(end,n.end),offset);
       drawPassage();
       play.disabled = !notes.length;

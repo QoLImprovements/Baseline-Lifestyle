@@ -2,7 +2,7 @@ const {test,expect} = require('@playwright/test');
 const path = require('node:path');
 test.use({hasTouch:true});
 
-test.beforeEach(async ({page})=>{
+async function serveMusic(page) {
   // Isolate playback from the access gate and external audio. No live session.
   await page.route('**/*',route=>{
     const url = new URL(route.request().url());
@@ -12,7 +12,8 @@ test.beforeEach(async ({page})=>{
     if (!/^\/(systems\/baseline-music|sitewide)\/.+\.(html|css|js)$/.test(file)) return route.abort();
     return route.fulfill({path:path.join(__dirname,'..',file)});
   });
-});
+}
+test.beforeEach(async ({page})=>serveMusic(page));
 
 async function centre(locator) {
   const b = await locator.boundingBox();
@@ -77,9 +78,12 @@ test('Complexity stays on one line and the keyboard follows the selected instrum
   await page.locator('#hands').selectOption('left');
   await expect(page.locator('#showKeys')).toBeHidden();
   await page.locator('#expand').click();
-  await expect(page.locator('#showKeys')).toBeHidden();
+  await page.getByRole('button',{name:'Key guide'}).click();
+  await expect(page.locator('#keyboard')).toBeVisible();
+  await expect(page.locator('#keys span')).toHaveCount(88);
+  await expect(page.locator("#leftDigits")).toHaveCSS("display","inline");
   await page.setViewportSize({width:820,height:390});
-  await page.locator('#showKeys').click();
+  await expect(page.locator('#keyboard')).toBeVisible();
   const head = page.locator('.abcjs-notehead').first();
   await head.evaluate(el=>el.scrollIntoView({block:'center'}));
   await hold(page,await centre(head));
@@ -145,4 +149,30 @@ test('Dense music fills the available width without changing its playback length
   await page.goto('/baseline-music/system?piece=find-your-way');
   await expect(page.locator('#missingScore')).toBeVisible();
   await expect(page.locator('#reader')).toBeHidden();
+});
+
+test('Key guide stays available on desktop and shows clarinet concert pitch',async ({browser,baseURL})=>{
+  const page = await browser.newPage({baseURL,hasTouch:false,viewport:{width:1280,height:800}});
+  try {
+    await serveMusic(page);
+    await page.goto('/baseline-music/system?instrument=clarinet');
+    const guide = page.getByRole('button',{name:'Key guide'});
+    await guide.click();
+    await expect(page.locator('#windGuide')).toBeVisible();
+    await expect(page.locator('#pianoGuide')).toBeHidden();
+    const head = page.locator('.abcjs-notehead').first();
+    await head.evaluate(el=>el.scrollIntoView({block:'center'}));
+    await hold(page,await centre(head));
+    await expect(page.locator('#keys [data-hand=concert]').first()).toBeVisible();
+    for (const width of [820,610,360]) {
+      await page.setViewportSize({width,height:800});
+      await expect(guide).toBeVisible();
+      await expect(page.locator('#keyboard')).toBeVisible();
+      expect(await page.locator('#transport').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
+    }
+    await guide.click();
+    await expect(page.locator('#keyboard')).toBeHidden();
+  } finally {
+    await page.close();
+  }
 });
