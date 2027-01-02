@@ -754,7 +754,7 @@ test('Practice puts the hands and keyboard next to the notation across layout ch
     await expect.poll(()=>page.locator('#notation .abcjs-bar.abcjs-v0').count()).toBe(85);
     await checkOrder();
   }
-  await expect(page.locator('#notation .abcjs-staff-wrapper')).toHaveCount(43);
+  await expect(page.locator('#notation .abcjs-staff-wrapper')).toHaveCount(85);
   expect(errors).toEqual([]);
 });
 

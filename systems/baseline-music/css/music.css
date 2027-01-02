@@ -218,7 +218,7 @@ body[data-app="music"]:has(#reader:is(.expanded,:fullscreen)) :is(.bl-homebar,.h
 .hand.left{color:var(--left)}
 .hand.right{color:var(--right);flex-direction:row-reverse}
 .hand.right svg{transform:scaleX(-1)}
-.hand b{text-align:center;min-width:42px;line-height:1.1}
+.hand b{text-align:center;width:6.5em;line-height:1.1}
 .hand b span:not(:empty)::before{content:"";display:block;height:2px}
 .hand circle.used{fill:var(--plum);stroke:var(--gold);stroke-width:1.6}
 #keys{position:relative;height:clamp(58px,21dvh,144px);background:var(--plum);border-radius:4px;overflow:hidden}
