@@ -238,3 +238,21 @@ test('Library links restore filters after refresh and fullscreen stays flush whi
   await page.goForward();
   await expect(page.locator('#reader')).toBeHidden();
 });
+
+test('Complexity help fits the touch viewport and closes on a second tap',async({page})=>{
+  for(const [width,height] of [[320,780],[740,360]]){
+    await page.setViewportSize({width,height});
+    await page.goto('/baseline-music/system?piece=ahead-on-our-way');
+    await page.locator('#controlsToggle').tap();
+    const info=page.locator('#complexityInfo'), tip=page.getByRole('tooltip');
+    await info.tap();
+    await expect(tip).toBeVisible();
+    const box=await tip.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x+box.width).toBeLessThanOrEqual(width);
+    expect(box.y+box.height).toBeLessThanOrEqual(height);
+    await info.tap();
+    await expect(tip).toBeHidden();
+  }
+});
