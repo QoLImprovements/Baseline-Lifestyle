@@ -208,9 +208,11 @@ body[data-app="music"]:has(#reader:is(.expanded,:fullscreen)) :is(.bl-homebar,.h
 .key-guide{text-align:center;font-size:clamp(11px,1.6vw,14px);line-height:1.4;display:flex;justify-content:center;gap:1em;align-items:center;margin-bottom:3px}
 #pianoGuide{
   display:grid;grid-template-columns:1fr auto 1fr;margin-bottom:2px;
-  align-items:center;gap:4px;pointer-events:none;font-size:13px
+  align-items:center;gap:4px;font-size:13px
 }
 #pianoGuide>span{font-size:12px;color:var(--parchment)}
+#rotateHint{text-align:center;font-size:12px;color:var(--gold)}
+@media(orientation:landscape){#rotateHint{display:none}}
 .hand{display:flex;align-items:center;justify-content:center;gap:6px}
 .hand svg{width:36px;height:39px;flex:none}
 .hand.left{color:var(--left)}

@@ -279,3 +279,27 @@ test('Touch fullscreen hides both headers before the browser takes over',async({
   await expect(page.locator('.hero')).toBeVisible();
   await expect(page.locator('.bl-homebar')).toBeVisible();
 });
+
+test('Opening the touch guide requests landscape and shows both piano hands',async({page})=>{
+  await page.setViewportSize({width:390,height:800});
+  await page.addInitScript(()=>{
+    Element.prototype.requestFullscreen=undefined;
+    screen.orientation.lock=async mode=>{window.requestedMode=mode;};
+    screen.orientation.unlock=()=>{window.requestedMode='unlocked';};
+  });
+  await page.goto('/baseline-music/system?piece=valse-lente-op-33');
+  await page.tap('#showKeys');
+  await expect(page.locator('#expand')).toHaveAttribute('aria-pressed','true');
+  await expect.poll(()=>page.evaluate(()=>window.requestedMode)).toBe('landscape');
+  await page.setViewportSize({width:800,height:390});
+  for(const side of ['left','right']){
+    const hand=page.locator('.hand.'+side);
+    await expect(hand.locator('svg')).toBeInViewport();
+    await expect(hand.locator('b')).toBeVisible();
+    await hand.tap();
+    await expect(hand).not.toHaveAttribute('title');
+    await expect(page.getByRole('tooltip')).toHaveCount(0);
+  }
+  await page.tap('#showKeys');
+  await expect.poll(()=>page.evaluate(()=>window.requestedMode)).toBe('unlocked');
+});
