@@ -15,7 +15,7 @@
     return;
   }
   // Keep one set of fields and event handlers when rotating or resizing.
-  const compact=matchMedia('(max-width:900px)');
+  const compact=matchMedia('(max-width:900px), (orientation:landscape) and (max-height:500px)');
   const toggle=byId('controlsToggle'), options=byId('scoreOptions');
   const playback=byId('playbackOptions'), transport=byId('transport');
   function settings(open){
@@ -37,6 +37,15 @@
   compact.addEventListener('change',arrangeControls);
   toggle.onclick=()=>settings(options.hidden);
   const player = window.createScorePlayer(reader, notation);
+  byId('showKeys').onclick=()=>{
+    settings(false);
+    player.toggleKeys();
+    transport.scrollIntoView({block:'nearest'});
+  };
+  byId('bar').onchange=()=>{
+    settings(false);
+    player.seekBar();
+  };
   const alphabetical = new Intl.Collator('en-GB', {sensitivity:'base', numeric:true});
   const group = byId('group');
   const all = [...window.baselineHymns].sort((a,b)=>alphabetical.compare(a.title,b.title));
@@ -254,7 +263,8 @@
       visualTranspose:piano()?0:2,add_classes:true,foregroundColor:'#2d102e',
       paddingright:9,paddingleft:9,paddingtop:10,paddingbottom:15
     });
-    player.load(tune, instrument.value, [piece.title,instrument.value,level.value,hands.value,verseCount()].join('|'));
+    player.load(tune, instrument.value, [piece.title,instrument.value,level.value,hands.value,verseCount()].join('|'),
+      hands.value, Boolean((piece.parts ? current() : piece.edition)?.descant));
   }
 
   function select(h){
@@ -354,7 +364,7 @@
     const original=versions.find(a=>a.original);
     const baseline=piece.multipleEditions || piece.edition?.reduction || !piano() ? 'Default' : 'Original';
     byId('original').textContent=baseline==='Default'?'Reset':baseline;
-    level.replaceChildren(...versions.map(a=>new Option(piece.multipleEditions ? a.value+' · '+a.label : a.value+(a.original?' ('+baseline+')':''),a.value)));
+    level.replaceChildren(...versions.map(a=>new Option(a.value+(a.original && baseline==='Original'?' (Original)':''),a.value)));
     level.value=versions.some(a=>a.value===value)?value:original.value;
     const choice=current();
     if(choice.edition || piece.parts) byId('scope').textContent=choice.scope || piece.edition.scope;
